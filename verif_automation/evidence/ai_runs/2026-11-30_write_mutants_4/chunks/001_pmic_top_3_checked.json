@@ -1,0 +1,70 @@
+[
+ {
+  "proposal": {
+   "line": 420,
+   "before": [
+    "                            .rst_n(rst_n),"
+   ],
+   "after": [
+    "                            .rst_n(rst_n & ~latch_out),"
+   ],
+   "category": "reset_init",
+   "description": "pwm_stats is cleared and held in reset while the CPLD's strike latch is asserted",
+   "reason": "After the strike limit latches the board off, DUTY_COUNT and the previous-period telemetry read zero instead of the last measured values the host expects to read for post-mortem."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.420.AIM.282"
+ },
+ {
+  "proposal": {
+   "line": 309,
+   "before": [
+    "                                .rst_n(rst_n),"
+   ],
+   "after": [
+    "                                .rst_n(rst_n & ~OTP_sync_db),"
+   ],
+   "category": "reset_init",
+   "description": "strike_counter is cleared whenever debounced over-temperature is asserted, as if an OTP shutdown earned a fresh set of strikes",
+   "reason": "An OTP event during an episode wipes strike_level and clean-run progress, so STRIKE_LEVEL reads 0 and the latch never trips after repeated hiccups interleaved with over-temperature."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.309.AIM.283"
+ },
+ {
+  "proposal": {
+   "line": 428,
+   "before": [
+    "                                .rst_n(rst_n),"
+   ],
+   "after": [
+    "                                .rst_n(rst_n & ~OTP_sync_db),"
+   ],
+   "category": "reset_init",
+   "description": "fault_cause is held in reset while debounced over-temperature is asserted, as if a thermal shutdown invalidated the log",
+   "reason": "An over-temperature fault is never recorded in FAULT_CAUSE and any earlier record and start time are wiped as soon as OTP asserts, which is exactly when the host needs it."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.428.AIM.284"
+ },
+ {
+  "proposal": {
+   "line": 294,
+   "before": [
+    "                                .cp_sync(CP_sync),"
+   ],
+   "after": [
+    "                                .cp_sync(CP_sync & PGOOD),"
+   ],
+   "category": "missing_case",
+   "description": "fault_arbiter only sees the valley-current comparator while PGOOD is qualified, as if overcurrent only mattered with the rail in regulation",
+   "reason": "During soft start and before PGOOD qualifies in S_RUN, overcurrent cycles are not counted, so window_trip_SS never trips and RUN overcurrent is missed until PGOOD asserts."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.294.AIM.285"
+ }
+]

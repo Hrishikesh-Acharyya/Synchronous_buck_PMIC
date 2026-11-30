@@ -4016,9 +4016,1165 @@
     "                                .cycles_per_step(cycles_per_step << strike_level),"
    ],
    "run": "2026-11-28_write_mutants_15"
+  },
+  {
+   "key": 240,
+   "line": 432,
+   "category": "missing_case",
+   "description": "fault_cause's RUN overcurrent input also takes the soft-start window trip, so a soft-start overcurrent is logged as a RUN overcurrent as well",
+   "reason": "After a soft-start overcurrent hiccup, FAULT_CAUSE shows both the SS and RUN overcurrent bits where only the SS bit should be set. The record can no longer tell the two apart.",
+   "before": [
+    "                                .latch_assert(latch_out),",
+    "                                .window_trip(window_trip),"
+   ],
+   "after": [
+    "                                .latch_assert(latch_out),",
+    "                                .window_trip(window_trip | window_trip_SS),"
+   ],
+   "run": "2026-11-30_write_mutants"
+  },
+  {
+   "key": 241,
+   "line": 273,
+   "category": "missing_case",
+   "description": "The supervisor ignores input undervoltage while in S_RUN, on the idea that a running converter rides through input sag",
+   "reason": "A debounced UVLO in S_RUN no longer sends the FSM out of S_RUN, so the gate driver stays enabled during an input undervoltage.",
+   "before": [
+    "                        .UVLO(UVLO_sync_db),"
+   ],
+   "after": [
+    "                        .UVLO(UVLO_sync_db & ~run_active),"
+   ],
+   "run": "2026-11-30_write_mutants"
+  },
+  {
+   "key": 242,
+   "line": 269,
+   "category": "missing_case",
+   "description": "The supervisor ignores over-temperature while in S_RUN and acts on it only in the other states",
+   "reason": "A debounced OTP in S_RUN no longer shuts the converter down. The overtemperature protection is lost in the state where it matters most.",
+   "before": [
+    "                        .OTP(OTP_sync_db),"
+   ],
+   "after": [
+    "                        .OTP(OTP_sync_db & ~run_active),"
+   ],
+   "run": "2026-11-30_write_mutants"
+  },
+  {
+   "key": 243,
+   "line": 133,
+   "category": "boundary",
+   "description": "The enable switch debouncer releases after 2 ms instead of the symmetric 20 ms, while it still asserts after 20 ms.",
+   "reason": "A switch-off or contact bounce lasting 2 to 20 ms now drops the debounced enable, and En follows. With the symmetric 20 ms filter the converter would have kept running.",
+   "before": [
+    "                 .RELEASE_CLKS(ms_to_clks(20)),"
+   ],
+   "after": [
+    "                 .RELEASE_CLKS(ms_to_clks(2)),"
+   ],
+   "run": "2026-11-30_write_mutants"
+  },
+  {
+   "key": 244,
+   "line": 269,
+   "category": "missing_case",
+   "description": "The supervisor ignores debounced over-temperature while in S_SS, so the rule is applied in every state except soft start.",
+   "reason": "An OTP assertion during soft start no longer shuts the converter down. The FSM carries on to S_RUN, where it finally reacts, so En stays high during the ramp.",
+   "before": [
+    "                        .OTP(OTP_sync_db),"
+   ],
+   "after": [
+    "                        .OTP(OTP_sync_db & ~ss_active),"
+   ],
+   "run": "2026-11-30_write_mutants"
+  },
+  {
+   "key": 245,
+   "line": 273,
+   "category": "missing_case",
+   "description": "The supervisor ignores debounced UVLO during the S_HICCUP cool-down, as if the gate were already off and UVLO did not matter there.",
+   "reason": "UVLO asserted during the cool-down is not seen by the FSM. It exits to soft start into an undervoltage input instead of going to S_OFF.",
+   "before": [
+    "                        .UVLO(UVLO_sync_db),"
+   ],
+   "after": [
+    "                        .UVLO(UVLO_sync_db & ~hiccup_active),"
+   ],
+   "run": "2026-11-30_write_mutants"
+  },
+  {
+   "key": 246,
+   "line": 308,
+   "category": "reset_init",
+   "description": "strike_counter is also reset while the host CONTROL enable is clear, as if a host disable earned a fresh set of strikes.",
+   "reason": "A host disable clears strike_level, the clean-run streak and the latch_out drive. STRIKE_LEVEL reads zero and the CPLD trip is released, though only rst_n should clear them.",
+   "before": [
+    "strike_counter u_strike_counter ( .clk(clk),",
+    "                                .rst_n(rst_n),"
+   ],
+   "after": [
+    "strike_counter u_strike_counter ( .clk(clk),",
+    "                                .rst_n(rst_n & spi_enable),"
+   ],
+   "run": "2026-11-30_write_mutants"
+  },
+  {
+   "key": 247,
+   "line": 419,
+   "category": "reset_init",
+   "description": "pwm_stats is held in reset whenever the gate driver is disabled, so the duty and period measurements are cleared outside switching.",
+   "reason": "DUTY_COUNT and the previous period read zero whenever En is low, such as after a fault shutdown. The header says they must stay measurable and readable through faults.",
+   "before": [
+    "    pwm_stats u_pwm_stats ( .clk(clk),",
+    "                            .rst_n(rst_n),"
+   ],
+   "after": [
+    "    pwm_stats u_pwm_stats ( .clk(clk),",
+    "                            .rst_n(rst_n & En),"
+   ],
+   "run": "2026-11-30_write_mutants"
+  },
+  {
+   "key": 248,
+   "line": 483,
+   "category": "reset_init",
+   "description": "The fault-log timestamp is also held in reset while the CPLD's strike latch is set, as if a latched-off board had no further need of time.",
+   "reason": "After the strike limit trips the latch, TIME_0..2 read 0 and stop counting instead of continuing to free-run until rst_n, so the host sees a frozen timebase.",
+   "before": [
+    "    timestamp u_timestamp       (",
+    "                                    .clk(clk),",
+    "                                    .rst_n(rst_n),"
+   ],
+   "after": [
+    "    timestamp u_timestamp       (",
+    "                                    .clk(clk),",
+    "                                    .rst_n(rst_n & ~latch_out),"
+   ],
+   "run": "2026-11-30_write_mutants"
+  },
+  {
+   "key": 249,
+   "line": 426,
+   "category": "reset_init",
+   "description": "The fault record is cleared and held while the CPLD's strike latch is set, as if latching ended the fault episode.",
+   "reason": "When strike_counter latches, FAULT_CAUSE and FAULT_TIME read zero, so the record of the faults that caused the latch is lost exactly when the host needs it.",
+   "before": [
+    "     fault_cause u_fault_cause (",
+    "                                .clk(clk),",
+    "                                .rst_n(rst_n),"
+   ],
+   "after": [
+    "     fault_cause u_fault_cause (",
+    "                                .clk(clk),",
+    "                                .rst_n(rst_n & ~latch_out),"
+   ],
+   "run": "2026-11-30_write_mutants"
+  },
+  {
+   "key": 250,
+   "line": 312,
+   "category": "wrong_event",
+   "description": "strike_counter is given the inverted modulator PWM, so its clean-run cycles are counted at the high-side turn-on edge instead of at the end of each pulse.",
+   "reason": "In S_RUN the clean-run streak completes about one pulse width earlier or later, so STRIKE_LEVEL clears and Red_LED1 stops blinking at a different time.",
+   "before": [
+    "                                .pwm_sync(Osc_sync),",
+    "                                .hiccup_active(hiccup_active),"
+   ],
+   "after": [
+    "                                .pwm_sync(~Osc_sync),",
+    "                                .hiccup_active(hiccup_active),"
+   ],
+   "run": "2026-11-30_write_mutants"
+  },
+  {
+   "key": 251,
+   "line": 270,
+   "category": "missing_case",
+   "description": "The supervisor acts on the RUN overcurrent window trip only while PGOOD is qualified.",
+   "reason": "A RUN window trip before PGOOD has qualified, or while the rail is out of window, no longer sends S_RUN to S_HICCUP, so the converter keeps running through overcurrent.",
+   "before": [
+    "                        .window_trip_SS(window_trip_SS),",
+    "                        .window_trip(window_trip),"
+   ],
+   "after": [
+    "                        .window_trip_SS(window_trip_SS),",
+    "                        .window_trip(window_trip & PGOOD),"
+   ],
+   "run": "2026-11-30_write_mutants_2"
+  },
+  {
+   "key": 252,
+   "line": 269,
+   "category": "missing_case",
+   "description": "The supervisor ignores debounced over-temperature while in S_OFF, so the start-up check against OTP is lost.",
+   "reason": "With OTP asserted and the enable on, S_OFF no longer refuses to leave; the FSM enters S_SS and only drops back on the next clock, so sup_state/En glitch instead of staying off.",
+   "before": [
+    "                        .OTP(OTP_sync_db),"
+   ],
+   "after": [
+    "                        .OTP(OTP_sync_db & (sup_state != S_OFF)),"
+   ],
+   "run": "2026-11-30_write_mutants_2"
+  },
+  {
+   "key": 253,
+   "line": 273,
+   "category": "missing_case",
+   "description": "The supervisor ignores debounced UVLO while in S_OFF, so an undervoltaged input no longer blocks start-up.",
+   "reason": "With UVLO asserted and the enable on, the FSM leaves S_OFF into S_SS, driving En/state for a clock before UVLO sends it back, instead of holding off.",
+   "before": [
+    "                        .UVLO(UVLO_sync_db),"
+   ],
+   "after": [
+    "                        .UVLO(UVLO_sync_db & (sup_state != S_OFF)),"
+   ],
+   "run": "2026-11-30_write_mutants_2"
+  },
+  {
+   "key": 254,
+   "line": 294,
+   "category": "missing_case",
+   "description": "fault_arbiter's RUN window also samples during S_SS, so soft-start valley overcurrent cycles also go into the RUN window.",
+   "reason": "During soft start FCOUNT_RUN counts and window_trip can assert at the stricter RUN threshold, so OC is logged in FAULT_CAUSE and the strike counter sees a trip that should only be a soft-start trip.",
+   "before": [
+    "                                .cp_sync(CP_sync),",
+    "                                .ss_active(ss_active),",
+    "                                .run_active(run_active),"
+   ],
+   "after": [
+    "                                .cp_sync(CP_sync),",
+    "                                .ss_active(ss_active),",
+    "                                .run_active(run_active | ss_active),"
+   ],
+   "run": "2026-11-30_write_mutants_2"
+  },
+  {
+   "key": 255,
+   "line": 132,
+   "category": "boundary",
+   "description": "The enable switch debouncer asserts after 2 ms while it still releases after 20 ms.",
+   "reason": "A switch bounce or press of 2 to 20 ms now enables the converter (S_OFF to S_SS, status bit set), where the symmetric 20 ms qualification should reject it.",
+   "before": [
+    "input_debounce #(.ASSERT_CLKS (ms_to_clks(20)),"
+   ],
+   "after": [
+    "input_debounce #(.ASSERT_CLKS (ms_to_clks(2)),"
+   ],
+   "run": "2026-11-30_write_mutants_2"
+  },
+  {
+   "key": 256,
+   "line": 372,
+   "category": "missing_case",
+   "description": "Host register writes are only accepted while the host CONTROL enable is set, so a host that disabled the converter cannot write any register.",
+   "reason": "After the host clears CONTROL enable, a later write (including the one that would set it again) never reaches reg_file, so the converter stays disabled until the switch press restores it.",
+   "before": [
+    "                          // host access port",
+    "                          .addr(spi_addr),",
+    "                          .wr_en(spi_wr_en),"
+   ],
+   "after": [
+    "                          // host access port",
+    "                          .addr(spi_addr),",
+    "                          .wr_en(spi_wr_en & spi_enable),"
+   ],
+   "run": "2026-11-30_write_mutants_2"
+  },
+  {
+   "key": 257,
+   "line": 321,
+   "category": "wrong_event",
+   "description": "soft_start's 'running' hold input is fed ss_active instead of run_active, so the ramped ceiling is not held in S_RUN.",
+   "reason": "On reaching S_RUN the ceiling and SS_done fall back to the floor, so PWM_out's on-time is limited to the minimum instead of the ramped ceiling.",
+   "before": [
+    "                                .pwm_sync(Osc_sync),",
+    "                                .ss_active(ss_active),",
+    "                                .run_active(run_active),"
+   ],
+   "after": [
+    "                                .pwm_sync(Osc_sync),",
+    "                                .ss_active(ss_active),",
+    "                                .run_active(ss_active),"
+   ],
+   "run": "2026-11-30_write_mutants_2"
+  },
+  {
+   "key": 258,
+   "line": 311,
+   "category": "protocol",
+   "description": "strike_counter's clean-run cycle counter is fed the raw asynchronous Osc_in pin instead of the synchronised modulator PWM.",
+   "reason": "The clean-run cycle edge is detected on an unsynchronised input, so clean-run counting and the clearing of strikes shift by a clock or two and can differ if Osc_in changes near a clk edge.",
+   "before": [
+    "                                .clean_run_target(clean_run_target),",
+    "                                .pwm_sync(Osc_sync),"
+   ],
+   "after": [
+    "                                .clean_run_target(clean_run_target),",
+    "                                .pwm_sync(Osc_in),"
+   ],
+   "run": "2026-11-30_write_mutants_2"
+  },
+  {
+   "key": 259,
+   "line": 356,
+   "category": "protocol",
+   "description": "spi_slave is given inverted MOSI, as if the data line were active low.",
+   "reason": "Every address and data bit the slave samples is flipped, so CRC checks fail on writes and reads return the wrong register.",
+   "before": [
+    "                            .sdio_in(mosi_filt),"
+   ],
+   "after": [
+    "                            .sdio_in(~mosi_filt),"
+   ],
+   "run": "2026-11-30_write_mutants_2"
+  },
+  {
+   "key": 260,
+   "line": 319,
+   "category": "other",
+   "description": "soft_start counts its ramp cycles on the raw asynchronous Osc_in pin instead of the synchronised modulator PWM",
+   "reason": "The ramp step boundaries move by the synchroniser delay (and can see metastable or glitching edges), so the ceiling widens at different clocks during S_SS.",
+   "before": [
+    "soft_start u_soft_start ( .clk(clk),",
+    "                                .rst_n(rst_n),",
+    "                                .pwm_sync(Osc_sync),"
+   ],
+   "after": [
+    "soft_start u_soft_start ( .clk(clk),",
+    "                                .rst_n(rst_n),",
+    "                                .pwm_sync(Osc_in),"
+   ],
+   "run": "2026-11-30_write_mutants_3"
+  },
+  {
+   "key": 261,
+   "line": 419,
+   "category": "other",
+   "description": "pwm_stats measures duty and period on the raw asynchronous Osc_in pin instead of the synchronised PWM",
+   "reason": "DUTY_COUNT and the previous-period registers read by the host are offset or glitched by the unsynchronised input, changing the measured values.",
+   "before": [
+    "    pwm_stats u_pwm_stats ( .clk(clk),",
+    "                            .rst_n(rst_n),",
+    "                            .pwm_sync(Osc_sync),"
+   ],
+   "after": [
+    "    pwm_stats u_pwm_stats ( .clk(clk),",
+    "                            .rst_n(rst_n),",
+    "                            .pwm_sync(Osc_in),"
+   ],
+   "run": "2026-11-30_write_mutants_3"
+  },
+  {
+   "key": 262,
+   "line": 469,
+   "category": "other",
+   "description": "pgood_gen counts qualifying switching cycles on the raw asynchronous Osc_in pin instead of the synchronised PWM",
+   "reason": "PGOOD and switch_supply assert at a different clock after the qualifying delay because the cycle edge is not the synchronised one.",
+   "before": [
+    "pgood_gen u_pgood_gen ( .clk(clk),",
+    "                        .rst_n(rst_n),",
+    "                        .pwm_sync(Osc_sync),"
+   ],
+   "after": [
+    "pgood_gen u_pgood_gen ( .clk(clk),",
+    "                        .rst_n(rst_n),",
+    "                        .pwm_sync(Osc_in),"
+   ],
+   "run": "2026-11-30_write_mutants_3"
+  },
+  {
+   "key": 263,
+   "line": 311,
+   "category": "boundary",
+   "description": "strike_counter is handed the clean-run target plus one, so the clean-run streak needs one more cycle than the host configured",
+   "reason": "Strikes are forgiven one switching cycle late after a clean run, visible in STRIKE_LEVEL and the strike LED when a run ends right at the target.",
+   "before": [
+    "                                .clean_run_target(clean_run_target),"
+   ],
+   "after": [
+    "                                .clean_run_target(clean_run_target + 1'b1),"
+   ],
+   "run": "2026-11-30_write_mutants_3"
+  },
+  {
+   "key": 264,
+   "line": 288,
+   "category": "boundary",
+   "description": "fault_arbiter is handed the RUN trip threshold plus one, so the RUN window needs one more overcurrent cycle than the host configured",
+   "reason": "The S_RUN to S_HICCUP exit happens one overcurrent cycle later than configured, for a window with exactly trip_run overcurrent cycles.",
+   "before": [
+    "                                .rst_n(rst_n),",
+    "                                .trip_run(trip_run),"
+   ],
+   "after": [
+    "                                .rst_n(rst_n),",
+    "                                .trip_run(trip_run + 1'b1),"
+   ],
+   "run": "2026-11-30_write_mutants_3"
+  },
+  {
+   "key": 265,
+   "line": 288,
+   "category": "boundary",
+   "description": "fault_arbiter is handed the soft-start trip threshold plus one, so soft start tolerates one more overcurrent cycle than configured",
+   "reason": "A soft-start window with exactly trip_ss overcurrent cycles no longer sends the FSM to S_HICCUP.",
+   "before": [
+    "                                .rst_n(rst_n),",
+    "                                .trip_run(trip_run),",
+    "                                .trip_ss(trip_ss),"
+   ],
+   "after": [
+    "                                .rst_n(rst_n),",
+    "                                .trip_run(trip_run),",
+    "                                .trip_ss(trip_ss + 1'b1),"
+   ],
+   "run": "2026-11-30_write_mutants_3"
+  },
+  {
+   "key": 266,
+   "line": 325,
+   "category": "boundary",
+   "description": "soft_start is handed cycles_per_step plus one, so every ramp step holds one extra switching cycle",
+   "reason": "The ramp takes longer and SS_done and the S_SS to S_RUN handover arrive later than the configured rate gives.",
+   "before": [
+    "                                .max_on_limit(max_on_limit),",
+    "                                .cycles_per_step(cycles_per_step),"
+   ],
+   "after": [
+    "                                .max_on_limit(max_on_limit),",
+    "                                .cycles_per_step(cycles_per_step + 1'b1),"
+   ],
+   "run": "2026-11-30_write_mutants_3"
+  },
+  {
+   "key": 267,
+   "line": 302,
+   "category": "boundary",
+   "description": "hiccup_timer is handed the host cool-down base plus one clock",
+   "reason": "Each hiccup cool-down lasts a little longer (by 2**strike_level clocks) than configured, delaying the retry.",
+   "before": [
+    "                                .base_clks(hiccup_base),"
+   ],
+   "after": [
+    "                                .base_clks(hiccup_base + 1'b1),"
+   ],
+   "run": "2026-11-30_write_mutants_3"
+  },
+  {
+   "key": 268,
+   "line": 313,
+   "category": "wrong_event",
+   "description": "strike_counter's clean-run streak is broken by the soft-start window trip instead of the RUN window trip",
+   "reason": "In S_RUN the clean-run streak is no longer broken by a RUN overcurrent window trip, so strikes are cleared after an overcurrent episode that should have reset the streak. The frozen soft-start trip can break the streak instead.",
+   "before": [
+    "                                .hiccup_active(hiccup_active),",
+    "                                .run_active(run_active),",
+    "                                .window_trip(window_trip),"
+   ],
+   "after": [
+    "                                .hiccup_active(hiccup_active),",
+    "                                .run_active(run_active),",
+    "                                .window_trip(window_trip_SS),"
+   ],
+   "run": "2026-11-30_write_mutants_3"
+  },
+  {
+   "key": 269,
+   "line": 287,
+   "category": "reset_init",
+   "description": "fault_arbiter is held in reset while the CPLD's strike latch is set",
+   "reason": "After the strike latch trips, FCOUNT_RUN, FCOUNT_SS and the window trips are cleared. The host can no longer read the overcurrent counts that caused the latch.",
+   "before": [
+    "fault_arbiter u_fault_arbiter ( .clk(clk),",
+    "                                .rst_n(rst_n),"
+   ],
+   "after": [
+    "fault_arbiter u_fault_arbiter ( .clk(clk),",
+    "                                .rst_n(rst_n & ~latch_out),"
+   ],
+   "run": "2026-11-30_write_mutants_3"
+  },
+  {
+   "key": 270,
+   "line": 369,
+   "category": "reset_init",
+   "description": "reg_file is reset whenever the CPLD's strike latch is set, as if a latch-off were a full reset",
+   "reason": "After a strike latch, host-written trip, strike, on-time, hiccup and clean-run settings and the CONTROL enable revert to defaults. Staged writes are lost, and the host can no longer read the state as configured.",
+   "before": [
+    "    reg_file u_reg_file ( .clk(clk),",
+    "                          .rst_n(rst_n),"
+   ],
+   "after": [
+    "    reg_file u_reg_file ( .clk(clk),",
+    "                          .rst_n(rst_n & ~latch_out),"
+   ],
+   "run": "2026-11-30_write_mutants_3"
+  },
+  {
+   "key": 271,
+   "line": 358,
+   "category": "protocol",
+   "description": "Register read data reaches spi_slave with its nibbles swapped",
+   "reason": "Every host read returns each byte with high and low nibbles exchanged on MISO. Symmetric values such as 0x00 or 0xFF are unaffected.",
+   "before": [
+    "                            .sdio_oe(sdio_oe),",
+    "                            .addr(spi_addr),",
+    "                            .wr_en(spi_wr_en),",
+    "                            .wdata(spi_wdata),",
+    "                            .rdata(spi_rdata),"
+   ],
+   "after": [
+    "                            .sdio_oe(sdio_oe),",
+    "                            .addr(spi_addr),",
+    "                            .wr_en(spi_wr_en),",
+    "                            .wdata(spi_wdata),",
+    "                            .rdata({spi_rdata[3:0], spi_rdata[7:4]}),"
+   ],
+   "run": "2026-11-30_write_mutants_3"
+  },
+  {
+   "key": 272,
+   "line": 372,
+   "category": "protocol",
+   "description": "Host write data reaches reg_file with its nibbles swapped",
+   "reason": "Every register write stores the byte with its nibbles exchanged. Any write whose nibbles differ lands with a different value, and the key bytes no longer match.",
+   "before": [
+    "                          // host access port",
+    "                          .addr(spi_addr),",
+    "                          .wr_en(spi_wr_en),",
+    "                          .wdata(spi_wdata),"
+   ],
+   "after": [
+    "                          // host access port",
+    "                          .addr(spi_addr),",
+    "                          .wr_en(spi_wr_en),",
+    "                          .wdata({spi_wdata[3:0], spi_wdata[7:4]}),"
+   ],
+   "run": "2026-11-30_write_mutants_3"
+  },
+  {
+   "key": 273,
+   "line": 491,
+   "category": "reset_init",
+   "description": "fault_LED is held in reset while the CPLD's strike latch is set, as if latching ended the indication",
+   "reason": "Once strike_counter latches, the latch and strike LEDs (Red_LED2/3) are cleared and held dark exactly when they must show the latched-off fault.",
+   "before": [
+    "fault_LED u_fault_LED       (   .clk(clk),",
+    "                                .rst_n(rst_n),"
+   ],
+   "after": [
+    "fault_LED u_fault_LED       (   .clk(clk),",
+    "                                .rst_n(rst_n & ~latch_out),"
+   ],
+   "run": "2026-11-30_write_mutants_3"
+  },
+  {
+   "key": 274,
+   "line": 369,
+   "category": "reset_init",
+   "description": "reg_file is held in reset while debounced input UVLO is asserted, as if a brown-out wiped host configuration",
+   "reason": "A UVLO episode resets host-written thresholds, limits and CONTROL enable to defaults, and writes during UVLO are lost, which the header's register rules do not allow.",
+   "before": [
+    "    reg_file u_reg_file ( .clk(clk),",
+    "                          .rst_n(rst_n),"
+   ],
+   "after": [
+    "    reg_file u_reg_file ( .clk(clk),",
+    "                          .rst_n(rst_n & ~UVLO_sync_db),"
+   ],
+   "run": "2026-11-30_write_mutants_3"
+  },
+  {
+   "key": 275,
+   "line": 426,
+   "category": "reset_init",
+   "description": "fault_cause is held in reset while debounced UVLO is asserted, as if an input collapse invalidated the fault log",
+   "reason": "A UVLO shutdown clears the accumulated FAULT_CAUSE record and episode time, so the host reads an empty log after the fault.",
+   "before": [
+    "     fault_cause u_fault_cause (",
+    "                                .clk(clk),",
+    "                                .rst_n(rst_n),"
+   ],
+   "after": [
+    "     fault_cause u_fault_cause (",
+    "                                .clk(clk),",
+    "                                .rst_n(rst_n & ~UVLO_sync_db),"
+   ],
+   "run": "2026-11-30_write_mutants_3"
+  },
+  {
+   "key": 276,
+   "line": 267,
+   "category": "missing_case",
+   "description": "Supervisor ignores the SCR latch read-back while in S_SS, as if the start-up inrush could not be a latched state",
+   "reason": "If the SCR latch is set (external OVP) while the FSM is in soft start, the FSM no longer treats it as a hard fault and keeps ramping with the latch set, instead of shutting down.",
+   "before": [
+    "                        .spi_enable(spi_enable),",
+    "                        .latch_state(latch_stat_sync_db),"
+   ],
+   "after": [
+    "                        .spi_enable(spi_enable),",
+    "                        .latch_state(latch_stat_sync_db & ~ss_active),"
+   ],
+   "run": "2026-11-30_write_mutants_4"
+  },
+  {
+   "key": 277,
+   "line": 312,
+   "category": "missing_case",
+   "description": "strike_counter does not count a strike on a hiccup entry while the SCR already reads latched",
+   "reason": "When the SCR latch is already set, as after an external OVP trip, a hiccup entry no longer increments strike_level, so the STRIKE_LEVEL register and strike LEDs read lower than the hiccups that occurred.",
+   "before": [
+    "                                .pwm_sync(Osc_sync),",
+    "                                .hiccup_active(hiccup_active),"
+   ],
+   "after": [
+    "                                .pwm_sync(Osc_sync),",
+    "                                .hiccup_active(hiccup_active & ~latch_stat_sync_db),"
+   ],
+   "run": "2026-11-30_write_mutants_4"
+  },
+  {
+   "key": 278,
+   "line": 312,
+   "category": "wrong_event",
+   "description": "strike_counter takes its strike event from entry into S_RUN (run_active) instead of entry into S_HICCUP",
+   "reason": "A strike is counted each time the converter reaches S_RUN, so strike_level and the Red_LED1 blink rise on healthy start-ups and the latch can trip without any fault.",
+   "before": [
+    "                                .pwm_sync(Osc_sync),",
+    "                                .hiccup_active(hiccup_active),"
+   ],
+   "after": [
+    "                                .pwm_sync(Osc_sync),",
+    "                                .hiccup_active(run_active),"
+   ],
+   "run": "2026-11-30_write_mutants_4"
+  },
+  {
+   "key": 279,
+   "line": 330,
+   "category": "reset_init",
+   "description": "pwm_mask is held in reset whenever the gate driver is disabled, so its state restarts at every enable",
+   "reason": "PWM_out is forced low and the mask's internal on-time counter is cleared on every S_OFF/S_HICCUP, so the first pulse after En rises is cut or shaped differently from a free-running mask.",
+   "before": [
+    "pwm_mask u_pwm_mask ( .clk(clk),",
+    "                        .rst_n(rst_n),"
+   ],
+   "after": [
+    "pwm_mask u_pwm_mask ( .clk(clk),",
+    "                        .rst_n(rst_n & En),"
+   ],
+   "run": "2026-11-30_write_mutants_4"
+  },
+  {
+   "key": 280,
+   "line": 483,
+   "category": "reset_init",
+   "description": "The fault-log timestamp is restarted by a fresh press of the enable switch",
+   "reason": "TIME and FAULT_TIME registers drop back to zero on each switch press, though the timestamp must free-run from rst_n only.",
+   "before": [
+    "    timestamp u_timestamp       (",
+    "                                    .clk(clk),",
+    "                                    .rst_n(rst_n),"
+   ],
+   "after": [
+    "    timestamp u_timestamp       (",
+    "                                    .clk(clk),",
+    "                                    .rst_n(rst_n & ~en_switch_rise),"
+   ],
+   "run": "2026-11-30_write_mutants_4"
+  },
+  {
+   "key": 281,
+   "line": 138,
+   "category": "boundary",
+   "description": "The OTP debouncer is made symmetric at 1 ms, so its release takes 1 ms instead of the fault-flag 200 us",
+   "reason": "After an over-temperature clears, the supervisor, Red_LED2 and the status bit stay asserted 800 us longer, delaying restart.",
+   "before": [
+    "input_debounce u_OTP_sync_db (.clk(clk), .rst_n(rst_n), .flag_in(OTP_sync), .flag_out(OTP_sync_db));"
+   ],
+   "after": [
+    "input_debounce #(.ASSERT_CLKS(ms_to_clks(1)), .RELEASE_CLKS(ms_to_clks(1))) u_OTP_sync_db (.clk(clk), .rst_n(rst_n), .flag_in(OTP_sync), .flag_out(OTP_sync_db));"
+   ],
+   "run": "2026-11-30_write_mutants_4"
+  },
+  {
+   "key": 282,
+   "line": 419,
+   "category": "reset_init",
+   "description": "pwm_stats is cleared and held in reset while the CPLD's strike latch is asserted",
+   "reason": "After the strike limit latches the board off, DUTY_COUNT and the previous-period telemetry read zero instead of the last measured values the host expects to read for post-mortem.",
+   "before": [
+    "    pwm_stats u_pwm_stats ( .clk(clk),",
+    "                            .rst_n(rst_n),"
+   ],
+   "after": [
+    "    pwm_stats u_pwm_stats ( .clk(clk),",
+    "                            .rst_n(rst_n & ~latch_out),"
+   ],
+   "run": "2026-11-30_write_mutants_4"
+  },
+  {
+   "key": 283,
+   "line": 308,
+   "category": "reset_init",
+   "description": "strike_counter is cleared whenever debounced over-temperature is asserted, as if an OTP shutdown earned a fresh set of strikes",
+   "reason": "An OTP event during an episode wipes strike_level and clean-run progress, so STRIKE_LEVEL reads 0 and the latch never trips after repeated hiccups interleaved with over-temperature.",
+   "before": [
+    "strike_counter u_strike_counter ( .clk(clk),",
+    "                                .rst_n(rst_n),"
+   ],
+   "after": [
+    "strike_counter u_strike_counter ( .clk(clk),",
+    "                                .rst_n(rst_n & ~OTP_sync_db),"
+   ],
+   "run": "2026-11-30_write_mutants_4"
+  },
+  {
+   "key": 284,
+   "line": 426,
+   "category": "reset_init",
+   "description": "fault_cause is held in reset while debounced over-temperature is asserted, as if a thermal shutdown invalidated the log",
+   "reason": "An over-temperature fault is never recorded in FAULT_CAUSE and any earlier record and start time are wiped as soon as OTP asserts, which is exactly when the host needs it.",
+   "before": [
+    "     fault_cause u_fault_cause (",
+    "                                .clk(clk),",
+    "                                .rst_n(rst_n),"
+   ],
+   "after": [
+    "     fault_cause u_fault_cause (",
+    "                                .clk(clk),",
+    "                                .rst_n(rst_n & ~OTP_sync_db),"
+   ],
+   "run": "2026-11-30_write_mutants_4"
+  },
+  {
+   "key": 285,
+   "line": 294,
+   "category": "missing_case",
+   "description": "fault_arbiter only sees the valley-current comparator while PGOOD is qualified, as if overcurrent only mattered with the rail in regulation",
+   "reason": "During soft start and before PGOOD qualifies in S_RUN, overcurrent cycles are not counted, so window_trip_SS never trips and RUN overcurrent is missed until PGOOD asserts.",
+   "before": [
+    "                                .cp_sync(CP_sync),"
+   ],
+   "after": [
+    "                                .cp_sync(CP_sync & PGOOD),"
+   ],
+   "run": "2026-11-30_write_mutants_4"
+  },
+  {
+   "key": 286,
+   "line": 379,
+   "category": "missing_case",
+   "description": "reg_file's commit of a validated write is qualified by the host CONTROL enable, so staged writes are discarded while the host has disabled the converter",
+   "reason": "With spi_enable clear, a CRC-valid write (including the CONTROL write that would re-enable the converter) is never committed, so the host can no longer re-enable through the bus.",
+   "before": [
+    "                          .integrity_OK(spi_integrity_ok),"
+   ],
+   "after": [
+    "                          .integrity_OK(spi_integrity_ok & spi_enable),"
+   ],
+   "run": "2026-11-30_write_mutants_5"
+  },
+  {
+   "key": 287,
+   "line": 352,
+   "category": "reset_init",
+   "description": "spi_slave is held in reset while the CPLD's strike latch is set, as if a latched-off board needed no host link",
+   "reason": "After the strike latch trips, MISO stays low and no transaction can be received, so the host cannot read the fault record or strike level exactly when it is needed.",
+   "before": [
+    "    spi_slave u_spi_slave ( .clk(clk),",
+    "                            .rst_n(rst_n),"
+   ],
+   "after": [
+    "    spi_slave u_spi_slave ( .clk(clk),",
+    "                            .rst_n(rst_n & ~latch_out),"
+   ],
+   "run": "2026-11-30_write_mutants_5"
+  },
+  {
+   "key": 288,
+   "line": 300,
+   "category": "reset_init",
+   "description": "hiccup_timer is held in reset whenever the gate driver is disabled, forgetting that En is low throughout the hiccup cool-down it times",
+   "reason": "In S_HICCUP En is low, so the cool-down counter is held cleared and hiccup_done never asserts; the converter never retries after an overcurrent hiccup.",
+   "before": [
+    "hiccup_timer u_hiccup_timer ( .clk(clk),",
+    "                                .rst_n(rst_n),"
+   ],
+   "after": [
+    "hiccup_timer u_hiccup_timer ( .clk(clk),",
+    "                                .rst_n(rst_n & En),"
+   ],
+   "run": "2026-11-30_write_mutants_5"
+  },
+  {
+   "key": 289,
+   "line": 159,
+   "category": "protocol",
+   "description": "The SCK glitch filter releases one clock later than it asserts, so the filtered falling SCK edge is delayed one clock relative to the rising edge and to MOSI.",
+   "reason": "SCK falling edges, where MISO shifts, and the filtered SCK high time no longer match the MOSI and CS filter delays. The header requires identical symmetric filters, so MISO bit timing and edge alignment with MOSI change on every transaction.",
+   "before": [
+    "    input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS), .RELEASE_CLKS(SPI_FILTER_CLKS), .RESET_VALUE(1'b0))",
+    "        u_sck_filt  (.clk(clk), .rst_n(rst_n), .flag_in(sck_sync),  .flag_out(sck_filt));"
+   ],
+   "after": [
+    "    input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS), .RELEASE_CLKS(SPI_FILTER_CLKS + 1), .RESET_VALUE(1'b0))",
+    "        u_sck_filt  (.clk(clk), .rst_n(rst_n), .flag_in(sck_sync),  .flag_out(sck_filt));"
+   ],
+   "run": "2026-11-30_write_mutants_5"
+  },
+  {
+   "key": 290,
+   "line": 165,
+   "category": "protocol",
+   "description": "The MOSI glitch filter asserts one clock later than it releases, so rising data bits are delayed one clock more than falling ones relative to the filtered SCK.",
+   "reason": "A 1 bit on MOSI reaches spi_slave one clock later than a 0 bit, so the data skews against the SCK sample edge. A transaction with a 0-to-1 data transition sampled near the edge can read the wrong bit or fail CRC.",
+   "before": [
+    "    input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS), .RELEASE_CLKS(SPI_FILTER_CLKS), .RESET_VALUE(1'b0))",
+    "        u_mosi_filt (.clk(clk), .rst_n(rst_n), .flag_in(mosi_sync), .flag_out(mosi_filt));"
+   ],
+   "after": [
+    "    input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS + 1), .RELEASE_CLKS(SPI_FILTER_CLKS), .RESET_VALUE(1'b0))",
+    "        u_mosi_filt (.clk(clk), .rst_n(rst_n), .flag_in(mosi_sync), .flag_out(mosi_filt));"
+   ],
+   "run": "2026-11-30_write_mutants_5"
+  },
+  {
+   "key": 291,
+   "line": 309,
+   "category": "reset_init",
+   "description": "strike_counter is cleared whenever debounced input UVLO is asserted, as if an input collapse earned a fresh set of strikes.",
+   "reason": "STRIKE_LEVEL and the clean-run streak are wiped by any UVLO shutdown, so repeated hiccups interleaved with input sags never reach the strike limit and latch.",
+   "before": [
+    "                                .rst_n(rst_n),",
+    "                                .max_strikes(max_strikes),"
+   ],
+   "after": [
+    "                                .rst_n(rst_n & ~UVLO_sync_db),",
+    "                                .max_strikes(max_strikes),"
+   ],
+   "run": "2026-11-30_write_mutants_5"
+  },
+  {
+   "key": 292,
+   "line": 491,
+   "category": "priority",
+   "description": "fault_LED shows input undervoltage only when no over-temperature is present, so over-temperature outranks UVLO on the indicators",
+   "reason": "When debounced OTP and UVLO are both asserted, Red_LED3 stays dark although the input is in undervoltage; the LEDs are meant to show every fault present.",
+   "before": [
+    "fault_LED u_fault_LED       (   .clk(clk),",
+    "                                .rst_n(rst_n),",
+    "                                .otp_state(OTP_sync_db),",
+    "                                .uvlo_state(UVLO_sync_db),"
+   ],
+   "after": [
+    "fault_LED u_fault_LED       (   .clk(clk),",
+    "                                .rst_n(rst_n),",
+    "                                .otp_state(OTP_sync_db),",
+    "                                .uvlo_state(UVLO_sync_db & ~OTP_sync_db),"
+   ],
+   "run": "2026-11-30_write_mutants_5"
+  },
+  {
+   "key": 293,
+   "line": 427,
+   "category": "priority",
+   "description": "fault_cause records over-temperature only when UVLO is not also asserted, as if UVLO outranked OTP in the fault log",
+   "reason": "When OTP and UVLO assert together, the OTP bit is never set in FAULT_CAUSE, so the one-hot record loses a real cause visible in the register.",
+   "before": [
+    "                                .clk(clk),",
+    "                                .rst_n(rst_n),",
+    "                                .otp_state(OTP_sync_db),"
+   ],
+   "after": [
+    "                                .clk(clk),",
+    "                                .rst_n(rst_n),",
+    "                                .otp_state(OTP_sync_db & ~UVLO_sync_db),"
+   ],
+   "run": "2026-11-30_write_mutants_5"
+  },
+  {
+   "key": 294,
+   "line": 472,
+   "category": "wrong_event",
+   "description": "pgood_gen is qualified on S_SS as well as S_RUN, as if the rail should be handed over as soon as it is in window during soft start",
+   "reason": "PGOOD and switch_supply can assert during soft start once the output comparator is in window for the qualifying cycles, instead of only after S_RUN is entered.",
+   "before": [
+    "                        .pgood_comp(PGOOD_comp_sync),",
+    "                        .run_active(run_active),"
+   ],
+   "after": [
+    "                        .pgood_comp(PGOOD_comp_sync),",
+    "                        .run_active(run_active | ss_active),"
+   ],
+   "run": "2026-11-30_write_mutants_6"
+  },
+  {
+   "key": 295,
+   "line": 267,
+   "category": "missing_case",
+   "description": "Supervisor ignores the SCR latch read-back while in S_OFF, so a latched SCR no longer blocks the start-up check",
+   "reason": "With the SCR latched and the enable asserted, the FSM leaves S_OFF into S_SS (state_out and En briefly change) instead of staying off.",
+   "before": [
+    "                        .spi_enable(spi_enable),",
+    "                        .latch_state(latch_stat_sync_db),"
+   ],
+   "after": [
+    "                        .spi_enable(spi_enable),",
+    "                        .latch_state(latch_stat_sync_db & (sup_state != S_OFF)),"
+   ],
+   "run": "2026-11-30_write_mutants_6"
+  },
+  {
+   "key": 296,
+   "line": 267,
+   "category": "missing_case",
+   "description": "Supervisor ignores the SCR latch read-back while in S_RUN, so an external latch (OVP) does not move the FSM out of S_RUN",
+   "reason": "If the SCR fires during S_RUN, En is still dropped combinationally but the FSM state stays S_RUN, so STATUS state, run_active, PGOOD and LEDs keep reporting running.",
+   "before": [
+    "                        .spi_enable(spi_enable),",
+    "                        .latch_state(latch_stat_sync_db),"
+   ],
+   "after": [
+    "                        .spi_enable(spi_enable),",
+    "                        .latch_state(latch_stat_sync_db & (sup_state != S_RUN)),"
+   ],
+   "run": "2026-11-30_write_mutants_6"
+  },
+  {
+   "key": 297,
+   "line": 294,
+   "category": "missing_case",
+   "description": "fault_arbiter's soft-start window is only armed on the first start (no strikes outstanding), forgetting the retry ramps after a hiccup",
+   "reason": "During a soft-start retry with strikes outstanding the soft-start overcurrent window never counts or trips, so S_SS overcurrent does not cause a hiccup and FCOUNT_SS stays clear.",
+   "before": [
+    "                                .cp_sync(CP_sync),",
+    "                                .ss_active(ss_active),"
+   ],
+   "after": [
+    "                                .cp_sync(CP_sync),",
+    "                                .ss_active(ss_active & (strike_level == '0)),"
+   ],
+   "run": "2026-11-30_write_mutants_6"
+  },
+  {
+   "key": 298,
+   "line": 358,
+   "category": "missing_case",
+   "description": "Register read data reaches spi_slave only while the host CONTROL enable is set, so reads return zero once the host has disabled the converter",
+   "reason": "After the host clears the CONTROL enable, every register read (status, telemetry, fault record, and CONTROL itself) returns 0x00 on MISO instead of the register value, so the host cannot read back or re-enable.",
+   "before": [
+    "                            .sdio_oe(sdio_oe),",
+    "                            .addr(spi_addr),",
+    "                            .wr_en(spi_wr_en),",
+    "                            .wdata(spi_wdata),",
+    "                            .rdata(spi_rdata),"
+   ],
+   "after": [
+    "                            .sdio_oe(sdio_oe),",
+    "                            .addr(spi_addr),",
+    "                            .wr_en(spi_wr_en),",
+    "                            .wdata(spi_wdata),",
+    "                            .rdata(spi_rdata & {8{spi_enable}}),"
+   ],
+   "run": "2026-11-30_write_mutants_6"
+  },
+  {
+   "key": 299,
+   "line": 372,
+   "category": "missing_case",
+   "description": "Host register writes are ignored once the CPLD's strike latch has tripped, as if a latched-off board were locked against configuration",
+   "reason": "After strike_counter asserts latch_out, host writes (CONTROL, thresholds, hiccup base) no longer reach reg_file, whereas the design accepts them in any state.",
+   "before": [
+    "                          // host access port",
+    "                          .addr(spi_addr),",
+    "                          .wr_en(spi_wr_en),"
+   ],
+   "after": [
+    "                          // host access port",
+    "                          .addr(spi_addr),",
+    "                          .wr_en(spi_wr_en & ~latch_out),"
+   ],
+   "run": "2026-11-30_write_mutants_6"
+  },
+  {
+   "key": 300,
+   "line": 266,
+   "category": "priority",
+   "description": "The host CONTROL disable is ignored while the supervisor is in S_RUN and only honoured in the other states, as if a running converter should not be stopped by the host.",
+   "reason": "If the host clears CONTROL enable while the converter is running, the FSM should leave S_RUN and drop En; with the fault the converter keeps running (En, PWM_out, PGOOD, LEDs differ) until another event stops it.",
+   "before": [
+    "                        .en_SW(en_from_switch_sync_db),",
+    "                        .spi_enable(spi_enable),"
+   ],
+   "after": [
+    "                        .en_SW(en_from_switch_sync_db),",
+    "                        .spi_enable(spi_enable | run_active),"
+   ],
+   "run": "2026-11-30_write_mutants_6"
+  },
+  {
+   "key": 301,
+   "line": 472,
+   "category": "missing_case",
+   "description": "pgood_gen's rail-in-window input is also masked by the debounced input UVLO, as if an input-rail collapse had to drop power-good itself.",
+   "reason": "While debounced UVLO is asserted in S_RUN (before the FSM reacts or whenever it is high), PGOOD and switch_supply drop even though the output window comparator reports the rail in regulation, and the qualification count restarts.",
+   "before": [
+    "                        .pgood_comp(PGOOD_comp_sync),"
+   ],
+   "after": [
+    "                        .pgood_comp(PGOOD_comp_sync & ~UVLO_sync_db),"
+   ],
+   "run": "2026-11-30_write_mutants_6"
+  },
+  {
+   "key": 302,
+   "line": 526,
+   "category": "missing_case",
+   "description": "The housekeeping changeover drive is dropped whenever the CPLD's strike latch is set, as if a latched board should hand back the supply regardless of PGOOD",
+   "reason": "After the strike limit trips, latch_out is high; switch_supply differs from PGOOD in any case where the rail is still qualified, though the header says the two carry the same value.",
+   "before": [
+    "assign switch_supply = PGOOD;"
+   ],
+   "after": [
+    "assign switch_supply = PGOOD & ~latch_out;"
+   ],
+   "run": "2026-11-30_write_mutants_7"
+  },
+  {
+   "key": 303,
+   "line": 472,
+   "category": "wrong_event",
+   "description": "pgood_gen's 'regulating' qualifier also holds through the hiccup cool-down, as if the rail were still good while cooling",
+   "reason": "After a fault sends the FSM to S_HICCUP, PGOOD and switch_supply stay asserted while the comparator reads in-window instead of dropping immediately, so the hand-back is delayed.",
+   "before": [
+    "                        .pgood_comp(PGOOD_comp_sync),",
+    "                        .run_active(run_active),"
+   ],
+   "after": [
+    "                        .pgood_comp(PGOOD_comp_sync),",
+    "                        .run_active(run_active | hiccup_active),"
+   ],
+   "run": "2026-11-30_write_mutants_7"
+  },
+  {
+   "key": 304,
+   "line": 242,
+   "category": "sequencing",
+   "description": "The switch-press edge detector's delayed copy only updates while the host CONTROL enable is set, so it goes stale while the host has disabled the converter",
+   "reason": "While the host has disabled the converter with the switch on, the delayed copy stays 0 and en_switch_rise pulses every clock, so reg_file re-enables spi_enable at once and the host disable cannot stick.",
+   "before": [
+    "            en_from_switch_sync_db_d <= en_from_switch_sync_db;"
+   ],
+   "after": [
+    "            if (spi_enable) begin",
+    "                en_from_switch_sync_db_d <= en_from_switch_sync_db;",
+    "            end"
+   ],
+   "run": "2026-11-30_write_mutants_7"
+  },
+  {
+   "key": 305,
+   "line": 269,
+   "category": "priority",
+   "description": "Over-temperature is masked at the supervisor whenever debounced UVLO is also asserted, as if UVLO outranked OTP",
+   "reason": "With both OTP and UVLO asserted the FSM sees only UVLO, so when UVLO clears while OTP persists the OTP handling is delayed, and any OTP-specific exit or start-up block is lost during the overlap.",
+   "before": [
+    "                        .OTP(OTP_sync_db),"
+   ],
+   "after": [
+    "                        .OTP(OTP_sync_db & ~UVLO_sync_db),"
+   ],
+   "run": "2026-11-30_write_mutants_7"
+  },
+  {
+   "key": 306,
+   "line": 419,
+   "category": "reset_init",
+   "description": "pwm_stats is cleared while the host CONTROL enable is clear, as if a host-disabled converter had no measurements worth keeping",
+   "reason": "After the host writes CONTROL to disable the converter, DUTY_COUNT and PREV_PERIOD read zero instead of the last measurement.",
+   "before": [
+    "    pwm_stats u_pwm_stats ( .clk(clk),",
+    "                            .rst_n(rst_n),"
+   ],
+   "after": [
+    "    pwm_stats u_pwm_stats ( .clk(clk),",
+    "                            .rst_n(rst_n & spi_enable),"
+   ],
+   "run": "2026-11-30_write_mutants_7"
+  },
+  {
+   "key": 307,
+   "line": 426,
+   "category": "reset_init",
+   "description": "fault_cause's record and episode time are cleared whenever the host CONTROL enable is clear",
+   "reason": "A fault logged before the host disables the converter is wiped, so FAULT_CAUSE and FTIME read zero when the host reads them afterwards.",
+   "before": [
+    "     fault_cause u_fault_cause (",
+    "                                .clk(clk),",
+    "                                .rst_n(rst_n),"
+   ],
+   "after": [
+    "     fault_cause u_fault_cause (",
+    "                                .clk(clk),",
+    "                                .rst_n(rst_n & spi_enable),"
+   ],
+   "run": "2026-11-30_write_mutants_7"
+  },
+  {
+   "key": 308,
+   "line": 491,
+   "category": "reset_init",
+   "description": "fault_LED is held in reset while the host CONTROL enable is clear, so the indicators go dark on a host disable",
+   "reason": "With an OTP, UVLO or latch condition present and the host having disabled the converter, Red_LED1-3 and the strike blink are dark instead of showing the live fault.",
+   "before": [
+    "fault_LED u_fault_LED       (   .clk(clk),",
+    "                                .rst_n(rst_n),"
+   ],
+   "after": [
+    "fault_LED u_fault_LED       (   .clk(clk),",
+    "                                .rst_n(rst_n & spi_enable),"
+   ],
+   "run": "2026-11-30_write_mutants_7"
+  },
+  {
+   "key": 309,
+   "line": 483,
+   "category": "reset_init",
+   "description": "The fault-log timestamp restarts whenever the host CONTROL enable is clear, though it must free-run from rst_n",
+   "reason": "TIME registers and later episode start times restart from zero after a host disable, instead of continuing.",
+   "before": [
+    "    timestamp u_timestamp       (",
+    "                                    .clk(clk),",
+    "                                    .rst_n(rst_n),"
+   ],
+   "after": [
+    "    timestamp u_timestamp       (",
+    "                                    .clk(clk),",
+    "                                    .rst_n(rst_n & spi_enable),"
+   ],
+   "run": "2026-11-30_write_mutants_7"
+  },
+  {
+   "key": 310,
+   "line": 330,
+   "category": "reset_init",
+   "description": "pwm_mask is held in reset while the host CONTROL enable is clear, so its masking state restarts at each host re-enable",
+   "reason": "PWM_out is forced low whenever the host has disabled the converter, and the first pulse after re-enable is cut differently from a free-running mask.",
+   "before": [
+    "pwm_mask u_pwm_mask ( .clk(clk),",
+    "                        .rst_n(rst_n),"
+   ],
+   "after": [
+    "pwm_mask u_pwm_mask ( .clk(clk),",
+    "                        .rst_n(rst_n & spi_enable),"
+   ],
+   "run": "2026-11-30_write_mutants_7"
   }
  ],
  "unit": "pmic_top",
  "file": "rtl-systemverilog/pmic_top.sv",
- "last_key": 239
+ "last_key": 310
 }

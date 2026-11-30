@@ -1,0 +1,87 @@
+[
+ {
+  "proposal": {
+   "line": 133,
+   "before": [
+    "                 .RELEASE_CLKS(ms_to_clks(20)),"
+   ],
+   "after": [
+    "                 .RELEASE_CLKS(ms_to_clks(2)),"
+   ],
+   "category": "boundary",
+   "description": "The enable switch debouncer releases after 2 ms instead of the symmetric 20 ms, while it still asserts after 20 ms.",
+   "reason": "A switch-off or contact bounce lasting 2 to 20 ms now drops the debounced enable, and En follows. With the symmetric 20 ms filter the converter would have kept running."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.133.AIM.243"
+ },
+ {
+  "proposal": {
+   "line": 269,
+   "before": [
+    "                        .OTP(OTP_sync_db),"
+   ],
+   "after": [
+    "                        .OTP(OTP_sync_db & ~ss_active),"
+   ],
+   "category": "missing_case",
+   "description": "The supervisor ignores debounced over-temperature while in S_SS, so the rule is applied in every state except soft start.",
+   "reason": "An OTP assertion during soft start no longer shuts the converter down. The FSM carries on to S_RUN, where it finally reacts, so En stays high during the ramp."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.269.AIM.244"
+ },
+ {
+  "proposal": {
+   "line": 273,
+   "before": [
+    "                        .UVLO(UVLO_sync_db),"
+   ],
+   "after": [
+    "                        .UVLO(UVLO_sync_db & ~hiccup_active),"
+   ],
+   "category": "missing_case",
+   "description": "The supervisor ignores debounced UVLO during the S_HICCUP cool-down, as if the gate were already off and UVLO did not matter there.",
+   "reason": "UVLO asserted during the cool-down is not seen by the FSM. It exits to soft start into an undervoltage input instead of going to S_OFF."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.273.AIM.245"
+ },
+ {
+  "proposal": {
+   "line": 309,
+   "before": [
+    "                                .rst_n(rst_n),"
+   ],
+   "after": [
+    "                                .rst_n(rst_n & spi_enable),"
+   ],
+   "category": "reset_init",
+   "description": "strike_counter is also reset while the host CONTROL enable is clear, as if a host disable earned a fresh set of strikes.",
+   "reason": "A host disable clears strike_level, the clean-run streak and the latch_out drive. STRIKE_LEVEL reads zero and the CPLD trip is released, though only rst_n should clear them."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.309.AIM.246"
+ },
+ {
+  "proposal": {
+   "line": 420,
+   "before": [
+    "                            .rst_n(rst_n),"
+   ],
+   "after": [
+    "                            .rst_n(rst_n & En),"
+   ],
+   "category": "reset_init",
+   "description": "pwm_stats is held in reset whenever the gate driver is disabled, so the duty and period measurements are cleared outside switching.",
+   "reason": "DUTY_COUNT and the previous period read zero whenever En is low, such as after a fault shutdown. The header says they must stay measurable and readable through faults."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.420.AIM.247"
+ }
+]

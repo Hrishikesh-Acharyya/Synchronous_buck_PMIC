@@ -1,0 +1,36 @@
+[
+ {
+  "proposal": {
+   "line": 267,
+   "before": [
+    "                        .spi_enable(spi_enable),"
+   ],
+   "after": [
+    "                        .spi_enable(spi_enable | run_active),"
+   ],
+   "category": "priority",
+   "description": "The host CONTROL disable is ignored while the supervisor is in S_RUN and only honoured in the other states, as if a running converter should not be stopped by the host.",
+   "reason": "If the host clears CONTROL enable while the converter is running, the FSM should leave S_RUN and drop En; with the fault the converter keeps running (En, PWM_out, PGOOD, LEDs differ) until another event stops it."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.267.AIM.300"
+ },
+ {
+  "proposal": {
+   "line": 472,
+   "before": [
+    "                        .pgood_comp(PGOOD_comp_sync),"
+   ],
+   "after": [
+    "                        .pgood_comp(PGOOD_comp_sync & ~UVLO_sync_db),"
+   ],
+   "category": "missing_case",
+   "description": "pgood_gen's rail-in-window input is also masked by the debounced input UVLO, as if an input-rail collapse had to drop power-good itself.",
+   "reason": "While debounced UVLO is asserted in S_RUN (before the FSM reacts or whenever it is high), PGOOD and switch_supply drop even though the output window comparator reports the rail in regulation, and the qualification count restarts."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.472.AIM.301"
+ }
+]

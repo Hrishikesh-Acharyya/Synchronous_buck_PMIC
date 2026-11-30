@@ -1,0 +1,69 @@
+[
+ {
+  "proposal": {
+   "line": 433,
+   "before": [
+    "                                .window_trip(window_trip),"
+   ],
+   "after": [
+    "                                .window_trip(window_trip | window_trip_SS),"
+   ],
+   "category": "missing_case",
+   "description": "fault_cause's RUN overcurrent input also takes the soft-start window trip, so a soft-start overcurrent is logged as a RUN overcurrent as well",
+   "reason": "After a soft-start overcurrent hiccup, FAULT_CAUSE shows both the SS and RUN overcurrent bits where only the SS bit should be set. The record can no longer tell the two apart."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.433.AIM.240"
+ },
+ {
+  "proposal": {
+   "line": 273,
+   "before": [
+    "                        .UVLO(UVLO_sync_db),"
+   ],
+   "after": [
+    "                        .UVLO(UVLO_sync_db & ~run_active),"
+   ],
+   "category": "missing_case",
+   "description": "The supervisor ignores input undervoltage while in S_RUN, on the idea that a running converter rides through input sag",
+   "reason": "A debounced UVLO in S_RUN no longer sends the FSM out of S_RUN, so the gate driver stays enabled during an input undervoltage."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.273.AIM.241"
+ },
+ {
+  "proposal": {
+   "line": 269,
+   "before": [
+    "                        .OTP(OTP_sync_db),"
+   ],
+   "after": [
+    "                        .OTP(OTP_sync_db & ~run_active),"
+   ],
+   "category": "missing_case",
+   "description": "The supervisor ignores over-temperature while in S_RUN and acts on it only in the other states",
+   "reason": "A debounced OTP in S_RUN no longer shuts the converter down. The overtemperature protection is lost in the state where it matters most."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.269.AIM.242"
+ },
+ {
+  "proposal": {
+   "line": 267,
+   "before": [
+    "                        .latch_state(latch_stat_sync_db),"
+   ],
+   "after": [
+    "                        .latch_state(latch_stat_sync_db | latch_out),"
+   ],
+   "category": "priority",
+   "description": "The supervisor's latch input is the SCR read-back ORed with the CPLD's own trip drive, so either source counts as 'latched'",
+   "reason": "When strike_counter asserts latch_out, the FSM sees the latch before the SCR read-back has been debounced. The shutdown and the state seen at the ports therefore come earlier than the read-back allows."
+  },
+  "accepted": false,
+  "why": "the lines it replaces stand in 4 places and 'line' picks none of them"
+ }
+]

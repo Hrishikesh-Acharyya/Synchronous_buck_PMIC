@@ -1,0 +1,70 @@
+[
+ {
+  "proposal": {
+   "line": 313,
+   "before": [
+    "                                .hiccup_active(hiccup_active),"
+   ],
+   "after": [
+    "                                .hiccup_active(run_active),"
+   ],
+   "category": "wrong_event",
+   "description": "strike_counter takes its strike event from entry into S_RUN (run_active) instead of entry into S_HICCUP",
+   "reason": "A strike is counted each time the converter reaches S_RUN, so strike_level and the Red_LED1 blink rise on healthy start-ups and the latch can trip without any fault."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.313.AIM.278"
+ },
+ {
+  "proposal": {
+   "line": 331,
+   "before": [
+    "                        .rst_n(rst_n),"
+   ],
+   "after": [
+    "                        .rst_n(rst_n & En),"
+   ],
+   "category": "reset_init",
+   "description": "pwm_mask is held in reset whenever the gate driver is disabled, so its state restarts at every enable",
+   "reason": "PWM_out is forced low and the mask's internal on-time counter is cleared on every S_OFF/S_HICCUP, so the first pulse after En rises is cut or shaped differently from a free-running mask."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.331.AIM.279"
+ },
+ {
+  "proposal": {
+   "line": 485,
+   "before": [
+    "                                    .rst_n(rst_n),"
+   ],
+   "after": [
+    "                                    .rst_n(rst_n & ~en_switch_rise),"
+   ],
+   "category": "reset_init",
+   "description": "The fault-log timestamp is restarted by a fresh press of the enable switch",
+   "reason": "TIME and FAULT_TIME registers drop back to zero on each switch press, though the timestamp must free-run from rst_n only."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.485.AIM.280"
+ },
+ {
+  "proposal": {
+   "line": 138,
+   "before": [
+    "input_debounce u_OTP_sync_db (.clk(clk), .rst_n(rst_n), .flag_in(OTP_sync), .flag_out(OTP_sync_db));"
+   ],
+   "after": [
+    "input_debounce #(.ASSERT_CLKS(ms_to_clks(1)), .RELEASE_CLKS(ms_to_clks(1))) u_OTP_sync_db (.clk(clk), .rst_n(rst_n), .flag_in(OTP_sync), .flag_out(OTP_sync_db));"
+   ],
+   "category": "boundary",
+   "description": "The OTP debouncer is made symmetric at 1 ms, so its release takes 1 ms instead of the fault-flag 200 us",
+   "reason": "After an over-temperature clears, the supervisor, Red_LED2 and the status bit stay asserted 800 us longer, delaying restart."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.138.AIM.281"
+ }
+]

@@ -1,0 +1,36 @@
+[
+ {
+  "proposal": {
+   "line": 268,
+   "before": [
+    "                        .latch_state(latch_stat_sync_db),"
+   ],
+   "after": [
+    "                        .latch_state(latch_stat_sync_db & ~ss_active),"
+   ],
+   "category": "missing_case",
+   "description": "Supervisor ignores the SCR latch read-back while in S_SS, as if the start-up inrush could not be a latched state",
+   "reason": "If the SCR latch is set (external OVP) while the FSM is in soft start, the FSM no longer treats it as a hard fault and keeps ramping with the latch set, instead of shutting down."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.268.AIM.276"
+ },
+ {
+  "proposal": {
+   "line": 313,
+   "before": [
+    "                                .hiccup_active(hiccup_active),"
+   ],
+   "after": [
+    "                                .hiccup_active(hiccup_active & ~latch_stat_sync_db),"
+   ],
+   "category": "missing_case",
+   "description": "strike_counter does not count a strike on a hiccup entry while the SCR already reads latched",
+   "reason": "When the SCR latch is already set, as after an external OVP trip, a hiccup entry no longer increments strike_level, so the STRIKE_LEVEL register and strike LEDs read lower than the hiccups that occurred."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.313.AIM.277"
+ }
+]

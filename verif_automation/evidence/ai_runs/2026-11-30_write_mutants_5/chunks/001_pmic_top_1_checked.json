@@ -1,0 +1,69 @@
+[
+ {
+  "proposal": {
+   "line": 379,
+   "before": [
+    "                          .integrity_OK(spi_integrity_ok),"
+   ],
+   "after": [
+    "                          .integrity_OK(spi_integrity_ok & spi_enable),"
+   ],
+   "category": "missing_case",
+   "description": "reg_file's commit of a validated write is qualified by the host CONTROL enable, so staged writes are discarded while the host has disabled the converter",
+   "reason": "With spi_enable clear, a CRC-valid write (including the CONTROL write that would re-enable the converter) is never committed, so the host can no longer re-enable through the bus."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.379.AIM.286"
+ },
+ {
+  "proposal": {
+   "line": 353,
+   "before": [
+    "                            .rst_n(rst_n),"
+   ],
+   "after": [
+    "                            .rst_n(rst_n & ~latch_out),"
+   ],
+   "category": "reset_init",
+   "description": "spi_slave is held in reset while the CPLD's strike latch is set, as if a latched-off board needed no host link",
+   "reason": "After the strike latch trips, MISO stays low and no transaction can be received, so the host cannot read the fault record or strike level exactly when it is needed."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.353.AIM.287"
+ },
+ {
+  "proposal": {
+   "line": 301,
+   "before": [
+    "                                .rst_n(rst_n),"
+   ],
+   "after": [
+    "                                .rst_n(rst_n & En),"
+   ],
+   "category": "reset_init",
+   "description": "hiccup_timer is held in reset whenever the gate driver is disabled, forgetting that En is low throughout the hiccup cool-down it times",
+   "reason": "In S_HICCUP En is low, so the cool-down counter is held cleared and hiccup_done never asserts; the converter never retries after an overcurrent hiccup."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.301.AIM.288"
+ },
+ {
+  "proposal": {
+   "line": 365,
+   "before": [
+    "                            .integrity_ok(spi_integrity_ok),"
+   ],
+   "after": [
+    "                            .integrity_ok(spi_integrity_ok),"
+   ],
+   "category": "other",
+   "description": "placeholder",
+   "reason": "placeholder"
+  },
+  "accepted": false,
+  "why": "the lines are the same before and after"
+ }
+]
