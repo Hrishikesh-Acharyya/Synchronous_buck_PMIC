@@ -1,0 +1,36 @@
+[
+ {
+  "proposal": {
+   "line": 362,
+   "before": [
+    "                            .rdata(spi_rdata),"
+   ],
+   "after": [
+    "                            .rdata(spi_rdata & {8{spi_enable}}),"
+   ],
+   "category": "missing_case",
+   "description": "Register read data reaches spi_slave only while the host CONTROL enable is set, so reads return zero once the host has disabled the converter",
+   "reason": "After the host clears the CONTROL enable, every register read (status, telemetry, fault record, and CONTROL itself) returns 0x00 on MISO instead of the register value, so the host cannot read back or re-enable."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.362.AIM.298"
+ },
+ {
+  "proposal": {
+   "line": 374,
+   "before": [
+    "                          .wr_en(spi_wr_en),"
+   ],
+   "after": [
+    "                          .wr_en(spi_wr_en & ~latch_out),"
+   ],
+   "category": "missing_case",
+   "description": "Host register writes are ignored once the CPLD's strike latch has tripped, as if a latched-off board were locked against configuration",
+   "reason": "After strike_counter asserts latch_out, host writes (CONTROL, thresholds, hiccup base) no longer reach reg_file, whereas the design accepts them in any state."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.374.AIM.299"
+ }
+]

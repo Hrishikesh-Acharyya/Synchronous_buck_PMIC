@@ -1,0 +1,63 @@
+[
+ {
+  "proposal": {
+   "line": 483,
+   "before": [
+    "    timestamp u_timestamp       (",
+    "                                    .clk(clk),",
+    "                                    .rst_n(rst_n),"
+   ],
+   "after": [
+    "    timestamp u_timestamp       (",
+    "                                    .clk(clk),",
+    "                                    .rst_n(rst_n & ~latch_out),"
+   ],
+   "category": "reset_init",
+   "description": "The fault-log timestamp is also held in reset while the CPLD's strike latch is set, as if a latched-off board had no further need of time.",
+   "reason": "After the strike limit trips the latch, TIME_0..2 read 0 and stop counting instead of continuing to free-run until rst_n, so the host sees a frozen timebase."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.485.AIM.248"
+ },
+ {
+  "proposal": {
+   "line": 426,
+   "before": [
+    "     fault_cause u_fault_cause (",
+    "                                .clk(clk),",
+    "                                .rst_n(rst_n),"
+   ],
+   "after": [
+    "     fault_cause u_fault_cause (",
+    "                                .clk(clk),",
+    "                                .rst_n(rst_n & ~latch_out),"
+   ],
+   "category": "reset_init",
+   "description": "The fault record is cleared and held while the CPLD's strike latch is set, as if latching ended the fault episode.",
+   "reason": "When strike_counter latches, FAULT_CAUSE and FAULT_TIME read zero, so the record of the faults that caused the latch is lost exactly when the host needs it."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.428.AIM.249"
+ },
+ {
+  "proposal": {
+   "line": 312,
+   "before": [
+    "                                .pwm_sync(Osc_sync),",
+    "                                .hiccup_active(hiccup_active),"
+   ],
+   "after": [
+    "                                .pwm_sync(~Osc_sync),",
+    "                                .hiccup_active(hiccup_active),"
+   ],
+   "category": "wrong_event",
+   "description": "strike_counter is given the inverted modulator PWM, so its clean-run cycles are counted at the high-side turn-on edge instead of at the end of each pulse.",
+   "reason": "In S_RUN the clean-run streak completes about one pulse width earlier or later, so STRIKE_LEVEL clears and Red_LED1 stops blinking at a different time."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.312.AIM.250"
+ }
+]

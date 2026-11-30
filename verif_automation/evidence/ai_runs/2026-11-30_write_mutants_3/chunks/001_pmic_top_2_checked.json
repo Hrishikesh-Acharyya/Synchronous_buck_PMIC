@@ -1,0 +1,87 @@
+[
+ {
+  "proposal": {
+   "line": 315,
+   "before": [
+    "                                .window_trip(window_trip),"
+   ],
+   "after": [
+    "                                .window_trip(window_trip_SS),"
+   ],
+   "category": "wrong_event",
+   "description": "strike_counter's clean-run streak is broken by the soft-start window trip instead of the RUN window trip",
+   "reason": "In S_RUN the clean-run streak is no longer broken by a RUN overcurrent window trip, so strikes are cleared after an overcurrent episode that should have reset the streak. The frozen soft-start trip can break the streak instead."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.315.AIM.268"
+ },
+ {
+  "proposal": {
+   "line": 288,
+   "before": [
+    "                                .rst_n(rst_n),"
+   ],
+   "after": [
+    "                                .rst_n(rst_n & ~latch_out),"
+   ],
+   "category": "reset_init",
+   "description": "fault_arbiter is held in reset while the CPLD's strike latch is set",
+   "reason": "After the strike latch trips, FCOUNT_RUN, FCOUNT_SS and the window trips are cleared. The host can no longer read the overcurrent counts that caused the latch."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.288.AIM.269"
+ },
+ {
+  "proposal": {
+   "line": 370,
+   "before": [
+    "                          .rst_n(rst_n),"
+   ],
+   "after": [
+    "                          .rst_n(rst_n & ~latch_out),"
+   ],
+   "category": "reset_init",
+   "description": "reg_file is reset whenever the CPLD's strike latch is set, as if a latch-off were a full reset",
+   "reason": "After a strike latch, host-written trip, strike, on-time, hiccup and clean-run settings and the CONTROL enable revert to defaults. Staged writes are lost, and the host can no longer read the state as configured."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.370.AIM.270"
+ },
+ {
+  "proposal": {
+   "line": 362,
+   "before": [
+    "                            .rdata(spi_rdata),"
+   ],
+   "after": [
+    "                            .rdata({spi_rdata[3:0], spi_rdata[7:4]}),"
+   ],
+   "category": "protocol",
+   "description": "Register read data reaches spi_slave with its nibbles swapped",
+   "reason": "Every host read returns each byte with high and low nibbles exchanged on MISO. Symmetric values such as 0x00 or 0xFF are unaffected."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.362.AIM.271"
+ },
+ {
+  "proposal": {
+   "line": 375,
+   "before": [
+    "                          .wdata(spi_wdata),"
+   ],
+   "after": [
+    "                          .wdata({spi_wdata[3:0], spi_wdata[7:4]}),"
+   ],
+   "category": "protocol",
+   "description": "Host write data reaches reg_file with its nibbles swapped",
+   "reason": "Every register write stores the byte with its nibbles exchanged. Any write whose nibbles differ lands with a different value, and the key bytes no longer match."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.375.AIM.272"
+ }
+]

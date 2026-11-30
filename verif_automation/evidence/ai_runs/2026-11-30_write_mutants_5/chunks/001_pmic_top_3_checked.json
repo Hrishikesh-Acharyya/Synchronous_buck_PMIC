@@ -1,0 +1,52 @@
+[
+ {
+  "proposal": {
+   "line": 373,
+   "before": [
+    "                          .addr(spi_addr),"
+   ],
+   "after": [
+    "                          .addr({spi_addr[6:1], 1'b0}),"
+   ],
+   "category": "field",
+   "description": "reg_file's register address has its least significant bit forced to 0, so odd registers alias onto the even register below them",
+   "reason": "Any host read or write to an odd address (e.g. FCOUNT_RUN 0x15, TIME_1 0x19, FAULT_CAUSE 0x1D) reaches the even register instead, changing read data and write targets."
+  },
+  "accepted": false,
+  "why": "make lint already catches it: make lint: UNUSEDSIGNAL"
+ },
+ {
+  "proposal": {
+   "line": 494,
+   "before": [
+    "                                .uvlo_state(UVLO_sync_db),"
+   ],
+   "after": [
+    "                                .uvlo_state(UVLO_sync_db & ~OTP_sync_db),"
+   ],
+   "category": "priority",
+   "description": "fault_LED shows input undervoltage only when no over-temperature is present, so over-temperature outranks UVLO on the indicators",
+   "reason": "When debounced OTP and UVLO are both asserted, Red_LED3 stays dark although the input is in undervoltage; the LEDs are meant to show every fault present."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.494.AIM.292"
+ },
+ {
+  "proposal": {
+   "line": 429,
+   "before": [
+    "                                .otp_state(OTP_sync_db),"
+   ],
+   "after": [
+    "                                .otp_state(OTP_sync_db & ~UVLO_sync_db),"
+   ],
+   "category": "priority",
+   "description": "fault_cause records over-temperature only when UVLO is not also asserted, as if UVLO outranked OTP in the fault log",
+   "reason": "When OTP and UVLO assert together, the OTP bit is never set in FAULT_CAUSE, so the one-hot record loses a real cause visible in the register."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.429.AIM.293"
+ }
+]

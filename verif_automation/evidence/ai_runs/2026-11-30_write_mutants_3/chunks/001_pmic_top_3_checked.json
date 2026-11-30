@@ -1,0 +1,53 @@
+[
+ {
+  "proposal": {
+   "line": 492,
+   "before": [
+    "                                .rst_n(rst_n),"
+   ],
+   "after": [
+    "                                .rst_n(rst_n & ~latch_out),"
+   ],
+   "category": "reset_init",
+   "description": "fault_LED is held in reset while the CPLD's strike latch is set, as if latching ended the indication",
+   "reason": "Once strike_counter latches, the latch and strike LEDs (Red_LED2/3) are cleared and held dark exactly when they must show the latched-off fault."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.492.AIM.273"
+ },
+ {
+  "proposal": {
+   "line": 370,
+   "before": [
+    "                          .rst_n(rst_n),"
+   ],
+   "after": [
+    "                          .rst_n(rst_n & ~UVLO_sync_db),"
+   ],
+   "category": "reset_init",
+   "description": "reg_file is held in reset while debounced input UVLO is asserted, as if a brown-out wiped host configuration",
+   "reason": "A UVLO episode resets host-written thresholds, limits and CONTROL enable to defaults, and writes during UVLO are lost, which the header's register rules do not allow."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.370.AIM.274"
+ },
+ {
+  "proposal": {
+   "line": 428,
+   "before": [
+    "                                .rst_n(rst_n),"
+   ],
+   "after": [
+    "                                .rst_n(rst_n & ~UVLO_sync_db),"
+   ],
+   "category": "reset_init",
+   "description": "fault_cause is held in reset while debounced UVLO is asserted, as if an input collapse invalidated the fault log",
+   "reason": "A UVLO shutdown clears the accumulated FAULT_CAUSE record and episode time, so the host reads an empty log after the fault."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.428.AIM.275"
+ }
+]

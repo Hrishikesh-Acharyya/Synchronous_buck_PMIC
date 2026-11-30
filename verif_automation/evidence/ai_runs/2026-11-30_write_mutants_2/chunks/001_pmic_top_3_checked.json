@@ -1,0 +1,70 @@
+[
+ {
+  "proposal": {
+   "line": 374,
+   "before": [
+    "                          .wr_en(spi_wr_en),"
+   ],
+   "after": [
+    "                          .wr_en(spi_wr_en & spi_enable),"
+   ],
+   "category": "missing_case",
+   "description": "Host register writes are only accepted while the host CONTROL enable is set, so a host that disabled the converter cannot write any register.",
+   "reason": "After the host clears CONTROL enable, a later write (including the one that would set it again) never reaches reg_file, so the converter stays disabled until the switch press restores it."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.374.AIM.256"
+ },
+ {
+  "proposal": {
+   "line": 323,
+   "before": [
+    "                                .run_active(run_active),"
+   ],
+   "after": [
+    "                                .run_active(ss_active),"
+   ],
+   "category": "wrong_event",
+   "description": "soft_start's 'running' hold input is fed ss_active instead of run_active, so the ramped ceiling is not held in S_RUN.",
+   "reason": "On reaching S_RUN the ceiling and SS_done fall back to the floor, so PWM_out's on-time is limited to the minimum instead of the ramped ceiling."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.323.AIM.257"
+ },
+ {
+  "proposal": {
+   "line": 312,
+   "before": [
+    "                                .pwm_sync(Osc_sync),"
+   ],
+   "after": [
+    "                                .pwm_sync(Osc_in),"
+   ],
+   "category": "protocol",
+   "description": "strike_counter's clean-run cycle counter is fed the raw asynchronous Osc_in pin instead of the synchronised modulator PWM.",
+   "reason": "The clean-run cycle edge is detected on an unsynchronised input, so clean-run counting and the clearing of strikes shift by a clock or two and can differ if Osc_in changes near a clk edge."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.312.AIM.258"
+ },
+ {
+  "proposal": {
+   "line": 356,
+   "before": [
+    "                            .sdio_in(mosi_filt),"
+   ],
+   "after": [
+    "                            .sdio_in(~mosi_filt),"
+   ],
+   "category": "protocol",
+   "description": "spi_slave is given inverted MOSI, as if the data line were active low.",
+   "reason": "Every address and data bit the slave samples is flipped, so CRC checks fail on writes and reads return the wrong register."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.356.AIM.259"
+ }
+]

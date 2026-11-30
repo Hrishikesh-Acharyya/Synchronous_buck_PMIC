@@ -1,0 +1,70 @@
+[
+ {
+  "proposal": {
+   "line": 269,
+   "before": [
+    "                        .OTP(OTP_sync_db),"
+   ],
+   "after": [
+    "                        .OTP(OTP_sync_db & (sup_state != S_OFF)),"
+   ],
+   "category": "missing_case",
+   "description": "The supervisor ignores debounced over-temperature while in S_OFF, so the start-up check against OTP is lost.",
+   "reason": "With OTP asserted and the enable on, S_OFF no longer refuses to leave; the FSM enters S_SS and only drops back on the next clock, so sup_state/En glitch instead of staying off."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.269.AIM.252"
+ },
+ {
+  "proposal": {
+   "line": 273,
+   "before": [
+    "                        .UVLO(UVLO_sync_db),"
+   ],
+   "after": [
+    "                        .UVLO(UVLO_sync_db & (sup_state != S_OFF)),"
+   ],
+   "category": "missing_case",
+   "description": "The supervisor ignores debounced UVLO while in S_OFF, so an undervoltaged input no longer blocks start-up.",
+   "reason": "With UVLO asserted and the enable on, the FSM leaves S_OFF into S_SS, driving En/state for a clock before UVLO sends it back, instead of holding off."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.273.AIM.253"
+ },
+ {
+  "proposal": {
+   "line": 296,
+   "before": [
+    "                                .run_active(run_active),"
+   ],
+   "after": [
+    "                                .run_active(run_active | ss_active),"
+   ],
+   "category": "missing_case",
+   "description": "fault_arbiter's RUN window also samples during S_SS, so soft-start valley overcurrent cycles also go into the RUN window.",
+   "reason": "During soft start FCOUNT_RUN counts and window_trip can assert at the stricter RUN threshold, so OC is logged in FAULT_CAUSE and the strike counter sees a trip that should only be a soft-start trip."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.296.AIM.254"
+ },
+ {
+  "proposal": {
+   "line": 132,
+   "before": [
+    "input_debounce #(.ASSERT_CLKS (ms_to_clks(20)),"
+   ],
+   "after": [
+    "input_debounce #(.ASSERT_CLKS (ms_to_clks(2)),"
+   ],
+   "category": "boundary",
+   "description": "The enable switch debouncer asserts after 2 ms while it still releases after 20 ms.",
+   "reason": "A switch bounce or press of 2 to 20 ms now enables the converter (S_OFF to S_SS, status bit set), where the symmetric 20 ms qualification should reject it."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.132.AIM.255"
+ }
+]
