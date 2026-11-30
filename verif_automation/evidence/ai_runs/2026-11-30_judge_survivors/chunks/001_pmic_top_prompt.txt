@@ -1,0 +1,395 @@
+# Task: triage mutants
+
+You are helping with mutation testing of a hardware design written in
+SystemVerilog. A mutant is the design with one small edit made to one line.
+Before any mutant is simulated, you sort them: which edits can change what
+the module does, and which cannot.
+
+## What you are given
+
+- This file.
+- A list of mutants of **one module**, as JSON: for each, its `id`, the
+  `line` it is on, the `operator` that made it, a `description`, and the line
+  `before` and `after` the edit.
+- Read access to the RTL in `rtl-systemverilog/`. Read the module's own file
+  in full before judging anything. Read `pkg/pmic_types_pkg.sv` for constants
+  and types. You may read other RTL files when a mutant's meaning depends on
+  them.
+
+You cannot edit files, run commands or simulations, or reach the network, and
+you do not need to. The testbenches and checkers are deliberately not
+readable: your judgement is about the design, not about what the tests would
+catch.
+
+## The question, for each mutant
+
+Can this edit change the module's behaviour as seen at its **ports** - any
+output, on any clock edge, in any state the module can reach, for any input
+sequence the module's header does not rule out?
+
+- **`plausible`** - yes, or you are not certain it cannot. This is the
+  default. Every plausible mutant will be simulated.
+- **`equivalent`** - no. The edit changes nothing that can be observed. Use
+  this only when you can give the specific argument, for example:
+  - the edited code can never execute (say which condition is never true, and
+    why);
+  - the edited value is never used, or is overwritten before anything reads
+    it;
+  - the two forms are the same under an invariant of the module (state the
+    invariant and the lines that establish it).
+
+## Rules
+
+1. **When in doubt, `plausible`.** Calling a real behaviour change
+   "equivalent" hides a possible gap in the verification; calling an
+   equivalent mutant "plausible" only costs a simulation. The first mistake
+   is much worse than the second.
+2. Judge the module **as written, with the parameter values this design
+   uses** (the defaults in its header and the package). Do not assume
+   anything about the inputs beyond what the module's header states.
+3. An edit to a reset value, a counter bound, a comparison or a state
+   transition is almost always plausible. Do not argue such a mutant away
+   with "this case is unlikely" - unlikely is still reachable.
+4. `confidence` is how sure you are of the verdict: `high` only if you could
+   defend the argument line by line; otherwise `medium` or `low`. Only an
+   `equivalent` verdict with `high` confidence keeps a mutant out of
+   simulation - and those are audited by simulating them anyway.
+5. `reason` is one or two sentences, specific to this mutant, naming line
+   numbers. Not "this is a standard mutation".
+6. Give exactly one verdict for every `id` in the list, and no others.
+
+## Output
+
+Return only the structured result: a `verdicts` array, one object per mutant,
+with `id`, `verdict`, `confidence` and `reason`.
+
+## The module
+
+`pmic_top`, in `rtl-systemverilog/pmic_top.sv`.
+
+## The mutants
+
+```json
+[
+ {
+  "id": "pmic_top.96.AIM.11",
+  "line": 96,
+  "operator": "AIM",
+  "description": "The PWM synchroniser gets the fault inputs' fail-safe-high reset value, as if the PWM were a fault flag",
+  "before": "input_sync u_osc_sync (.clk(clk), .rst_n(rst_n), .async_in(Osc_in), .sync_out(Osc_sync));",
+  "after": "input_sync #(.RESET_VALUE(1'b1)) u_osc_sync (.clk(clk), .rst_n(rst_n), .async_in(Osc_in), .sync_out(Osc_sync));"
+ },
+ {
+  "id": "pmic_top.97.CST.1",
+  "line": 97,
+  "operator": "CST",
+  "description": "u_cp_sync parameter RESET_VALUE: 1'b1 -> 1'b0",
+  "before": "input_sync #(.RESET_VALUE(1'b1)) u_cp_sync (.clk(clk), .rst_n(rst_n), .async_in(CP_trig), .sync_out(CP_sync));",
+  "after": "input_sync #(.RESET_VALUE(1'b0)) u_cp_sync (.clk(clk), .rst_n(rst_n), .async_in(CP_trig), .sync_out(CP_sync));"
+ },
+ {
+  "id": "pmic_top.98.CST.1",
+  "line": 98,
+  "operator": "CST",
+  "description": "u_otp_sync parameter RESET_VALUE: 1'b1 -> 1'b0",
+  "before": "input_sync #(.RESET_VALUE(1'b1)) u_otp_sync (.clk(clk), .rst_n(rst_n), .async_in(OTP_trig), .sync_out(OTP_sync));",
+  "after": "input_sync #(.RESET_VALUE(1'b0)) u_otp_sync (.clk(clk), .rst_n(rst_n), .async_in(OTP_trig), .sync_out(OTP_sync));"
+ },
+ {
+  "id": "pmic_top.99.CST.1",
+  "line": 99,
+  "operator": "CST",
+  "description": "u_uvlo_sync parameter RESET_VALUE: 1'b1 -> 1'b0",
+  "before": "input_sync #(.RESET_VALUE(1'b1)) u_uvlo_sync (.clk(clk), .rst_n(rst_n), .async_in(UVLO_trig), .sync_out(UVLO_sync));",
+  "after": "input_sync #(.RESET_VALUE(1'b0)) u_uvlo_sync (.clk(clk), .rst_n(rst_n), .async_in(UVLO_trig), .sync_out(UVLO_sync));"
+ },
+ {
+  "id": "pmic_top.100.CST.1",
+  "line": 100,
+  "operator": "CST",
+  "description": "u_latch_stat_sync parameter RESET_VALUE: 1'b1 -> 1'b0",
+  "before": "input_sync #(.RESET_VALUE(1'b1)) u_latch_stat_sync (.clk(clk), .rst_n(rst_n), .async_in(latch_stat), .sync_out(latch_stat_sync));",
+  "after": "input_sync #(.RESET_VALUE(1'b0)) u_latch_stat_sync (.clk(clk), .rst_n(rst_n), .async_in(latch_stat), .sync_out(latch_stat_sync));"
+ },
+ {
+  "id": "pmic_top.114.CST.1",
+  "line": 114,
+  "operator": "CST",
+  "description": "u_cs_sync parameter RESET_VALUE: 1'b1 -> 1'b0",
+  "before": "input_sync #(.RESET_VALUE(1'b1)) u_cs_sync  (.clk(clk), .rst_n(rst_n), .async_in(CS_n), .sync_out(cs_n_sync));",
+  "after": "input_sync #(.RESET_VALUE(1'b0)) u_cs_sync  (.clk(clk), .rst_n(rst_n), .async_in(CS_n), .sync_out(cs_n_sync));"
+ },
+ {
+  "id": "pmic_top.136.AIM.131",
+  "line": 136,
+  "operator": "AIM",
+  "description": "The 20 ms enable debouncer is fed the combined enable (switch AND host CONTROL enable) instead of the physical switch alone, as if 'the enable' to be debounced were the supervisor's g_en",
+  "before": ".flag_in(en_from_switch_sync),",
+  "after": ".flag_in(en_from_switch_sync & spi_enable),"
+ },
+ {
+  "id": "pmic_top.140.AIM.105",
+  "line": 140,
+  "operator": "AIM",
+  "description": "The CPLD's own strike trip latch_out is ORed into the SCR read-back before debouncing, as if the read-back had to follow the CPLD's drive, so the latch read-back no longer reports only the physical SCR",
+  "before": "input_debounce u_latch_stat_sync_db (.clk(clk), .rst_n(rst_n), .flag_in(latch_stat_sync), .flag_out(latch_stat_sync_db));",
+  "after": "input_debounce u_latch_stat_sync_db (.clk(clk), .rst_n(rst_n), .flag_in(latch_stat_sync | latch_out), .flag_out(latch_stat_sync_db));"
+ },
+ {
+  "id": "pmic_top.140.AIM.80",
+  "line": 140,
+  "operator": "AIM",
+  "description": "The latch read-back debouncer is given the enable's fail-safe-low reset value, so the SCR latch reads clear out of reset although its synchroniser resets high",
+  "before": "input_debounce u_latch_stat_sync_db (.clk(clk), .rst_n(rst_n), .flag_in(latch_stat_sync), .flag_out(latch_stat_sync_db));",
+  "after": "input_debounce #(.RESET_VALUE(1'b0)) u_latch_stat_sync_db (.clk(clk), .rst_n(rst_n), .flag_in(latch_stat_sync), .flag_out(latch_stat_sync_db));"
+ },
+ {
+  "id": "pmic_top.159.AIM.289",
+  "line": 159,
+  "operator": "AIM",
+  "description": "The SCK glitch filter releases one clock later than it asserts, so the filtered falling SCK edge is delayed one clock relative to the rising edge and to MOSI.",
+  "before": "input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS), .RELEASE_CLKS(SPI_FILTER_CLKS), .RESET_VALUE(1'b0))",
+  "after": "input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS), .RELEASE_CLKS(SPI_FILTER_CLKS + 1), .RESET_VALUE(1'b0))"
+ },
+ {
+  "id": "pmic_top.159.CST.1",
+  "line": 159,
+  "operator": "CST",
+  "description": "u_sck_filt parameter RESET_VALUE: 1'b0 -> 1'b1",
+  "before": "input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS), .RELEASE_CLKS(SPI_FILTER_CLKS), .RESET_VALUE(1'b0))",
+  "after": "input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS), .RELEASE_CLKS(SPI_FILTER_CLKS), .RESET_VALUE(1'b1))"
+ },
+ {
+  "id": "pmic_top.162.AIM.238",
+  "line": 162,
+  "operator": "AIM",
+  "description": "The CS_n glitch filter is given half the SPI filter length, as if chip select only had to beat the first SCK edge, against the header's rule that all three SPI filters carry identical parameters",
+  "before": "input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS), .RELEASE_CLKS(SPI_FILTER_CLKS), .RESET_VALUE(1'b1))",
+  "after": "input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS/2), .RELEASE_CLKS(SPI_FILTER_CLKS/2), .RESET_VALUE(1'b1))"
+ },
+ {
+  "id": "pmic_top.162.AIM.347",
+  "line": 162,
+  "operator": "AIM",
+  "description": "The CS_n glitch filter takes one clock longer to see chip select go high (deselect) than to see it go low, unlike the SCK and MOSI filters.",
+  "before": "input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS), .RELEASE_CLKS(SPI_FILTER_CLKS), .RESET_VALUE(1'b1))",
+  "after": "input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS+1), .RELEASE_CLKS(SPI_FILTER_CLKS), .RESET_VALUE(1'b1))"
+ },
+ {
+  "id": "pmic_top.162.AIM.348",
+  "line": 162,
+  "operator": "AIM",
+  "description": "The CS_n glitch filter takes one clock longer to see chip select go low (select) than to see it go high, so selection is skewed against the SCK and MOSI filters.",
+  "before": "input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS), .RELEASE_CLKS(SPI_FILTER_CLKS), .RESET_VALUE(1'b1))",
+  "after": "input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS), .RELEASE_CLKS(SPI_FILTER_CLKS+1), .RESET_VALUE(1'b1))"
+ },
+ {
+  "id": "pmic_top.162.CST.1",
+  "line": 162,
+  "operator": "CST",
+  "description": "u_cs_filt parameter RESET_VALUE: 1'b1 -> 1'b0",
+  "before": "input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS), .RELEASE_CLKS(SPI_FILTER_CLKS), .RESET_VALUE(1'b1))",
+  "after": "input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS), .RELEASE_CLKS(SPI_FILTER_CLKS), .RESET_VALUE(1'b0))"
+ },
+ {
+  "id": "pmic_top.165.AIM.290",
+  "line": 165,
+  "operator": "AIM",
+  "description": "The MOSI glitch filter asserts one clock later than it releases, so rising data bits are delayed one clock more than falling ones relative to the filtered SCK.",
+  "before": "input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS), .RELEASE_CLKS(SPI_FILTER_CLKS), .RESET_VALUE(1'b0))",
+  "after": "input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS + 1), .RELEASE_CLKS(SPI_FILTER_CLKS), .RESET_VALUE(1'b0))"
+ },
+ {
+  "id": "pmic_top.165.CST.1",
+  "line": 165,
+  "operator": "CST",
+  "description": "u_mosi_filt parameter RESET_VALUE: 1'b0 -> 1'b1",
+  "before": "input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS), .RELEASE_CLKS(SPI_FILTER_CLKS), .RESET_VALUE(1'b0))",
+  "after": "input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS), .RELEASE_CLKS(SPI_FILTER_CLKS), .RESET_VALUE(1'b1))"
+ },
+ {
+  "id": "pmic_top.227.EDG.1",
+  "line": 227,
+  "operator": "EDG",
+  "description": "posedge clk -> negedge clk",
+  "before": "always_ff @(posedge clk or negedge rst_n) begin",
+  "after": "always_ff @(negedge clk or negedge rst_n) begin"
+ },
+ {
+  "id": "pmic_top.234.CSK.1",
+  "line": 234,
+  "operator": "CSK",
+  "description": "if (!rst_n) -> if (1'b0): never taken",
+  "before": "if(!rst_n)begin",
+  "after": "if(1'b0)begin"
+ },
+ {
+  "id": "pmic_top.236.SDL.1",
+  "line": 236,
+  "operator": "SDL",
+  "description": "delete 'en_from_switch_sync_db_d <= 0;'",
+  "before": "en_from_switch_sync_db_d <= 0;",
+  "after": ";"
+ },
+ {
+  "id": "pmic_top.236.CST.1",
+  "line": 236,
+  "operator": "CST",
+  "description": "0 -> 1",
+  "before": "en_from_switch_sync_db_d <= 0;",
+  "after": "en_from_switch_sync_db_d <= 1;"
+ },
+ {
+  "id": "pmic_top.242.AIM.28",
+  "line": 242,
+  "operator": "AIM",
+  "description": "The switch-press edge detector's delayed copy is taken from the undebounced synchronised switch instead of the debounced one it is compared with",
+  "before": "en_from_switch_sync_db_d <= en_from_switch_sync_db;",
+  "after": "en_from_switch_sync_db_d <= en_from_switch_sync;"
+ },
+ {
+  "id": "pmic_top.242.AIM.304",
+  "line": 242,
+  "operator": "AIM",
+  "description": "The switch-press edge detector's delayed copy only updates while the host CONTROL enable is set, so it goes stale while the host has disabled the converter",
+  "before": "en_from_switch_sync_db_d <= en_from_switch_sync_db;",
+  "after": "if (spi_enable) begin / en_from_switch_sync_db_d <= en_from_switch_sync_db; / end"
+ },
+ {
+  "id": "pmic_top.242.STK.2",
+  "line": 242,
+  "operator": "STK",
+  "description": "en_from_switch_sync_db_d stuck at all-ones (was 'en_from_switch_sync_db')",
+  "before": "en_from_switch_sync_db_d <= en_from_switch_sync_db;",
+  "after": "en_from_switch_sync_db_d <= '1;"
+ },
+ {
+  "id": "pmic_top.248.AIM.161",
+  "line": 248,
+  "operator": "AIM",
+  "description": "The switch-press pulse en_switch_rise is registered, so it reaches reg_file one clock after the debounced switch rises instead of on the same clock",
+  "before": "always_comb begin /  / /* / Purpose: Edge detection on the physical enable switch signal synced and debounced / */ /  / en_switch_rise = ~en_from_switch_sync_db_d & en_from_switch_sync_db;",
+  "after": "always_ff @(posedge clk or negedge rst_n) begin /  / /* / Purpose: Edge detection on the physical enable switch signal synced and debounced / */ /  / if (!rst_n) en_switch_rise <= 1'b0; / else        en_switch_rise <= ~en_from_switch_sync_db_d & en_from_switch_sync_db;"
+ },
+ {
+  "id": "pmic_top.254.AIM.15",
+  "line": 254,
+  "operator": "AIM",
+  "description": "Switch-press edge detector compares the delayed debounced copy with the synchronised but undebounced switch",
+  "before": "en_switch_rise = ~en_from_switch_sync_db_d & en_from_switch_sync_db;",
+  "after": "en_switch_rise = ~en_from_switch_sync_db_d & en_from_switch_sync;"
+ },
+ {
+  "id": "pmic_top.254.AIM.176",
+  "line": 254,
+  "operator": "AIM",
+  "description": "The switch-press pulse is taken as a rise of the combined enable (switch AND host CONTROL enable), so it is masked exactly when the host has disabled the converter, which is the one case the press is there to override",
+  "before": "en_switch_rise = ~en_from_switch_sync_db_d & en_from_switch_sync_db;",
+  "after": "en_switch_rise = ~en_from_switch_sync_db_d & en_from_switch_sync_db & spi_enable;"
+ },
+ {
+  "id": "pmic_top.254.AIM.187",
+  "line": 254,
+  "operator": "AIM",
+  "description": "The switch-press pulse is suppressed while the host enable is still set, as if it were only needed to lift a veto already in place. reg_file's rule that the physical switch wins a same-clock collision with a host disable is lost.",
+  "before": "en_switch_rise = ~en_from_switch_sync_db_d & en_from_switch_sync_db;",
+  "after": "en_switch_rise = ~en_from_switch_sync_db_d & en_from_switch_sync_db & ~spi_enable;"
+ },
+ {
+  "id": "pmic_top.254.AIM.4",
+  "line": 254,
+  "operator": "AIM",
+  "description": "The switch edge detector fires on the falling edge of the debounced switch (release) instead of the rising edge (press)",
+  "before": "en_switch_rise = ~en_from_switch_sync_db_d & en_from_switch_sync_db;",
+  "after": "en_switch_rise = en_from_switch_sync_db_d & ~en_from_switch_sync_db;"
+ },
+ {
+  "id": "pmic_top.254.AIM.42",
+  "line": 254,
+  "operator": "AIM",
+  "description": "The switch-press detector fires on any change of the debounced switch (press and release) instead of on the press only",
+  "before": "en_switch_rise = ~en_from_switch_sync_db_d & en_from_switch_sync_db;",
+  "after": "en_switch_rise = en_from_switch_sync_db_d ^ en_from_switch_sync_db;"
+ },
+ {
+  "id": "pmic_top.254.CTD.2",
+  "line": 254,
+  "operator": "CTD",
+  "description": "drop the term 'en_from_switch_sync_db'",
+  "before": "en_switch_rise = ~en_from_switch_sync_db_d & en_from_switch_sync_db;",
+  "after": "en_switch_rise = ~en_from_switch_sync_db_d;"
+ },
+ {
+  "id": "pmic_top.254.CTN.1",
+  "line": 254,
+  "operator": "CTN",
+  "description": "negate the term 'en_from_switch_sync_db'",
+  "before": "en_switch_rise = ~en_from_switch_sync_db_d & en_from_switch_sync_db;",
+  "after": "en_switch_rise = ~en_from_switch_sync_db_d & ~(en_from_switch_sync_db);"
+ },
+ {
+  "id": "pmic_top.254.DLY.2",
+  "line": 254,
+  "operator": "DLY",
+  "description": "en_from_switch_sync_db -> en_from_switch_sync_db_d",
+  "before": "en_switch_rise = ~en_from_switch_sync_db_d & en_from_switch_sync_db;",
+  "after": "en_switch_rise = ~en_from_switch_sync_db_d & en_from_switch_sync_db_d;"
+ },
+ {
+  "id": "pmic_top.263.AIM.223",
+  "line": 263,
+  "operator": "AIM",
+  "description": "soft_start's SS_done handshake is registered once more at the top level before the supervisor, so the end of the ramp is acted on one clock late",
+  "before": "supervisor u_supervisor ( .clk(clk), / .SS_done(SS_done),",
+  "after": "logic SS_done_q; / always_ff @(posedge clk or negedge rst_n) begin / if (!rst_n) SS_done_q <= 1'b0; / else        SS_done_q <= SS_done; / end / supervisor u_supervisor ( .clk(clk), / .SS_done(SS_done_q),"
+ },
+ {
+  "id": "pmic_top.263.AIM.224",
+  "line": 263,
+  "operator": "AIM",
+  "description": "fault_arbiter's RUN window trip is retimed through a flop before the supervisor to break the counter-compare path, so the S_RUN to S_HICCUP exit lands one clock after the trip",
+  "before": "supervisor u_supervisor ( .clk(clk), / .SS_done(SS_done), / .rst_n(rst_n), / .en_SW(en_from_switch_sync_db), / .spi_enable(spi_enable), / .latch_state(latch_stat_sync_db), / .OTP(OTP_sync_db), / .window_trip_SS(window_trip_SS), / .window_trip(window_trip),",
+  "after": "logic window_trip_q; / always_ff @(posedge clk or negedge rst_n) begin / if (!rst_n) window_trip_q <= 1'b0; / else        window_trip_q <= window_trip; / end / supervisor u_supervisor ( .clk(clk), / .SS_done(SS_done), / .rst_n(rst_n), / .en_SW(en_from_switch_sync_db), / .spi_enable(spi_enable), / .latch_state(latch_stat_sync_db), / .OTP(OTP_sync_db), / .window_trip_SS(window_trip_SS), / .window_trip(window_trip_q),"
+ },
+ {
+  "id": "pmic_top.264.AIM.178",
+  "line": 264,
+  "operator": "AIM",
+  "description": "The supervisor holds in S_SS after the ramp is done until the live valley-current comparator is clear, treating 'do not hand over to RUN in overcurrent' as a condition of the ramp handshake",
+  "before": ".SS_done(SS_done),",
+  "after": ".SS_done(SS_done & ~CP_sync),"
+ },
+ {
+  "id": "pmic_top.267.AIM.182",
+  "line": 267,
+  "operator": "AIM",
+  "description": "The supervisor's host enable is ORed with the switch-press pulse at the top level, so a fresh press overrides a host disable on the press clock itself. reg_file already restores spi_enable on the next clock, so the override lands a clock early.",
+  "before": ".spi_enable(spi_enable),",
+  "after": ".spi_enable(spi_enable | en_switch_rise),"
+ },
+ {
+  "id": "pmic_top.266.ICS.1",
+  "line": 266,
+  "operator": "ICS",
+  "description": "u_supervisor: .en_SW and .spi_enable swapped",
+  "before": ".en_SW(en_from_switch_sync_db),",
+  "after": ".en_SW(spi_enable),"
+ },
+ {
+  "id": "pmic_top.269.AIM.305",
+  "line": 269,
+  "operator": "AIM",
+  "description": "Over-temperature is masked at the supervisor whenever debounced UVLO is also asserted, as if UVLO outranked OTP",
+  "before": ".OTP(OTP_sync_db),",
+  "after": ".OTP(OTP_sync_db & ~UVLO_sync_db),"
+ },
+ {
+  "id": "pmic_top.270.AIM.222",
+  "line": 270,
+  "operator": "AIM",
+  "description": "A completed ramp outranks a soft-start overcurrent trip: window_trip_SS is masked by SS_done at the supervisor, so a same-clock trip hands over to S_RUN instead of hiccuping",
+  "before": ".window_trip_SS(window_trip_SS),",
+  "after": ".window_trip_SS(window_trip_SS & ~SS_done),"
+ }
+]
+```

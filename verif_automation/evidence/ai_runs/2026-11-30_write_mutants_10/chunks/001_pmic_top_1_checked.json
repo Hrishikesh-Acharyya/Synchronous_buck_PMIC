@@ -1,0 +1,121 @@
+[
+ {
+  "proposal": {
+   "line": 290,
+   "before": [
+    "                                .trip_ss(trip_ss),"
+   ],
+   "after": [
+    "                                .trip_ss((trip_ss == '0) ? TRIP_W'(1) : trip_ss),"
+   ],
+   "category": "boundary",
+   "description": "A host-written soft-start trip threshold of zero is silently raised to one at fault_arbiter",
+   "reason": "With TRIP_SS written as 0 the soft-start window would trip on its first overcurrent cycle in the host-configured way; here it needs one, so the S_SS to S_HICCUP exit and FCOUNT_SS behaviour differ for that legal write."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.290.AIM.349"
+ },
+ {
+  "proposal": {
+   "line": 325,
+   "before": [
+    "                                .max_on_limit(max_on_limit),"
+   ],
+   "after": [
+    "                                .max_on_limit((max_on_limit == '0) ? ON_TIME_W'(MAX_ON_COUNTS_DEFAULT) : max_on_limit),"
+   ],
+   "category": "boundary",
+   "description": "A host-written MAX_ON limit of zero falls back to the 75% default ceiling at soft_start",
+   "reason": "After the host writes MAX_ON = 0 the ramp ceiling and gate pulse width at PWM_out go to the default width instead of the floor-limited value."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.325.AIM.350"
+ },
+ {
+  "proposal": {
+   "line": 322,
+   "before": [
+    "                                .ss_active(ss_active),"
+   ],
+   "after": [
+    "                                .ss_active(ss_active & (strike_level == '0)),"
+   ],
+   "category": "missing_case",
+   "description": "soft_start's ramp is only run on the first start (no strikes outstanding), forgetting the retry ramps after a hiccup",
+   "reason": "After a hiccup the retry in S_SS does not ramp the ceiling, so PWM_out stays at the floor on-time and SS_done never rises, so the converter does not reach S_RUN."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.322.AIM.351"
+ },
+ {
+  "proposal": {
+   "line": 302,
+   "before": [
+    "                                .base_clks(hiccup_base),"
+   ],
+   "after": [
+    "                                .base_clks((hiccup_base > HICCUP_BASE_W'(HICCUP_BASE_DEFAULT_CLKS)) ? HICCUP_BASE_W'(HICCUP_BASE_DEFAULT_CLKS) : hiccup_base),"
+   ],
+   "category": "boundary",
+   "description": "The host-written hiccup base is capped at the 5 ms default, so it can be shortened but never lengthened",
+   "reason": "When the host writes a cool-down base longer than 5 ms, the hiccup cool-down seen at En stays at the default length instead of the written one."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.302.AIM.352"
+ },
+ {
+  "proposal": {
+   "line": 310,
+   "before": [
+    "                                .max_strikes(max_strikes),"
+   ],
+   "after": [
+    "                                .max_strikes((max_strikes > STRIKE_W'(MAX_STRIKES_DEFAULT)) ? STRIKE_W'(MAX_STRIKES_DEFAULT) : max_strikes),"
+   ],
+   "category": "boundary",
+   "description": "The host-written strike limit is capped at the default, so it can be lowered but never raised",
+   "reason": "With a host-written strike limit above the default, the CPLD's latch_out trips at the default count of strikes instead of the written one."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.310.AIM.353"
+ },
+ {
+  "proposal": {
+   "line": 289,
+   "before": [
+    "                                .trip_run(trip_run),"
+   ],
+   "after": [
+    "                                .trip_run((trip_run > TRIP_W'(TRIP_RUN_DEFAULT)) ? TRIP_W'(TRIP_RUN_DEFAULT) : trip_run),"
+   ],
+   "category": "boundary",
+   "description": "The host-written RUN trip threshold is capped at the default, so it can be lowered but never raised",
+   "reason": "When the host writes a RUN threshold above the default, the S_RUN overcurrent exit to S_HICCUP happens at the default count of cycles instead of the written one."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.289.AIM.354"
+ },
+ {
+  "proposal": {
+   "line": 326,
+   "before": [
+    "                                .cycles_per_step(cycles_per_step),"
+   ],
+   "after": [
+    "                                .cycles_per_step((cycles_per_step > CYC_STEP_W'(CYCLES_PER_STEP_DEFAULT)) ? CYC_STEP_W'(CYCLES_PER_STEP_DEFAULT) : cycles_per_step),"
+   ],
+   "category": "boundary",
+   "description": "The host-written ramp step length is capped at the default, so the soft start can be sped up but never slowed",
+   "reason": "With a host-written ramp step above the default, soft start climbs at the default rate, so SS_done and the S_SS to S_RUN handover come earlier than written."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.326.AIM.355"
+ }
+]

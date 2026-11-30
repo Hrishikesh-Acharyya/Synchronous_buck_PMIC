@@ -1,0 +1,157 @@
+[
+ {
+  "proposal": {
+   "line": 266,
+   "before": [
+    "                        .en_SW(en_from_switch_sync_db),",
+    "                        .spi_enable(spi_enable),"
+   ],
+   "after": [
+    "                        .en_SW(en_from_switch_sync_db),",
+    "                        .spi_enable(spi_enable | (sup_state == S_OFF)),"
+   ],
+   "category": "missing_case",
+   "description": "The host CONTROL disable is ignored while the supervisor is in S_OFF, so it no longer blocks start-up",
+   "reason": "With the host having cleared CONTROL enable and the switch on, the FSM leaves S_OFF and starts soft start (En rises) instead of staying off, until the FSM is somewhere the disable then applies."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.267.AIM.329"
+ },
+ {
+  "proposal": {
+   "line": 266,
+   "before": [
+    "                        .en_SW(en_from_switch_sync_db),"
+   ],
+   "after": [
+    "                        .en_SW(en_from_switch_sync_db | ss_active),"
+   ],
+   "category": "missing_case",
+   "description": "The physical enable switch being turned off is ignored during soft start and honoured in the other states",
+   "reason": "Switching the enable off while in S_SS no longer aborts the ramp; the converter carries on into S_RUN before the switch takes effect."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.266.AIM.330"
+ },
+ {
+  "proposal": {
+   "line": 271,
+   "before": [
+    "                        .window_trip(window_trip),"
+   ],
+   "after": [
+    "                        .window_trip((window_trip & (strike_level == '0))),"
+   ],
+   "category": "missing_case",
+   "description": "The RUN overcurrent window trip is honoured only when no strikes are outstanding, forgetting retries after a hiccup",
+   "reason": "After the first hiccup, a RUN window trip no longer sends S_RUN to S_HICCUP, so the strike count can never reach the latch limit through RUN overcurrent."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.271.AIM.331"
+ },
+ {
+  "proposal": {
+   "line": 325,
+   "before": [
+    "                                .cycles_per_step(cycles_per_step),"
+   ],
+   "after": [
+    "                                .cycles_per_step((cycles_per_step == '0) ? CYC_STEP_W'(1) : cycles_per_step),"
+   ],
+   "category": "boundary",
+   "description": "A host-written ramp step of zero cycles is silently raised to one cycle at soft_start",
+   "reason": "When the host writes 0 to the cycles-per-step register, the soft-start ramp behaves as 1 cycle per step instead of the zero-value behaviour, changing ramp timing and SS_done."
+  },
+  "accepted": false,
+  "why": "the lines it replaces stand in 2 places and 'line' picks none of them"
+ },
+ {
+  "proposal": {
+   "line": 324,
+   "before": [
+    "                                .max_on_limit(max_on_limit),"
+   ],
+   "after": [
+    "                                .max_on_limit((max_on_limit > ON_TIME_W'(MAX_ON_COUNTS_DEFAULT)) ? ON_TIME_W'(MAX_ON_COUNTS_DEFAULT) : max_on_limit),"
+   ],
+   "category": "boundary",
+   "description": "The host MAX_ON limit is capped at the 75% default ceiling before soft_start, so it can be lowered but never raised",
+   "reason": "A host write above the default ceiling is ignored: the gate on-time ceiling in S_RUN stays at the default instead of the larger written value."
+  },
+  "accepted": false,
+  "why": "the lines it replaces stand in 2 places and 'line' picks none of them"
+ },
+ {
+  "proposal": {
+   "line": 302,
+   "before": [
+    "                                .base_clks(hiccup_base),"
+   ],
+   "after": [
+    "                                .base_clks((hiccup_base == '0) ? HICCUP_BASE_W'(HICCUP_BASE_DEFAULT_CLKS) : hiccup_base),"
+   ],
+   "category": "boundary",
+   "description": "A host-written hiccup base of zero falls back to the 5 ms default at hiccup_timer",
+   "reason": "With hiccup base register written 0, the cool-down lasts the default time instead of the minimal one, so S_HICCUP lasts much longer."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.302.AIM.332"
+ },
+ {
+  "proposal": {
+   "line": 289,
+   "before": [
+    "                                .trip_run(trip_run),"
+   ],
+   "after": [
+    "                                .trip_run((trip_run == '0) ? TRIP_W'(1) : trip_run),"
+   ],
+   "category": "boundary",
+   "description": "A host-written RUN trip threshold of zero is raised to one at fault_arbiter",
+   "reason": "With trip_run written 0, the RUN window no longer trips on every sample; it needs one overcurrent cycle, changing when S_RUN exits to hiccup."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.289.AIM.333"
+ },
+ {
+  "proposal": {
+   "line": 311,
+   "before": [
+    "                                .clean_run_target(clean_run_target),"
+   ],
+   "after": [
+    "                                .clean_run_target((clean_run_target == '0) ? CLEAN_RUN_W'(CLEAN_RUN_CYCLES) : clean_run_target),"
+   ],
+   "category": "boundary",
+   "description": "A host-written clean-run target of zero falls back to the default CLEAN_RUN_CYCLES at strike_counter",
+   "reason": "With the clean-run register written 0, strikes are no longer forgiven immediately but only after the default streak, so STRIKE_LEVEL stays high longer."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.311.AIM.334"
+ },
+ {
+  "proposal": {
+   "line": 304,
+   "before": [
+    "                                .strike_level(strike_level),",
+    "                                .hiccup_done(hiccup_done)"
+   ],
+   "after": [
+    "                                .strike_level(strike_level & {STRIKE_W{~latch_out}}),",
+    "                                .hiccup_done(hiccup_done)"
+   ],
+   "category": "missing_case",
+   "description": "hiccup_timer sees a zero strike level once the CPLD strike latch is set, as if latched meant no strikes",
+   "reason": "After a latch trip the doubling factor drops to the base, so hiccup cool-down timing seen at ports (En/state re-entry) is shorter once latched but not by the SCR read-back path."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.304.AIM.335"
+ }
+]

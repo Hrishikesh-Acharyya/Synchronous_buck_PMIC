@@ -1,0 +1,86 @@
+[
+ {
+  "proposal": {
+   "line": 271,
+   "before": [
+    "                        .latch_assert(latch_out),"
+   ],
+   "after": [
+    "                        .latch_assert(latch_out & (sup_state != S_HICCUP)),"
+   ],
+   "category": "missing_case",
+   "description": "Supervisor ignores the CPLD's own strike latch while in S_HICCUP",
+   "reason": "The strike that reaches the limit latches on entry to S_HICCUP; with the latch ignored there, hiccup_done sends the FSM into S_SS and retries instead of staying latched off, so En and the gate PWM come back."
+  },
+  "accepted": false,
+  "why": "the lines it replaces stand in 3 places and 'line' picks none of them"
+ },
+ {
+  "proposal": {
+   "line": 430,
+   "before": [
+    "                                .uvlo_state(UVLO_sync_db),"
+   ],
+   "after": [
+    "                                .uvlo_state(UVLO_sync_db & ~OTP_sync_db),"
+   ],
+   "category": "priority",
+   "description": "fault_cause records UVLO only when over-temperature is not also asserted, as if OTP outranked UVLO in the fault log",
+   "reason": "When OTP and UVLO are both asserted while converter is running, the FAULT_CAUSE UVLO bit is never set, so the host reads a record missing the UVLO cause."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.430.AIM.366"
+ },
+ {
+  "proposal": {
+   "line": 391,
+   "before": [
+    "                          .uvlo_state(UVLO_sync_db),"
+   ],
+   "after": [
+    "                          .uvlo_state(UVLO_sync_db & ~OTP_sync_db),"
+   ],
+   "category": "priority",
+   "description": "reg_file's live UVLO status bit is hidden while debounced over-temperature is asserted, as if OTP outranked UVLO in the status register",
+   "reason": "FAULT_FLAGS reads UVLO as clear whenever OTP is also set, although both are live and independent inputs."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.391.AIM.367"
+ },
+ {
+  "proposal": {
+   "line": 393,
+   "before": [
+    "                          .duty_count(duty_count),          "
+   ],
+   "after": [
+    "                          .duty_count(duty_count & {CNT_W{En}}),"
+   ],
+   "category": "missing_case",
+   "description": "DUTY_COUNT telemetry is shown only while the gate driver is enabled",
+   "reason": "After a shutdown or in S_OFF/S_HICCUP the host reads zero instead of the last measured duty, though pwm_stats is meant to stay readable in every state."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.393.AIM.368"
+ },
+ {
+  "proposal": {
+   "line": 388,
+   "before": [
+    "                          .en_switch_rise(en_switch_rise),"
+   ],
+   "after": [
+    "                          .en_switch_rise(en_switch_rise & ~latch_stat_sync_db),"
+   ],
+   "category": "missing_case",
+   "description": "The switch-press pulse that restores the host enable is ignored while the SCR latch read-back is set, as if a press could not re-enable a latched board",
+   "reason": "With the SCR latched, a physical switch press no longer restores spi_enable in CONTROL after a host disable, so the CONTROL readback differs from the design's rule that a press always wins."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.388.AIM.369"
+ }
+]

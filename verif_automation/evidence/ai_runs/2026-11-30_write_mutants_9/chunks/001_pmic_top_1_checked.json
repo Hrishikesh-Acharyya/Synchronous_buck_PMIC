@@ -1,0 +1,105 @@
+[
+ {
+  "proposal": {
+   "line": 437,
+   "before": [
+    "                                .fault_reg_read_done(fault_reg_read_done),"
+   ],
+   "after": [
+    "                                .fault_reg_read_done(fault_reg_read_done | hiccup_done),"
+   ],
+   "category": "wrong_event",
+   "description": "fault_cause's record is also cleared when the hiccup cool-down finishes, as if the retry started a new fault episode, instead of only after the host reads 0x20",
+   "reason": "After a fault shutdown the FAULT_CAUSE and FAULT_TIME registers are wiped when hiccup_done pulses, so a host that reads the record after the cool-down (before it reads) sees zero."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.437.AIM.340"
+ },
+ {
+  "proposal": {
+   "line": 419,
+   "before": [
+    "    pwm_stats u_pwm_stats ( .clk(clk),",
+    "                            .rst_n(rst_n),"
+   ],
+   "after": [
+    "    pwm_stats u_pwm_stats ( .clk(clk),",
+    "                            .rst_n(rst_n & ~hiccup_active),"
+   ],
+   "category": "reset_init",
+   "description": "pwm_stats is cleared and held in reset throughout the S_HICCUP cool-down, as if the measurements were per-start-up",
+   "reason": "DUTY_COUNT and PREV_PERIOD read zero during the hiccup cool-down, and the first measurement after a retry restarts, instead of holding the last values."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.420.AIM.341"
+ },
+ {
+  "proposal": {
+   "line": 388,
+   "before": [
+    "                          .en_switch_rise(en_switch_rise),"
+   ],
+   "after": [
+    "                          .en_switch_rise(en_switch_rise & (sup_state == S_OFF)),"
+   ],
+   "category": "missing_case",
+   "description": "The switch-press pulse that restores the host enable only reaches reg_file while the supervisor is in S_OFF",
+   "reason": "A press of the enable switch in S_SS, S_RUN or S_HICCUP while the host has CONTROL disabled no longer restores spi_enable, so the host disable stays in force after the press."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.388.AIM.342"
+ },
+ {
+  "proposal": {
+   "line": 390,
+   "before": [
+    "                          .otp_state(OTP_sync_db),"
+   ],
+   "after": [
+    "                          .otp_state(OTP_sync_db & En),"
+   ],
+   "category": "missing_case",
+   "description": "reg_file's over-temperature status bit is gated by the gate-driver enable, as if over-temperature only matters while switching",
+   "reason": "The supervisor drops En as soon as debounced OTP asserts, so the FAULT_FLAGS over-temperature bit reads 0 during exactly the shutdown it should report."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.390.AIM.343"
+ },
+ {
+  "proposal": {
+   "line": 386,
+   "before": [
+    "                          .latch_state(latch_stat_sync_db),"
+   ],
+   "after": [
+    "                          .latch_state(latch_stat_sync_db & run_active),"
+   ],
+   "category": "missing_case",
+   "description": "reg_file's SCR latch status bit is only reported while the supervisor is in S_RUN",
+   "reason": "FAULT_FLAGS/STATUS latch bit reads 0 in S_OFF, S_SS and S_HICCUP, so a latched SCR after the FSM leaves S_RUN is not visible to the host."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.386.AIM.344"
+ },
+ {
+  "proposal": {
+   "line": 472,
+   "before": [
+    "                        .pgood_comp(PGOOD_comp_sync),"
+   ],
+   "after": [
+    "                        .pgood_comp(PGOOD_comp_sync & ~CP_sync),"
+   ],
+   "category": "other",
+   "description": "pgood_gen's rail-in-window input is masked by the live valley-current comparator, as if an overcurrent cycle meant the rail was out of window",
+   "reason": "Any CP_trig assertion during the qualifying count restarts it, delaying PGOOD and switch_supply, and drops PGOOD on a CP pulse even though the supervisor stays in S_RUN."
+  },
+  "accepted": false,
+  "why": "the same edit as pmic_top.472.AIM.201"
+ }
+]

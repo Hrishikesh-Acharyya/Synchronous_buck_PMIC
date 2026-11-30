@@ -1,0 +1,36 @@
+[
+ {
+  "proposal": {
+   "line": 288,
+   "before": [
+    "                                .rst_n(rst_n),"
+   ],
+   "after": [
+    "                                .rst_n(rst_n & spi_enable),"
+   ],
+   "category": "reset_init",
+   "description": "fault_arbiter is held in reset while the host CONTROL enable is clear, so its window counts and CP history restart on every host disable.",
+   "reason": "After the host clears CONTROL, FCOUNT_RUN and FCOUNT_SS read 0 instead of staying frozen and readable, and the first window after re-enable starts from an empty history."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.288.AIM.356"
+ },
+ {
+  "proposal": {
+   "line": 332,
+   "before": [
+    "                        .pwm_sync(Osc_sync),"
+   ],
+   "after": [
+    "                        .pwm_sync(Osc_sync & spi_enable),"
+   ],
+   "category": "other",
+   "description": "pwm_mask only sees the modulator PWM while the host CONTROL enable is set, adding a logic shutdown on the gate PWM for a host disable.",
+   "reason": "With CONTROL cleared, PWM_out is forced low in logic, whereas the design gates the gate driver only through En at the LM5106 enable pin. PWM_out differs for as long as the host holds the converter disabled while the oscillator runs."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.332.AIM.357"
+ }
+]

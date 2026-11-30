@@ -1,0 +1,138 @@
+[
+ {
+  "proposal": {
+   "line": 428,
+   "before": [
+    "                                .rst_n(rst_n),"
+   ],
+   "after": [
+    "                                .rst_n(rst_n & en_from_switch_sync_db),"
+   ],
+   "category": "reset_init",
+   "description": "fault_cause is held in reset while the debounced enable switch is off, as if switching the board off ended the fault episode",
+   "reason": "Any fault that shuts the converter down and then the user turning the switch off wipes FAULT_CAUSE and the episode time before the host reads them; the record must persist until read."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.428.AIM.358"
+ },
+ {
+  "proposal": {
+   "line": 309,
+   "before": [
+    "                                .rst_n(rst_n),"
+   ],
+   "after": [
+    "                                .rst_n(rst_n & ~en_switch_rise),"
+   ],
+   "category": "reset_init",
+   "description": "strike_counter is cleared by a fresh enable-switch press, as if re-pressing the switch earned a new set of strikes",
+   "reason": "STRIKE_LEVEL and the CPLD strike latch drive are cleared on a switch press, so strikes outstanding and a latched-off board are forgiven by a press, though only rst_n may clear them."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.309.AIM.359"
+ },
+ {
+  "proposal": {
+   "line": 370,
+   "before": [
+    "                          .rst_n(rst_n),"
+   ],
+   "after": [
+    "                          .rst_n(rst_n & ~hiccup_active),"
+   ],
+   "category": "reset_init",
+   "description": "reg_file is reset whenever the supervisor is in the hiccup cool-down, as if a hiccup restored the host configuration defaults",
+   "reason": "Host-written thresholds, limits and CONTROL are lost on every hiccup, so the retry runs with default values and readbacks return defaults."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.370.AIM.360"
+ },
+ {
+  "proposal": {
+   "line": 499,
+   "before": [
+    "                                .run_active(run_active),"
+   ],
+   "after": [
+    "                                .run_active(run_active | ss_active),"
+   ],
+   "category": "missing_case",
+   "description": "fault_LED's running input also counts soft start, so the green LED is lit during the ramp as well as in S_RUN",
+   "reason": "Green_LED lights during S_SS where it must stay off until the supervisor reaches S_RUN."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.499.AIM.361"
+ },
+ {
+  "proposal": {
+   "line": 394,
+   "before": [
+    "                          .prev_period(prev_period),         "
+   ],
+   "after": [
+    "                          .prev_period((sup_state == S_RUN) ? prev_period : '0),"
+   ],
+   "category": "field",
+   "description": "PREV_PERIOD telemetry is shown only while the supervisor is in S_RUN, though the measurement is meant to be readable in every state",
+   "reason": "A host reading the period registers during soft start, hiccup or after a fault shutdown sees zero instead of the last measured period."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.394.AIM.362"
+ },
+ {
+  "proposal": {
+   "line": 493,
+   "before": [
+    "                                .otp_state(OTP_sync_db),"
+   ],
+   "after": [
+    "                                .otp_state(OTP_sync_db & ~UVLO_sync_db),"
+   ],
+   "category": "priority",
+   "description": "fault_LED shows over-temperature only when UVLO is not also asserted, so UVLO outranks OTP on the indicators",
+   "reason": "With both debounced OTP and UVLO asserted, Red_LED2 stays off though the board is over temperature."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.493.AIM.363"
+ },
+ {
+  "proposal": {
+   "line": 485,
+   "before": [
+    "                                    .rst_n(rst_n),"
+   ],
+   "after": [
+    "                                    .rst_n(rst_n & ~hiccup_active),"
+   ],
+   "category": "reset_init",
+   "description": "The fault-log timestamp is restarted during every hiccup cool-down, as if each hiccup began a new time base",
+   "reason": "TIME and FAULT_TIME registers jump back to zero on each hiccup instead of free-running from rst_n, so recorded fault times are wrong after any hiccup."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.485.AIM.364"
+ },
+ {
+  "proposal": {
+   "line": 397,
+   "before": [
+    "                          .fault_reg(fault_reg),"
+   ],
+   "after": [
+    "                          .fault_reg((run_active | ss_active) ? '0 : fault_reg),"
+   ],
+   "category": "missing_case",
+   "description": "FAULT_CAUSE is hidden from the host while the converter is in S_SS or S_RUN, as if the log only mattered after shutdown",
+   "reason": "A host reading FAULT_CAUSE after a hiccup retry has restarted soft start or run sees zero though the record is still held."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.397.AIM.365"
+ }
+]

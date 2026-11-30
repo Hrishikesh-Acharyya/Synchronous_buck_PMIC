@@ -1,0 +1,53 @@
+[
+ {
+  "proposal": {
+   "line": 332,
+   "before": [
+    "                        .pwm_sync(Osc_sync),"
+   ],
+   "after": [
+    "                        .pwm_sync(Osc_sync & ~latch_out),"
+   ],
+   "category": "other",
+   "description": "pwm_mask's modulator input is cut while the CPLD's strike latch is set, as if a latched-off board should also stop the gate PWM in logic",
+   "reason": "After the strike limit trips and latch_out is set, PWM_out is forced low through the mask instead of relying on En, and the mask sees a falling PWM at the latch edge. The gate pulse ends early, and the header says there is no second logic shutdown path."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.332.AIM.326"
+ },
+ {
+  "proposal": {
+   "line": 378,
+   "before": [
+    "                          .rd_byte_done(spi_rd_byte_done),"
+   ],
+   "after": [
+    "                          .rd_byte_done(spi_rd_byte_done | spi_rd_first),"
+   ],
+   "category": "sequencing",
+   "description": "reg_file is told a read data byte has been transferred at the first-byte strobe as well as after each byte is clocked out, so the transfer is counted one byte early",
+   "reason": "A read starting at 0x20 (FAULT_CAUSE) clears the fault record and its time at the start of the read, before the host has clocked the byte out. A burst read that continues into FAULT_TIME then returns cleared values."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.378.AIM.327"
+ },
+ {
+  "proposal": {
+   "line": 313,
+   "before": [
+    "                                .hiccup_active(hiccup_active),"
+   ],
+   "after": [
+    "                                .hiccup_active(hiccup_active | hiccup_done),"
+   ],
+   "category": "wrong_event",
+   "description": "strike_counter's hiccup event also includes the hiccup_done pulse from the timer, so a strike is taken on entering the cool-down and again when it finishes",
+   "reason": "STRIKE_LEVEL telemetry and the hiccup back-off grow faster than one per hiccup, and the strike latch trips after fewer hiccups than the host-set limit."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.313.AIM.328"
+ }
+]

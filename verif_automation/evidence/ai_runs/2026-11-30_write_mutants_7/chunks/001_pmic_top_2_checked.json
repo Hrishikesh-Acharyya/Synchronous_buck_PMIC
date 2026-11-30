@@ -1,0 +1,36 @@
+[
+ {
+  "proposal": {
+   "line": 333,
+   "before": [
+    "                        .max_on_counts(max_on_counts),"
+   ],
+   "after": [
+    "                        .max_on_counts(ON_TIME_W'(max_on_counts - 1'b1)),"
+   ],
+   "category": "boundary",
+   "description": "pwm_mask is handed the on-time ceiling minus one clock, an off-by-one in the ceiling that caps the gate pulse.",
+   "reason": "Any pulse that reaches the ceiling (soft-start steps, S_RUN at the held ceiling) is cut one clock shorter on PWM_out than the ceiling soft_start ramped to."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.333.AIM.318"
+ },
+ {
+  "proposal": {
+   "line": 325,
+   "before": [
+    "                                .max_on_limit(max_on_limit),"
+   ],
+   "after": [
+    "                                .max_on_limit(ON_TIME_W'(max_on_limit - 1'b1)),"
+   ],
+   "category": "boundary",
+   "description": "soft_start is given the host MAX_ON limit minus one, so the final ramp ceiling falls one clock short of the host-written limit.",
+   "reason": "After the ramp completes, the held ceiling and the PWM_out maximum on-time are one clock below the programmed MAX_ON value, visible whenever the modulator demands more than that."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.325.AIM.319"
+ }
+]

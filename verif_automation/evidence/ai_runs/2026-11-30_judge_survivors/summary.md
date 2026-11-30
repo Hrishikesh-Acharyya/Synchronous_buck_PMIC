@@ -1,0 +1,222 @@
+# Judgement of surviving mutants - 2026-11-30 - commit dd69f2e
+
+Agent: Claude Code (claude -p), read-only; model(s): claude-sonnet-5-5
+Mutants listed: 203; passed lint and sent to triage: 203; judged: 203; judged equivalent with high confidence: 30; untriaged: 0
+
+| Chunk | Mutants | Outcome | Note |
+|---|---:|---|---|
+| 001_pmic_top | 40 | ok | 1 judged equivalent (high confidence) |
+| 002_pmic_top | 40 | ok | 9 judged equivalent (high confidence) |
+| 003_pmic_top | 40 | ok | 0 judged equivalent (high confidence) |
+| 004_pmic_top | 40 | ok | 1 judged equivalent (high confidence) |
+| 005_pmic_top | 40 | ok | 19 judged equivalent (high confidence) |
+| 006_pmic_top | 3 | ok | 0 judged equivalent (high confidence) |
+
+## Judged equivalent (high confidence)
+
+- `pmic_top.269.AIM.305`: In the supervisor OTP is only used OR-ed with UVLO (lines 141, 156, 181, 201) or as ~OTP & ~UVLO in en (line 275). When UVLO=1 the OTP term is redundant, so masking OTP with ~UVLO changes no next_state or en.
+- `pmic_top.272.AIM.345`: latch_out is set only by strike_counter on hiccup_entry, with the state already S_HICCUP. The supervisor forces S_OFF on latch_assert from S_HICCUP, and S_OFF refuses to start while latch_assert is set (supervisor.sv:141, 201). latch_out is set-only and cleared only by reset, so S_SS can never be active with latch_out=1. Masking it with ~ss_active therefore never changes line 156 or 275.
+- `pmic_top.274.AIM.315`: hiccup_done is used only in the S_HICCUP branch (supervisor.sv:206). OTP is tested first there (line 201) and sends the FSM to S_OFF. Whenever hiccup_done is evaluated, OTP_sync_db is 0, so the ~OTP_sync_db term is always 1.
+- `pmic_top.274.AIM.324`: hiccup_done is used only in the S_HICCUP branch (supervisor.sv:206). UVLO is tested earlier in the same branch (line 201) and sends the FSM to S_OFF. Whenever hiccup_done is evaluated, UVLO_sync_db is 0, so the ~UVLO_sync_db term is always 1.
+- `pmic_top.289.AIM.333`: reg_file clamps trip_run to [1, WINDOW_RUN] (reg_file.sv:397) and resets it to 12 (line 840). The TELEMETRY_EN=1 build is used, so trip_run is never 0 and the ternary always passes trip_run through.
+- `pmic_top.290.AIM.349`: reg_file clamps trip_ss to [1, WINDOW_SS] (reg_file.sv:412) and resets it to 28 (line 841). It is never 0, so the ternary always passes trip_ss through.
+- `pmic_top.302.AIM.332`: reg_file clamps hiccup_base to at least ms_to_clks(1) (reg_file.sv:489) and resets it to the 5 ms default (line 844). It is never 0, so the ternary never selects the default.
+- `pmic_top.304.AIM.335`: latch_out is set only on hiccup entry, in the cycle after the FSM enters S_HICCUP. From then on the supervisor forces S_OFF on latch_assert (supervisor.sv:201), so the timer's only output, hiccup_done, is never acted on while latch_out=1. S_HICCUP is never re-entered, and the timer clears in S_OFF. Truncating strike_level to 0 therefore changes nothing observable.
+- `pmic_top.310.AIM.317`: reg_file clamps max_strikes to [1, MAX_STRIKES_DEFAULT] (reg_file.sv:429-431) and resets it to 3 (line 842). It is never 0, so the ternary always passes it through.
+- `pmic_top.311.AIM.334`: reg_file's clamp_clean_run enforces a minimum (CLEAN_RUN_MIN_CYCLES) and the register resets to CLEAN_RUN_CYCLES (reg_file.sv:846). clean_run_target is never 0, so the ternary never selects the default.
+- `pmic_top.433.AIM.240`: fault_cause only ever uses window_trip||window_trip_SS (episode_start at fault_cause.sv:140 and the OC bit at line 207), and window_trip_SS is still wired at line 434. Feeding window_trip|window_trip_SS into the first port gives the same OR.
+- `pmic_top.455.VNG.1`: Line 455 sits in the g_no_telemetry else-branch (444-463), which is not elaborated because TELEMETRY_EN defaults to 1'b1. In that build trip_run is driven by reg_file (404).
+- `pmic_top.456.STK.1`: Line 456 is in the g_no_telemetry branch, which is not elaborated with TELEMETRY_EN=1, so the edit has no effect.
+- `pmic_top.456.STK.2`: Line 456 is in the g_no_telemetry branch, which is not elaborated with TELEMETRY_EN=1, so the edit has no effect.
+- `pmic_top.456.VNG.1`: Line 456 is in the g_no_telemetry branch, which is not elaborated with TELEMETRY_EN=1, so the edit has no effect.
+- `pmic_top.457.STK.1`: Line 457 is in the g_no_telemetry branch, which is not elaborated with TELEMETRY_EN=1, so the edit has no effect.
+- `pmic_top.457.STK.2`: Line 457 is in the g_no_telemetry branch, which is not elaborated with TELEMETRY_EN=1, so the edit has no effect.
+- `pmic_top.457.VNG.1`: Line 457 is in the g_no_telemetry branch, which is not elaborated with TELEMETRY_EN=1, so the edit has no effect.
+- `pmic_top.458.STK.1`: Line 458 is in the g_no_telemetry branch, which is not elaborated with TELEMETRY_EN=1, so the edit has no effect.
+- `pmic_top.458.STK.2`: Line 458 is in the g_no_telemetry branch, which is not elaborated with TELEMETRY_EN=1, so the edit has no effect.
+- `pmic_top.458.VNG.1`: Line 458 is in the g_no_telemetry branch, which is not elaborated with TELEMETRY_EN=1, so the edit has no effect.
+- `pmic_top.459.STK.1`: Line 459 is in the g_no_telemetry branch, which is not elaborated with TELEMETRY_EN=1, so the edit has no effect.
+- `pmic_top.459.STK.2`: Line 459 is in the g_no_telemetry branch, which is not elaborated with TELEMETRY_EN=1, so the edit has no effect.
+- `pmic_top.459.VNG.1`: Line 459 is in the g_no_telemetry branch, which is not elaborated with TELEMETRY_EN=1, so the edit has no effect.
+- `pmic_top.460.STK.1`: Line 460 is in the g_no_telemetry branch, which is not elaborated with TELEMETRY_EN=1, so the edit has no effect.
+- `pmic_top.460.STK.2`: Line 460 is in the g_no_telemetry branch, which is not elaborated with TELEMETRY_EN=1, so the edit has no effect.
+- `pmic_top.460.VNG.1`: Line 460 is in the g_no_telemetry branch, which is not elaborated with TELEMETRY_EN=1, so the edit has no effect.
+- `pmic_top.461.STK.1`: Line 461 is in the g_no_telemetry branch, which is not elaborated with TELEMETRY_EN=1, so the edit has no effect.
+- `pmic_top.461.STK.2`: Line 461 is in the g_no_telemetry branch, which is not elaborated with TELEMETRY_EN=1, so the edit has no effect.
+- `pmic_top.461.VNG.1`: Line 461 is in the g_no_telemetry branch, which is not elaborated with TELEMETRY_EN=1, so the edit has no effect.
+
+## Judged a real gap - the edit changes behaviour and no test noticed
+
+- `pmic_top.100.CST.1` (high): latch_stat_sync reset 1->0 (line 100) alters the latch read-back debounce timing and the supervisor start-up gating.
+- `pmic_top.114.CST.1` (high): cs_n_sync resetting low (line 114) can manufacture a false chip-select assertion through the CS filter (line 162) right after reset, as the SPI comment at lines 107-109 warns.
+- `pmic_top.136.AIM.131` (high): Debouncer input (line 136) becomes switch AND spi_enable, so a host disable now drags the debounced switch low, changing en_SW, the switch status bit and the press edge.
+- `pmic_top.140.AIM.105` (high): ORing latch_out into the latch read-back (line 140) feeds the strike trip back into latch_state, which changes supervisor state and telemetry timing.
+- `pmic_top.140.AIM.80` (medium): latch debouncer resets low (line 140) while its synchroniser resets high, so latch_stat_sync_db differs from reset until the 1 ms assert qualifies; this is visible in the supervisor and in reg_file.
+- `pmic_top.159.AIM.289` (high): SCK release filter becomes 9 clocks (line 159), delaying the falling SCK edge relative to the MOSI and CS filters and shifting SPI sampling.
+- `pmic_top.159.CST.1` (high): SCK filter resets high (line 159) while the synchroniser resets low, which manufactures an SCK edge after reset.
+- `pmic_top.162.AIM.238` (high): CS filter shortened to 4 clocks (line 162) breaks the identical-filter rule, so CS timing against SCK and MOSI changes.
+- `pmic_top.162.AIM.347` (high): CS filter ASSERT_CLKS is 9 (line 162). Since flag_in is cs_n, that delays the rising (deselect) edge by a clock, which changes SPI transaction end timing.
+- `pmic_top.162.AIM.348` (high): CS filter RELEASE_CLKS is 9 (line 162), delaying the falling (select) edge by a clock relative to SCK and MOSI.
+- `pmic_top.162.CST.1` (high): CS filter resets low (line 162), so spi_slave sees chip select asserted out of reset.
+- `pmic_top.165.AIM.290` (high): MOSI rising edges are delayed one clock more than falling ones (line 165), skewing the data against the filtered SCK.
+- `pmic_top.165.CST.1` (high): MOSI filter resets high (line 165) against a low-resetting synchroniser, so spi_slave sees a spurious data level after reset.
+- `pmic_top.227.EDG.1` (high): Clocking the edge-detect delay flop on negedge clk (line 227) changes its timing relative to en_from_switch_sync_db, so the en_switch_rise pulse changes.
+- `pmic_top.234.CSK.1` (medium): Without reset the flop (line 242) follows en_from_switch_sync_db, which is async-reset to 0 and needs 20 ms to rise. A stale d=1 can only coexist with db=0, so ~d&db (line 254) stays 0; only a time-0 X would differ, and X&0 is 0.
+- `pmic_top.236.CST.1` (medium): d resets to 1 instead of 0 (line 236), but db also resets to 0 (RESET_VALUE 0, line 134) and needs 20 ms to rise. ~d&db is 0 either way, and d reloads db on the first clock after reset.
+- `pmic_top.236.SDL.1` (medium): Deleting the reset assignment (line 236) leaves d holding or X through reset. db is reset to 0 and cannot rise for 20 ms, so en_switch_rise (line 254) is 0 either way, and d reloads on the first clock after release.
+- `pmic_top.242.AIM.28` (high): The delayed copy tracks the undebounced switch (line 242), so by the time the debounced switch rises the delayed copy is already 1 and the press pulse is lost or mistimed.
+- `pmic_top.242.AIM.304` (high): d only updates while spi_enable=1 (line 242), so it goes stale while the host has disabled, changing en_switch_rise (line 254) and the restore behaviour.
+- `pmic_top.242.STK.2` (high): d stuck at 1 (line 242) makes en_switch_rise permanently 0, so the switch press can no longer override a host disable.
+- `pmic_top.248.AIM.161` (high): Registering en_switch_rise delays the spi_enable restore in reg_file (line 1013) by one clock, which is visible in en and the state.
+- `pmic_top.254.AIM.15` (high): The rise term uses the undebounced switch (line 254), so the pulse fires during the debounce window, well before the debounced press.
+- `pmic_top.254.AIM.176` (high): Masking the pulse with spi_enable (line 254) removes the only case where it matters, a press while the host has disabled.
+- `pmic_top.254.AIM.187` (high): Masking with ~spi_enable (line 254) loses the switch-wins rule on a same-clock collision with a host disable commit.
+- `pmic_top.254.AIM.4` (high): The pulse fires on switch release instead of press (line 254), so the spi_enable restore happens at the wrong time.
+- `pmic_top.254.AIM.42` (high): XOR (line 254) also fires on release, so a release re-enables the host veto.
+- `pmic_top.254.CTD.2` (high): Dropping the db term (line 254) makes the pulse high whenever d=0, which holds spi_enable at 1 and defeats the host disable.
+- `pmic_top.254.CTN.1` (high): Negating db (line 254) makes the pulse fire while the switch is low, which holds spi_enable high.
+- `pmic_top.254.DLY.2` (high): ~d & d (line 254) is constant 0, so the press pulse never fires and the switch override is lost.
+- `pmic_top.263.AIM.223` (medium): Delaying SS_done by one flop (line 263) moves the S_SS to S_RUN handover one clock later, which is visible on run_active, En and the state.
+- `pmic_top.263.AIM.224` (high): Delaying window_trip by one flop (line 263) moves the S_RUN to S_HICCUP transition one clock later, which is visible on En.
+- `pmic_top.264.AIM.178` (high): SS_done gated by ~CP_sync (line 264) holds S_SS while the comparator is high, delaying the handover to S_RUN.
+- `pmic_top.266.ICS.1` (high): en_SW takes spi_enable (line 266), so g_en = spi_enable & spi_enable and the physical switch no longer gates the converter.
+- `pmic_top.267.AIM.182` (high): ORing the press pulse into spi_enable (line 267) gives the supervisor g_en one clock before reg_file restores it, so the S_OFF to S_SS transition and En change timing.
+- `pmic_top.270.AIM.222` (medium): If window_trip_SS and SS_done are high together in S_SS, the original goes to S_HICCUP (line 161 outranks 166) and the mutant goes to S_RUN. I can't rule out that same-clock case.
+- `pmic_top.270.AIM.312` (high): Line 270 masks window_trip_SS when strike_level != 0, so retry ramps after a hiccup can no longer take S_SS to S_HICCUP (supervisor.sv:161). That is a real behaviour change.
+- `pmic_top.287.AIM.170` (high): BLANK_CLKS goes from 5 to 7, which moves the lookback depth of the cp_delay sample (fault_arbiter.sv:79, 158, 206). Different CP pulse timings can be counted differently.
+- `pmic_top.288.AIM.269` (medium): latch_out is set on the edge after hiccup entry, when the state is already S_HICCUP. fault_arbiter already clears its shifters, counts and cp_delay whenever neither run nor ss is active (fault_arbiter.sv:150, 221), and that happens on the same edge. After the latch is set the FSM can never reach S_SS or S_RUN, so the reset only re-applies a state that is already cleared. pwm_sync_d held at 0 is unused outside run/ss.
+- `pmic_top.288.AIM.356` (high): A host disable asynchronously resets the arbiter while the FSM is still in S_RUN or S_SS for one clock. This can suppress a window_trip or fault count that fault_cause and the telemetry would otherwise see (fault_arbiter.sv:240-241), and it also changes pwm_sync_d.
+- `pmic_top.289.AIM.354` (high): The legal host range is 1..16 and the default is 12. Capping at 12 changes window_trip (fault_arbiter.sv:240) whenever the host writes a value above 12.
+- `pmic_top.290.AIM.181` (high): A legal host write of trip_ss below trip_run (for example 1) is overridden to trip_run, which changes the window_trip_SS threshold (fault_arbiter.sv:241).
+- `pmic_top.293.AIM.89` (high): PWM_out comes from pwm_mask, so its rising edge is later than Osc_sync and gated by the duty mask. This shifts the pwm_rise sampling instant (fault_arbiter.sv:126) and can drop it entirely when masked.
+- `pmic_top.293.AIM.94` (high): The inverted PWM makes pwm_rise (fault_arbiter.sv:126) fire at the falling edge of Osc_sync. Samples then come from a different point in the cycle, so the CP count changes.
+- `pmic_top.294.AIM.60` (high): The raw asynchronous CP_trig replaces the synchronised copy, so the cp_delay shifter (fault_arbiter.sv:158) sees it without synchronisation or the reset-high value. Counting can differ.
+- `pmic_top.295.AIM.177` (high): On the final S_SS clock SS_done=1, so the arbiter sees neither state active and clears its windows and counts (fault_arbiter.sv:221). The soft-start count that should hold through S_RUN for telemetry is lost.
+- `pmic_top.295.AIM.297` (high): On retry ramps (strike_level != 0) the arbiter sees ss_active=0. It never counts and never trips in S_SS, and it clears its window, so behaviour differs.
+- `pmic_top.295.AIM.45` (high): En is high in S_RUN as well as S_SS. The frozen soft-start count can then raise window_trip_SS in S_RUN, which fault_cause logs. It also changes when the windows clear (fault_arbiter.sv:241).
+- `pmic_top.300.AIM.190` (high): TIMER_W falls from 22 to 20 bits. A legal 20 ms base (1,000,000 clocks) shifted by strike_level overflows 20 bits, so cool_down_target truncates and the cool-down changes (hiccup_timer.sv:56).
+- `pmic_top.300.AIM.221` (high): hiccup_done reaches the supervisor one clock later, so S_HICCUP lasts one clock longer and the S_SS/En timing at the ports shifts.
+- `pmic_top.302.AIM.155` (high): base_clks-1 shortens the cool-down target by 2**strike_level clocks (hiccup_timer.sv:56). The exit from S_HICCUP, and so En, moves earlier.
+- `pmic_top.302.AIM.267` (high): base_clks+1 lengthens the cool-down by 2**strike_level clocks (hiccup_timer.sv:56), shifting the S_HICCUP exit.
+- `pmic_top.302.AIM.352` (high): The legal host range is 1 ms to 20 ms. Capping at the 5 ms default shortens any longer host-written cool-down.
+- `pmic_top.303.AIM.132` (high): The timer stays armed through S_SS, so hiccup_done is not cleared on S_HICCUP to S_SS (hiccup_timer.sv:89). A trip in S_SS then re-enters S_HICCUP and exits immediately on the stale flag, skipping the cool-down.
+- `pmic_top.307.AIM.211` (high): latch_out is a port and also feeds the supervisor, fault_cause and fault_LED. An extra flop delays its rise by one clock, so the cycle-level output timing changes.
+- `pmic_top.309.AIM.159` (high): Switching off the debounced enable resets strike_counter, clearing strike_level and the set-only latch_assert (strike_counter.sv:125-128), which is visible at latch_out.
+- `pmic_top.309.AIM.246` (high): A host disable (spi_enable=0) resets strike_counter, clearing strike_level and latch_assert (strike_counter.sv:125-128). That is directly observable.
+- `pmic_top.309.AIM.359` (high): A switch-rise pulse resets strike_counter, clearing strikes and the latch. This is reachable on the debounced enable edge.
+- `pmic_top.311.AIM.142` (high): A target one lower makes the clean-run clear (strike_counter.sv:140, 184) happen one cycle earlier. The change is also visible through strike_level and the hiccup timing it controls.
+- `pmic_top.311.AIM.263` (high): A target one higher delays the strike clear by one switching cycle (strike_counter.sv:140, 184). The change shows in strike_level and in the cool-down length.
+- `pmic_top.312.AIM.250` (high): Inverting the PWM turns pwm_fall (strike_counter.sv:94) into the rising edge of Osc_sync. Clean-run cycles are counted a pulse-width earlier, which changes when strikes clear.
+- `pmic_top.312.AIM.258` (high): The raw asynchronous Osc_in feeds pwm_sync_d and pwm_fall (strike_counter.sv:71, 94). This changes the metastability behaviour and moves the cycle boundary by the synchroniser latency.
+- `pmic_top.312.AIM.96` (high): PWM_out is masked and registered, so its falling edge differs from Osc_sync. This moves or removes pwm_fall for the clean-run count, and so the strike clear time.
+- `pmic_top.313.AIM.206` (high): Strikes would be counted on window_trip pulses, a different event and timing from hiccup entry. The trip pulse is level-based (fault_arbiter.sv:240-241), so it can last several clocks and add multiple strikes, which changes strike_level and latch_out.
+- `pmic_top.313.AIM.277` (medium): The debounced latch_stat can rise on the same edge as hiccup entry. The entry strike is then missed, changing strike_level and possibly latch_out.
+- `pmic_top.313.AIM.328` (high): hiccup_done rising makes a second hiccup_entry-like pulse, hiccup_done being a level. strike_level then increments again (strike_counter.sv:132-134), and hiccup_active_d is not involved.
+- `pmic_top.315.AIM.200` (high): clean_counter clears whenever PGOOD_comp_sync is low (strike_counter.sv:176). The clean-run streak, and so the strike clear time, changes whenever the rail is out of regulation.
+- `pmic_top.315.AIM.268` (medium): Line 315 feeds strike_counter's streak-break from window_trip_SS rather than window_trip; I did not rule out SS trips reaching a state where the streak is counted, so it is simulated.
+- `pmic_top.315.AIM.325` (medium): OR-ing window_trip_SS into the strike_counter input (line 315) changes the streak-break condition unless SS trips are provably masked there, which is unproven.
+- `pmic_top.315.AIM.52` (high): CP_sync (line 97) asserts on any comparator cycle, not only on a window trip, so the clean-run streak breaks earlier and strike_level and latching can change.
+- `pmic_top.321.AIM.260` (high): Feeding the raw asynchronous Osc_in to soft_start (line 321) changes the timing of its step counting relative to Osc_sync (line 96), which delays it by the synchroniser, so the ramp and PWM_out timing can differ.
+- `pmic_top.321.AIM.95` (high): Inverting the pwm_sync input (line 321) moves the ramp-step counting from the pulse end to the pulse start, so max_on_counts timing changes.
+- `pmic_top.322.AIM.44` (high): En (line 275) stays high through S_RUN while ss_active does not, so the ramp and clamp logic would run during RUN and could change max_on_counts.
+- `pmic_top.325.AIM.350` (high): The host can write a MAX_ON limit of 0 via reg_file, and the mutant substitutes the 75% default on line 325, changing max_on_counts and PWM_out.
+- `pmic_top.326.AIM.355` (high): A host-written cycles_per_step above the default is clamped on line 326, so the ramp is faster than the host asked for.
+- `pmic_top.329.AIM.212` (high): The extra flop on PWM_out delays the gate PWM by one clock, which is visible at the port, even though pwm_mask's output is already registered.
+- `pmic_top.331.AIM.310` (high): Resetting pwm_mask whenever spi_enable is low (line 331) clears its internal state and output on host disable, which is observable at PWM_out.
+- `pmic_top.332.AIM.162` (high): Gating the pwm_mask input with ~CP_sync (line 332) cuts PWM_out on any comparator assertion.
+- `pmic_top.332.AIM.326` (high): Masking Osc_sync with ~latch_out (line 332) forces PWM_out low once latch_out is set, a behaviour change.
+- `pmic_top.332.AIM.336` (high): Gating pwm_mask's input with the window trips (line 332) cuts PWM_out during trip cycles.
+- `pmic_top.332.AIM.357` (high): Gating the pwm_mask input with spi_enable (line 332) forces PWM_out low on a host disable, even while En is still high.
+- `pmic_top.333.AIM.103` (medium): In run_active, pwm_mask would use the host max_on_limit directly (line 333), and that can differ from the ceiling soft_start holds when the host changes the limit mid-run or the ramp has not reached it.
+- `pmic_top.350.AIM.107` (high): The mutant drives MISO to high-impedance z outside S_READ (line 350), where the original drives 0, a different value at the port.
+- `pmic_top.350.AIM.138` (medium): Gating MISO with the unfiltered cs_n_sync (line 350) drops read data earlier than the filtered CS, since the filter (line 162) delays cs_n_filt.
+- `pmic_top.352.AIM.129` (high): Shortening the SCK idle timeout to 900 clocks changes when the slave aborts a stalled transaction, which is visible at MISO and in register behaviour.
+- `pmic_top.354.AIM.213` (medium): ANDing sck_filt with sck_sync (line 354) makes the falling edge arrive earlier, since the filter delays sck_filt, and that shifts MISO output timing.
+- `pmic_top.355.AIM.137` (medium): ANDing cs_n_filt with cs_n_sync (line 355) makes the slave select earlier than the filtered CS, so SPI transaction timing changes.
+- `pmic_top.357.ICS.1` (high): With the ports swapped, MISO becomes sdio_oe & sdio_oe (line 350), so read data no longer reaches the pin.
+- `pmic_top.362.AIM.298` (high): Masking rdata with spi_enable (line 362) returns zero on reads after the host clears the enable, and that is visible on MISO.
+- `pmic_top.369.AIM.225` (high): Delaying rd_first by a clock moves reg_file's read snapshot after the first byte is loaded, which can change the returned timestamp or counter bytes.
+- `pmic_top.374.AIM.299` (high): Blocking writes while latch_out is set (line 374) stops host configuration and CONTROL writes from taking effect.
+- `pmic_top.377.AIM.214` (high): Limiting rd_first to reads that start in 0x18-0x1A means snapshots are not taken for other addresses, so multi-byte reads from other addresses can return different data.
+- `pmic_top.378.AIM.327` (high): Pulsing rd_byte_done at rd_first as well advances reg_file's byte counter one byte early, so the data returned changes.
+- `pmic_top.384.AIM.183` (high): Reporting S_OFF whenever En is low changes the STATUS state field during S_HICCUP, if En is low there, and in other disabled states.
+- `pmic_top.385.AIM.139` (high): pgood_LED is a registered copy of PGOOD, so the STATUS bit lags by a clock, which can be read at the right moment.
+- `pmic_top.385.AIM.21` (high): PGOOD_comp_sync is not the qualified PGOOD, which depends on run_active and pgood_gen's qualification, so the STATUS bit differs.
+- `pmic_top.386.AIM.140` (high): ORing latch_out into latch_state makes the STATUS bit read 1 whenever the CPLD drives the trip, even if the debounced read-back is still 0 during the debounce window.
+- `pmic_top.386.AIM.77` (high): The undebounced latch_stat_sync changes before the debounced copy, so the STATUS bit differs during the debounce window.
+- `pmic_top.386.ICS.1` (high): The STATUS latch bit reads the enable switch level instead of the latch read-back, which is a different signal.
+- `pmic_top.387.AIM.112` (high): ANDing the switch level with spi_enable makes the STATUS bit read 0 after a host disable, even with the switch on.
+- `pmic_top.387.AIM.36` (high): En is not the debounced switch level: it depends on the supervisor state, the latch and faults as well, so the STATUS bit differs.
+- `pmic_top.387.AIM.64` (high): The undebounced synchronised switch (line 102) changes before the debounced level (line 135, 20 ms), so the STATUS bit differs during the debounce window.
+- `pmic_top.387.AIM.78` (high): A one-clock edge pulse replaces the level, so the STATUS bit reads 0 except at the press.
+- `pmic_top.388.AIM.194` (medium): Suppressing the press pulse while OTP or UVLO is debounced-active (line 388) can leave spi_enable cleared if the press happens during a fault, which affects En.
+- `pmic_top.388.AIM.342` (medium): Passing the press pulse only in S_OFF can miss a press in another state, such as hiccup or SS, and so leave spi_enable cleared.
+- `pmic_top.388.AIM.369` (medium): Ignoring the press while the latch read-back is set (line 388) can leave the host enable cleared in a latched state, and that changes re-enable behaviour.
+- `pmic_top.388.ICS.1` (high): CP_sync is a level that is high during overcurrent, so it triggers spurious re-enables and misses real switch presses.
+- `pmic_top.389.AIM.104` (high): cp_state feeds the FAULT_FLAGS read at reg_file.sv:548; masking with En changes the host-visible bit whenever CP_sync is high while En is low.
+- `pmic_top.389.AIM.198` (high): Masking CP_sync with ~Osc_sync changes the FAULT_FLAGS cp bit (reg_file.sv:548) whenever the PWM is high and CP is asserted.
+- `pmic_top.389.AIM.27` (high): window_trip is a windowed RUN-only signal, not the live CP_sync, so the FAULT_FLAGS bit read via SPI differs.
+- `pmic_top.390.AIM.22` (high): Undebounced OTP_sync differs from OTP_sync_db during the debounce interval, visible in the FAULT_FLAGS read.
+- `pmic_top.390.AIM.227` (high): fault_reg[2] stays set after OTP clears until a host read, so the OTP status bit would stay high where the original drops.
+- `pmic_top.391.AIM.367` (high): UVLO status bit is hidden when OTP_sync_db is also high, visible in the FAULT_FLAGS read.
+- `pmic_top.391.AIM.63` (high): Undebounced UVLO_sync differs from UVLO_sync_db during debounce, visible in the FAULT_FLAGS read.
+- `pmic_top.393.AIM.368` (high): DUTY_COUNT read (reg_file.sv:550) becomes zero while En is low, but the original shows the stored count.
+- `pmic_top.394.AIM.362` (high): PREV_PERIOD read (reg_file.sv:551) is zeroed outside S_RUN, which differs from the original.
+- `pmic_top.395.AIM.346` (high): FCOUNT_RUN read (reg_file.sv:552) is zeroed when run_active is low, so a count held after leaving RUN reads differently.
+- `pmic_top.396.AIM.193` (high): FCOUNT_SS read (reg_file.sv:553) is zeroed outside S_SS, though the count is held through S_RUN.
+- `pmic_top.399.AIM.216` (high): FTIME registers (reg_file.sv:560-562) would report timestamp minus start time, which differs whenever a fault time is recorded.
+- `pmic_top.399.AIM.234` (high): Byte rotation of fault_time changes FTIME_0/1/2 reads for any non-symmetric timestamp.
+- `pmic_top.420.AIM.247` (high): Holding pwm_stats in reset while En is low clears duty_count and prev_period (pwm_stats.sv:121-127), which are host-readable.
+- `pmic_top.420.AIM.282` (high): Clearing pwm_stats while latch_out is high zeroes the DUTY_COUNT and PREV_PERIOD telemetry.
+- `pmic_top.420.AIM.306` (high): Reset while spi_enable is low zeroes the measurements, which the host can read, and the host can clear CONTROL enable.
+- `pmic_top.420.AIM.341` (high): Reset during S_HICCUP clears duty_count and prev_period, which stay readable through hiccup in the original.
+- `pmic_top.421.AIM.108` (high): Gating the measured PWM with En stops measurement while En is low and changes the reported duty and period.
+- `pmic_top.421.AIM.261` (high): Raw asynchronous Osc_in changes edge timing by sync latency and can alter counts.
+- `pmic_top.421.AIM.339` (high): Measurement stops outside S_SS and S_RUN, so duty and period read differently.
+- `pmic_top.421.AIM.8` (high): PWM_out is the mask output, which has different pulse widths and timing than Osc_sync, so duty_count differs.
+- `pmic_top.421.AIM.93` (high): Inverting the PWM swaps rise and fall, so duty_count reports the off time.
+- `pmic_top.428.AIM.358` (high): Resetting fault_cause while the debounced switch is off clears fault_reg and fault_time, so FAULT_CAUSE reads differ.
+- `pmic_top.429.AIM.293` (high): OTP is not logged (fault_cause.sv:205) when UVLO is also asserted, which changes the fault record.
+- `pmic_top.429.AIM.65` (high): Undebounced OTP_sync can set the OTP bit and start the episode (fault_cause.sv:138, 205) for glitches the debounce removes.
+- `pmic_top.430.AIM.366` (high): UVLO is not logged (fault_cause.sv:206) when OTP is also asserted, changing the fault record.
+- `pmic_top.430.AIM.49` (high): Undebounced UVLO_sync can log UVLO for short glitches the debounced copy filters out.
+- `pmic_top.431.AIM.74` (high): Undebounced latch_stat_sync changes when ovp (fault_cause.sv:118) is inferred, so the OVP bit and episode start can differ.
+- `pmic_top.433.AIM.51` (high): Raw CP_sync would set the OC bit and start episodes on single comparator excursions, far more often than window_trip.
+- `pmic_top.433.ICS.1` (high): The edit feeds window_trip_SS into the window_trip port and window_trip_SS is still wired at line 434, so the RUN window_trip is lost and a RUN overcurrent is not logged.
+- `pmic_top.434.AIM.47` (high): With window_trip_SS fed from window_trip, a soft-start window trip (window_trip_SS) is no longer seen by fault_cause, so a SS overcurrent is not logged.
+- `pmic_top.435.ICS.1` (high): Both ss_active and run_active ports receive run_active, so convertor_running (fault_cause.sv:104) is false in S_SS and faults there are not captured.
+- `pmic_top.437.AIM.115` (high): spi_abort would clear fault_reg and fault_time (fault_cause.sv:165,199) on an aborted transaction, which the original never does.
+- `pmic_top.437.AIM.160` (high): en_switch_rise would clear fault_reg and fault_time on each switch press, changing later FAULT_CAUSE reads.
+- `pmic_top.437.AIM.228` (high): A write to 0x1D would clear the fault record and time, which the original does not allow, if wr_en pulses for that address.
+- `pmic_top.453.CST.1` (medium): Line 453 is in the g_no_telemetry else branch, which is not elaborated with the default TELEMETRY_EN=1. The enabled build drives MISO at line 350. The disabled build would be affected, so this is only medium confidence.
+- `pmic_top.454.CST.1` (medium): Line 454 is in the g_no_telemetry branch, which is not elaborated with TELEMETRY_EN=1; the enabled build takes spi_enable from reg_file. It would change behaviour in a TELEMETRY_EN=0 build.
+- `pmic_top.455.STK.1` (medium): Line 455 is in the g_no_telemetry branch, not elaborated with default TELEMETRY_EN=1; trip_run comes from reg_file instead. It would change behaviour in a TELEMETRY_EN=0 build.
+- `pmic_top.455.STK.2` (medium): Line 455 is in the g_no_telemetry branch, not elaborated with default TELEMETRY_EN=1; trip_run comes from reg_file instead. It would change behaviour in a TELEMETRY_EN=0 build.
+- `pmic_top.471.AIM.205` (high): Inverting the PWM shifts the cycle boundary pgood_gen counts on (line 471), which changes when PGOOD asserts.
+- `pmic_top.471.AIM.262` (high): pgood_gen would count on the raw asynchronous Osc_in rather than the synchronised copy, so the counting edges and PGOOD timing change.
+- `pmic_top.471.AIM.90` (high): PWM_out is the masked PWM, so its pulses differ from Osc_sync when the on-time is clamped. pgood_gen's cycle counting, and so PGOOD, can change.
+- `pmic_top.472.AIM.201` (high): Masking pgood_comp with ~CP_sync at line 472 can drop PGOOD whenever CP_sync is high, which is observable on PGOOD and switch_supply.
+- `pmic_top.472.AIM.301` (high): A debounced UVLO now clears pgood_comp at line 472, so PGOOD can drop on UVLO. The original drops PGOOD only through pgood_comp or run_active.
+- `pmic_top.472.ICS.1` (high): pgood_comp is fed run_active instead of the rail comparator, so PGOOD stops following the real PGOOD_comp input.
+- `pmic_top.473.AIM.141` (medium): run_active & En at line 473 differs from run_active whenever En is low while run_active is high. I did not read the supervisor to rule that out.
+- `pmic_top.473.AIM.18` (high): En is high during soft start, but run_active is not. PGOOD can therefore assert during S_SS.
+- `pmic_top.473.AIM.188` (high): window_trip can be high while run_active is still high, which drops PGOOD earlier than the supervisor's exit from S_RUN.
+- `pmic_top.473.AIM.202` (high): PGOOD is now blocked while strike_level is nonzero in S_RUN, which differs from the original behaviour after a hiccup.
+- `pmic_top.473.AIM.294` (high): Qualifying on ss_active as well lets PGOOD assert during soft start.
+- `pmic_top.483.AIM.210` (medium): The edit overrides PRESCALE_VAL on the timestamp instance. That changes the timestamp rate, which is logged in fault_time and read over SPI.
+- `pmic_top.485.AIM.165` (high): Resetting the timestamp on fault_reg_read_done changes later fault_time values, which are readable over SPI.
+- `pmic_top.485.AIM.248` (high): Holding the timestamp in reset while latch_out is set changes the timestamps logged after a latch-off.
+- `pmic_top.485.AIM.280` (high): Resetting the timestamp on each switch-press pulse changes the logged times and what the host reads back.
+- `pmic_top.485.AIM.364` (high): Resetting the timestamp during every hiccup changes the timestamp seen by the fault log and the host.
+- `pmic_top.491.AIM.135` (high): The blink half-period drops from 125 ms to about 1.1 ms (56250 clocks), so Red_LED1 toggles at a different rate.
+- `pmic_top.495.ICS.1` (high): latch_state and latch_assert are swapped between latch_out and the debounced read-back, so the LED can differ whenever the two signals differ.
+- `pmic_top.496.AIM.68` (high): latch_assert now comes from the debounced read-back instead of latch_out, so Red_LED1 can differ when the two disagree, such as during the debounce delay.
+- `pmic_top.497.AIM.164` (high): strike_level is zeroed outside S_RUN, so Red_LED1 stops blinking during hiccup and soft start while strikes are outstanding.
+- `pmic_top.498.ICS.1` (high): Line 498 feeds fault_LED's ss_active; Green_LED (fault_LED.sv:149) is (ss_active||run_active)&&!faulted, so with run_active in both slots Green_LED goes dark during soft-start, which is a port-visible change.
+- `pmic_top.499.AIM.361` (high): Adding ss_active to the running input can light Green_LED during soft start, which the original does not.
+- `pmic_top.500.AIM.6` (high): pgood_LED (fault_LED.sv:163) registers the pgood input directly. PGOOD is qualified by pgood_gen with run_active, but PGOOD_comp_sync is the raw synchronised comparator, so the two can differ, for example outside S_RUN, and pgood_LED would differ.
+- `pmic_top.526.AIM.302` (medium): switch_supply is an output port. Masking it with ~latch_out changes it whenever latch_out is high while PGOOD is high, and I have not shown that PGOOD is always low whenever latch_out is set (for example an OVP or CPLD trip while the rail is still good).
+- `pmic_top.96.AIM.11` (medium): Osc_sync resets to 1 instead of 0 (line 96), so edge detectors in pwm_stats, pwm_mask, soft_start and strike_counter can see a different first-clocks-after-reset level.
+- `pmic_top.97.CST.1` (high): CP_sync reset 1->0 (line 97) changes the CP value fault_arbiter and reg_file see for the first clocks after reset.
+- `pmic_top.98.CST.1` (high): OTP_sync reset 1->0 (line 98) changes the debouncer's disagreement count at line 138 and so the timing at which OTP_sync_db releases.
+- `pmic_top.99.CST.1` (high): UVLO_sync reset 1->0 (line 99) changes the UVLO debounce timing and the fail-safe reset behaviour into the supervisor.
