@@ -53,12 +53,14 @@ AUDIT     ?= all
 #                 mutate (its folder in build/mutation/)
 # MODEL / EFFORT: the agent's model and reasoning effort for every AI step -
 #                  a model alias (opus, sonnet, fable) and low, medium, high,
-#                  xhigh or max. MODEL=sonnet is the cheaper choice for the
-#                  small modules; empty values leave the agent on its own
-#                  defaults
+#                  xhigh or max. The default, sonnet at medium, costs half
+#                  of opus per token and wrote design-aware mutants as
+#                  well in the trial in ai/README.md; MODEL=opus for a
+#                  judgement that needs more care. Empty values leave the
+#                  agent on its own defaults
 CHUNK     ?=
-MODEL     ?= opus
-EFFORT    ?= high
+MODEL     ?= sonnet
+EFFORT    ?= medium
 # AGENT_ARGS: the model and effort as script options
 AGENT_ARGS = $(if $(MODEL),--model $(MODEL)) $(if $(EFFORT),--effort $(EFFORT))
 RESUME    ?=
