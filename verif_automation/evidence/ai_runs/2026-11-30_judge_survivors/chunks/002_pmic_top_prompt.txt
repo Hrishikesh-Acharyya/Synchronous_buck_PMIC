@@ -1,0 +1,395 @@
+# Task: triage mutants
+
+You are helping with mutation testing of a hardware design written in
+SystemVerilog. A mutant is the design with one small edit made to one line.
+Before any mutant is simulated, you sort them: which edits can change what
+the module does, and which cannot.
+
+## What you are given
+
+- This file.
+- A list of mutants of **one module**, as JSON: for each, its `id`, the
+  `line` it is on, the `operator` that made it, a `description`, and the line
+  `before` and `after` the edit.
+- Read access to the RTL in `rtl-systemverilog/`. Read the module's own file
+  in full before judging anything. Read `pkg/pmic_types_pkg.sv` for constants
+  and types. You may read other RTL files when a mutant's meaning depends on
+  them.
+
+You cannot edit files, run commands or simulations, or reach the network, and
+you do not need to. The testbenches and checkers are deliberately not
+readable: your judgement is about the design, not about what the tests would
+catch.
+
+## The question, for each mutant
+
+Can this edit change the module's behaviour as seen at its **ports** - any
+output, on any clock edge, in any state the module can reach, for any input
+sequence the module's header does not rule out?
+
+- **`plausible`** - yes, or you are not certain it cannot. This is the
+  default. Every plausible mutant will be simulated.
+- **`equivalent`** - no. The edit changes nothing that can be observed. Use
+  this only when you can give the specific argument, for example:
+  - the edited code can never execute (say which condition is never true, and
+    why);
+  - the edited value is never used, or is overwritten before anything reads
+    it;
+  - the two forms are the same under an invariant of the module (state the
+    invariant and the lines that establish it).
+
+## Rules
+
+1. **When in doubt, `plausible`.** Calling a real behaviour change
+   "equivalent" hides a possible gap in the verification; calling an
+   equivalent mutant "plausible" only costs a simulation. The first mistake
+   is much worse than the second.
+2. Judge the module **as written, with the parameter values this design
+   uses** (the defaults in its header and the package). Do not assume
+   anything about the inputs beyond what the module's header states.
+3. An edit to a reset value, a counter bound, a comparison or a state
+   transition is almost always plausible. Do not argue such a mutant away
+   with "this case is unlikely" - unlikely is still reachable.
+4. `confidence` is how sure you are of the verdict: `high` only if you could
+   defend the argument line by line; otherwise `medium` or `low`. Only an
+   `equivalent` verdict with `high` confidence keeps a mutant out of
+   simulation - and those are audited by simulating them anyway.
+5. `reason` is one or two sentences, specific to this mutant, naming line
+   numbers. Not "this is a standard mutation".
+6. Give exactly one verdict for every `id` in the list, and no others.
+
+## Output
+
+Return only the structured result: a `verdicts` array, one object per mutant,
+with `id`, `verdict`, `confidence` and `reason`.
+
+## The module
+
+`pmic_top`, in `rtl-systemverilog/pmic_top.sv`.
+
+## The mutants
+
+```json
+[
+ {
+  "id": "pmic_top.270.AIM.312",
+  "line": 270,
+  "operator": "AIM",
+  "description": "Soft-start overcurrent trip is honoured only on the first start (no strikes outstanding), forgetting retry ramps after a hiccup",
+  "before": ".window_trip_SS(window_trip_SS),",
+  "after": ".window_trip_SS(window_trip_SS & (strike_level == '0)),"
+ },
+ {
+  "id": "pmic_top.272.AIM.345",
+  "line": 272,
+  "operator": "AIM",
+  "description": "Supervisor ignores the CPLD's own strike latch while in soft start, so the hard-fault rule is applied in every state except S_SS.",
+  "before": ".latch_assert(latch_out),",
+  "after": ".latch_assert(latch_out & ~ss_active),"
+ },
+ {
+  "id": "pmic_top.274.AIM.315",
+  "line": 274,
+  "operator": "AIM",
+  "description": "The hiccup exit waits for debounced over-temperature to clear as well as the cool-down timer",
+  "before": ".hiccup_done(hiccup_done),",
+  "after": ".hiccup_done(hiccup_done & ~OTP_sync_db),"
+ },
+ {
+  "id": "pmic_top.274.AIM.324",
+  "line": 274,
+  "operator": "AIM",
+  "description": "The hiccup exit also waits for debounced UVLO to clear as well as the cool-down timer",
+  "before": ".hiccup_done(hiccup_done),",
+  "after": ".hiccup_done(hiccup_done & ~UVLO_sync_db),"
+ },
+ {
+  "id": "pmic_top.287.AIM.170",
+  "line": 287,
+  "operator": "AIM",
+  "description": "fault_arbiter's valley-sample lookback BLANK_CLKS is sized from the LM5106 turn-on shrinkage (7 clocks, 140 ns), as if the blanking had to cover the gate driver's delay, instead of the module's 5-clock (100 ns) default",
+  "before": "fault_arbiter u_fault_arbiter ( .clk(clk),",
+  "after": "fault_arbiter #(.BLANK_CLKS(ns_to_clks(LM5106_SHRINK_NS))) u_fault_arbiter ( .clk(clk),"
+ },
+ {
+  "id": "pmic_top.288.AIM.269",
+  "line": 288,
+  "operator": "AIM",
+  "description": "fault_arbiter is held in reset while the CPLD's strike latch is set",
+  "before": ".rst_n(rst_n),",
+  "after": ".rst_n(rst_n & ~latch_out),"
+ },
+ {
+  "id": "pmic_top.288.AIM.356",
+  "line": 288,
+  "operator": "AIM",
+  "description": "fault_arbiter is held in reset while the host CONTROL enable is clear, so its window counts and CP history restart on every host disable.",
+  "before": ".rst_n(rst_n),",
+  "after": ".rst_n(rst_n & spi_enable),"
+ },
+ {
+  "id": "pmic_top.289.AIM.333",
+  "line": 289,
+  "operator": "AIM",
+  "description": "A host-written RUN trip threshold of zero is raised to one at fault_arbiter",
+  "before": ".trip_run(trip_run),",
+  "after": ".trip_run((trip_run == '0) ? TRIP_W'(1) : trip_run),"
+ },
+ {
+  "id": "pmic_top.289.AIM.354",
+  "line": 289,
+  "operator": "AIM",
+  "description": "The host-written RUN trip threshold is capped at the default, so it can be lowered but never raised",
+  "before": ".trip_run(trip_run),",
+  "after": ".trip_run((trip_run > TRIP_W'(TRIP_RUN_DEFAULT)) ? TRIP_W'(TRIP_RUN_DEFAULT) : trip_run),"
+ },
+ {
+  "id": "pmic_top.290.AIM.181",
+  "line": 290,
+  "operator": "AIM",
+  "description": "fault_arbiter's soft-start trip threshold is floored at the RUN threshold, enforcing the package note that S_SS is 'more tolerant', so a legal host write of trip_ss below trip_run is overridden",
+  "before": ".trip_ss(trip_ss),",
+  "after": ".trip_ss((trip_ss < trip_run) ? trip_run : trip_ss),"
+ },
+ {
+  "id": "pmic_top.290.AIM.349",
+  "line": 290,
+  "operator": "AIM",
+  "description": "A host-written soft-start trip threshold of zero is silently raised to one at fault_arbiter",
+  "before": ".trip_ss(trip_ss),",
+  "after": ".trip_ss((trip_ss == '0) ? TRIP_W'(1) : trip_ss),"
+ },
+ {
+  "id": "pmic_top.293.AIM.89",
+  "line": 293,
+  "operator": "AIM",
+  "description": "fault_arbiter's valley-sample cycle boundary is taken from the masked, registered gate PWM_out instead of the synchronised modulator PWM, so each per-cycle CP sample lands one clock after the modulator's turn-on edge",
+  "before": ".pwm_sync(Osc_sync),",
+  "after": ".pwm_sync(PWM_out),"
+ },
+ {
+  "id": "pmic_top.293.AIM.94",
+  "line": 293,
+  "operator": "AIM",
+  "description": "fault_arbiter's per-cycle CP sample is taken at high-side turn-off (the falling PWM edge, near peak current) instead of at turn-on (the valley), mixing up which edge ends low-side conduction",
+  "before": ".pwm_sync(Osc_sync),",
+  "after": ".pwm_sync(~Osc_sync),"
+ },
+ {
+  "id": "pmic_top.294.AIM.60",
+  "line": 294,
+  "operator": "AIM",
+  "description": "fault_arbiter's current flag is wired to the raw CP_trig pin instead of its synchronised copy, while its cycle boundary still comes from the synchronised PWM",
+  "before": ".cp_sync(CP_sync),",
+  "after": ".cp_sync(CP_trig),"
+ },
+ {
+  "id": "pmic_top.295.AIM.177",
+  "line": 295,
+  "operator": "AIM",
+  "description": "fault_arbiter's soft-start scope is limited to the unfinished ramp (S_SS and not SS_done), so on the last S_SS clock it sees neither state active and clears both windows and the CP history",
+  "before": ".ss_active(ss_active),",
+  "after": ".ss_active(ss_active & ~SS_done),"
+ },
+ {
+  "id": "pmic_top.295.AIM.297",
+  "line": 295,
+  "operator": "AIM",
+  "description": "fault_arbiter's soft-start window is only armed on the first start (no strikes outstanding), forgetting the retry ramps after a hiccup",
+  "before": ".ss_active(ss_active),",
+  "after": ".ss_active(ss_active & (strike_level == '0)),"
+ },
+ {
+  "id": "pmic_top.295.AIM.45",
+  "line": 295,
+  "operator": "AIM",
+  "description": "fault_arbiter's soft-start gate is wired to the gate-driver enable En, so window_trip_SS is not limited to S_SS and can assert in S_RUN from the frozen soft-start count",
+  "before": ".ss_active(ss_active),",
+  "after": ".ss_active(En),"
+ },
+ {
+  "id": "pmic_top.300.AIM.190",
+  "line": 300,
+  "operator": "AIM",
+  "description": "hiccup_timer's cool-down counter is sized from the default 5 ms base instead of the largest legal host-written base (HICCUP_BASE_MAX_CLKS), which is the sizing mistake the package warns against",
+  "before": "hiccup_timer u_hiccup_timer ( .clk(clk),",
+  "after": "hiccup_timer #(.TIMER_W($clog2((HICCUP_BASE_DEFAULT_CLKS << (MAX_STRIKES_DEFAULT-1)) + 1))) / u_hiccup_timer ( .clk(clk),"
+ },
+ {
+  "id": "pmic_top.300.AIM.221",
+  "line": 300,
+  "operator": "AIM",
+  "description": "The hiccup_done handshake from hiccup_timer is registered once more at the top level before the supervisor, so the cool-down end is acted on one clock late",
+  "before": "hiccup_timer u_hiccup_timer ( .clk(clk), / .rst_n(rst_n), / .base_clks(hiccup_base), / .hiccup_active(hiccup_active), / .strike_level(strike_level), / .hiccup_done(hiccup_done) / );",
+  "after": "logic hiccup_done_tmr; / hiccup_timer u_hiccup_timer ( .clk(clk), / .rst_n(rst_n), / .base_clks(hiccup_base), / .hiccup_active(hiccup_active), / .strike_level(strike_level), / .hiccup_done(hiccup_done_tmr) / ); / always_ff @(posedge clk or negedge rst_n) begin / if (!rst_n) hiccup_done <= 1'b0; / else        hiccup_done <= hiccup_done_tmr; / end"
+ },
+ {
+  "id": "pmic_top.302.AIM.155",
+  "line": 302,
+  "operator": "AIM",
+  "description": "hiccup_timer is handed hiccup_base minus one, an off-by-one 'fix' for its counter matching at the target, which shortens every cool-down by 2**strike_level clocks",
+  "before": ".base_clks(hiccup_base),",
+  "after": ".base_clks(hiccup_base - 1'b1),"
+ },
+ {
+  "id": "pmic_top.302.AIM.267",
+  "line": 302,
+  "operator": "AIM",
+  "description": "hiccup_timer is handed the host cool-down base plus one clock",
+  "before": ".base_clks(hiccup_base),",
+  "after": ".base_clks(hiccup_base + 1'b1),"
+ },
+ {
+  "id": "pmic_top.302.AIM.332",
+  "line": 302,
+  "operator": "AIM",
+  "description": "A host-written hiccup base of zero falls back to the 5 ms default at hiccup_timer",
+  "before": ".base_clks(hiccup_base),",
+  "after": ".base_clks((hiccup_base == '0) ? HICCUP_BASE_W'(HICCUP_BASE_DEFAULT_CLKS) : hiccup_base),"
+ },
+ {
+  "id": "pmic_top.302.AIM.352",
+  "line": 302,
+  "operator": "AIM",
+  "description": "The host-written hiccup base is capped at the 5 ms default, so it can be shortened but never lengthened",
+  "before": ".base_clks(hiccup_base),",
+  "after": ".base_clks((hiccup_base > HICCUP_BASE_W'(HICCUP_BASE_DEFAULT_CLKS)) ? HICCUP_BASE_W'(HICCUP_BASE_DEFAULT_CLKS) : hiccup_base),"
+ },
+ {
+  "id": "pmic_top.303.AIM.132",
+  "line": 303,
+  "operator": "AIM",
+  "description": "hiccup_timer is kept armed through the soft-start retry as well as S_HICCUP, as if cool-down plus re-ramp were one episode, so hiccup_done is not cleared on leaving S_HICCUP for S_SS",
+  "before": ".hiccup_active(hiccup_active),",
+  "after": ".hiccup_active(hiccup_active | ss_active),"
+ },
+ {
+  "id": "pmic_top.304.AIM.335",
+  "line": 304,
+  "operator": "AIM",
+  "description": "hiccup_timer sees a zero strike level once the CPLD strike latch is set, as if latched meant no strikes",
+  "before": ".strike_level(strike_level),",
+  "after": ".strike_level(strike_level & {STRIKE_W{~latch_out}}),"
+ },
+ {
+  "id": "pmic_top.307.AIM.211",
+  "line": 307,
+  "operator": "AIM",
+  "description": "latch_out is retimed through an extra output flop 'because it drives the SCR gate', though the header says it is driven straight from strike_counter's latch_assert",
+  "before": " / strike_counter u_strike_counter ( .clk(clk), / .rst_n(rst_n), / .max_strikes(max_strikes), / .clean_run_target(clean_run_target), / .pwm_sync(Osc_sync), / .hiccup_active(hiccup_active), / .run_active(run_active), / .window_trip(window_trip), / .strike_level(strike_level), / .latch_assert(latch_out) / );",
+  "after": "logic latch_assert_q;   // strike_counter's latch_assert, before the output register / strike_counter u_strike_counter ( .clk(clk), / .rst_n(rst_n), / .max_strikes(max_strikes), / .clean_run_target(clean_run_target), / .pwm_sync(Osc_sync), / .hiccup_active(hiccup_active), / .run_active(run_active), / .window_trip(window_trip), / .strike_level(strike_level), / .latch_assert(latch_assert_q) / ); / always_ff @(posedge clk or negedge rst_n) begin / if (!rst_n) begin latch_out <= 1'b0; end / else begin latch_out <= latch_assert_q; end / end"
+ },
+ {
+  "id": "pmic_top.309.AIM.159",
+  "line": 309,
+  "operator": "AIM",
+  "description": "strike_counter is reset whenever the debounced enable switch is off, as if cycling the switch earned a fresh set of strikes, though latch_assert must be cleared only by rst_n together with the physical SCR",
+  "before": ".rst_n(rst_n),",
+  "after": ".rst_n(rst_n & en_from_switch_sync_db),"
+ },
+ {
+  "id": "pmic_top.309.AIM.246",
+  "line": 309,
+  "operator": "AIM",
+  "description": "strike_counter is also reset while the host CONTROL enable is clear, as if a host disable earned a fresh set of strikes.",
+  "before": ".rst_n(rst_n),",
+  "after": ".rst_n(rst_n & spi_enable),"
+ },
+ {
+  "id": "pmic_top.309.AIM.359",
+  "line": 309,
+  "operator": "AIM",
+  "description": "strike_counter is cleared by a fresh enable-switch press, as if re-pressing the switch earned a new set of strikes",
+  "before": ".rst_n(rst_n),",
+  "after": ".rst_n(rst_n & ~en_switch_rise),"
+ },
+ {
+  "id": "pmic_top.310.AIM.317",
+  "line": 310,
+  "operator": "AIM",
+  "description": "A host-written strike limit of zero is silently raised to one at the strike_counter",
+  "before": ".max_strikes(max_strikes),",
+  "after": ".max_strikes((max_strikes == '0) ? STRIKE_W'(1) : max_strikes),"
+ },
+ {
+  "id": "pmic_top.311.AIM.142",
+  "line": 311,
+  "operator": "AIM",
+  "description": "strike_counter is handed the clean-run target minus one, taking the counter to count from zero to target-1, although it clears strikes when clean_counter equals the target itself",
+  "before": ".clean_run_target(clean_run_target),",
+  "after": ".clean_run_target(clean_run_target - 1'b1),"
+ },
+ {
+  "id": "pmic_top.311.AIM.263",
+  "line": 311,
+  "operator": "AIM",
+  "description": "strike_counter is handed the clean-run target plus one, so the clean-run streak needs one more cycle than the host configured",
+  "before": ".clean_run_target(clean_run_target),",
+  "after": ".clean_run_target(clean_run_target + 1'b1),"
+ },
+ {
+  "id": "pmic_top.311.AIM.334",
+  "line": 311,
+  "operator": "AIM",
+  "description": "A host-written clean-run target of zero falls back to the default CLEAN_RUN_CYCLES at strike_counter",
+  "before": ".clean_run_target(clean_run_target),",
+  "after": ".clean_run_target((clean_run_target == '0) ? CLEAN_RUN_W'(CLEAN_RUN_CYCLES) : clean_run_target),"
+ },
+ {
+  "id": "pmic_top.312.AIM.258",
+  "line": 312,
+  "operator": "AIM",
+  "description": "strike_counter's clean-run cycle counter is fed the raw asynchronous Osc_in pin instead of the synchronised modulator PWM.",
+  "before": ".pwm_sync(Osc_sync),",
+  "after": ".pwm_sync(Osc_in),"
+ },
+ {
+  "id": "pmic_top.312.AIM.96",
+  "line": 312,
+  "operator": "AIM",
+  "description": "strike_counter takes its clean-run cycle boundary from the masked, registered gate PWM_out instead of the synchronised modulator PWM",
+  "before": ".pwm_sync(Osc_sync),",
+  "after": ".pwm_sync(PWM_out),"
+ },
+ {
+  "id": "pmic_top.312.AIM.250",
+  "line": 312,
+  "operator": "AIM",
+  "description": "strike_counter is given the inverted modulator PWM, so its clean-run cycles are counted at the high-side turn-on edge instead of at the end of each pulse.",
+  "before": ".pwm_sync(Osc_sync),",
+  "after": ".pwm_sync(~Osc_sync),"
+ },
+ {
+  "id": "pmic_top.313.AIM.206",
+  "line": 313,
+  "operator": "AIM",
+  "description": "strike_counter counts a strike on the overcurrent window trip itself instead of on entry into S_HICCUP, as if 'a strike' were the trip rather than the hiccup it causes",
+  "before": ".hiccup_active(hiccup_active),",
+  "after": ".hiccup_active(window_trip | window_trip_SS),"
+ },
+ {
+  "id": "pmic_top.313.AIM.277",
+  "line": 313,
+  "operator": "AIM",
+  "description": "strike_counter does not count a strike on a hiccup entry while the SCR already reads latched",
+  "before": ".hiccup_active(hiccup_active),",
+  "after": ".hiccup_active(hiccup_active & ~latch_stat_sync_db),"
+ },
+ {
+  "id": "pmic_top.313.AIM.328",
+  "line": 313,
+  "operator": "AIM",
+  "description": "strike_counter's hiccup event also includes the hiccup_done pulse from the timer, so a strike is taken on entering the cool-down and again when it finishes",
+  "before": ".hiccup_active(hiccup_active),",
+  "after": ".hiccup_active(hiccup_active | hiccup_done),"
+ },
+ {
+  "id": "pmic_top.315.AIM.200",
+  "line": 315,
+  "operator": "AIM",
+  "description": "strike_counter's clean-run streak is also broken whenever the output comparator reports the rail out of window, so 'fault-free running' is taken to need the rail in regulation as well as no overcurrent window trip.",
+  "before": ".window_trip(window_trip),",
+  "after": ".window_trip(window_trip | ~PGOOD_comp_sync),"
+ }
+]
+```

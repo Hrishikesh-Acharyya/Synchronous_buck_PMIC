@@ -5172,9 +5172,963 @@
     "                        .rst_n(rst_n & spi_enable),"
    ],
    "run": "2026-11-30_write_mutants_7"
+  },
+  {
+   "key": 311,
+   "line": 267,
+   "category": "missing_case",
+   "description": "Supervisor ignores the SCR latch read-back while in S_HICCUP, as if the cool-down already holds everything off",
+   "reason": "If an external SCR latch (OVP) is set during the hiccup cool-down, the FSM no longer sees it, so it can retry into S_SS instead of staying off.",
+   "before": [
+    "                        .spi_enable(spi_enable),",
+    "                        .latch_state(latch_stat_sync_db),"
+   ],
+   "after": [
+    "                        .spi_enable(spi_enable),",
+    "                        .latch_state(latch_stat_sync_db & (sup_state != S_HICCUP)),"
+   ],
+   "run": "2026-11-30_write_mutants_7"
+  },
+  {
+   "key": 312,
+   "line": 269,
+   "category": "missing_case",
+   "description": "Soft-start overcurrent trip is honoured only on the first start (no strikes outstanding), forgetting retry ramps after a hiccup",
+   "reason": "On a retry soft start with strikes outstanding, a window_trip_SS no longer sends S_SS to S_HICCUP, so the retry ramp can run through an overcurrent.",
+   "before": [
+    "                        .OTP(OTP_sync_db),",
+    "                        .window_trip_SS(window_trip_SS),"
+   ],
+   "after": [
+    "                        .OTP(OTP_sync_db),",
+    "                        .window_trip_SS(window_trip_SS & (strike_level == '0)),"
+   ],
+   "run": "2026-11-30_write_mutants_7"
+  },
+  {
+   "key": 313,
+   "line": 266,
+   "category": "missing_case",
+   "description": "Host CONTROL disable is ignored while the supervisor is in soft start and honoured in other states",
+   "reason": "A host write clearing CONTROL enable during S_SS no longer stops the ramp; it takes effect only after the FSM leaves S_SS.",
+   "before": [
+    "                        .en_SW(en_from_switch_sync_db),",
+    "                        .spi_enable(spi_enable),"
+   ],
+   "after": [
+    "                        .en_SW(en_from_switch_sync_db),",
+    "                        .spi_enable(spi_enable | (sup_state == S_SS)),"
+   ],
+   "run": "2026-11-30_write_mutants_7"
+  },
+  {
+   "key": 314,
+   "line": 302,
+   "category": "wrong_event",
+   "description": "hiccup_timer is armed by the soft-start state instead of the hiccup state",
+   "reason": "The cool-down timer runs during S_SS and is idle in S_HICCUP, so hiccup_done is not produced for the cool-down and the retry timing/exit of S_HICCUP changes.",
+   "before": [
+    "                                .base_clks(hiccup_base),",
+    "                                .hiccup_active(hiccup_active),"
+   ],
+   "after": [
+    "                                .base_clks(hiccup_base),",
+    "                                .hiccup_active(ss_active),"
+   ],
+   "run": "2026-11-30_write_mutants_7"
+  },
+  {
+   "key": 315,
+   "line": 274,
+   "category": "sequencing",
+   "description": "The hiccup exit waits for debounced over-temperature to clear as well as the cool-down timer",
+   "reason": "With OTP asserted when hiccup_done fires, the FSM stays in S_HICCUP instead of retrying into S_SS, delaying En and the retry.",
+   "before": [
+    "                        .hiccup_done(hiccup_done),"
+   ],
+   "after": [
+    "                        .hiccup_done(hiccup_done & ~OTP_sync_db),"
+   ],
+   "run": "2026-11-30_write_mutants_7"
+  },
+  {
+   "key": 316,
+   "line": 266,
+   "category": "missing_case",
+   "description": "The physical enable switch being turned off is ignored during the hiccup cool-down",
+   "reason": "Switching the enable off during S_HICCUP does not take the FSM to S_OFF; it retries into soft start despite the switch being off.",
+   "before": [
+    "                        .en_SW(en_from_switch_sync_db),"
+   ],
+   "after": [
+    "                        .en_SW(en_from_switch_sync_db | (sup_state == S_HICCUP)),"
+   ],
+   "run": "2026-11-30_write_mutants_7"
+  },
+  {
+   "key": 317,
+   "line": 309,
+   "category": "boundary",
+   "description": "A host-written strike limit of zero is silently raised to one at the strike_counter",
+   "reason": "With MAX_STRIKES written as 0 the CPLD latches on the first strike limit of 1 rather than behaving per the zero value, changing STRIKE/latch behaviour for that legal write.",
+   "before": [
+    "                                .rst_n(rst_n),",
+    "                                .max_strikes(max_strikes),"
+   ],
+   "after": [
+    "                                .rst_n(rst_n),",
+    "                                .max_strikes((max_strikes == '0) ? STRIKE_W'(1) : max_strikes),"
+   ],
+   "run": "2026-11-30_write_mutants_7"
+  },
+  {
+   "key": 318,
+   "line": 332,
+   "category": "boundary",
+   "description": "pwm_mask is handed the on-time ceiling minus one clock, an off-by-one in the ceiling that caps the gate pulse.",
+   "reason": "Any pulse that reaches the ceiling (soft-start steps, S_RUN at the held ceiling) is cut one clock shorter on PWM_out than the ceiling soft_start ramped to.",
+   "before": [
+    "                        .pwm_sync(Osc_sync),",
+    "                        .max_on_counts(max_on_counts),"
+   ],
+   "after": [
+    "                        .pwm_sync(Osc_sync),",
+    "                        .max_on_counts(ON_TIME_W'(max_on_counts - 1'b1)),"
+   ],
+   "run": "2026-11-30_write_mutants_7"
+  },
+  {
+   "key": 319,
+   "line": 324,
+   "category": "boundary",
+   "description": "soft_start is given the host MAX_ON limit minus one, so the final ramp ceiling falls one clock short of the host-written limit.",
+   "reason": "After the ramp completes, the held ceiling and the PWM_out maximum on-time are one clock below the programmed MAX_ON value, visible whenever the modulator demands more than that.",
+   "before": [
+    "                                .max_on_counts(max_on_counts),",
+    "                                .max_on_limit(max_on_limit),"
+   ],
+   "after": [
+    "                                .max_on_counts(max_on_counts),",
+    "                                .max_on_limit(ON_TIME_W'(max_on_limit - 1'b1)),"
+   ],
+   "run": "2026-11-30_write_mutants_7"
+  },
+  {
+   "key": 320,
+   "line": 330,
+   "category": "other",
+   "description": "pwm_mask is handed the inverted modulator PWM, as if the gate command were active low",
+   "reason": "The gate PWM is the complement of the modulator's PWM (on-time ceiling applied to the off phase), whenever the converter switches.",
+   "before": [
+    "pwm_mask u_pwm_mask ( .clk(clk),",
+    "                        .rst_n(rst_n),",
+    "                        .pwm_sync(Osc_sync),"
+   ],
+   "after": [
+    "pwm_mask u_pwm_mask ( .clk(clk),",
+    "                        .rst_n(rst_n),",
+    "                        .pwm_sync(~Osc_sync),"
+   ],
+   "run": "2026-11-30_write_mutants_7"
+  },
+  {
+   "key": 321,
+   "line": 330,
+   "category": "missing_case",
+   "description": "pwm_mask only sees the modulator PWM in S_RUN, as if the mask were only needed once running, so soft start passes no gate pulses",
+   "reason": "PWM_out stays low during S_SS, so the output never ramps during soft start and the ramp/PGOOD timing differs.",
+   "before": [
+    "pwm_mask u_pwm_mask ( .clk(clk),",
+    "                        .rst_n(rst_n),",
+    "                        .pwm_sync(Osc_sync),"
+   ],
+   "after": [
+    "pwm_mask u_pwm_mask ( .clk(clk),",
+    "                        .rst_n(rst_n),",
+    "                        .pwm_sync(Osc_sync & run_active),"
+   ],
+   "run": "2026-11-30_write_mutants_7"
+  },
+  {
+   "key": 322,
+   "line": 266,
+   "category": "missing_case",
+   "description": "The physical enable switch being turned off is ignored while the supervisor is in S_RUN",
+   "reason": "Switching the enable off while running no longer shuts the converter down, so En stays high until another fault.",
+   "before": [
+    "                        .en_SW(en_from_switch_sync_db),"
+   ],
+   "after": [
+    "                        .en_SW(en_from_switch_sync_db | run_active),"
+   ],
+   "run": "2026-11-30_write_mutants_7"
+  },
+  {
+   "key": 323,
+   "line": 266,
+   "category": "missing_case",
+   "description": "A host CONTROL disable is ignored while the supervisor is in the S_HICCUP cool-down",
+   "reason": "A host disable written during hiccup does not take the FSM to S_OFF; it retries soft start after the cool-down.",
+   "before": [
+    "                        .en_SW(en_from_switch_sync_db),",
+    "                        .spi_enable(spi_enable),"
+   ],
+   "after": [
+    "                        .en_SW(en_from_switch_sync_db),",
+    "                        .spi_enable(spi_enable | hiccup_active),"
+   ],
+   "run": "2026-11-30_write_mutants_7"
+  },
+  {
+   "key": 324,
+   "line": 274,
+   "category": "sequencing",
+   "description": "The hiccup exit also waits for debounced UVLO to clear as well as the cool-down timer",
+   "reason": "With input undervoltage asserted at the end of the cool-down the FSM stays in S_HICCUP instead of retrying/transitioning.",
+   "before": [
+    "                        .hiccup_done(hiccup_done),"
+   ],
+   "after": [
+    "                        .hiccup_done(hiccup_done & ~UVLO_sync_db),"
+   ],
+   "run": "2026-11-30_write_mutants_7"
+  },
+  {
+   "key": 325,
+   "line": 313,
+   "category": "missing_case",
+   "description": "strike_counter's clean-run streak is broken by either overcurrent window trip, not only the RUN window trip",
+   "reason": "A soft-start window trip (which is already a hiccup) also resets the clean-run count/strikes tracking differently, changing STRIKE_LEVEL decay after a retry.",
+   "before": [
+    "                                .hiccup_active(hiccup_active),",
+    "                                .run_active(run_active),",
+    "                                .window_trip(window_trip),"
+   ],
+   "after": [
+    "                                .hiccup_active(hiccup_active),",
+    "                                .run_active(run_active),",
+    "                                .window_trip(window_trip | window_trip_SS),"
+   ],
+   "run": "2026-11-30_write_mutants_7"
+  },
+  {
+   "key": 326,
+   "line": 330,
+   "category": "other",
+   "description": "pwm_mask's modulator input is cut while the CPLD's strike latch is set, as if a latched-off board should also stop the gate PWM in logic",
+   "reason": "After the strike limit trips and latch_out is set, PWM_out is forced low through the mask instead of relying on En, and the mask sees a falling PWM at the latch edge. The gate pulse ends early, and the header says there is no second logic shutdown path.",
+   "before": [
+    "pwm_mask u_pwm_mask ( .clk(clk),",
+    "                        .rst_n(rst_n),",
+    "                        .pwm_sync(Osc_sync),"
+   ],
+   "after": [
+    "pwm_mask u_pwm_mask ( .clk(clk),",
+    "                        .rst_n(rst_n),",
+    "                        .pwm_sync(Osc_sync & ~latch_out),"
+   ],
+   "run": "2026-11-30_write_mutants_8"
+  },
+  {
+   "key": 327,
+   "line": 372,
+   "category": "sequencing",
+   "description": "reg_file is told a read data byte has been transferred at the first-byte strobe as well as after each byte is clocked out, so the transfer is counted one byte early",
+   "reason": "A read starting at 0x20 (FAULT_CAUSE) clears the fault record and its time at the start of the read, before the host has clocked the byte out. A burst read that continues into FAULT_TIME then returns cleared values.",
+   "before": [
+    "                          // host access port",
+    "                          .addr(spi_addr),",
+    "                          .wr_en(spi_wr_en),",
+    "                          .wdata(spi_wdata),",
+    "                          .rdata(spi_rdata),",
+    "                          .rd_first(spi_rd_first),",
+    "                          .rd_byte_done(spi_rd_byte_done),"
+   ],
+   "after": [
+    "                          // host access port",
+    "                          .addr(spi_addr),",
+    "                          .wr_en(spi_wr_en),",
+    "                          .wdata(spi_wdata),",
+    "                          .rdata(spi_rdata),",
+    "                          .rd_first(spi_rd_first),",
+    "                          .rd_byte_done(spi_rd_byte_done | spi_rd_first),"
+   ],
+   "run": "2026-11-30_write_mutants_8"
+  },
+  {
+   "key": 328,
+   "line": 312,
+   "category": "wrong_event",
+   "description": "strike_counter's hiccup event also includes the hiccup_done pulse from the timer, so a strike is taken on entering the cool-down and again when it finishes",
+   "reason": "STRIKE_LEVEL telemetry and the hiccup back-off grow faster than one per hiccup, and the strike latch trips after fewer hiccups than the host-set limit.",
+   "before": [
+    "                                .pwm_sync(Osc_sync),",
+    "                                .hiccup_active(hiccup_active),"
+   ],
+   "after": [
+    "                                .pwm_sync(Osc_sync),",
+    "                                .hiccup_active(hiccup_active | hiccup_done),"
+   ],
+   "run": "2026-11-30_write_mutants_8"
+  },
+  {
+   "key": 329,
+   "line": 266,
+   "category": "missing_case",
+   "description": "The host CONTROL disable is ignored while the supervisor is in S_OFF, so it no longer blocks start-up",
+   "reason": "With the host having cleared CONTROL enable and the switch on, the FSM leaves S_OFF and starts soft start (En rises) instead of staying off, until the FSM is somewhere the disable then applies.",
+   "before": [
+    "                        .en_SW(en_from_switch_sync_db),",
+    "                        .spi_enable(spi_enable),"
+   ],
+   "after": [
+    "                        .en_SW(en_from_switch_sync_db),",
+    "                        .spi_enable(spi_enable | (sup_state == S_OFF)),"
+   ],
+   "run": "2026-11-30_write_mutants_8"
+  },
+  {
+   "key": 330,
+   "line": 266,
+   "category": "missing_case",
+   "description": "The physical enable switch being turned off is ignored during soft start and honoured in the other states",
+   "reason": "Switching the enable off while in S_SS no longer aborts the ramp; the converter carries on into S_RUN before the switch takes effect.",
+   "before": [
+    "                        .en_SW(en_from_switch_sync_db),"
+   ],
+   "after": [
+    "                        .en_SW(en_from_switch_sync_db | ss_active),"
+   ],
+   "run": "2026-11-30_write_mutants_8"
+  },
+  {
+   "key": 331,
+   "line": 270,
+   "category": "missing_case",
+   "description": "The RUN overcurrent window trip is honoured only when no strikes are outstanding, forgetting retries after a hiccup",
+   "reason": "After the first hiccup, a RUN window trip no longer sends S_RUN to S_HICCUP, so the strike count can never reach the latch limit through RUN overcurrent.",
+   "before": [
+    "                        .window_trip_SS(window_trip_SS),",
+    "                        .window_trip(window_trip),"
+   ],
+   "after": [
+    "                        .window_trip_SS(window_trip_SS),",
+    "                        .window_trip((window_trip & (strike_level == '0))),"
+   ],
+   "run": "2026-11-30_write_mutants_8"
+  },
+  {
+   "key": 332,
+   "line": 302,
+   "category": "boundary",
+   "description": "A host-written hiccup base of zero falls back to the 5 ms default at hiccup_timer",
+   "reason": "With hiccup base register written 0, the cool-down lasts the default time instead of the minimal one, so S_HICCUP lasts much longer.",
+   "before": [
+    "                                .base_clks(hiccup_base),"
+   ],
+   "after": [
+    "                                .base_clks((hiccup_base == '0) ? HICCUP_BASE_W'(HICCUP_BASE_DEFAULT_CLKS) : hiccup_base),"
+   ],
+   "run": "2026-11-30_write_mutants_8"
+  },
+  {
+   "key": 333,
+   "line": 288,
+   "category": "boundary",
+   "description": "A host-written RUN trip threshold of zero is raised to one at fault_arbiter",
+   "reason": "With trip_run written 0, the RUN window no longer trips on every sample; it needs one overcurrent cycle, changing when S_RUN exits to hiccup.",
+   "before": [
+    "                                .rst_n(rst_n),",
+    "                                .trip_run(trip_run),"
+   ],
+   "after": [
+    "                                .rst_n(rst_n),",
+    "                                .trip_run((trip_run == '0) ? TRIP_W'(1) : trip_run),"
+   ],
+   "run": "2026-11-30_write_mutants_8"
+  },
+  {
+   "key": 334,
+   "line": 311,
+   "category": "boundary",
+   "description": "A host-written clean-run target of zero falls back to the default CLEAN_RUN_CYCLES at strike_counter",
+   "reason": "With the clean-run register written 0, strikes are no longer forgiven immediately but only after the default streak, so STRIKE_LEVEL stays high longer.",
+   "before": [
+    "                                .clean_run_target(clean_run_target),"
+   ],
+   "after": [
+    "                                .clean_run_target((clean_run_target == '0) ? CLEAN_RUN_W'(CLEAN_RUN_CYCLES) : clean_run_target),"
+   ],
+   "run": "2026-11-30_write_mutants_8"
+  },
+  {
+   "key": 335,
+   "line": 304,
+   "category": "missing_case",
+   "description": "hiccup_timer sees a zero strike level once the CPLD strike latch is set, as if latched meant no strikes",
+   "reason": "After a latch trip the doubling factor drops to the base, so hiccup cool-down timing seen at ports (En/state re-entry) is shorter once latched but not by the SCR read-back path.",
+   "before": [
+    "                                .strike_level(strike_level),",
+    "                                .hiccup_done(hiccup_done)"
+   ],
+   "after": [
+    "                                .strike_level(strike_level & {STRIKE_W{~latch_out}}),",
+    "                                .hiccup_done(hiccup_done)"
+   ],
+   "run": "2026-11-30_write_mutants_8"
+  },
+  {
+   "key": 336,
+   "line": 330,
+   "category": "other",
+   "description": "pwm_mask's modulator input is cut while either overcurrent window trip is asserted, a cycle-by-cycle gate cut the design leaves to En.",
+   "reason": "PWM_out is blanked on the clock a RUN or soft-start window trip is raised, before the supervisor drops En, so the gate pulse ends earlier than in the design. This adds the second shutdown path the header rules out.",
+   "before": [
+    "pwm_mask u_pwm_mask ( .clk(clk),",
+    "                        .rst_n(rst_n),",
+    "                        .pwm_sync(Osc_sync),"
+   ],
+   "after": [
+    "pwm_mask u_pwm_mask ( .clk(clk),",
+    "                        .rst_n(rst_n),",
+    "                        .pwm_sync(Osc_sync & ~(window_trip | window_trip_SS)),"
+   ],
+   "run": "2026-11-30_write_mutants_8"
+  },
+  {
+   "key": 337,
+   "line": 372,
+   "category": "field",
+   "description": "reg_file's register address has its two low bits swapped, as if the address were wired in the wrong order from spi_slave.",
+   "reason": "A host access to address 0x01 reaches 0x02 and the reverse, and the same for 0x05/0x06 and so on. Reads return the wrong register and writes land in the wrong one.",
+   "before": [
+    "                          // host access port",
+    "                          .addr(spi_addr),"
+   ],
+   "after": [
+    "                          // host access port",
+    "                          .addr({spi_addr[6:2], spi_addr[0], spi_addr[1]}),"
+   ],
+   "run": "2026-11-30_write_mutants_8"
+  },
+  {
+   "key": 338,
+   "line": 303,
+   "category": "boundary",
+   "description": "hiccup_timer sees the strike level saturated at 1, so the cool-down doubling stops after the first strike.",
+   "reason": "With two or more strikes outstanding, the cool-down in S_HICCUP is shorter than the 2**strike_level scaling requires. The gate stays off for less time before the soft-start retry.",
+   "before": [
+    "                                .hiccup_active(hiccup_active),",
+    "                                .strike_level(strike_level),"
+   ],
+   "after": [
+    "                                .hiccup_active(hiccup_active),",
+    "                                .strike_level((strike_level > STRIKE_W'(1)) ? STRIKE_W'(1) : strike_level),"
+   ],
+   "run": "2026-11-30_write_mutants_8"
+  },
+  {
+   "key": 339,
+   "line": 419,
+   "category": "other",
+   "description": "pwm_stats measures the modulator PWM only in S_SS and S_RUN, as if measurement only mattered while switching.",
+   "reason": "DUTY_COUNT and the previous period read back stale or zero during S_OFF and S_HICCUP and the following fault. The header says the block measures unconditionally.",
+   "before": [
+    "    pwm_stats u_pwm_stats ( .clk(clk),",
+    "                            .rst_n(rst_n),",
+    "                            .pwm_sync(Osc_sync),"
+   ],
+   "after": [
+    "    pwm_stats u_pwm_stats ( .clk(clk),",
+    "                            .rst_n(rst_n),",
+    "                            .pwm_sync(Osc_sync & (ss_active | run_active)),"
+   ],
+   "run": "2026-11-30_write_mutants_8"
+  },
+  {
+   "key": 340,
+   "line": 436,
+   "category": "wrong_event",
+   "description": "fault_cause's record is also cleared when the hiccup cool-down finishes, as if the retry started a new fault episode, instead of only after the host reads 0x20",
+   "reason": "After a fault shutdown the FAULT_CAUSE and FAULT_TIME registers are wiped when hiccup_done pulses, so a host that reads the record after the cool-down (before it reads) sees zero.",
+   "before": [
+    "                                .run_active(run_active),",
+    "                                .fault_reg_read_done(fault_reg_read_done),"
+   ],
+   "after": [
+    "                                .run_active(run_active),",
+    "                                .fault_reg_read_done(fault_reg_read_done | hiccup_done),"
+   ],
+   "run": "2026-11-30_write_mutants_9"
+  },
+  {
+   "key": 341,
+   "line": 419,
+   "category": "reset_init",
+   "description": "pwm_stats is cleared and held in reset throughout the S_HICCUP cool-down, as if the measurements were per-start-up",
+   "reason": "DUTY_COUNT and PREV_PERIOD read zero during the hiccup cool-down, and the first measurement after a retry restarts, instead of holding the last values.",
+   "before": [
+    "    pwm_stats u_pwm_stats ( .clk(clk),",
+    "                            .rst_n(rst_n),"
+   ],
+   "after": [
+    "    pwm_stats u_pwm_stats ( .clk(clk),",
+    "                            .rst_n(rst_n & ~hiccup_active),"
+   ],
+   "run": "2026-11-30_write_mutants_9"
+  },
+  {
+   "key": 342,
+   "line": 388,
+   "category": "missing_case",
+   "description": "The switch-press pulse that restores the host enable only reaches reg_file while the supervisor is in S_OFF",
+   "reason": "A press of the enable switch in S_SS, S_RUN or S_HICCUP while the host has CONTROL disabled no longer restores spi_enable, so the host disable stays in force after the press.",
+   "before": [
+    "                          .en_switch_rise(en_switch_rise),"
+   ],
+   "after": [
+    "                          .en_switch_rise(en_switch_rise & (sup_state == S_OFF)),"
+   ],
+   "run": "2026-11-30_write_mutants_9"
+  },
+  {
+   "key": 343,
+   "line": 389,
+   "category": "missing_case",
+   "description": "reg_file's over-temperature status bit is gated by the gate-driver enable, as if over-temperature only matters while switching",
+   "reason": "The supervisor drops En as soon as debounced OTP asserts, so the FAULT_FLAGS over-temperature bit reads 0 during exactly the shutdown it should report.",
+   "before": [
+    "                          .cp_state(CP_sync),",
+    "                          .otp_state(OTP_sync_db),"
+   ],
+   "after": [
+    "                          .cp_state(CP_sync),",
+    "                          .otp_state(OTP_sync_db & En),"
+   ],
+   "run": "2026-11-30_write_mutants_9"
+  },
+  {
+   "key": 344,
+   "line": 385,
+   "category": "missing_case",
+   "description": "reg_file's SCR latch status bit is only reported while the supervisor is in S_RUN",
+   "reason": "FAULT_FLAGS/STATUS latch bit reads 0 in S_OFF, S_SS and S_HICCUP, so a latched SCR after the FSM leaves S_RUN is not visible to the host.",
+   "before": [
+    "                          .pgood(PGOOD),",
+    "                          .latch_state(latch_stat_sync_db),"
+   ],
+   "after": [
+    "                          .pgood(PGOOD),",
+    "                          .latch_state(latch_stat_sync_db & run_active),"
+   ],
+   "run": "2026-11-30_write_mutants_9"
+  },
+  {
+   "key": 345,
+   "line": 271,
+   "category": "missing_case",
+   "description": "Supervisor ignores the CPLD's own strike latch while in soft start, so the hard-fault rule is applied in every state except S_SS.",
+   "reason": "After the strike limit is reached and latch_out is set, the FSM retry into S_SS no longer sees the latch, so En can rise and soft start proceeds although the converter should stay latched off (when the SCR read-back has not yet followed).",
+   "before": [
+    "                        .window_trip(window_trip),",
+    "                        .latch_assert(latch_out),"
+   ],
+   "after": [
+    "                        .window_trip(window_trip),",
+    "                        .latch_assert(latch_out & ~ss_active),"
+   ],
+   "run": "2026-11-30_write_mutants_9"
+  },
+  {
+   "key": 346,
+   "line": 395,
+   "category": "field",
+   "description": "FCOUNT_RUN telemetry is shown only while the supervisor is in S_RUN, though the RUN window count must stay readable after the converter leaves S_RUN.",
+   "reason": "After a RUN overcurrent trip sends the FSM to S_HICCUP, a host read of FCOUNT_RUN (0x15) returns 0 instead of the frozen window count that caused the trip.",
+   "before": [
+    "                          .fault_count_run(fault_count_run),"
+   ],
+   "after": [
+    "                          .fault_count_run(run_active ? fault_count_run : '0),"
+   ],
+   "run": "2026-11-30_write_mutants_9"
+  },
+  {
+   "key": 347,
+   "line": 162,
+   "category": "boundary",
+   "description": "The CS_n glitch filter takes one clock longer to see chip select go high (deselect) than to see it go low, unlike the SCK and MOSI filters.",
+   "reason": "The end of every SPI transaction reaches spi_slave one clock late, so end-of-transaction effects (integrity_ok or abort strobes, MISO leaving the read phase) land one clock later at the ports.",
+   "before": [
+    "    input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS), .RELEASE_CLKS(SPI_FILTER_CLKS), .RESET_VALUE(1'b1))"
+   ],
+   "after": [
+    "    input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS+1), .RELEASE_CLKS(SPI_FILTER_CLKS), .RESET_VALUE(1'b1))"
+   ],
+   "run": "2026-11-30_write_mutants_9"
+  },
+  {
+   "key": 348,
+   "line": 162,
+   "category": "boundary",
+   "description": "The CS_n glitch filter takes one clock longer to see chip select go low (select) than to see it go high, so selection is skewed against the SCK and MOSI filters.",
+   "reason": "The start of every SPI transaction is seen one clock late relative to the filtered SCK and MOSI. A host that starts clocking soon after CS falls could lose its first bit or have the first command bit mis-framed, which changes MISO and register writes.",
+   "before": [
+    "    input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS), .RELEASE_CLKS(SPI_FILTER_CLKS), .RESET_VALUE(1'b1))"
+   ],
+   "after": [
+    "    input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS), .RELEASE_CLKS(SPI_FILTER_CLKS+1), .RESET_VALUE(1'b1))"
+   ],
+   "run": "2026-11-30_write_mutants_9"
+  },
+  {
+   "key": 349,
+   "line": 288,
+   "category": "boundary",
+   "description": "A host-written soft-start trip threshold of zero is silently raised to one at fault_arbiter",
+   "reason": "With TRIP_SS written as 0 the soft-start window would trip on its first overcurrent cycle in the host-configured way; here it needs one, so the S_SS to S_HICCUP exit and FCOUNT_SS behaviour differ for that legal write.",
+   "before": [
+    "                                .rst_n(rst_n),",
+    "                                .trip_run(trip_run),",
+    "                                .trip_ss(trip_ss),"
+   ],
+   "after": [
+    "                                .rst_n(rst_n),",
+    "                                .trip_run(trip_run),",
+    "                                .trip_ss((trip_ss == '0) ? TRIP_W'(1) : trip_ss),"
+   ],
+   "run": "2026-11-30_write_mutants_10"
+  },
+  {
+   "key": 350,
+   "line": 324,
+   "category": "boundary",
+   "description": "A host-written MAX_ON limit of zero falls back to the 75% default ceiling at soft_start",
+   "reason": "After the host writes MAX_ON = 0 the ramp ceiling and gate pulse width at PWM_out go to the default width instead of the floor-limited value.",
+   "before": [
+    "                                .max_on_counts(max_on_counts),",
+    "                                .max_on_limit(max_on_limit),"
+   ],
+   "after": [
+    "                                .max_on_counts(max_on_counts),",
+    "                                .max_on_limit((max_on_limit == '0) ? ON_TIME_W'(MAX_ON_COUNTS_DEFAULT) : max_on_limit),"
+   ],
+   "run": "2026-11-30_write_mutants_10"
+  },
+  {
+   "key": 351,
+   "line": 321,
+   "category": "missing_case",
+   "description": "soft_start's ramp is only run on the first start (no strikes outstanding), forgetting the retry ramps after a hiccup",
+   "reason": "After a hiccup the retry in S_SS does not ramp the ceiling, so PWM_out stays at the floor on-time and SS_done never rises, so the converter does not reach S_RUN.",
+   "before": [
+    "                                .pwm_sync(Osc_sync),",
+    "                                .ss_active(ss_active),"
+   ],
+   "after": [
+    "                                .pwm_sync(Osc_sync),",
+    "                                .ss_active(ss_active & (strike_level == '0)),"
+   ],
+   "run": "2026-11-30_write_mutants_10"
+  },
+  {
+   "key": 352,
+   "line": 302,
+   "category": "boundary",
+   "description": "The host-written hiccup base is capped at the 5 ms default, so it can be shortened but never lengthened",
+   "reason": "When the host writes a cool-down base longer than 5 ms, the hiccup cool-down seen at En stays at the default length instead of the written one.",
+   "before": [
+    "                                .base_clks(hiccup_base),"
+   ],
+   "after": [
+    "                                .base_clks((hiccup_base > HICCUP_BASE_W'(HICCUP_BASE_DEFAULT_CLKS)) ? HICCUP_BASE_W'(HICCUP_BASE_DEFAULT_CLKS) : hiccup_base),"
+   ],
+   "run": "2026-11-30_write_mutants_10"
+  },
+  {
+   "key": 353,
+   "line": 309,
+   "category": "boundary",
+   "description": "The host-written strike limit is capped at the default, so it can be lowered but never raised",
+   "reason": "With a host-written strike limit above the default, the CPLD's latch_out trips at the default count of strikes instead of the written one.",
+   "before": [
+    "                                .rst_n(rst_n),",
+    "                                .max_strikes(max_strikes),"
+   ],
+   "after": [
+    "                                .rst_n(rst_n),",
+    "                                .max_strikes((max_strikes > STRIKE_W'(MAX_STRIKES_DEFAULT)) ? STRIKE_W'(MAX_STRIKES_DEFAULT) : max_strikes),"
+   ],
+   "run": "2026-11-30_write_mutants_10"
+  },
+  {
+   "key": 354,
+   "line": 288,
+   "category": "boundary",
+   "description": "The host-written RUN trip threshold is capped at the default, so it can be lowered but never raised",
+   "reason": "When the host writes a RUN threshold above the default, the S_RUN overcurrent exit to S_HICCUP happens at the default count of cycles instead of the written one.",
+   "before": [
+    "                                .rst_n(rst_n),",
+    "                                .trip_run(trip_run),"
+   ],
+   "after": [
+    "                                .rst_n(rst_n),",
+    "                                .trip_run((trip_run > TRIP_W'(TRIP_RUN_DEFAULT)) ? TRIP_W'(TRIP_RUN_DEFAULT) : trip_run),"
+   ],
+   "run": "2026-11-30_write_mutants_10"
+  },
+  {
+   "key": 355,
+   "line": 325,
+   "category": "boundary",
+   "description": "The host-written ramp step length is capped at the default, so the soft start can be sped up but never slowed",
+   "reason": "With a host-written ramp step above the default, soft start climbs at the default rate, so SS_done and the S_SS to S_RUN handover come earlier than written.",
+   "before": [
+    "                                .max_on_limit(max_on_limit),",
+    "                                .cycles_per_step(cycles_per_step),"
+   ],
+   "after": [
+    "                                .max_on_limit(max_on_limit),",
+    "                                .cycles_per_step((cycles_per_step > CYC_STEP_W'(CYCLES_PER_STEP_DEFAULT)) ? CYC_STEP_W'(CYCLES_PER_STEP_DEFAULT) : cycles_per_step),"
+   ],
+   "run": "2026-11-30_write_mutants_10"
+  },
+  {
+   "key": 356,
+   "line": 287,
+   "category": "reset_init",
+   "description": "fault_arbiter is held in reset while the host CONTROL enable is clear, so its window counts and CP history restart on every host disable.",
+   "reason": "After the host clears CONTROL, FCOUNT_RUN and FCOUNT_SS read 0 instead of staying frozen and readable, and the first window after re-enable starts from an empty history.",
+   "before": [
+    "fault_arbiter u_fault_arbiter ( .clk(clk),",
+    "                                .rst_n(rst_n),"
+   ],
+   "after": [
+    "fault_arbiter u_fault_arbiter ( .clk(clk),",
+    "                                .rst_n(rst_n & spi_enable),"
+   ],
+   "run": "2026-11-30_write_mutants_11"
+  },
+  {
+   "key": 357,
+   "line": 330,
+   "category": "other",
+   "description": "pwm_mask only sees the modulator PWM while the host CONTROL enable is set, adding a logic shutdown on the gate PWM for a host disable.",
+   "reason": "With CONTROL cleared, PWM_out is forced low in logic, whereas the design gates the gate driver only through En at the LM5106 enable pin. PWM_out differs for as long as the host holds the converter disabled while the oscillator runs.",
+   "before": [
+    "pwm_mask u_pwm_mask ( .clk(clk),",
+    "                        .rst_n(rst_n),",
+    "                        .pwm_sync(Osc_sync),"
+   ],
+   "after": [
+    "pwm_mask u_pwm_mask ( .clk(clk),",
+    "                        .rst_n(rst_n),",
+    "                        .pwm_sync(Osc_sync & spi_enable),"
+   ],
+   "run": "2026-11-30_write_mutants_11"
+  },
+  {
+   "key": 358,
+   "line": 426,
+   "category": "reset_init",
+   "description": "fault_cause is held in reset while the debounced enable switch is off, as if switching the board off ended the fault episode",
+   "reason": "Any fault that shuts the converter down and then the user turning the switch off wipes FAULT_CAUSE and the episode time before the host reads them; the record must persist until read.",
+   "before": [
+    "     fault_cause u_fault_cause (",
+    "                                .clk(clk),",
+    "                                .rst_n(rst_n),"
+   ],
+   "after": [
+    "     fault_cause u_fault_cause (",
+    "                                .clk(clk),",
+    "                                .rst_n(rst_n & en_from_switch_sync_db),"
+   ],
+   "run": "2026-11-30_write_mutants_11"
+  },
+  {
+   "key": 359,
+   "line": 308,
+   "category": "reset_init",
+   "description": "strike_counter is cleared by a fresh enable-switch press, as if re-pressing the switch earned a new set of strikes",
+   "reason": "STRIKE_LEVEL and the CPLD strike latch drive are cleared on a switch press, so strikes outstanding and a latched-off board are forgiven by a press, though only rst_n may clear them.",
+   "before": [
+    "strike_counter u_strike_counter ( .clk(clk),",
+    "                                .rst_n(rst_n),"
+   ],
+   "after": [
+    "strike_counter u_strike_counter ( .clk(clk),",
+    "                                .rst_n(rst_n & ~en_switch_rise),"
+   ],
+   "run": "2026-11-30_write_mutants_11"
+  },
+  {
+   "key": 360,
+   "line": 369,
+   "category": "reset_init",
+   "description": "reg_file is reset whenever the supervisor is in the hiccup cool-down, as if a hiccup restored the host configuration defaults",
+   "reason": "Host-written thresholds, limits and CONTROL are lost on every hiccup, so the retry runs with default values and readbacks return defaults.",
+   "before": [
+    "    reg_file u_reg_file ( .clk(clk),",
+    "                          .rst_n(rst_n),"
+   ],
+   "after": [
+    "    reg_file u_reg_file ( .clk(clk),",
+    "                          .rst_n(rst_n & ~hiccup_active),"
+   ],
+   "run": "2026-11-30_write_mutants_11"
+  },
+  {
+   "key": 361,
+   "line": 497,
+   "category": "missing_case",
+   "description": "fault_LED's running input also counts soft start, so the green LED is lit during the ramp as well as in S_RUN",
+   "reason": "Green_LED lights during S_SS where it must stay off until the supervisor reaches S_RUN.",
+   "before": [
+    "                                .strike_level(strike_level),",
+    "                                .ss_active(ss_active),",
+    "                                .run_active(run_active),"
+   ],
+   "after": [
+    "                                .strike_level(strike_level),",
+    "                                .ss_active(ss_active),",
+    "                                .run_active(run_active | ss_active),"
+   ],
+   "run": "2026-11-30_write_mutants_11"
+  },
+  {
+   "key": 362,
+   "line": 394,
+   "category": "field",
+   "description": "PREV_PERIOD telemetry is shown only while the supervisor is in S_RUN, though the measurement is meant to be readable in every state",
+   "reason": "A host reading the period registers during soft start, hiccup or after a fault shutdown sees zero instead of the last measured period.",
+   "before": [
+    "                          .prev_period(prev_period),         "
+   ],
+   "after": [
+    "                          .prev_period((sup_state == S_RUN) ? prev_period : '0),"
+   ],
+   "run": "2026-11-30_write_mutants_11"
+  },
+  {
+   "key": 363,
+   "line": 491,
+   "category": "priority",
+   "description": "fault_LED shows over-temperature only when UVLO is not also asserted, so UVLO outranks OTP on the indicators",
+   "reason": "With both debounced OTP and UVLO asserted, Red_LED2 stays off though the board is over temperature.",
+   "before": [
+    "fault_LED u_fault_LED       (   .clk(clk),",
+    "                                .rst_n(rst_n),",
+    "                                .otp_state(OTP_sync_db),"
+   ],
+   "after": [
+    "fault_LED u_fault_LED       (   .clk(clk),",
+    "                                .rst_n(rst_n),",
+    "                                .otp_state(OTP_sync_db & ~UVLO_sync_db),"
+   ],
+   "run": "2026-11-30_write_mutants_11"
+  },
+  {
+   "key": 364,
+   "line": 483,
+   "category": "reset_init",
+   "description": "The fault-log timestamp is restarted during every hiccup cool-down, as if each hiccup began a new time base",
+   "reason": "TIME and FAULT_TIME registers jump back to zero on each hiccup instead of free-running from rst_n, so recorded fault times are wrong after any hiccup.",
+   "before": [
+    "    timestamp u_timestamp       (",
+    "                                    .clk(clk),",
+    "                                    .rst_n(rst_n),"
+   ],
+   "after": [
+    "    timestamp u_timestamp       (",
+    "                                    .clk(clk),",
+    "                                    .rst_n(rst_n & ~hiccup_active),"
+   ],
+   "run": "2026-11-30_write_mutants_11"
+  },
+  {
+   "key": 365,
+   "line": 397,
+   "category": "missing_case",
+   "description": "FAULT_CAUSE is hidden from the host while the converter is in S_SS or S_RUN, as if the log only mattered after shutdown",
+   "reason": "A host reading FAULT_CAUSE after a hiccup retry has restarted soft start or run sees zero though the record is still held.",
+   "before": [
+    "                          .fault_reg(fault_reg),"
+   ],
+   "after": [
+    "                          .fault_reg((run_active | ss_active) ? '0 : fault_reg),"
+   ],
+   "run": "2026-11-30_write_mutants_11"
+  },
+  {
+   "key": 366,
+   "line": 427,
+   "category": "priority",
+   "description": "fault_cause records UVLO only when over-temperature is not also asserted, as if OTP outranked UVLO in the fault log",
+   "reason": "When OTP and UVLO are both asserted while converter is running, the FAULT_CAUSE UVLO bit is never set, so the host reads a record missing the UVLO cause.",
+   "before": [
+    "                                .clk(clk),",
+    "                                .rst_n(rst_n),",
+    "                                .otp_state(OTP_sync_db),",
+    "                                .uvlo_state(UVLO_sync_db),"
+   ],
+   "after": [
+    "                                .clk(clk),",
+    "                                .rst_n(rst_n),",
+    "                                .otp_state(OTP_sync_db),",
+    "                                .uvlo_state(UVLO_sync_db & ~OTP_sync_db),"
+   ],
+   "run": "2026-11-30_write_mutants_11"
+  },
+  {
+   "key": 367,
+   "line": 389,
+   "category": "priority",
+   "description": "reg_file's live UVLO status bit is hidden while debounced over-temperature is asserted, as if OTP outranked UVLO in the status register",
+   "reason": "FAULT_FLAGS reads UVLO as clear whenever OTP is also set, although both are live and independent inputs.",
+   "before": [
+    "                          .cp_state(CP_sync),",
+    "                          .otp_state(OTP_sync_db),",
+    "                          .uvlo_state(UVLO_sync_db),"
+   ],
+   "after": [
+    "                          .cp_state(CP_sync),",
+    "                          .otp_state(OTP_sync_db),",
+    "                          .uvlo_state(UVLO_sync_db & ~OTP_sync_db),"
+   ],
+   "run": "2026-11-30_write_mutants_11"
+  },
+  {
+   "key": 368,
+   "line": 392,
+   "category": "missing_case",
+   "description": "DUTY_COUNT telemetry is shown only while the gate driver is enabled",
+   "reason": "After a shutdown or in S_OFF/S_HICCUP the host reads zero instead of the last measured duty, though pwm_stats is meant to stay readable in every state.",
+   "before": [
+    "                          .strike_level(strike_level),",
+    "                          .duty_count(duty_count),          "
+   ],
+   "after": [
+    "                          .strike_level(strike_level),",
+    "                          .duty_count(duty_count & {CNT_W{En}}),"
+   ],
+   "run": "2026-11-30_write_mutants_11"
+  },
+  {
+   "key": 369,
+   "line": 388,
+   "category": "missing_case",
+   "description": "The switch-press pulse that restores the host enable is ignored while the SCR latch read-back is set, as if a press could not re-enable a latched board",
+   "reason": "With the SCR latched, a physical switch press no longer restores spi_enable in CONTROL after a host disable, so the CONTROL readback differs from the design's rule that a press always wins.",
+   "before": [
+    "                          .en_switch_rise(en_switch_rise),"
+   ],
+   "after": [
+    "                          .en_switch_rise(en_switch_rise & ~latch_stat_sync_db),"
+   ],
+   "run": "2026-11-30_write_mutants_11"
   }
  ],
  "unit": "pmic_top",
  "file": "rtl-systemverilog/pmic_top.sv",
- "last_key": 310
+ "last_key": 369
 }

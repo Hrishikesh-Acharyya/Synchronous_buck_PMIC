@@ -1,0 +1,395 @@
+# Task: triage mutants
+
+You are helping with mutation testing of a hardware design written in
+SystemVerilog. A mutant is the design with one small edit made to one line.
+Before any mutant is simulated, you sort them: which edits can change what
+the module does, and which cannot.
+
+## What you are given
+
+- This file.
+- A list of mutants of **one module**, as JSON: for each, its `id`, the
+  `line` it is on, the `operator` that made it, a `description`, and the line
+  `before` and `after` the edit.
+- Read access to the RTL in `rtl-systemverilog/`. Read the module's own file
+  in full before judging anything. Read `pkg/pmic_types_pkg.sv` for constants
+  and types. You may read other RTL files when a mutant's meaning depends on
+  them.
+
+You cannot edit files, run commands or simulations, or reach the network, and
+you do not need to. The testbenches and checkers are deliberately not
+readable: your judgement is about the design, not about what the tests would
+catch.
+
+## The question, for each mutant
+
+Can this edit change the module's behaviour as seen at its **ports** - any
+output, on any clock edge, in any state the module can reach, for any input
+sequence the module's header does not rule out?
+
+- **`plausible`** - yes, or you are not certain it cannot. This is the
+  default. Every plausible mutant will be simulated.
+- **`equivalent`** - no. The edit changes nothing that can be observed. Use
+  this only when you can give the specific argument, for example:
+  - the edited code can never execute (say which condition is never true, and
+    why);
+  - the edited value is never used, or is overwritten before anything reads
+    it;
+  - the two forms are the same under an invariant of the module (state the
+    invariant and the lines that establish it).
+
+## Rules
+
+1. **When in doubt, `plausible`.** Calling a real behaviour change
+   "equivalent" hides a possible gap in the verification; calling an
+   equivalent mutant "plausible" only costs a simulation. The first mistake
+   is much worse than the second.
+2. Judge the module **as written, with the parameter values this design
+   uses** (the defaults in its header and the package). Do not assume
+   anything about the inputs beyond what the module's header states.
+3. An edit to a reset value, a counter bound, a comparison or a state
+   transition is almost always plausible. Do not argue such a mutant away
+   with "this case is unlikely" - unlikely is still reachable.
+4. `confidence` is how sure you are of the verdict: `high` only if you could
+   defend the argument line by line; otherwise `medium` or `low`. Only an
+   `equivalent` verdict with `high` confidence keeps a mutant out of
+   simulation - and those are audited by simulating them anyway.
+5. `reason` is one or two sentences, specific to this mutant, naming line
+   numbers. Not "this is a standard mutation".
+6. Give exactly one verdict for every `id` in the list, and no others.
+
+## Output
+
+Return only the structured result: a `verdicts` array, one object per mutant,
+with `id`, `verdict`, `confidence` and `reason`.
+
+## The module
+
+`pmic_top`, in `rtl-systemverilog/pmic_top.sv`.
+
+## The mutants
+
+```json
+[
+ {
+  "id": "pmic_top.455.VNG.1",
+  "line": 455,
+  "operator": "VNG",
+  "description": "trip_run inverted (was 'TRIP_W'(TRIP_RUN_DEFAULT)')",
+  "before": "assign trip_run         = TRIP_W'(TRIP_RUN_DEFAULT);",
+  "after": "assign trip_run         = ~(TRIP_W'(TRIP_RUN_DEFAULT));"
+ },
+ {
+  "id": "pmic_top.456.STK.1",
+  "line": 456,
+  "operator": "STK",
+  "description": "trip_ss stuck at all-zeros (was 'TRIP_W'(TRIP_SS_DEFAULT)')",
+  "before": "assign trip_ss          = TRIP_W'(TRIP_SS_DEFAULT);",
+  "after": "assign trip_ss          = '0;"
+ },
+ {
+  "id": "pmic_top.456.STK.2",
+  "line": 456,
+  "operator": "STK",
+  "description": "trip_ss stuck at all-ones (was 'TRIP_W'(TRIP_SS_DEFAULT)')",
+  "before": "assign trip_ss          = TRIP_W'(TRIP_SS_DEFAULT);",
+  "after": "assign trip_ss          = '1;"
+ },
+ {
+  "id": "pmic_top.456.VNG.1",
+  "line": 456,
+  "operator": "VNG",
+  "description": "trip_ss inverted (was 'TRIP_W'(TRIP_SS_DEFAULT)')",
+  "before": "assign trip_ss          = TRIP_W'(TRIP_SS_DEFAULT);",
+  "after": "assign trip_ss          = ~(TRIP_W'(TRIP_SS_DEFAULT));"
+ },
+ {
+  "id": "pmic_top.457.STK.1",
+  "line": 457,
+  "operator": "STK",
+  "description": "max_strikes stuck at all-zeros (was 'STRIKE_W'(MAX_STRIKES_DEFAULT)')",
+  "before": "assign max_strikes      = STRIKE_W'(MAX_STRIKES_DEFAULT);",
+  "after": "assign max_strikes      = '0;"
+ },
+ {
+  "id": "pmic_top.457.STK.2",
+  "line": 457,
+  "operator": "STK",
+  "description": "max_strikes stuck at all-ones (was 'STRIKE_W'(MAX_STRIKES_DEFAULT)')",
+  "before": "assign max_strikes      = STRIKE_W'(MAX_STRIKES_DEFAULT);",
+  "after": "assign max_strikes      = '1;"
+ },
+ {
+  "id": "pmic_top.457.VNG.1",
+  "line": 457,
+  "operator": "VNG",
+  "description": "max_strikes inverted (was 'STRIKE_W'(MAX_STRIKES_DEFAULT)')",
+  "before": "assign max_strikes      = STRIKE_W'(MAX_STRIKES_DEFAULT);",
+  "after": "assign max_strikes      = ~(STRIKE_W'(MAX_STRIKES_DEFAULT));"
+ },
+ {
+  "id": "pmic_top.458.STK.1",
+  "line": 458,
+  "operator": "STK",
+  "description": "max_on_limit stuck at all-zeros (was 'ON_TIME_W'(MAX_ON_COUNTS_DEFAULT)')",
+  "before": "assign max_on_limit     = ON_TIME_W'(MAX_ON_COUNTS_DEFAULT);",
+  "after": "assign max_on_limit     = '0;"
+ },
+ {
+  "id": "pmic_top.458.STK.2",
+  "line": 458,
+  "operator": "STK",
+  "description": "max_on_limit stuck at all-ones (was 'ON_TIME_W'(MAX_ON_COUNTS_DEFAULT)')",
+  "before": "assign max_on_limit     = ON_TIME_W'(MAX_ON_COUNTS_DEFAULT);",
+  "after": "assign max_on_limit     = '1;"
+ },
+ {
+  "id": "pmic_top.458.VNG.1",
+  "line": 458,
+  "operator": "VNG",
+  "description": "max_on_limit inverted (was 'ON_TIME_W'(MAX_ON_COUNTS_DEFAULT)')",
+  "before": "assign max_on_limit     = ON_TIME_W'(MAX_ON_COUNTS_DEFAULT);",
+  "after": "assign max_on_limit     = ~(ON_TIME_W'(MAX_ON_COUNTS_DEFAULT));"
+ },
+ {
+  "id": "pmic_top.459.STK.1",
+  "line": 459,
+  "operator": "STK",
+  "description": "hiccup_base stuck at all-zeros (was 'HICCUP_BASE_W'(HICCUP_BASE_DEFAULT_CLKS)')",
+  "before": "assign hiccup_base      = HICCUP_BASE_W'(HICCUP_BASE_DEFAULT_CLKS);",
+  "after": "assign hiccup_base      = '0;"
+ },
+ {
+  "id": "pmic_top.459.STK.2",
+  "line": 459,
+  "operator": "STK",
+  "description": "hiccup_base stuck at all-ones (was 'HICCUP_BASE_W'(HICCUP_BASE_DEFAULT_CLKS)')",
+  "before": "assign hiccup_base      = HICCUP_BASE_W'(HICCUP_BASE_DEFAULT_CLKS);",
+  "after": "assign hiccup_base      = '1;"
+ },
+ {
+  "id": "pmic_top.459.VNG.1",
+  "line": 459,
+  "operator": "VNG",
+  "description": "hiccup_base inverted (was 'HICCUP_BASE_W'(HICCUP_BASE_DEFAULT_CLKS)')",
+  "before": "assign hiccup_base      = HICCUP_BASE_W'(HICCUP_BASE_DEFAULT_CLKS);",
+  "after": "assign hiccup_base      = ~(HICCUP_BASE_W'(HICCUP_BASE_DEFAULT_CLKS));"
+ },
+ {
+  "id": "pmic_top.460.STK.1",
+  "line": 460,
+  "operator": "STK",
+  "description": "cycles_per_step stuck at all-zeros (was 'CYC_STEP_W'(CYCLES_PER_STEP_DEFAULT)')",
+  "before": "assign cycles_per_step  = CYC_STEP_W'(CYCLES_PER_STEP_DEFAULT);",
+  "after": "assign cycles_per_step  = '0;"
+ },
+ {
+  "id": "pmic_top.460.STK.2",
+  "line": 460,
+  "operator": "STK",
+  "description": "cycles_per_step stuck at all-ones (was 'CYC_STEP_W'(CYCLES_PER_STEP_DEFAULT)')",
+  "before": "assign cycles_per_step  = CYC_STEP_W'(CYCLES_PER_STEP_DEFAULT);",
+  "after": "assign cycles_per_step  = '1;"
+ },
+ {
+  "id": "pmic_top.460.VNG.1",
+  "line": 460,
+  "operator": "VNG",
+  "description": "cycles_per_step inverted (was 'CYC_STEP_W'(CYCLES_PER_STEP_DEFAULT)')",
+  "before": "assign cycles_per_step  = CYC_STEP_W'(CYCLES_PER_STEP_DEFAULT);",
+  "after": "assign cycles_per_step  = ~(CYC_STEP_W'(CYCLES_PER_STEP_DEFAULT));"
+ },
+ {
+  "id": "pmic_top.461.STK.1",
+  "line": 461,
+  "operator": "STK",
+  "description": "clean_run_target stuck at all-zeros (was 'CLEAN_RUN_W'(CLEAN_RUN_CYCLES)')",
+  "before": "assign clean_run_target = CLEAN_RUN_W'(CLEAN_RUN_CYCLES);",
+  "after": "assign clean_run_target = '0;"
+ },
+ {
+  "id": "pmic_top.461.STK.2",
+  "line": 461,
+  "operator": "STK",
+  "description": "clean_run_target stuck at all-ones (was 'CLEAN_RUN_W'(CLEAN_RUN_CYCLES)')",
+  "before": "assign clean_run_target = CLEAN_RUN_W'(CLEAN_RUN_CYCLES);",
+  "after": "assign clean_run_target = '1;"
+ },
+ {
+  "id": "pmic_top.461.VNG.1",
+  "line": 461,
+  "operator": "VNG",
+  "description": "clean_run_target inverted (was 'CLEAN_RUN_W'(CLEAN_RUN_CYCLES)')",
+  "before": "assign clean_run_target = CLEAN_RUN_W'(CLEAN_RUN_CYCLES);",
+  "after": "assign clean_run_target = ~(CLEAN_RUN_W'(CLEAN_RUN_CYCLES));"
+ },
+ {
+  "id": "pmic_top.471.AIM.205",
+  "line": 471,
+  "operator": "AIM",
+  "description": "pgood_gen gets the inverted modulator PWM, so it counts its qualifying cycles at high-side turn-on (the cycle boundary fault_arbiter uses) instead of at the end of each pulse",
+  "before": ".pwm_sync(Osc_sync),",
+  "after": ".pwm_sync(~Osc_sync),"
+ },
+ {
+  "id": "pmic_top.471.AIM.262",
+  "line": 471,
+  "operator": "AIM",
+  "description": "pgood_gen counts qualifying switching cycles on the raw asynchronous Osc_in pin instead of the synchronised PWM",
+  "before": ".pwm_sync(Osc_sync),",
+  "after": ".pwm_sync(Osc_in),"
+ },
+ {
+  "id": "pmic_top.471.AIM.90",
+  "line": 471,
+  "operator": "AIM",
+  "description": "pgood_gen counts its qualifying switching cycles on falling edges of the masked gate PWM_out instead of the synchronised modulator PWM",
+  "before": ".pwm_sync(Osc_sync),",
+  "after": ".pwm_sync(PWM_out),"
+ },
+ {
+  "id": "pmic_top.472.AIM.201",
+  "line": 472,
+  "operator": "AIM",
+  "description": "pgood_gen treats a live valley-current comparator as 'rail not good', so any CP_trig assertion in S_RUN clears the power-good qualification",
+  "before": ".pgood_comp(PGOOD_comp_sync),",
+  "after": ".pgood_comp(PGOOD_comp_sync & ~CP_sync),"
+ },
+ {
+  "id": "pmic_top.472.AIM.301",
+  "line": 472,
+  "operator": "AIM",
+  "description": "pgood_gen's rail-in-window input is also masked by the debounced input UVLO, as if an input-rail collapse had to drop power-good itself.",
+  "before": ".pgood_comp(PGOOD_comp_sync),",
+  "after": ".pgood_comp(PGOOD_comp_sync & ~UVLO_sync_db),"
+ },
+ {
+  "id": "pmic_top.473.AIM.141",
+  "line": 473,
+  "operator": "AIM",
+  "description": "pgood_gen's 'regulating' qualifier is also ANDed with the gate-driver enable, as if PGOOD had to drop with the combinational fault gating of En rather than when the supervisor leaves S_RUN",
+  "before": ".run_active(run_active),",
+  "after": ".run_active(run_active & En),"
+ },
+ {
+  "id": "pmic_top.473.AIM.18",
+  "line": 473,
+  "operator": "AIM",
+  "description": "pgood_gen is qualified on the gate-driver enable En instead of run_active, so soft-start counts as running",
+  "before": ".run_active(run_active),",
+  "after": ".run_active(En),"
+ },
+ {
+  "id": "pmic_top.473.AIM.202",
+  "line": 473,
+  "operator": "AIM",
+  "description": "pgood_gen is qualified on S_RUN with no strikes outstanding, as if the housekeeping rail must not be handed to a converter still proving itself after a hiccup",
+  "before": ".run_active(run_active),",
+  "after": ".run_active(run_active & (strike_level == '0)),"
+ },
+ {
+  "id": "pmic_top.473.AIM.294",
+  "line": 473,
+  "operator": "AIM",
+  "description": "pgood_gen is qualified on S_SS as well as S_RUN, as if the rail should be handed over as soon as it is in window during soft start",
+  "before": ".run_active(run_active),",
+  "after": ".run_active(run_active | ss_active),"
+ },
+ {
+  "id": "pmic_top.472.ICS.1",
+  "line": 472,
+  "operator": "ICS",
+  "description": "u_pgood_gen: .pgood_comp and .run_active swapped",
+  "before": ".pgood_comp(PGOOD_comp_sync),",
+  "after": ".pgood_comp(run_active),"
+ },
+ {
+  "id": "pmic_top.473.AIM.188",
+  "line": 473,
+  "operator": "AIM",
+  "description": "pgood_gen's 'regulating' qualifier also drops on the RUN window trip. The aim is to hand the rail back the moment an overcurrent is detected, but PGOOD should follow the supervisor's exit from S_RUN.",
+  "before": ".run_active(run_active),",
+  "after": ".run_active(run_active & ~window_trip),"
+ },
+ {
+  "id": "pmic_top.483.AIM.210",
+  "line": 483,
+  "operator": "AIM",
+  "description": "The timestamp prescaler is handed PRESCALE_VAL minus one, an off-by-one 'fix' made at the call site although timestamp already compares its prescaler with PRESCALE_VAL-1",
+  "before": "timestamp u_timestamp       (",
+  "after": "timestamp #(.PRESCALE_VAL(PRESCALE_VAL - 1)) u_timestamp ("
+ },
+ {
+  "id": "pmic_top.485.AIM.165",
+  "line": 485,
+  "operator": "AIM",
+  "description": "The fault-log timestamp is restarted each time the host finishes reading the fault record (fault_reg_read_done), taking the timestamp to be time since the last episode, though it must free-run from rst_n",
+  "before": ".rst_n(rst_n),",
+  "after": ".rst_n(rst_n & ~fault_reg_read_done),"
+ },
+ {
+  "id": "pmic_top.485.AIM.248",
+  "line": 485,
+  "operator": "AIM",
+  "description": "The fault-log timestamp is also held in reset while the CPLD's strike latch is set, as if a latched-off board had no further need of time.",
+  "before": ".rst_n(rst_n),",
+  "after": ".rst_n(rst_n & ~latch_out),"
+ },
+ {
+  "id": "pmic_top.485.AIM.280",
+  "line": 485,
+  "operator": "AIM",
+  "description": "The fault-log timestamp is restarted by a fresh press of the enable switch",
+  "before": ".rst_n(rst_n),",
+  "after": ".rst_n(rst_n & ~en_switch_rise),"
+ },
+ {
+  "id": "pmic_top.485.AIM.364",
+  "line": 485,
+  "operator": "AIM",
+  "description": "The fault-log timestamp is restarted during every hiccup cool-down, as if each hiccup began a new time base",
+  "before": ".rst_n(rst_n),",
+  "after": ".rst_n(rst_n & ~hiccup_active),"
+ },
+ {
+  "id": "pmic_top.491.AIM.135",
+  "line": 491,
+  "operator": "AIM",
+  "description": "The Red_LED1 strike blink half-period is sized in switching cycles (ms_to_sw_cycles(125)), to match the clean-run window it was chosen against. But fault_LED's blink counter counts clk ticks, so it gets 56250 clocks (about 1.1 ms) instead of 125 ms.",
+  "before": "fault_LED u_fault_LED       (   .clk(clk),",
+  "after": "fault_LED #(.LED_BLINK_HALF_CLKS(ms_to_sw_cycles(125))) u_fault_LED       (   .clk(clk),"
+ },
+ {
+  "id": "pmic_top.496.AIM.68",
+  "line": 496,
+  "operator": "AIM",
+  "description": "fault_LED's latch_assert input is fed the debounced SCR read-back instead of strike_counter's latch_out, so the CPLD's own strike latch is not shown until the SCR read-back follows",
+  "before": ".latch_assert(latch_out),",
+  "after": ".latch_assert(latch_stat_sync_db),"
+ },
+ {
+  "id": "pmic_top.495.ICS.1",
+  "line": 495,
+  "operator": "ICS",
+  "description": "u_fault_LED: .latch_state and .latch_assert swapped",
+  "before": ".latch_state(latch_stat_sync_db),",
+  "after": ".latch_state(latch_out),"
+ },
+ {
+  "id": "pmic_top.497.AIM.164",
+  "line": 497,
+  "operator": "AIM",
+  "description": "fault_LED shows outstanding strikes only while the supervisor is in S_RUN, taking 'blink through the clean-run window' to mean only that, so Red_LED1 does not blink during the hiccup cool-down or the soft-start retry",
+  "before": ".strike_level(strike_level),",
+  "after": ".strike_level(run_active ? strike_level : '0),"
+ },
+ {
+  "id": "pmic_top.499.AIM.361",
+  "line": 499,
+  "operator": "AIM",
+  "description": "fault_LED's running input also counts soft start, so the green LED is lit during the ramp as well as in S_RUN",
+  "before": ".run_active(run_active),",
+  "after": ".run_active(run_active | ss_active),"
+ }
+]
+```

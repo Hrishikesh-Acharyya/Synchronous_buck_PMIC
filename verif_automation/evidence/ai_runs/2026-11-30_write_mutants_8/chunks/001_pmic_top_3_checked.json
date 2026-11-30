@@ -1,0 +1,70 @@
+[
+ {
+  "proposal": {
+   "line": 332,
+   "before": [
+    "                        .pwm_sync(Osc_sync),"
+   ],
+   "after": [
+    "                        .pwm_sync(Osc_sync & ~(window_trip | window_trip_SS)),"
+   ],
+   "category": "other",
+   "description": "pwm_mask's modulator input is cut while either overcurrent window trip is asserted, a cycle-by-cycle gate cut the design leaves to En.",
+   "reason": "PWM_out is blanked on the clock a RUN or soft-start window trip is raised, before the supervisor drops En, so the gate pulse ends earlier than in the design. This adds the second shutdown path the header rules out."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.332.AIM.336"
+ },
+ {
+  "proposal": {
+   "line": 373,
+   "before": [
+    "                          .addr(spi_addr),"
+   ],
+   "after": [
+    "                          .addr({spi_addr[6:2], spi_addr[0], spi_addr[1]}),"
+   ],
+   "category": "field",
+   "description": "reg_file's register address has its two low bits swapped, as if the address were wired in the wrong order from spi_slave.",
+   "reason": "A host access to address 0x01 reaches 0x02 and the reverse, and the same for 0x05/0x06 and so on. Reads return the wrong register and writes land in the wrong one."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.373.AIM.337"
+ },
+ {
+  "proposal": {
+   "line": 304,
+   "before": [
+    "                                .strike_level(strike_level),"
+   ],
+   "after": [
+    "                                .strike_level((strike_level > STRIKE_W'(1)) ? STRIKE_W'(1) : strike_level),"
+   ],
+   "category": "boundary",
+   "description": "hiccup_timer sees the strike level saturated at 1, so the cool-down doubling stops after the first strike.",
+   "reason": "With two or more strikes outstanding, the cool-down in S_HICCUP is shorter than the 2**strike_level scaling requires. The gate stays off for less time before the soft-start retry."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.304.AIM.338"
+ },
+ {
+  "proposal": {
+   "line": 421,
+   "before": [
+    "                            .pwm_sync(Osc_sync),"
+   ],
+   "after": [
+    "                            .pwm_sync(Osc_sync & (ss_active | run_active)),"
+   ],
+   "category": "other",
+   "description": "pwm_stats measures the modulator PWM only in S_SS and S_RUN, as if measurement only mattered while switching.",
+   "reason": "DUTY_COUNT and the previous period read back stale or zero during S_OFF and S_HICCUP and the following fault. The header says the block measures unconditionally."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.421.AIM.339"
+ }
+]

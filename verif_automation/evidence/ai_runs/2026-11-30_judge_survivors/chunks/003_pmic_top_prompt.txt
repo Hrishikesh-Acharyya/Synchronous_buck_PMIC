@@ -1,0 +1,395 @@
+# Task: triage mutants
+
+You are helping with mutation testing of a hardware design written in
+SystemVerilog. A mutant is the design with one small edit made to one line.
+Before any mutant is simulated, you sort them: which edits can change what
+the module does, and which cannot.
+
+## What you are given
+
+- This file.
+- A list of mutants of **one module**, as JSON: for each, its `id`, the
+  `line` it is on, the `operator` that made it, a `description`, and the line
+  `before` and `after` the edit.
+- Read access to the RTL in `rtl-systemverilog/`. Read the module's own file
+  in full before judging anything. Read `pkg/pmic_types_pkg.sv` for constants
+  and types. You may read other RTL files when a mutant's meaning depends on
+  them.
+
+You cannot edit files, run commands or simulations, or reach the network, and
+you do not need to. The testbenches and checkers are deliberately not
+readable: your judgement is about the design, not about what the tests would
+catch.
+
+## The question, for each mutant
+
+Can this edit change the module's behaviour as seen at its **ports** - any
+output, on any clock edge, in any state the module can reach, for any input
+sequence the module's header does not rule out?
+
+- **`plausible`** - yes, or you are not certain it cannot. This is the
+  default. Every plausible mutant will be simulated.
+- **`equivalent`** - no. The edit changes nothing that can be observed. Use
+  this only when you can give the specific argument, for example:
+  - the edited code can never execute (say which condition is never true, and
+    why);
+  - the edited value is never used, or is overwritten before anything reads
+    it;
+  - the two forms are the same under an invariant of the module (state the
+    invariant and the lines that establish it).
+
+## Rules
+
+1. **When in doubt, `plausible`.** Calling a real behaviour change
+   "equivalent" hides a possible gap in the verification; calling an
+   equivalent mutant "plausible" only costs a simulation. The first mistake
+   is much worse than the second.
+2. Judge the module **as written, with the parameter values this design
+   uses** (the defaults in its header and the package). Do not assume
+   anything about the inputs beyond what the module's header states.
+3. An edit to a reset value, a counter bound, a comparison or a state
+   transition is almost always plausible. Do not argue such a mutant away
+   with "this case is unlikely" - unlikely is still reachable.
+4. `confidence` is how sure you are of the verdict: `high` only if you could
+   defend the argument line by line; otherwise `medium` or `low`. Only an
+   `equivalent` verdict with `high` confidence keeps a mutant out of
+   simulation - and those are audited by simulating them anyway.
+5. `reason` is one or two sentences, specific to this mutant, naming line
+   numbers. Not "this is a standard mutation".
+6. Give exactly one verdict for every `id` in the list, and no others.
+
+## Output
+
+Return only the structured result: a `verdicts` array, one object per mutant,
+with `id`, `verdict`, `confidence` and `reason`.
+
+## The module
+
+`pmic_top`, in `rtl-systemverilog/pmic_top.sv`.
+
+## The mutants
+
+```json
+[
+ {
+  "id": "pmic_top.315.AIM.268",
+  "line": 315,
+  "operator": "AIM",
+  "description": "strike_counter's clean-run streak is broken by the soft-start window trip instead of the RUN window trip",
+  "before": ".window_trip(window_trip),",
+  "after": ".window_trip(window_trip_SS),"
+ },
+ {
+  "id": "pmic_top.315.AIM.325",
+  "line": 315,
+  "operator": "AIM",
+  "description": "strike_counter's clean-run streak is broken by either overcurrent window trip, not only the RUN window trip",
+  "before": ".window_trip(window_trip),",
+  "after": ".window_trip(window_trip | window_trip_SS),"
+ },
+ {
+  "id": "pmic_top.315.AIM.52",
+  "line": 315,
+  "operator": "AIM",
+  "description": "strike_counter breaks its clean-run streak on any CP comparator assertion instead of on the window trip, so 'fault-free' is taken to mean no overcurrent cycle at all",
+  "before": ".window_trip(window_trip),",
+  "after": ".window_trip(CP_sync),"
+ },
+ {
+  "id": "pmic_top.321.AIM.260",
+  "line": 321,
+  "operator": "AIM",
+  "description": "soft_start counts its ramp cycles on the raw asynchronous Osc_in pin instead of the synchronised modulator PWM",
+  "before": ".pwm_sync(Osc_sync),",
+  "after": ".pwm_sync(Osc_in),"
+ },
+ {
+  "id": "pmic_top.321.AIM.95",
+  "line": 321,
+  "operator": "AIM",
+  "description": "soft_start counts ramp cycles and widens the ceiling at the PWM turn-on edge instead of after each pulse has ended, so each step lands as a pulse starts",
+  "before": ".pwm_sync(Osc_sync),",
+  "after": ".pwm_sync(~Osc_sync),"
+ },
+ {
+  "id": "pmic_top.322.AIM.44",
+  "line": 322,
+  "operator": "AIM",
+  "description": "soft_start's ramp branch is enabled by the gate-driver enable En instead of ss_active, so the ramp and clamp logic also runs through S_RUN",
+  "before": ".ss_active(ss_active),",
+  "after": ".ss_active(En),"
+ },
+ {
+  "id": "pmic_top.325.AIM.350",
+  "line": 325,
+  "operator": "AIM",
+  "description": "A host-written MAX_ON limit of zero falls back to the 75% default ceiling at soft_start",
+  "before": ".max_on_limit(max_on_limit),",
+  "after": ".max_on_limit((max_on_limit == '0) ? ON_TIME_W'(MAX_ON_COUNTS_DEFAULT) : max_on_limit),"
+ },
+ {
+  "id": "pmic_top.326.AIM.355",
+  "line": 326,
+  "operator": "AIM",
+  "description": "The host-written ramp step length is capped at the default, so the soft start can be sped up but never slowed",
+  "before": ".cycles_per_step(cycles_per_step),",
+  "after": ".cycles_per_step((cycles_per_step > CYC_STEP_W'(CYCLES_PER_STEP_DEFAULT)) ? CYC_STEP_W'(CYCLES_PER_STEP_DEFAULT) : cycles_per_step),"
+ },
+ {
+  "id": "pmic_top.329.AIM.212",
+  "line": 329,
+  "operator": "AIM",
+  "description": "The gate PWM gets a second pin register at the top level for glitch-free output, although pwm_mask's output is already a flop",
+  "before": " / pwm_mask u_pwm_mask ( .clk(clk), / .rst_n(rst_n), / .pwm_sync(Osc_sync), / .max_on_counts(max_on_counts), / .pwm_out(PWM_out) / );",
+  "after": "logic pwm_mask_out;   // pwm_mask's masked PWM, before the pin register / pwm_mask u_pwm_mask ( .clk(clk), / .rst_n(rst_n), / .pwm_sync(Osc_sync), / .max_on_counts(max_on_counts), / .pwm_out(pwm_mask_out) / ); / always_ff @(posedge clk or negedge rst_n) begin / if (!rst_n) begin PWM_out <= 1'b0; end / else begin PWM_out <= pwm_mask_out; end / end"
+ },
+ {
+  "id": "pmic_top.331.AIM.310",
+  "line": 331,
+  "operator": "AIM",
+  "description": "pwm_mask is held in reset while the host CONTROL enable is clear, so its masking state restarts at each host re-enable",
+  "before": ".rst_n(rst_n),",
+  "after": ".rst_n(rst_n & spi_enable),"
+ },
+ {
+  "id": "pmic_top.332.AIM.162",
+  "line": 332,
+  "operator": "AIM",
+  "description": "The valley-current comparator is mistaken for a peak current limit, so pwm_mask's PWM is cut on any clock where CP_trig is high, a cycle-by-cycle limit the design does not have",
+  "before": ".pwm_sync(Osc_sync),",
+  "after": ".pwm_sync(Osc_sync & ~CP_sync),"
+ },
+ {
+  "id": "pmic_top.332.AIM.326",
+  "line": 332,
+  "operator": "AIM",
+  "description": "pwm_mask's modulator input is cut while the CPLD's strike latch is set, as if a latched-off board should also stop the gate PWM in logic",
+  "before": ".pwm_sync(Osc_sync),",
+  "after": ".pwm_sync(Osc_sync & ~latch_out),"
+ },
+ {
+  "id": "pmic_top.332.AIM.336",
+  "line": 332,
+  "operator": "AIM",
+  "description": "pwm_mask's modulator input is cut while either overcurrent window trip is asserted, a cycle-by-cycle gate cut the design leaves to En.",
+  "before": ".pwm_sync(Osc_sync),",
+  "after": ".pwm_sync(Osc_sync & ~(window_trip | window_trip_SS)),"
+ },
+ {
+  "id": "pmic_top.332.AIM.357",
+  "line": 332,
+  "operator": "AIM",
+  "description": "pwm_mask only sees the modulator PWM while the host CONTROL enable is set, adding a logic shutdown on the gate PWM for a host disable.",
+  "before": ".pwm_sync(Osc_sync),",
+  "after": ".pwm_sync(Osc_sync & spi_enable),"
+ },
+ {
+  "id": "pmic_top.333.AIM.103",
+  "line": 333,
+  "operator": "AIM",
+  "description": "In S_RUN, pwm_mask takes its on-time ceiling straight from the host's max_on_limit register instead of the ceiling soft_start ramped to and now holds",
+  "before": ".max_on_counts(max_on_counts),",
+  "after": ".max_on_counts(run_active ? max_on_limit : max_on_counts),"
+ },
+ {
+  "id": "pmic_top.350.AIM.107",
+  "line": 350,
+  "operator": "AIM",
+  "description": "MISO is tri-stated outside the read-data phase, following the usual shared-bus SPI slave habit, instead of being driven low as a plain output",
+  "before": "assign MISO = sdio_oe & sdio_out;",
+  "after": "assign MISO = sdio_oe ? sdio_out : 1'bz;"
+ },
+ {
+  "id": "pmic_top.350.AIM.138",
+  "line": 350,
+  "operator": "AIM",
+  "description": "MISO is also cut by the unfiltered synchronised CS_n, so read data drops at once on a deselect (or a CS glitch) instead of following spi_slave's S_READ phase on the filtered chip select",
+  "before": "assign MISO = sdio_oe & sdio_out;",
+  "after": "assign MISO = sdio_oe & sdio_out & ~cs_n_sync;"
+ },
+ {
+  "id": "pmic_top.352.AIM.129",
+  "line": 352,
+  "operator": "AIM",
+  "description": "spi_slave's 2 ms dead-master SCK idle timeout is converted with ms_to_sw_cycles instead of ms_to_clks, so the slave, which counts clk ticks, times out after 900 clocks (18 us)",
+  "before": "spi_slave u_spi_slave ( .clk(clk),",
+  "after": "spi_slave #(.SCK_IDLE_TIMEOUT_CLKS(ms_to_sw_cycles(2))) u_spi_slave ( .clk(clk),"
+ },
+ {
+  "id": "pmic_top.354.AIM.213",
+  "line": 354,
+  "operator": "AIM",
+  "description": "spi_slave's SCK falling edge is taken straight from the unfiltered synchronised SCK, so only the rising (sampling) edge goes through the glitch filter, as if only the sample edge needed filtering",
+  "before": ".sck(sck_filt),",
+  "after": ".sck(sck_filt & sck_sync),"
+ },
+ {
+  "id": "pmic_top.355.AIM.137",
+  "line": 355,
+  "operator": "AIM",
+  "description": "The slave is selected straight from the unfiltered synchronised CS_n and only the deselect goes through the glitch filter, as if 'selection must be immediate'.",
+  "before": ".cs_n(cs_n_filt),",
+  "after": ".cs_n(cs_n_filt & cs_n_sync),"
+ },
+ {
+  "id": "pmic_top.357.ICS.1",
+  "line": 357,
+  "operator": "ICS",
+  "description": "u_spi_slave: .sdio_out and .sdio_oe swapped",
+  "before": ".sdio_out(sdio_out),",
+  "after": ".sdio_out(sdio_oe),"
+ },
+ {
+  "id": "pmic_top.362.AIM.298",
+  "line": 362,
+  "operator": "AIM",
+  "description": "Register read data reaches spi_slave only while the host CONTROL enable is set, so reads return zero once the host has disabled the converter",
+  "before": ".rdata(spi_rdata),",
+  "after": ".rdata(spi_rdata & {8{spi_enable}}),"
+ },
+ {
+  "id": "pmic_top.369.AIM.225",
+  "line": 369,
+  "operator": "AIM",
+  "description": "spi_slave's combinational rd_first is registered before reg_file as an ordinary strobe, so the read snapshot is taken one clock after the first read byte has already been loaded",
+  "before": "reg_file u_reg_file ( .clk(clk), / .rst_n(rst_n), /  / // host access port / .addr(spi_addr), / .wr_en(spi_wr_en), / .wdata(spi_wdata), / .rdata(spi_rdata), / .rd_first(spi_rd_first),",
+  "after": "logic rd_first_q; / always_ff @(posedge clk or negedge rst_n) begin / if (!rst_n) rd_first_q <= 1'b0; / else        rd_first_q <= spi_rd_first; / end / reg_file u_reg_file ( .clk(clk), / .rst_n(rst_n), /  / // host access port / .addr(spi_addr), / .wr_en(spi_wr_en), / .wdata(spi_wdata), / .rdata(spi_rdata), / .rd_first(rd_first_q),"
+ },
+ {
+  "id": "pmic_top.374.AIM.299",
+  "line": 374,
+  "operator": "AIM",
+  "description": "Host register writes are ignored once the CPLD's strike latch has tripped, as if a latched-off board were locked against configuration",
+  "before": ".wr_en(spi_wr_en),",
+  "after": ".wr_en(spi_wr_en & ~latch_out),"
+ },
+ {
+  "id": "pmic_top.377.AIM.214",
+  "line": 377,
+  "operator": "AIM",
+  "description": "reg_file's timestamp snapshot is only taken for reads that begin inside the TIME bank (0x18-0x1A), though rd_first must freeze it at the start of any read",
+  "before": ".rd_first(spi_rd_first),",
+  "after": ".rd_first(spi_rd_first && (spi_addr >= 7'h18) && (spi_addr <= 7'h1A)),"
+ },
+ {
+  "id": "pmic_top.378.AIM.327",
+  "line": 378,
+  "operator": "AIM",
+  "description": "reg_file is told a read data byte has been transferred at the first-byte strobe as well as after each byte is clocked out, so the transfer is counted one byte early",
+  "before": ".rd_byte_done(spi_rd_byte_done),",
+  "after": ".rd_byte_done(spi_rd_byte_done | spi_rd_first),"
+ },
+ {
+  "id": "pmic_top.384.AIM.183",
+  "line": 384,
+  "operator": "AIM",
+  "description": "reg_file is told the supervisor is in S_OFF whenever the gate driver is disabled, as if 'off' meant 'not switching', so S_HICCUP is reported and treated as S_OFF",
+  "before": ".sup_state(sup_state),",
+  "after": ".sup_state(En ? sup_state : S_OFF),"
+ },
+ {
+  "id": "pmic_top.385.AIM.139",
+  "line": 385,
+  "operator": "AIM",
+  "description": "reg_file's STATUS power-good bit is fed fault_LED's registered pgood_LED copy instead of PGOOD itself, so telemetry lags the changeover by a clock",
+  "before": ".pgood(PGOOD),",
+  "after": ".pgood(pgood_LED),"
+ },
+ {
+  "id": "pmic_top.385.AIM.21",
+  "line": 385,
+  "operator": "AIM",
+  "description": "reg_file's status PGOOD bit reports the synchronised output comparator instead of the qualified PGOOD",
+  "before": ".pgood(PGOOD),",
+  "after": ".pgood(PGOOD_comp_sync),"
+ },
+ {
+  "id": "pmic_top.386.AIM.140",
+  "line": 386,
+  "operator": "AIM",
+  "description": "reg_file's SCR latch status bit ORs in the CPLD's own trip drive latch_out, as if 'latch set' meant 'either source driving it', instead of reporting the debounced physical read-back alone",
+  "before": ".latch_state(latch_stat_sync_db),",
+  "after": ".latch_state(latch_stat_sync_db | latch_out),"
+ },
+ {
+  "id": "pmic_top.386.AIM.77",
+  "line": 386,
+  "operator": "AIM",
+  "description": "reg_file's SCR latch status bit takes the synchronised but undebounced latch_stat instead of the debounced copy the supervisor acts on",
+  "before": ".latch_state(latch_stat_sync_db),",
+  "after": ".latch_state(latch_stat_sync),"
+ },
+ {
+  "id": "pmic_top.386.ICS.1",
+  "line": 386,
+  "operator": "ICS",
+  "description": "u_reg_file: .latch_state and .en_switch swapped",
+  "before": ".latch_state(latch_stat_sync_db),",
+  "after": ".latch_state(en_from_switch_sync_db),"
+ },
+ {
+  "id": "pmic_top.387.AIM.112",
+  "line": 387,
+  "operator": "AIM",
+  "description": "reg_file's enable-switch status bit reports the combined enable (switch AND host CONTROL enable) instead of the physical switch alone",
+  "before": ".en_switch(en_from_switch_sync_db),",
+  "after": ".en_switch(en_from_switch_sync_db & spi_enable),"
+ },
+ {
+  "id": "pmic_top.387.AIM.36",
+  "line": 387,
+  "operator": "AIM",
+  "description": "reg_file's enable-switch status bit is fed from the gate-driver enable En instead of the debounced switch level",
+  "before": ".en_switch(en_from_switch_sync_db),",
+  "after": ".en_switch(En),"
+ },
+ {
+  "id": "pmic_top.387.AIM.64",
+  "line": 387,
+  "operator": "AIM",
+  "description": "reg_file's enable-switch status bit is fed the undebounced synchronised switch instead of the debounced level that gates the supervisor",
+  "before": ".en_switch(en_from_switch_sync_db),",
+  "after": ".en_switch(en_from_switch_sync),"
+ },
+ {
+  "id": "pmic_top.387.AIM.78",
+  "line": 387,
+  "operator": "AIM",
+  "description": "reg_file's enable-switch status bit is fed the switch-press edge pulse en_switch_rise instead of the debounced switch level",
+  "before": ".en_switch(en_from_switch_sync_db),",
+  "after": ".en_switch(en_switch_rise),"
+ },
+ {
+  "id": "pmic_top.388.AIM.194",
+  "line": 388,
+  "operator": "AIM",
+  "description": "The switch-press pulse that restores the host enable is ignored while a debounced OTP or UVLO is live, as if a press should only re-enable a board that is able to start.",
+  "before": ".en_switch_rise(en_switch_rise),",
+  "after": ".en_switch_rise(en_switch_rise & ~OTP_sync_db & ~UVLO_sync_db),"
+ },
+ {
+  "id": "pmic_top.388.AIM.342",
+  "line": 388,
+  "operator": "AIM",
+  "description": "The switch-press pulse that restores the host enable only reaches reg_file while the supervisor is in S_OFF",
+  "before": ".en_switch_rise(en_switch_rise),",
+  "after": ".en_switch_rise(en_switch_rise & (sup_state == S_OFF)),"
+ },
+ {
+  "id": "pmic_top.388.AIM.369",
+  "line": 388,
+  "operator": "AIM",
+  "description": "The switch-press pulse that restores the host enable is ignored while the SCR latch read-back is set, as if a press could not re-enable a latched board",
+  "before": ".en_switch_rise(en_switch_rise),",
+  "after": ".en_switch_rise(en_switch_rise & ~latch_stat_sync_db),"
+ },
+ {
+  "id": "pmic_top.388.ICS.1",
+  "line": 388,
+  "operator": "ICS",
+  "description": "u_reg_file: .en_switch_rise and .cp_state swapped",
+  "before": ".en_switch_rise(en_switch_rise),",
+  "after": ".en_switch_rise(CP_sync),"
+ }
+]
+```
