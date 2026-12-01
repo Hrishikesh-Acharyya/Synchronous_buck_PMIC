@@ -94,6 +94,16 @@ LABEL = re.compile(r"\b(\w+)\s*:\s*(?:assert|assume|cover)\b|\b(?:property|seque
 FILES_SHARED = ("sva/sva_pkg.sv", "sva/template_sva.sv", "sva/bind_sva.sv")
 # WRITTEN: the outcomes that mean the agent wrote files for the group
 WRITTEN = ("checker_written", "stimulus_added", "checker_and_stimulus")
+# HINTS: what to do about the Verilator warnings the agent has met, appended to the
+#        gate's failure text
+HINTS = {
+    "PROCASSINIT": "do not give a declaration an initial value when an always block also assigns it. "
+                   "Declare it plainly (`logic [W-1:0] x;`) and set its reset value inside the block's own "
+                   "`if (!rst_n)` branch, as the existing checker does.",
+    "UNUSEDSIGNAL": "narrow the signal to the bits that are read - e.g. an input argument `logic [ON_TIME_W-1:0]` "
+                    "instead of `int` - or use every bit; do not silence the warning with lint_off.",
+    "WIDTH": "make both sides the same width with an explicit cast, e.g. `W'(x)`.",
+}
 # PROTECTED: repository folders the agent is denied by name
 PROTECTED = ("rtl-systemverilog", "rtl-verilog", "sva", "tb", "sim", "verif_automation/evidence",
              "verif_automation/ai", "verif_automation/tools", ".git")
@@ -353,7 +363,11 @@ def why_failed(build):
             keep = [l for l in f.read_text(errors="replace").splitlines()
                     if re.search(r"%Error|%Warning|FAIL|Error|assert", l)][:12]
             out += [f"{name}: {l.strip()[:220]}" for l in keep]
-    return "\n".join(out[:16])
+    text = "\n".join(out[:16])
+    for warn, fix in HINTS.items():
+        if warn in text:
+            text += f"\nHOW TO FIX {warn}: {fix}"
+    return text
 
 
 def overlay(tree, agent, module, sva, tb=None):
