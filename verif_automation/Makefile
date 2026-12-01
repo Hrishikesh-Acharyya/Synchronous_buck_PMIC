@@ -104,7 +104,7 @@ WRITE_ARGS = $(if $(MODULE),--modules $(MODULE)) $(if $(COUNT),--count $(COUNT))
 
 .PHONY: help lint lint_report lint_evidence contract mutants mutants_check ai_check ai_mutants triage judge \
         mutate decide drop status setup_check check_scripts \
-        close_gaps close_mutate close_show close_promote
+        close_gaps close_recheck close_mutate close_show close_promote
 
 help:  ## list the commands
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z_]+:.*## / {printf "  %-21s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -194,6 +194,7 @@ drop:  ## withdraw AI-written mutants: IDS=<id>,<id> WHY="the reason"
 #   changes nothing in it; the rules are ai/tasks/close_gaps/RULES.md. In order:
 #     make close_gaps    the agent writes new checkers in scratch; a gate checks
 #                        them (lint, the testbench passes on the real RTL)
+#     make close_recheck the gate again, no AI, after you edit the scratch files
 #     make close_show    read what it wrote, any edit as a diff, any request
 #     make close_mutate  run the gap mutants against the scratch checkers (no AI)
 #     make close_promote copy the result into sva/ - the designer's call
@@ -207,6 +208,10 @@ close_gaps:  ## AI writes checkers for a module's gap survivors, in scratch (MOD
 close_show:  ## read the scratch run: summary, new checker files, diff of any edit (MODULE=, RUN=)
 	@test -n "$(MODULE)" || { echo "MODULE=<module> is required"; exit 1; }
 	@$(PYTHON) ai/scripts/close_gaps.py show $(CLOSE_ARGS)
+
+close_recheck:  ## run the gate again on a scratch run, no AI - after a hand edit of its out/ files (MODULE=, RUN=)
+	@test -n "$(MODULE)" || { echo "MODULE=<module> is required"; exit 1; }
+	@$(PYTHON) ai/scripts/close_gaps.py recheck $(CLOSE_ARGS)
 
 close_mutate:  ## run the gap mutants against the scratch checkers, no AI (MODULE=, RUN=, JOBS=)
 	@test -n "$(MODULE)" || { echo "MODULE=<module> is required"; exit 1; }

@@ -7,7 +7,7 @@
         "type": "object",
         "properties": {
           "group": {"type": "integer", "description": "the number of the gap group"},
-          "outcome": {"type": "string", "enum": ["checker_written", "needs_stimulus", "unclosable"]},
+          "outcome": {"type": "string", "enum": ["checker_written", "stimulus_added", "checker_and_stimulus", "needs_stimulus", "unclosable"]},
           "checks": {"type": "array", "items": {"type": "string"}, "description": "names of the assertions or covers written for this group"},
           "approach": {"type": "string", "description": "what the checker looks at and why it fails when the mutant's fault is present"},
           "stimulus_needed": {"type": "string", "description": "for needs_stimulus: what the testbench must drive; else empty"}

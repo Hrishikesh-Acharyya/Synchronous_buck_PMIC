@@ -23,6 +23,8 @@ the script can check is rejected and its output is not used.
    - `out/edits/<existing checker file name>` - a complete revised copy of
      the module's existing checker, only when editing it improves the
      testbench (rule 7)
+   - `out/tb_additions/<testbench file name>` - the testbench with groups
+     inserted (rule 8)
    - `out/pkg_request.md` - a request for a helper in `sva_pkg.sv` (rule 6)
    Every other path is refused by the permission settings.
 4. **Nothing in the repository changes during the run.** Everything happens in
@@ -47,10 +49,17 @@ the script can check is rejected and its output is not used.
    with its reason. Lines may be added; a changed or removed line needs a reason
    per line. All edits are shown to the designer as a diff and are only applied
    with `APPROVE_EDITS=1`.
-8. **The testbench and the stimulus are not edited.** Checkers only, in this
-   step. A gap that no checker can close because the testbench never drives the
-   situation is reported as `needs_stimulus`, with what the stimulus must do.
-   The designer decides what happens to those.
+8. **The testbench grows by insertion only.** Many gaps are stimulus gaps: the
+   testbench never drives the situation, so no checker can see the fault. For
+   those the agent may write a complete copy of the module's testbench file
+   to `out/tb_additions/<file name>` with new test groups or tasks **inserted**
+   - the gate refuses the file if any existing line is changed or removed. The
+   additions follow the testbench's own structure, tasks and helpers, are
+   called from the same place the existing groups are, and keep every earlier
+   group running unchanged. They are shown to the designer as a diff and only
+   applied with `APPROVE_EDITS=1`. Only a single-file SystemVerilog testbench
+   can be extended this way; a gap in a folder-style (cocotb) testbench is
+   reported as `needs_stimulus` with what the stimulus must do.
 9. **The house layout.** The new file follows `template_sva.sv`: header
    comment, one PAC group (property, assertion, cover) per claim, `dut_<signal>`
    ports read by name in the bind, `default_nettype` handling as in the
