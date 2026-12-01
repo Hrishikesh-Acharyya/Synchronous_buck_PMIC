@@ -30,10 +30,12 @@ The rules above are binding. Read them first.
    sequence), the gap needs **stimulus**: insert a test group into a copy of
    the testbench (rule 8). If the situation is driven but nothing checks the
    result, it needs a **checker**. It may need both.
-3. For a checker, write `out/new_sva/<module>_closure_sva.sv`: a new
-   checker module and its `bind`. One PAC group per gap. Use the helpers in
-   `ref/sva/sva_pkg.sv`. If an existing checker's rule is vacuous or wrong, you
-   may write a revised full copy in `out/edits/` (rule 7) - rarely.
+3. For a checker, write `out/sva/<existing checker file name>`: a full copy
+   of the existing checker with a closure section added (rule 5) - one PAC
+   group per gap, inside the existing checker module, reading only its ports.
+   Use the helpers in `ref/sva/sva_pkg.sv`. Do not create a new module or a
+   new bind. If an existing rule is vacuous or wrong you may change it
+   (rule 7) - rarely.
 4. Write no checker that cannot fire. Use `needs_stimulus` only for a gap
    you cannot close with insertions in a single-file testbench.
 5. Verilator warnings are errors here: no unused signal or unused bits (use
