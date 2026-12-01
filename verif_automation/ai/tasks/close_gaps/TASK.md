@@ -33,17 +33,23 @@ The rules above are binding. Read them first.
 3. For a checker, write `out/sva/<existing checker file name>`: a full copy
    of the existing checker with a closure section added (rule 5) - one PAC
    group per gap, inside the existing checker module, reading only its ports.
+   Start the section with exactly one comment line
+   `// Gap closure: groups <numbers> of the <module> gap decisions`; the gate
+   looks for it.
    Use the helpers in `ref/sva/sva_pkg.sv`. Do not create a new module or a
    new bind. If an existing rule is vacuous or wrong you may change it
    (rule 7) - rarely.
 4. Write no checker that cannot fire. Use `needs_stimulus` only for a gap
    you cannot close with insertions in a single-file testbench.
-5. Verilator warnings are errors here: no unused signal or unused bits (use
+5. In the testbench, a task argument that carries a bus value has the bus's
+   width (`input logic [ON_TIME_W-1:0] ceiling`), never `int`: unused upper
+   bits are a Verilator error. Keep the file's last line and every blank line.
+6. Verilator warnings are errors here: no unused signal or unused bits (use
    the widths the testbench's own variables use, or `int` only where the bits
    are all used). Declare checker variables plainly and give them their reset value in the reset branch of their `always` block - a declaration with an initial value that an `always` block also assigns is PROCASSINIT, an error here. Every port of a new checker must be used inside it (Verilator treats an
    unused signal as an error): list only the ports you read. Keep the
    existing testbench's layout, comments and naming, and the house lint rules.
-6. Answer in the structured form. Do not summarise outside it.
+7. Answer in the structured form. Do not summarise outside it.
 
 ## The gap groups
 
