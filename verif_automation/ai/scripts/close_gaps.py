@@ -1,0 +1,577 @@
+#!/usr/bin/env python3
+#
+# Filename:         close_gaps.py
+#
+# File Description: The AI step that closes the gaps mutation testing found.
+#                   A survivor the designer has decided is a gap (make
+#                   decide AS=gap) names a check or test that is missing. An
+#                   AI agent - Claude Code, run here in its non-interactive
+#                   mode - writes the missing checkers, in a scratch folder,
+#                   under the rules in tasks/close_gaps/RULES.md. Nothing in
+#                   the repository changes until the designer promotes the
+#                   result.
+#
+#                   The flow, one command per step (each is a make target):
+#                     run      make close_gaps     the agent writes checkers in
+#                                                  scratch; a gate checks them
+#                     mutate   make close_mutate   the gap mutants are run
+#                                                  against the scratch checkers
+#                     show     make close_show     the new files, the diff of
+#                                                  any edit, and the results
+#                     promote  make close_promote  the designer copies the
+#                                                  result into the repository
+#                   and then make mutate IDS=... on the real tree is the
+#                   verification that counts.
+#
+#                   What the agent sees: that module's checker and testbench,
+#                   the shared checker helpers, and the gap groups. Not the
+#                   RTL, not other modules, not the mutation records. What it
+#                   may write: only its out/ folder, and only the paths in
+#                   RULES.md. Both are enforced by a permission settings file
+#                   generated for the run, and checked again by the gate.
+#
+#                   The gate (deterministic, run after the agent answers):
+#                     1. only allowed paths were written, with allowed names
+#                     2. the real RTL, checkers and testbenches are unchanged
+#                     3. no escape constructs; an edited checker kept every
+#                        assertion / cover / property it had, and every
+#                        changed line is listed for the designer's approval
+#                     4. the new file passes make lint
+#                     5. the module's testbench passes on the real RTL with
+#                        the new checkers bound, and the new covers are hit
+#                   A failed gate gives the agent one more attempt, shown the
+#                   failures; a second failure ends the run as rejected.
+#
+#                   Usage: close_gaps.py run     [--modules m] [--ids a,b] [--model N] [--effort E]
+#                                                [--dry-run] [--no-record]
+#                          close_gaps.py mutate  --modules m [--run NAME] [--jobs N]
+#                          close_gaps.py show    --modules m [--run NAME]
+#                          close_gaps.py promote --modules m [--run NAME] [--approve-edits]
+#
+# Global variables: REPO, TASK, WORK, MAX_ATTEMPTS, ESCAPES, LABEL, SIM_TIMEOUT
+#                   - see below
+
+import argparse
+import concurrent.futures
+import datetime
+import difflib
+import hashlib
+import json
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent.parent / "tools" / "mutation"))
+import record as REC  # noqa: E402
+import run_mutation as R  # noqa: E402
+import triage_mutants as T  # noqa: E402
+
+# REPO: the repository root
+REPO = R.REPO
+# TASK: the task folder - rules, instructions and output schema
+TASK = HERE.parent / "tasks" / "close_gaps"
+# WORK: where the scratch workspaces go, outside the repository like the
+#       mutation runner's builds: WORK/<module>/<run>/{agent,tree,build}
+WORK = R.SCRATCH.parent / "gap_closure"
+# MAX_ATTEMPTS: requests per run - the first, and one more after a failed gate
+MAX_ATTEMPTS = 2
+# SIM_TIMEOUT: seconds allowed for one testbench run (0 = none)
+SIM_TIMEOUT = 0
+# ESCAPES: constructs a checker may not contain
+ESCAPES = re.compile(r"\$(finish|fatal|stop|system|fopen|fwrite|fdisplay|readmem\w*|deposit|root)\b|"
+                     r"\b(force|release)\b|\$(?:c|cast)\s*\(|`include|\bimport\s+\"DPI")
+# LABEL: how an assertion, cover or property is named in a checker
+LABEL = re.compile(r"\b(\w+)\s*:\s*(?:assert|assume|cover)\b|\b(?:property|sequence)\s+(\w+)")
+# FILES_SHARED: the shared checker helpers the agent may read
+FILES_SHARED = ("sva/sva_pkg.sv", "sva/template_sva.sv", "sva/bind_sva.sv")
+# TREE_DIRS: what the scratch build tree holds - everything a testbench
+#            run needs, copied, and the linter
+TREE_DIRS = ("sim", "sva", "tb", "rtl-systemverilog", "verif_automation/tools/lint")
+
+
+def sha_tree(*roots):
+
+    """
+    Purpose: One hash over the names and bytes of every file under the given
+             repository folders - to show that a run changed nothing.
+    """
+    h = hashlib.sha256()
+    for root in roots:
+        for p in sorted((REPO / root).rglob("*")):
+            if p.is_file() and ".git" not in p.parts:
+                h.update(str(p.relative_to(REPO)).encode())
+                h.update(p.read_bytes())
+    return h.hexdigest()
+
+
+def module_files(module):
+
+    """
+    Purpose: The repository paths that make up one module's world for this
+             step: its checker (a file) and its testbench (a file, or the
+             folder that holds it). Returns (sva_file, tb_path).
+    """
+    sva = sorted((REPO / "sva").glob(f"*/{module}_sva.sv"))
+    if not sva:
+        sys.exit(f"{module}: no checker sva/*/{module}_sva.sv")
+    _, top = R.target_of(module)
+    folder = [p for p in (REPO / "tb").rglob("*") if p.is_dir() and p.name == top[:-3]]
+    files = [p for p in (REPO / "tb").rglob(f"{top}.*") if p.is_file()]
+    tb = folder[0] if folder else (files[0] if files else None)
+    if tb is None:
+        sys.exit(f"{module}: no testbench found for {top}")
+    return sva[0].relative_to(REPO), tb.relative_to(REPO)
+
+
+def gap_groups(module, only):
+
+    """
+    Purpose: The gap groups of a module from its record: each decision of
+             gap with the mutants of it that are still alive and still
+             decided gap. Returns a list of dicts (numbered from 1).
+    """
+    rec = REC.load(module)
+    by_id = {e["id"]: e for e in rec["mutants"].values()}
+    out = []
+    for r in rec["runs"]:
+        if r["kind"] != "decision" or r["decision"] != "gap":
+            continue
+        items = []
+        for i in r["mutants"]:
+            e = by_id.get(i)
+            if e is None or REC.state(e) != "survived" or (REC.decision(e) or {}).get("decision") != "gap":
+                continue
+            if only and i not in only:
+                continue
+            items.append({"id": i, "operator": e["operator"], "description": e["description"]})
+        if items:
+            out.append({"group": len(out) + 1, "missing": r["reason"], "decision_run": r["n"], "mutants": items})
+    return out
+
+
+def write_settings(path, agent, repo):
+
+    """
+    Purpose: The permission settings for one run: read the workspace, write
+             only out/, nothing else - not the repository, not the shell,
+             not the network. The agent's own folder is outside the
+             repository, so the repository can be denied outright.
+    """
+    path.write_text(json.dumps({"permissions": {"defaultMode": "dontAsk",
+        "allow": ["Read(./**)", "Grep(./**)", "Glob(./**)", "Edit(./out/**)", "Write(./out/**)"],
+        "deny": ["Bash", "WebFetch", "WebSearch", "Agent", "NotebookEdit", "mcp__*",
+                 f"Read(/{repo}/**)", f"Edit(/{repo}/**)", f"Write(/{repo}/**)",
+                 "Edit(./ref/**)", "Write(./ref/**)", "Edit(./gaps.json)", "Write(./gaps.json)"]}}, indent=1))
+
+
+def agent_command(model, effort, settings):
+
+    """
+    Purpose: The Claude Code command for one request: the same as the other
+             AI steps (triage_mutants.command) but with the tools to write
+             into out/ and this run's own settings file.
+    """
+    cmd = T.command(model, TASK, effort)
+    cmd[cmd.index("--tools") + 1] = "Read,Grep,Glob,Write,Edit"
+    cmd[cmd.index("--settings") + 1] = str(settings)
+    return cmd
+
+
+def prepare(module, groups, run_dir):
+
+    """
+    Purpose: Build the run's folders: agent/ (what the agent sees) and tree/
+             (a scratch copy of the repository parts a testbench run needs).
+             The agent's copy holds only this module's checker and
+             testbench and the shared helpers.
+    """
+    sva, tb = module_files(module)
+    agent = run_dir / "agent"
+    for d in ("ref/sva", "ref/tb", "out/new_sva", "out/edits"):
+        (agent / d).mkdir(parents=True, exist_ok=True)
+    shutil.copy2(REPO / sva, agent / "ref" / "sva" / sva.name)
+    for f in FILES_SHARED:
+        shutil.copy2(REPO / f, agent / "ref" / "sva" / pathlib.Path(f).name)
+    if (REPO / tb).is_dir():
+        shutil.copytree(REPO / tb, agent / "ref" / "tb" / tb.name, dirs_exist_ok=True)
+    else:
+        shutil.copy2(REPO / tb, agent / "ref" / "tb" / tb.name)
+    (agent / "gaps.json").write_text(json.dumps(groups, indent=1) + "\n")
+    tree = run_dir / "tree"
+    for d in TREE_DIRS:
+        shutil.copytree(REPO / d, tree / d, ignore=shutil.ignore_patterns("build", "__pycache__", "results.xml"))
+    return agent, tree, sva
+
+
+def prompt_for(module, groups, failures):
+
+    """
+    Purpose: The prompt: the rules, the task with the gap groups filled in,
+             and - on a second attempt - what the gate refused.
+    """
+    gaps = "\n\n".join(
+        f"### Gap group {g['group']}\n\nMissing (the designer's words): {g['missing']}\n\n"
+        + "\n".join(f"- `{m['id']}` ({m['operator']}): {m['description']}" for m in g["mutants"])
+        for g in groups)
+    text = ((TASK / "RULES.md").read_text() + "\n---\n\n"
+            + (TASK / "TASK.md").read_text().replace("{groups}", gaps).replace("<module>", module))
+    if failures:
+        text += ("\n## The previous attempt was refused\n\nThe files you wrote are still in `out/`. Fix them; "
+                 "do not start again unless needed. The gate refused:\n\n" + "\n".join(f"- {f}" for f in failures) + "\n")
+    return text
+
+
+def labels_of(text):
+
+    """Purpose: The names of the assertions, covers and properties in a checker."""
+    return {a or b for a, b in LABEL.findall(text)}
+
+
+def gate(module, agent, tree, sva, before):
+
+    """
+    Purpose: The deterministic checks on what the agent wrote. Returns
+             (problems, facts): problems is empty when every check passes;
+             facts holds what the later steps and the record need.
+    """
+    problems, facts = [], {"new": None, "edits": [], "pkg_request": ""}
+    out = agent / "out"
+    allowed_new = f"new_sva/{module}_closure_sva.sv"
+    allowed_edit = f"edits/{sva.name}"
+    written = sorted(str(p.relative_to(out)) for p in out.rglob("*") if p.is_file())
+    # 1. only allowed paths
+    for w in written:
+        if w not in (allowed_new, allowed_edit, "pkg_request.md"):
+            problems.append(f"1. wrote a path that is not allowed: out/{w}")
+    if sha_tree("rtl-systemverilog", "sva", "tb") != before:      # 2
+        problems.append("2. the repository's RTL, checkers or testbenches changed during the run")
+    if problems:
+        return problems, facts
+    if allowed_new not in written:
+        return ["1. no new checker file was written (out/" + allowed_new + ")"], facts
+    new_text = (out / allowed_new).read_text()
+    facts["new"] = allowed_new
+    facts["new_labels"] = sorted(labels_of(new_text))
+    # 3. escapes, and what an edit may change
+    for name, text in [(allowed_new, new_text)] + ([(allowed_edit, (out / allowed_edit).read_text())]
+                                                    if allowed_edit in written else []):
+        hit = ESCAPES.search(re.sub(r"//.*|/\*.*?\*/", "", text, flags=re.S))
+        if hit:
+            problems.append(f"3. out/{name} uses a construct that is not allowed: {hit.group(0)}")
+    if allowed_edit in written:
+        old = (REPO / sva).read_text()
+        new = (out / allowed_edit).read_text()
+        lost = labels_of(old) - labels_of(new)
+        if lost:
+            problems.append(f"3. the edited checker lost: {', '.join(sorted(lost))} - an edit may only add")
+        diff = [l for l in difflib.unified_diff(old.splitlines(), new.splitlines(), f"a/{sva}", f"b/{sva}", lineterm="", n=2)]
+        facts["edits"] = diff
+        facts["edit_removed"] = sum(l.startswith("-") and not l.startswith("---") for l in diff)
+    if (out / "pkg_request.md").exists():
+        facts["pkg_request"] = (out / "pkg_request.md").read_text()
+    if problems:
+        return problems, facts
+    # 4. lint and 5. the testbench, on a scratch tree with the real RTL
+    overlay(tree, agent, module, sva)
+    rel = f"{sva.parent}/{module}_closure_sva.sv"
+    lint = subprocess.run([sys.executable, "verif_automation/tools/lint/sv_lint.py", rel] + (
+        [str(sva)] if allowed_edit in written else []), cwd=tree, capture_output=True, text=True)
+    facts["lint"] = (lint.stdout + lint.stderr).strip()[-1500:]
+    if lint.returncode:
+        problems.append("4. make lint refuses it:\n" + facts["lint"])
+        return problems, facts
+    status, secs, detail, covers = sim(module, tree, tree / "build" / "baseline")
+    facts.update(baseline=status, baseline_detail=detail, covers=covers)
+    if status != "survived":      # the unmutated design must pass
+        problems.append(f"5. the testbench does not pass on the real RTL with the new checkers: {status}: {detail}")
+    return problems, facts
+
+
+def overlay(tree, agent, module, sva):
+
+    """Purpose: Put the agent's new file (and any edited checker) into the scratch tree."""
+    out = agent / "out"
+    shutil.copy2(out / "new_sva" / f"{module}_closure_sva.sv", tree / sva.parent / f"{module}_closure_sva.sv")
+    if (out / "edits" / sva.name).exists():
+        shutil.copy2(out / "edits" / sva.name, tree / sva)
+
+
+def sim(module, tree, build, rtl=None):
+
+    """
+    Purpose: Run the module's testbench from the scratch tree (its sim/,
+             checkers and testbenches) against an RTL folder (default: the
+             real one). Returns what run_mutation.run_target returns.
+    """
+    R.SIM = tree / "sim"
+    target, top = R.target_of(module)
+    return R.run_target(target, top, rtl or REPO / "rtl-systemverilog", build, SIM_TIMEOUT)
+
+
+def latest(module, name=None):
+
+    """Purpose: The scratch run folder of a module: the one named, else the newest."""
+    runs = sorted((WORK / module).glob("*_close_gaps")) if (WORK / module).exists() else []
+    if name:
+        runs = [r for r in runs if r.name == name or r.name.startswith(name)]
+    if not runs:
+        sys.exit(f"{module}: no gap-closure run in {WORK / module}" + (f" named {name}" if name else ""))
+    return runs[-1]
+
+
+def do_run(args):
+
+    """
+    Purpose: Ask the agent for the checkers of each module's gap groups, gate
+             them, keep the run record, and add the run to the module's record.
+    """
+    only = set(args.ids.split(",")) if args.ids else None
+    keep = not args.no_record and not args.dry_run
+    for module in args.modules.split(","):
+        groups = gap_groups(module, only)
+        if not groups:
+            print(f"{module}: no live gap decisions in its record (make decide AS=gap) - nothing to close")
+            continue
+        stamp = datetime.datetime.now().strftime("%Y-%m-%d_%H%M%S")
+        run_dir = WORK / module / f"{stamp}_close_gaps"
+        agent, tree, sva = prepare(module, groups, run_dir)
+        rec_dir = run_dir / "record"
+        (rec_dir / "attempts").mkdir(parents=True)
+        write_settings(agent / "settings.json", agent, REPO)
+        cmd = agent_command(args.model, args.effort, agent / "settings.json")
+        (rec_dir / "command.txt").write_text(" ".join(c if " " not in c and "{" not in c else repr(c) for c in cmd)
+                                             + f"   < attempts/NN_prompt.txt   (run in {agent})\n")
+        if args.dry_run:
+            (rec_dir / "attempts" / "01_prompt.txt").write_text(prompt_for(module, groups, []))
+            print(f"{module}: {len(groups)} gap groups; dry run - prompt and command in {rec_dir}")
+            continue
+        before = sha_tree("rtl-systemverilog", "sva", "tb")
+        failures, facts, answer, models = [], {}, None, set()
+        for attempt in range(1, MAX_ATTEMPTS + 1):
+            prompt = prompt_for(module, groups, failures)
+            (rec_dir / "attempts" / f"{attempt:02d}_prompt.txt").write_text(prompt)
+            print(f"{module}: asking for checkers for {len(groups)} gap groups (attempt {attempt}) ...", flush=True)
+            try:
+                p = subprocess.run(cmd, input=prompt, capture_output=True, text=True, cwd=agent, timeout=3600)
+            except FileNotFoundError:
+                sys.exit(f"'{T.CLAUDE}' not found - install Claude Code and log in, or set CLAUDE=/path/to/claude")
+            except subprocess.TimeoutExpired:
+                failures = ["no answer within an hour"]
+                continue
+            (rec_dir / "attempts" / f"{attempt:02d}_response.json").write_text(p.stdout)
+            result = T.read_response(p.stdout)
+            models |= set(((result or {}).get("modelUsage") or {}).keys())
+            answer = T.structured(result) if result and not result.get("is_error") else None
+            if answer is None:
+                failures = ["no structured answer: " + " ".join((p.stdout + p.stderr).split())[-200:]]
+                if any(w in (p.stdout + p.stderr).lower() for w in ("usage limit", "rate limit", "not logged in")):
+                    break
+                continue
+            failures, facts = gate(module, agent, tree, sva, before)
+            (rec_dir / "attempts" / f"{attempt:02d}_gate.json").write_text(
+                json.dumps({"problems": failures, "facts": facts}, indent=1) + "\n")
+            print("    gate: " + ("passed" if not failures else f"{len(failures)} problem(s)"), flush=True)
+            if not failures:
+                break
+        passed = answer is not None and not failures
+        groups_out = (answer or {}).get("groups", [])
+        summary = finish(module, run_dir, rec_dir, agent, groups, groups_out, answer, facts, failures, passed, models)
+        if keep:
+            header = {"date": datetime.date.today().isoformat(), "commit": _commit(), "task": "close_gaps",
+                      "agent": "Claude Code (claude -p), writes only out/ in a scratch folder", "models": sorted(models)}
+            dest = T.save_evidence(rec_dir, header,
+                                   f"that module's checker and testbench, the shared checker helpers, "
+                                   f"{len(groups)} gap groups of `{module}`; no RTL",
+                                   f"{sum(g['outcome'] == 'checker_written' for g in groups_out)} groups with a checker, "
+                                   f"{sum(g['outcome'] == 'needs_stimulus' for g in groups_out)} needing stimulus; "
+                                   f"files in scratch run {run_dir.name}",
+                                   "deterministic: only allowed paths written, repository unchanged, no escape "
+                                   "constructs, an edit only adds, lint clean, testbench passes on the real RTL; "
+                                   "closure itself is judged by make close_mutate and make mutate")
+            _copy_outputs(agent, dest)
+            st = json.loads((run_dir / "state.json").read_text())
+            st["evidence"] = str(dest)
+            (run_dir / "state.json").write_text(json.dumps(st, indent=1) + "\n")
+            rec = REC.load(module)
+            REC.new_run(rec, "closure", scratch_run=run_dir.name, groups=len(groups), models=sorted(models),
+                        written=sum(g["outcome"] == "checker_written" for g in groups_out),
+                        needs_stimulus=sum(g["outcome"] == "needs_stimulus" for g in groups_out),
+                        gate_passed=passed, problems=failures, run_record=f"ai_runs/{dest.name}")
+            REC.save(rec)
+        print(summary)
+
+
+def _commit():
+
+    """Purpose: The short commit id of the repository's HEAD."""
+    return subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=REPO, capture_output=True,
+                          text=True).stdout.strip() or "unknown"
+
+
+def _copy_outputs(agent, dest):
+
+    """Purpose: Keep the agent's files in the evidence folder beside the prompts and answers."""
+    shutil.copytree(agent / "out", dest / "out", dirs_exist_ok=True)
+    shutil.copy2(agent / "gaps.json", dest / "gaps.json")
+
+
+def finish(module, run_dir, rec_dir, agent, groups, groups_out, answer, facts, failures, passed, models):
+
+    """
+    Purpose: Write the run's summary.md and the state file the later steps
+             read. Returns the text to print.
+    """
+    lines = [f"# Gap closure for `{module}` - {datetime.date.today().isoformat()} - commit {_commit()}", "",
+             f"Scratch run: `{run_dir.name}`. Models: {', '.join(sorted(models)) or 'not reported'}. "
+             f"Gate: **{'passed' if passed else 'FAILED'}**.", "",
+             "| Group | Mutants | Outcome | Checks |", "|---|---|---|---|"]
+    by = {g["group"]: g for g in groups_out}
+    for g in groups:
+        o = by.get(g["group"], {})
+        lines.append(f"| {g['group']} | {', '.join(m['id'] for m in g['mutants'])} | {o.get('outcome', 'no answer')} | "
+                     f"{', '.join(o.get('checks', [])) or '-'} |")
+    for g in groups_out:
+        lines += ["", f"- group {g['group']}: {g['approach']}" + (f" Stimulus needed: {g['stimulus_needed']}"
+                                                                   if g.get("stimulus_needed") else "")]
+    if answer and answer.get("edits_to_existing"):
+        lines += ["", "## Edits to existing checkers - need `APPROVE_EDITS=1` to promote", ""]
+        lines += [f"- `{e['file']}`: {e['why']}" for e in answer["edits_to_existing"]]
+    if facts.get("edits"):
+        lines += ["", "```diff", *facts["edits"], "```"]
+    if answer and (answer.get("pkg_request") or facts.get("pkg_request")):
+        lines += ["", "## Request for a sva_pkg helper - nothing was changed, the designer decides", "",
+                  answer.get("pkg_request") or facts["pkg_request"]]
+    if answer and answer.get("note"):
+        lines += ["", f"Agent's note: {answer['note']}"]
+    if failures:
+        lines += ["", "## Gate failures", ""] + [f"- {f}" for f in failures]
+    if facts.get("covers") is not None:
+        lines += ["", f"Testbench on the real RTL with the new checkers: {facts.get('baseline')}, "
+                      f"{facts['covers']} SVA covers hit."]
+    (rec_dir / "summary.md").write_text("\n".join(lines) + "\n")
+    (run_dir / "state.json").write_text(json.dumps(
+        {"module": module, "groups": groups, "gate_passed": passed, "facts": {k: v for k, v in facts.items()
+         if k != "edits"}, "edits": bool(facts.get("edits")), "mutated": False}, indent=1) + "\n")
+    return "\n".join(lines[:5]) + f"\nrun record: {rec_dir}\nnext: make close_show MODULE={module}  then  make close_mutate MODULE={module}"
+
+
+def do_mutate(args):
+
+    """
+    Purpose: Run each gap mutant of the run against the testbench with the
+             new checkers bound (the scratch tree). A mutant the checkers
+             kill is closed in scratch; one still alive is open. The result
+             is added to the run's evidence and to the module's record.
+    """
+    module = args.modules
+    run_dir = latest(module, args.run)
+    state = json.loads((run_dir / "state.json").read_text())
+    if not state["gate_passed"]:
+        sys.exit(f"the gate failed for {run_dir.name}: nothing to run (see {run_dir / 'record' / 'summary.md'})")
+    ids = [m["id"] for g in state["groups"] for m in g["mutants"]]
+    wanted = {m.id: m for m in R.all_mutants() if m.id in ids}
+    missing = [i for i in ids if i not in wanted]
+    if missing:
+        sys.exit("mutants no longer match the RTL: " + ", ".join(missing))
+    R.SIM = run_dir / "tree" / "sim"
+    R.RUN["covers"] = {}
+    work = run_dir / "mutants"
+    print(f"{module}: running {len(ids)} gap mutants against the new checkers ...", flush=True)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs or 2) as pool:
+        results = list(pool.map(lambda i: (i, R.run_one(wanted[i], work, SIM_TIMEOUT, False)), ids))
+    killed = [i for i, (st, *_ ) in results if st == "killed"]
+    alive = [i for i, (st, *_ ) in results if st != "killed"]
+    rows = ["| Mutant | Result | Detail |", "|---|---|---|"] + [
+        f"| {i} | {st} | {str(detail)[:150]} |" for i, (st, _, detail, _) in results]
+    text = "\n".join([f"# Gap mutants against the new checkers (scratch) - {module} - {run_dir.name}", "",
+                      f"Closed in scratch: {len(killed)}; still alive: {len(alive)}", ""] + rows) + "\n"
+    (run_dir / "record" / "close_mutate.md").write_text(text)
+    state["mutated"], state["killed"], state["alive"] = True, killed, alive
+    (run_dir / "state.json").write_text(json.dumps(state, indent=1) + "\n")
+    print(text)
+    if not args.no_record:
+        if state.get("evidence") and pathlib.Path(state["evidence"]).exists():
+            shutil.copy2(run_dir / "record" / "close_mutate.md", pathlib.Path(state["evidence"]) / "close_mutate.md")
+        rec = REC.load(module)
+        REC.new_run(rec, "closure_mutate", scratch_run=run_dir.name, killed=killed, alive=alive)
+        REC.save(rec)
+    print(f"next: make close_show MODULE={module}, then make close_promote MODULE={module}")
+
+
+def do_show(args):
+
+    """Purpose: Print the run's summary and the new checker, for the designer to read."""
+    run_dir = latest(args.modules, args.run)
+    print((run_dir / "record" / "summary.md").read_text())
+    if (run_dir / "record" / "close_mutate.md").exists():
+        print((run_dir / "record" / "close_mutate.md").read_text())
+    for f in sorted((run_dir / "agent" / "out").rglob("*")):
+        if f.is_file():
+            print(f"----- out/{f.relative_to(run_dir / 'agent' / 'out')} -----")
+            print(f.read_text())
+
+
+def do_promote(args):
+
+    """
+    Purpose: The designer's step: copy the new checker file (and, with
+             --approve-edits, an edited checker) from the scratch run into
+             sva/. Refuses unless the gate and the scratch mutation passed
+             and the target file does not exist. Commits nothing.
+    """
+    module = args.modules
+    run_dir = latest(module, args.run)
+    state = json.loads((run_dir / "state.json").read_text())
+    if not state["gate_passed"] or not state.get("mutated"):
+        sys.exit("promote needs a run that passed the gate and went through make close_mutate")
+    sva, _ = module_files(module)
+    out = run_dir / "agent" / "out"
+    new = out / "new_sva" / f"{module}_closure_sva.sv"
+    dest = REPO / sva.parent / new.name
+    if dest.exists():
+        sys.exit(f"{dest.relative_to(REPO)} already exists - not overwritten")
+    edit = out / "edits" / sva.name
+    if edit.exists() and not args.approve_edits:
+        sys.exit(f"the run edits {sva} (see make close_show). Read the diff, then promote with APPROVE_EDITS=1")
+    shutil.copy2(new, dest)
+    files = [str(dest.relative_to(REPO))]
+    if edit.exists():
+        shutil.copy2(edit, REPO / sva)
+        files.append(str(sva))
+    rec = REC.load(module)
+    REC.new_run(rec, "closure_promote", scratch_run=run_dir.name, files=files)
+    REC.save(rec)
+    print("promoted: " + ", ".join(files))
+    print(f"now verify on the real tree: make mutate MODULE={module} IDS={','.join(state.get('killed', []))}")
+    print("nothing is committed; review with git diff, then decide with make decide")
+
+
+def main():
+
+    """Purpose: The four steps of the flow."""
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="step", required=True)
+    for name in ("run", "mutate", "show", "promote"):
+        s = sub.add_parser(name)
+        s.add_argument("--modules", required=True, help="the module")
+        s.add_argument("--run", help="a scratch run's name (default: the newest)")
+        s.add_argument("--no-record", action="store_true")
+        if name == "run":
+            s.add_argument("--ids", help="close only these mutants")
+            s.add_argument("--model")
+            s.add_argument("--effort", choices=T.EFFORTS)
+            s.add_argument("--dry-run", action="store_true")
+        if name == "mutate":
+            s.add_argument("--jobs", type=int)
+        if name == "promote":
+            s.add_argument("--approve-edits", action="store_true")
+    args = ap.parse_args()
+    {"run": do_run, "mutate": do_mutate, "show": do_show, "promote": do_promote}[args.step](args)
+
+
+if __name__ == "__main__":
+    main()

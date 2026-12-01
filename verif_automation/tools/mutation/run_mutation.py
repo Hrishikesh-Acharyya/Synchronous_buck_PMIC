@@ -140,6 +140,9 @@ AI_STORE = REPO / "verif_automation" / "ai" / "mutants"
 #          repository: Verilator writes hundreds of small files per build,
 #          and the repository may be a Windows mount where each is slow
 SCRATCH = pathlib.Path(os.environ.get("TBBUILD") or pathlib.Path.home() / "build" / "sync_buck") / "mutation"
+# SIM: the sim/ folder the testbenches run from. The gap-closure step points it at
+#      a scratch copy that holds a new checker; otherwise it is the repository's
+SIM = pathlib.Path(os.environ.get("SIM_DIR") or REPO / "sim")
 # ACTIVE: the simulations running now, so that an interrupt can end them
 ACTIVE, ACTIVE_LOCK = set(), threading.Lock()
 
@@ -209,7 +212,7 @@ def run_target(target, top, sv_dir, build, timeout):
              None when nothing was simulated).
     """
     build.mkdir(parents=True, exist_ok=True)
-    cmd = ["make", "-s", "-C", str(REPO / "sim"), target, f"SV_DIR={sv_dir}", f"TBBUILD={build}",
+    cmd = ["make", "-s", "-C", str(SIM), target, f"SV_DIR={sv_dir}", f"TBBUILD={build}",
            "QUIET=1", "NOFAIL=1", "VJOBS=1", "COLOR=0", *RUN["sim_args"]]
     seed = str(RUN["seed"])
     start = time.time()
