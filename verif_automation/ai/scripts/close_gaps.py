@@ -205,7 +205,7 @@ def prepare(module, groups, run_dir):
     """
     sva, tb = module_files(module)
     agent = run_dir / "agent"
-    for d in ("ref/sva", "ref/tb", "out/new_sva", "out/edits", "out/tb_additions"):
+    for d in ("ref/sva", "ref/tb", "out/sva", "out/tb_additions"):
         (agent / d).mkdir(parents=True, exist_ok=True)
     shutil.copy2(REPO / sva, agent / "ref" / "sva" / sva.name)
     for f in FILES_SHARED:
@@ -265,41 +265,38 @@ def gate(module, agent, tree, sva, before, tb=None):
              (problems, facts): problems is empty when every check passes;
              facts holds what the later steps and the record need.
     """
-    problems, facts = [], {"new": None, "edits": [], "pkg_request": ""}
+    problems, facts = [], {"sva_diff": [], "sva_changed": 0, "pkg_request": ""}
     out = agent / "out"
-    allowed_new = f"new_sva/{module}_closure_sva.sv"
-    allowed_edit = f"edits/{sva.name}"
+    allowed_sva = f"sva/{sva.name}"
     allowed_tb = f"tb_additions/{tb.name}" if tb is not None and (REPO / tb).is_file() else None
     written = sorted(str(p.relative_to(out)) for p in out.rglob("*") if p.is_file())
     # 1. only allowed paths
     for w in written:
-        if w not in (allowed_new, allowed_edit, allowed_tb, "pkg_request.md"):
+        if w not in (allowed_sva, allowed_tb, "pkg_request.md"):
             problems.append(f"1. wrote a path that is not allowed: out/{w}")
     if sha_tree("rtl-systemverilog", "sva", "tb") != before:      # 2
         problems.append("2. the repository's RTL, checkers or testbenches changed during the run")
     if problems:
         return problems, facts
-    if allowed_new not in written and allowed_tb not in written:
-        return ["1. nothing was written: a new checker (out/" + allowed_new + ") or testbench additions (out/"
-                + str(allowed_tb) + ") are needed"], facts
-    new_text = (out / allowed_new).read_text() if allowed_new in written else ""
-    facts["new"] = allowed_new if allowed_new in written else None
-    facts["new_labels"] = sorted(labels_of(new_text))
-    # 3. escapes, and what an edit may change
-    for name, text in [(allowed_new, new_text)] + ([(allowed_edit, (out / allowed_edit).read_text())]
-                                                    if allowed_edit in written else []):
-        hit = ESCAPES.search(re.sub(r"//.*|/\*.*?\*/", "", text, flags=re.S))
-        if hit:
-            problems.append(f"3. out/{name} uses a construct that is not allowed: {hit.group(0)}")
-    if allowed_edit in written:
-        old = (REPO / sva).read_text()
-        new = (out / allowed_edit).read_text()
-        lost = labels_of(old) - labels_of(new)
+    if allowed_sva not in written and allowed_tb not in written:
+        return ["1. nothing was written: the checker with its additions (out/" + allowed_sva
+                + ") or the testbench with additions (out/" + str(allowed_tb) + ") is needed"], facts
+    # 3. the checker: the existing file with lines added in a marked closure section
+    if allowed_sva in written:
+        old, new = (REPO / sva).read_text().splitlines(), (out / allowed_sva).read_text().splitlines()
+        ops = difflib.SequenceMatcher(None, old, new, autojunk=False).get_opcodes()
+        added = [l for t, i1, i2, j1, j2 in ops if t in ("insert", "replace") for l in new[j1:j2]]
+        facts["sva_changed"] = sum(t in ("delete", "replace") for t, *_ in ops)
+        lost = labels_of("\n".join(old)) - labels_of("\n".join(new))
         if lost:
-            problems.append(f"3. the edited checker lost: {', '.join(sorted(lost))} - an edit may only add")
-        diff = [l for l in difflib.unified_diff(old.splitlines(), new.splitlines(), f"a/{sva}", f"b/{sva}", lineterm="", n=2)]
-        facts["edits"] = diff
-        facts["edit_removed"] = sum(l.startswith("-") and not l.startswith("---") for l in diff)
+            problems.append(f"3. the checker lost: {', '.join(sorted(lost))} - nothing may be removed")
+        if ESCAPES.search(re.sub(r"//.*|/\*.*?\*/", "", "\n".join(added), flags=re.S)):
+            problems.append("3. the checker additions use a construct that is not allowed")
+        if not any(re.search(r"gap closure", l, re.I) and l.lstrip().startswith(("//", "/*", "*")) for l in added):
+            problems.append("3. the added section has no comment naming it a 'Gap closure' section "
+                            "(say which gap groups it closes, once, above the added code)")
+        facts["sva_diff"] = list(difflib.unified_diff(old, new, f"a/{sva}", f"b/{sva}", lineterm="", n=2))
+        facts["new_labels"] = sorted(labels_of("\n".join(added)))
     if tb is not None and allowed_tb in written:
         old, new = (REPO / tb).read_text().splitlines(), (out / allowed_tb).read_text().splitlines()
         ops = difflib.SequenceMatcher(None, old, new, autojunk=False).get_opcodes()
@@ -321,16 +318,16 @@ def gate(module, agent, tree, sva, before, tb=None):
     # the repository's files may use CRLF (a Windows checkout): files go back
     # with the endings of the file they sit beside, so a diff shows only the
     # lines that were added
-    for name, ref in ((allowed_new, sva), (allowed_edit, sva), (allowed_tb, tb)):
+    for name, ref in ((allowed_sva, sva), (allowed_tb, tb)):
         if name in written and ref is not None:
             crlf = b"\r\n" in (REPO / ref).read_bytes()
             raw = (out / name).read_bytes().replace(b"\r\n", b"\n")
             (out / name).write_bytes(raw.replace(b"\n", b"\r\n") if crlf else raw)
     # 4. lint and 5. the testbench, on a scratch tree with the real RTL
     overlay(tree, agent, module, sva, tb)
-    rel = [f"{sva.parent}/{module}_closure_sva.sv"] if allowed_new in written else []
-    lint = subprocess.run([sys.executable, "verif_automation/tools/lint/sv_lint.py", *rel] + (
-        [str(sva)] if allowed_edit in written else []) + ([str(tb)] if allowed_tb in written else []), cwd=tree, capture_output=True, text=True)
+    files = ([str(sva)] if allowed_sva in written else []) + ([str(tb)] if allowed_tb in written else [])
+    lint = subprocess.run([sys.executable, "verif_automation/tools/lint/sv_lint.py", *files], cwd=tree,
+                          capture_output=True, text=True)
     facts["lint"] = (lint.stdout + lint.stderr).strip()[-1500:]
     if lint.returncode:
         problems.append("4. make lint refuses it:\n" + facts["lint"])
@@ -363,10 +360,8 @@ def overlay(tree, agent, module, sva, tb=None):
 
     """Purpose: Put the agent's new file (and any edited checker) into the scratch tree."""
     out = agent / "out"
-    if (out / "new_sva" / f"{module}_closure_sva.sv").exists():
-        shutil.copy2(out / "new_sva" / f"{module}_closure_sva.sv", tree / sva.parent / f"{module}_closure_sva.sv")
-    if (out / "edits" / sva.name).exists():
-        shutil.copy2(out / "edits" / sva.name, tree / sva)
+    if (out / "sva" / sva.name).exists():
+        shutil.copy2(out / "sva" / sva.name, tree / sva)
     if tb is not None and (out / "tb_additions" / tb.name).exists():
         shutil.copy2(out / "tb_additions" / tb.name, tree / tb)
 
@@ -515,11 +510,11 @@ def finish(module, run_dir, rec_dir, agent, groups, groups_out, answer, facts, f
     for g in groups_out:
         lines += ["", f"- group {g['group']}: {g['approach']}" + (f" Stimulus needed: {g['stimulus_needed']}"
                                                                    if g.get("stimulus_needed") else "")]
-    if answer and answer.get("edits_to_existing"):
-        lines += ["", "## Edits to existing checkers - need `APPROVE_EDITS=1` to promote", ""]
-        lines += [f"- `{e['file']}`: {e['why']}" for e in answer["edits_to_existing"]]
-    if facts.get("edits"):
-        lines += ["", "```diff", *facts["edits"], "```"]
+    if facts.get("sva_changed"):
+        lines += ["", f"## The checker changes {facts['sva_changed']} existing place(s) - needs `APPROVE_EDITS=1` to promote", ""]
+        lines += [f"- `{e['file']}`: {e['why']}" for e in (answer or {}).get("edits_to_existing", [])]
+    if facts.get("sva_diff"):
+        lines += ["", "## Checker additions", "", "```diff", *facts["sva_diff"], "```"]
     if facts.get("tb_diff"):
         lines += ["", "## Testbench additions - need `APPROVE_EDITS=1` to promote", "", "```diff",
                   *facts["tb_diff"], "```"]
@@ -540,7 +535,7 @@ def finish(module, run_dir, rec_dir, agent, groups, groups_out, answer, facts, f
     (rec_dir / "summary.md").write_text("\n".join(lines) + "\n")
     (run_dir / "state.json").write_text(json.dumps(
         {"module": module, "groups": groups, "gate_passed": passed, "facts": {k: v for k, v in facts.items()
-         if k not in ("edits", "tb_diff")}, "edits": bool(facts.get("edits") or facts.get("tb_diff")), "mutated": False}, indent=1) + "\n")
+         if k not in ("sva_diff", "tb_diff")}, "needs_approval": bool(facts.get("sva_changed") or facts.get("tb_diff")), "mutated": False}, indent=1) + "\n")
     return "\n".join(lines[:5]) + f"\nrun record: {rec_dir}\nnext: make close_show MODULE={module}  then  make close_mutate MODULE={module}"
 
 
@@ -600,8 +595,9 @@ def do_recheck(args):
     state = json.loads((run_dir / "state.json").read_text())
     agent, tree, sva, tb = prepare_tree(module, run_dir)
     problems, facts = gate(module, agent, tree, sva, sha_tree("rtl-systemverilog", "sva", "tb"), tb)
-    state.update(gate_passed=not problems, mutated=False, facts={k: v for k, v in facts.items()
-                                                                if k not in ("edits", "tb_diff")})
+    state.update(gate_passed=not problems, mutated=False,
+                 needs_approval=bool(facts.get("sva_changed") or facts.get("tb_diff")), facts={k: v for k, v in facts.items()
+                                                                if k not in ("sva_diff", "tb_diff")})
     (run_dir / "state.json").write_text(json.dumps(state, indent=1) + "\n")
     print("gate: " + ("passed" if not problems else "FAILED"))
     for x in problems:
@@ -627,8 +623,7 @@ def do_show(args):
 def do_promote(args):
 
     """
-    Purpose: The designer's step: copy the new checker file (and, with
-             --approve-edits, an edited checker) from the scratch run into
+    Purpose: The designer's step: copy the new checker file  from the scratch run into
              sva/. Refuses unless the gate and the scratch mutation passed
              and the target file does not exist. Commits nothing.
     """
@@ -639,19 +634,12 @@ def do_promote(args):
         sys.exit("promote needs a run that passed the gate and went through make close_mutate")
     sva, tb = module_files(module)
     out = run_dir / "agent" / "out"
-    new = out / "new_sva" / f"{module}_closure_sva.sv"
-    dest = REPO / sva.parent / new.name
-    if new.exists() and dest.exists():
-        sys.exit(f"{dest.relative_to(REPO)} already exists - not overwritten")
-    edit, add = out / "edits" / sva.name, out / "tb_additions" / tb.name
+    edit, add = out / "sva" / sva.name, out / "tb_additions" / tb.name
     touched = [(e, t) for e, t in ((edit, sva), (add, tb)) if e.exists()]
-    if touched and not args.approve_edits:
-        sys.exit("the run edits " + ", ".join(str(t) for _, t in touched) +
-                 " (see make close_show). Read the diff, then promote with APPROVE_EDITS=1")
+    if state.get("needs_approval") and not args.approve_edits:
+        sys.exit("the run changes existing lines or the testbench (" + ", ".join(str(t) for _, t in touched) +
+                 "; see make close_show). Read the diff, then promote with APPROVE_EDITS=1")
     files = []
-    if new.exists():
-        shutil.copy2(new, dest)
-        files.append(str(dest.relative_to(REPO)))
     for e, t in touched:
         shutil.copy2(e, REPO / t)
         files.append(str(t))

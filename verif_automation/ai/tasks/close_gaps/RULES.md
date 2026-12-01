@@ -18,14 +18,13 @@ the script can check is rejected and its output is not used.
    `bind_sva.sv`). It cannot read any other module's files, the RTL, the
    mutation records or the repository.
 3. **It writes only in its `out/` folder**, and only these paths:
-   - `out/new_sva/<module>_closure_sva.sv` - the new checker file (its own
-     `bind` included); the only file it may create
-   - `out/edits/<existing checker file name>` - a complete revised copy of
-     the module's existing checker, only when editing it improves the
-     testbench (rule 7)
+   - `out/sva/<existing checker file name>` - a complete copy of the module's
+     existing checker with the new checks **added in a clearly marked closure
+     section** (rule 5); never a separate checker file
    - `out/tb_additions/<testbench file name>` - the testbench with groups
      inserted (rule 8)
-   - `out/pkg_request.md` - a request for a helper in `sva_pkg.sv` (rule 6)
+   - `out/pkg_request.md` - a request for a helper in `sva_pkg.sv` (rule 6),
+     or for a `dut_` port that needs a new line in `bind_sva.sv`
    Every other path is refused by the permission settings.
 4. **Nothing in the repository changes during the run.** Everything happens in
    a scratch copy. Moving a result into the repository is a separate command
@@ -33,22 +32,26 @@ the script can check is rejected and its output is not used.
 
 ## What the agent may write
 
-5. **Addition only.** It adds new assertions, properties, covers and
-   checker-local helper logic. It never deletes, comments out, weakens or
-   renames code that was already written: every assertion, cover and property
-   label in the existing checker must still be there after an edit, and the
-   script compares them by name.
+5. **Addition only, in the existing checker file.** New assertions,
+   properties, covers and checker-local helper logic are added to the
+   module's existing checker, following its structure and layout, under one
+   comment that says `Gap closure` and names the gap groups it closes. The
+   agent never deletes, comments out, weakens or renames code that was
+   already written: every assertion, cover and property label must still be
+   there, and the script compares them by name. It adds no new `bind`: the
+   checker's own ports are all it can read. If a signal is needed that the
+   checker does not have, that is a request (rule 6), not a workaround.
 6. **`sva_pkg.sv` is the designer's.** The agent uses the helpers that are
    there. If a new helper would really be needed, it writes the request
    (name, signature, what it does, why nothing existing will do) to
    `out/pkg_request.md` and does not write the helper anywhere. Nothing in
    `sva_pkg.sv` changes until the designer has said yes.
-7. **Editing an existing checker is the exception.** It is allowed only to
-   improve the testbench's quality - a rule that is vacuous, too weak to ever
-   fail, or has a wrong clock offset - and every edit is listed in the answer
-   with its reason. Lines may be added; a changed or removed line needs a reason
-   per line. All edits are shown to the designer as a diff and are only applied
-   with `APPROVE_EDITS=1`.
+7. **Changing an existing line is the exception.** It is allowed only to
+   improve the checker's quality - a rule that is vacuous, too weak to ever
+   fail, or has a wrong clock offset - and every such change is listed in the
+   answer with its reason. A run that changes existing lines is shown to the
+   designer as a diff and only promoted with `APPROVE_EDITS=1`; a run that
+   only adds lines to the checker needs no such approval.
 8. **The testbench grows by insertion only.** Many gaps are stimulus gaps: the
    testbench never drives the situation, so no checker can see the fault. For
    those the agent may write a complete copy of the module's testbench file
