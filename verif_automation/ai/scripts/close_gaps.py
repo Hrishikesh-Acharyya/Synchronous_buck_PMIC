@@ -447,6 +447,8 @@ def do_run(args):
             (rec_dir / "attempts" / f"{attempt:02d}_gate.json").write_text(
                 json.dumps({"problems": failures, "facts": facts}, indent=1) + "\n")
             print("    gate: " + ("passed" if not failures else f"{len(failures)} problem(s)"), flush=True)
+            for f in failures:
+                print("      - " + "\n        ".join(f.splitlines()[:6]), flush=True)
             if not failures:
                 break
         facts["spend"] = spend
@@ -536,7 +538,12 @@ def finish(module, run_dir, rec_dir, agent, groups, groups_out, answer, facts, f
     (run_dir / "state.json").write_text(json.dumps(
         {"module": module, "groups": groups, "gate_passed": passed, "facts": {k: v for k, v in facts.items()
          if k not in ("sva_diff", "tb_diff")}, "needs_approval": bool(facts.get("sva_changed") or facts.get("tb_diff")), "mutated": False}, indent=1) + "\n")
-    return "\n".join(lines[:5]) + f"\nrun record: {rec_dir}\nnext: make close_show MODULE={module}  then  make close_mutate MODULE={module}"
+    table = [l.split(" | ")[0] + " | " + l.split(" | ")[2] if l.startswith("| ") and l.count(" | ") >= 3 else l
+             for l in lines[:6 + len(groups)]]
+    nxt = (f"next: make close_show MODULE={module}  then  make close_mutate MODULE={module}" if passed else
+           f"the gate failed: the problems are in {rec_dir / 'summary.md'} (Gate failures). Run make close_gaps again, "
+           f"or fix the files in {agent / 'out'} by hand and run make close_recheck MODULE={module}")
+    return "\n".join(table) + f"\nrun record: {rec_dir}\n{nxt}"
 
 
 def do_mutate(args):
