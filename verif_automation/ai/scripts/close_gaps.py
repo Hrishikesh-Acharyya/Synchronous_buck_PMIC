@@ -300,7 +300,7 @@ def gate(module, agent, tree, sva, before, tb=None):
         diff = [l for l in difflib.unified_diff(old.splitlines(), new.splitlines(), f"a/{sva}", f"b/{sva}", lineterm="", n=2)]
         facts["edits"] = diff
         facts["edit_removed"] = sum(l.startswith("-") and not l.startswith("---") for l in diff)
-    if allowed_tb in written:
+    if tb is not None and allowed_tb in written:
         old, new = (REPO / tb).read_text().splitlines(), (out / allowed_tb).read_text().splitlines()
         ops = difflib.SequenceMatcher(None, old, new, autojunk=False).get_opcodes()
         bad = [(i1, i2, j1, j2) for t, i1, i2, j1, j2 in ops if t in ("delete", "replace")]
@@ -322,7 +322,7 @@ def gate(module, agent, tree, sva, before, tb=None):
     # with the endings of the file they sit beside, so a diff shows only the
     # lines that were added
     for name, ref in ((allowed_new, sva), (allowed_edit, sva), (allowed_tb, tb)):
-        if name in written:
+        if name in written and ref is not None:
             crlf = b"\r\n" in (REPO / ref).read_bytes()
             raw = (out / name).read_bytes().replace(b"\r\n", b"\n")
             (out / name).write_bytes(raw.replace(b"\n", b"\r\n") if crlf else raw)
