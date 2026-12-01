@@ -46,6 +46,7 @@
 #
 #                   Usage: close_gaps.py run     [--modules m] [--ids a,b] [--model N] [--effort E]
 #                                                [--dry-run] [--no-record]
+#                          close_gaps.py load    --modules m --from <evidence/ai_runs folder>
 #                          close_gaps.py recheck --modules m [--run NAME]
 #                          close_gaps.py mutate  --modules m [--run NAME] [--jobs N]
 #                          close_gaps.py show    --modules m [--run NAME]
@@ -673,6 +674,37 @@ def do_recheck(args):
         print(f"next: make close_mutate MODULE={module} RUN={run_dir.name}")
 
 
+def do_load(args):
+
+    """
+    Purpose: Rebuild a scratch run from a run kept in evidence/ai_runs/ - its
+             gap groups and the files the agent wrote - with no AI call, so a
+             run made on another machine can be gated, mutated and promoted
+             here. The gate runs at once (close_recheck).
+    """
+    module = args.modules
+    ev = REPO / "verif_automation" / "evidence" / "ai_runs" / args.source
+    if not (ev / "out").is_dir() or not (ev / "gaps.json").exists():
+        sys.exit(f"{ev} holds no closure run (out/ and gaps.json)")
+    groups = json.loads((ev / "gaps.json").read_text())
+    if any(m["id"].split(".")[0] != module for g in groups for m in g["mutants"]):
+        sys.exit(f"{ev.name} is not a run for {module}")
+    stamp = datetime.datetime.now().strftime("%Y-%m-%d_%H%M%S")
+    run_dir = WORK / module / f"{stamp}_close_gaps"
+    agent, _, _, _ = prepare(module, groups, run_dir)
+    shutil.copytree(ev / "out", agent / "out", dirs_exist_ok=True)
+    (run_dir / "record").mkdir(parents=True, exist_ok=True)
+    for f in ("summary.md",):
+        if (ev / f).exists():
+            shutil.copy2(ev / f, run_dir / "record" / f)
+    (run_dir / "state.json").write_text(json.dumps({"module": module, "groups": groups, "gate_passed": False,
+                                                    "loaded_from": f"ai_runs/{ev.name}", "mutated": False},
+                                                   indent=1) + "\n")
+    print(f"loaded {ev.name} into {run_dir.name}")
+    args.run = run_dir.name
+    do_recheck(args)
+
+
 def do_show(args):
 
     """Purpose: Print the run's summary and the new checker, for the designer to read."""
@@ -726,7 +758,7 @@ def main():
     """Purpose: The four steps of the flow."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="step", required=True)
-    for name in ("run", "recheck", "mutate", "show", "promote"):
+    for name in ("run", "load", "recheck", "mutate", "show", "promote"):
         s = sub.add_parser(name)
         s.add_argument("--modules", required=True, help="the module")
         s.add_argument("--run", help="a scratch run's name (default: the newest)")
@@ -736,12 +768,14 @@ def main():
             s.add_argument("--model")
             s.add_argument("--effort", choices=T.EFFORTS)
             s.add_argument("--dry-run", action="store_true")
+        if name == "load":
+            s.add_argument("--from", dest="source", required=True, help="the run's folder in evidence/ai_runs/")
         if name == "mutate":
             s.add_argument("--jobs", type=int)
         if name == "promote":
             s.add_argument("--approve-edits", action="store_true")
     args = ap.parse_args()
-    {"run": do_run, "recheck": do_recheck, "mutate": do_mutate, "show": do_show, "promote": do_promote}[args.step](args)
+    {"run": do_run, "load": do_load, "recheck": do_recheck, "mutate": do_mutate, "show": do_show, "promote": do_promote}[args.step](args)
 
 
 if __name__ == "__main__":

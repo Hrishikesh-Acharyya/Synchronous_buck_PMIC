@@ -82,6 +82,8 @@ WHY       ?=
 #           close_promote also apply the agent's edits to an existing checker
 RUN       ?=
 APPROVE_EDITS ?=
+# FROM: for make close_load - a closure run's folder in evidence/ai_runs/
+FROM      ?=
 # CLOSE_ARGS: the gap-closure settings as script options
 CLOSE_ARGS = --modules $(MODULE) $(if $(RUN),--run $(RUN)) $(NO_RECORD)
 # NO_RECORD: the option that leaves a run out of the records
@@ -104,7 +106,7 @@ WRITE_ARGS = $(if $(MODULE),--modules $(MODULE)) $(if $(COUNT),--count $(COUNT))
 
 .PHONY: help lint lint_report lint_evidence contract mutants mutants_check ai_check ai_mutants triage judge \
         mutate decide drop status setup_check check_scripts \
-        close_gaps close_recheck close_mutate close_show close_promote
+        close_gaps close_load close_recheck close_mutate close_show close_promote
 
 help:  ## list the commands
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z_]+:.*## / {printf "  %-21s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -194,6 +196,8 @@ drop:  ## withdraw AI-written mutants: IDS=<id>,<id> WHY="the reason"
 #   changes nothing in it; the rules are ai/tasks/close_gaps/RULES.md. In order:
 #     make close_gaps    the agent writes new checkers in scratch; a gate checks
 #                        them (lint, the testbench passes on the real RTL)
+#     make close_load    FROM=<evidence/ai_runs folder>: a kept run, e.g. from
+#                        another machine, back into scratch - no AI
 #     make close_recheck the gate again, no AI, after you edit the scratch files
 #     make close_show    read what it wrote, any edit as a diff, any request
 #     make close_mutate  run the gap mutants against the scratch checkers (no AI)
@@ -208,6 +212,10 @@ close_gaps:  ## AI writes checkers for a module's gap survivors, in scratch (MOD
 close_show:  ## read the scratch run: summary, new checker files, diff of any edit (MODULE=, RUN=)
 	@test -n "$(MODULE)" || { echo "MODULE=<module> is required"; exit 1; }
 	@$(PYTHON) ai/scripts/close_gaps.py show $(CLOSE_ARGS)
+
+close_load:  ## rebuild a scratch run from a kept run in evidence/ai_runs/ and gate it, no AI (MODULE=, FROM=<folder>)
+	@test -n "$(MODULE)" -a -n "$(FROM)" || { echo "MODULE=<module> FROM=<evidence/ai_runs folder> are required"; exit 1; }
+	@$(PYTHON) ai/scripts/close_gaps.py load --modules $(MODULE) --from $(FROM) $(NO_RECORD)
 
 close_recheck:  ## run the gate again on a scratch run, no AI - after a hand edit of its out/ files (MODULE=, RUN=)
 	@test -n "$(MODULE)" || { echo "MODULE=<module> is required"; exit 1; }
