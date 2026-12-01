@@ -40,7 +40,7 @@ The rules above are binding. Read them first.
    you cannot close with insertions in a single-file testbench.
 5. Verilator warnings are errors here: no unused signal or unused bits (use
    the widths the testbench's own variables use, or `int` only where the bits
-   are all used). Every port of a new checker must be used inside it (Verilator treats an
+   are all used). Declare checker variables plainly and give them their reset value in the reset branch of their `always` block - a declaration with an initial value that an `always` block also assigns is PROCASSINIT, an error here. Every port of a new checker must be used inside it (Verilator treats an
    unused signal as an error): list only the ports you read. Keep the
    existing testbench's layout, comments and naming, and the house lint rules.
 6. Answer in the structured form. Do not summarise outside it.
