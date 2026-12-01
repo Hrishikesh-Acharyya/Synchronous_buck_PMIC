@@ -1,0 +1,87 @@
+[
+ {
+  "proposal": {
+   "line": 858,
+   "before": [
+    "      if (threshold_reject) begin"
+   ],
+   "after": [
+    "      if (threshold_reject || write_rejected) begin"
+   ],
+   "category": "sequencing",
+   "description": "A previously flagged rejection (write_rejected) makes every later threshold transaction be rejected too, so the flag can never clear",
+   "reason": "After one rejected threshold transaction, a following fully valid keyed write is refused and nothing commits; STATUS bit 7 stays set and the readbacks keep the old values."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.858.AIM.347"
+ },
+ {
+  "proposal": {
+   "line": 858,
+   "before": [
+    "      if (threshold_reject) begin"
+   ],
+   "after": [
+    "      if (threshold_reject || wd_restored) begin"
+   ],
+   "category": "other",
+   "description": "Threshold writes are refused while the watchdog-restored flag is set, as if a watchdog release froze the threshold bank",
+   "reason": "After a watchdog release (wd_restored set, until a host disable commits), a valid keyed threshold write is rejected instead of committed."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.858.AIM.348"
+ },
+ {
+  "proposal": {
+   "line": 854,
+   "before": [
+    "  else if (integrity_OK && |temp_dirty) begin"
+   ],
+   "after": [
+    "  else if (integrity_OK && |temp_dirty && !en_pending) begin"
+   ],
+   "category": "missing_case",
+   "description": "Threshold commit/reject is skipped when a CONTROL enable/disable change is pending in the same transaction",
+   "reason": "A validated transaction that writes a threshold and also CONTROL silently drops the threshold and leaves write_rejected untouched, where it should commit or flag it."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.854.AIM.349"
+ },
+ {
+  "proposal": {
+   "line": 569,
+   "before": [
+    "    ADDR_CONTROL : rdata = {4'b0, wd_restored, en_pending, disable_armed, spi_enable};"
+   ],
+   "after": [
+    "    ADDR_CONTROL : rdata = {4'b0, wd_restored, en_pending, disable_armed, spi_enable && en_switch};"
+   ],
+   "category": "field",
+   "description": "CONTROL bit 0 reports the enable state ANDed with the physical enable switch instead of the register's own spi_enable",
+   "reason": "With the physical enable switch low and spi_enable high, a CONTROL read returns bit 0 clear instead of set."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.569.AIM.350"
+ },
+ {
+  "proposal": {
+   "line": 984,
+   "before": [
+    "        if (en_pending)      spi_enable <= en_pending_val;"
+   ],
+   "after": [
+    "        if (en_pending)      spi_enable <= en_pending_val && en_switch;"
+   ],
+   "category": "missing_case",
+   "description": "A committed host enable is applied only while the physical enable switch is high",
+   "reason": "With the switch low, a validated CONTROL enable after a host disable leaves spi_enable low, so the converter-enable state and CONTROL bit 0 differ from the expected enabled state."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.984.AIM.351"
+ }
+]

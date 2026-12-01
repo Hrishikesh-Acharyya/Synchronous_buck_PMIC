@@ -1,0 +1,19 @@
+[
+ {
+  "proposal": {
+   "line": 1012,
+   "before": [
+    "    if (integrity_OK && en_pending && !en_pending_val) wd_restored <= 1'b0;"
+   ],
+   "after": [
+    "    if (integrity_OK && en_pending && disable_armed) wd_restored <= 1'b0;"
+   ],
+   "category": "wrong_event",
+   "description": "wd_restored is cleared by a commit that still sees disable_armed, instead of by a committing host disable (en_pending with en_pending_val low)",
+   "reason": "The CONTROL write of a disable consumes disable_armed at the write, so by the commit clock disable_armed is already low. wd_restored then stays set after a host-commanded disable, and CONTROL bit 3 keeps reporting a watchdog restore after a live host has re-asserted the veto."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.1012.AIM.330"
+ }
+]

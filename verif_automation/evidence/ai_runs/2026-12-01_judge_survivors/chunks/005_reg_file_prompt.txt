@@ -1,0 +1,395 @@
+# Task: triage mutants
+
+You are helping with mutation testing of a hardware design written in
+SystemVerilog. A mutant is the design with one small edit made to one line.
+Before any mutant is simulated, you sort them: which edits can change what
+the module does, and which cannot.
+
+## What you are given
+
+- This file.
+- A list of mutants of **one module**, as JSON: for each, its `id`, the
+  `line` it is on, the `operator` that made it, a `description`, and the line
+  `before` and `after` the edit.
+- Read access to the RTL in `rtl-systemverilog/`. Read the module's own file
+  in full before judging anything. Read `pkg/pmic_types_pkg.sv` for constants
+  and types. You may read other RTL files when a mutant's meaning depends on
+  them.
+
+You cannot edit files, run commands or simulations, or reach the network, and
+you do not need to. The testbenches and checkers are deliberately not
+readable: your judgement is about the design, not about what the tests would
+catch.
+
+## The question, for each mutant
+
+Can this edit change the module's behaviour as seen at its **ports** - any
+output, on any clock edge, in any state the module can reach, for any input
+sequence the module's header does not rule out?
+
+- **`plausible`** - yes, or you are not certain it cannot. This is the
+  default. Every plausible mutant will be simulated.
+- **`equivalent`** - no. The edit changes nothing that can be observed. Use
+  this only when you can give the specific argument, for example:
+  - the edited code can never execute (say which condition is never true, and
+    why);
+  - the edited value is never used, or is overwritten before anything reads
+    it;
+  - the two forms are the same under an invariant of the module (state the
+    invariant and the lines that establish it).
+
+## Rules
+
+1. **When in doubt, `plausible`.** Calling a real behaviour change
+   "equivalent" hides a possible gap in the verification; calling an
+   equivalent mutant "plausible" only costs a simulation. The first mistake
+   is much worse than the second.
+2. Judge the module **as written, with the parameter values this design
+   uses** (the defaults in its header and the package). Do not assume
+   anything about the inputs beyond what the module's header states.
+3. An edit to a reset value, a counter bound, a comparison or a state
+   transition is almost always plausible. Do not argue such a mutant away
+   with "this case is unlikely" - unlikely is still reachable.
+4. `confidence` is how sure you are of the verdict: `high` only if you could
+   defend the argument line by line; otherwise `medium` or `low`. Only an
+   `equivalent` verdict with `high` confidence keeps a mutant out of
+   simulation - and those are audited by simulating them anyway.
+5. `reason` is one or two sentences, specific to this mutant, naming line
+   numbers. Not "this is a standard mutation".
+6. Give exactly one verdict for every `id` in the list, and no others.
+
+## Output
+
+Return only the structured result: a `verdicts` array, one object per mutant,
+with `id`, `verdict`, `confidence` and `reason`.
+
+## The module
+
+`reg_file`, in `rtl-systemverilog/telemetry/reg_file.sv`.
+
+## The mutants
+
+```json
+[
+ {
+  "id": "reg_file.802.AIM.144",
+  "line": 802,
+  "operator": "AIM",
+  "description": "The threshold unlock key is not required when the transaction only writes back the present values of S_OFF-only registers",
+  "before": "threshold_reject = !unlock_armed",
+  "after": "threshold_reject = (!unlock_armed && (off_change || (|temp_dirty[3:0])))"
+ },
+ {
+  "id": "reg_file.802.AIM.157",
+  "line": 802,
+  "operator": "AIM",
+  "description": "An armed host-disable key is accepted as the threshold write-access key",
+  "before": "threshold_reject = !unlock_armed",
+  "after": "threshold_reject = !(unlock_armed || disable_armed)"
+ },
+ {
+  "id": "reg_file.802.AIM.325",
+  "line": 802,
+  "operator": "AIM",
+  "description": "The write-access key is not required when MAX_ON is the only threshold written in the transaction",
+  "before": "threshold_reject = !unlock_armed",
+  "after": "threshold_reject = (!unlock_armed && (temp_dirty[10:0] != 11'h008))"
+ },
+ {
+  "id": "reg_file.802.AIM.354",
+  "line": 802,
+  "operator": "AIM",
+  "description": "A threshold transaction is rejected whenever a host-disable arming is still outstanding, even with the unlock key armed",
+  "before": "threshold_reject = !unlock_armed",
+  "after": "threshold_reject = !unlock_armed || disable_armed"
+ },
+ {
+  "id": "reg_file.802.AIM.358",
+  "line": 802,
+  "operator": "AIM",
+  "description": "The write-access key is not required when CYC_PER_STEP is the only register written in the transaction",
+  "before": "threshold_reject = !unlock_armed",
+  "after": "threshold_reject = (!unlock_armed && (temp_dirty != 11'h080))"
+ },
+ {
+  "id": "reg_file.802.AIM.359",
+  "line": 802,
+  "operator": "AIM",
+  "description": "The write-access key is not required when TRIP_SS is the only register written in the transaction",
+  "before": "threshold_reject = !unlock_armed",
+  "after": "threshold_reject = (!unlock_armed && (temp_dirty != 11'h002))"
+ },
+ {
+  "id": "reg_file.804.AIM.172",
+  "line": 804,
+  "operator": "AIM",
+  "description": "The partial hiccup_base rule fires only when byte 0 was written, so a transaction writing only HICCUP_1 or HICCUP_2 is not seen as partial",
+  "before": "|| (hiccup_any && !hiccup_all)",
+  "after": "|| (temp_dirty[4] && !hiccup_all)"
+ },
+ {
+  "id": "reg_file.805.AIM.173",
+  "line": 805,
+  "operator": "AIM",
+  "description": "The partial clean_run_target rule fires only when byte 0 was written, so a transaction writing only CLEAN_RUN_1 or CLEAN_RUN_2 is not seen as partial",
+  "before": "|| (clean_any  && !clean_all);",
+  "after": "|| (temp_dirty[8] && !clean_all);"
+ },
+ {
+  "id": "reg_file.842.STK.2",
+  "line": 842,
+  "operator": "STK",
+  "description": "max_strikes stuck at all-ones (was 'STRIKE_W'(MAX_STRIKES_DEFAULT)')",
+  "before": "max_strikes      <= STRIKE_W'(MAX_STRIKES_DEFAULT);",
+  "after": "max_strikes      <= '1;"
+ },
+ {
+  "id": "reg_file.854.AIM.117",
+  "line": 854,
+  "operator": "AIM",
+  "description": "The 'a threshold was written' test ignores the HICCUP dirty bits, so a hiccup_base-only transaction is neither committed nor flagged",
+  "before": "else if (integrity_OK && |temp_dirty) begin",
+  "after": "else if (integrity_OK && |{temp_dirty[10:7], temp_dirty[3:0]}) begin"
+ },
+ {
+  "id": "reg_file.854.AIM.118",
+  "line": 854,
+  "operator": "AIM",
+  "description": "The 'a threshold was written' test ignores the CYC_PER_STEP dirty bit, so a CYC_PER_STEP-only transaction is neither committed nor flagged",
+  "before": "else if (integrity_OK && |temp_dirty) begin",
+  "after": "else if (integrity_OK && |temp_dirty[10:8] || integrity_OK && |temp_dirty[6:0]) begin"
+ },
+ {
+  "id": "reg_file.854.AIM.119",
+  "line": 854,
+  "operator": "AIM",
+  "description": "The 'a threshold was written' test ignores the MAX_STRIKES dirty bit, so a MAX_STRIKES-only transaction is neither committed nor flagged",
+  "before": "else if (integrity_OK && |temp_dirty) begin",
+  "after": "else if (integrity_OK && |{temp_dirty[10:3], temp_dirty[1:0]}) begin"
+ },
+ {
+  "id": "reg_file.854.AIM.145",
+  "line": 854,
+  "operator": "AIM",
+  "description": "The 'a threshold was written' test ignores the TRIP_SS dirty bit, so a TRIP_SS-only transaction is neither committed nor flagged",
+  "before": "else if (integrity_OK && |temp_dirty) begin",
+  "after": "else if (integrity_OK && |{temp_dirty[10:2], temp_dirty[0]}) begin"
+ },
+ {
+  "id": "reg_file.854.AIM.88",
+  "line": 854,
+  "operator": "AIM",
+  "description": "The 'a threshold was written' test ignores the MAX_ON dirty bit, so a MAX_ON-only transaction is neither committed nor flagged",
+  "before": "else if (integrity_OK && |temp_dirty) begin",
+  "after": "else if (integrity_OK && (|temp_dirty[10:4] || |temp_dirty[2:0])) begin"
+ },
+ {
+  "id": "reg_file.866.AIM.200",
+  "line": 866,
+  "operator": "AIM",
+  "description": "write_rejected is cleared only by an accepted transaction that wrote a live threshold (TRIP/MAX), not by an accepted S_OFF-only write",
+  "before": "write_rejected <= 1'b0;",
+  "after": "if (|temp_dirty[3:0]) write_rejected <= 1'b0;"
+ },
+ {
+  "id": "reg_file.868.AIM.364",
+  "line": 868,
+  "operator": "AIM",
+  "description": "trip_run is also committed when only TRIP_SS was written, from a stale TRIP_RUN temp",
+  "before": "if (temp_dirty[0]) trip_run         <= clamp_trip_run   (temp_trip_run);",
+  "after": "if (temp_dirty[0] || temp_dirty[1]) trip_run         <= clamp_trip_run   (temp_trip_run);"
+ },
+ {
+  "id": "reg_file.868.CSK.1",
+  "line": 868,
+  "operator": "CSK",
+  "description": "if (temp_dirty[0]) -> if (1'b1): always taken",
+  "before": "if (temp_dirty[0]) trip_run         <= clamp_trip_run   (temp_trip_run);",
+  "after": "if (1'b1) trip_run         <= clamp_trip_run   (temp_trip_run);"
+ },
+ {
+  "id": "reg_file.870.AIM.363",
+  "line": 870,
+  "operator": "AIM",
+  "description": "max_strikes is also committed when only MAX_ON was written, from a stale MAX_STRIKES temp",
+  "before": "if (temp_dirty[2]) max_strikes      <= clamp_max_strikes(temp_max_strk);",
+  "after": "if (temp_dirty[2] || temp_dirty[3]) max_strikes      <= clamp_max_strikes(temp_max_strk);"
+ },
+ {
+  "id": "reg_file.873.AIM.361",
+  "line": 873,
+  "operator": "AIM",
+  "description": "hiccup_base is also committed whenever a clean_run_target write is accepted, from stale hiccup temps",
+  "before": "if (hiccup_any)    hiccup_base      <= clamp_hiccup     (temp_hiccup_full);",
+  "after": "if (hiccup_any || clean_any) hiccup_base      <= clamp_hiccup     (temp_hiccup_full);"
+ },
+ {
+  "id": "reg_file.873.SIB.2",
+  "line": 873,
+  "operator": "SIB",
+  "description": "hiccup_any -> hiccup_all",
+  "before": "if (hiccup_any)    hiccup_base      <= clamp_hiccup     (temp_hiccup_full);",
+  "after": "if (hiccup_all)    hiccup_base      <= clamp_hiccup     (temp_hiccup_full);"
+ },
+ {
+  "id": "reg_file.874.SIB.1",
+  "line": 874,
+  "operator": "SIB",
+  "description": "clean_any -> clean_all",
+  "before": "if (clean_any)     clean_run_target <= clamp_clean_run  (temp_clean_full);",
+  "after": "if (clean_all)     clean_run_target <= clamp_clean_run  (temp_clean_full);"
+ },
+ {
+  "id": "reg_file.905.SDL.1",
+  "line": 905,
+  "operator": "SDL",
+  "description": "delete 'arm_timer <= '0;'",
+  "before": "arm_timer      <=  '0;",
+  "after": ";"
+ },
+ {
+  "id": "reg_file.905.CST.1",
+  "line": 905,
+  "operator": "CST",
+  "description": "'0 -> '1",
+  "before": "arm_timer      <=  '0;",
+  "after": "arm_timer      <=  '1;"
+ },
+ {
+  "id": "reg_file.908.SDL.1",
+  "line": 908,
+  "operator": "SDL",
+  "description": "delete 'scratch_temp <= 8'h00;'",
+  "before": "scratch_temp    <= 8'h00;",
+  "after": ";"
+ },
+ {
+  "id": "reg_file.908.SIB.1",
+  "line": 908,
+  "operator": "SIB",
+  "description": "assigns to scratch_r instead of scratch_temp",
+  "before": "scratch_temp    <= 8'h00;",
+  "after": "scratch_r    <= 8'h00;"
+ },
+ {
+  "id": "reg_file.908.CST.1",
+  "line": 908,
+  "operator": "CST",
+  "description": "8'h00 -> 8'h1",
+  "before": "scratch_temp    <= 8'h00;",
+  "after": "scratch_temp    <= 8'h1;"
+ },
+ {
+  "id": "reg_file.909.SDL.1",
+  "line": 909,
+  "operator": "SDL",
+  "description": "delete 'scratch_pending <= 1'b0;'",
+  "before": "scratch_pending <= 1'b0;",
+  "after": ";"
+ },
+ {
+  "id": "reg_file.909.SIB.1",
+  "line": 909,
+  "operator": "SIB",
+  "description": "assigns to en_pending instead of scratch_pending",
+  "before": "scratch_pending <= 1'b0;",
+  "after": "en_pending <= 1'b0;"
+ },
+ {
+  "id": "reg_file.910.SDL.1",
+  "line": 910,
+  "operator": "SDL",
+  "description": "delete 'disable_armed <= 1'b0;'",
+  "before": "disable_armed  <= 1'b0;",
+  "after": ";"
+ },
+ {
+  "id": "reg_file.910.SIB.1",
+  "line": 910,
+  "operator": "SIB",
+  "description": "assigns to unlock_armed instead of disable_armed",
+  "before": "disable_armed  <= 1'b0;",
+  "after": "unlock_armed  <= 1'b0;"
+ },
+ {
+  "id": "reg_file.911.SDL.1",
+  "line": 911,
+  "operator": "SDL",
+  "description": "delete 'unlock_armed <= 1'b0;'",
+  "before": "unlock_armed   <= 1'b0;",
+  "after": ";"
+ },
+ {
+  "id": "reg_file.911.SIB.1",
+  "line": 911,
+  "operator": "SIB",
+  "description": "assigns to disable_armed instead of unlock_armed",
+  "before": "unlock_armed   <= 1'b0;",
+  "after": "disable_armed   <= 1'b0;"
+ },
+ {
+  "id": "reg_file.912.SDL.1",
+  "line": 912,
+  "operator": "SDL",
+  "description": "delete 'en_pending <= 1'b0;'",
+  "before": "en_pending     <= 1'b0;",
+  "after": ";"
+ },
+ {
+  "id": "reg_file.912.SIB.1",
+  "line": 912,
+  "operator": "SIB",
+  "description": "assigns to scratch_pending instead of en_pending",
+  "before": "en_pending     <= 1'b0;",
+  "after": "scratch_pending     <= 1'b0;"
+ },
+ {
+  "id": "reg_file.913.SDL.1",
+  "line": 913,
+  "operator": "SDL",
+  "description": "delete 'en_pending_val <= 1'b0;'",
+  "before": "en_pending_val <= 1'b0;",
+  "after": ";"
+ },
+ {
+  "id": "reg_file.913.CST.1",
+  "line": 913,
+  "operator": "CST",
+  "description": "1'b0 -> 1'b1",
+  "before": "en_pending_val <= 1'b0;",
+  "after": "en_pending_val <= 1'b1;"
+ },
+ {
+  "id": "reg_file.920.AIM.346",
+  "line": 920,
+  "operator": "AIM",
+  "description": "The arm-expiry timer counts only while the converter is enabled, so a key armed while spi_enable is low never times out",
+  "before": "if(disable_armed || unlock_armed) begin",
+  "after": "if((disable_armed || unlock_armed) && spi_enable) begin"
+ },
+ {
+  "id": "reg_file.920.AIM.50",
+  "line": 920,
+  "operator": "AIM",
+  "description": "The arm-expiry timer also runs while a CONTROL change is pending, though nothing is armed",
+  "before": "if(disable_armed || unlock_armed) begin",
+  "after": "if(disable_armed || unlock_armed || en_pending) begin"
+ },
+ {
+  "id": "reg_file.920.CTD.1",
+  "line": 920,
+  "operator": "CTD",
+  "description": "drop the term 'disable_armed'",
+  "before": "if(disable_armed || unlock_armed) begin",
+  "after": "if(unlock_armed) begin"
+ },
+ {
+  "id": "reg_file.920.SIB.1",
+  "line": 920,
+  "operator": "SIB",
+  "description": "disable_armed -> unlock_armed",
+  "before": "if(disable_armed || unlock_armed) begin",
+  "after": "if(unlock_armed || unlock_armed) begin"
+ }
+]
+```

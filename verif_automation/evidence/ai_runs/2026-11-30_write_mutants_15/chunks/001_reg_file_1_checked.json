@@ -1,0 +1,193 @@
+[
+ {
+  "proposal": {
+   "line": 369,
+   "before": [
+    "    else if (txn_abort && !(&bus_err_count)) bus_err_count <= bus_err_count + 1'b1;"
+   ],
+   "after": [
+    "    else if (integrity_OK && !(&bus_err_count)) bus_err_count <= bus_err_count + 1'b1;"
+   ],
+   "category": "wrong_event",
+   "description": "bus_err_count counts validated writes (integrity_OK) instead of failed transactions (txn_abort)",
+   "reason": "BUS_ERR_L/H stay at zero through failed transactions and climb on every good write; visible after any CRC-failing or good write."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.369.AIM.51"
+ },
+ {
+  "proposal": {
+   "line": 582,
+   "before": [
+    "    ADDR_HICCUP_0     : rdata = hiccup_base[7:0];",
+    "    ADDR_HICCUP_1     : rdata = hiccup_base[15:8];"
+   ],
+   "after": [
+    "    ADDR_HICCUP_0     : rdata = hiccup_base[15:8];",
+    "    ADDR_HICCUP_1     : rdata = hiccup_base[7:0];"
+   ],
+   "category": "field",
+   "description": "HICCUP_0 and HICCUP_1 readbacks return each other's byte of hiccup_base",
+   "reason": "Reading back the hiccup base returns bytes 0 and 1 swapped, so a read-modify-write of the bank would corrupt it; visible whenever the two bytes differ."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.582.AIM.52"
+ },
+ {
+  "proposal": {
+   "line": 587,
+   "before": [
+    "    ADDR_CLEAN_RUN_1  : rdata = clean_run_target[15:8];",
+    "    ADDR_CLEAN_RUN_2  : rdata = 8'(clean_run_target[CLEAN_RUN_W-1:16]);"
+   ],
+   "after": [
+    "    ADDR_CLEAN_RUN_1  : rdata = 8'(clean_run_target[CLEAN_RUN_W-1:16]);",
+    "    ADDR_CLEAN_RUN_2  : rdata = clean_run_target[15:8];"
+   ],
+   "category": "field",
+   "description": "CLEAN_RUN_1 and CLEAN_RUN_2 readbacks return each other's byte of clean_run_target",
+   "reason": "Readback of the clean-run target has its upper two bytes exchanged; visible when those bytes differ."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.587.AIM.53"
+ },
+ {
+  "proposal": {
+   "line": 489,
+   "before": [
+    "    if      (input_hiccup < 24'(HICCUP_BASE_MIN_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MIN_CLKS);"
+   ],
+   "after": [
+    "    if      (input_hiccup < 24'(HICCUP_BASE_MIN_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_DEFAULT_CLKS);"
+   ],
+   "category": "boundary",
+   "description": "An under-range hiccup base saturates to the default cool-down instead of the minimum",
+   "reason": "Writing a too-small hiccup_base commits and reads back the default instead of the minimum clamp."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.489.AIM.54"
+ },
+ {
+  "proposal": {
+   "line": 505,
+   "before": [
+    "    if      (raw < 24'(CLEAN_RUN_MIN_CYCLES))  clamp_clean_run = CLEAN_RUN_W'(CLEAN_RUN_MIN_CYCLES);"
+   ],
+   "after": [
+    "    if      (raw < 24'(CLEAN_RUN_MIN_CYCLES))  clamp_clean_run = CLEAN_RUN_W'(CLEAN_RUN_CYCLES);"
+   ],
+   "category": "boundary",
+   "description": "An under-range clean-run target saturates to the default instead of the minimum",
+   "reason": "Writing a clean_run_target below the minimum reads back the default value rather than CLEAN_RUN_MIN_CYCLES."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.505.AIM.55"
+ },
+ {
+  "proposal": {
+   "line": 458,
+   "before": [
+    "    else if(input_max_on< 8'(MIN_ON_COUNTS))          clamp_max_on = ON_TIME_W'(MIN_ON_COUNTS);"
+   ],
+   "after": [
+    "    else if(input_max_on< 8'(MIN_ON_COUNTS))          clamp_max_on = ON_TIME_W'(MAX_ON_COUNTS_DEFAULT);"
+   ],
+   "category": "boundary",
+   "description": "A too-small MAX_ON write saturates to the maximum duty ceiling instead of the minimum",
+   "reason": "MAX_ON writes below MIN_ON_COUNTS read back and act as the default ceiling instead of the minimum."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.458.AIM.56"
+ },
+ {
+  "proposal": {
+   "line": 782,
+   "before": [
+    "              || (clean_any     && (temp_clean_full  != 24'(clean_run_target)));"
+   ],
+   "after": [
+    "              || (clean_any     && (temp_clean_full[15:0] != 16'(clean_run_target)));"
+   ],
+   "category": "field",
+   "description": "off_change compares only the low two bytes of clean_run_target",
+   "reason": "Outside S_OFF, a write changing only the top byte of clean_run_target is treated as a write-back and accepted instead of rejected."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.782.AIM.57"
+ },
+ {
+  "proposal": {
+   "line": 964,
+   "before": [
+    "          else if (disable_armed) begin"
+   ],
+   "after": [
+    "          else if (unlock_armed) begin"
+   ],
+   "category": "missing_case",
+   "description": "A disable via CONTROL is honoured when the threshold unlock is armed rather than when the disable key is armed",
+   "reason": "A disable after a valid DISABLE_KEY alone is ignored, while one after a WRITE_ACCESS_KEY alone takes effect, so the disable guard is the wrong key."
+  },
+  "accepted": false,
+  "why": "the same edit as reg_file.964.SIB.1"
+ },
+ {
+  "proposal": {
+   "line": 324,
+   "before": [
+    "    else if (integrity_OK) wd_mark <= timestamp_ms;"
+   ],
+   "after": [
+    "    else if (integrity_OK || txn_abort) wd_mark <= timestamp_ms;"
+   ],
+   "category": "wrong_event",
+   "description": "Watchdog proof-of-life also accepted from an aborted (bad-CRC) write",
+   "reason": "With the veto held, a stream of failed writes keeps postponing the watchdog release that should fire after 5000 ms."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.324.AIM.58"
+ },
+ {
+  "proposal": {
+   "line": 552,
+   "before": [
+    "    ADDR_FCOUNT_RUN   :  rdata   = 8'(fault_count_run);",
+    "    ADDR_FCOUNT_SS    :  rdata   = 8'(fault_count_ss);"
+   ],
+   "after": [
+    "    ADDR_FCOUNT_RUN   :  rdata   = 8'(fault_count_ss);",
+    "    ADDR_FCOUNT_SS    :  rdata   = 8'(fault_count_run);"
+   ],
+   "category": "field",
+   "description": "FCOUNT_RUN and FCOUNT_SS read each other's fault counter",
+   "reason": "The run-window and soft-start fault counts are returned at each other's addresses whenever they differ."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.552.AIM.59"
+ },
+ {
+  "proposal": {
+   "line": 805,
+   "before": [
+    "                     || (clean_any  && !clean_all);"
+   ],
+   "after": [
+    "                     || (clean_any  && !hiccup_all);"
+   ],
+   "category": "missing_case",
+   "description": "Partial-write rule for clean_run_target tests the hiccup completeness flag instead of the clean-run one",
+   "reason": "A transaction writing only some clean-run bytes with hiccup bytes complete is wrongly committed; one writing all clean-run bytes without the hiccup bytes is wrongly rejected."
+  },
+  "accepted": false,
+  "why": "the same edit as reg_file.805.SIB.4"
+ }
+]

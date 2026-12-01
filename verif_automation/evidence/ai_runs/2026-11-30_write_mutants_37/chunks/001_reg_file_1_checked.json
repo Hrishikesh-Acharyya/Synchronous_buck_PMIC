@@ -1,0 +1,69 @@
+[
+ {
+  "proposal": {
+   "line": 549,
+   "before": [
+    "    ADDR_STRIKE_LEVEL :  rdata   = 8'(strike_level);",
+    "    ADDR_DUTY_COUNT   :  rdata   = (duty_count);",
+    "    ADDR_PREV_PERIOD  :  rdata   = (prev_period);"
+   ],
+   "after": [
+    "    ADDR_PREV_PERIOD  :  rdata   = 8'(strike_level);",
+    "    ADDR_DUTY_COUNT   :  rdata   = (duty_count);",
+    "    ADDR_STRIKE_LEVEL :  rdata   = (prev_period);"
+   ],
+   "category": "field",
+   "description": "STRIKE_LEVEL and PREV_PERIOD telemetry sources are read from each other's addresses (non-adjacent pair)",
+   "reason": "Reading the STRIKE_LEVEL address returns the previous switching period and the PREV_PERIOD address returns the strike level, whenever either value is non-zero."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.549.AIM.282"
+ },
+ {
+  "proposal": {
+   "line": 550,
+   "before": [
+    "    ADDR_DUTY_COUNT   :  rdata   = (duty_count);",
+    "    ADDR_PREV_PERIOD  :  rdata   = (prev_period);",
+    "    ADDR_FCOUNT_RUN   :  rdata   = 8'(fault_count_run);",
+    "    ADDR_FCOUNT_SS    :  rdata   = 8'(fault_count_ss);"
+   ],
+   "after": [
+    "    ADDR_FCOUNT_SS    :  rdata   = (duty_count);",
+    "    ADDR_PREV_PERIOD  :  rdata   = (prev_period);",
+    "    ADDR_FCOUNT_RUN   :  rdata   = 8'(fault_count_run);",
+    "    ADDR_DUTY_COUNT   :  rdata   = 8'(fault_count_ss);"
+   ],
+   "category": "field",
+   "description": "DUTY_COUNT and FCOUNT_SS telemetry sources swapped at their addresses (non-adjacent pair)",
+   "reason": "The DUTY_COUNT address returns the soft-start fault counter and the FCOUNT_SS address returns the duty count once either is non-zero."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.550.AIM.283"
+ },
+ {
+  "proposal": {
+   "line": 578,
+   "before": [
+    "    ADDR_TRIP_RUN     : rdata = 8'(trip_run);",
+    "    ADDR_TRIP_SS      : rdata = 8'(trip_ss);",
+    "    ADDR_MAX_STRIKES  : rdata = 8'(max_strikes);",
+    "    ADDR_MAX_ON       : rdata = 8'(max_on_limit);"
+   ],
+   "after": [
+    "    ADDR_TRIP_RUN     : rdata = 8'(max_on_limit);",
+    "    ADDR_TRIP_SS      : rdata = 8'(trip_ss);",
+    "    ADDR_MAX_STRIKES  : rdata = 8'(max_strikes);",
+    "    ADDR_MAX_ON       : rdata = 8'(trip_run);"
+   ],
+   "category": "field",
+   "description": "TRIP_RUN and MAX_ON readbacks return each other's committed value (non-adjacent pair)",
+   "reason": "Reading the TRIP_RUN address returns the duty ceiling and MAX_ON returns the run threshold, visible at reset defaults or after any threshold write."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.578.AIM.284"
+ }
+]

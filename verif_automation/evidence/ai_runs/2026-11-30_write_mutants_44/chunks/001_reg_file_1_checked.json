@@ -1,0 +1,39 @@
+[
+ {
+  "proposal": {
+   "line": 323,
+   "before": [
+    "    else if (spi_enable)   wd_mark <= timestamp_ms;"
+   ],
+   "after": [
+    "    else if (en_switch)    wd_mark <= timestamp_ms;"
+   ],
+   "category": "wrong_event",
+   "description": "The watchdog mark is re-stamped continuously while the physical enable switch is high, instead of while spi_enable (no veto) is high",
+   "reason": "After a host disable with the physical switch still high, wd_mark keeps refreshing, so the bus-silence watchdog never expires and the converter stays vetoed. With the switch low and spi_enable high the mark goes stale."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.323.AIM.341"
+ },
+ {
+  "proposal": {
+   "line": 1013,
+   "before": [
+    "    if(en_switch_rise) spi_enable <= 1'b1;"
+   ],
+   "after": [
+    "    if(en_switch_rise) begin",
+    "        spi_enable      <= 1'b1;",
+    "        scratch_pending <= 1'b0;",
+    "    end"
+   ],
+   "category": "missing_case",
+   "description": "A physical enable-switch rise also discards a pending SCRATCH write, which it should not touch",
+   "reason": "If the switch rises while a SCRATCH write is staged and not yet validated, the later integrity_OK no longer commits it, so SCRATCH reads back the old value."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.1013.AIM.342"
+ }
+]

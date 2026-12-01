@@ -1,0 +1,36 @@
+[
+ {
+  "proposal": {
+   "line": 924,
+   "before": [
+    "        if(&arm_timer) begin"
+   ],
+   "after": [
+    "        if(&arm_timer[ARM_TIMEOUT_W-1:1]) begin"
+   ],
+   "category": "boundary",
+   "description": "Arm-expiry timeout fires one clock early, when the timer is 0xFFFE rather than all ones",
+   "reason": "A key armed and left idle disarms one clock sooner than the full 16-bit count; a write that lands on the last clock of the window sees the key already gone, so a threshold or disable gated on it is rejected or ignored."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.924.AIM.353"
+ },
+ {
+  "proposal": {
+   "line": 802,
+   "before": [
+    "    threshold_reject = !unlock_armed"
+   ],
+   "after": [
+    "    threshold_reject = !unlock_armed || disable_armed"
+   ],
+   "category": "other",
+   "description": "A threshold transaction is rejected whenever a host-disable arming is still outstanding, even with the unlock key armed",
+   "reason": "If DISABLE_KEY is armed and not yet consumed by a CONTROL write in the same transaction, the validated threshold writes are refused and write_rejected is set, though the header makes the decision depend only on the unlock key."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.802.AIM.354"
+ }
+]

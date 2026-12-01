@@ -1,0 +1,395 @@
+# Task: triage mutants
+
+You are helping with mutation testing of a hardware design written in
+SystemVerilog. A mutant is the design with one small edit made to one line.
+Before any mutant is simulated, you sort them: which edits can change what
+the module does, and which cannot.
+
+## What you are given
+
+- This file.
+- A list of mutants of **one module**, as JSON: for each, its `id`, the
+  `line` it is on, the `operator` that made it, a `description`, and the line
+  `before` and `after` the edit.
+- Read access to the RTL in `rtl-systemverilog/`. Read the module's own file
+  in full before judging anything. Read `pkg/pmic_types_pkg.sv` for constants
+  and types. You may read other RTL files when a mutant's meaning depends on
+  them.
+
+You cannot edit files, run commands or simulations, or reach the network, and
+you do not need to. The testbenches and checkers are deliberately not
+readable: your judgement is about the design, not about what the tests would
+catch.
+
+## The question, for each mutant
+
+Can this edit change the module's behaviour as seen at its **ports** - any
+output, on any clock edge, in any state the module can reach, for any input
+sequence the module's header does not rule out?
+
+- **`plausible`** - yes, or you are not certain it cannot. This is the
+  default. Every plausible mutant will be simulated.
+- **`equivalent`** - no. The edit changes nothing that can be observed. Use
+  this only when you can give the specific argument, for example:
+  - the edited code can never execute (say which condition is never true, and
+    why);
+  - the edited value is never used, or is overwritten before anything reads
+    it;
+  - the two forms are the same under an invariant of the module (state the
+    invariant and the lines that establish it).
+
+## Rules
+
+1. **When in doubt, `plausible`.** Calling a real behaviour change
+   "equivalent" hides a possible gap in the verification; calling an
+   equivalent mutant "plausible" only costs a simulation. The first mistake
+   is much worse than the second.
+2. Judge the module **as written, with the parameter values this design
+   uses** (the defaults in its header and the package). Do not assume
+   anything about the inputs beyond what the module's header states.
+3. An edit to a reset value, a counter bound, a comparison or a state
+   transition is almost always plausible. Do not argue such a mutant away
+   with "this case is unlikely" - unlikely is still reachable.
+4. `confidence` is how sure you are of the verdict: `high` only if you could
+   defend the argument line by line; otherwise `medium` or `low`. Only an
+   `equivalent` verdict with `high` confidence keeps a mutant out of
+   simulation - and those are audited by simulating them anyway.
+5. `reason` is one or two sentences, specific to this mutant, naming line
+   numbers. Not "this is a standard mutation".
+6. Give exactly one verdict for every `id` in the list, and no others.
+
+## Output
+
+Return only the structured result: a `verdicts` array, one object per mutant,
+with `id`, `verdict`, `confidence` and `reason`.
+
+## The module
+
+`reg_file`, in `rtl-systemverilog/telemetry/reg_file.sv`.
+
+## The mutants
+
+```json
+[
+ {
+  "id": "reg_file.922.AIM.165",
+  "line": 922,
+  "operator": "AIM",
+  "description": "The arm-expiry timer restarts on any write strobe, so bus activity keeps an armed key alive",
+  "before": "arm_timer <= arm_timer + 1;",
+  "after": "arm_timer <= wr_en ? '0 : arm_timer + 1;"
+ },
+ {
+  "id": "reg_file.926.AIM.135",
+  "line": 926,
+  "operator": "AIM",
+  "description": "Arm-expiry timeout drops only the threshold unlock, leaving the host disable armed",
+  "before": "disable_armed <= 0; / unlock_armed  <= 0;",
+  "after": "unlock_armed  <= 0;"
+ },
+ {
+  "id": "reg_file.927.AIM.179",
+  "line": 927,
+  "operator": "AIM",
+  "description": "Arm-expiry timeout also discards a pending CONTROL enable/disable intent, which the expiry should not touch",
+  "before": "unlock_armed  <= 0;",
+  "after": "unlock_armed  <= 0; / en_pending    <= 1'b0;"
+ },
+ {
+  "id": "reg_file.927.AIM.199",
+  "line": 927,
+  "operator": "AIM",
+  "description": "Arm-expiry timeout also discards a pending SCRATCH write, which the expiry should not touch",
+  "before": "unlock_armed  <= 0;",
+  "after": "unlock_armed  <= 0; / scratch_pending <= 1'b0;"
+ },
+ {
+  "id": "reg_file.926.SDL.1",
+  "line": 926,
+  "operator": "SDL",
+  "description": "delete 'disable_armed <= 0;'",
+  "before": "disable_armed <= 0;",
+  "after": ";"
+ },
+ {
+  "id": "reg_file.926.SIB.1",
+  "line": 926,
+  "operator": "SIB",
+  "description": "assigns to unlock_armed instead of disable_armed",
+  "before": "disable_armed <= 0;",
+  "after": "unlock_armed <= 0;"
+ },
+ {
+  "id": "reg_file.947.AIM.338",
+  "line": 947,
+  "operator": "AIM",
+  "description": "A second SCRATCH write in the same transaction is ignored, so the first staged value is committed instead of the last",
+  "before": "scratch_temp    <= wdata;",
+  "after": "if (!scratch_pending) scratch_temp <= wdata;"
+ },
+ {
+  "id": "reg_file.948.AIM.285",
+  "line": 948,
+  "operator": "AIM",
+  "description": "A SCRATCH write also drops an armed host disable, so the key is consumed by an unrelated write",
+  "before": "scratch_pending <= 1'b1;     // committed on integrity_OK, dropped on txn_abort",
+  "after": "scratch_pending <= 1'b1;     // committed on integrity_OK, dropped on txn_abort / disable_armed   <= 1'b0;"
+ },
+ {
+  "id": "reg_file.948.AIM.286",
+  "line": 948,
+  "operator": "AIM",
+  "description": "A SCRATCH write also drops the armed threshold unlock, so the write-access key is consumed by an unrelated write",
+  "before": "scratch_pending <= 1'b1;     // committed on integrity_OK, dropped on txn_abort",
+  "after": "scratch_pending <= 1'b1;     // committed on integrity_OK, dropped on txn_abort / unlock_armed    <= 1'b0;"
+ },
+ {
+  "id": "reg_file.948.AIM.252",
+  "line": 948,
+  "operator": "AIM",
+  "description": "A SCRATCH write also cancels a pending CONTROL enable/disable intent staged earlier in the same transaction",
+  "before": "scratch_pending <= 1'b1;     // committed on integrity_OK, dropped on txn_abort",
+  "after": "scratch_pending <= 1'b1;     // committed on integrity_OK, dropped on txn_abort / en_pending      <= 1'b0;"
+ },
+ {
+  "id": "reg_file.951.AIM.107",
+  "line": 951,
+  "operator": "AIM",
+  "description": "Writing DISABLE_KEY also drops an armed threshold unlock",
+  "before": "ADDR_DISABLE_KEY : disable_armed <= (wdata == DISABLE_KEY_ID);",
+  "after": "ADDR_DISABLE_KEY : begin / disable_armed <= (wdata == DISABLE_KEY_ID); / unlock_armed  <= 1'b0; / end"
+ },
+ {
+  "id": "reg_file.951.AIM.110",
+  "line": 951,
+  "operator": "AIM",
+  "description": "The disable key is matched on its upper nibble only",
+  "before": "ADDR_DISABLE_KEY : disable_armed <= (wdata == DISABLE_KEY_ID);",
+  "after": "ADDR_DISABLE_KEY : disable_armed <= (wdata[7:4] == DISABLE_KEY_ID[7:4]);"
+ },
+ {
+  "id": "reg_file.951.AIM.120",
+  "line": 951,
+  "operator": "AIM",
+  "description": "Writing DISABLE_KEY restarts the shared arm-expiry timer",
+  "before": "ADDR_DISABLE_KEY : disable_armed <= (wdata == DISABLE_KEY_ID);",
+  "after": "ADDR_DISABLE_KEY : begin disable_armed <= (wdata == DISABLE_KEY_ID); arm_timer <= '0; end"
+ },
+ {
+  "id": "reg_file.951.AIM.140",
+  "line": 951,
+  "operator": "AIM",
+  "description": "The disable key can only be armed while the converter is enabled",
+  "before": "ADDR_DISABLE_KEY : disable_armed <= (wdata == DISABLE_KEY_ID);",
+  "after": "ADDR_DISABLE_KEY : disable_armed <= (wdata == DISABLE_KEY_ID) && spi_enable;"
+ },
+ {
+  "id": "reg_file.951.AIM.17",
+  "line": 951,
+  "operator": "AIM",
+  "description": "A wrong key written to DISABLE_KEY no longer disarms an already armed disable",
+  "before": "ADDR_DISABLE_KEY : disable_armed <= (wdata == DISABLE_KEY_ID);",
+  "after": "ADDR_DISABLE_KEY : if (wdata == DISABLE_KEY_ID) disable_armed <= 1'b1;"
+ },
+ {
+  "id": "reg_file.951.AIM.196",
+  "line": 951,
+  "operator": "AIM",
+  "description": "The disable key cannot be armed while a CONTROL enable/disable change is already pending in the same transaction",
+  "before": "ADDR_DISABLE_KEY : disable_armed <= (wdata == DISABLE_KEY_ID);",
+  "after": "ADDR_DISABLE_KEY : disable_armed <= (wdata == DISABLE_KEY_ID) && !en_pending;"
+ },
+ {
+  "id": "reg_file.951.AIM.238",
+  "line": 951,
+  "operator": "AIM",
+  "description": "A write to DISABLE_KEY also cancels a pending CONTROL enable/disable intent",
+  "before": "ADDR_DISABLE_KEY : disable_armed <= (wdata == DISABLE_KEY_ID);",
+  "after": "ADDR_DISABLE_KEY : begin / disable_armed <= (wdata == DISABLE_KEY_ID); / en_pending    <= 1'b0; / end"
+ },
+ {
+  "id": "reg_file.951.AIM.258",
+  "line": 951,
+  "operator": "AIM",
+  "description": "The disable key is matched on its lower nibble only",
+  "before": "ADDR_DISABLE_KEY : disable_armed <= (wdata == DISABLE_KEY_ID);",
+  "after": "ADDR_DISABLE_KEY : disable_armed <= (wdata[3:0] == DISABLE_KEY_ID[3:0]);"
+ },
+ {
+  "id": "reg_file.951.AIM.278",
+  "line": 951,
+  "operator": "AIM",
+  "description": "A disable key written on the same clock the arm-expiry timer saturates loses to the expiry instead of winning",
+  "before": "ADDR_DISABLE_KEY : disable_armed <= (wdata == DISABLE_KEY_ID);",
+  "after": "ADDR_DISABLE_KEY : disable_armed <= (wdata == DISABLE_KEY_ID) && !(&arm_timer);"
+ },
+ {
+  "id": "reg_file.951.AIM.290",
+  "line": 951,
+  "operator": "AIM",
+  "description": "The disable key match ignores bit 7 of the written byte, so the key and its top-bit-flipped twin both arm the host disable",
+  "before": "ADDR_DISABLE_KEY : disable_armed <= (wdata == DISABLE_KEY_ID);",
+  "after": "ADDR_DISABLE_KEY : disable_armed <= (wdata[6:0] == DISABLE_KEY_ID[6:0]);"
+ },
+ {
+  "id": "reg_file.951.AIM.293",
+  "line": 951,
+  "operator": "AIM",
+  "description": "The host-disable key cannot be armed while the threshold unlock is already armed in the same transaction",
+  "before": "ADDR_DISABLE_KEY : disable_armed <= (wdata == DISABLE_KEY_ID);",
+  "after": "ADDR_DISABLE_KEY : disable_armed <= (wdata == DISABLE_KEY_ID) && !unlock_armed;"
+ },
+ {
+  "id": "reg_file.952.AIM.111",
+  "line": 952,
+  "operator": "AIM",
+  "description": "The threshold unlock key is matched on its upper nibble only",
+  "before": "ADDR_WRITE_KEY : unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID);",
+  "after": "ADDR_WRITE_KEY : unlock_armed <= (wdata[7:4] == WRITE_ACCESS_KEY_ID[7:4]);"
+ },
+ {
+  "id": "reg_file.952.AIM.115",
+  "line": 952,
+  "operator": "AIM",
+  "description": "Writing WRITE_KEY restarts the shared arm-expiry timer",
+  "before": "ADDR_WRITE_KEY : unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID);",
+  "after": "ADDR_WRITE_KEY : begin unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID); arm_timer <= '0; end"
+ },
+ {
+  "id": "reg_file.952.AIM.18",
+  "line": 952,
+  "operator": "AIM",
+  "description": "A wrong value written to WRITE_KEY no longer relocks the threshold bank",
+  "before": "ADDR_WRITE_KEY : unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID);",
+  "after": "ADDR_WRITE_KEY : if (wdata == WRITE_ACCESS_KEY_ID) unlock_armed <= 1'b1;"
+ },
+ {
+  "id": "reg_file.952.AIM.288",
+  "line": 952,
+  "operator": "AIM",
+  "description": "A WRITE_KEY write on the same clock the arm-expiry timer saturates is dropped instead of winning over the expiry",
+  "before": "ADDR_WRITE_KEY : unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID);",
+  "after": "ADDR_WRITE_KEY : begin / if(!(&arm_timer)) unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID); / end"
+ },
+ {
+  "id": "reg_file.952.AIM.291",
+  "line": 952,
+  "operator": "AIM",
+  "description": "The threshold unlock key match ignores bit 7 of the written byte, so the key and its top-bit-flipped twin both unlock the bank",
+  "before": "ADDR_WRITE_KEY : unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID);",
+  "after": "ADDR_WRITE_KEY : unlock_armed <= (wdata[6:0] == WRITE_ACCESS_KEY_ID[6:0]);"
+ },
+ {
+  "id": "reg_file.952.AIM.294",
+  "line": 952,
+  "operator": "AIM",
+  "description": "The threshold unlock key cannot be armed while the host-disable key is already armed in the same transaction",
+  "before": "ADDR_WRITE_KEY : unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID);",
+  "after": "ADDR_WRITE_KEY : unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID) && !disable_armed;"
+ },
+ {
+  "id": "reg_file.952.AIM.302",
+  "line": 952,
+  "operator": "AIM",
+  "description": "The threshold unlock key cannot be armed once a CONTROL enable/disable change is already pending in the same transaction",
+  "before": "ADDR_WRITE_KEY : unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID);",
+  "after": "ADDR_WRITE_KEY : unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID) && !en_pending;"
+ },
+ {
+  "id": "reg_file.952.AIM.308",
+  "line": 952,
+  "operator": "AIM",
+  "description": "A write to WRITE_KEY also cancels a pending SCRATCH write staged earlier in the transaction",
+  "before": "ADDR_WRITE_KEY : unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID);",
+  "after": "ADDR_WRITE_KEY : begin / unlock_armed    <= (wdata == WRITE_ACCESS_KEY_ID); / scratch_pending <= 1'b0; / end"
+ },
+ {
+  "id": "reg_file.952.AIM.83",
+  "line": 952,
+  "operator": "AIM",
+  "description": "Writing WRITE_KEY also drops an armed host disable",
+  "before": "ADDR_WRITE_KEY : unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID);",
+  "after": "ADDR_WRITE_KEY : begin / unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID); / disable_armed <= 1'b0; / end"
+ },
+ {
+  "id": "reg_file.954.AIM.309",
+  "line": 954,
+  "operator": "AIM",
+  "description": "Any CONTROL write cancels a pending SCRATCH write staged earlier in the same transaction",
+  "before": "ADDR_CONTROL: begin",
+  "after": "ADDR_CONTROL: begin / scratch_pending <= 1'b0;"
+ },
+ {
+  "id": "reg_file.956.AIM.202",
+  "line": 956,
+  "operator": "AIM",
+  "description": "A CONTROL enable write is ignored as an enable request when a CONTROL change is already pending in the same transaction, so the first intent stands",
+  "before": "if(wdata[0]) begin",
+  "after": "if(wdata[0] && !en_pending) begin"
+ },
+ {
+  "id": "reg_file.956.AIM.82",
+  "line": 956,
+  "operator": "AIM",
+  "description": "A CONTROL write is treated as an enable request for any non-zero value, not only when bit 0 is set",
+  "before": "if(wdata[0]) begin",
+  "after": "if(|wdata) begin"
+ },
+ {
+  "id": "reg_file.958.AIM.142",
+  "line": 958,
+  "operator": "AIM",
+  "description": "An enable write only becomes pending when the converter is currently disabled",
+  "before": "en_pending     <= 1'b1;",
+  "after": "en_pending     <= !spi_enable;"
+ },
+ {
+  "id": "reg_file.960.AIM.184",
+  "line": 960,
+  "operator": "AIM",
+  "description": "A CONTROL enable write also drops the threshold unlock, not just the disable arming",
+  "before": "disable_armed <= 0;",
+  "after": "disable_armed <= 0; / unlock_armed  <= 0;"
+ },
+ {
+  "id": "reg_file.960.SDL.1",
+  "line": 960,
+  "operator": "SDL",
+  "description": "delete 'disable_armed <= 0;'",
+  "before": "disable_armed <= 0;",
+  "after": ";"
+ },
+ {
+  "id": "reg_file.960.SIB.1",
+  "line": 960,
+  "operator": "SIB",
+  "description": "assigns to unlock_armed instead of disable_armed",
+  "before": "disable_armed <= 0;",
+  "after": "unlock_armed <= 0;"
+ },
+ {
+  "id": "reg_file.964.AIM.126",
+  "line": 964,
+  "operator": "AIM",
+  "description": "An armed disable is honoured only when the CONTROL write value is exactly zero, not whenever bit 0 is clear",
+  "before": "else if (disable_armed) begin",
+  "after": "else if (disable_armed && (wdata == 8'h00)) begin"
+ },
+ {
+  "id": "reg_file.964.AIM.167",
+  "line": 964,
+  "operator": "AIM",
+  "description": "An armed CONTROL disable is ignored when an enable is already pending in the same transaction, so the earlier enable wins",
+  "before": "else if (disable_armed) begin",
+  "after": "else if (disable_armed && !en_pending) begin"
+ },
+ {
+  "id": "reg_file.964.AIM.190",
+  "line": 964,
+  "operator": "AIM",
+  "description": "An armed CONTROL disable is honoured only while spi_enable is already high",
+  "before": "else if (disable_armed) begin",
+  "after": "else if (disable_armed && spi_enable) begin"
+ }
+]
+```

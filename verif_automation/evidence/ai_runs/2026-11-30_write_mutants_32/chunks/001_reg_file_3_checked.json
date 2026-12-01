@@ -1,0 +1,22 @@
+[
+ {
+  "proposal": {
+   "line": 1005,
+   "before": [
+    "        spi_enable  <= 1'b1;",
+    "        wd_restored <= 1'b1;"
+   ],
+   "after": [
+    "        spi_enable  <= 1'b1;",
+    "        wd_restored <= 1'b1;",
+    "        arm_timer   <= '0;"
+   ],
+   "category": "reset_init",
+   "description": "A watchdog release of the veto also restarts the shared arm-expiry timer",
+   "reason": "A key (host disable or threshold unlock) armed shortly before the watchdog releases the veto gets a fresh full expiry window instead of timing out on its original schedule, so it stays armed longer and can still be consumed by a later write."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.1006.AIM.247"
+ }
+]

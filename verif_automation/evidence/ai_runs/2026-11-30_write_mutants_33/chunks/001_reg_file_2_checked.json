@@ -1,0 +1,129 @@
+[
+ {
+  "proposal": {
+   "line": 569,
+   "before": [
+    "    ADDR_CONTROL : rdata = {4'b0, wd_restored, en_pending, disable_armed, spi_enable};"
+   ],
+   "after": [
+    "    ADDR_CONTROL : rdata = {4'b0, spi_enable, en_pending, disable_armed, wd_restored};"
+   ],
+   "category": "field",
+   "description": "CONTROL readback bits 3 and 0 carry wd_restored and spi_enable in swapped positions",
+   "reason": "Reading CONTROL returns the live enable in bit 3 and the watchdog-restored flag in bit 0, so a host sees the converter as enabled exactly when the watchdog flag is set, and vice versa."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.569.AIM.254"
+ },
+ {
+  "proposal": {
+   "line": 541,
+   "before": [
+    "                                       disable_armed,    // [6]",
+    "                                       spi_enable,       // [5]",
+    "                                       en_switch,        // [4]"
+   ],
+   "after": [
+    "                                       en_switch,        // [6]",
+    "                                       spi_enable,       // [5]",
+    "                                       disable_armed,    // [4]"
+   ],
+   "category": "field",
+   "description": "STATUS bits 6 and 4 carry disable_armed and en_switch in swapped positions (non-adjacent pair)",
+   "reason": "A STATUS read shows the physical enable switch in bit 6 and the armed-disable flag in bit 4; visible whenever the two differ, e.g. after arming DISABLE_KEY."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.541.AIM.255"
+ },
+ {
+  "proposal": {
+   "line": 542,
+   "before": [
+    "                                       spi_enable,       // [5]",
+    "                                       en_switch,        // [4]",
+    "                                       latch_state,      // [3]"
+   ],
+   "after": [
+    "                                       latch_state,      // [5]",
+    "                                       en_switch,        // [4]",
+    "                                       spi_enable,       // [3]"
+   ],
+   "category": "field",
+   "description": "STATUS bits 5 and 3 carry spi_enable and latch_state in swapped positions (non-adjacent pair)",
+   "reason": "A STATUS read reports the latch state where the host-enable state belongs and vice versa; visible when a host disable is committed or a latch-off fault is present."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.542.AIM.256"
+ },
+ {
+  "proposal": {
+   "line": 556,
+   "before": [
+    "    ADDR_TIME_2       :  rdata   = rd_first ? 8'(timestamp_ms[TIMESTAMP_W-1:16])                                 : 8'(timestamp_snap[TIMESTAMP_W-1:16]);"
+   ],
+   "after": [
+    "    ADDR_TIME_2       :  rdata   = rd_first ? 8'(timestamp_ms[15:8])                                 : 8'(timestamp_snap[TIMESTAMP_W-1:16]);"
+   ],
+   "category": "field",
+   "description": "TIME_2 first-byte bypass returns the live middle byte of the millisecond counter instead of its top byte",
+   "reason": "A read transaction that begins at TIME_2 gets the wrong byte (middle instead of top) for that first byte; reads reaching TIME_2 after TIME_0/TIME_1 are unaffected."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.556.AIM.257"
+ },
+ {
+  "proposal": {
+   "line": 951,
+   "before": [
+    "        ADDR_DISABLE_KEY : disable_armed <= (wdata == DISABLE_KEY_ID);"
+   ],
+   "after": [
+    "        ADDR_DISABLE_KEY : disable_armed <= (wdata[3:0] == DISABLE_KEY_ID[3:0]);"
+   ],
+   "category": "boundary",
+   "description": "The disable key is matched on its lower nibble only",
+   "reason": "A DISABLE_KEY write with the right low nibble but a wrong high nibble arms the host disable, so a following CONTROL write with bit 0 clear turns the converter off."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.951.AIM.258"
+ },
+ {
+  "proposal": {
+   "line": 952,
+   "before": [
+    "        ADDR_WRITE_KEY : unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID);"
+   ],
+   "after": [
+    "        ADDR_WRITE_KEY : unlock_armed <= (wdata[3:0] == WRITE_ACCESS_KEY_ID[3:0]);"
+   ],
+   "category": "boundary",
+   "description": "The threshold unlock key is matched on its lower nibble only",
+   "reason": "A WRITE_KEY write with the right low nibble but a wrong high nibble unlocks the threshold bank, so a wrong-key threshold write is committed instead of reported in write_rejected."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.952.AIM.259"
+ },
+ {
+  "proposal": {
+   "line": 964,
+   "before": [
+    "          else if (disable_armed) begin"
+   ],
+   "after": [
+    "          else if (disable_armed || unlock_armed) begin"
+   ],
+   "category": "missing_case",
+   "description": "A CONTROL disable is honoured when either the disable key or the threshold unlock key is armed",
+   "reason": "With only WRITE_KEY armed, a CONTROL write with bit 0 clear becomes a pending disable and turns the converter off on integrity_OK, which the asymmetric enable/disable rule forbids."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.964.AIM.260"
+ }
+]

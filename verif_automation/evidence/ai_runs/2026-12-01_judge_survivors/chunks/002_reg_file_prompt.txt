@@ -1,0 +1,395 @@
+# Task: triage mutants
+
+You are helping with mutation testing of a hardware design written in
+SystemVerilog. A mutant is the design with one small edit made to one line.
+Before any mutant is simulated, you sort them: which edits can change what
+the module does, and which cannot.
+
+## What you are given
+
+- This file.
+- A list of mutants of **one module**, as JSON: for each, its `id`, the
+  `line` it is on, the `operator` that made it, a `description`, and the line
+  `before` and `after` the edit.
+- Read access to the RTL in `rtl-systemverilog/`. Read the module's own file
+  in full before judging anything. Read `pkg/pmic_types_pkg.sv` for constants
+  and types. You may read other RTL files when a mutant's meaning depends on
+  them.
+
+You cannot edit files, run commands or simulations, or reach the network, and
+you do not need to. The testbenches and checkers are deliberately not
+readable: your judgement is about the design, not about what the tests would
+catch.
+
+## The question, for each mutant
+
+Can this edit change the module's behaviour as seen at its **ports** - any
+output, on any clock edge, in any state the module can reach, for any input
+sequence the module's header does not rule out?
+
+- **`plausible`** - yes, or you are not certain it cannot. This is the
+  default. Every plausible mutant will be simulated.
+- **`equivalent`** - no. The edit changes nothing that can be observed. Use
+  this only when you can give the specific argument, for example:
+  - the edited code can never execute (say which condition is never true, and
+    why);
+  - the edited value is never used, or is overwritten before anything reads
+    it;
+  - the two forms are the same under an invariant of the module (state the
+    invariant and the lines that establish it).
+
+## Rules
+
+1. **When in doubt, `plausible`.** Calling a real behaviour change
+   "equivalent" hides a possible gap in the verification; calling an
+   equivalent mutant "plausible" only costs a simulation. The first mistake
+   is much worse than the second.
+2. Judge the module **as written, with the parameter values this design
+   uses** (the defaults in its header and the package). Do not assume
+   anything about the inputs beyond what the module's header states.
+3. An edit to a reset value, a counter bound, a comparison or a state
+   transition is almost always plausible. Do not argue such a mutant away
+   with "this case is unlikely" - unlikely is still reachable.
+4. `confidence` is how sure you are of the verdict: `high` only if you could
+   defend the argument line by line; otherwise `medium` or `low`. Only an
+   `equivalent` verdict with `high` confidence keeps a mutant out of
+   simulation - and those are audited by simulating them anyway.
+5. `reason` is one or two sentences, specific to this mutant, naming line
+   numbers. Not "this is a standard mutation".
+6. Give exactly one verdict for every `id` in the list, and no others.
+
+## Output
+
+Return only the structured result: a `verdicts` array, one object per mutant,
+with `id`, `verdict`, `confidence` and `reason`.
+
+## The module
+
+`reg_file`, in `rtl-systemverilog/telemetry/reg_file.sv`.
+
+## The mutants
+
+```json
+[
+ {
+  "id": "reg_file.489.AIM.216",
+  "line": 489,
+  "operator": "AIM",
+  "description": "An under-range hiccup base saturates to the maximum cool-down instead of the minimum",
+  "before": "if      (input_hiccup < 24'(HICCUP_BASE_MIN_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MIN_CLKS);",
+  "after": "if      (input_hiccup < 24'(HICCUP_BASE_MIN_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MAX_CLKS);"
+ },
+ {
+  "id": "reg_file.489.AIM.249",
+  "line": 489,
+  "operator": "AIM",
+  "description": "The hiccup lower clamp tests against the default cool-down instead of the minimum, so every base below the default collapses to the minimum",
+  "before": "if      (input_hiccup < 24'(HICCUP_BASE_MIN_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MIN_CLKS);",
+  "after": "if      (input_hiccup < 24'(HICCUP_BASE_DEFAULT_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MIN_CLKS);"
+ },
+ {
+  "id": "reg_file.489.AIM.54",
+  "line": 489,
+  "operator": "AIM",
+  "description": "An under-range hiccup base saturates to the default cool-down instead of the minimum",
+  "before": "if      (input_hiccup < 24'(HICCUP_BASE_MIN_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MIN_CLKS);",
+  "after": "if      (input_hiccup < 24'(HICCUP_BASE_MIN_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_DEFAULT_CLKS);"
+ },
+ {
+  "id": "reg_file.489.ROR.1",
+  "line": 489,
+  "operator": "ROR",
+  "description": "< -> <=",
+  "before": "if      (input_hiccup < 24'(HICCUP_BASE_MIN_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MIN_CLKS);",
+  "after": "if      (input_hiccup <= 24'(HICCUP_BASE_MIN_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MIN_CLKS);"
+ },
+ {
+  "id": "reg_file.490.AIM.279",
+  "line": 490,
+  "operator": "AIM",
+  "description": "The hiccup upper clamp tests against the default cool-down instead of the maximum, so any base above the default is forced up to the maximum",
+  "before": "else if (input_hiccup > 24'(HICCUP_BASE_MAX_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MAX_CLKS);",
+  "after": "else if (input_hiccup > 24'(HICCUP_BASE_DEFAULT_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MAX_CLKS);"
+ },
+ {
+  "id": "reg_file.490.ROR.2",
+  "line": 490,
+  "operator": "ROR",
+  "description": "> -> >=",
+  "before": "else if (input_hiccup > 24'(HICCUP_BASE_MAX_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MAX_CLKS);",
+  "after": "else if (input_hiccup >= 24'(HICCUP_BASE_MAX_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MAX_CLKS);"
+ },
+ {
+  "id": "reg_file.505.AIM.149",
+  "line": 505,
+  "operator": "AIM",
+  "description": "The clean-run lower clamp only catches a zero write, so values between 1 and the minimum pass through",
+  "before": "if      (raw < 24'(CLEAN_RUN_MIN_CYCLES))  clamp_clean_run = CLEAN_RUN_W'(CLEAN_RUN_MIN_CYCLES);",
+  "after": "if      (raw == 24'd0)                     clamp_clean_run = CLEAN_RUN_W'(CLEAN_RUN_MIN_CYCLES);"
+ },
+ {
+  "id": "reg_file.505.AIM.217",
+  "line": 505,
+  "operator": "AIM",
+  "description": "An under-range clean-run target saturates to the counter maximum instead of the minimum",
+  "before": "if      (raw < 24'(CLEAN_RUN_MIN_CYCLES))  clamp_clean_run = CLEAN_RUN_W'(CLEAN_RUN_MIN_CYCLES);",
+  "after": "if      (raw < 24'(CLEAN_RUN_MIN_CYCLES))  clamp_clean_run = CLEAN_RUN_W'((2**CLEAN_RUN_W)-1);"
+ },
+ {
+  "id": "reg_file.505.AIM.248",
+  "line": 505,
+  "operator": "AIM",
+  "description": "The clean-run lower clamp tests against the default length instead of the minimum, so any target below the default is forced to the minimum",
+  "before": "if      (raw < 24'(CLEAN_RUN_MIN_CYCLES))  clamp_clean_run = CLEAN_RUN_W'(CLEAN_RUN_MIN_CYCLES);",
+  "after": "if      (raw < 24'(CLEAN_RUN_CYCLES))      clamp_clean_run = CLEAN_RUN_W'(CLEAN_RUN_MIN_CYCLES);"
+ },
+ {
+  "id": "reg_file.505.AIM.55",
+  "line": 505,
+  "operator": "AIM",
+  "description": "An under-range clean-run target saturates to the default instead of the minimum",
+  "before": "if      (raw < 24'(CLEAN_RUN_MIN_CYCLES))  clamp_clean_run = CLEAN_RUN_W'(CLEAN_RUN_MIN_CYCLES);",
+  "after": "if      (raw < 24'(CLEAN_RUN_MIN_CYCLES))  clamp_clean_run = CLEAN_RUN_W'(CLEAN_RUN_CYCLES);"
+ },
+ {
+  "id": "reg_file.505.CSK.1",
+  "line": 505,
+  "operator": "CSK",
+  "description": "if (raw < 24'(CLEAN_RUN_MIN_CYCLES)) -> if (1'b0): never taken",
+  "before": "if      (raw < 24'(CLEAN_RUN_MIN_CYCLES))  clamp_clean_run = CLEAN_RUN_W'(CLEAN_RUN_MIN_CYCLES);",
+  "after": "if      (1'b0)  clamp_clean_run = CLEAN_RUN_W'(CLEAN_RUN_MIN_CYCLES);"
+ },
+ {
+  "id": "reg_file.505.ROR.1",
+  "line": 505,
+  "operator": "ROR",
+  "description": "< -> <=",
+  "before": "if      (raw < 24'(CLEAN_RUN_MIN_CYCLES))  clamp_clean_run = CLEAN_RUN_W'(CLEAN_RUN_MIN_CYCLES);",
+  "after": "if      (raw <= 24'(CLEAN_RUN_MIN_CYCLES))  clamp_clean_run = CLEAN_RUN_W'(CLEAN_RUN_MIN_CYCLES);"
+ },
+ {
+  "id": "reg_file.505.SDL.1",
+  "line": 505,
+  "operator": "SDL",
+  "description": "delete 'clamp_clean_run = CLEAN_RUN_W'(CLEAN_RUN_MIN_CYCLES);'",
+  "before": "if      (raw < 24'(CLEAN_RUN_MIN_CYCLES))  clamp_clean_run = CLEAN_RUN_W'(CLEAN_RUN_MIN_CYCLES);",
+  "after": "if      (raw < 24'(CLEAN_RUN_MIN_CYCLES))  ;"
+ },
+ {
+  "id": "reg_file.506.AIM.280",
+  "line": 506,
+  "operator": "AIM",
+  "description": "The clean-run upper clamp tests against the default length instead of the counter maximum, so every target above the default jumps to the counter maximum",
+  "before": "else if (raw > 24'((2**CLEAN_RUN_W)-1))    clamp_clean_run = CLEAN_RUN_W'((2**CLEAN_RUN_W)-1);",
+  "after": "else if (raw > 24'(CLEAN_RUN_CYCLES))      clamp_clean_run = CLEAN_RUN_W'((2**CLEAN_RUN_W)-1);"
+ },
+ {
+  "id": "reg_file.506.CSK.1",
+  "line": 506,
+  "operator": "CSK",
+  "description": "if (raw > 24'((2**CLEAN_RUN_W)-1)) -> if (1'b0): never taken",
+  "before": "else if (raw > 24'((2**CLEAN_RUN_W)-1))    clamp_clean_run = CLEAN_RUN_W'((2**CLEAN_RUN_W)-1);",
+  "after": "else if (1'b0)    clamp_clean_run = CLEAN_RUN_W'((2**CLEAN_RUN_W)-1);"
+ },
+ {
+  "id": "reg_file.506.ROR.2",
+  "line": 506,
+  "operator": "ROR",
+  "description": "> -> >=",
+  "before": "else if (raw > 24'((2**CLEAN_RUN_W)-1))    clamp_clean_run = CLEAN_RUN_W'((2**CLEAN_RUN_W)-1);",
+  "after": "else if (raw >= 24'((2**CLEAN_RUN_W)-1))    clamp_clean_run = CLEAN_RUN_W'((2**CLEAN_RUN_W)-1);"
+ },
+ {
+  "id": "reg_file.506.CST.2",
+  "line": 506,
+  "operator": "CST",
+  "description": "2 -> 3",
+  "before": "else if (raw > 24'((2**CLEAN_RUN_W)-1))    clamp_clean_run = CLEAN_RUN_W'((2**CLEAN_RUN_W)-1);",
+  "after": "else if (raw > 24'((3**CLEAN_RUN_W)-1))    clamp_clean_run = CLEAN_RUN_W'((2**CLEAN_RUN_W)-1);"
+ },
+ {
+  "id": "reg_file.506.AOR.1",
+  "line": 506,
+  "operator": "AOR",
+  "description": "- -> +",
+  "before": "else if (raw > 24'((2**CLEAN_RUN_W)-1))    clamp_clean_run = CLEAN_RUN_W'((2**CLEAN_RUN_W)-1);",
+  "after": "else if (raw > 24'((2**CLEAN_RUN_W)+1))    clamp_clean_run = CLEAN_RUN_W'((2**CLEAN_RUN_W)-1);"
+ },
+ {
+  "id": "reg_file.506.CST.3",
+  "line": 506,
+  "operator": "CST",
+  "description": "1 -> 0",
+  "before": "else if (raw > 24'((2**CLEAN_RUN_W)-1))    clamp_clean_run = CLEAN_RUN_W'((2**CLEAN_RUN_W)-1);",
+  "after": "else if (raw > 24'((2**CLEAN_RUN_W)-0))    clamp_clean_run = CLEAN_RUN_W'((2**CLEAN_RUN_W)-1);"
+ },
+ {
+  "id": "reg_file.506.CST.4",
+  "line": 506,
+  "operator": "CST",
+  "description": "1 -> 2",
+  "before": "else if (raw > 24'((2**CLEAN_RUN_W)-1))    clamp_clean_run = CLEAN_RUN_W'((2**CLEAN_RUN_W)-1);",
+  "after": "else if (raw > 24'((2**CLEAN_RUN_W)-2))    clamp_clean_run = CLEAN_RUN_W'((2**CLEAN_RUN_W)-1);"
+ },
+ {
+  "id": "reg_file.525.SDL.1",
+  "line": 525,
+  "operator": "SDL",
+  "description": "delete 'rdata = 8'h00;'",
+  "before": "rdata = 8'h00;",
+  "after": ";"
+ },
+ {
+  "id": "reg_file.525.CST.1",
+  "line": 525,
+  "operator": "CST",
+  "description": "8'h00 -> 8'h1",
+  "before": "rdata = 8'h00;",
+  "after": "rdata = 8'h1;"
+ },
+ {
+  "id": "reg_file.541.AIM.310",
+  "line": 541,
+  "operator": "AIM",
+  "description": "STATUS bit 6 (disable armed) is also set when only the threshold unlock is armed",
+  "before": "disable_armed,    // [6]",
+  "after": "(disable_armed || unlock_armed), // [6]"
+ },
+ {
+  "id": "reg_file.541.SIB.1",
+  "line": 541,
+  "operator": "SIB",
+  "description": "disable_armed -> unlock_armed",
+  "before": "disable_armed,    // [6]",
+  "after": "unlock_armed,    // [6]"
+ },
+ {
+  "id": "reg_file.542.AIM.312",
+  "line": 542,
+  "operator": "AIM",
+  "description": "STATUS bit 5 reports a pending enable intent as if it were the live enable state",
+  "before": "spi_enable,       // [5]",
+  "after": "(spi_enable || (en_pending && en_pending_val)), // [5]"
+ },
+ {
+  "id": "reg_file.554.AIM.11",
+  "line": 554,
+  "operator": "AIM",
+  "description": "TIME_0 read has no first-byte bypass of the snapshot",
+  "before": "ADDR_TIME_0       :  rdata   = rd_first ? timestamp_ms[7:0]  : timestamp_snap[7:0];",
+  "after": "ADDR_TIME_0       :  rdata   = timestamp_snap[7:0];"
+ },
+ {
+  "id": "reg_file.554.AIM.243",
+  "line": 554,
+  "operator": "AIM",
+  "description": "TIME_0 first-byte bypass returns the live middle byte of the millisecond counter instead of the low byte",
+  "before": "ADDR_TIME_0       :  rdata   = rd_first ? timestamp_ms[7:0]  : timestamp_snap[7:0];",
+  "after": "ADDR_TIME_0       :  rdata   = rd_first ? timestamp_ms[15:8] : timestamp_snap[7:0];"
+ },
+ {
+  "id": "reg_file.554.SIB.1",
+  "line": 554,
+  "operator": "SIB",
+  "description": "timestamp_ms -> timestamp_snap",
+  "before": "ADDR_TIME_0       :  rdata   = rd_first ? timestamp_ms[7:0]  : timestamp_snap[7:0];",
+  "after": "ADDR_TIME_0       :  rdata   = rd_first ? timestamp_snap[7:0]  : timestamp_snap[7:0];"
+ },
+ {
+  "id": "reg_file.554.TRN.1",
+  "line": 554,
+  "operator": "TRN",
+  "description": "swap the branches of ?:",
+  "before": "ADDR_TIME_0       :  rdata   = rd_first ? timestamp_ms[7:0]  : timestamp_snap[7:0];",
+  "after": "ADDR_TIME_0       :  rdata   = rd_first ? timestamp_snap[7:0]  : timestamp_ms[7:0];"
+ },
+ {
+  "id": "reg_file.554.BSL.1",
+  "line": 554,
+  "operator": "BSL",
+  "description": "timestamp_ms[7:0] -> [8:1]",
+  "before": "ADDR_TIME_0       :  rdata   = rd_first ? timestamp_ms[7:0]  : timestamp_snap[7:0];",
+  "after": "ADDR_TIME_0       :  rdata   = rd_first ? timestamp_ms[8:1]  : timestamp_snap[7:0];"
+ },
+ {
+  "id": "reg_file.555.AIM.12",
+  "line": 555,
+  "operator": "AIM",
+  "description": "TIME_1 read has no first-byte bypass of the snapshot",
+  "before": "ADDR_TIME_1       :  rdata   = rd_first ? timestamp_ms[15:8] : timestamp_snap[15:8];",
+  "after": "ADDR_TIME_1       :  rdata   = timestamp_snap[15:8];"
+ },
+ {
+  "id": "reg_file.555.AIM.251",
+  "line": 555,
+  "operator": "AIM",
+  "description": "The TIME_1 first-byte bypass returns the live low byte of the millisecond counter instead of its middle byte",
+  "before": "ADDR_TIME_1       :  rdata   = rd_first ? timestamp_ms[15:8] : timestamp_snap[15:8];",
+  "after": "ADDR_TIME_1       :  rdata   = rd_first ? timestamp_ms[7:0] : timestamp_snap[15:8];"
+ },
+ {
+  "id": "reg_file.555.SIB.1",
+  "line": 555,
+  "operator": "SIB",
+  "description": "timestamp_ms -> timestamp_snap",
+  "before": "ADDR_TIME_1       :  rdata   = rd_first ? timestamp_ms[15:8] : timestamp_snap[15:8];",
+  "after": "ADDR_TIME_1       :  rdata   = rd_first ? timestamp_snap[15:8] : timestamp_snap[15:8];"
+ },
+ {
+  "id": "reg_file.555.BSL.1",
+  "line": 555,
+  "operator": "BSL",
+  "description": "timestamp_ms[15:8] -> [14:7]",
+  "before": "ADDR_TIME_1       :  rdata   = rd_first ? timestamp_ms[15:8] : timestamp_snap[15:8];",
+  "after": "ADDR_TIME_1       :  rdata   = rd_first ? timestamp_ms[14:7] : timestamp_snap[15:8];"
+ },
+ {
+  "id": "reg_file.555.BSL.2",
+  "line": 555,
+  "operator": "BSL",
+  "description": "timestamp_ms[15:8] -> [16:9]",
+  "before": "ADDR_TIME_1       :  rdata   = rd_first ? timestamp_ms[15:8] : timestamp_snap[15:8];",
+  "after": "ADDR_TIME_1       :  rdata   = rd_first ? timestamp_ms[16:9] : timestamp_snap[15:8];"
+ },
+ {
+  "id": "reg_file.556.AIM.25",
+  "line": 556,
+  "operator": "AIM",
+  "description": "TIME_2 read has no first-byte bypass of the snapshot",
+  "before": "ADDR_TIME_2       :  rdata   = rd_first ? 8'(timestamp_ms[TIMESTAMP_W-1:16])                                 : 8'(timestamp_snap[TIMESTAMP_W-1:16]);",
+  "after": "ADDR_TIME_2       :  rdata   = 8'(timestamp_snap[TIMESTAMP_W-1:16]);"
+ },
+ {
+  "id": "reg_file.556.AIM.257",
+  "line": 556,
+  "operator": "AIM",
+  "description": "TIME_2 first-byte bypass returns the live middle byte of the millisecond counter instead of its top byte",
+  "before": "ADDR_TIME_2       :  rdata   = rd_first ? 8'(timestamp_ms[TIMESTAMP_W-1:16])                                 : 8'(timestamp_snap[TIMESTAMP_W-1:16]);",
+  "after": "ADDR_TIME_2       :  rdata   = rd_first ? 8'(timestamp_ms[15:8])                                 : 8'(timestamp_snap[TIMESTAMP_W-1:16]);"
+ },
+ {
+  "id": "reg_file.556.SIB.1",
+  "line": 556,
+  "operator": "SIB",
+  "description": "timestamp_ms -> timestamp_snap",
+  "before": "ADDR_TIME_2       :  rdata   = rd_first ? 8'(timestamp_ms[TIMESTAMP_W-1:16])                                 : 8'(timestamp_snap[TIMESTAMP_W-1:16]);",
+  "after": "ADDR_TIME_2       :  rdata   = rd_first ? 8'(timestamp_snap[TIMESTAMP_W-1:16])                                 : 8'(timestamp_snap[TIMESTAMP_W-1:16]);"
+ },
+ {
+  "id": "reg_file.558.BSL.1",
+  "line": 558,
+  "operator": "BSL",
+  "description": "bus_err_count[15:8] -> [14:7]",
+  "before": "ADDR_BUS_ERR_H    :  rdata   = (bus_err_count[15:8]);",
+  "after": "ADDR_BUS_ERR_H    :  rdata   = (bus_err_count[14:7]);"
+ },
+ {
+  "id": "reg_file.569.AIM.100",
+  "line": 569,
+  "operator": "AIM",
+  "description": "CONTROL readback bits 2 and 1 carry disable_armed and en_pending in swapped positions",
+  "before": "ADDR_CONTROL : rdata = {4'b0, wd_restored, en_pending, disable_armed, spi_enable};",
+  "after": "ADDR_CONTROL : rdata = {4'b0, wd_restored, disable_armed, en_pending, spi_enable};"
+ }
+]
+```

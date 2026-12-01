@@ -1,0 +1,38 @@
+[
+ {
+  "proposal": {
+   "line": 952,
+   "before": [
+    "        ADDR_WRITE_KEY : unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID);"
+   ],
+   "after": [
+    "        ADDR_WRITE_KEY : begin",
+    "          if(!(&arm_timer)) unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID);",
+    "        end"
+   ],
+   "category": "priority",
+   "description": "A WRITE_KEY write on the same clock the arm-expiry timer saturates is dropped instead of winning over the expiry",
+   "reason": "When the shared arm timer reaches all ones, a correct unlock key written on that clock should still leave unlock_armed set. With the fault it is lost, so the following threshold commit is rejected and write_rejected is set."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.952.AIM.288"
+ },
+ {
+  "proposal": {
+   "line": 964,
+   "before": [
+    "          else if (disable_armed) begin"
+   ],
+   "after": [
+    "          else if (disable_armed && !(&arm_timer)) begin"
+   ],
+   "category": "boundary",
+   "description": "A CONTROL disable written on the very clock the arm-expiry timer saturates is not honoured, though the arming was still valid when the write was seen",
+   "reason": "With the disable key armed and the timer at all ones, a CONTROL write of bit 0 clear should still become a pending disable and commit on integrity_OK. With the fault it is ignored, so spi_enable stays high."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.964.AIM.289"
+ }
+]

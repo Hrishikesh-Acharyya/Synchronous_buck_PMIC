@@ -1,0 +1,19 @@
+[
+ {
+  "proposal": {
+   "line": 342,
+   "before": [
+    "    wd_expired = !spi_enable"
+   ],
+   "after": [
+    "    wd_expired = !en_switch"
+   ],
+   "category": "wrong_event",
+   "description": "The bus-silence watchdog is gated on the physical enable switch being low instead of on the host veto (spi_enable low)",
+   "reason": "With spi_enable low and the switch high the watchdog never releases the veto. With the switch low and spi_enable high it expires spuriously and sets wd_restored in CONTROL bit 3. Both are visible at the CONTROL readback and at the converter enable."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.342.AIM.352"
+ }
+]

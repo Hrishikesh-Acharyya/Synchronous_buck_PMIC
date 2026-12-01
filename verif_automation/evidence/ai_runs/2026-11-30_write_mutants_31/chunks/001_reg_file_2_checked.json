@@ -1,0 +1,128 @@
+[
+ {
+  "proposal": {
+   "line": 636,
+   "before": [
+    "  else if (txn_abort || integrity_OK) begin"
+   ],
+   "after": [
+    "  else if ((txn_abort || integrity_OK) && !wr_en) begin"
+   ],
+   "category": "priority",
+   "description": "The end-of-transaction dirty-bit clear loses to a write strobe on the same clock, so the staging path wins over the clear",
+   "reason": "If a threshold byte write strobe lands on the clock of integrity_OK or txn_abort, the dirty bits are not cleared, so a staged threshold survives into the next transaction and can be committed by it."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.636.AIM.226"
+ },
+ {
+  "proposal": {
+   "line": 342,
+   "before": [
+    "    wd_expired = !spi_enable",
+    "               && ((timestamp_ms - wd_mark) >= TIMESTAMP_W'(WD_TIMEOUT_MS));"
+   ],
+   "after": [
+    "    wd_expired = !spi_enable && !disable_armed",
+    "               && ((timestamp_ms - wd_mark) >= TIMESTAMP_W'(WD_TIMEOUT_MS));"
+   ],
+   "category": "missing_case",
+   "description": "The bus-silence watchdog cannot expire while a host disable key is armed",
+   "reason": "With the converter disabled and DISABLE_KEY armed, the watchdog release is withheld until the arm times out or a transaction ends, so spi_enable and wd_restored change later than they should."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.342.AIM.227"
+ },
+ {
+  "proposal": {
+   "line": 342,
+   "before": [
+    "    wd_expired = !spi_enable",
+    "               && ((timestamp_ms - wd_mark) >= TIMESTAMP_W'(WD_TIMEOUT_MS));"
+   ],
+   "after": [
+    "    wd_expired = !spi_enable",
+    "               && ((wd_mark - timestamp_ms) >= TIMESTAMP_W'(WD_TIMEOUT_MS));"
+   ],
+   "category": "field",
+   "description": "Watchdog elapsed time is computed as mark minus now instead of now minus mark",
+   "reason": "With the veto held, the reversed subtraction wraps to a huge value as soon as one millisecond passes, so the watchdog releases the veto almost at once instead of after WD_TIMEOUT_MS of bus silence."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.343.AIM.228"
+ },
+ {
+  "proposal": {
+   "line": 578,
+   "before": [
+    "    ADDR_TRIP_RUN     : rdata = 8'(trip_run);",
+    "    ADDR_TRIP_SS      : rdata = 8'(trip_ss);",
+    "    ADDR_MAX_STRIKES  : rdata = 8'(max_strikes);"
+   ],
+   "after": [
+    "    ADDR_TRIP_RUN     : rdata = 8'(max_strikes);",
+    "    ADDR_TRIP_SS      : rdata = 8'(trip_ss);",
+    "    ADDR_MAX_STRIKES  : rdata = 8'(trip_run);"
+   ],
+   "category": "field",
+   "description": "TRIP_RUN and MAX_STRIKES readbacks return each other's committed value (non-adjacent pair)",
+   "reason": "Reading back TRIP_RUN returns the strike limit and reading MAX_STRIKES returns the run threshold, whenever the two committed values differ."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.578.AIM.229"
+ },
+ {
+  "proposal": {
+   "line": 581,
+   "before": [
+    "    ADDR_MAX_ON       : rdata = 8'(max_on_limit);",
+    "    ADDR_HICCUP_0     : rdata = hiccup_base[7:0];",
+    "    ADDR_HICCUP_1     : rdata = hiccup_base[15:8];",
+    "    ADDR_HICCUP_2     : rdata = 8'(hiccup_base[HICCUP_BASE_W-1:16]);",
+    "    ADDR_CYC_PER_STEP : rdata = 8'(cycles_per_step);"
+   ],
+   "after": [
+    "    ADDR_MAX_ON       : rdata = 8'(cycles_per_step);",
+    "    ADDR_HICCUP_0     : rdata = hiccup_base[7:0];",
+    "    ADDR_HICCUP_1     : rdata = hiccup_base[15:8];",
+    "    ADDR_HICCUP_2     : rdata = 8'(hiccup_base[HICCUP_BASE_W-1:16]);",
+    "    ADDR_CYC_PER_STEP : rdata = 8'(max_on_limit);"
+   ],
+   "category": "field",
+   "description": "MAX_ON and CYC_PER_STEP readbacks return each other's committed value (non-adjacent pair)",
+   "reason": "A host reading MAX_ON sees the ramp step length and reading CYC_PER_STEP sees the duty ceiling, whenever the two differ."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.581.AIM.230"
+ },
+ {
+  "proposal": {
+   "line": 584,
+   "before": [
+    "    ADDR_HICCUP_2     : rdata = 8'(hiccup_base[HICCUP_BASE_W-1:16]);",
+    "    ADDR_CYC_PER_STEP : rdata = 8'(cycles_per_step);",
+    "    ADDR_CLEAN_RUN_0  : rdata = clean_run_target[7:0];",
+    "    ADDR_CLEAN_RUN_1  : rdata = clean_run_target[15:8];",
+    "    ADDR_CLEAN_RUN_2  : rdata = 8'(clean_run_target[CLEAN_RUN_W-1:16]);"
+   ],
+   "after": [
+    "    ADDR_HICCUP_2     : rdata = 8'(clean_run_target[CLEAN_RUN_W-1:16]);",
+    "    ADDR_CYC_PER_STEP : rdata = 8'(cycles_per_step);",
+    "    ADDR_CLEAN_RUN_0  : rdata = clean_run_target[7:0];",
+    "    ADDR_CLEAN_RUN_1  : rdata = clean_run_target[15:8];",
+    "    ADDR_CLEAN_RUN_2  : rdata = 8'(hiccup_base[HICCUP_BASE_W-1:16]);"
+   ],
+   "category": "field",
+   "description": "The top bytes of hiccup_base and clean_run_target are read back from each other's addresses",
+   "reason": "HICCUP_2 returns the clean-run top byte and CLEAN_RUN_2 returns the hiccup top byte, so a read-modify-write of the bank sees the wrong top bytes."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.584.AIM.231"
+ }
+]

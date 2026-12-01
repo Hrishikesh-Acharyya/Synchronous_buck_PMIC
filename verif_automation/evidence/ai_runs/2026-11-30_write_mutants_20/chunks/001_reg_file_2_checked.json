@@ -1,0 +1,137 @@
+[
+ {
+  "proposal": {
+   "line": 802,
+   "before": [
+    "    threshold_reject = !unlock_armed"
+   ],
+   "after": [
+    "    threshold_reject = (!unlock_armed && (off_change || (|temp_dirty[3:0])))"
+   ],
+   "category": "missing_case",
+   "description": "The threshold unlock key is not required when the transaction only writes back the present values of S_OFF-only registers",
+   "reason": "A frame that rewrites hiccup_base, cycles_per_step or clean_run_target with their live values and no live threshold, sent without the key, is accepted instead of setting write_rejected (STATUS bit 7)."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.802.AIM.144"
+ },
+ {
+  "proposal": {
+   "line": 854,
+   "before": [
+    "  else if (integrity_OK && |temp_dirty) begin"
+   ],
+   "after": [
+    "  else if (integrity_OK && |{temp_dirty[10:2], temp_dirty[0]}) begin"
+   ],
+   "category": "missing_case",
+   "description": "The 'a threshold was written' test ignores the TRIP_SS dirty bit, so a TRIP_SS-only transaction is neither committed nor flagged",
+   "reason": "A validated write of only TRIP_SS with the key armed leaves trip_ss unchanged and write_rejected untouched, visible by readback of TRIP_SS."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.854.AIM.145"
+ },
+ {
+  "proposal": {
+   "line": 397,
+   "before": [
+    "  if(input_trip_run<8'd1)                 clamp_trip_run = TRIP_W'(1);"
+   ],
+   "after": [
+    "  if(input_trip_run<8'd1)                 clamp_trip_run = TRIP_W'(WINDOW_RUN);"
+   ],
+   "category": "boundary",
+   "description": "A zero TRIP_RUN write saturates to the window depth instead of 1",
+   "reason": "Writing 0 to TRIP_RUN with the key reads back WINDOW_RUN instead of 1, so the run trip threshold is far looser than the minimum."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.397.AIM.146"
+ },
+ {
+  "proposal": {
+   "line": 412,
+   "before": [
+    "    if      (input_trip_ss<8'd1)           clamp_trip_ss = TRIP_W'(1);"
+   ],
+   "after": [
+    "    if      (input_trip_ss<8'd1)           clamp_trip_ss = TRIP_W'(WINDOW_SS);"
+   ],
+   "category": "boundary",
+   "description": "A zero TRIP_SS write saturates to the soft-start window depth instead of 1",
+   "reason": "Writing 0 to TRIP_SS with the key reads back WINDOW_SS rather than 1."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.412.AIM.147"
+ },
+ {
+  "proposal": {
+   "line": 473,
+   "before": [
+    "    else if (input_cyc_step > 8'(CYCLES_PER_STEP_MAX))    clamp_cyc_step = CYC_STEP_W'(CYCLES_PER_STEP_MAX);"
+   ],
+   "after": [
+    "    else if (input_cyc_step > 8'(CYCLES_PER_STEP_MAX))    clamp_cyc_step = CYC_STEP_W'(1);"
+   ],
+   "category": "boundary",
+   "description": "An over-range CYC_PER_STEP write saturates to 1 (fastest ramp) instead of the maximum step length",
+   "reason": "Writing a value above CYCLES_PER_STEP_MAX in S_OFF reads back 1 instead of the maximum, changing the soft-start ramp rate."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.473.AIM.148"
+ },
+ {
+  "proposal": {
+   "line": 490,
+   "before": [
+    "    else if (input_hiccup > 24'(HICCUP_BASE_MAX_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MAX_CLKS);"
+   ],
+   "after": [
+    "    else if (input_hiccup > 24'(HICCUP_BASE_MAX_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MIN_CLKS);"
+   ],
+   "category": "boundary",
+   "description": "An over-range hiccup base saturates to the minimum cool-down clocks instead of the maximum",
+   "reason": "Writing all three HICCUP bytes above the maximum in S_OFF reads back the minimum, making the cool-down far shorter than intended."
+  },
+  "accepted": false,
+  "why": "the same edit as reg_file.490.AIM.47"
+ },
+ {
+  "proposal": {
+   "line": 505,
+   "before": [
+    "    if      (raw < 24'(CLEAN_RUN_MIN_CYCLES))  clamp_clean_run = CLEAN_RUN_W'(CLEAN_RUN_MIN_CYCLES);"
+   ],
+   "after": [
+    "    if      (raw == 24'd0)                     clamp_clean_run = CLEAN_RUN_W'(CLEAN_RUN_MIN_CYCLES);"
+   ],
+   "category": "boundary",
+   "description": "The clean-run lower clamp only catches a zero write, so values between 1 and the minimum pass through",
+   "reason": "Writing a clean-run target between 1 and CLEAN_RUN_MIN_CYCLES-1 reads back unclamped instead of the minimum."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.505.AIM.149"
+ },
+ {
+  "proposal": {
+   "line": 805,
+   "before": [
+    "                     || (clean_any  && !clean_all);"
+   ],
+   "after": [
+    "                     || (clean_any  && !clean_all && !off_ok);"
+   ],
+   "category": "missing_case",
+   "description": "The partial multi-byte clean_run_target rule is only enforced outside S_OFF",
+   "reason": "In S_OFF with the key armed, a transaction writing only some CLEAN_RUN bytes is committed using stale temp bytes instead of being rejected."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.805.AIM.150"
+ }
+]

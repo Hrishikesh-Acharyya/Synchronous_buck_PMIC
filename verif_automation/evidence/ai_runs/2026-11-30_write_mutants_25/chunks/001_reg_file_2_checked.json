@@ -1,0 +1,126 @@
+[
+ {
+  "proposal": {
+   "line": 648,
+   "before": [
+    "          temp_trip_run <= wdata;",
+    "          temp_dirty[0] <= 1'b1;",
+    "",
+    "        end",
+    "",
+    "        ADDR_TRIP_SS: begin",
+    "",
+    "          temp_trip_ss <= wdata;"
+   ],
+   "after": [
+    "          temp_trip_ss <= wdata;",
+    "          temp_dirty[0] <= 1'b1;",
+    "",
+    "        end",
+    "",
+    "        ADDR_TRIP_SS: begin",
+    "",
+    "          temp_trip_run <= wdata;"
+   ],
+   "category": "field",
+   "description": "TRIP_RUN and TRIP_SS writes are staged into each other's temp register while their dirty bits stay put",
+   "reason": "After a validated, unlocked transaction, TRIP_RUN and TRIP_SS read back each other's written value (clamped through the other window), visible when both are written with different values."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.648.AIM.174"
+ },
+ {
+  "proposal": {
+   "line": 662,
+   "before": [
+    "          temp_max_strk <= wdata;",
+    "          temp_dirty[2] <= 1'b1;",
+    "",
+    "        end",
+    "",
+    "        ADDR_MAX_ON: begin",
+    "",
+    "          temp_max_on <= wdata;"
+   ],
+   "after": [
+    "          temp_max_on <= wdata;",
+    "          temp_dirty[2] <= 1'b1;",
+    "",
+    "        end",
+    "",
+    "        ADDR_MAX_ON: begin",
+    "",
+    "          temp_max_strk <= wdata;"
+   ],
+   "category": "field",
+   "description": "MAX_STRIKES and MAX_ON writes are staged into each other's temp register while their dirty bits stay put",
+   "reason": "A committed MAX_STRIKES write lands in max_on_limit's source and vice versa, so the readbacks of 0x52 and 0x53 show the swapped (and differently clamped) values."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.662.AIM.175"
+ },
+ {
+  "proposal": {
+   "line": 676,
+   "before": [
+    "          temp_hiccup_0 <= wdata;",
+    "          temp_dirty[4] <= 1'b1;",
+    "",
+    "        end",
+    "",
+    "        ADDR_HICCUP_1: begin",
+    "",
+    "          temp_hiccup_1 <= wdata;"
+   ],
+   "after": [
+    "          temp_hiccup_1 <= wdata;",
+    "          temp_dirty[4] <= 1'b1;",
+    "",
+    "        end",
+    "",
+    "        ADDR_HICCUP_1: begin",
+    "",
+    "          temp_hiccup_0 <= wdata;"
+   ],
+   "category": "field",
+   "description": "HICCUP_0 and HICCUP_1 writes are staged into each other's byte of the hiccup temp, so the committed hiccup_base has its low two bytes swapped",
+   "reason": "After a full three-byte hiccup_base write, the committed value and the HICCUP_0/1 readbacks have the written bytes exchanged, and the clamp may act on a different value."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.676.AIM.176"
+ },
+ {
+  "proposal": {
+   "line": 711,
+   "before": [
+    "          temp_clean_1 <= wdata;",
+    "          temp_dirty[9] <= 1'b1;",
+    "",
+    "        end",
+    "",
+    "        ADDR_CLEAN_RUN_2: begin",
+    "",
+    "          temp_clean_2 <= wdata;"
+   ],
+   "after": [
+    "          temp_clean_2 <= wdata;",
+    "          temp_dirty[9] <= 1'b1;",
+    "",
+    "        end",
+    "",
+    "        ADDR_CLEAN_RUN_2: begin",
+    "",
+    "          temp_clean_1 <= wdata;"
+   ],
+   "category": "field",
+   "description": "CLEAN_RUN_1 and CLEAN_RUN_2 writes are staged into each other's byte of the clean-run temp, so the committed clean_run_target has its upper two bytes swapped",
+   "reason": "After a full three-byte clean_run_target write, the committed target and the CLEAN_RUN_1/2 readbacks have the two bytes exchanged, changing the clamped value."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.711.AIM.177"
+ }
+]

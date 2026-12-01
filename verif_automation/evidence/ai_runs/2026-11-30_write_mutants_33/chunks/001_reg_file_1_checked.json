@@ -1,0 +1,106 @@
+[
+ {
+  "proposal": {
+   "line": 505,
+   "before": [
+    "    if      (raw < 24'(CLEAN_RUN_MIN_CYCLES))  clamp_clean_run = CLEAN_RUN_W'(CLEAN_RUN_MIN_CYCLES);"
+   ],
+   "after": [
+    "    if      (raw < 24'(CLEAN_RUN_CYCLES))      clamp_clean_run = CLEAN_RUN_W'(CLEAN_RUN_MIN_CYCLES);"
+   ],
+   "category": "boundary",
+   "description": "The clean-run lower clamp tests against the default length instead of the minimum, so any target below the default is forced to the minimum",
+   "reason": "A CLEAN_RUN write between the minimum and the default length reads back (and runs) as the minimum instead of the written value."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.505.AIM.248"
+ },
+ {
+  "proposal": {
+   "line": 489,
+   "before": [
+    "    if      (input_hiccup < 24'(HICCUP_BASE_MIN_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MIN_CLKS);"
+   ],
+   "after": [
+    "    if      (input_hiccup < 24'(HICCUP_BASE_DEFAULT_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MIN_CLKS);"
+   ],
+   "category": "boundary",
+   "description": "The hiccup lower clamp tests against the default cool-down instead of the minimum, so every base below the default collapses to the minimum",
+   "reason": "A HICCUP_BASE write between the minimum and the default reads back as the minimum cool-down instead of the written value."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.489.AIM.249"
+ },
+ {
+  "proposal": {
+   "line": 473,
+   "before": [
+    "    else if (input_cyc_step > 8'(CYCLES_PER_STEP_MAX))    clamp_cyc_step = CYC_STEP_W'(CYCLES_PER_STEP_MAX);"
+   ],
+   "after": [
+    "    else if (input_cyc_step > 8'(CYCLES_PER_STEP_DEFAULT)) clamp_cyc_step = CYC_STEP_W'(CYCLES_PER_STEP_MAX);"
+   ],
+   "category": "boundary",
+   "description": "The ramp step upper clamp tests against the default step length instead of the maximum, jumping to the maximum for anything above the default",
+   "reason": "A CYC_PER_STEP write between the default (16) and the maximum (64) reads back as 64 instead of the written value."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.473.AIM.250"
+ },
+ {
+  "proposal": {
+   "line": 555,
+   "before": [
+    "    ADDR_TIME_1       :  rdata   = rd_first ? timestamp_ms[15:8] : timestamp_snap[15:8];"
+   ],
+   "after": [
+    "    ADDR_TIME_1       :  rdata   = rd_first ? timestamp_ms[7:0] : timestamp_snap[15:8];"
+   ],
+   "category": "field",
+   "description": "The TIME_1 first-byte bypass returns the live low byte of the millisecond counter instead of its middle byte",
+   "reason": "A read transaction that starts at TIME_1 returns the wrong byte (the low one) for that first byte, while later reads of TIME_1 are correct."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.555.AIM.251"
+ },
+ {
+  "proposal": {
+   "line": 948,
+   "before": [
+    "          scratch_pending <= 1'b1;     // committed on integrity_OK, dropped on txn_abort"
+   ],
+   "after": [
+    "          scratch_pending <= 1'b1;     // committed on integrity_OK, dropped on txn_abort",
+    "          en_pending      <= 1'b0;"
+   ],
+   "category": "other",
+   "description": "A SCRATCH write also cancels a pending CONTROL enable/disable intent staged earlier in the same transaction",
+   "reason": "A transaction writing CONTROL then SCRATCH validates but leaves spi_enable unchanged, where it should commit the CONTROL change."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.948.AIM.252"
+ },
+ {
+  "proposal": {
+   "line": 968,
+   "before": [
+    "            disable_armed <= 1'b0;"
+   ],
+   "after": [
+    "            disable_armed <= 1'b0;",
+    "            arm_timer     <= '0;"
+   ],
+   "category": "wrong_event",
+   "description": "Honouring an armed CONTROL disable also restarts the arm-expiry timer shared with the threshold unlock",
+   "reason": "With the threshold unlock also armed, a CONTROL disable write restarts the shared timer, so the unlock stays armed longer than the timeout allows."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.968.AIM.253"
+ }
+]

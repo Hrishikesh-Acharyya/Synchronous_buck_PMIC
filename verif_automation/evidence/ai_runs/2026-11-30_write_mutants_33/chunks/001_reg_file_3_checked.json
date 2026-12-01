@@ -1,0 +1,67 @@
+[
+ {
+  "proposal": {
+   "line": 698,
+   "before": [
+    "          temp_dirty[7] <= 1'b1;"
+   ],
+   "after": [
+    "          temp_dirty[3] <= 1'b1;"
+   ],
+   "category": "field",
+   "description": "A CYC_PER_STEP write marks the MAX_ON dirty bit instead of its own, so the staged ramp step is never committed",
+   "reason": "A transaction writing CYC_PER_STEP leaves cycles_per_step unchanged and instead commits max_on_limit from a stale or zero temp_max_on, visible on the CYC_PER_STEP and MAX_ON readbacks."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.698.AIM.261"
+ },
+ {
+  "proposal": {
+   "line": 677,
+   "before": [
+    "          temp_dirty[4] <= 1'b1;"
+   ],
+   "after": [
+    "          temp_dirty[5] <= 1'b1;"
+   ],
+   "category": "field",
+   "description": "A HICCUP_0 write sets the HICCUP_1 dirty bit, so byte 0 is never recorded as written",
+   "reason": "A full three-byte hiccup_base write looks partial (bit 4 never set), so the whole threshold transaction is rejected and write_rejected is raised. A transaction writing only HICCUP_0 is seen as writing no hiccup byte and is not rejected."
+  },
+  "accepted": false,
+  "why": "the same edit as reg_file.677.BSL.2"
+ },
+ {
+  "proposal": {
+   "line": 719,
+   "before": [
+    "          temp_dirty[10] <= 1'b1;"
+   ],
+   "after": [
+    "          temp_dirty[9] <= 1'b1;"
+   ],
+   "category": "field",
+   "description": "A CLEAN_RUN_2 write sets the CLEAN_RUN_1 dirty bit, so the top byte is never recorded as written",
+   "reason": "A complete three-byte clean_run_target write is judged partial and the whole transaction is rejected. clean_run_target can then never be updated, and write_rejected is set."
+  },
+  "accepted": false,
+  "why": "the same edit as reg_file.719.BSL.2"
+ },
+ {
+  "proposal": {
+   "line": 705,
+   "before": [
+    "          temp_dirty[8] <= 1'b1;"
+   ],
+   "after": [
+    "          temp_dirty[7] <= 1'b1;"
+   ],
+   "category": "field",
+   "description": "A CLEAN_RUN_0 write sets the CYC_PER_STEP dirty bit instead of the CLEAN_RUN byte-0 bit",
+   "reason": "A clean-run write is judged partial, so the transaction is rejected. A CLEAN_RUN_0-only write instead commits cycles_per_step from a stale temp_cyc_step. This shows in the CYC_PER_STEP readback and in S_OFF-only rejection outside S_OFF."
+  },
+  "accepted": false,
+  "why": "the same edit as reg_file.705.BSL.1"
+ }
+]

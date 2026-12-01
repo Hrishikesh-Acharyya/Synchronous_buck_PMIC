@@ -1,0 +1,36 @@
+[
+ {
+  "proposal": {
+   "line": 951,
+   "before": [
+    "        ADDR_DISABLE_KEY : disable_armed <= (wdata == DISABLE_KEY_ID);"
+   ],
+   "after": [
+    "        ADDR_DISABLE_KEY : disable_armed <= (wdata == DISABLE_KEY_ID) && !unlock_armed;"
+   ],
+   "category": "priority",
+   "description": "The host-disable key cannot be armed while the threshold unlock is already armed in the same transaction",
+   "reason": "A frame that writes WRITE_KEY and then DISABLE_KEY leaves disable_armed low, so a following CONTROL write with bit 0 clear is ignored and CONTROL bit 1 reads 0 instead of 1."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.951.AIM.293"
+ },
+ {
+  "proposal": {
+   "line": 952,
+   "before": [
+    "        ADDR_WRITE_KEY : unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID);"
+   ],
+   "after": [
+    "        ADDR_WRITE_KEY : unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID) && !disable_armed;"
+   ],
+   "category": "priority",
+   "description": "The threshold unlock key cannot be armed while the host-disable key is already armed in the same transaction",
+   "reason": "A frame that writes DISABLE_KEY and then WRITE_KEY leaves unlock_armed low, so the threshold writes in that transaction are rejected and write_rejected is set."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.952.AIM.294"
+ }
+]

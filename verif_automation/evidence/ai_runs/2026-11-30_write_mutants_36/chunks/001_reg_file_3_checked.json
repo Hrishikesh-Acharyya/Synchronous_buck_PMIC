@@ -1,0 +1,53 @@
+[
+ {
+  "proposal": {
+   "line": 490,
+   "before": [
+    "    else if (input_hiccup > 24'(HICCUP_BASE_MAX_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MAX_CLKS);"
+   ],
+   "after": [
+    "    else if (input_hiccup > 24'(HICCUP_BASE_DEFAULT_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MAX_CLKS);"
+   ],
+   "category": "boundary",
+   "description": "The hiccup upper clamp tests against the default cool-down instead of the maximum, so any base above the default is forced up to the maximum",
+   "reason": "A legal HICCUP write between the default and the maximum reads back as the maximum instead of the written value, giving a longer cool-down after a hiccup trip."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.490.AIM.279"
+ },
+ {
+  "proposal": {
+   "line": 506,
+   "before": [
+    "    else if (raw > 24'((2**CLEAN_RUN_W)-1))    clamp_clean_run = CLEAN_RUN_W'((2**CLEAN_RUN_W)-1);"
+   ],
+   "after": [
+    "    else if (raw > 24'(CLEAN_RUN_CYCLES))      clamp_clean_run = CLEAN_RUN_W'((2**CLEAN_RUN_W)-1);"
+   ],
+   "category": "boundary",
+   "description": "The clean-run upper clamp tests against the default length instead of the counter maximum, so every target above the default jumps to the counter maximum",
+   "reason": "A CLEAN_RUN write above the default but within the counter range reads back as the counter maximum, so the strike count is cleared after a much longer fault-free run than requested."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.506.AIM.280"
+ },
+ {
+  "proposal": {
+   "line": 413,
+   "before": [
+    "    else if (input_trip_ss>8'(WINDOW_SS)) clamp_trip_ss = TRIP_W'(WINDOW_SS);"
+   ],
+   "after": [
+    "    else if (input_trip_ss>8'(WINDOW_RUN)) clamp_trip_ss = TRIP_W'(WINDOW_SS);"
+   ],
+   "category": "boundary",
+   "description": "The TRIP_SS over-range test uses the run-window depth as the limit while still saturating to the soft-start depth",
+   "reason": "A TRIP_SS value above the run window but within the soft-start window is raised to the soft-start depth instead of being kept, so the committed soft-start threshold and its readback differ from what was written."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.413.AIM.281"
+ }
+]

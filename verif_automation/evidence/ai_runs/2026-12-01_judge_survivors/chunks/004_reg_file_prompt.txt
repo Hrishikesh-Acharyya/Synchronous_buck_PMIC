@@ -1,0 +1,395 @@
+# Task: triage mutants
+
+You are helping with mutation testing of a hardware design written in
+SystemVerilog. A mutant is the design with one small edit made to one line.
+Before any mutant is simulated, you sort them: which edits can change what
+the module does, and which cannot.
+
+## What you are given
+
+- This file.
+- A list of mutants of **one module**, as JSON: for each, its `id`, the
+  `line` it is on, the `operator` that made it, a `description`, and the line
+  `before` and `after` the edit.
+- Read access to the RTL in `rtl-systemverilog/`. Read the module's own file
+  in full before judging anything. Read `pkg/pmic_types_pkg.sv` for constants
+  and types. You may read other RTL files when a mutant's meaning depends on
+  them.
+
+You cannot edit files, run commands or simulations, or reach the network, and
+you do not need to. The testbenches and checkers are deliberately not
+readable: your judgement is about the design, not about what the tests would
+catch.
+
+## The question, for each mutant
+
+Can this edit change the module's behaviour as seen at its **ports** - any
+output, on any clock edge, in any state the module can reach, for any input
+sequence the module's header does not rule out?
+
+- **`plausible`** - yes, or you are not certain it cannot. This is the
+  default. Every plausible mutant will be simulated.
+- **`equivalent`** - no. The edit changes nothing that can be observed. Use
+  this only when you can give the specific argument, for example:
+  - the edited code can never execute (say which condition is never true, and
+    why);
+  - the edited value is never used, or is overwritten before anything reads
+    it;
+  - the two forms are the same under an invariant of the module (state the
+    invariant and the lines that establish it).
+
+## Rules
+
+1. **When in doubt, `plausible`.** Calling a real behaviour change
+   "equivalent" hides a possible gap in the verification; calling an
+   equivalent mutant "plausible" only costs a simulation. The first mistake
+   is much worse than the second.
+2. Judge the module **as written, with the parameter values this design
+   uses** (the defaults in its header and the package). Do not assume
+   anything about the inputs beyond what the module's header states.
+3. An edit to a reset value, a counter bound, a comparison or a state
+   transition is almost always plausible. Do not argue such a mutant away
+   with "this case is unlikely" - unlikely is still reachable.
+4. `confidence` is how sure you are of the verdict: `high` only if you could
+   defend the argument line by line; otherwise `medium` or `low`. Only an
+   `equivalent` verdict with `high` confidence keeps a mutant out of
+   simulation - and those are audited by simulating them anyway.
+5. `reason` is one or two sentences, specific to this mutant, naming line
+   numbers. Not "this is a standard mutation".
+6. Give exactly one verdict for every `id` in the list, and no others.
+
+## Output
+
+Return only the structured result: a `verdicts` array, one object per mutant,
+with `id`, `verdict`, `confidence` and `reason`.
+
+## The module
+
+`reg_file`, in `rtl-systemverilog/telemetry/reg_file.sv`.
+
+## The mutants
+
+```json
+[
+ {
+  "id": "reg_file.627.SIB.1",
+  "line": 627,
+  "operator": "SIB",
+  "description": "assigns to temp_hiccup_0 instead of temp_hiccup_1",
+  "before": "temp_hiccup_1 <= '0;",
+  "after": "temp_hiccup_0 <= '0;"
+ },
+ {
+  "id": "reg_file.627.SIB.2",
+  "line": 627,
+  "operator": "SIB",
+  "description": "assigns to temp_hiccup_2 instead of temp_hiccup_1",
+  "before": "temp_hiccup_1 <= '0;",
+  "after": "temp_hiccup_2 <= '0;"
+ },
+ {
+  "id": "reg_file.627.CST.1",
+  "line": 627,
+  "operator": "CST",
+  "description": "'0 -> '1",
+  "before": "temp_hiccup_1 <= '0;",
+  "after": "temp_hiccup_1 <= '1;"
+ },
+ {
+  "id": "reg_file.628.SDL.1",
+  "line": 628,
+  "operator": "SDL",
+  "description": "delete 'temp_hiccup_2 <= '0;'",
+  "before": "temp_hiccup_2 <= '0;",
+  "after": ";"
+ },
+ {
+  "id": "reg_file.628.SIB.1",
+  "line": 628,
+  "operator": "SIB",
+  "description": "assigns to temp_hiccup_0 instead of temp_hiccup_2",
+  "before": "temp_hiccup_2 <= '0;",
+  "after": "temp_hiccup_0 <= '0;"
+ },
+ {
+  "id": "reg_file.628.SIB.2",
+  "line": 628,
+  "operator": "SIB",
+  "description": "assigns to temp_hiccup_1 instead of temp_hiccup_2",
+  "before": "temp_hiccup_2 <= '0;",
+  "after": "temp_hiccup_1 <= '0;"
+ },
+ {
+  "id": "reg_file.628.CST.1",
+  "line": 628,
+  "operator": "CST",
+  "description": "'0 -> '1",
+  "before": "temp_hiccup_2 <= '0;",
+  "after": "temp_hiccup_2 <= '1;"
+ },
+ {
+  "id": "reg_file.629.SDL.1",
+  "line": 629,
+  "operator": "SDL",
+  "description": "delete 'temp_cyc_step <= '0;'",
+  "before": "temp_cyc_step <= '0;",
+  "after": ";"
+ },
+ {
+  "id": "reg_file.629.CST.1",
+  "line": 629,
+  "operator": "CST",
+  "description": "'0 -> '1",
+  "before": "temp_cyc_step <= '0;",
+  "after": "temp_cyc_step <= '1;"
+ },
+ {
+  "id": "reg_file.630.SDL.1",
+  "line": 630,
+  "operator": "SDL",
+  "description": "delete 'temp_clean_0 <= '0;'",
+  "before": "temp_clean_0  <= '0;",
+  "after": ";"
+ },
+ {
+  "id": "reg_file.630.SIB.1",
+  "line": 630,
+  "operator": "SIB",
+  "description": "assigns to temp_clean_1 instead of temp_clean_0",
+  "before": "temp_clean_0  <= '0;",
+  "after": "temp_clean_1  <= '0;"
+ },
+ {
+  "id": "reg_file.630.SIB.2",
+  "line": 630,
+  "operator": "SIB",
+  "description": "assigns to temp_hiccup_0 instead of temp_clean_0",
+  "before": "temp_clean_0  <= '0;",
+  "after": "temp_hiccup_0  <= '0;"
+ },
+ {
+  "id": "reg_file.630.CST.1",
+  "line": 630,
+  "operator": "CST",
+  "description": "'0 -> '1",
+  "before": "temp_clean_0  <= '0;",
+  "after": "temp_clean_0  <= '1;"
+ },
+ {
+  "id": "reg_file.631.SDL.1",
+  "line": 631,
+  "operator": "SDL",
+  "description": "delete 'temp_clean_1 <= '0;'",
+  "before": "temp_clean_1  <= '0;",
+  "after": ";"
+ },
+ {
+  "id": "reg_file.631.SIB.1",
+  "line": 631,
+  "operator": "SIB",
+  "description": "assigns to temp_clean_0 instead of temp_clean_1",
+  "before": "temp_clean_1  <= '0;",
+  "after": "temp_clean_0  <= '0;"
+ },
+ {
+  "id": "reg_file.631.SIB.2",
+  "line": 631,
+  "operator": "SIB",
+  "description": "assigns to temp_hiccup_1 instead of temp_clean_1",
+  "before": "temp_clean_1  <= '0;",
+  "after": "temp_hiccup_1  <= '0;"
+ },
+ {
+  "id": "reg_file.631.CST.1",
+  "line": 631,
+  "operator": "CST",
+  "description": "'0 -> '1",
+  "before": "temp_clean_1  <= '0;",
+  "after": "temp_clean_1  <= '1;"
+ },
+ {
+  "id": "reg_file.632.SDL.1",
+  "line": 632,
+  "operator": "SDL",
+  "description": "delete 'temp_clean_2 <= '0;'",
+  "before": "temp_clean_2  <= '0;",
+  "after": ";"
+ },
+ {
+  "id": "reg_file.632.SIB.1",
+  "line": 632,
+  "operator": "SIB",
+  "description": "assigns to temp_clean_1 instead of temp_clean_2",
+  "before": "temp_clean_2  <= '0;",
+  "after": "temp_clean_1  <= '0;"
+ },
+ {
+  "id": "reg_file.632.SIB.2",
+  "line": 632,
+  "operator": "SIB",
+  "description": "assigns to temp_hiccup_2 instead of temp_clean_2",
+  "before": "temp_clean_2  <= '0;",
+  "after": "temp_hiccup_2  <= '0;"
+ },
+ {
+  "id": "reg_file.632.CST.1",
+  "line": 632,
+  "operator": "CST",
+  "description": "'0 -> '1",
+  "before": "temp_clean_2  <= '0;",
+  "after": "temp_clean_2  <= '1;"
+ },
+ {
+  "id": "reg_file.636.AIM.226",
+  "line": 636,
+  "operator": "AIM",
+  "description": "The end-of-transaction dirty-bit clear loses to a write strobe on the same clock, so the staging path wins over the clear",
+  "before": "else if (txn_abort || integrity_OK) begin",
+  "after": "else if ((txn_abort || integrity_OK) && !wr_en) begin"
+ },
+ {
+  "id": "reg_file.656.AIM.295",
+  "line": 656,
+  "operator": "AIM",
+  "description": "A TRIP_SS write also marks the TRIP_RUN dirty bit, so TRIP_RUN commits from a stale temp",
+  "before": "temp_dirty[1] <= 1'b1;",
+  "after": "temp_dirty[1:0] <= 2'b11;"
+ },
+ {
+  "id": "reg_file.670.AIM.296",
+  "line": 670,
+  "operator": "AIM",
+  "description": "A MAX_ON write also marks the MAX_STRIKES dirty bit, so MAX_STRIKES commits from a stale temp",
+  "before": "temp_dirty[3] <= 1'b1;",
+  "after": "temp_dirty[3:2] <= 2'b11;"
+ },
+ {
+  "id": "reg_file.684.AIM.298",
+  "line": 684,
+  "operator": "AIM",
+  "description": "A HICCUP_1 write also marks the HICCUP_0 dirty bit, so a transaction missing byte 0 looks complete",
+  "before": "temp_dirty[5] <= 1'b1;",
+  "after": "temp_dirty[5:4] <= 2'b11;"
+ },
+ {
+  "id": "reg_file.698.AIM.297",
+  "line": 698,
+  "operator": "AIM",
+  "description": "A CYC_PER_STEP write also marks the HICCUP_2 dirty bit, making hiccup_base look partially written",
+  "before": "temp_dirty[7] <= 1'b1;",
+  "after": "temp_dirty[7:6] <= 2'b11;"
+ },
+ {
+  "id": "reg_file.742.AIM.76",
+  "line": 742,
+  "operator": "AIM",
+  "description": "The hiccup_base completeness check ignores byte 0 (HICCUP_0), so only the upper two bytes need to be written",
+  "before": "always_comb hiccup_all = &temp_dirty[6:4];",
+  "after": "always_comb hiccup_all = &temp_dirty[6:5];"
+ },
+ {
+  "id": "reg_file.743.AIM.112",
+  "line": 743,
+  "operator": "AIM",
+  "description": "hiccup_any does not see a write to HICCUP_2 on its own",
+  "before": "always_comb hiccup_any = |temp_dirty[6:4];",
+  "after": "always_comb hiccup_any = |temp_dirty[5:4];"
+ },
+ {
+  "id": "reg_file.744.AIM.46",
+  "line": 744,
+  "operator": "AIM",
+  "description": "CLEAN_RUN completeness check ignores byte 0, so only the upper two bytes need to be written",
+  "before": "always_comb clean_all  = &temp_dirty[10:8];",
+  "after": "always_comb clean_all  = &temp_dirty[10:9];"
+ },
+ {
+  "id": "reg_file.745.AIM.113",
+  "line": 745,
+  "operator": "AIM",
+  "description": "clean_any does not see a write to CLEAN_RUN_2 on its own",
+  "before": "always_comb clean_any  = |temp_dirty[10:8];",
+  "after": "always_comb clean_any  = |temp_dirty[9:8];"
+ },
+ {
+  "id": "reg_file.781.AIM.29",
+  "line": 781,
+  "operator": "AIM",
+  "description": "off_change compares only the low two bytes of hiccup_base, ignoring the top byte",
+  "before": "|| (hiccup_any    && (temp_hiccup_full != 24'(hiccup_base)))",
+  "after": "|| (hiccup_any    && (temp_hiccup_full[15:0] != 16'(hiccup_base)))"
+ },
+ {
+  "id": "reg_file.781.AIM.90",
+  "line": 781,
+  "operator": "AIM",
+  "description": "off_change compares the clamped hiccup_base with the live value instead of the raw staged bytes",
+  "before": "|| (hiccup_any    && (temp_hiccup_full != 24'(hiccup_base)))",
+  "after": "|| (hiccup_any    && (24'(clamp_hiccup(temp_hiccup_full)) != 24'(hiccup_base)))"
+ },
+ {
+  "id": "reg_file.781.SIB.1",
+  "line": 781,
+  "operator": "SIB",
+  "description": "hiccup_any -> clean_any",
+  "before": "|| (hiccup_any    && (temp_hiccup_full != 24'(hiccup_base)))",
+  "after": "|| (clean_any    && (temp_hiccup_full != 24'(hiccup_base)))"
+ },
+ {
+  "id": "reg_file.781.SIB.2",
+  "line": 781,
+  "operator": "SIB",
+  "description": "hiccup_any -> hiccup_all",
+  "before": "|| (hiccup_any    && (temp_hiccup_full != 24'(hiccup_base)))",
+  "after": "|| (hiccup_all    && (temp_hiccup_full != 24'(hiccup_base)))"
+ },
+ {
+  "id": "reg_file.781.CTD.3",
+  "line": 781,
+  "operator": "CTD",
+  "description": "drop the term '(clean_any && (temp_clean_full != 24'(cl'",
+  "before": "|| (hiccup_any    && (temp_hiccup_full != 24'(hiccup_base)))",
+  "after": "|| (hiccup_any    && (temp_hiccup_full != 24'(hiccup_base)));"
+ },
+ {
+  "id": "reg_file.782.AIM.57",
+  "line": 782,
+  "operator": "AIM",
+  "description": "off_change compares only the low two bytes of clean_run_target",
+  "before": "|| (clean_any     && (temp_clean_full  != 24'(clean_run_target)));",
+  "after": "|| (clean_any     && (temp_clean_full[15:0] != 16'(clean_run_target)));"
+ },
+ {
+  "id": "reg_file.782.AIM.91",
+  "line": 782,
+  "operator": "AIM",
+  "description": "off_change compares the clamped clean_run_target with the live value instead of the raw staged bytes",
+  "before": "|| (clean_any     && (temp_clean_full  != 24'(clean_run_target)));",
+  "after": "|| (clean_any     && (24'(clamp_clean_run(temp_clean_full)) != 24'(clean_run_target)));"
+ },
+ {
+  "id": "reg_file.782.SIB.1",
+  "line": 782,
+  "operator": "SIB",
+  "description": "clean_any -> clean_all",
+  "before": "|| (clean_any     && (temp_clean_full  != 24'(clean_run_target)));",
+  "after": "|| (clean_all     && (temp_clean_full  != 24'(clean_run_target)));"
+ },
+ {
+  "id": "reg_file.782.SIB.2",
+  "line": 782,
+  "operator": "SIB",
+  "description": "clean_any -> hiccup_any",
+  "before": "|| (clean_any     && (temp_clean_full  != 24'(clean_run_target)));",
+  "after": "|| (hiccup_any     && (temp_clean_full  != 24'(clean_run_target)));"
+ },
+ {
+  "id": "reg_file.802.AIM.104",
+  "line": 802,
+  "operator": "AIM",
+  "description": "The write-access key is not required when MAX_STRIKES is the only threshold written in the transaction",
+  "before": "threshold_reject = !unlock_armed",
+  "after": "threshold_reject = (!unlock_armed && !(temp_dirty[2] && temp_dirty[10:3] == 8'h00 && temp_dirty[1:0] == 2'b00))"
+ }
+]
+```
