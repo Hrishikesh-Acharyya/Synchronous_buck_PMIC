@@ -54,7 +54,7 @@ count.
 
 Once survivors are decided as `gap`, a second agent task writes the missing
 checkers (`tasks/close_gaps/`, rules in `tasks/close_gaps/RULES.md`). It works
-in a scratch folder outside the repository, sees only that module's checker
+in a scratch folder (`verif_automation/build/gap_closure/`, git-ignored), sees only that module's checker
 and testbench plus the shared checker helpers (never the RTL), and may only
 add: no RTL, no deleting or weakening earlier checkers, no `sva_pkg.sv` change
 without the designer's say. Editing an earlier checker is allowed only to
