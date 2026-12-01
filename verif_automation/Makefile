@@ -77,6 +77,13 @@ RECORD    ?= 1
 #           its reason
 AS        ?=
 WHY       ?=
+# RUN / APPROVE_EDITS: for the gap-closure steps - a scratch run's name (default:
+#           the newest for the module), and APPROVE_EDITS=1 to let make
+#           close_promote also apply the agent's edits to an existing checker
+RUN       ?=
+APPROVE_EDITS ?=
+# CLOSE_ARGS: the gap-closure settings as script options
+CLOSE_ARGS = --modules $(MODULE) $(if $(RUN),--run $(RUN)) $(NO_RECORD)
 # NO_RECORD: the option that leaves a run out of the records
 NO_RECORD = $(if $(filter 0,$(RECORD)),--no-record)
 
@@ -96,7 +103,8 @@ WRITE_ARGS = $(if $(MODULE),--modules $(MODULE)) $(if $(COUNT),--count $(COUNT))
              $(if $(DRY),--dry-run) $(if $(JOBS),--jobs $(JOBS)) $(NO_RECORD)
 
 .PHONY: help lint lint_report lint_evidence contract mutants mutants_check ai_check ai_mutants triage judge \
-        mutate decide drop status setup_check check_scripts
+        mutate decide drop status setup_check check_scripts \
+        close_gaps close_mutate close_show close_promote
 
 help:  ## list the commands
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z_]+:.*## / {printf "  %-21s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -179,6 +187,34 @@ decide:  ## record your decision on survivors: IDS=<id>,<id> AS=equivalent|accep
 #       the agent is shown what was withdrawn and does not write it again.
 drop:  ## withdraw AI-written mutants: IDS=<id>,<id> WHY="the reason"
 	@$(PYTHON) tools/mutation/record.py drop --ids "$(IDS)" --why "$(WHY)"
+
+# Gap closure - the AI step that writes the missing checkers for the survivors
+#   decided as gap (make decide AS=gap). One module at a time (MODULE= is
+#   required). The agent works in a scratch folder outside the repository and
+#   changes nothing in it; the rules are ai/tasks/close_gaps/RULES.md. In order:
+#     make close_gaps    the agent writes new checkers in scratch; a gate checks
+#                        them (lint, the testbench passes on the real RTL)
+#     make close_show    read what it wrote, any edit as a diff, any request
+#     make close_mutate  run the gap mutants against the scratch checkers (no AI)
+#     make close_promote copy the result into sva/ - the designer's call
+#     make mutate MODULE=<m> IDS=<ids>   verify on the real tree, as always
+#   Every step is logged to evidence/ai_runs/ and the module's record.
+close_gaps:  ## AI writes checkers for a module's gap survivors, in scratch (MODULE=, IDS=, MODEL=, EFFORT=, DRY=1)
+	@test -n "$(MODULE)" || { echo "MODULE=<module> is required"; exit 1; }
+	@$(PYTHON) ai/scripts/close_gaps.py run --modules $(MODULE) $(if $(IDS),--ids $(IDS)) $(AGENT_ARGS) \
+	  $(if $(DRY),--dry-run) $(NO_RECORD)
+
+close_show:  ## read the scratch run: summary, new checker files, diff of any edit (MODULE=, RUN=)
+	@test -n "$(MODULE)" || { echo "MODULE=<module> is required"; exit 1; }
+	@$(PYTHON) ai/scripts/close_gaps.py show $(CLOSE_ARGS)
+
+close_mutate:  ## run the gap mutants against the scratch checkers, no AI (MODULE=, RUN=, JOBS=)
+	@test -n "$(MODULE)" || { echo "MODULE=<module> is required"; exit 1; }
+	@$(PYTHON) ai/scripts/close_gaps.py mutate $(CLOSE_ARGS) $(if $(JOBS),--jobs $(JOBS))
+
+close_promote:  ## copy the scratch checkers into sva/ after you have read them (MODULE=, RUN=, APPROVE_EDITS=1)
+	@test -n "$(MODULE)" || { echo "MODULE=<module> is required"; exit 1; }
+	@$(PYTHON) ai/scripts/close_gaps.py promote $(CLOSE_ARGS) $(if $(APPROVE_EDITS),--approve-edits)
 
 # status: each module's record in a few lines - the score, and the survivors
 #         still to be decided or closed

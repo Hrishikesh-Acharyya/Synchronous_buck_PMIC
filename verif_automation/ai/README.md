@@ -50,6 +50,28 @@ count.
 | 4. judge the survivors | `make judge` | the agent gives a first opinion |
 | 5. decide each survivor | `make decide` | the designer |
 
+### Closing the gaps
+
+Once survivors are decided as `gap`, a second agent task writes the missing
+checkers (`tasks/close_gaps/`, rules in `tasks/close_gaps/RULES.md`). It works
+in a scratch folder outside the repository, sees only that module's checker
+and testbench plus the shared checker helpers (never the RTL), and may only
+add: no RTL, no deleting or weakening earlier checkers, no `sva_pkg.sv` change
+without the designer's say. Editing an earlier checker is allowed only to
+improve it and only applied with `APPROVE_EDITS=1`.
+
+| Step | Command | Who does it |
+|---|---|---|
+| 6. write checkers in scratch | `make close_gaps MODULE=<m>` | the agent; a deterministic gate checks lint and that the testbench passes on the real RTL |
+| 7. read the result | `make close_show MODULE=<m>` | the designer |
+| 8. run the gap mutants against them | `make close_mutate MODULE=<m>` | the tools, no AI |
+| 9. copy into `sva/` | `make close_promote MODULE=<m>` | the designer |
+| 10. verify on the real tree | `make mutate MODULE=<m> IDS=<ids>` | the tools, no AI |
+
+Every step is logged to `evidence/ai_runs/` and the module's record, rejected
+runs included. Gaps the testbench never stimulates are reported as
+`needs_stimulus`, not forced.
+
 Nothing in steps 1 or 4 writes a checker or a test, and nothing the agent
 says changes a score: the score comes from step 3 alone.
 

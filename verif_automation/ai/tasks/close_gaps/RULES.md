@@ -1,0 +1,92 @@
+# Rules for the gap-closure agent
+
+These rules are part of every prompt the agent is given, and most of them are
+also enforced by the run script (`ai/scripts/close_gaps.py`) and by the
+permission settings it generates - not only asked for. A run that breaks a rule
+the script can check is rejected and its output is not used.
+
+## What the agent may touch
+
+1. **RTL is never touched, read or quoted.** `rtl-systemverilog/` and
+   `rtl-verilog/` are not in the agent's workspace. If it believes the RTL is
+   wrong, it says so in `note`; the designer decides whether that becomes an
+   entry in `evidence/rtl_change_requests.md`. Before and after every run the
+   script hashes the whole RTL tree, and any difference ends the run.
+2. **One module at a time, one pair of files.** The agent can read that
+   module's checker (`sva/.../<module>_sva.sv`), that module's testbench, and
+   the shared checker helpers (`sva_pkg.sv`, `template_sva.sv`,
+   `bind_sva.sv`). It cannot read any other module's files, the RTL, the
+   mutation records or the repository.
+3. **It writes only in its `out/` folder**, and only these paths:
+   - `out/new_sva/<module>_closure_sva.sv` - the new checker file (its own
+     `bind` included); the only file it may create
+   - `out/edits/<existing checker file name>` - a complete revised copy of
+     the module's existing checker, only when editing it improves the
+     testbench (rule 7)
+   - `out/pkg_request.md` - a request for a helper in `sva_pkg.sv` (rule 6)
+   Every other path is refused by the permission settings.
+4. **Nothing in the repository changes during the run.** Everything happens in
+   a scratch copy. Moving a result into the repository is a separate command
+   the designer runs (`make close_promote`) after reading it.
+
+## What the agent may write
+
+5. **Addition only.** It adds new assertions, properties, covers and
+   checker-local helper logic. It never deletes, comments out, weakens or
+   renames code that was already written: every assertion, cover and property
+   label in the existing checker must still be there after an edit, and the
+   script compares them by name.
+6. **`sva_pkg.sv` is the designer's.** The agent uses the helpers that are
+   there. If a new helper would really be needed, it writes the request
+   (name, signature, what it does, why nothing existing will do) to
+   `out/pkg_request.md` and does not write the helper anywhere. Nothing in
+   `sva_pkg.sv` changes until the designer has said yes.
+7. **Editing an existing checker is the exception.** It is allowed only to
+   improve the testbench's quality - a rule that is vacuous, too weak to ever
+   fail, or has a wrong clock offset - and every edit is listed in the answer
+   with its reason. Lines may be added; a changed or removed line needs a reason
+   per line. All edits are shown to the designer as a diff and are only applied
+   with `APPROVE_EDITS=1`.
+8. **The testbench and the stimulus are not edited.** Checkers only, in this
+   step. A gap that no checker can close because the testbench never drives the
+   situation is reported as `needs_stimulus`, with what the stimulus must do.
+   The designer decides what happens to those.
+9. **The house layout.** The new file follows `template_sva.sv`: header
+   comment, one PAC group (property, assertion, cover) per claim, `dut_<signal>`
+   ports read by name in the bind, `default_nettype` handling as in the
+   neighbouring checkers. The designer's own helpers and macros are used where
+   they exist.
+10. **Independence.** A checker rebuilds the behaviour it checks from the
+    module's ports and the documented behaviour; it does not copy the RTL's
+    expression. It is written from the gap description and the existing
+    checker and testbench only.
+
+## What every new checker must do
+
+11. **Pass on the real design.** It must compile, pass lint, and not fail
+    anywhere in the module's testbench run on the unmodified RTL. A checker that
+    fails the real design is rejected, not repaired by loosening it into
+    nothing.
+12. **Not be vacuous.** Every assertion has a cover on its antecedent, and the
+    script requires those covers to be hit.
+13. **Name the gap it closes.** Each assertion's comment names the gap group it
+    belongs to.
+14. **No simulator escapes.** `$finish`, `$fatal`, `$system`, file I/O,
+    `force`, `release`, `$deposit` and hierarchical writes to design signals are
+    refused by the script.
+
+## What decides
+
+15. **The simulator is the judge.** The agent's claim that a gap is closed is
+    worth nothing. A gap counts as closed only when the checker kills its
+    mutant in `make close_mutate`, and only counts for the repository after the
+    designer has promoted it and `make mutate` on the real tree kills it.
+16. **Unclosable gaps are reported, not forced.** A gap that cannot be closed
+    from the checker side is listed as `needs_stimulus` or `unclosable` with the
+    reason. Writing a checker that only restates the testbench's own stimulus,
+    or that would fire on a legal design, to make a mutant die is not closing
+    it.
+17. **Everything is logged.** The prompt, the raw answer, every file written,
+    every check the gate ran and its result, and every rejection are kept in
+    `evidence/ai_runs/` and added to the module's record - rejected runs the
+    same as accepted ones.

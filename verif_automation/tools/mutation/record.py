@@ -387,6 +387,18 @@ def _history_row(r):
             + (f" ({', '.join(r['models'])})" if r.get("models") else "")
         result = f"{r['judged']} judged, {r['equivalent_high_confidence']} called equivalent with high confidence" \
             + (f"; `{r['run_record']}`" if r.get("run_record") else "")
+    elif r["kind"] == "closure":
+        what = "AI wrote checkers for the gaps" + (f" ({', '.join(r['models'])})" if r.get("models") else "")
+        result = _cell(f"scratch run {r['scratch_run']}: {r['groups']} gap groups, {r['written']} with a checker, "
+                       f"{r['needs_stimulus']} needing stimulus; gate {'passed' if r['gate_passed'] else 'FAILED'}"
+                       + (f"; `{r['run_record']}`" if r.get("run_record") else ""))
+    elif r["kind"] == "closure_mutate":
+        what = "gap mutants run against the new checkers (scratch)"
+        result = _cell(f"scratch run {r['scratch_run']}: killed {', '.join(r['killed']) or 'none'}; "
+                       f"still alive {', '.join(r['alive']) or 'none'}")
+    elif r["kind"] == "closure_promote":
+        what = "designer promoted the new checkers"
+        result = _cell(f"scratch run {r['scratch_run']}: {', '.join(r['files'])}")
     elif r["kind"] == "withdrawn":
         what = "designer withdrew AI-written mutants"
         result = _cell(f"{', '.join(r['mutants'])} - {r['reason']}")
