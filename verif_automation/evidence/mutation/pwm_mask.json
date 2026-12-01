@@ -442,6 +442,68 @@
     "pwm_mask.84.VNG.1"
    ],
    "alive": []
+  },
+  {
+   "n": 25,
+   "kind": "closure_mutate",
+   "date": "2026-12-02",
+   "time": "00:17",
+   "commit": "6161291",
+   "uncommitted": false,
+   "scratch_run": "2026-12-01_230346_close_gaps",
+   "killed": [
+    "pwm_mask.65.BDL.1",
+    "pwm_mask.65.CSK.1",
+    "pwm_mask.67.CST.1",
+    "pwm_mask.67.SDL.1",
+    "pwm_mask.68.CST.1",
+    "pwm_mask.68.SDL.1",
+    "pwm_mask.118.CSK.1",
+    "pwm_mask.120.SDL.1",
+    "pwm_mask.78.AOR.1",
+    "pwm_mask.78.CST.2",
+    "pwm_mask.78.STK.2",
+    "pwm_mask.78.VNG.1",
+    "pwm_mask.76.AIM.4",
+    "pwm_mask.85.AIM.10",
+    "pwm_mask.84.AIM.1",
+    "pwm_mask.84.VNG.1"
+   ],
+   "alive": []
+  },
+  {
+   "n": 26,
+   "kind": "closure_promote",
+   "date": "2026-12-02",
+   "time": "00:19",
+   "commit": "6161291",
+   "uncommitted": true,
+   "scratch_run": "2026-12-01_230346_close_gaps",
+   "files": [
+    "sva/protect/pwm_mask_sva.sv",
+    "tb/protect/pwm_mask_tb.sv"
+   ]
+  },
+  {
+   "n": 27,
+   "kind": "mutation",
+   "date": "2026-12-02",
+   "time": "00:22",
+   "commit": "6161291",
+   "uncommitted": true,
+   "scope": "every mutant of the module",
+   "mutants": 71,
+   "counts": {
+    "killed": 55,
+    "lint": 10,
+    "survived": 6
+   },
+   "score": "91.5%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_pwm_mask": 2.7774300575256348
+   }
   }
  ],
  "mutants": {
@@ -450,6 +512,20 @@
     {
      "run": 4,
      "status": "survived"
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_short_pulses_pass +2",
+     "killed_by": {
+      "assertions": [
+       "a_short_pulses_pass",
+       "a_gc4_stuck_high_stays_cut",
+       "a_pwm_out_cannot_go_back_up_once_truncated"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -492,6 +568,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_long_pulses_truncated +2",
+     "killed_by": {
+      "assertions": [
+       "a_long_pulses_truncated",
+       "a_gc4_stuck_high_stays_cut",
+       "a_pwm_out_cannot_go_back_up_once_truncated"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -519,6 +609,21 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_counter_0_in_low_phase +3",
+     "killed_by": {
+      "assertions": [
+       "a_counter_0_in_low_phase",
+       "a_gc2_pulse_passes_to_ceiling",
+       "a_short_pulses_pass",
+       "a_pwm_out_cannot_go_back_up_once_truncated"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -538,6 +643,19 @@
     {
      "run": 4,
      "status": "survived"
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_long_pulses_truncated +1",
+     "killed_by": {
+      "assertions": [
+       "a_long_pulses_truncated",
+       "a_gc3_lowered_ceiling_cuts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -585,6 +703,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_gc2_pulse_passes_to_ceiling +1",
+     "killed_by": {
+      "assertions": [
+       "a_gc2_pulse_passes_to_ceiling",
+       "a_short_pulses_pass"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -603,6 +734,10 @@
    "outcomes": [
     {
      "run": 4,
+     "status": "survived"
+    },
+    {
+     "run": 27,
      "status": "survived"
     }
    ],
@@ -645,6 +780,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_counter_0_in_low_phase +1",
+     "killed_by": {
+      "assertions": [
+       "a_counter_0_in_low_phase",
+       "a_gc2_pulse_passes_to_ceiling"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -663,6 +811,10 @@
    "outcomes": [
     {
      "run": 4,
+     "status": "survived"
+    },
+    {
+     "run": 27,
      "status": "survived"
     }
    ],
@@ -697,6 +849,10 @@
     {
      "run": 4,
      "status": "survived"
+    },
+    {
+     "run": 27,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -730,6 +886,19 @@
     {
      "run": 4,
      "status": "survived"
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_long_pulses_truncated +1",
+     "killed_by": {
+      "assertions": [
+       "a_long_pulses_truncated",
+       "a_gc3_lowered_ceiling_cuts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -779,6 +948,22 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_gc2_pulse_passes_to_ceiling +4",
+     "killed_by": {
+      "assertions": [
+       "a_gc2_pulse_passes_to_ceiling",
+       "a_short_pulses_pass",
+       "a_pwm_out_cannot_go_back_up_once_truncated",
+       "a_mask_doesnt_produce_pwm",
+       "a_gc1_reset_rearms_pulse"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -806,6 +991,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_counter_0_in_low_phase +1",
+     "killed_by": {
+      "assertions": [
+       "a_counter_0_in_low_phase",
+       "a_gc2_pulse_passes_to_ceiling"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -822,6 +1020,20 @@
     {
      "run": 4,
      "status": "survived"
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_gc1_reset_clears_counter +2",
+     "killed_by": {
+      "assertions": [
+       "a_gc1_reset_clears_counter",
+       "a_gc1_reset_rearms_pulse",
+       "a_gc2_pulse_passes_to_ceiling"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -858,6 +1070,20 @@
     {
      "run": 4,
      "status": "survived"
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_gc1_reset_clears_counter +2",
+     "killed_by": {
+      "assertions": [
+       "a_gc1_reset_clears_counter",
+       "a_gc1_reset_rearms_pulse",
+       "a_gc2_pulse_passes_to_ceiling"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -895,6 +1121,20 @@
      "run": 4,
      "status": "covers",
      "detail": "hit 4 SVA covers, the unmutated run 6"
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_gc2_pulse_cut_after_ceiling +2",
+     "killed_by": {
+      "assertions": [
+       "a_gc2_pulse_cut_after_ceiling",
+       "a_gc4_stuck_high_stays_cut",
+       "a_gc3_lowered_ceiling_cuts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -912,6 +1152,21 @@
      "run": 4,
      "status": "covers",
      "detail": "hit 4 SVA covers, the unmutated run 6"
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_gc2_pulse_cut_after_ceiling +3",
+     "killed_by": {
+      "assertions": [
+       "a_gc2_pulse_cut_after_ceiling",
+       "a_gc4_stuck_high_stays_cut",
+       "a_gc1_reset_clears_counter",
+       "a_gc3_lowered_ceiling_cuts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -928,6 +1183,19 @@
     {
      "run": 4,
      "status": "survived"
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_gc1_reset_clears_counter +1",
+     "killed_by": {
+      "assertions": [
+       "a_gc1_reset_clears_counter",
+       "a_gc2_pulse_passes_to_ceiling"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -964,6 +1232,19 @@
     {
      "run": 4,
      "status": "survived"
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_gc1_reset_clears_counter +1",
+     "killed_by": {
+      "assertions": [
+       "a_gc1_reset_clears_counter",
+       "a_gc2_pulse_passes_to_ceiling"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1000,6 +1281,20 @@
     {
      "run": 4,
      "status": "survived"
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_gc1_reset_rearms_pulse +2",
+     "killed_by": {
+      "assertions": [
+       "a_gc1_reset_rearms_pulse",
+       "a_gc2_pulse_passes_to_ceiling",
+       "a_pwm_out_cannot_go_back_up_once_truncated"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1037,6 +1332,11 @@
      "run": 4,
      "status": "lint",
      "detail": "make lint: WIDTHTRUNC"
+    },
+    {
+     "run": 27,
+     "status": "lint",
+     "detail": "make lint: WIDTHTRUNC"
     }
    ],
    "judgements": [],
@@ -1053,6 +1353,20 @@
     {
      "run": 4,
      "status": "survived"
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_gc1_reset_rearms_pulse +2",
+     "killed_by": {
+      "assertions": [
+       "a_gc1_reset_rearms_pulse",
+       "a_gc2_pulse_passes_to_ceiling",
+       "a_pwm_out_cannot_go_back_up_once_truncated"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1090,6 +1404,11 @@
      "run": 4,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 27,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
@@ -1114,6 +1433,21 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_counter_0_in_low_phase +3",
+     "killed_by": {
+      "assertions": [
+       "a_counter_0_in_low_phase",
+       "a_gc2_pulse_cut_after_ceiling",
+       "a_gc4_stuck_high_stays_cut",
+       "a_gc3_lowered_ceiling_cuts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1131,6 +1465,20 @@
      "run": 4,
      "status": "covers",
      "detail": "hit 4 SVA covers, the unmutated run 6"
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_gc2_pulse_cut_after_ceiling +2",
+     "killed_by": {
+      "assertions": [
+       "a_gc2_pulse_cut_after_ceiling",
+       "a_gc4_stuck_high_stays_cut",
+       "a_gc3_lowered_ceiling_cuts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1151,6 +1499,21 @@
      "killed_by": {
       "assertions": [
        "a_counter_0_in_low_phase"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_counter_0_in_low_phase +3",
+     "killed_by": {
+      "assertions": [
+       "a_counter_0_in_low_phase",
+       "a_gc2_pulse_passes_to_ceiling",
+       "a_short_pulses_pass",
+       "a_pwm_out_cannot_go_back_up_once_truncated"
       ],
       "tests": [],
       "checks": 0
@@ -1181,6 +1544,22 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_counter_0_in_low_phase +4",
+     "killed_by": {
+      "assertions": [
+       "a_counter_0_in_low_phase",
+       "a_gc2_pulse_cut_after_ceiling",
+       "a_gc4_stuck_high_stays_cut",
+       "a_long_pulses_truncated",
+       "a_pwm_out_cannot_go_back_up_once_truncated"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1198,6 +1577,20 @@
      "run": 4,
      "status": "covers",
      "detail": "hit 4 SVA covers, the unmutated run 6"
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_gc2_pulse_cut_after_ceiling +2",
+     "killed_by": {
+      "assertions": [
+       "a_gc2_pulse_cut_after_ceiling",
+       "a_gc4_stuck_high_stays_cut",
+       "a_gc3_lowered_ceiling_cuts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1222,6 +1615,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_gc2_pulse_passes_to_ceiling +1",
+     "killed_by": {
+      "assertions": [
+       "a_gc2_pulse_passes_to_ceiling",
+       "a_short_pulses_pass"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1239,6 +1645,11 @@
      "run": 4,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 27,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
@@ -1254,6 +1665,11 @@
    "outcomes": [
     {
      "run": 4,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 27,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
     }
@@ -1276,6 +1692,20 @@
      "killed_by": {
       "assertions": [
        "a_long_pulses_truncated"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_long_pulses_truncated +2",
+     "killed_by": {
+      "assertions": [
+       "a_long_pulses_truncated",
+       "a_gc2_pulse_cut_after_ceiling",
+       "a_gc4_stuck_high_stays_cut"
       ],
       "tests": [],
       "checks": 0
@@ -1304,6 +1734,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_gc2_pulse_passes_to_ceiling +1",
+     "killed_by": {
+      "assertions": [
+       "a_gc2_pulse_passes_to_ceiling",
+       "a_short_pulses_pass"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1320,6 +1763,18 @@
     {
      "run": 4,
      "status": "survived"
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_gc2_pulse_passes_to_ceiling",
+     "killed_by": {
+      "assertions": [
+       "a_gc2_pulse_passes_to_ceiling"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1357,6 +1812,20 @@
      "run": 4,
      "status": "covers",
      "detail": "hit 4 SVA covers, the unmutated run 6"
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_gc2_pulse_cut_after_ceiling +2",
+     "killed_by": {
+      "assertions": [
+       "a_gc2_pulse_cut_after_ceiling",
+       "a_gc4_stuck_high_stays_cut",
+       "a_gc3_lowered_ceiling_cuts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1373,6 +1842,18 @@
     {
      "run": 4,
      "status": "survived"
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_gc2_pulse_passes_to_ceiling",
+     "killed_by": {
+      "assertions": [
+       "a_gc2_pulse_passes_to_ceiling"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1410,6 +1891,20 @@
      "run": 4,
      "status": "covers",
      "detail": "hit 4 SVA covers, the unmutated run 6"
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_gc2_pulse_cut_after_ceiling +2",
+     "killed_by": {
+      "assertions": [
+       "a_gc2_pulse_cut_after_ceiling",
+       "a_gc4_stuck_high_stays_cut",
+       "a_gc3_lowered_ceiling_cuts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1427,6 +1922,20 @@
      "run": 4,
      "status": "covers",
      "detail": "hit 4 SVA covers, the unmutated run 6"
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_gc2_pulse_cut_after_ceiling +2",
+     "killed_by": {
+      "assertions": [
+       "a_gc2_pulse_cut_after_ceiling",
+       "a_gc4_stuck_high_stays_cut",
+       "a_gc3_lowered_ceiling_cuts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1443,6 +1952,18 @@
     {
      "run": 4,
      "status": "survived"
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_gc2_pulse_passes_to_ceiling",
+     "killed_by": {
+      "assertions": [
+       "a_gc2_pulse_passes_to_ceiling"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1479,6 +2000,18 @@
     {
      "run": 4,
      "status": "survived"
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_gc2_pulse_passes_to_ceiling",
+     "killed_by": {
+      "assertions": [
+       "a_gc2_pulse_passes_to_ceiling"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1523,6 +2056,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_gc2_pulse_passes_to_ceiling +1",
+     "killed_by": {
+      "assertions": [
+       "a_gc2_pulse_passes_to_ceiling",
+       "a_short_pulses_pass"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1540,6 +2086,11 @@
      "run": 4,
      "status": "lint",
      "detail": "make lint: WIDTHTRUNC"
+    },
+    {
+     "run": 27,
+     "status": "lint",
+     "detail": "make lint: WIDTHTRUNC"
     }
    ],
    "judgements": [],
@@ -1555,6 +2106,10 @@
    "outcomes": [
     {
      "run": 4,
+     "status": "survived"
+    },
+    {
+     "run": 27,
      "status": "survived"
     }
    ],
@@ -1594,6 +2149,21 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_long_pulses_truncated +3",
+     "killed_by": {
+      "assertions": [
+       "a_long_pulses_truncated",
+       "a_gc2_pulse_cut_after_ceiling",
+       "a_gc4_stuck_high_stays_cut",
+       "a_gc3_lowered_ceiling_cuts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1609,6 +2179,10 @@
    "outcomes": [
     {
      "run": 4,
+     "status": "survived"
+    },
+    {
+     "run": 27,
      "status": "survived"
     }
    ],
@@ -1655,6 +2229,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_short_pulses_pass +2",
+     "killed_by": {
+      "assertions": [
+       "a_short_pulses_pass",
+       "a_gc4_stuck_high_stays_cut",
+       "a_pwm_out_cannot_go_back_up_once_truncated"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1670,6 +2258,10 @@
    "outcomes": [
     {
      "run": 4,
+     "status": "survived"
+    },
+    {
+     "run": 27,
      "status": "survived"
     }
    ],
@@ -1701,6 +2293,20 @@
     {
      "run": 4,
      "status": "survived"
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_short_pulses_pass +2",
+     "killed_by": {
+      "assertions": [
+       "a_short_pulses_pass",
+       "a_gc4_stuck_high_stays_cut",
+       "a_pwm_out_cannot_go_back_up_once_truncated"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1739,6 +2345,21 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_long_pulses_truncated +3",
+     "killed_by": {
+      "assertions": [
+       "a_long_pulses_truncated",
+       "a_gc2_pulse_cut_after_ceiling",
+       "a_gc4_stuck_high_stays_cut",
+       "a_gc3_lowered_ceiling_cuts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1759,6 +2380,21 @@
      "killed_by": {
       "assertions": [
        "a_long_pulses_truncated"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_long_pulses_truncated +3",
+     "killed_by": {
+      "assertions": [
+       "a_long_pulses_truncated",
+       "a_gc2_pulse_cut_after_ceiling",
+       "a_gc4_stuck_high_stays_cut",
+       "a_gc3_lowered_ceiling_cuts"
       ],
       "tests": [],
       "checks": 0
@@ -1787,6 +2423,21 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_counter_0_in_low_phase +3",
+     "killed_by": {
+      "assertions": [
+       "a_counter_0_in_low_phase",
+       "a_gc2_pulse_passes_to_ceiling",
+       "a_short_pulses_pass",
+       "a_pwm_out_cannot_go_back_up_once_truncated"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1811,6 +2462,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_counter_0_in_low_phase +1",
+     "killed_by": {
+      "assertions": [
+       "a_counter_0_in_low_phase",
+       "a_gc2_pulse_passes_to_ceiling"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1831,6 +2495,19 @@
      "killed_by": {
       "assertions": [
        "a_counter_0_in_low_phase"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_counter_0_in_low_phase +1",
+     "killed_by": {
+      "assertions": [
+       "a_counter_0_in_low_phase",
+       "a_gc2_pulse_passes_to_ceiling"
       ],
       "tests": [],
       "checks": 0
@@ -1860,6 +2537,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_gc2_pulse_passes_to_ceiling +2",
+     "killed_by": {
+      "assertions": [
+       "a_gc2_pulse_passes_to_ceiling",
+       "a_short_pulses_pass",
+       "a_pwm_out_cannot_go_back_up_once_truncated"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1875,6 +2566,11 @@
    "outcomes": [
     {
      "run": 4,
+     "status": "lint",
+     "detail": "make lint: WIDTHTRUNC"
+    },
+    {
+     "run": 27,
      "status": "lint",
      "detail": "make lint: WIDTHTRUNC"
     }
@@ -1896,6 +2592,20 @@
      "detail": "assertion a_short_pulses_pass +1",
      "killed_by": {
       "assertions": [
+       "a_short_pulses_pass",
+       "a_pwm_out_cannot_go_back_up_once_truncated"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_gc2_pulse_passes_to_ceiling +2",
+     "killed_by": {
+      "assertions": [
+       "a_gc2_pulse_passes_to_ceiling",
        "a_short_pulses_pass",
        "a_pwm_out_cannot_go_back_up_once_truncated"
       ],
@@ -1927,6 +2637,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_mask_doesnt_produce_pwm +2",
+     "killed_by": {
+      "assertions": [
+       "a_mask_doesnt_produce_pwm",
+       "a_gc2_pulse_passes_to_ceiling",
+       "a_short_pulses_pass"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1943,6 +2667,18 @@
     {
      "run": 4,
      "status": "survived"
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_pwm_out_low_on_reset",
+     "killed_by": {
+      "assertions": [
+       "a_pwm_out_low_on_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1987,6 +2723,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_gc2_pulse_passes_to_ceiling +2",
+     "killed_by": {
+      "assertions": [
+       "a_gc2_pulse_passes_to_ceiling",
+       "a_short_pulses_pass",
+       "a_gc1_reset_rearms_pulse"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -2007,6 +2757,21 @@
      "killed_by": {
       "assertions": [
        "a_short_pulses_pass"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_gc2_pulse_passes_to_ceiling +3",
+     "killed_by": {
+      "assertions": [
+       "a_gc2_pulse_passes_to_ceiling",
+       "a_short_pulses_pass",
+       "a_pwm_out_low_on_reset",
+       "a_gc1_reset_rearms_pulse"
       ],
       "tests": [],
       "checks": 0
@@ -2035,6 +2800,18 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_pwm_out_low_on_reset",
+     "killed_by": {
+      "assertions": [
+       "a_pwm_out_low_on_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -2051,6 +2828,18 @@
     {
      "run": 4,
      "status": "survived"
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_pwm_out_low_on_reset",
+     "killed_by": {
+      "assertions": [
+       "a_pwm_out_low_on_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -2095,6 +2884,18 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_mask_doesnt_produce_pwm",
+     "killed_by": {
+      "assertions": [
+       "a_mask_doesnt_produce_pwm"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -2110,6 +2911,11 @@
    "outcomes": [
     {
      "run": 4,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 27,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
     }
@@ -2133,6 +2939,21 @@
       "assertions": [
        "a_mask_doesnt_produce_pwm",
        "a_short_pulses_pass"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_mask_doesnt_produce_pwm +3",
+     "killed_by": {
+      "assertions": [
+       "a_mask_doesnt_produce_pwm",
+       "a_gc2_pulse_passes_to_ceiling",
+       "a_short_pulses_pass",
+       "a_gc1_reset_rearms_pulse"
       ],
       "tests": [],
       "checks": 0
@@ -2163,6 +2984,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_gc2_pulse_passes_to_ceiling +7",
+     "killed_by": {
+      "assertions": [
+       "a_gc2_pulse_passes_to_ceiling",
+       "a_short_pulses_pass",
+       "a_long_pulses_truncated",
+       "a_gc2_pulse_cut_after_ceiling",
+       "a_gc4_stuck_high_stays_cut",
+       "a_pwm_out_cannot_go_back_up_once_truncated",
+       "a_gc1_reset_rearms_pulse",
+       "a_gc3_lowered_ceiling_cuts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -2188,6 +3028,22 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_mask_doesnt_produce_pwm +4",
+     "killed_by": {
+      "assertions": [
+       "a_mask_doesnt_produce_pwm",
+       "a_long_pulses_truncated",
+       "a_gc2_pulse_cut_after_ceiling",
+       "a_gc4_stuck_high_stays_cut",
+       "a_gc3_lowered_ceiling_cuts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -2203,6 +3059,11 @@
    "outcomes": [
     {
      "run": 4,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 27,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
     }
@@ -2229,6 +3090,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_gc2_pulse_passes_to_ceiling +2",
+     "killed_by": {
+      "assertions": [
+       "a_gc2_pulse_passes_to_ceiling",
+       "a_short_pulses_pass",
+       "a_gc1_reset_rearms_pulse"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -2246,6 +3121,11 @@
      "run": 4,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 27,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
@@ -2261,6 +3141,11 @@
    "outcomes": [
     {
      "run": 4,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 27,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
     }
@@ -2286,6 +3171,25 @@
        "a_short_pulses_pass",
        "a_long_pulses_truncated",
        "a_pwm_out_cannot_go_back_up_once_truncated"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_mask_doesnt_produce_pwm +8",
+     "killed_by": {
+      "assertions": [
+       "a_mask_doesnt_produce_pwm",
+       "a_gc2_pulse_passes_to_ceiling",
+       "a_short_pulses_pass",
+       "a_long_pulses_truncated",
+       "a_gc2_pulse_cut_after_ceiling",
+       "a_gc4_stuck_high_stays_cut",
+       "a_pwm_out_cannot_go_back_up_once_truncated",
+       "a_gc1_reset_rearms_pulse"
       ],
       "tests": [],
       "checks": 0

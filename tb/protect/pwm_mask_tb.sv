@@ -66,6 +66,10 @@ logic rst_n = 1'b1;
 //          startup; here it is a fixed signal, small enough that the
 //          boundary cases are a handful of clocks.
 localparam int CEILING = 6;
+// HIGH_CEILING: a ceiling above half the counter range, used by the
+//               stuck-high group so a counter that flips or wraps lands
+//               back below it.
+localparam int HIGH_CEILING = 3 * (1 << (ON_TIME_W - 2));
 logic [ON_TIME_W-1:0] max_on_counts = ON_TIME_W'(CEILING);
 logic pwm_sync = 1'b0;
 // pwm_out: driven by the DUT and not read in this scope - the properties read
@@ -214,6 +218,77 @@ task automatic drive_pulse(input int high_clks, input int low_clks);
 endtask
 
 
+task automatic drive_pulse_reset_mid(input int high_clks, input int reset_clks,
+                                     input int high_after, input int low_clks);
+
+    /*
+    Purpose:
+    ---
+    drive_pulse_reset_mid: raises pwm_sync, applies reset after high_clks
+    clocks with the pulse still high, holds it reset_clks clocks and releases
+    it with pwm_sync still high, then keeps the pulse up for high_after more
+    clocks before the low phase. rst_n is high on entry, so the fall is a
+    genuine negedge.
+    */
+
+    #(DRIVE_OFFSET_NS) pwm_sync = 1'b1;
+    repeat (high_clks) @(posedge clk);
+    #(DRIVE_OFFSET_NS) rst_n = 1'b0;
+    repeat (reset_clks) @(posedge clk);
+    #(DRIVE_OFFSET_NS) rst_n = 1'b1;
+    repeat (high_after) @(posedge clk);
+    #(DRIVE_OFFSET_NS) pwm_sync = 1'b0;
+    repeat (low_clks) @(posedge clk);
+
+endtask
+
+
+task automatic drive_pulse_lower_ceiling(input logic [ON_TIME_W-1:0] start_ceiling, input int high_clks,
+                                         input logic [ON_TIME_W-1:0] new_ceiling, input int high_after,
+                                         input int low_clks);
+
+    /*
+    Purpose:
+    ---
+    drive_pulse_lower_ceiling: one pulse started under start_ceiling. After
+    high_clks clocks, with the count still below start_ceiling, the ceiling is
+    lowered to new_ceiling - below the count already elapsed - and the pulse
+    is held high for high_after more clocks. The ceiling goes back to CEILING
+    with the low phase.
+    */
+
+    #(DRIVE_OFFSET_NS) max_on_counts = start_ceiling;
+    pwm_sync = 1'b1;
+    repeat (high_clks) @(posedge clk);
+    #(DRIVE_OFFSET_NS) max_on_counts = new_ceiling;
+    repeat (high_after) @(posedge clk);
+    #(DRIVE_OFFSET_NS) pwm_sync = 1'b0;
+    max_on_counts = ON_TIME_W'(CEILING);
+    repeat (low_clks) @(posedge clk);
+
+endtask
+
+
+task automatic drive_pulse_stuck_high(input logic [ON_TIME_W-1:0] ceiling, input int high_clks, input int low_clks);
+
+    /*
+    Purpose:
+    ---
+    drive_pulse_stuck_high: one pulse held high for high_clks clocks under the
+    given ceiling, long enough to outlast the counter range. The ceiling goes
+    back to CEILING with the low phase.
+    */
+
+    #(DRIVE_OFFSET_NS) max_on_counts = ceiling;
+    pwm_sync = 1'b1;
+    repeat (high_clks) @(posedge clk);
+    #(DRIVE_OFFSET_NS) pwm_sync = 1'b0;
+    max_on_counts = ON_TIME_W'(CEILING);
+    repeat (low_clks) @(posedge clk);
+
+endtask
+
+
 initial begin
 
     /*
@@ -315,6 +390,47 @@ initial begin
      */
 
     drive_pulse (3*CEILING, 4);
+
+    /*
+     Group 7: reset in the middle of a pulse, released with pwm_sync high.
+     ---
+     Closes gap group 1. First the reset lands at three clocks into a pulse,
+     with pwm_out high and run_counter part way up; then at CEILING+4 clocks,
+     after the pulse has been cut and pulse_allowed cleared. Both times reset
+     is released with pwm_sync still high, so the run counter must be back at
+     zero, pwm_out low during reset, and the pulse must be re-armed and come
+     out on the next edge. Exercises a_gc1_reset_clears_counter,
+     a_gc1_reset_rearms_pulse and a_pwm_out_low_on_reset.
+     */
+
+    drive_pulse_reset_mid(3, RESET_CLKS, 3, 4);
+    drive_pulse_reset_mid(CEILING + 4, RESET_CLKS, CEILING + 4, 4);
+
+    /*
+     Group 8: ceiling lowered below the elapsed count mid-pulse.
+     ---
+     Closes gap group 3. The pulse starts under a ceiling of CEILING+4; after
+     CEILING clocks the ceiling is written down to 2, below the count already
+     elapsed, as a MAX_ON write during soft start would do. The pulse must be
+     cut two edges later. Exercises a_gc3_lowered_ceiling_cuts and
+     a_long_pulses_truncated.
+     */
+
+    drive_pulse_lower_ceiling(ON_TIME_W'(CEILING + 4), CEILING, ON_TIME_W'(2), CEILING, 4);
+
+    /*
+     Group 9: input stuck high past the counter range, ceiling above half range.
+     ---
+     Closes gap groups 2 and 4. The ceiling is HIGH_CEILING, above half the
+     counter range, and pwm_sync stays high for one full counter range plus
+     eight clocks. The pulse must be cut at HIGH_CEILING+1 clocks and stay cut:
+     a counter that wraps, or that flips to its complement, would land back
+     below the ceiling and give a second turn-on. Exercises
+     a_gc4_stuck_high_stays_cut, a_gc2_pulse_passes_to_ceiling and
+     a_gc2_pulse_cut_after_ceiling.
+     */
+
+    drive_pulse_stuck_high(ON_TIME_W'(HIGH_CEILING),(1 << ON_TIME_W) + 8, 4);
 
 
     finish_run("normal end");
