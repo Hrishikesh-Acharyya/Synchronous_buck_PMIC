@@ -1,0 +1,86 @@
+[
+ {
+  "proposal": {
+   "line": 293,
+   "before": [
+    "    else if (rd_first) timestamp_snap <= timestamp_ms;"
+   ],
+   "after": [
+    "    else if (rd_first && addr == ADDR_TIME_0) timestamp_snap <= timestamp_ms;"
+   ],
+   "category": "wrong_event",
+   "description": "The timestamp snapshot is taken only when a read transaction starts at TIME_0, not at the start of any read",
+   "reason": "A read sweep that begins at a lower address (e.g. 0x10) and runs through 0x18-0x1A uses a stale snapshot from an earlier TIME_0-started read instead of one frozen at its own start."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.293.AIM.85"
+ },
+ {
+  "proposal": {
+   "line": 549,
+   "before": [
+    "    ADDR_STRIKE_LEVEL :  rdata   = 8'(strike_level);"
+   ],
+   "after": [
+    "    ADDR_STRIKE_LEVEL :  rdata   = 8'(max_strikes);"
+   ],
+   "category": "field",
+   "description": "STRIKE_LEVEL telemetry returns the committed strike limit instead of the live strike level",
+   "reason": "Reading 0x12 shows the configured max_strikes rather than the current strike count, so the host cannot see strikes accumulate."
+  },
+  "accepted": false,
+  "why": "make lint already catches it: make lint: UNUSEDSIGNAL"
+ },
+ {
+  "proposal": {
+   "line": 430,
+   "before": [
+    "    else if (input_max_strikes > 8'(MAX_STRIKES_DEFAULT)) clamp_max_strikes = STRIKE_W'(MAX_STRIKES_DEFAULT);"
+   ],
+   "after": [
+    "    else if (input_max_strikes > 8'(MAX_STRIKES_DEFAULT)) clamp_max_strikes = STRIKE_W'(1);"
+   ],
+   "category": "boundary",
+   "description": "An over-range MAX_STRIKES write saturates to a single strike instead of the default limit",
+   "reason": "Writing a MAX_STRIKES above the default with the key armed makes max_strikes read back 1 instead of the default, so the converter latches off after one strike."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.430.AIM.86"
+ },
+ {
+  "proposal": {
+   "line": 398,
+   "before": [
+    "  else if (input_trip_run>8'(WINDOW_RUN)) clamp_trip_run = TRIP_W'(WINDOW_RUN);"
+   ],
+   "after": [
+    "  else if (input_trip_run>8'(WINDOW_RUN)) clamp_trip_run = TRIP_W'(TRIP_RUN_DEFAULT);"
+   ],
+   "category": "boundary",
+   "description": "An over-range TRIP_RUN write saturates to the default run threshold instead of the window depth",
+   "reason": "A committed TRIP_RUN above WINDOW_RUN reads back and acts as the default threshold rather than the deepest reachable one."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.398.AIM.87"
+ },
+ {
+  "proposal": {
+   "line": 854,
+   "before": [
+    "  else if (integrity_OK && |temp_dirty) begin"
+   ],
+   "after": [
+    "  else if (integrity_OK && (|temp_dirty[10:4] || |temp_dirty[2:0])) begin"
+   ],
+   "category": "missing_case",
+   "description": "The 'a threshold was written' test ignores the MAX_ON dirty bit, so a MAX_ON-only transaction is neither committed nor flagged",
+   "reason": "A transaction that writes only MAX_ON with the unlock armed leaves max_on_limit unchanged, and without the key it does not set write_rejected."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.854.AIM.88"
+ }
+]

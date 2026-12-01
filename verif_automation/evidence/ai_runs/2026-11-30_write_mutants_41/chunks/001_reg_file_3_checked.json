@@ -1,0 +1,40 @@
+[
+ {
+  "proposal": {
+   "line": 994,
+   "before": [
+    "        scratch_pending <= 1'b0;"
+   ],
+   "after": [
+    "        if (!(wr_en && (addr == ADDR_SCRATCH))) scratch_pending <= 1'b0;"
+   ],
+   "category": "priority",
+   "description": "A SCRATCH write landing on the same clock as the end-of-transaction clear keeps scratch_pending set instead of losing to the clear",
+   "reason": "Where a SCRATCH write strobe coincides with txn_abort or integrity_OK, the staged value stays pending past the transaction, so a later validated transaction commits it into SCRATCH and the readback changes."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.994.AIM.323"
+ },
+ {
+  "proposal": {
+   "line": 992,
+   "before": [
+    "        en_pending     <= 1'b0;",
+    "        en_pending_val <= 1'b0;"
+   ],
+   "after": [
+    "        if (!(wr_en && (addr == ADDR_CONTROL))) begin",
+    "            en_pending     <= 1'b0;",
+    "            en_pending_val <= 1'b0;",
+    "        end"
+   ],
+   "category": "priority",
+   "description": "A CONTROL write landing on the same clock as the end-of-transaction clear no longer loses to the clear, so a stale pending enable/disable intent survives",
+   "reason": "If a CONTROL write strobe coincides with txn_abort or integrity_OK, the en_pending flag from the earlier transaction is not cleared, so it can commit into spi_enable in a later validated transaction and shows in CONTROL bit 2."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.992.AIM.324"
+ }
+]

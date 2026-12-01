@@ -1,0 +1,70 @@
+[
+ {
+  "proposal": {
+   "line": 324,
+   "before": [
+    "    else if (integrity_OK) wd_mark <= timestamp_ms;"
+   ],
+   "after": [
+    "    else if (integrity_OK || rd_first) wd_mark <= timestamp_ms;"
+   ],
+   "category": "wrong_event",
+   "description": "Watchdog proof-of-life is also taken from the start of a read transaction, not only from a CRC-validated write",
+   "reason": "Reads carry no CRC and must not feed the watchdog. With the veto held, a host that only polls reads keeps postponing the watchdog release, so spi_enable and wd_restored never change when they should."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.324.AIM.116"
+ },
+ {
+  "proposal": {
+   "line": 854,
+   "before": [
+    "  else if (integrity_OK && |temp_dirty) begin"
+   ],
+   "after": [
+    "  else if (integrity_OK && |{temp_dirty[10:7], temp_dirty[3:0]}) begin"
+   ],
+   "category": "missing_case",
+   "description": "The 'a threshold was written' test ignores the HICCUP dirty bits, so a hiccup_base-only transaction is neither committed nor flagged",
+   "reason": "A transaction writing only HICCUP_0..2 with the key armed no longer updates hiccup_base. Without the key it no longer sets write_rejected in STATUS bit 7."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.854.AIM.117"
+ },
+ {
+  "proposal": {
+   "line": 854,
+   "before": [
+    "  else if (integrity_OK && |temp_dirty) begin"
+   ],
+   "after": [
+    "  else if (integrity_OK && |temp_dirty[10:8] || integrity_OK && |temp_dirty[6:0]) begin"
+   ],
+   "category": "missing_case",
+   "description": "The 'a threshold was written' test ignores the CYC_PER_STEP dirty bit, so a CYC_PER_STEP-only transaction is neither committed nor flagged",
+   "reason": "A transaction writing only CYC_PER_STEP leaves cycles_per_step unchanged, and a rejected one leaves write_rejected clear. Both are visible on readback and in STATUS."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.854.AIM.118"
+ },
+ {
+  "proposal": {
+   "line": 854,
+   "before": [
+    "  else if (integrity_OK && |temp_dirty) begin"
+   ],
+   "after": [
+    "  else if (integrity_OK && |{temp_dirty[10:3], temp_dirty[1:0]}) begin"
+   ],
+   "category": "missing_case",
+   "description": "The 'a threshold was written' test ignores the MAX_STRIKES dirty bit, so a MAX_STRIKES-only transaction is neither committed nor flagged",
+   "reason": "A transaction writing only MAX_STRIKES with the key armed does not change max_strikes. Without the key it does not set write_rejected."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.854.AIM.119"
+ }
+]

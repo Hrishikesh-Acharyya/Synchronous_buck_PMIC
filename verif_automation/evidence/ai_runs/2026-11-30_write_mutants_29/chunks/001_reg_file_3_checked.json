@@ -1,0 +1,19 @@
+[
+ {
+  "proposal": {
+   "line": 638,
+   "before": [
+    "    temp_dirty <= 0;"
+   ],
+   "after": [
+    "    temp_dirty <= temp_dirty & 11'h080;"
+   ],
+   "category": "reset_init",
+   "description": "The CYC_PER_STEP dirty bit is not cleared at a transaction boundary, so a staged ramp step survives into later transactions",
+   "reason": "After a transaction that wrote CYC_PER_STEP, the dirty bit stays set. A later transaction that writes no threshold, such as a CONTROL or SCRATCH write, then commits or rejects the stale staged value. It can also set or clear write_rejected, and it can change cycles_per_step."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.638.AIM.219"
+ }
+]

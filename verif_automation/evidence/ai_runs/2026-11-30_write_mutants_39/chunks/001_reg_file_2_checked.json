@@ -1,0 +1,71 @@
+[
+ {
+  "proposal": {
+   "line": 260,
+   "before": [
+    "  fault_reg_read_done = rd_byte_done && (addr == ADDR_FTIME_2);"
+   ],
+   "after": [
+    "  fault_reg_read_done = rd_byte_done && (addr == ADDR_TIME_2);"
+   ],
+   "category": "wrong_event",
+   "description": "The fault record is cleared when the live timestamp's top byte (0x1A) is read, instead of when the fault record's top byte (0x20) is read",
+   "reason": "A host reading the millisecond timestamp destroys the fault record, and a host that reads the whole fault record to 0x20 no longer clears it, so the record is never re-armed for a new episode."
+  },
+  "accepted": false,
+  "why": "the same edit as reg_file.260.SIB.2"
+ },
+ {
+  "proposal": {
+   "line": 990,
+   "before": [
+    "        disable_armed  <= 1'b0;"
+   ],
+   "after": [
+    "        if (!(wr_en && addr == ADDR_DISABLE_KEY)) begin",
+    "          disable_armed <= 1'b0;",
+    "        end"
+   ],
+   "category": "priority",
+   "description": "A DISABLE_KEY write on the same clock as the end-of-transaction clear wins over the clear, so the disable arming survives the transaction that should consume it",
+   "reason": "When the key byte lands on the clock integrity_OK or txn_abort fires, disable_armed stays set (visible in CONTROL bit 1 and DISABLE_KEY readback) and a later CONTROL write can wrongly disable the converter."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.990.AIM.303"
+ },
+ {
+  "proposal": {
+   "line": 677,
+   "before": [
+    "          temp_dirty[4] <= 1'b1;"
+   ],
+   "after": [
+    "          temp_dirty[8] <= 1'b1;"
+   ],
+   "category": "field",
+   "description": "A HICCUP_0 write marks the CLEAN_RUN byte-0 dirty bit instead of the HICCUP byte-0 dirty bit",
+   "reason": "A hiccup_base write with all three bytes is seen as a partial hiccup write and rejected, and the write also looks like a partial clean_run_target write, so write_rejected is set and nothing commits."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.677.AIM.304"
+ },
+ {
+  "proposal": {
+   "line": 712,
+   "before": [
+    "          temp_dirty[9] <= 1'b1;"
+   ],
+   "after": [
+    "          temp_dirty[5] <= 1'b1;"
+   ],
+   "category": "field",
+   "description": "A CLEAN_RUN_1 write marks the HICCUP byte-1 dirty bit instead of the CLEAN_RUN byte-1 dirty bit",
+   "reason": "A full clean_run_target write is seen as partial and rejected, and a clean-run-only transaction looks like a partial hiccup_base write, so the transaction is rejected and write_rejected is set."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.712.AIM.305"
+ }
+]

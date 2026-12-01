@@ -1,0 +1,19 @@
+[
+ {
+  "proposal": {
+   "line": 872,
+   "before": [
+    "          if (temp_dirty[7]) cycles_per_step  <= clamp_cyc_step   (temp_cyc_step);"
+   ],
+   "after": [
+    "          if (temp_dirty[3]) cycles_per_step  <= clamp_cyc_step   (temp_cyc_step);"
+   ],
+   "category": "field",
+   "description": "cycles_per_step is committed on the MAX_ON dirty bit instead of its own CYC_PER_STEP dirty bit",
+   "reason": "A CYC_PER_STEP-only write is accepted (write_rejected clear) but never reaches cycles_per_step. A MAX_ON write instead commits the stale or zero-clamped temp_cyc_step into cycles_per_step, visible at the CYC_PER_STEP readback."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.872.AIM.197"
+ }
+]

@@ -1,0 +1,70 @@
+[
+ {
+  "proposal": {
+   "line": 656,
+   "before": [
+    "          temp_dirty[1] <= 1'b1;"
+   ],
+   "after": [
+    "          temp_dirty[1:0] <= 2'b11;"
+   ],
+   "category": "field",
+   "description": "A TRIP_SS write also marks the TRIP_RUN dirty bit, so TRIP_RUN commits from a stale temp",
+   "reason": "A transaction writing only TRIP_SS (with key armed) also commits temp_trip_run, which is 0 or an old value, so the TRIP_RUN readback changes to 1 or an old value."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.656.AIM.295"
+ },
+ {
+  "proposal": {
+   "line": 670,
+   "before": [
+    "          temp_dirty[3] <= 1'b1;"
+   ],
+   "after": [
+    "          temp_dirty[3:2] <= 2'b11;"
+   ],
+   "category": "field",
+   "description": "A MAX_ON write also marks the MAX_STRIKES dirty bit, so MAX_STRIKES commits from a stale temp",
+   "reason": "Writing only MAX_ON with the key armed also commits temp_max_strk (reset 0 clamps to 1), so the MAX_STRIKES readback drops to 1 instead of staying at its committed value."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.670.AIM.296"
+ },
+ {
+  "proposal": {
+   "line": 698,
+   "before": [
+    "          temp_dirty[7] <= 1'b1;"
+   ],
+   "after": [
+    "          temp_dirty[7:6] <= 2'b11;"
+   ],
+   "category": "field",
+   "description": "A CYC_PER_STEP write also marks the HICCUP_2 dirty bit, making hiccup_base look partially written",
+   "reason": "A transaction writing only CYC_PER_STEP now trips the partial multi-byte rule, so the whole transaction is rejected and write_rejected sets; the ramp step never commits."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.698.AIM.297"
+ },
+ {
+  "proposal": {
+   "line": 684,
+   "before": [
+    "          temp_dirty[5] <= 1'b1;"
+   ],
+   "after": [
+    "          temp_dirty[5:4] <= 2'b11;"
+   ],
+   "category": "field",
+   "description": "A HICCUP_1 write also marks the HICCUP_0 dirty bit, so a transaction missing byte 0 looks complete",
+   "reason": "Writing only HICCUP_1 and HICCUP_2 passes the all-three-bytes rule and commits hiccup_base with a stale low byte instead of being rejected with write_rejected set."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.684.AIM.298"
+ }
+]

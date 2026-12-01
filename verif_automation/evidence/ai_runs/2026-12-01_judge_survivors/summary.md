@@ -1,0 +1,300 @@
+# Judgement of surviving mutants - 2026-12-01 - commit 8845535
+
+Agent: Claude Code (claude -p), read-only; model(s): claude-sonnet-5-5
+Mutants listed: 280; passed lint and sent to triage: 280; judged: 280; judged equivalent with high confidence: 77; untriaged: 0
+
+| Chunk | Mutants | Outcome | Note |
+|---|---:|---|---|
+| 001_reg_file | 40 | ok | 19 judged equivalent (high confidence) |
+| 002_reg_file | 40 | ok | 7 judged equivalent (high confidence) |
+| 003_reg_file | 40 | ok | 18 judged equivalent (high confidence) |
+| 004_reg_file | 40 | ok | 23 judged equivalent (high confidence) |
+| 005_reg_file | 40 | ok | 10 judged equivalent (high confidence) |
+| 006_reg_file | 40 | ok | 0 judged equivalent (high confidence) |
+| 007_reg_file | 40 | ok | 0 judged equivalent (high confidence) |
+
+## Judged equivalent (high confidence)
+
+- `reg_file.322.CSK.1`: wd_mark is read only in wd_expired (342), which is gated by !spi_enable. spi_enable resets to 1 (906) and wd_mark loads timestamp_ms at every edge while spi_enable is 1 (323). It cannot become 0 except at an edge that also loads wd_mark, so the reset value is always overwritten before use.
+- `reg_file.322.CST.1`: The reset value of wd_mark is dead: it is overwritten from timestamp_ms (323) while spi_enable=1, and spi_enable=0 is reached only on an integrity_OK edge that refreshes wd_mark, before wd_expired (342) can be true.
+- `reg_file.322.SDL.1`: Same argument as the CSK mutant: wd_mark only matters when spi_enable=0 (342). spi_enable resets to 1 and only falls via line 984 on an integrity_OK edge, where wd_mark is loaded (323 or 324), so the reset value is never used.
+- `reg_file.323.AIM.274`: wd_mark matters only while spi_enable=0, which is entered only at line 984 on an integrity_OK edge. At that edge wd_mark is loaded either by 323 or, in the mutant, by 324, so a stale mark while wd_restored is set is never used.
+- `reg_file.323.CSK.1`: Refreshing wd_mark while spi_enable=1 is redundant. wd_mark is observed only when spi_enable=0, and spi_enable falls only at line 984 on an integrity_OK edge, where line 324 loads wd_mark at the same edge.
+- `reg_file.397.CST.2`: Line 397: <2 matches only 0 and 1, and both give 1, the same as before, since input 1 falls through to the value 1.
+- `reg_file.397.ROR.1`: Line 397: input 1 gives 1 either way, because the else branch passes input[5:0]=1 through. Every other input is unchanged.
+- `reg_file.398.ROR.2`: Line 398: input 16 gives 16 either way (WINDOW_RUN=16, which fits in TRIP_W=6 bits). Other inputs are unchanged.
+- `reg_file.412.CST.2`: Line 412: <2 matches 0 and 1, and both clamp to 1, the same as the original result.
+- `reg_file.412.ROR.1`: Line 412: input 1 gives 1 either way, because the else branch passes it through unchanged.
+- `reg_file.413.ROR.2`: Line 413: input 32 gives 32 either way (WINDOW_SS=32, TRIP_W=6). Other inputs are unchanged.
+- `reg_file.429.CST.2`: Line 429: <2 matches 0 and 1, and both give 1, the same as the original.
+- `reg_file.429.ROR.1`: Line 429: input 1 gives 1 either way, because the else branch passes input[1:0]=1 through.
+- `reg_file.430.ROR.2`: Line 430: input 3 gives 3 either way (MAX_STRIKES_DEFAULT=3), so the only changed input produces the same result.
+- `reg_file.457.ROR.2`: Line 457: input equal to MAX_ON_COUNTS_DEFAULT gives the default either way. The else-if at 458 cannot change the result for that input.
+- `reg_file.458.ROR.1`: Line 458: input equal to MIN_ON_COUNTS gives MIN_ON_COUNTS either way, because the else branch passes it through. The first branch at 457 is evaluated first and is unchanged.
+- `reg_file.472.CST.2`: Line 472: <2 matches 0 and 1, and both give 1, the same as the original.
+- `reg_file.472.ROR.1`: Line 472: input 1 gives 1 either way, because the else branch passes input[6:0]=1 through.
+- `reg_file.473.ROR.2`: Line 473: input 64 gives 64 either way (CYCLES_PER_STEP_MAX=64, which fits in CYC_STEP_W=7). Other inputs are unchanged.
+- `reg_file.489.ROR.1`: The only new case is input_hiccup == MIN, where line 489 yields MIN, identical to the passthrough at 491 (MIN fits in HICCUP_BASE_W).
+- `reg_file.490.ROR.2`: Only the case input_hiccup == MAX changes, and line 490 then yields MAX, which equals the passthrough value at 491.
+- `reg_file.505.ROR.1`: The only new case is raw == MIN, where line 505 gives MIN, identical to the passthrough at 507.
+- `reg_file.506.CST.4`: Condition raw > 2^W-2 adds only raw == 2^W-1, which maps to 2^W-1 either way (line 506 vs 507); other values are unchanged.
+- `reg_file.506.ROR.2`: Only raw == 2^W-1 changes, and line 506 then outputs 2^W-1, the same as the passthrough at 507.
+- `reg_file.525.CST.1`: Line 525 value is overwritten by every case item and by default (590, which assigns 8'h00), so 8'h1 is never observable.
+- `reg_file.525.SDL.1`: The case at 527 has a default (line 590) that assigns rdata, so every path overwrites the line 525 default and no latch arises; the deleted initialiser is never the final value.
+- `reg_file.590.SDL.1`: rdata is already assigned 8'h00 at line 525 before the case, so an empty default (line 590) leaves the same value and creates no latch.
+- `reg_file.622.CST.1`: Reset value of temp_trip_run is irrelevant: it is consumed only when temp_dirty[0] is set, and that bit is only set by a write that overwrites temp_trip_run (lines 648-649).
+- `reg_file.622.SDL.1`: temp_trip_run is read only under temp_dirty[0] (line 868), which is set only together with a write to it (lines 648-649) and is reset to 0 by line 621, so the reset value is never read.
+- `reg_file.622.SIB.1`: Only changes which temp is reset to 0 (temp_trip_ss twice, temp_trip_run unreset); temp_trip_run is read only after a write sets dirty[0] (lines 648, 868), so its reset value is unobservable.
+- `reg_file.623.CST.1`: Reset value of temp_trip_ss is never read; it is used only when temp_dirty[1] is set by a write that overwrites it (lines 655-656, 869).
+- `reg_file.623.SDL.1`: temp_trip_ss is read only under temp_dirty[1] (line 869), set only by a write that overwrites it (lines 655-656), so its reset value is never observed.
+- `reg_file.623.SIB.1`: temp_trip_ss is left unreset and temp_trip_run is reset twice; temp_trip_ss is read only after being written with dirty[1] (lines 655, 869), so no port-visible change.
+- `reg_file.624.CST.1`: temp_max_strk reset value is overwritten before any read, since dirty[2] is set only by a write to it (lines 662-663, 870).
+- `reg_file.624.SDL.1`: temp_max_strk is read only under temp_dirty[2] (line 870), set only together with a write to it (lines 662-663), so the reset value is dead.
+- `reg_file.624.SIB.1`: Resets temp_max_on twice and leaves temp_max_strk unreset; temp_max_strk is only read after a write sets dirty[2] (lines 662, 870).
+- `reg_file.625.CST.1`: temp_max_on reset value is never read; dirty[3] is set only with a write to it (lines 669-670, 871).
+- `reg_file.625.SDL.1`: temp_max_on is read only under temp_dirty[3] (line 871), set only by a write that overwrites it (lines 669-670).
+- `reg_file.625.SIB.1`: temp_max_on is left unreset and temp_max_strk reset twice; temp_max_on is only read after a write sets dirty[3] (lines 669, 871).
+- `reg_file.626.CST.1`: Reset value of temp_hiccup_0 is only visible via temp_hiccup_full in off_change/commit; a full write overwrites it and a partial write is rejected by line 804, so no port effect.
+- `reg_file.626.SDL.1`: temp_hiccup_0 reaches the commit only if hiccup_all (all of dirty[6:4], so it was written, lines 676-677); a partial write makes threshold_reject true at line 804 regardless of the stale value.
+- `reg_file.626.SIB.1`: temp_clean_0 is reset twice and temp_hiccup_0 left unreset; unreset temp_hiccup_0 is only observable in a partial hiccup write, which line 804 rejects whatever the value.
+- `reg_file.626.SIB.2`: temp_hiccup_1 reset twice, temp_hiccup_0 unreset; temp_hiccup_0 only matters when hiccup_all (so it was written) or in a partial write already rejected at line 804.
+- `reg_file.627.CST.1`: Reset value of temp_hiccup_1 is overwritten by any write before it can matter: it only affects commit/off_change when hiccup_any, and a commit needs hiccup_all (line 804), i.e. byte 1 freshly written. Never reaches a port.
+- `reg_file.627.SDL.1`: temp_hiccup_1 only matters when hiccup_all (written, lines 683-684); partial writes are rejected by line 804 whatever the stale byte.
+- `reg_file.627.SIB.1`: Line 627 only resets a staged data byte; temp_hiccup_1 is consumed only after a write that sets dirty[5] (lines 681-686), and any partial hiccup write is rejected at 804, so its reset value (or lack of one) is never observable. Writing temp_hiccup_0 twice at reset is harmless.
+- `reg_file.627.SIB.2`: temp_hiccup_2 is reset to 0 anyway on line 628, and temp_hiccup_1's reset value is never observable because it is read only after being written with dirty[5] set (partial writes rejected at 804).
+- `reg_file.628.CST.1`: Reset value of temp_hiccup_2 is irrelevant: it only matters when hiccup_any, and commit needs all three bytes written in the transaction (804), so byte 2 is always freshly written before use.
+- `reg_file.628.SDL.1`: Removing temp_hiccup_2's reset only changes a staged byte whose value is irrelevant unless dirty[6] is set by a write (lines 688-693); partial hiccup writes are rejected (804), so the unreset value never influences hiccup_base.
+- `reg_file.628.SIB.1`: temp_hiccup_0 is already reset on line 626; temp_hiccup_2's reset value is unobservable as it is used only after being written with dirty[6] set (hiccup_all required at 804).
+- `reg_file.628.SIB.2`: temp_hiccup_1 is already reset on 627; temp_hiccup_2's reset value is unobservable (consumed only after a write that sets dirty[6], partial writes rejected at 804).
+- `reg_file.629.CST.1`: temp_cyc_step reset value is only used when dirty[7] is set, which requires a prior write overwriting it (lines 695-700); not observable.
+- `reg_file.629.SDL.1`: temp_cyc_step is read only under temp_dirty[7] (lines 780, 872), which is set in the same cycle it is written (697-698) and cleared at reset, so its reset value is never observed.
+- `reg_file.630.CST.1`: Reset value of temp_clean_0 is irrelevant: any accepted commit needs clean_all so byte 0 is overwritten first; partial writes are rejected at 805.
+- `reg_file.630.SDL.1`: temp_clean_0 unreset: used only when clean_any, and a commit requires clean_all (805) so byte 0 must be freshly written; partial writes are rejected, so the reset value never reaches clean_run_target.
+- `reg_file.630.SIB.1`: temp_clean_1 is reset to 0 anyway on 631; temp_clean_0's reset value is unobservable (clean_all needed to commit, 805).
+- `reg_file.630.SIB.2`: temp_hiccup_0 is already reset on 626; temp_clean_0 reset value is unobservable since a clean commit requires all three bytes written (805).
+- `reg_file.631.CST.1`: temp_clean_1 reset value is overwritten by any write that sets dirty[9]; a commit needs clean_all (805), so the reset value is never used.
+- `reg_file.631.SDL.1`: temp_clean_1 reset value is never observable: used only when clean_any, and commit requires clean_all (805), so byte 1 is freshly written.
+- `reg_file.631.SIB.1`: temp_clean_0 is already reset on 630; temp_clean_1's reset value is unobservable (clean_all required, 805).
+- `reg_file.631.SIB.2`: temp_hiccup_1 is reset on 627 already; temp_clean_1's reset value is unobservable (clean_all required to commit, 805).
+- `reg_file.632.CST.1`: temp_clean_2 reset value only matters under a partial clean write, which is rejected (805) with no data effect; a full write overwrites it.
+- `reg_file.632.SDL.1`: temp_clean_2 reset value is never observable: commit/compare uses it only with clean_any, and acceptance requires clean_all (805).
+- `reg_file.632.SIB.1`: temp_clean_1 is already reset on 631; temp_clean_2's reset value is unobservable (clean_all required, 805).
+- `reg_file.632.SIB.2`: temp_hiccup_2 is already reset on 628; temp_clean_2's reset value is unobservable (clean_all required, 805).
+- `reg_file.781.SIB.2`: off_change is used only at line 803. When hiccup_all is true it equals hiccup_any. When hiccup_any && !hiccup_all, line 804 already forces threshold_reject to 1, so off_change cannot matter.
+- `reg_file.782.SIB.1`: off_change is used only at line 803. When clean_all is true it equals clean_any. When clean_any && !clean_all, line 805 already forces threshold_reject to 1, so the difference is masked.
+- `reg_file.842.STK.2`: STRIKE_W = clog2(MAX_STRIKES_DEFAULT+1) = clog2(4) = 2 (pkg line 171) and MAX_STRIKES_DEFAULT = 3 (line 168), so '1 is 2'b11 = 3, the same reset value.
+- `reg_file.873.SIB.2`: This commit branch runs only when threshold_reject is 0. Line 804 rejects hiccup_any && !hiccup_all, so on this path hiccup_any implies hiccup_all and the two conditions are identical.
+- `reg_file.874.SIB.1`: This commit branch runs only when threshold_reject is 0. Line 805 rejects clean_any && !clean_all, so on this path clean_any implies clean_all and the two conditions are identical.
+- `reg_file.905.CST.1`: The reset value of arm_timer is overwritten with 0 at line 935 on the first edge after reset release, when no key is armed. A key armed at that same edge sees 0 afterwards, so an all-ones reset value is never used.
+- `reg_file.905.SDL.1`: arm_timer is cleared at line 935 on the first clock edge after reset release, because the armed flags are 0 (reset). A key armed at that same edge sees arm_timer = 0 afterwards, so the reset value is never observed.
+- `reg_file.908.CST.1`: scratch_temp is consumed only after a SCRATCH write has loaded it (947-948, 985), so its reset value 0 versus 1 is never observed.
+- `reg_file.908.SDL.1`: scratch_temp is read only at line 985 when scratch_pending is set, and scratch_pending is set only together with a write to scratch_temp (947-948). Its reset value is never consumed.
+- `reg_file.908.SIB.1`: scratch_r is already reset to 0 at line 907, so the extra assignment is redundant. scratch_temp's reset value is never read, as argued for the SDL mutant (947-948, 985).
+- `reg_file.913.CST.1`: en_pending_val is consumed only when en_pending is set (984, 1012), and en_pending is always set together with a fresh en_pending_val (958-959, 966-967). A reset value of 1 is never read.
+- `reg_file.913.SDL.1`: en_pending_val is read only when en_pending is set (984, 1012). Both places that set en_pending (958-959, 966-967) assign en_pending_val in the same cycle, so its reset value is never observed.
+
+## Judged a real gap - the edit changes behaviour and no test noticed
+
+- `reg_file.1003.AIM.136` (high): The watchdog release at lines 1005-1006 is skipped while en_pending is set. spi_enable and wd_restored then differ on that clock.
+- `reg_file.1003.AIM.307` (high): The watchdog release is skipped on a txn_abort clock. wd_expired depends only on elapsed time and !spi_enable, so it can coincide, and spi_enable and wd_restored then differ.
+- `reg_file.1003.AIM.33` (high): A committing CONTROL write now suppresses the watchdog release on the same clock. wd_expired can be true on the integrity_OK clock because wd_mark is only updated afterwards, so spi_enable differs.
+- `reg_file.1006.AIM.137` (high): The release cancels a pending CONTROL change. The later nonblocking assignment overrides line 992, and the commit at line 984 is lost on the next clock, so spi_enable differs.
+- `reg_file.1006.AIM.158` (high): A watchdog release clears disable_armed, which is visible in CONTROL bit1 and affects whether a later disable is honoured.
+- `reg_file.1006.AIM.159` (high): A watchdog release clears unlock_armed, so a following threshold write is rejected.
+- `reg_file.1006.AIM.241` (high): A watchdog release drops scratch_pending, so a SCRATCH write staged before the release is not committed.
+- `reg_file.1006.AIM.247` (medium): A watchdog release resets arm_timer, which changes when armed keys expire at lines 924-927. Whether that is observable depends on the timing.
+- `reg_file.1006.AIM.263` (high): wd_restored is set to !en_pending, so with a pending change it is cleared instead of set. That shows in CONTROL bit4.
+- `reg_file.1006.AIM.355` (high): wd_restored is not set when an enable is pending, which shows in CONTROL bit4.
+- `reg_file.1012.AIM.123` (medium): wd_expired can be true on the clock a host disable commits, because wd_mark updates only after that clock. The mutant then leaves wd_restored set, where the original clears it.
+- `reg_file.1013.AIM.182` (high): A switch rise also clears disable_armed, which is visible in CONTROL bit1 and affects a later disable.
+- `reg_file.1013.AIM.183` (high): A switch rise also clears unlock_armed, so a following threshold write is rejected.
+- `reg_file.1013.AIM.20` (high): The switch rise is ignored while en_pending is set. spi_enable can stay low where the original forces it high at line 1013.
+- `reg_file.1013.AIM.32` (high): On a clock where a disable commits at line 984 and the switch rises, the original ends with spi_enable=1 and the mutant with 0.
+- `reg_file.1013.AIM.327` (high): The switch rise is ignored while disable_armed is set, so spi_enable differs.
+- `reg_file.1013.AIM.342` (high): A switch rise also drops scratch_pending, so a pending SCRATCH write fails to commit.
+- `reg_file.1013.AIM.73` (high): A switch rise cancels en_pending, so a pending disable or enable is not committed, and CONTROL bit2 and spi_enable differ.
+- `reg_file.260.AIM.316` (high): Line 260: rd_first can coincide with rd_byte_done on a one-byte read of 0x20, and the mutant would then not pulse fault_reg_read_done, which is a port output.
+- `reg_file.292.CSK.1` (medium): Line 292: timestamp_snap would no longer be reset, so a TIME_x read without a prior rd_first after reset could return a stale or unknown snapshot.
+- `reg_file.292.CST.1` (medium): Line 292: timestamp_snap resets to all ones, which is visible on ADDR_TIME_0..2 reads (554-556) before any rd_first snapshot.
+- `reg_file.292.SDL.1` (medium): Line 292: same as the CSK mutant, timestamp_snap keeps its old value across reset and is visible through ADDR_TIME_x (556) when rd_first is low.
+- `reg_file.324.AIM.124` (high): Line 324: a CRC-valid write while write_rejected is set no longer refreshes wd_mark, so the watchdog expires earlier. This is visible on spi_enable and wd_restored.
+- `reg_file.324.AIM.170` (high): Line 324: a valid write whose threshold writes are rejected no longer refreshes wd_mark, so the watchdog expires earlier, as the comment at 316-317 intends it not to.
+- `reg_file.324.AIM.58` (high): Line 324: txn_abort would refresh wd_mark while spi_enable=0, which delays watchdog expiry and changes spi_enable timing.
+- `reg_file.342.AIM.161` (medium): Line 342: expiry is suppressed on an integrity_OK clock. If expiry coincides with a valid write, the original sets spi_enable and wd_restored (1005-1006) and the mutant does not.
+- `reg_file.342.AIM.198` (high): Line 342: expiry is suppressed while en_pending && en_pending_val, so a pending enable can change when spi_enable and wd_restored are set.
+- `reg_file.342.AIM.227` (medium): Line 342: disable_armed can be set while spi_enable=0 and the timeout has elapsed, since the arm timer lasts about 1.3 ms. Expiry would then be blocked in the mutant, changing spi_enable and wd_restored.
+- `reg_file.342.AIM.242` (medium): Line 342: unlock_armed can be set while spi_enable=0 and the timeout has elapsed, so the mutant blocks an expiry that the original takes.
+- `reg_file.369.AIM.218` (medium): Line 369: the counter would freeze at 0x7FFF instead of 0xFFFF. This needs about 32k aborts, but it is reachable and visible on ADDR_BUS_ERR_H.
+- `reg_file.369.AIM.3` (high): Line 369: the counter freezes at 0x00FF instead of continuing to 0xFFFF, which is visible on BUS_ERR_L/H after 256 aborts.
+- `reg_file.429.AIM.48` (high): Line 429: a MAX_STRIKES write of 0 would clamp to 3 instead of 1, which is visible on the readback at ADDR_MAX_STRIKES (580).
+- `reg_file.429.CST.4` (high): Line 429: a zero write would clamp to 2 instead of 1, which is visible on the readback and on the strike limit.
+- `reg_file.472.AIM.212` (high): Line 472: a zero write would clamp to 64 instead of 1, which is visible on the readback at ADDR_CYC_PER_STEP (585).
+- `reg_file.472.AIM.78` (high): Line 472: a zero write would clamp to 16 instead of 1, which is visible on the readback.
+- `reg_file.472.CSK.1` (high): Line 472: a zero write would no longer clamp to 1 and would pass through as 0.
+- `reg_file.472.CST.3` (high): Line 472: a zero write would clamp to 0 instead of 1, the exact case the clamp comment at 469 guards against.
+- `reg_file.472.CST.4` (high): Line 472: a zero write would clamp to 2 instead of 1, which is visible on the readback.
+- `reg_file.472.SDL.1` (high): Line 472: with the assignment deleted, a zero write leaves clamp_cyc_step unassigned (0 or a latch) instead of 1, which is visible on the readback.
+- `reg_file.489.AIM.216` (high): Under-range hiccup writes (<MIN, line 489) would commit MAX instead of MIN into hiccup_base, observable via HICCUP readback.
+- `reg_file.489.AIM.249` (high): Bases between MIN and DEFAULT would collapse to MIN instead of passing through at line 489; visible on HICCUP readback.
+- `reg_file.489.AIM.54` (high): Under-range hiccup values would saturate to DEFAULT rather than MIN at line 489; visible on readback.
+- `reg_file.490.AIM.279` (high): Any base between DEFAULT and MAX would be forced to MAX at line 490 instead of passing through.
+- `reg_file.505.AIM.149` (high): Values 1..MIN-1 would no longer be raised to the floor at line 505; they would pass through.
+- `reg_file.505.AIM.217` (high): Under-range clean-run writes would commit the counter max rather than MIN at line 505.
+- `reg_file.505.AIM.248` (high): Targets between MIN and DEFAULT would be forced to MIN at line 505 instead of passing through.
+- `reg_file.505.AIM.55` (high): Under-range clean-run writes would commit DEFAULT instead of MIN at line 505.
+- `reg_file.505.CSK.1` (high): The lower clamp never fires, so raw below MIN (including 0) passes through to clean_run_target.
+- `reg_file.505.SDL.1` (high): Under-range raw values would no longer be assigned the MIN floor at line 505, so the function result is left unassigned (no floor).
+- `reg_file.506.AIM.280` (high): Raw values between CLEAN_RUN_CYCLES and 2^W-1 would jump to the counter max at line 506 instead of passing through.
+- `reg_file.506.AOR.1` (high): Threshold becomes 2^W+1: raw == 2^W or 2^W+1 would truncate (to 0/1) instead of saturating.
+- `reg_file.506.CSK.1` (high): Raw above 2^W-1 (24-bit raw can exceed it) would truncate at line 507 instead of saturating.
+- `reg_file.506.CST.2` (high): The threshold becomes 3^W-1, far higher, so raws in (2^W-1, 3^W-1] would truncate instead of saturating.
+- `reg_file.506.CST.3` (high): Threshold becomes 2^W: raw == 2^W is no longer clamped and truncates to 0 instead of saturating.
+- `reg_file.541.AIM.310` (high): STATUS bit 6 would also be set when only unlock_armed is set, which is reachable by writing the write key.
+- `reg_file.541.SIB.1` (high): STATUS bit 6 would show unlock_armed rather than disable_armed; the two arm independently.
+- `reg_file.542.AIM.312` (high): STATUS bit 5 would be 1 when an enable is pending while spi_enable is 0, differing from live state.
+- `reg_file.554.AIM.11` (high): On the rd_first cycle TIME_0 would return the stale snapshot rather than the live byte; they differ whenever the counter has ticked.
+- `reg_file.554.AIM.243` (high): First-byte TIME_0 would return the middle byte of timestamp_ms instead of the low byte.
+- `reg_file.554.BSL.1` (high): First-byte TIME_0 would return bits [8:1], a shifted value that differs from [7:0].
+- `reg_file.554.SIB.1` (high): With rd_first, the combinational read shows live timestamp_ms while snap updates only at the next edge, so they differ.
+- `reg_file.554.TRN.1` (high): Swapping branches returns snapshot on rd_first and live value otherwise, which changes the TIME_0 read.
+- `reg_file.555.AIM.12` (high): First-byte TIME_1 would return the stale snapshot instead of the live byte.
+- `reg_file.555.AIM.251` (high): First-byte TIME_1 would return the low byte instead of the middle byte.
+- `reg_file.555.BSL.1` (high): First-byte TIME_1 would return bits [14:7], a different slice.
+- `reg_file.555.BSL.2` (high): First-byte TIME_1 would return bits [16:9], a different slice.
+- `reg_file.555.SIB.1` (high): On rd_first the live timestamp_ms[15:8] differs from the snapshot whenever it has changed.
+- `reg_file.556.AIM.25` (high): First-byte TIME_2 would return the stale snapshot rather than the live top byte.
+- `reg_file.556.AIM.257` (high): First-byte TIME_2 would return the middle byte instead of the top byte.
+- `reg_file.556.SIB.1` (high): On rd_first the live top byte differs from the snapshot after a carry into it.
+- `reg_file.558.BSL.1` (high): BUS_ERR_H would read bits [14:7] instead of [15:8], differing once the count is nonzero.
+- `reg_file.569.AIM.100` (high): CONTROL readback bits 2 and 1 are swapped, observable whenever exactly one of disable_armed or en_pending is set.
+- `reg_file.569.AIM.270` (high): Line 569 CONTROL bit 1 would read 1 when only unlock_armed is set (WRITE_KEY written, disable not armed), a state reachable via line 952, so rdata differs.
+- `reg_file.569.AIM.38` (high): With en_pending set (lines 958/966) bit 0 reads en_pending_val instead of live spi_enable; they differ e.g. a pending disable while spi_enable=1.
+- `reg_file.569.AIM.93` (high): Bit 2 would show en_pending_val rather than en_pending; a pending disable (pending=1, val=0) reads differently at line 569.
+- `reg_file.569.SIB.3` (high): scratch_pending (set at line 948 on a SCRATCH write) replaces en_pending in CONTROL bit 2; they differ whenever only one is pending.
+- `reg_file.569.SIB.4` (high): CONTROL bit 1 would show unlock_armed instead of disable_armed; the two are independently settable (lines 951-952), so reads differ.
+- `reg_file.570.AIM.24` (high): Swaps the armed flags returned at 0x4F and 0x40; they differ whenever only one key is armed.
+- `reg_file.570.AIM.269` (high): WRITE_KEY readback at line 570 would be 1 when only disable_armed is set, which is reachable via line 951.
+- `reg_file.570.CCS.1` (high): The armed flag moves to bit 7, so readback is 0x80 instead of 0x01 when armed.
+- `reg_file.570.CID.1` (high): Without the item, 0x4F reads 0 via the default (line 590) even when unlock_armed=1.
+- `reg_file.570.CIS.1` (high): Duplicate label ADDR_DISABLE_KEY: the first match returns unlock_armed for 0x40 and 0x4F falls to default 0, so both readbacks change.
+- `reg_file.570.SDL.1` (high): rdata stays at the 0x00 default from line 525, so reading 0x4F with unlock_armed=1 returns 0 instead of 1.
+- `reg_file.570.SIB.1` (high): 0x4F would report disable_armed instead of unlock_armed; they are independently settable.
+- `reg_file.570.STK.1` (high): 0x4F always reads 0 although unlock_armed can be 1 (line 952).
+- `reg_file.571.AIM.311` (high): 0x40 would read 1 when only unlock_armed is set, which is reachable via line 952.
+- `reg_file.571.CCS.1` (high): The flag moves to bit 7, so the armed readback is 0x80 instead of 0x01.
+- `reg_file.571.CID.1` (high): 0x40 would fall to default 0 (line 590) even when disable_armed=1.
+- `reg_file.571.SDL.1` (high): rdata remains 0x00, so a read of 0x40 with disable_armed=1 returns 0 instead of 1.
+- `reg_file.571.SIB.1` (high): 0x40 would report unlock_armed instead of disable_armed; they are independently settable.
+- `reg_file.571.STK.1` (high): 0x40 always reads 0 though disable_armed can be 1 (line 951).
+- `reg_file.619.BDL.1` (high): Reset does nothing, so temp_dirty is never cleared by reset and a reset with stale dirty bits can still commit or reject later.
+- `reg_file.619.CSK.1` (high): Reset branch (lines 619-634) never runs, so temp_dirty is not cleared by reset, which can change commit/reject behaviour after a mid-transaction reset.
+- `reg_file.621.SDL.1` (high): temp_dirty is no longer reset; stale dirty bits at reset make |temp_dirty (line 854) true and can trigger a commit or write_rejected.
+- `reg_file.636.AIM.226` (medium): If wr_en coincides with txn_abort/integrity_OK, the dirty clear at 638 is skipped and the write at 642 proceeds, so stale dirty bits survive into the next transaction.
+- `reg_file.656.AIM.295` (high): A TRIP_SS write also sets dirty[0], so TRIP_RUN commits (line 868) from a stale temp_trip_run, changing trip_run readback.
+- `reg_file.670.AIM.296` (high): A MAX_ON write also sets dirty[2], so max_strikes commits (line 870) from a stale temp_max_strk.
+- `reg_file.684.AIM.298` (high): HICCUP_1 write also sets dirty[4], so a transaction missing byte 0 passes hiccup_all (742) and commits a mixed value instead of being rejected.
+- `reg_file.698.AIM.297` (high): CYC_PER_STEP write also sets dirty[6], making hiccup_any true with hiccup_all false, so threshold_reject at 804 fires and write_rejected/commit behaviour changes.
+- `reg_file.742.AIM.76` (high): hiccup_all ignoring dirty[4] lets a write of only bytes 1 and 2 commit hiccup_base instead of being rejected at 804.
+- `reg_file.743.AIM.112` (high): A lone HICCUP_2 write no longer sets hiccup_any, so it is not rejected as partial (804) and write_rejected/commit behaviour changes.
+- `reg_file.744.AIM.46` (high): clean_all ignoring dirty[8] lets a two-byte clean_run write commit rather than be rejected at 805.
+- `reg_file.745.AIM.113` (high): A lone CLEAN_RUN_2 write no longer counts as clean_any, so the partial-write rejection at 805 is bypassed.
+- `reg_file.781.AIM.29` (medium): Comparing only 16 bits can miss a change confined to the top byte of hiccup_base (HICCUP_BASE_W is likely above 16), so an S_OFF-only change outside S_OFF would be accepted at 803.
+- `reg_file.781.AIM.90` (high): Comparing the clamped staged value rather than the raw one changes off_change when a raw out-of-range value clamps to the live value, altering the rejection at 803.
+- `reg_file.781.CTD.3` (high): The edit ends the expression at 781 and drops the clean_run_target change term (782), so a changed CLEAN_RUN outside S_OFF is no longer rejected.
+- `reg_file.781.SIB.1` (high): Gating the hiccup compare on clean_any instead of hiccup_any changes off_change whenever only one of the two registers is written, altering the rejection at 803.
+- `reg_file.782.AIM.57` (medium): Comparing only the low 16 bits can miss a change in the top byte of clean_run_target (CLEAN_RUN_W is likely above 16), so the rejection at 803 can be skipped.
+- `reg_file.782.AIM.91` (high): Comparing the clamped staged value to the live value changes off_change when a raw value clamps to the live one, altering rejection outside S_OFF.
+- `reg_file.782.SIB.2` (high): Gating the clean compare on hiccup_any instead of clean_any changes off_change when only one of the two registers is written, altering the rejection at 803.
+- `reg_file.802.AIM.104` (high): A transaction writing only MAX_STRIKES without the unlock key is no longer rejected at 802 and commits (870), changing max_strikes and write_rejected.
+- `reg_file.802.AIM.144` (high): Line 802 would accept keyless transactions that write back unchanged S_OFF-only registers, changing write_rejected (866/860) and commits.
+- `reg_file.802.AIM.157` (high): An armed disable key alone would unlock threshold writes, and unlock_armed alone would no longer be enough only when disable_armed is also set; both change commit/write_rejected.
+- `reg_file.802.AIM.325` (high): A MAX_ON-only transaction without the key would commit (871) instead of being rejected.
+- `reg_file.802.AIM.354` (high): With unlock_armed and disable_armed both set, the threshold write is now rejected (858-860); both flags can be set together via lines 951-952.
+- `reg_file.802.AIM.358` (high): A CYC_PER_STEP-only write (dirty 0x080) without the key would commit at 872 instead of being rejected.
+- `reg_file.802.AIM.359` (high): A TRIP_SS-only write (dirty 0x002) without the key would commit at 869 instead of being rejected.
+- `reg_file.804.AIM.172` (high): A HICCUP_1- or HICCUP_2-only write is no longer rejected as partial and would commit hiccup_base from stale bytes at 873.
+- `reg_file.805.AIM.173` (high): A CLEAN_RUN_1- or CLEAN_RUN_2-only write is no longer rejected as partial and would commit clean_run_target from stale bytes at 874.
+- `reg_file.854.AIM.117` (high): A HICCUP-only transaction (dirty bits 4-6) no longer enters the commit block at 854, so hiccup_base is not committed and write_rejected is not updated.
+- `reg_file.854.AIM.118` (high): A CYC_PER_STEP-only transaction (dirty bit 7) no longer enters the commit block, so cycles_per_step and write_rejected are not updated.
+- `reg_file.854.AIM.119` (high): A MAX_STRIKES-only transaction (dirty bit 2) no longer commits or sets/clears write_rejected.
+- `reg_file.854.AIM.145` (high): A TRIP_SS-only transaction (dirty bit 1) no longer commits or sets/clears write_rejected.
+- `reg_file.854.AIM.88` (high): A MAX_ON-only transaction (dirty bit 3) no longer commits or sets/clears write_rejected.
+- `reg_file.866.AIM.200` (high): An accepted S_OFF-only write-back no longer clears write_rejected, so the STATUS bit stays set where the original clears it.
+- `reg_file.868.AIM.364` (high): A TRIP_SS-only accepted transaction would also overwrite trip_run from a stale temp_trip_run (reset 0 or an earlier value), changing TRIP_RUN readback.
+- `reg_file.868.CSK.1` (high): trip_run is overwritten on every accepted transaction from a stale temp_trip_run, even when TRIP_RUN was not written.
+- `reg_file.870.AIM.363` (high): A MAX_ON-only accepted transaction would also overwrite max_strikes from a stale temp_max_strk.
+- `reg_file.873.AIM.361` (high): An accepted clean_run_target write would also commit hiccup_base from stale or reset-zero hiccup temps, clamped, changing HICCUP readback.
+- `reg_file.909.SDL.1` (high): Without resetting scratch_pending, a reset in mid-transaction leaves it set, and the next integrity_OK commits a stale scratch_temp into scratch_r (985).
+- `reg_file.909.SIB.1` (high): scratch_pending is no longer reset, so a stale pending flag can commit stale scratch data after reset (985). The extra en_pending reset is already done at line 912.
+- `reg_file.910.SDL.1` (high): disable_armed would survive a reset and could allow a disable (964-968) or be read at ADDR_CONTROL/DISABLE_KEY.
+- `reg_file.910.SIB.1` (high): disable_armed is no longer reset (unlock_armed is already reset at line 911), so a stale armed disable can survive a reset.
+- `reg_file.911.SDL.1` (high): unlock_armed would survive a reset, so a threshold write could be accepted without a fresh key and the WRITE_KEY readback would differ.
+- `reg_file.911.SIB.1` (high): unlock_armed is no longer reset (disable_armed is already reset at line 910), so a stale unlock can survive a reset.
+- `reg_file.912.SDL.1` (high): en_pending would survive a reset, so a stale CONTROL change could be applied at the next integrity_OK (984), and CONTROL bit 2 reads it.
+- `reg_file.912.SIB.1` (high): en_pending is no longer reset, so a stale pending enable change can apply after reset. The extra scratch_pending reset is already done at line 909.
+- `reg_file.920.AIM.346` (high): With spi_enable low the arm timer would stop, so a key armed while disabled never expires. That changes the key readbacks and later accept/reject behaviour.
+- `reg_file.920.AIM.50` (high): The timer would also run while en_pending is set with nothing armed. It is not cleared when a key is then armed, so expiry comes early and the flags clear sooner.
+- `reg_file.920.CTD.1` (high): A lone armed disable key would no longer run the timer, so it never times out and the DISABLE_KEY/CONTROL readbacks and later disable behaviour change.
+- `reg_file.920.SIB.1` (high): This is the same as dropping disable_armed from line 920: a lone disable arm never times out, which changes the key readbacks and disable behaviour.
+- `reg_file.922.AIM.165` (high): Line 922: a wr_en during an armed window resets arm_timer, which delays the expiry at lines 924-927 and so changes how long a key stays armed.
+- `reg_file.926.AIM.135` (high): Without line 926 disable_armed survives the timeout, so a later CONTROL disable (line 964) is still honoured. That differs from the original.
+- `reg_file.926.SDL.1` (high): disable_armed is no longer cleared on timeout, so a stale host-disable arm persists and can still be honoured at line 964.
+- `reg_file.926.SIB.1` (high): Line 926 clears unlock_armed instead of disable_armed, so disable_armed is not expired and keeps its arm.
+- `reg_file.927.AIM.179` (high): Expiry would clear en_pending, so a pending CONTROL change staged earlier is lost before the integrity_OK commit at line 984.
+- `reg_file.927.AIM.199` (high): Expiry would clear scratch_pending, so a staged SCRATCH write would not be committed at line 985.
+- `reg_file.947.AIM.338` (high): With two SCRATCH writes in one transaction the first value is committed instead of the last, which shows in scratch_r at line 985.
+- `reg_file.948.AIM.252` (high): A SCRATCH write after a CONTROL write would clear en_pending, so the enable or disable is not committed at line 984.
+- `reg_file.948.AIM.285` (high): A SCRATCH write would clear disable_armed, so a following CONTROL disable would be ignored at line 964.
+- `reg_file.948.AIM.286` (high): A SCRATCH write would clear unlock_armed, so the threshold-bank unlock is consumed early.
+- `reg_file.951.AIM.107` (high): Writing DISABLE_KEY would clear unlock_armed, so a threshold unlock armed earlier in the transaction is lost.
+- `reg_file.951.AIM.110` (high): Matching only the upper nibble makes other values arm disable_armed that the full compare at line 951 rejects.
+- `reg_file.951.AIM.120` (high): Resetting arm_timer on a DISABLE_KEY write changes the expiry time of an armed key, because the timer is shared with line 922.
+- `reg_file.951.AIM.140` (high): Arming is gated on spi_enable, which is reachable as 0, so the disable cannot be armed while the converter is disabled.
+- `reg_file.951.AIM.17` (high): A wrong key no longer clears an armed disable, so a later CONTROL disable is wrongly honoured.
+- `reg_file.951.AIM.196` (high): Arming is blocked when en_pending is already set earlier in the transaction, which changes whether a later CONTROL disable is honoured.
+- `reg_file.951.AIM.238` (high): A DISABLE_KEY write would clear en_pending, so a staged CONTROL change is lost before the commit at line 984.
+- `reg_file.951.AIM.258` (high): Matching only the lower nibble makes other values arm the disable that the full compare at line 951 rejects.
+- `reg_file.951.AIM.278` (high): At timer saturation the original key write wins over the expiry, because the later nonblocking assignment at line 951 overrides line 926. The mutant drops the arm in that case.
+- `reg_file.951.AIM.290` (high): Ignoring bit 7 lets the top-bit-flipped value arm the disable, which the original rejects.
+- `reg_file.951.AIM.293` (high): Arming is blocked when unlock_armed is set in the same transaction, which changes whether the disable is honoured later.
+- `reg_file.952.AIM.111` (high): Matching only the upper nibble lets other values unlock the threshold bank that the full compare at line 952 rejects.
+- `reg_file.952.AIM.115` (high): Resetting arm_timer on a WRITE_KEY write extends an armed window, which changes when the shared expiry fires.
+- `reg_file.952.AIM.18` (high): A wrong WRITE_KEY value no longer clears unlock_armed, so the bank stays unlocked when the original relocks it.
+- `reg_file.952.AIM.288` (high): A key write on the saturation clock is dropped in the mutant, but wins over the expiry in the original at line 952.
+- `reg_file.952.AIM.291` (high): Ignoring bit 7 lets the flipped-key value unlock the bank, which the original rejects.
+- `reg_file.952.AIM.294` (high): Unlock arming is blocked when disable_armed is set, which changes the combined key sequences.
+- `reg_file.952.AIM.302` (high): Unlock arming is blocked when en_pending is set, so a WRITE_KEY after a CONTROL write behaves differently.
+- `reg_file.952.AIM.308` (high): A WRITE_KEY write would clear scratch_pending, so an earlier staged SCRATCH value is not committed at line 985.
+- `reg_file.952.AIM.83` (high): A WRITE_KEY write would clear disable_armed, so a later CONTROL disable is ignored.
+- `reg_file.954.AIM.309` (high): Any CONTROL write would clear scratch_pending, so an earlier SCRATCH write in the same transaction is not committed.
+- `reg_file.956.AIM.202` (high): A second CONTROL enable write is ignored when en_pending is already set. An earlier disable intent then stands and the final spi_enable differs.
+- `reg_file.956.AIM.82` (high): A nonzero value with bit 0 clear, such as 0x02, is treated as an enable instead of falling to the disable branch at line 964.
+- `reg_file.958.AIM.142` (high): en_pending is set only when spi_enable is 0, so an enable write while already enabled no longer stages a pending change. That also affects the disable_armed clear and wd_restored at line 1012.
+- `reg_file.960.AIM.184` (high): A CONTROL enable write would also clear unlock_armed, so a threshold unlock armed earlier is lost.
+- `reg_file.960.SDL.1` (high): An enable write no longer clears disable_armed, so a later CONTROL disable in the same transaction is honoured at line 964.
+- `reg_file.960.SIB.1` (high): An enable write clears unlock_armed instead of disable_armed, which changes both keys' state.
+- `reg_file.964.AIM.126` (high): A disable is honoured only for wdata==0, so a value such as 0xFE with bit 0 clear is ignored.
+- `reg_file.964.AIM.167` (high): An armed disable after a pending enable is ignored in the mutant, so the earlier enable wins, while the original lets the later disable override it.
+- `reg_file.964.AIM.190` (high): A disable is honoured only when spi_enable is 1, so a disable while already disabled is not staged. That changes wd_restored at line 1012 and the clearing of disable_armed.
+- `reg_file.964.AIM.260` (high): With only unlock_armed set, a CONTROL write with bit0=0 now sets en_pending (line 966), so the commit at line 984 disables spi_enable. The original ignores that write.
+- `reg_file.964.AIM.289` (high): When arm_timer is saturated, line 926 clears disable_armed on the same clock. The original still honours the CONTROL disable written then, because it reads the old disable_armed. The mutant ignores it, so en_pending and spi_enable differ.
+- `reg_file.967.SDL.1` (high): Deleting line 967 means a disable after an earlier enable in the same transaction leaves en_pending_val=1. The commit at line 984 then enables instead of disabling.
+- `reg_file.968.AIM.141` (high): Clearing unlock_armed on a CONTROL disable drops the threshold unlock, so a threshold write later in the same transaction is rejected by line 802 where the original accepts it.
+- `reg_file.968.AIM.237` (medium): disable_armed stays set after the disable is accepted until the end-of-transaction clear at line 990. That is visible in CONTROL bit1 and affects the shared arm_timer and a later write in the same transaction, so I can't rule out a port-level difference.
+- `reg_file.968.AIM.253` (medium): Resetting arm_timer on a disable changes when the shared timer expires and clears unlock_armed (lines 924-927). That changes threshold acceptance after a long transaction.
+- `reg_file.968.CST.1` (high): disable_armed is set to 1 instead of cleared. CONTROL bit1 reads high, and a later disable write in the same transaction is still honoured.
+- `reg_file.968.SDL.1` (medium): disable_armed is no longer consumed at the CONTROL write, so it stays visible in CONTROL bit1 and keeps the shared arm_timer running until line 990. The effect is subtle but observable.
+- `reg_file.968.SIB.1` (high): This clears unlock_armed instead of disable_armed. The threshold unlock is lost, which changes threshold rejection, and disable_armed stays set.
+- `reg_file.971.AIM.164` (high): An ignored disable write now clears en_pending. An earlier pending enable in the same transaction is dropped and spi_enable at commit differs.
+- `reg_file.971.AIM.287` (high): An ignored CONTROL write now clears unlock_armed, so a following threshold write in the same transaction is rejected where the original accepts it.
+- `reg_file.985.AIM.160` (medium): A CONTROL commit now also copies scratch_temp into scratch_r. scratch_temp can hold a value from an aborted SCRATCH write, so SCRATCH readback can change.
+- `reg_file.985.AIM.178` (high): A SCRATCH write combined with a CONTROL write in one transaction is no longer committed, so the SCRATCH readback at line 533 differs.
+- `reg_file.985.AIM.201` (high): A SCRATCH write in a transaction whose threshold writes are rejected is dropped by the mutant. The original commits it.
+- `reg_file.990.AIM.303` (medium): If a DISABLE_KEY write lands on the clock of integrity_OK or txn_abort, the arm survives past the transaction. A later CONTROL disable then succeeds without a new key.
+- `reg_file.990.AIM.71` (high): After txn_abort the disable arm is not cleared, so a later CONTROL disable is honoured where the original ignores it.
+- `reg_file.990.SDL.1` (high): The disable arm is no longer cleared at the end of a transaction. It stays armed until the arm_timer expiry at line 926, so a later CONTROL disable succeeds without a new key.
+- `reg_file.990.SIB.1` (high): Line 990 clears unlock_armed (already cleared at line 991) instead of disable_armed, so the disable arm persists past the transaction.
+- `reg_file.991.AIM.139` (high): On integrity_OK with no threshold staged, unlock_armed is no longer cleared. A later transaction can then write thresholds without a key.
+- `reg_file.991.AIM.292` (medium): A WRITE_KEY write on the clock of the end-of-transaction clear keeps unlock_armed set. If those can coincide, the unlock carries into the next transaction and thresholds are accepted.
+- `reg_file.992.AIM.324` (medium): A CONTROL write on the end-of-transaction clock keeps en_pending. If this can happen, the stale intent commits in a later transaction and changes spi_enable.
+- `reg_file.994.AIM.323` (medium): A SCRATCH write on the end-of-transaction clock keeps scratch_pending set. If these can coincide, a later integrity_OK commits a stale scratch_temp.

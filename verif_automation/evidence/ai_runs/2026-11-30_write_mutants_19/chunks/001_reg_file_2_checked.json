@@ -1,0 +1,188 @@
+[
+ {
+  "proposal": {
+   "line": 324,
+   "before": [
+    "    else if (integrity_OK) wd_mark <= timestamp_ms;"
+   ],
+   "after": [
+    "    else if (integrity_OK && !write_rejected) wd_mark <= timestamp_ms;"
+   ],
+   "category": "sequencing",
+   "description": "Watchdog proof-of-life is withheld from a CRC-valid write while the previous threshold rejection is still flagged in write_rejected",
+   "reason": "A host holding the veto that keeps writing after a rejected threshold write no longer refreshes wd_mark until a threshold is accepted, so the watchdog releases the veto and sets wd_restored early."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.324.AIM.124"
+ },
+ {
+  "proposal": {
+   "line": 642,
+   "before": [
+    "  else if (wr_en) begin"
+   ],
+   "after": [
+    "  else if (wr_en && unlock_armed) begin"
+   ],
+   "category": "missing_case",
+   "description": "Threshold writes are staged only while the unlock key is armed, though the header says they are accepted regardless and checked at commit",
+   "reason": "A threshold write without the key leaves temp_dirty clear, so the commit never sees it and write_rejected (STATUS bit 7) is not set where it should be."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.642.AIM.125"
+ },
+ {
+  "proposal": {
+   "line": 964,
+   "before": [
+    "          else if (disable_armed) begin"
+   ],
+   "after": [
+    "          else if (disable_armed && (wdata == 8'h00)) begin"
+   ],
+   "category": "field",
+   "description": "An armed disable is honoured only when the CONTROL write value is exactly zero, not whenever bit 0 is clear",
+   "reason": "Writing CONTROL with bit 0 clear and another bit set (e.g. 0x02) after the disable key no longer queues the disable, so spi_enable stays high."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.964.AIM.126"
+ },
+ {
+  "proposal": {
+   "line": 541,
+   "before": [
+    "                                       disable_armed,    // [6]",
+    "                                       spi_enable,       // [5]"
+   ],
+   "after": [
+    "                                       spi_enable,       // [6]",
+    "                                       disable_armed,    // [5]"
+   ],
+   "category": "field",
+   "description": "STATUS bits 6 and 5 carry spi_enable and disable_armed in swapped positions",
+   "reason": "STATUS readback shows the wrong bits whenever spi_enable differs from disable_armed."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.541.AIM.127"
+ },
+ {
+  "proposal": {
+   "line": 543,
+   "before": [
+    "                                       en_switch,        // [4]",
+    "                                       latch_state,      // [3]"
+   ],
+   "after": [
+    "                                       latch_state,      // [4]",
+    "                                       en_switch,        // [3]"
+   ],
+   "category": "field",
+   "description": "STATUS bits 4 and 3 carry latch_state and en_switch in swapped positions",
+   "reason": "STATUS readback is wrong whenever the enable switch and the latch state differ."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.543.AIM.128"
+ },
+ {
+  "proposal": {
+   "line": 554,
+   "before": [
+    "    ADDR_TIME_0       :  rdata   = rd_first ? timestamp_ms[7:0]  : timestamp_snap[7:0];",
+    "    ADDR_TIME_1       :  rdata   = rd_first ? timestamp_ms[15:8] : timestamp_snap[15:8];"
+   ],
+   "after": [
+    "    ADDR_TIME_0       :  rdata   = rd_first ? timestamp_ms[15:8] : timestamp_snap[15:8];",
+    "    ADDR_TIME_1       :  rdata   = rd_first ? timestamp_ms[7:0]  : timestamp_snap[7:0];"
+   ],
+   "category": "field",
+   "description": "Millisecond timestamp low and middle bytes returned from each other's addresses",
+   "reason": "Reading TIME_0 and TIME_1 returns the bytes swapped, so the host reconstructs a wrong timestamp."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.554.AIM.129"
+ },
+ {
+  "proposal": {
+   "line": 582,
+   "before": [
+    "    ADDR_HICCUP_0     : rdata = hiccup_base[7:0];",
+    "    ADDR_HICCUP_1     : rdata = hiccup_base[15:8];",
+    "    ADDR_HICCUP_2     : rdata = 8'(hiccup_base[HICCUP_BASE_W-1:16]);"
+   ],
+   "after": [
+    "    ADDR_HICCUP_0     : rdata = 8'(hiccup_base[HICCUP_BASE_W-1:16]);",
+    "    ADDR_HICCUP_1     : rdata = hiccup_base[15:8];",
+    "    ADDR_HICCUP_2     : rdata = hiccup_base[7:0];"
+   ],
+   "category": "field",
+   "description": "HICCUP_0 and HICCUP_2 readbacks return each other's byte of hiccup_base",
+   "reason": "Reading the hiccup base back returns the low and high bytes swapped, which breaks a read-modify-write of the bank."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.582.AIM.130"
+ },
+ {
+  "proposal": {
+   "line": 586,
+   "before": [
+    "    ADDR_CLEAN_RUN_0  : rdata = clean_run_target[7:0];",
+    "    ADDR_CLEAN_RUN_1  : rdata = clean_run_target[15:8];",
+    "    ADDR_CLEAN_RUN_2  : rdata = 8'(clean_run_target[CLEAN_RUN_W-1:16]);"
+   ],
+   "after": [
+    "    ADDR_CLEAN_RUN_0  : rdata = 8'(clean_run_target[CLEAN_RUN_W-1:16]);",
+    "    ADDR_CLEAN_RUN_1  : rdata = clean_run_target[15:8];",
+    "    ADDR_CLEAN_RUN_2  : rdata = clean_run_target[7:0];"
+   ],
+   "category": "field",
+   "description": "CLEAN_RUN_0 and CLEAN_RUN_2 readbacks return each other's byte of clean_run_target",
+   "reason": "Reading the clean-run target back returns the low and high bytes swapped."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.586.AIM.131"
+ },
+ {
+  "proposal": {
+   "line": 579,
+   "before": [
+    "    ADDR_TRIP_SS      : rdata = 8'(trip_ss);",
+    "    ADDR_MAX_STRIKES  : rdata = 8'(max_strikes);"
+   ],
+   "after": [
+    "    ADDR_TRIP_SS      : rdata = 8'(max_strikes);",
+    "    ADDR_MAX_STRIKES  : rdata = 8'(trip_ss);"
+   ],
+   "category": "field",
+   "description": "TRIP_SS and MAX_STRIKES readbacks return each other's committed value",
+   "reason": "Reading either register returns the other's value whenever the two differ."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.579.AIM.132"
+ },
+ {
+  "proposal": {
+   "line": 569,
+   "before": [
+    "    ADDR_CONTROL : rdata = {4'b0, wd_restored, en_pending, disable_armed, spi_enable};"
+   ],
+   "after": [
+    "    ADDR_CONTROL : rdata = {4'b0, disable_armed, en_pending, wd_restored, spi_enable};"
+   ],
+   "category": "field",
+   "description": "CONTROL bits 3 and 1 carry disable_armed and wd_restored in swapped positions",
+   "reason": "After a watchdog release or an armed disable, CONTROL readback reports the wrong flag in each position."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.569.AIM.133"
+ }
+]

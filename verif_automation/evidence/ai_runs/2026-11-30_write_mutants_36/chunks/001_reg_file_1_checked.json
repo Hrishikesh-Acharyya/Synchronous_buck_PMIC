@@ -1,0 +1,53 @@
+[
+ {
+  "proposal": {
+   "line": 323,
+   "before": [
+    "    else if (spi_enable)   wd_mark <= timestamp_ms;"
+   ],
+   "after": [
+    "    else if (spi_enable && !wd_restored) wd_mark <= timestamp_ms;"
+   ],
+   "category": "wrong_event",
+   "description": "The watchdog mark is not refreshed while spi_enable is high if wd_restored is still set, so it goes stale after a watchdog release",
+   "reason": "After a watchdog release the mark stops following time. A later host-commanded disable then sees the veto expire at once (elapsed is already over the timeout), which releases the veto instead of holding it for a full timeout."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.323.AIM.274"
+ },
+ {
+  "proposal": {
+   "line": 868,
+   "before": [
+    "          if (temp_dirty[0]) trip_run         <= clamp_trip_run   (temp_trip_run);"
+   ],
+   "after": [
+    "          if (temp_dirty[0] && off_ok) trip_run <= clamp_trip_run   (temp_trip_run);"
+   ],
+   "category": "missing_case",
+   "description": "TRIP_RUN is committed only in S_OFF, as if it were an S_OFF-only register, though it is safe to change live",
+   "reason": "An unlocked, accepted TRIP_RUN write made while the converter is in S_SS or S_RUN is dropped, and write_rejected is cleared. The TRIP_RUN readback and the run overcurrent threshold stay at the old value."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.868.AIM.275"
+ },
+ {
+  "proposal": {
+   "line": 870,
+   "before": [
+    "          if (temp_dirty[2]) max_strikes      <= clamp_max_strikes(temp_max_strk);"
+   ],
+   "after": [
+    "          if (temp_dirty[2] && off_ok) max_strikes <= clamp_max_strikes(temp_max_strk);"
+   ],
+   "category": "missing_case",
+   "description": "MAX_STRIKES is committed only in S_OFF, though the live thresholds may change in any state",
+   "reason": "An accepted MAX_STRIKES write outside S_OFF is silently dropped, so the strike limit and its readback do not change while the converter is running."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.870.AIM.276"
+ }
+]

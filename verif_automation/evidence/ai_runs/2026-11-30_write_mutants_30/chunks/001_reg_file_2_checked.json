@@ -1,0 +1,70 @@
+[
+ {
+  "proposal": {
+   "line": 742,
+   "before": [
+    "always_comb hiccup_all = &temp_dirty[6:4];"
+   ],
+   "after": [
+    "always_comb hiccup_all = &temp_dirty[10:8];"
+   ],
+   "category": "field",
+   "description": "hiccup_base completeness check looks at the CLEAN_RUN dirty bits instead of the HICCUP dirty bits",
+   "reason": "A complete three-byte HICCUP write is rejected as partial unless the clean-run bytes were also written, and a partial hiccup write passes if all clean-run bytes were staged."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.742.AIM.220"
+ },
+ {
+  "proposal": {
+   "line": 744,
+   "before": [
+    "always_comb clean_all  = &temp_dirty[10:8];"
+   ],
+   "after": [
+    "always_comb clean_all  = &temp_dirty[6:4];"
+   ],
+   "category": "field",
+   "description": "clean_run_target completeness check looks at the HICCUP dirty bits instead of the CLEAN_RUN dirty bits",
+   "reason": "A full three-byte CLEAN_RUN write is rejected unless the hiccup bytes were also written, and a partial clean-run write is accepted if all hiccup bytes were staged; visible through write_rejected and the CLEAN_RUN readback."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.744.AIM.221"
+ },
+ {
+  "proposal": {
+   "line": 781,
+   "before": [
+    "              || (hiccup_any    && (temp_hiccup_full != 24'(hiccup_base)))"
+   ],
+   "after": [
+    "              || (hiccup_any    && (temp_hiccup_full != 24'(clean_run_target)))"
+   ],
+   "category": "field",
+   "description": "off_change compares staged hiccup_base against the live clean_run_target instead of the live hiccup_base",
+   "reason": "Outside S_OFF, a write-back of the present hiccup_base is wrongly seen as a change and rejected, and a real change that equals clean_run_target is let through."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.781.AIM.222"
+ },
+ {
+  "proposal": {
+   "line": 782,
+   "before": [
+    "              || (clean_any     && (temp_clean_full  != 24'(clean_run_target)));"
+   ],
+   "after": [
+    "              || (clean_any     && (temp_clean_full  != 24'(hiccup_base)));"
+   ],
+   "category": "field",
+   "description": "off_change compares staged clean_run_target against the live hiccup_base instead of the live clean_run_target",
+   "reason": "Outside S_OFF, a write-back of the present clean_run_target is wrongly rejected, and a real change that equals hiccup_base is let through, changing write_rejected and the committed value."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.782.AIM.223"
+ }
+]

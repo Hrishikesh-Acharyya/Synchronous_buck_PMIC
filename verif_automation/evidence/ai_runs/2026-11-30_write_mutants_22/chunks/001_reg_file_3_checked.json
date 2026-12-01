@@ -1,0 +1,22 @@
+[
+ {
+  "proposal": {
+   "line": 1013,
+   "before": [
+    "    if(en_switch_rise) spi_enable <= 1'b1;"
+   ],
+   "after": [
+    "    if(en_switch_rise) begin",
+    "      spi_enable  <= 1'b1;",
+    "      wd_restored <= 1'b1;",
+    "    end"
+   ],
+   "category": "wrong_event",
+   "description": "A physical enable-switch rise is recorded in wd_restored as if the watchdog had released the veto",
+   "reason": "CONTROL bit 3 (wd_restored) reads 1 after the user flips the enable switch, although the bus-silence watchdog never fired. This shows when the switch rises while the host has the converter disabled, or in any state."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.1013.AIM.155"
+ }
+]

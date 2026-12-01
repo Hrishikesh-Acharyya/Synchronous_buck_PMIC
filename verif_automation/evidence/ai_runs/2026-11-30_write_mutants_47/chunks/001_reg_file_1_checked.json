@@ -1,0 +1,138 @@
+[
+ {
+  "proposal": {
+   "line": 805,
+   "before": [
+    "                     || (clean_any  && !clean_all);"
+   ],
+   "after": [
+    "                     || (clean_any  && !clean_all && off_change);"
+   ],
+   "category": "missing_case",
+   "description": "The partial clean_run_target rule fires only when the staged value differs from the live one, so a partial write that happens to match is accepted",
+   "reason": "Header says the partial multi-byte rule holds whatever the value; a transaction writing only some CLEAN_RUN bytes whose assembled value equals the live register is now accepted and clears write_rejected instead of setting it."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.805.AIM.357"
+ },
+ {
+  "proposal": {
+   "line": 802,
+   "before": [
+    "    threshold_reject = !unlock_armed"
+   ],
+   "after": [
+    "    threshold_reject = (!unlock_armed && (temp_dirty != 11'h080))"
+   ],
+   "category": "missing_case",
+   "description": "The write-access key is not required when CYC_PER_STEP is the only register written in the transaction",
+   "reason": "A CRC-valid CYC_PER_STEP-only write without WRITE_KEY should set write_rejected and leave cycles_per_step alone; now it is committed (in S_OFF) and the ramp rate changes unprotected."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.802.AIM.358"
+ },
+ {
+  "proposal": {
+   "line": 802,
+   "before": [
+    "    threshold_reject = !unlock_armed"
+   ],
+   "after": [
+    "    threshold_reject = (!unlock_armed && (temp_dirty != 11'h002))"
+   ],
+   "category": "missing_case",
+   "description": "The write-access key is not required when TRIP_SS is the only register written in the transaction",
+   "reason": "A keyless TRIP_SS-only write should be rejected and flagged in STATUS bit 7; now trip_ss is changed and write_rejected is cleared."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.802.AIM.359"
+ },
+ {
+  "proposal": {
+   "line": 872,
+   "before": [
+    "          if (temp_dirty[7]) cycles_per_step  <= clamp_cyc_step   (temp_cyc_step);"
+   ],
+   "after": [
+    "          if (temp_dirty[7] || hiccup_any) cycles_per_step  <= clamp_cyc_step   (temp_cyc_step);"
+   ],
+   "category": "wrong_event",
+   "description": "cycles_per_step is also committed whenever a hiccup_base write is accepted, from a stale CYC_PER_STEP temp",
+   "reason": "After reset, writing only the three HICCUP bytes with the key in S_OFF accepts the transaction and also loads cycles_per_step from temp (0, clamped to 1), changing CYC_PER_STEP readback."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.872.AIM.360"
+ },
+ {
+  "proposal": {
+   "line": 873,
+   "before": [
+    "          if (hiccup_any)    hiccup_base      <= clamp_hiccup     (temp_hiccup_full);"
+   ],
+   "after": [
+    "          if (hiccup_any || clean_any) hiccup_base      <= clamp_hiccup     (temp_hiccup_full);"
+   ],
+   "category": "wrong_event",
+   "description": "hiccup_base is also committed whenever a clean_run_target write is accepted, from stale hiccup temps",
+   "reason": "A full CLEAN_RUN write in S_OFF with the key now overwrites hiccup_base with the clamped stale/zero hiccup temp, visible at the HICCUP readbacks."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.873.AIM.361"
+ },
+ {
+  "proposal": {
+   "line": 874,
+   "before": [
+    "          if (clean_any)     clean_run_target <= clamp_clean_run  (temp_clean_full);"
+   ],
+   "after": [
+    "          if (clean_any || hiccup_any) clean_run_target <= clamp_clean_run  (temp_clean_full);"
+   ],
+   "category": "wrong_event",
+   "description": "clean_run_target is also committed whenever a hiccup_base write is accepted, from stale clean-run temps",
+   "reason": "A full HICCUP write in S_OFF with the key now overwrites clean_run_target with the clamped stale/zero temp, visible at the CLEAN_RUN readbacks."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.874.AIM.362"
+ },
+ {
+  "proposal": {
+   "line": 870,
+   "before": [
+    "          if (temp_dirty[2]) max_strikes      <= clamp_max_strikes(temp_max_strk);"
+   ],
+   "after": [
+    "          if (temp_dirty[2] || temp_dirty[3]) max_strikes      <= clamp_max_strikes(temp_max_strk);"
+   ],
+   "category": "wrong_event",
+   "description": "max_strikes is also committed when only MAX_ON was written, from a stale MAX_STRIKES temp",
+   "reason": "A keyed MAX_ON-only transaction after reset loads max_strikes from the zeroed temp (clamped to 1), so MAX_STRIKES readback drops from the default."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.870.AIM.363"
+ },
+ {
+  "proposal": {
+   "line": 868,
+   "before": [
+    "          if (temp_dirty[0]) trip_run         <= clamp_trip_run   (temp_trip_run);"
+   ],
+   "after": [
+    "          if (temp_dirty[0] || temp_dirty[1]) trip_run         <= clamp_trip_run   (temp_trip_run);"
+   ],
+   "category": "wrong_event",
+   "description": "trip_run is also committed when only TRIP_SS was written, from a stale TRIP_RUN temp",
+   "reason": "A keyed TRIP_SS-only transaction after reset sets trip_run to the clamped zero temp (1), visible at the TRIP_RUN readback and in overcurrent trip behaviour."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.868.AIM.364"
+ }
+]

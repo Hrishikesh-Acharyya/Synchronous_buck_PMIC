@@ -1,0 +1,53 @@
+[
+ {
+  "proposal": {
+   "line": 860,
+   "before": [
+    "          write_rejected <= 1'b1;"
+   ],
+   "after": [
+    "          write_rejected <= !unlock_armed || (hiccup_any && !hiccup_all) || (clean_any && !clean_all);"
+   ],
+   "category": "missing_case",
+   "description": "A rejection caused by changing an S_OFF-only register outside S_OFF is not reported in write_rejected",
+   "reason": "With the key armed and all multi-byte writes complete, a changed HICCUP/CYC_PER_STEP/CLEAN_RUN write in S_RUN or S_SS is correctly not committed but STATUS bit 7 stays low."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.860.AIM.206"
+ },
+ {
+  "proposal": {
+   "line": 860,
+   "before": [
+    "          write_rejected <= 1'b1;"
+   ],
+   "after": [
+    "          write_rejected <= !unlock_armed || (off_change && !off_ok);"
+   ],
+   "category": "missing_case",
+   "description": "A rejection caused by a partial multi-byte hiccup_base/clean_run_target write is not reported in write_rejected",
+   "reason": "A transaction that writes only some bytes of HICCUP or CLEAN_RUN with the key armed is rejected without committing but STATUS bit 7 does not rise."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.860.AIM.207"
+ },
+ {
+  "proposal": {
+   "line": 413,
+   "before": [
+    "    else if (input_trip_ss>8'(WINDOW_SS)) clamp_trip_ss = TRIP_W'(WINDOW_SS);"
+   ],
+   "after": [
+    "    else if (input_trip_ss>8'(WINDOW_SS)) clamp_trip_ss = TRIP_W'(TRIP_SS_DEFAULT);"
+   ],
+   "category": "boundary",
+   "description": "An over-range TRIP_SS write saturates to the default soft-start threshold instead of the window depth",
+   "reason": "Writing TRIP_SS above WINDOW_SS reads back and acts as the default threshold rather than the deepest reachable one."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.413.AIM.208"
+ }
+]

@@ -1,0 +1,197 @@
+[
+ {
+  "proposal": {
+   "line": 260,
+   "before": [
+    "  fault_reg_read_done = rd_byte_done && (addr == ADDR_FTIME_2);"
+   ],
+   "after": [
+    "  fault_reg_read_done = (rd_byte_done || wr_en) && (addr == ADDR_FTIME_2);"
+   ],
+   "category": "wrong_event",
+   "description": "Fault record clear also fires on a write strobe at 0x20, not only on a read byte leaving 0x20",
+   "reason": "A host write to address 0x20 (a read-only address) would pulse fault_reg_read_done and destroy a fault record never read."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.260.AIM.10"
+ },
+ {
+  "proposal": {
+   "line": 554,
+   "before": [
+    "    ADDR_TIME_0       :  rdata   = rd_first ? timestamp_ms[7:0]  : timestamp_snap[7:0];"
+   ],
+   "after": [
+    "    ADDR_TIME_0       :  rdata   = timestamp_snap[7:0];"
+   ],
+   "category": "missing_case",
+   "description": "TIME_0 read has no first-byte bypass of the snapshot",
+   "reason": "A read transaction starting at 0x18 returns the previous transaction's snapshot byte for TIME_0, because the snapshot is only loaded on the rd_first clock."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.554.AIM.11"
+ },
+ {
+  "proposal": {
+   "line": 555,
+   "before": [
+    "    ADDR_TIME_1       :  rdata   = rd_first ? timestamp_ms[15:8] : timestamp_snap[15:8];"
+   ],
+   "after": [
+    "    ADDR_TIME_1       :  rdata   = timestamp_snap[15:8];"
+   ],
+   "category": "missing_case",
+   "description": "TIME_1 read has no first-byte bypass of the snapshot",
+   "reason": "A read transaction starting at 0x19 returns a stale snapshot byte for TIME_1 instead of the current counter."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.555.AIM.12"
+ },
+ {
+  "proposal": {
+   "line": 548,
+   "before": [
+    "    ADDR_FAULT_FLAGS  :  rdata   = {5'b0, cp_state, otp_state, uvlo_state};"
+   ],
+   "after": [
+    "    ADDR_FAULT_FLAGS  :  rdata   = {5'b0, cp_state, uvlo_state, otp_state};"
+   ],
+   "category": "field",
+   "description": "FAULT_FLAGS bits 1 and 0 carry uvlo_state and otp_state in swapped positions",
+   "reason": "FAULT_FLAGS readback reports OTP as UVLO and vice versa whenever exactly one of them is active."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.548.AIM.13"
+ },
+ {
+  "proposal": {
+   "line": 542,
+   "before": [
+    "                                       spi_enable,       // [5]",
+    "                                       en_switch,        // [4]"
+   ],
+   "after": [
+    "                                       en_switch,        // [5]",
+    "                                       spi_enable,       // [4]"
+   ],
+   "category": "field",
+   "description": "STATUS bits 5 and 4 carry en_switch and spi_enable in swapped positions",
+   "reason": "STATUS readback misreports the SPI enable veto and the physical switch whenever they differ, e.g. after a host disable."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.542.AIM.14"
+ },
+ {
+  "proposal": {
+   "line": 560,
+   "before": [
+    "    ADDR_FTIME_0      :  rdata   = fault_time[7:0];",
+    "    ADDR_FTIME_1      :  rdata   = fault_time[15:8];"
+   ],
+   "after": [
+    "    ADDR_FTIME_0      :  rdata   = fault_time[15:8];",
+    "    ADDR_FTIME_1      :  rdata   = fault_time[7:0];"
+   ],
+   "category": "field",
+   "description": "Fault record timestamp low and middle bytes returned from each other's addresses",
+   "reason": "Reading 0x1E/0x1F gives the fault timestamp with bytes 0 and 1 swapped whenever they differ."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.560.AIM.15"
+ },
+ {
+  "proposal": {
+   "line": 557,
+   "before": [
+    "    ADDR_BUS_ERR_L    :  rdata   = (bus_err_count[7:0]);",
+    "    ADDR_BUS_ERR_H    :  rdata   = (bus_err_count[15:8]);"
+   ],
+   "after": [
+    "    ADDR_BUS_ERR_L    :  rdata   = (bus_err_count[15:8]);",
+    "    ADDR_BUS_ERR_H    :  rdata   = (bus_err_count[7:0]);"
+   ],
+   "category": "field",
+   "description": "Bus error counter low and high bytes swapped at their addresses",
+   "reason": "After any aborted write the host reads the error count in the wrong byte (0x1B reads 0 instead of the count)."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.557.AIM.16"
+ },
+ {
+  "proposal": {
+   "line": 951,
+   "before": [
+    "        ADDR_DISABLE_KEY : disable_armed <= (wdata == DISABLE_KEY_ID);"
+   ],
+   "after": [
+    "        ADDR_DISABLE_KEY : if (wdata == DISABLE_KEY_ID) disable_armed <= 1'b1;"
+   ],
+   "category": "wrong_event",
+   "description": "A wrong key written to DISABLE_KEY no longer disarms an already armed disable",
+   "reason": "Write the correct key then a wrong key in one transaction: the disable stays armed and the following CONTROL disable is honoured, whereas it should be refused."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.951.AIM.17"
+ },
+ {
+  "proposal": {
+   "line": 952,
+   "before": [
+    "        ADDR_WRITE_KEY : unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID);"
+   ],
+   "after": [
+    "        ADDR_WRITE_KEY : if (wdata == WRITE_ACCESS_KEY_ID) unlock_armed <= 1'b1;"
+   ],
+   "category": "wrong_event",
+   "description": "A wrong value written to WRITE_KEY no longer relocks the threshold bank",
+   "reason": "Correct key then wrong key in one transaction leaves the bank unlocked, so threshold writes that should be rejected commit and write_rejected stays clear."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.952.AIM.18"
+ },
+ {
+  "proposal": {
+   "line": 990,
+   "before": [
+    "        disable_armed  <= 1'b0;",
+    "        unlock_armed   <= 1'b0;"
+   ],
+   "after": [
+    "        disable_armed  <= 1'b0;",
+    "        if (txn_abort) unlock_armed <= 1'b0;"
+   ],
+   "category": "reset_init",
+   "description": "unlock_armed is cleared only on txn_abort, so it survives a successful commit",
+   "reason": "After a validated write the threshold bank stays unlocked (WRITE_KEY readback bit stays 1) and a later keyless transaction can commit thresholds until the arm timer lapses."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.991.AIM.19"
+ },
+ {
+  "proposal": {
+   "line": 1013,
+   "before": [
+    "    if(en_switch_rise) spi_enable <= 1'b1;"
+   ],
+   "after": [
+    "    if(en_switch_rise && !en_pending) spi_enable <= 1'b1;"
+   ],
+   "category": "priority",
+   "description": "Physical enable-switch rise is ignored while a CONTROL write is pending",
+   "reason": "An en_switch rising edge coinciding with a pending host disable transaction no longer wins, so spi_enable ends low instead of high."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.1013.AIM.20"
+ }
+]

@@ -1,0 +1,42 @@
+[
+ {
+  "proposal": {
+   "line": 1005,
+   "before": [
+    "        spi_enable  <= 1'b1;",
+    "        wd_restored <= 1'b1;"
+   ],
+   "after": [
+    "        spi_enable  <= 1'b1;",
+    "        wd_restored <= 1'b1;",
+    "        disable_armed <= 1'b0;"
+   ],
+   "category": "reset_init",
+   "description": "A watchdog release of the veto also drops an armed host disable",
+   "reason": "With the converter held off, a host writes the disable key, then the watchdog expires. The armed disable should survive, as CONTROL bit 1 and a later CONTROL disable show, but the mutant clears it and the later disable is ignored."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.1006.AIM.158"
+ },
+ {
+  "proposal": {
+   "line": 1005,
+   "before": [
+    "        spi_enable  <= 1'b1;",
+    "        wd_restored <= 1'b1;"
+   ],
+   "after": [
+    "        spi_enable  <= 1'b1;",
+    "        wd_restored <= 1'b1;",
+    "        unlock_armed <= 1'b0;"
+   ],
+   "category": "reset_init",
+   "description": "A watchdog release of the veto also drops an armed threshold unlock",
+   "reason": "If the watchdog expires between the WRITE_KEY write and the end of the same transaction, the key is lost. The threshold writes in that transaction are then rejected and set write_rejected, instead of committing."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.1006.AIM.159"
+ }
+]

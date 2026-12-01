@@ -1,0 +1,57 @@
+[
+ {
+  "proposal": {
+   "line": 369,
+   "before": [
+    "    else if (txn_abort && !(&bus_err_count)) bus_err_count <= bus_err_count + 1'b1;"
+   ],
+   "after": [
+    "    else if ((txn_abort || (integrity_OK && |temp_dirty && threshold_reject)) && !(&bus_err_count)) bus_err_count <= bus_err_count + 1'b1;"
+   ],
+   "category": "wrong_event",
+   "description": "bus_err_count also counts a CRC-valid transaction whose threshold writes were rejected, not only aborted transactions",
+   "reason": "After a key-less or otherwise rejected threshold write, BUS_ERR_L/H increments although the header says it tallies failed (txn_abort) transactions only."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.369.AIM.163"
+ },
+ {
+  "proposal": {
+   "line": 970,
+   "before": [
+    "          end",
+    "          // A disable attempt with no arm is silently ignored here;"
+   ],
+   "after": [
+    "          end",
+    "          else begin",
+    "            en_pending <= 1'b0;",
+    "          end",
+    "          // A disable attempt with no arm is silently ignored here;"
+   ],
+   "category": "missing_case",
+   "description": "A CONTROL write with bit 0 clear and no disable armed cancels a pending enable instead of being silently ignored",
+   "reason": "In one transaction, an enable write followed by an unarmed CONTROL=0 write now loses the pending enable, so spi_enable does not change at integrity_OK where the original would commit the enable (visible in CONTROL bit 0 when the veto was held)."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.971.AIM.164"
+ },
+ {
+  "proposal": {
+   "line": 531,
+   "before": [
+    "    ADDR_VERSION    :  rdata = VERSION_ID;"
+   ],
+   "after": [
+    "    ADDR_VERSION    :  rdata = PMIC_ID;"
+   ],
+   "category": "field",
+   "description": "The VERSION register returns the PMIC identity byte instead of the version byte",
+   "reason": "A read of ADDR_VERSION returns PMIC_ID rather than VERSION_ID, so host identity/version checks see the wrong value."
+  },
+  "accepted": false,
+  "why": "the same edit as reg_file.531.SIB.1"
+ }
+]

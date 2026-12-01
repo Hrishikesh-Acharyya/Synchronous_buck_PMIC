@@ -1,0 +1,173 @@
+[
+ {
+  "proposal": {
+   "line": 293,
+   "before": [
+    "    else if (rd_first) timestamp_snap <= timestamp_ms;"
+   ],
+   "after": [
+    "    else if (rd_byte_done) timestamp_snap <= timestamp_ms;"
+   ],
+   "category": "wrong_event",
+   "description": "timestamp_snap is refreshed at the end of every read byte instead of once at the start of the read transaction",
+   "reason": "In a multi-byte read of TIME_0..TIME_2 the snapshot is retaken after each byte, so a millisecond tick (e.g. carry 0x00FFFF to 0x010000) between bytes gives an inconsistent timestamp; the first byte also reads a stale snapshot."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.293.AIM.1"
+ },
+ {
+  "proposal": {
+   "line": 555,
+   "before": [
+    "    ADDR_TIME_1       :  rdata   = rd_first ? timestamp_ms[15:8] : timestamp_snap[15:8];"
+   ],
+   "after": [
+    "    ADDR_TIME_1       :  rdata   = timestamp_ms[15:8];"
+   ],
+   "category": "field",
+   "description": "TIME_1 is read from the live millisecond counter instead of the read-transaction snapshot",
+   "reason": "When the counter ticks across a byte-1 carry boundary during a TIME_0..TIME_2 sweep, the returned timestamp is torn rather than coherent."
+  },
+  "accepted": false,
+  "why": "make lint already catches it: make lint: UNUSEDSIGNAL"
+ },
+ {
+  "proposal": {
+   "line": 324,
+   "before": [
+    "    else if (integrity_OK) wd_mark <= timestamp_ms;"
+   ],
+   "after": [
+    "    else if (wr_en)        wd_mark <= timestamp_ms;"
+   ],
+   "category": "wrong_event",
+   "description": "Watchdog proof-of-life is taken from any write strobe instead of a CRC-validated write (integrity_OK)",
+   "reason": "While the veto is held, writes that fail CRC or are aborted keep re-marking wd_mark, so the watchdog release (spi_enable back to 1, wd_restored) is postponed when it should fire."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.324.AIM.2"
+ },
+ {
+  "proposal": {
+   "line": 369,
+   "before": [
+    "    else if (txn_abort && !(&bus_err_count)) bus_err_count <= bus_err_count + 1'b1;"
+   ],
+   "after": [
+    "    else if (txn_abort && !(&bus_err_count[7:0])) bus_err_count <= bus_err_count + 1'b1;"
+   ],
+   "category": "boundary",
+   "description": "bus_err_count saturation tested on the low byte only, so it freezes at 0x00FF",
+   "reason": "After 255 aborted writes the counter stops, so BUS_ERR_H never rises above 0 and BUS_ERR_L stays 0xFF instead of the count continuing to 16 bits."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.369.AIM.3"
+ },
+ {
+  "proposal": {
+   "line": 544,
+   "before": [
+    "                                       latch_state,      // [3]",
+    "                                       pgood,            // [2]"
+   ],
+   "after": [
+    "                                       pgood,            // [3]",
+    "                                       latch_state,      // [2]"
+   ],
+   "category": "field",
+   "description": "STATUS bits 3 and 2 carry pgood and latch_state in swapped positions",
+   "reason": "A host reading STATUS sees pgood in the latch bit and latch_state in the pgood bit whenever the two differ."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.544.AIM.4"
+ },
+ {
+  "proposal": {
+   "line": 569,
+   "before": [
+    "    ADDR_CONTROL : rdata = {4'b0, wd_restored, en_pending, disable_armed, spi_enable};"
+   ],
+   "after": [
+    "    ADDR_CONTROL : rdata = {4'b0, en_pending, wd_restored, disable_armed, spi_enable};"
+   ],
+   "category": "field",
+   "description": "CONTROL readback bits 3 and 2 swapped: wd_restored and en_pending",
+   "reason": "After a watchdog restore or with a pending enable change, the host reads the two flags in each other's bit positions."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.569.AIM.5"
+ },
+ {
+  "proposal": {
+   "line": 734,
+   "before": [
+    "always_comb temp_hiccup_full = {temp_hiccup_2, temp_hiccup_1, temp_hiccup_0};"
+   ],
+   "after": [
+    "always_comb temp_hiccup_full = {temp_hiccup_0, temp_hiccup_1, temp_hiccup_2};"
+   ],
+   "category": "field",
+   "description": "hiccup_base assembled big-endian from the three temp bytes instead of little-endian",
+   "reason": "A committed 3-byte HICCUP write (and the off_change write-back comparison) uses reversed byte order, so hiccup_base and its readback differ from the intended value."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.734.AIM.6"
+ },
+ {
+  "proposal": {
+   "line": 735,
+   "before": [
+    "always_comb temp_clean_full  = {temp_clean_2,  temp_clean_1,  temp_clean_0};"
+   ],
+   "after": [
+    "always_comb temp_clean_full  = {temp_clean_2,  temp_clean_0,  temp_clean_1};"
+   ],
+   "category": "field",
+   "description": "clean_run_target middle and low bytes swapped when reassembled",
+   "reason": "Writing CLEAN_RUN_0..2 commits a value with bytes 0 and 1 exchanged, visible on CLEAN_RUN readback and in the S_RUN clean-cycle target."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.735.AIM.7"
+ },
+ {
+  "proposal": {
+   "line": 952,
+   "before": [
+    "        ADDR_WRITE_KEY : unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID);"
+   ],
+   "after": [
+    "        ADDR_WRITE_KEY : unlock_armed <= (wdata == DISABLE_KEY_ID);"
+   ],
+   "category": "other",
+   "description": "WRITE_ACCESS_KEY is checked against the disable key magic byte",
+   "reason": "Writing 0xA7 to 0x4F no longer unlocks the threshold bank, while 0xD1 does unlock it."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.952.AIM.8"
+ },
+ {
+  "proposal": {
+   "line": 473,
+   "before": [
+    "    else if (input_cyc_step > 8'(CYCLES_PER_STEP_MAX))    clamp_cyc_step = CYC_STEP_W'(CYCLES_PER_STEP_MAX);"
+   ],
+   "after": [
+    "    else if (input_cyc_step > 8'(CYCLES_PER_STEP_DEFAULT))    clamp_cyc_step = CYC_STEP_W'(CYCLES_PER_STEP_DEFAULT);"
+   ],
+   "category": "boundary",
+   "description": "cycles_per_step upper clamp uses the default instead of the maximum",
+   "reason": "Writing a value between the default and the maximum is saturated down to the default, so CYC_PER_STEP readback and ramp rate differ from the allowed range."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.473.AIM.9"
+ }
+]

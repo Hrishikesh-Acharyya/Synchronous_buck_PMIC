@@ -1,0 +1,70 @@
+[
+ {
+  "proposal": {
+   "line": 984,
+   "before": [
+    "        if (en_pending)      spi_enable <= en_pending_val;"
+   ],
+   "after": [
+    "        if (en_pending && !wd_restored) spi_enable <= en_pending_val;"
+   ],
+   "category": "sequencing",
+   "description": "A host-commanded CONTROL change is not committed while wd_restored is still set, so the first disable after a watchdog release is dropped",
+   "reason": "After the watchdog has released the veto, the host's first armed disable should commit and clear wd_restored. Here the commit is skipped, so spi_enable stays high and CONTROL readback shows the disable was lost. The next attempt works because wd_restored is cleared by then."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.984.AIM.343"
+ },
+ {
+  "proposal": {
+   "line": 984,
+   "before": [
+    "        if (en_pending)      spi_enable <= en_pending_val;"
+   ],
+   "after": [
+    "        if (en_pending && !write_rejected) spi_enable <= en_pending_val;"
+   ],
+   "category": "sequencing",
+   "description": "A validated CONTROL enable/disable is not committed while write_rejected is still flagged from an earlier transaction",
+   "reason": "After a transaction with rejected threshold writes, a later CRC-valid CONTROL-only write should commit. With this fault it is silently dropped until an accepted threshold commit clears STATUS bit 7. spi_enable and the CONTROL readback then differ from the correct design."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.984.AIM.344"
+ },
+ {
+  "proposal": {
+   "line": 985,
+   "before": [
+    "        if (scratch_pending) scratch_r  <= scratch_temp;"
+   ],
+   "after": [
+    "        if (scratch_pending && !write_rejected) scratch_r  <= scratch_temp;"
+   ],
+   "category": "sequencing",
+   "description": "A validated SCRATCH write is not committed while write_rejected is still flagged from an earlier transaction",
+   "reason": "After a rejected threshold transaction, a later CRC-valid SCRATCH-only write should land in scratch_r. Here it is dropped while STATUS bit 7 stays set, so reading SCRATCH returns the old value."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.985.AIM.345"
+ },
+ {
+  "proposal": {
+   "line": 920,
+   "before": [
+    "      if(disable_armed || unlock_armed) begin"
+   ],
+   "after": [
+    "      if((disable_armed || unlock_armed) && spi_enable) begin"
+   ],
+   "category": "missing_case",
+   "description": "The arm-expiry timer counts only while the converter is enabled, so a key armed while spi_enable is low never times out",
+   "reason": "With the host holding the veto (spi_enable low), an armed disable key or threshold unlock should expire after the timeout. Here the timer is frozen, so the key stays armed and is still visible in the CONTROL, WRITE_KEY and DISABLE_KEY readbacks. A later write is then accepted with a stale key."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.920.AIM.346"
+ }
+]

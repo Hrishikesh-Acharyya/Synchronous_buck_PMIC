@@ -1,0 +1,73 @@
+[
+ {
+  "proposal": {
+   "line": 985,
+   "before": [
+    "        if (scratch_pending) scratch_r  <= scratch_temp;"
+   ],
+   "after": [
+    "        if (scratch_pending && !en_pending) scratch_r  <= scratch_temp;"
+   ],
+   "category": "priority",
+   "description": "A validated SCRATCH write is not committed when a CONTROL enable/disable change is pending in the same transaction",
+   "reason": "A transaction that writes both CONTROL and SCRATCH with a good CRC leaves SCRATCH unchanged (and the staged value is then discarded), whereas the design commits both on integrity_OK."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.985.AIM.178"
+ },
+ {
+  "proposal": {
+   "line": 926,
+   "before": [
+    "            disable_armed <= 0;",
+    "            unlock_armed  <= 0;"
+   ],
+   "after": [
+    "            disable_armed <= 0;",
+    "            unlock_armed  <= 0;",
+    "            en_pending    <= 1'b0;"
+   ],
+   "category": "wrong_event",
+   "description": "Arm-expiry timeout also discards a pending CONTROL enable/disable intent, which the expiry should not touch",
+   "reason": "If the arm timer saturates while a CONTROL write is pending and the transaction then completes with a valid CRC, the enable/disable no longer commits to spi_enable, which is visible in CONTROL/STATUS readback."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.927.AIM.179"
+ },
+ {
+  "proposal": {
+   "line": 530,
+   "before": [
+    "    ADDR_PMIC_ID    :  rdata = PMIC_ID;"
+   ],
+   "after": [
+    "    ADDR_PMIC_ID    :  rdata = CAPABILITY_VAL;"
+   ],
+   "category": "field",
+   "description": "PMIC_ID address returns the capability value; the capability address returns the PMIC ID",
+   "reason": "Reading the identity register returns the capability byte and reading CAPABILITY returns the PMIC identity, so a host identifying the device is misled."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.530.AIM.180"
+ },
+ {
+  "proposal": {
+   "line": 532,
+   "before": [
+    "    ADDR_CAPABILITY :  rdata = CAPABILITY_VAL;"
+   ],
+   "after": [
+    "    ADDR_CAPABILITY :  rdata = PMIC_ID;"
+   ],
+   "category": "field",
+   "description": "CAPABILITY address returns the PMIC ID byte instead of the capability value",
+   "reason": "Reading the CAPABILITY register returns the identity byte, visible on any read at that address."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.532.AIM.181"
+ }
+]

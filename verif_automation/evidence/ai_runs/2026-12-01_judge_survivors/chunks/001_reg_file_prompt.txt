@@ -1,0 +1,395 @@
+# Task: triage mutants
+
+You are helping with mutation testing of a hardware design written in
+SystemVerilog. A mutant is the design with one small edit made to one line.
+Before any mutant is simulated, you sort them: which edits can change what
+the module does, and which cannot.
+
+## What you are given
+
+- This file.
+- A list of mutants of **one module**, as JSON: for each, its `id`, the
+  `line` it is on, the `operator` that made it, a `description`, and the line
+  `before` and `after` the edit.
+- Read access to the RTL in `rtl-systemverilog/`. Read the module's own file
+  in full before judging anything. Read `pkg/pmic_types_pkg.sv` for constants
+  and types. You may read other RTL files when a mutant's meaning depends on
+  them.
+
+You cannot edit files, run commands or simulations, or reach the network, and
+you do not need to. The testbenches and checkers are deliberately not
+readable: your judgement is about the design, not about what the tests would
+catch.
+
+## The question, for each mutant
+
+Can this edit change the module's behaviour as seen at its **ports** - any
+output, on any clock edge, in any state the module can reach, for any input
+sequence the module's header does not rule out?
+
+- **`plausible`** - yes, or you are not certain it cannot. This is the
+  default. Every plausible mutant will be simulated.
+- **`equivalent`** - no. The edit changes nothing that can be observed. Use
+  this only when you can give the specific argument, for example:
+  - the edited code can never execute (say which condition is never true, and
+    why);
+  - the edited value is never used, or is overwritten before anything reads
+    it;
+  - the two forms are the same under an invariant of the module (state the
+    invariant and the lines that establish it).
+
+## Rules
+
+1. **When in doubt, `plausible`.** Calling a real behaviour change
+   "equivalent" hides a possible gap in the verification; calling an
+   equivalent mutant "plausible" only costs a simulation. The first mistake
+   is much worse than the second.
+2. Judge the module **as written, with the parameter values this design
+   uses** (the defaults in its header and the package). Do not assume
+   anything about the inputs beyond what the module's header states.
+3. An edit to a reset value, a counter bound, a comparison or a state
+   transition is almost always plausible. Do not argue such a mutant away
+   with "this case is unlikely" - unlikely is still reachable.
+4. `confidence` is how sure you are of the verdict: `high` only if you could
+   defend the argument line by line; otherwise `medium` or `low`. Only an
+   `equivalent` verdict with `high` confidence keeps a mutant out of
+   simulation - and those are audited by simulating them anyway.
+5. `reason` is one or two sentences, specific to this mutant, naming line
+   numbers. Not "this is a standard mutation".
+6. Give exactly one verdict for every `id` in the list, and no others.
+
+## Output
+
+Return only the structured result: a `verdicts` array, one object per mutant,
+with `id`, `verdict`, `confidence` and `reason`.
+
+## The module
+
+`reg_file`, in `rtl-systemverilog/telemetry/reg_file.sv`.
+
+## The mutants
+
+```json
+[
+ {
+  "id": "reg_file.260.AIM.316",
+  "line": 260,
+  "operator": "AIM",
+  "description": "The fault record is not cleared when 0x20 is the first byte of its read transaction, so a one-byte read of 0x20 alone no longer clears it",
+  "before": "fault_reg_read_done = rd_byte_done && (addr == ADDR_FTIME_2);",
+  "after": "fault_reg_read_done = rd_byte_done && (addr == ADDR_FTIME_2) && !rd_first;"
+ },
+ {
+  "id": "reg_file.292.CSK.1",
+  "line": 292,
+  "operator": "CSK",
+  "description": "if (!rst_n) -> if (1'b0): never taken",
+  "before": "if(!rst_n)        timestamp_snap <= '0;",
+  "after": "if(1'b0)        timestamp_snap <= '0;"
+ },
+ {
+  "id": "reg_file.292.SDL.1",
+  "line": 292,
+  "operator": "SDL",
+  "description": "delete 'timestamp_snap <= '0;'",
+  "before": "if(!rst_n)        timestamp_snap <= '0;",
+  "after": "if(!rst_n)        ;"
+ },
+ {
+  "id": "reg_file.292.CST.1",
+  "line": 292,
+  "operator": "CST",
+  "description": "'0 -> '1",
+  "before": "if(!rst_n)        timestamp_snap <= '0;",
+  "after": "if(!rst_n)        timestamp_snap <= '1;"
+ },
+ {
+  "id": "reg_file.322.CSK.1",
+  "line": 322,
+  "operator": "CSK",
+  "description": "if (!rst_n) -> if (1'b0): never taken",
+  "before": "if(!rst_n)             wd_mark <= '0;",
+  "after": "if(1'b0)             wd_mark <= '0;"
+ },
+ {
+  "id": "reg_file.322.SDL.1",
+  "line": 322,
+  "operator": "SDL",
+  "description": "delete 'wd_mark <= '0;'",
+  "before": "if(!rst_n)             wd_mark <= '0;",
+  "after": "if(!rst_n)             ;"
+ },
+ {
+  "id": "reg_file.322.CST.1",
+  "line": 322,
+  "operator": "CST",
+  "description": "'0 -> '1",
+  "before": "if(!rst_n)             wd_mark <= '0;",
+  "after": "if(!rst_n)             wd_mark <= '1;"
+ },
+ {
+  "id": "reg_file.323.AIM.274",
+  "line": 323,
+  "operator": "AIM",
+  "description": "The watchdog mark is not refreshed while spi_enable is high if wd_restored is still set, so it goes stale after a watchdog release",
+  "before": "else if (spi_enable)   wd_mark <= timestamp_ms;",
+  "after": "else if (spi_enable && !wd_restored) wd_mark <= timestamp_ms;"
+ },
+ {
+  "id": "reg_file.323.CSK.1",
+  "line": 323,
+  "operator": "CSK",
+  "description": "if (spi_enable) -> if (1'b0): never taken",
+  "before": "else if (spi_enable)   wd_mark <= timestamp_ms;",
+  "after": "else if (1'b0)   wd_mark <= timestamp_ms;"
+ },
+ {
+  "id": "reg_file.324.AIM.124",
+  "line": 324,
+  "operator": "AIM",
+  "description": "Watchdog proof-of-life is withheld from a CRC-valid write while the previous threshold rejection is still flagged in write_rejected",
+  "before": "else if (integrity_OK) wd_mark <= timestamp_ms;",
+  "after": "else if (integrity_OK && !write_rejected) wd_mark <= timestamp_ms;"
+ },
+ {
+  "id": "reg_file.324.AIM.170",
+  "line": 324,
+  "operator": "AIM",
+  "description": "Watchdog proof-of-life is withheld from a CRC-valid transaction whose threshold writes are being rejected (threshold_reject)",
+  "before": "else if (integrity_OK) wd_mark <= timestamp_ms;",
+  "after": "else if (integrity_OK && !(|temp_dirty && threshold_reject)) wd_mark <= timestamp_ms;"
+ },
+ {
+  "id": "reg_file.324.AIM.58",
+  "line": 324,
+  "operator": "AIM",
+  "description": "Watchdog proof-of-life also accepted from an aborted (bad-CRC) write",
+  "before": "else if (integrity_OK) wd_mark <= timestamp_ms;",
+  "after": "else if (integrity_OK || txn_abort) wd_mark <= timestamp_ms;"
+ },
+ {
+  "id": "reg_file.342.AIM.161",
+  "line": 342,
+  "operator": "AIM",
+  "description": "The watchdog expiry is suppressed on the clock a CRC-valid write completes",
+  "before": "wd_expired = !spi_enable",
+  "after": "wd_expired = !spi_enable && !integrity_OK"
+ },
+ {
+  "id": "reg_file.342.AIM.198",
+  "line": 342,
+  "operator": "AIM",
+  "description": "Watchdog expiry is suppressed while a host enable is pending, though the veto is still held",
+  "before": "wd_expired = !spi_enable",
+  "after": "wd_expired = !spi_enable && !(en_pending && en_pending_val)"
+ },
+ {
+  "id": "reg_file.342.AIM.227",
+  "line": 342,
+  "operator": "AIM",
+  "description": "The bus-silence watchdog cannot expire while a host disable key is armed",
+  "before": "wd_expired = !spi_enable",
+  "after": "wd_expired = !spi_enable && !disable_armed"
+ },
+ {
+  "id": "reg_file.342.AIM.242",
+  "line": 342,
+  "operator": "AIM",
+  "description": "The bus-silence watchdog cannot expire while the threshold unlock key is armed",
+  "before": "wd_expired = !spi_enable",
+  "after": "wd_expired = !spi_enable && !unlock_armed"
+ },
+ {
+  "id": "reg_file.369.AIM.218",
+  "line": 369,
+  "operator": "AIM",
+  "description": "bus_err_count saturation tested on the low 15 bits, so it freezes at 0x7FFF",
+  "before": "else if (txn_abort && !(&bus_err_count)) bus_err_count <= bus_err_count + 1'b1;",
+  "after": "else if (txn_abort && !(&bus_err_count[14:0])) bus_err_count <= bus_err_count + 1'b1;"
+ },
+ {
+  "id": "reg_file.369.AIM.3",
+  "line": 369,
+  "operator": "AIM",
+  "description": "bus_err_count saturation tested on the low byte only, so it freezes at 0x00FF",
+  "before": "else if (txn_abort && !(&bus_err_count)) bus_err_count <= bus_err_count + 1'b1;",
+  "after": "else if (txn_abort && !(&bus_err_count[7:0])) bus_err_count <= bus_err_count + 1'b1;"
+ },
+ {
+  "id": "reg_file.397.ROR.1",
+  "line": 397,
+  "operator": "ROR",
+  "description": "< -> <=",
+  "before": "if(input_trip_run<8'd1)                 clamp_trip_run = TRIP_W'(1);",
+  "after": "if(input_trip_run<=8'd1)                 clamp_trip_run = TRIP_W'(1);"
+ },
+ {
+  "id": "reg_file.397.CST.2",
+  "line": 397,
+  "operator": "CST",
+  "description": "8'd1 -> 8'd2",
+  "before": "if(input_trip_run<8'd1)                 clamp_trip_run = TRIP_W'(1);",
+  "after": "if(input_trip_run<8'd2)                 clamp_trip_run = TRIP_W'(1);"
+ },
+ {
+  "id": "reg_file.398.ROR.2",
+  "line": 398,
+  "operator": "ROR",
+  "description": "> -> >=",
+  "before": "else if (input_trip_run>8'(WINDOW_RUN)) clamp_trip_run = TRIP_W'(WINDOW_RUN);",
+  "after": "else if (input_trip_run>=8'(WINDOW_RUN)) clamp_trip_run = TRIP_W'(WINDOW_RUN);"
+ },
+ {
+  "id": "reg_file.412.ROR.1",
+  "line": 412,
+  "operator": "ROR",
+  "description": "< -> <=",
+  "before": "if      (input_trip_ss<8'd1)           clamp_trip_ss = TRIP_W'(1);",
+  "after": "if      (input_trip_ss<=8'd1)           clamp_trip_ss = TRIP_W'(1);"
+ },
+ {
+  "id": "reg_file.412.CST.2",
+  "line": 412,
+  "operator": "CST",
+  "description": "8'd1 -> 8'd2",
+  "before": "if      (input_trip_ss<8'd1)           clamp_trip_ss = TRIP_W'(1);",
+  "after": "if      (input_trip_ss<8'd2)           clamp_trip_ss = TRIP_W'(1);"
+ },
+ {
+  "id": "reg_file.413.ROR.2",
+  "line": 413,
+  "operator": "ROR",
+  "description": "> -> >=",
+  "before": "else if (input_trip_ss>8'(WINDOW_SS)) clamp_trip_ss = TRIP_W'(WINDOW_SS);",
+  "after": "else if (input_trip_ss>=8'(WINDOW_SS)) clamp_trip_ss = TRIP_W'(WINDOW_SS);"
+ },
+ {
+  "id": "reg_file.429.AIM.48",
+  "line": 429,
+  "operator": "AIM",
+  "description": "A MAX_STRIKES write of zero saturates to the default strike limit instead of 1",
+  "before": "if      (input_max_strikes < 8'd1)                    clamp_max_strikes = STRIKE_W'(1);",
+  "after": "if      (input_max_strikes < 8'd1)                    clamp_max_strikes = STRIKE_W'(MAX_STRIKES_DEFAULT);"
+ },
+ {
+  "id": "reg_file.429.ROR.1",
+  "line": 429,
+  "operator": "ROR",
+  "description": "< -> <=",
+  "before": "if      (input_max_strikes < 8'd1)                    clamp_max_strikes = STRIKE_W'(1);",
+  "after": "if      (input_max_strikes <= 8'd1)                    clamp_max_strikes = STRIKE_W'(1);"
+ },
+ {
+  "id": "reg_file.429.CST.2",
+  "line": 429,
+  "operator": "CST",
+  "description": "8'd1 -> 8'd2",
+  "before": "if      (input_max_strikes < 8'd1)                    clamp_max_strikes = STRIKE_W'(1);",
+  "after": "if      (input_max_strikes < 8'd2)                    clamp_max_strikes = STRIKE_W'(1);"
+ },
+ {
+  "id": "reg_file.429.CST.4",
+  "line": 429,
+  "operator": "CST",
+  "description": "1 -> 2",
+  "before": "if      (input_max_strikes < 8'd1)                    clamp_max_strikes = STRIKE_W'(1);",
+  "after": "if      (input_max_strikes < 8'd1)                    clamp_max_strikes = STRIKE_W'(2);"
+ },
+ {
+  "id": "reg_file.430.ROR.2",
+  "line": 430,
+  "operator": "ROR",
+  "description": "> -> >=",
+  "before": "else if (input_max_strikes > 8'(MAX_STRIKES_DEFAULT)) clamp_max_strikes = STRIKE_W'(MAX_STRIKES_DEFAULT);",
+  "after": "else if (input_max_strikes >= 8'(MAX_STRIKES_DEFAULT)) clamp_max_strikes = STRIKE_W'(MAX_STRIKES_DEFAULT);"
+ },
+ {
+  "id": "reg_file.457.ROR.2",
+  "line": 457,
+  "operator": "ROR",
+  "description": "> -> >=",
+  "before": "if     (input_max_on > 8'(MAX_ON_COUNTS_DEFAULT)) clamp_max_on = ON_TIME_W'(MAX_ON_COUNTS_DEFAULT);",
+  "after": "if     (input_max_on >= 8'(MAX_ON_COUNTS_DEFAULT)) clamp_max_on = ON_TIME_W'(MAX_ON_COUNTS_DEFAULT);"
+ },
+ {
+  "id": "reg_file.458.ROR.1",
+  "line": 458,
+  "operator": "ROR",
+  "description": "< -> <=",
+  "before": "else if(input_max_on< 8'(MIN_ON_COUNTS))          clamp_max_on = ON_TIME_W'(MIN_ON_COUNTS);",
+  "after": "else if(input_max_on<= 8'(MIN_ON_COUNTS))          clamp_max_on = ON_TIME_W'(MIN_ON_COUNTS);"
+ },
+ {
+  "id": "reg_file.472.AIM.212",
+  "line": 472,
+  "operator": "AIM",
+  "description": "A zero CYC_PER_STEP write saturates to the maximum step length instead of 1",
+  "before": "if      (input_cyc_step < 8'd1)                       clamp_cyc_step = CYC_STEP_W'(1);",
+  "after": "if      (input_cyc_step < 8'd1)                       clamp_cyc_step = CYC_STEP_W'(CYCLES_PER_STEP_MAX);"
+ },
+ {
+  "id": "reg_file.472.AIM.78",
+  "line": 472,
+  "operator": "AIM",
+  "description": "A zero CYC_PER_STEP write saturates to the default ramp step length instead of the minimum of 1",
+  "before": "if      (input_cyc_step < 8'd1)                       clamp_cyc_step = CYC_STEP_W'(1);",
+  "after": "if      (input_cyc_step < 8'd1)                       clamp_cyc_step = CYC_STEP_W'(CYCLES_PER_STEP_DEFAULT);"
+ },
+ {
+  "id": "reg_file.472.CSK.1",
+  "line": 472,
+  "operator": "CSK",
+  "description": "if (input_cyc_step < 8'd1) -> if (1'b0): never taken",
+  "before": "if      (input_cyc_step < 8'd1)                       clamp_cyc_step = CYC_STEP_W'(1);",
+  "after": "if      (1'b0)                       clamp_cyc_step = CYC_STEP_W'(1);"
+ },
+ {
+  "id": "reg_file.472.ROR.1",
+  "line": 472,
+  "operator": "ROR",
+  "description": "< -> <=",
+  "before": "if      (input_cyc_step < 8'd1)                       clamp_cyc_step = CYC_STEP_W'(1);",
+  "after": "if      (input_cyc_step <= 8'd1)                       clamp_cyc_step = CYC_STEP_W'(1);"
+ },
+ {
+  "id": "reg_file.472.CST.2",
+  "line": 472,
+  "operator": "CST",
+  "description": "8'd1 -> 8'd2",
+  "before": "if      (input_cyc_step < 8'd1)                       clamp_cyc_step = CYC_STEP_W'(1);",
+  "after": "if      (input_cyc_step < 8'd2)                       clamp_cyc_step = CYC_STEP_W'(1);"
+ },
+ {
+  "id": "reg_file.472.SDL.1",
+  "line": 472,
+  "operator": "SDL",
+  "description": "delete 'clamp_cyc_step = CYC_STEP_W'(1);'",
+  "before": "if      (input_cyc_step < 8'd1)                       clamp_cyc_step = CYC_STEP_W'(1);",
+  "after": "if      (input_cyc_step < 8'd1)                       ;"
+ },
+ {
+  "id": "reg_file.472.CST.3",
+  "line": 472,
+  "operator": "CST",
+  "description": "1 -> 0",
+  "before": "if      (input_cyc_step < 8'd1)                       clamp_cyc_step = CYC_STEP_W'(1);",
+  "after": "if      (input_cyc_step < 8'd1)                       clamp_cyc_step = CYC_STEP_W'(0);"
+ },
+ {
+  "id": "reg_file.472.CST.4",
+  "line": 472,
+  "operator": "CST",
+  "description": "1 -> 2",
+  "before": "if      (input_cyc_step < 8'd1)                       clamp_cyc_step = CYC_STEP_W'(1);",
+  "after": "if      (input_cyc_step < 8'd1)                       clamp_cyc_step = CYC_STEP_W'(2);"
+ },
+ {
+  "id": "reg_file.473.ROR.2",
+  "line": 473,
+  "operator": "ROR",
+  "description": "> -> >=",
+  "before": "else if (input_cyc_step > 8'(CYCLES_PER_STEP_MAX))    clamp_cyc_step = CYC_STEP_W'(CYCLES_PER_STEP_MAX);",
+  "after": "else if (input_cyc_step >= 8'(CYCLES_PER_STEP_MAX))    clamp_cyc_step = CYC_STEP_W'(CYCLES_PER_STEP_MAX);"
+ }
+]
+```

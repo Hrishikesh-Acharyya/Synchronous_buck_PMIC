@@ -1,0 +1,36 @@
+[
+ {
+  "proposal": {
+   "line": 638,
+   "before": [
+    "    temp_dirty <= 0;"
+   ],
+   "after": [
+    "    temp_dirty <= {4'b0, temp_dirty[6:4], 4'b0};"
+   ],
+   "category": "reset_init",
+   "description": "The HICCUP dirty bits are not cleared at a transaction boundary, so a staged hiccup_base byte survives into later transactions",
+   "reason": "A HICCUP byte written in one transaction stays dirty after commit or abort, so a later unrelated transaction sees a partial hiccup write and is rejected (write_rejected set, its other thresholds dropped), or commits a stale hiccup_base."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.638.AIM.224"
+ },
+ {
+  "proposal": {
+   "line": 638,
+   "before": [
+    "    temp_dirty <= 0;"
+   ],
+   "after": [
+    "    temp_dirty <= {7'b0, temp_dirty[3:0]};"
+   ],
+   "category": "reset_init",
+   "description": "The live-threshold dirty bits (TRIP_RUN, TRIP_SS, MAX_STRIKES, MAX_ON) are not cleared at a transaction boundary, so a staged threshold survives into later transactions",
+   "reason": "After an aborted or committed transaction a staged live threshold stays dirty, so a later unrelated transaction with the key armed commits it (or flags a rejection) although the host never wrote it there."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.638.AIM.225"
+ }
+]

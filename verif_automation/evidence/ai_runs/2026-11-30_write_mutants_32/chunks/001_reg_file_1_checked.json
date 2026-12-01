@@ -1,0 +1,98 @@
+[
+ {
+  "proposal": {
+   "line": 951,
+   "before": [
+    "        ADDR_DISABLE_KEY : disable_armed <= (wdata == DISABLE_KEY_ID);"
+   ],
+   "after": [
+    "        ADDR_DISABLE_KEY : begin",
+    "          disable_armed <= (wdata == DISABLE_KEY_ID);",
+    "          en_pending    <= 1'b0;",
+    "        end"
+   ],
+   "category": "other",
+   "description": "A write to DISABLE_KEY also cancels a pending CONTROL enable/disable intent",
+   "reason": "A transaction that writes CONTROL and then (at a higher address) DISABLE_KEY loses its CONTROL change at commit, so spi_enable and CONTROL bit 2 differ from the intended result."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.951.AIM.238"
+ },
+ {
+  "proposal": {
+   "line": 952,
+   "before": [
+    "        ADDR_WRITE_KEY : unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID);"
+   ],
+   "after": [
+    "        ADDR_WRITE_KEY : begin",
+    "          unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID);",
+    "          en_pending   <= 1'b0;",
+    "        end"
+   ],
+   "category": "other",
+   "description": "A write to WRITE_KEY also cancels a pending CONTROL enable/disable intent",
+   "reason": "When CONTROL is written before WRITE_KEY in one transaction, the pending enable/disable is dropped and never commits on integrity_OK."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.952.AIM.239"
+ },
+ {
+  "proposal": {
+   "line": 964,
+   "before": [
+    "          else if (disable_armed) begin"
+   ],
+   "after": [
+    "          else if (disable_armed && unlock_armed) begin"
+   ],
+   "category": "missing_case",
+   "description": "A host disable through CONTROL is honoured only if the threshold unlock is also armed, not just the disable key",
+   "reason": "With only DISABLE_KEY armed, a CONTROL write with bit 0 clear is ignored and the converter stays enabled, though the header says the disable key alone authorises it."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.964.AIM.240"
+ },
+ {
+  "proposal": {
+   "line": 1005,
+   "before": [
+    "        spi_enable  <= 1'b1;",
+    "        wd_restored <= 1'b1;"
+   ],
+   "after": [
+    "        spi_enable  <= 1'b1;",
+    "        wd_restored <= 1'b1;",
+    "        scratch_pending <= 1'b0;"
+   ],
+   "category": "other",
+   "description": "A watchdog release of the veto also discards a pending SCRATCH write",
+   "reason": "If the watchdog expires while a SCRATCH write is staged, the following integrity_OK no longer commits it, so SCRATCH readback keeps its old value."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.1006.AIM.241"
+ },
+ {
+  "proposal": {
+   "line": 342,
+   "before": [
+    "    wd_expired = !spi_enable",
+    "               && ((timestamp_ms - wd_mark) >= TIMESTAMP_W'(WD_TIMEOUT_MS));"
+   ],
+   "after": [
+    "    wd_expired = !spi_enable && !unlock_armed",
+    "               && ((timestamp_ms - wd_mark) >= TIMESTAMP_W'(WD_TIMEOUT_MS));"
+   ],
+   "category": "other",
+   "description": "The bus-silence watchdog cannot expire while the threshold unlock key is armed",
+   "reason": "With the converter disabled and the unlock armed, the veto is not released at timeout, so spi_enable and wd_restored change later than specified."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.342.AIM.242"
+ }
+]

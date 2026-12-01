@@ -1,0 +1,395 @@
+# Task: triage mutants
+
+You are helping with mutation testing of a hardware design written in
+SystemVerilog. A mutant is the design with one small edit made to one line.
+Before any mutant is simulated, you sort them: which edits can change what
+the module does, and which cannot.
+
+## What you are given
+
+- This file.
+- A list of mutants of **one module**, as JSON: for each, its `id`, the
+  `line` it is on, the `operator` that made it, a `description`, and the line
+  `before` and `after` the edit.
+- Read access to the RTL in `rtl-systemverilog/`. Read the module's own file
+  in full before judging anything. Read `pkg/pmic_types_pkg.sv` for constants
+  and types. You may read other RTL files when a mutant's meaning depends on
+  them.
+
+You cannot edit files, run commands or simulations, or reach the network, and
+you do not need to. The testbenches and checkers are deliberately not
+readable: your judgement is about the design, not about what the tests would
+catch.
+
+## The question, for each mutant
+
+Can this edit change the module's behaviour as seen at its **ports** - any
+output, on any clock edge, in any state the module can reach, for any input
+sequence the module's header does not rule out?
+
+- **`plausible`** - yes, or you are not certain it cannot. This is the
+  default. Every plausible mutant will be simulated.
+- **`equivalent`** - no. The edit changes nothing that can be observed. Use
+  this only when you can give the specific argument, for example:
+  - the edited code can never execute (say which condition is never true, and
+    why);
+  - the edited value is never used, or is overwritten before anything reads
+    it;
+  - the two forms are the same under an invariant of the module (state the
+    invariant and the lines that establish it).
+
+## Rules
+
+1. **When in doubt, `plausible`.** Calling a real behaviour change
+   "equivalent" hides a possible gap in the verification; calling an
+   equivalent mutant "plausible" only costs a simulation. The first mistake
+   is much worse than the second.
+2. Judge the module **as written, with the parameter values this design
+   uses** (the defaults in its header and the package). Do not assume
+   anything about the inputs beyond what the module's header states.
+3. An edit to a reset value, a counter bound, a comparison or a state
+   transition is almost always plausible. Do not argue such a mutant away
+   with "this case is unlikely" - unlikely is still reachable.
+4. `confidence` is how sure you are of the verdict: `high` only if you could
+   defend the argument line by line; otherwise `medium` or `low`. Only an
+   `equivalent` verdict with `high` confidence keeps a mutant out of
+   simulation - and those are audited by simulating them anyway.
+5. `reason` is one or two sentences, specific to this mutant, naming line
+   numbers. Not "this is a standard mutation".
+6. Give exactly one verdict for every `id` in the list, and no others.
+
+## Output
+
+Return only the structured result: a `verdicts` array, one object per mutant,
+with `id`, `verdict`, `confidence` and `reason`.
+
+## The module
+
+`reg_file`, in `rtl-systemverilog/telemetry/reg_file.sv`.
+
+## The mutants
+
+```json
+[
+ {
+  "id": "reg_file.569.AIM.270",
+  "line": 569,
+  "operator": "AIM",
+  "description": "CONTROL bit 1 (disable armed) is also set when only the threshold unlock is armed",
+  "before": "ADDR_CONTROL : rdata = {4'b0, wd_restored, en_pending, disable_armed, spi_enable};",
+  "after": "ADDR_CONTROL : rdata = {4'b0, wd_restored, en_pending, disable_armed || unlock_armed, spi_enable};"
+ },
+ {
+  "id": "reg_file.569.AIM.38",
+  "line": 569,
+  "operator": "AIM",
+  "description": "CONTROL bit 0 reports the pending enable intent instead of the live spi_enable when a change is pending",
+  "before": "ADDR_CONTROL : rdata = {4'b0, wd_restored, en_pending, disable_armed, spi_enable};",
+  "after": "ADDR_CONTROL : rdata = {4'b0, wd_restored, en_pending, disable_armed, (en_pending ? en_pending_val : spi_enable)};"
+ },
+ {
+  "id": "reg_file.569.AIM.93",
+  "line": 569,
+  "operator": "AIM",
+  "description": "CONTROL bit 2 reports the pending enable value instead of the en_pending flag",
+  "before": "ADDR_CONTROL : rdata = {4'b0, wd_restored, en_pending, disable_armed, spi_enable};",
+  "after": "ADDR_CONTROL : rdata = {4'b0, wd_restored, en_pending_val, disable_armed, spi_enable};"
+ },
+ {
+  "id": "reg_file.569.SIB.3",
+  "line": 569,
+  "operator": "SIB",
+  "description": "en_pending -> scratch_pending",
+  "before": "ADDR_CONTROL : rdata = {4'b0, wd_restored, en_pending, disable_armed, spi_enable};",
+  "after": "ADDR_CONTROL : rdata = {4'b0, wd_restored, scratch_pending, disable_armed, spi_enable};"
+ },
+ {
+  "id": "reg_file.569.SIB.4",
+  "line": 569,
+  "operator": "SIB",
+  "description": "disable_armed -> unlock_armed",
+  "before": "ADDR_CONTROL : rdata = {4'b0, wd_restored, en_pending, disable_armed, spi_enable};",
+  "after": "ADDR_CONTROL : rdata = {4'b0, wd_restored, en_pending, unlock_armed, spi_enable};"
+ },
+ {
+  "id": "reg_file.570.AIM.24",
+  "line": 570,
+  "operator": "AIM",
+  "description": "WRITE_KEY and DISABLE_KEY readbacks return each other's armed flag",
+  "before": "ADDR_WRITE_KEY    : rdata = {7'b0, unlock_armed}; / ADDR_DISABLE_KEY :  rdata = {7'b0, disable_armed};",
+  "after": "ADDR_WRITE_KEY    : rdata = {7'b0, disable_armed}; / ADDR_DISABLE_KEY :  rdata = {7'b0, unlock_armed};"
+ },
+ {
+  "id": "reg_file.570.AIM.269",
+  "line": 570,
+  "operator": "AIM",
+  "description": "WRITE_KEY readback also reports set when only the host disable is armed",
+  "before": "ADDR_WRITE_KEY    : rdata = {7'b0, unlock_armed};",
+  "after": "ADDR_WRITE_KEY    : rdata = {7'b0, unlock_armed || disable_armed};"
+ },
+ {
+  "id": "reg_file.570.CID.1",
+  "line": 570,
+  "operator": "CID",
+  "description": "delete the case item 'ADDR_WRITE_KEY': it takes the default branch",
+  "before": "ADDR_WRITE_KEY    : rdata = {7'b0, unlock_armed};",
+  "after": ""
+ },
+ {
+  "id": "reg_file.570.CIS.1",
+  "line": 570,
+  "operator": "CIS",
+  "description": "case labels ADDR_WRITE_KEY and ADDR_DISABLE_KEY swapped",
+  "before": "ADDR_WRITE_KEY    : rdata = {7'b0, unlock_armed};",
+  "after": "ADDR_DISABLE_KEY    : rdata = {7'b0, unlock_armed};"
+ },
+ {
+  "id": "reg_file.570.SDL.1",
+  "line": 570,
+  "operator": "SDL",
+  "description": "delete 'rdata = {7'b0, unlock_armed};'",
+  "before": "ADDR_WRITE_KEY    : rdata = {7'b0, unlock_armed};",
+  "after": "ADDR_WRITE_KEY    : ;"
+ },
+ {
+  "id": "reg_file.570.STK.1",
+  "line": 570,
+  "operator": "STK",
+  "description": "rdata stuck at all-zeros (was '{7'b0, unlock_armed}')",
+  "before": "ADDR_WRITE_KEY    : rdata = {7'b0, unlock_armed};",
+  "after": "ADDR_WRITE_KEY    : rdata = '0;"
+ },
+ {
+  "id": "reg_file.570.CCS.1",
+  "line": 570,
+  "operator": "CCS",
+  "description": "swap '7'b0' and 'unlock_armed'",
+  "before": "ADDR_WRITE_KEY    : rdata = {7'b0, unlock_armed};",
+  "after": "ADDR_WRITE_KEY    : rdata = {unlock_armed, 7'b0};"
+ },
+ {
+  "id": "reg_file.570.SIB.1",
+  "line": 570,
+  "operator": "SIB",
+  "description": "unlock_armed -> disable_armed",
+  "before": "ADDR_WRITE_KEY    : rdata = {7'b0, unlock_armed};",
+  "after": "ADDR_WRITE_KEY    : rdata = {7'b0, disable_armed};"
+ },
+ {
+  "id": "reg_file.571.AIM.311",
+  "line": 571,
+  "operator": "AIM",
+  "description": "DISABLE_KEY readback also reports set when only the threshold unlock is armed",
+  "before": "ADDR_DISABLE_KEY :  rdata = {7'b0, disable_armed};",
+  "after": "ADDR_DISABLE_KEY :  rdata = {7'b0, disable_armed | unlock_armed};"
+ },
+ {
+  "id": "reg_file.571.CID.1",
+  "line": 571,
+  "operator": "CID",
+  "description": "delete the case item 'ADDR_DISABLE_KEY': it takes the default branch",
+  "before": "ADDR_DISABLE_KEY :  rdata = {7'b0, disable_armed};",
+  "after": ""
+ },
+ {
+  "id": "reg_file.571.SDL.1",
+  "line": 571,
+  "operator": "SDL",
+  "description": "delete 'rdata = {7'b0, disable_armed};'",
+  "before": "ADDR_DISABLE_KEY :  rdata = {7'b0, disable_armed};",
+  "after": "ADDR_DISABLE_KEY :  ;"
+ },
+ {
+  "id": "reg_file.571.STK.1",
+  "line": 571,
+  "operator": "STK",
+  "description": "rdata stuck at all-zeros (was '{7'b0, disable_armed}')",
+  "before": "ADDR_DISABLE_KEY :  rdata = {7'b0, disable_armed};",
+  "after": "ADDR_DISABLE_KEY :  rdata = '0;"
+ },
+ {
+  "id": "reg_file.571.CCS.1",
+  "line": 571,
+  "operator": "CCS",
+  "description": "swap '7'b0' and 'disable_armed'",
+  "before": "ADDR_DISABLE_KEY :  rdata = {7'b0, disable_armed};",
+  "after": "ADDR_DISABLE_KEY :  rdata = {disable_armed, 7'b0};"
+ },
+ {
+  "id": "reg_file.571.SIB.1",
+  "line": 571,
+  "operator": "SIB",
+  "description": "disable_armed -> unlock_armed",
+  "before": "ADDR_DISABLE_KEY :  rdata = {7'b0, disable_armed};",
+  "after": "ADDR_DISABLE_KEY :  rdata = {7'b0, unlock_armed};"
+ },
+ {
+  "id": "reg_file.590.SDL.1",
+  "line": 590,
+  "operator": "SDL",
+  "description": "delete 'rdata = 8'h00;'",
+  "before": "default: rdata = 8'h00;",
+  "after": "default: ;"
+ },
+ {
+  "id": "reg_file.619.CSK.1",
+  "line": 619,
+  "operator": "CSK",
+  "description": "if (!rst_n) -> if (1'b0): never taken",
+  "before": "if(!rst_n) begin",
+  "after": "if(1'b0) begin"
+ },
+ {
+  "id": "reg_file.619.BDL.1",
+  "line": 619,
+  "operator": "BDL",
+  "description": "empty the 12-statement body of the if at line 619",
+  "before": "if(!rst_n) begin",
+  "after": "if(!rst_n) begin end"
+ },
+ {
+  "id": "reg_file.621.SDL.1",
+  "line": 621,
+  "operator": "SDL",
+  "description": "delete 'temp_dirty <= '0;'",
+  "before": "temp_dirty    <= '0;",
+  "after": ";"
+ },
+ {
+  "id": "reg_file.622.SDL.1",
+  "line": 622,
+  "operator": "SDL",
+  "description": "delete 'temp_trip_run <= '0;'",
+  "before": "temp_trip_run <= '0;",
+  "after": ";"
+ },
+ {
+  "id": "reg_file.622.SIB.1",
+  "line": 622,
+  "operator": "SIB",
+  "description": "assigns to temp_trip_ss instead of temp_trip_run",
+  "before": "temp_trip_run <= '0;",
+  "after": "temp_trip_ss <= '0;"
+ },
+ {
+  "id": "reg_file.622.CST.1",
+  "line": 622,
+  "operator": "CST",
+  "description": "'0 -> '1",
+  "before": "temp_trip_run <= '0;",
+  "after": "temp_trip_run <= '1;"
+ },
+ {
+  "id": "reg_file.623.SDL.1",
+  "line": 623,
+  "operator": "SDL",
+  "description": "delete 'temp_trip_ss <= '0;'",
+  "before": "temp_trip_ss  <= '0;",
+  "after": ";"
+ },
+ {
+  "id": "reg_file.623.SIB.1",
+  "line": 623,
+  "operator": "SIB",
+  "description": "assigns to temp_trip_run instead of temp_trip_ss",
+  "before": "temp_trip_ss  <= '0;",
+  "after": "temp_trip_run  <= '0;"
+ },
+ {
+  "id": "reg_file.623.CST.1",
+  "line": 623,
+  "operator": "CST",
+  "description": "'0 -> '1",
+  "before": "temp_trip_ss  <= '0;",
+  "after": "temp_trip_ss  <= '1;"
+ },
+ {
+  "id": "reg_file.624.SDL.1",
+  "line": 624,
+  "operator": "SDL",
+  "description": "delete 'temp_max_strk <= '0;'",
+  "before": "temp_max_strk <= '0;",
+  "after": ";"
+ },
+ {
+  "id": "reg_file.624.SIB.1",
+  "line": 624,
+  "operator": "SIB",
+  "description": "assigns to temp_max_on instead of temp_max_strk",
+  "before": "temp_max_strk <= '0;",
+  "after": "temp_max_on <= '0;"
+ },
+ {
+  "id": "reg_file.624.CST.1",
+  "line": 624,
+  "operator": "CST",
+  "description": "'0 -> '1",
+  "before": "temp_max_strk <= '0;",
+  "after": "temp_max_strk <= '1;"
+ },
+ {
+  "id": "reg_file.625.SDL.1",
+  "line": 625,
+  "operator": "SDL",
+  "description": "delete 'temp_max_on <= '0;'",
+  "before": "temp_max_on   <= '0;",
+  "after": ";"
+ },
+ {
+  "id": "reg_file.625.SIB.1",
+  "line": 625,
+  "operator": "SIB",
+  "description": "assigns to temp_max_strk instead of temp_max_on",
+  "before": "temp_max_on   <= '0;",
+  "after": "temp_max_strk   <= '0;"
+ },
+ {
+  "id": "reg_file.625.CST.1",
+  "line": 625,
+  "operator": "CST",
+  "description": "'0 -> '1",
+  "before": "temp_max_on   <= '0;",
+  "after": "temp_max_on   <= '1;"
+ },
+ {
+  "id": "reg_file.626.SDL.1",
+  "line": 626,
+  "operator": "SDL",
+  "description": "delete 'temp_hiccup_0 <= '0;'",
+  "before": "temp_hiccup_0 <= '0;",
+  "after": ";"
+ },
+ {
+  "id": "reg_file.626.SIB.1",
+  "line": 626,
+  "operator": "SIB",
+  "description": "assigns to temp_clean_0 instead of temp_hiccup_0",
+  "before": "temp_hiccup_0 <= '0;",
+  "after": "temp_clean_0 <= '0;"
+ },
+ {
+  "id": "reg_file.626.SIB.2",
+  "line": 626,
+  "operator": "SIB",
+  "description": "assigns to temp_hiccup_1 instead of temp_hiccup_0",
+  "before": "temp_hiccup_0 <= '0;",
+  "after": "temp_hiccup_1 <= '0;"
+ },
+ {
+  "id": "reg_file.626.CST.1",
+  "line": 626,
+  "operator": "CST",
+  "description": "'0 -> '1",
+  "before": "temp_hiccup_0 <= '0;",
+  "after": "temp_hiccup_0 <= '1;"
+ },
+ {
+  "id": "reg_file.627.SDL.1",
+  "line": 627,
+  "operator": "SDL",
+  "description": "delete 'temp_hiccup_1 <= '0;'",
+  "before": "temp_hiccup_1 <= '0;",
+  "after": ";"
+ }
+]
+```

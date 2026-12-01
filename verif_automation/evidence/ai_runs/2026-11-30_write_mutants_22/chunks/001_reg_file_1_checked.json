@@ -1,0 +1,56 @@
+[
+ {
+  "proposal": {
+   "line": 397,
+   "before": [
+    "  if(input_trip_run<8'd1)                 clamp_trip_run = TRIP_W'(1);",
+    "  else if (input_trip_run>8'(WINDOW_RUN)) clamp_trip_run = TRIP_W'(WINDOW_RUN);"
+   ],
+   "after": [
+    "  if(input_trip_run[TRIP_W-1:0]<8'd1)                 clamp_trip_run = TRIP_W'(1);",
+    "  else if (input_trip_run[TRIP_W-1:0]>8'(WINDOW_RUN)) clamp_trip_run = TRIP_W'(WINDOW_RUN);"
+   ],
+   "category": "boundary",
+   "description": "TRIP_RUN clamp tests the value truncated to the register width instead of the full written byte",
+   "reason": "A TRIP_RUN write such as 0x40 or 0x80 wraps to 0 before the range test, so it saturates to 1 (hair-trigger overcurrent trip) instead of the window depth of 16."
+  },
+  "accepted": false,
+  "why": "make lint already catches it: make lint: UNUSEDSIGNAL"
+ },
+ {
+  "proposal": {
+   "line": 429,
+   "before": [
+    "    if      (input_max_strikes < 8'd1)                    clamp_max_strikes = STRIKE_W'(1);",
+    "    else if (input_max_strikes > 8'(MAX_STRIKES_DEFAULT)) clamp_max_strikes = STRIKE_W'(MAX_STRIKES_DEFAULT);"
+   ],
+   "after": [
+    "    if      (input_max_strikes[STRIKE_W-1:0] < 8'd1)                    clamp_max_strikes = STRIKE_W'(1);",
+    "    else if (input_max_strikes[STRIKE_W-1:0] > 8'(MAX_STRIKES_DEFAULT)) clamp_max_strikes = STRIKE_W'(MAX_STRIKES_DEFAULT);"
+   ],
+   "category": "boundary",
+   "description": "MAX_STRIKES clamp tests the value truncated to the 2-bit strike width instead of the full written byte",
+   "reason": "An over-range MAX_STRIKES write such as 4 or 0x80 wraps to 0 before the test, so the readback and strike limit become 1 instead of the default 3."
+  },
+  "accepted": false,
+  "why": "make lint already catches it: make lint: CMPCONST, UNUSEDSIGNAL"
+ },
+ {
+  "proposal": {
+   "line": 412,
+   "before": [
+    "    if      (input_trip_ss<8'd1)           clamp_trip_ss = TRIP_W'(1);",
+    "    else if (input_trip_ss>8'(WINDOW_SS)) clamp_trip_ss = TRIP_W'(WINDOW_SS);"
+   ],
+   "after": [
+    "    if      (input_trip_ss[TRIP_W-1:0]<8'd1)           clamp_trip_ss = TRIP_W'(1);",
+    "    else if (input_trip_ss[TRIP_W-1:0]>8'(WINDOW_SS)) clamp_trip_ss = TRIP_W'(WINDOW_SS);"
+   ],
+   "category": "boundary",
+   "description": "TRIP_SS clamp tests the value truncated to the register width instead of the full written byte",
+   "reason": "A TRIP_SS write of 0x40 or 0x80 wraps to 0 before the range test and saturates to 1 instead of the soft-start window depth of 32; the TRIP_SS readback differs."
+  },
+  "accepted": false,
+  "why": "make lint already catches it: make lint: UNUSEDSIGNAL"
+ }
+]

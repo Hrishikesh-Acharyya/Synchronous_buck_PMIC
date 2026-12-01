@@ -1,0 +1,94 @@
+[
+ {
+  "proposal": {
+   "line": 860,
+   "before": [
+    "          write_rejected <= 1'b1;"
+   ],
+   "after": [
+    "          write_rejected <= 1'b1;",
+    "          if (temp_dirty[3]) max_on_limit <= clamp_max_on(temp_max_on);"
+   ],
+   "category": "missing_case",
+   "description": "A rejected threshold transaction still commits MAX_ON, so the all-or-nothing rule has a hole for the duty ceiling",
+   "reason": "When a frame is rejected (e.g. a partial HICCUP write or a missing key), STATUS bit 7 is set but a MAX_ON byte written in the same frame still changes the MAX_ON readback."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.860.AIM.264"
+ },
+ {
+  "proposal": {
+   "line": 860,
+   "before": [
+    "          write_rejected <= 1'b1;"
+   ],
+   "after": [
+    "          write_rejected <= 1'b1;",
+    "          if (temp_dirty[2]) max_strikes <= clamp_max_strikes(temp_max_strk);"
+   ],
+   "category": "missing_case",
+   "description": "A rejected threshold transaction still commits MAX_STRIKES, breaking all-or-nothing for the strike limit",
+   "reason": "In a rejected frame (no unlock key, or partial multi-byte write) the MAX_STRIKES readback changes although write_rejected is raised."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.860.AIM.265"
+ },
+ {
+  "proposal": {
+   "line": 860,
+   "before": [
+    "          write_rejected <= 1'b1;"
+   ],
+   "after": [
+    "          write_rejected <= 1'b1;",
+    "          if (temp_dirty[7]) cycles_per_step <= clamp_cyc_step(temp_cyc_step);"
+   ],
+   "category": "missing_case",
+   "description": "A rejected threshold transaction still commits CYC_PER_STEP, even outside S_OFF or without the unlock key",
+   "reason": "A CYC_PER_STEP change written without the key or outside S_OFF should be refused, but the CYC_PER_STEP readback changes while STATUS bit 7 reports the rejection."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.860.AIM.266"
+ },
+ {
+  "proposal": {
+   "line": 780,
+   "before": [
+    "    off_change = (temp_dirty[7] && (temp_cyc_step    != 8'(cycles_per_step)))",
+    "              || (hiccup_any    && (temp_hiccup_full != 24'(hiccup_base)))",
+    "              || (clean_any     && (temp_clean_full  != 24'(clean_run_target)));"
+   ],
+   "after": [
+    "    off_change = temp_dirty[7]",
+    "              || hiccup_any",
+    "              || clean_any;"
+   ],
+   "category": "missing_case",
+   "description": "Write-back of an S_OFF-only register's present value is treated as a change, so any write to CYC_PER_STEP, HICCUP or CLEAN_RUN is refused outside S_OFF",
+   "reason": "A read-modify-write of the threshold bank in S_RUN/S_SS with unchanged hiccup/cycles/clean-run values is wrongly rejected as a whole, leaving the live thresholds unchanged and write_rejected set."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.780.AIM.267"
+ },
+ {
+  "proposal": {
+   "line": 324,
+   "before": [
+    "    else if (integrity_OK) wd_mark <= timestamp_ms;"
+   ],
+   "after": [
+    "    else if (integrity_OK && (en_pending || (|temp_dirty))) wd_mark <= timestamp_ms;"
+   ],
+   "category": "missing_case",
+   "description": "Watchdog proof-of-life counts only validated writes that staged a threshold or a CONTROL change, not a key-only or SCRATCH-only write",
+   "reason": "With the veto held, a host that keeps writing only SCRATCH or key registers with valid CRC no longer postpones the watchdog, so the converter is re-enabled (and wd_restored set) earlier than the header allows."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.324.AIM.268"
+ }
+]

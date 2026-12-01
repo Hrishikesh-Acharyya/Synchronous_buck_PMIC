@@ -1,0 +1,105 @@
+[
+ {
+  "proposal": {
+   "line": 751,
+   "before": [
+    "always_comb off_ok = (sup_state == S_OFF);"
+   ],
+   "after": [
+    "always_comb off_ok = (sup_state == S_OFF) || (sup_state == S_RUN);"
+   ],
+   "category": "missing_case",
+   "description": "S_OFF-only registers (hiccup_base, cycles_per_step, clean_run_target) are also changeable in S_RUN",
+   "reason": "A validated transaction that changes HICCUP, CYC_PER_STEP or CLEAN_RUN while running is committed instead of rejected, so the readback changes and STATUS bit 7 stays clear."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.751.AIM.138"
+ },
+ {
+  "proposal": {
+   "line": 991,
+   "before": [
+    "        unlock_armed   <= 1'b0;"
+   ],
+   "after": [
+    "        if (txn_abort || (|temp_dirty)) unlock_armed <= 1'b0;"
+   ],
+   "category": "reset_init",
+   "description": "The threshold unlock key is consumed only by a transaction that staged a threshold, so a key-only transaction leaves it armed",
+   "reason": "After a validated transaction that wrote only WRITE_KEY, the WRITE_KEY readback stays 1 and a later transaction's threshold writes are accepted without a fresh key, against the one-transaction key lifetime."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.991.AIM.139"
+ },
+ {
+  "proposal": {
+   "line": 951,
+   "before": [
+    "        ADDR_DISABLE_KEY : disable_armed <= (wdata == DISABLE_KEY_ID);"
+   ],
+   "after": [
+    "        ADDR_DISABLE_KEY : disable_armed <= (wdata == DISABLE_KEY_ID) && spi_enable;"
+   ],
+   "category": "missing_case",
+   "description": "The disable key can only be armed while the converter is enabled",
+   "reason": "With spi_enable low (veto held), a correct DISABLE_KEY write no longer sets disable_armed, so STATUS bit 6 and the DISABLE_KEY readback stay 0 and a following CONTROL disable is ignored."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.951.AIM.140"
+ },
+ {
+  "proposal": {
+   "line": 968,
+   "before": [
+    "            disable_armed <= 1'b0;"
+   ],
+   "after": [
+    "            disable_armed <= 1'b0;",
+    "            unlock_armed  <= 1'b0;"
+   ],
+   "category": "other",
+   "description": "A CONTROL disable that consumes the disable arming also drops the threshold unlock",
+   "reason": "A transaction that arms the write key, performs an armed disable and then writes thresholds has those writes rejected and write_rejected set, where the unmodified design commits them."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.968.AIM.141"
+ },
+ {
+  "proposal": {
+   "line": 958,
+   "before": [
+    "            en_pending     <= 1'b1;"
+   ],
+   "after": [
+    "            en_pending     <= !spi_enable;"
+   ],
+   "category": "missing_case",
+   "description": "An enable write only becomes pending when the converter is currently disabled",
+   "reason": "Writing CONTROL bit 0 while already enabled no longer raises CONTROL bit 2 (en_pending), and the pending-intent path is skipped for that write."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.958.AIM.142"
+ },
+ {
+  "proposal": {
+   "line": 546,
+   "before": [
+    "                                       sup_state};       // [1:0]"
+   ],
+   "after": [
+    "                                       {sup_state[0], sup_state[1]}};       // [1:0]"
+   ],
+   "category": "field",
+   "description": "STATUS reports the two sup_state bits in reversed order",
+   "reason": "STATUS[1:0] reads 01 in S_SS and 10 in S_RUN swapped, so the host sees soft-start as run and vice versa; S_OFF and S_HICCUP are unaffected."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.546.AIM.143"
+ }
+]

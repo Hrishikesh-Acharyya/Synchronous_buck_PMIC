@@ -1,0 +1,131 @@
+[
+ {
+  "proposal": {
+   "line": 751,
+   "before": [
+    "always_comb off_ok = (sup_state == S_OFF);"
+   ],
+   "after": [
+    "always_comb off_ok = (sup_state == S_OFF) || (sup_state == S_SS);"
+   ],
+   "category": "missing_case",
+   "description": "S_OFF-only registers (hiccup_base, cycles_per_step, clean_run_target) are also changeable during soft start",
+   "reason": "A transaction with the key that changes CYC_PER_STEP, HICCUP or CLEAN_RUN while sup_state is S_SS is committed instead of rejected; write_rejected and the readback differ."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.751.AIM.109"
+ },
+ {
+  "proposal": {
+   "line": 951,
+   "before": [
+    "        ADDR_DISABLE_KEY : disable_armed <= (wdata == DISABLE_KEY_ID);"
+   ],
+   "after": [
+    "        ADDR_DISABLE_KEY : disable_armed <= (wdata[7:4] == DISABLE_KEY_ID[7:4]);"
+   ],
+   "category": "boundary",
+   "description": "The disable key is matched on its upper nibble only",
+   "reason": "Writing a value that shares the high nibble but is not the magic byte arms the disable (visible in DISABLE_KEY/CONTROL readback and by a later CONTROL disable taking effect)."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.951.AIM.110"
+ },
+ {
+  "proposal": {
+   "line": 952,
+   "before": [
+    "        ADDR_WRITE_KEY : unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID);"
+   ],
+   "after": [
+    "        ADDR_WRITE_KEY : unlock_armed <= (wdata[7:4] == WRITE_ACCESS_KEY_ID[7:4]);"
+   ],
+   "category": "boundary",
+   "description": "The threshold unlock key is matched on its upper nibble only",
+   "reason": "A near-miss key value unlocks the threshold bank, so a following threshold write commits instead of setting write_rejected."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.952.AIM.111"
+ },
+ {
+  "proposal": {
+   "line": 743,
+   "before": [
+    "always_comb hiccup_any = |temp_dirty[6:4];"
+   ],
+   "after": [
+    "always_comb hiccup_any = |temp_dirty[5:4];"
+   ],
+   "category": "missing_case",
+   "description": "hiccup_any does not see a write to HICCUP_2 on its own",
+   "reason": "A transaction that writes only the top hiccup byte is neither flagged as a partial multi-byte write nor committed, so write_rejected stays clear and the readback is unchanged instead of the transaction being rejected."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.743.AIM.112"
+ },
+ {
+  "proposal": {
+   "line": 745,
+   "before": [
+    "always_comb clean_any  = |temp_dirty[10:8];"
+   ],
+   "after": [
+    "always_comb clean_any  = |temp_dirty[9:8];"
+   ],
+   "category": "missing_case",
+   "description": "clean_any does not see a write to CLEAN_RUN_2 on its own",
+   "reason": "A keyed transaction writing only CLEAN_RUN_2 is silently ignored rather than rejected as a partial write, so STATUS bit 7 is not set."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.745.AIM.113"
+ },
+ {
+  "proposal": {
+   "line": 982,
+   "before": [
+    "    if (integrity_OK) begin",
+    "",
+    "        if (en_pending)      spi_enable <= en_pending_val;",
+    "        if (scratch_pending) scratch_r  <= scratch_temp;",
+    "",
+    "    end"
+   ],
+   "after": [
+    "    if (integrity_OK || txn_abort) begin",
+    "",
+    "        if (en_pending)      spi_enable <= en_pending_val;",
+    "",
+    "    end",
+    "    if (integrity_OK) if (scratch_pending) scratch_r <= scratch_temp;"
+   ],
+   "category": "wrong_event",
+   "description": "A pending CONTROL enable/disable is applied on txn_abort as well as on integrity_OK",
+   "reason": "A CONTROL disable written in a transaction with a bad CRC takes effect (spi_enable drops) when it must be discarded."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.982.AIM.114"
+ },
+ {
+  "proposal": {
+   "line": 952,
+   "before": [
+    "        ADDR_WRITE_KEY : unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID);"
+   ],
+   "after": [
+    "        ADDR_WRITE_KEY : begin unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID); arm_timer <= '0; end"
+   ],
+   "category": "sequencing",
+   "description": "Writing WRITE_KEY restarts the shared arm-expiry timer",
+   "reason": "A disable armed earlier is kept alive longer than its timeout when the unlock key is written later, so disable_armed expires at a different time at the ports."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.952.AIM.115"
+ }
+]

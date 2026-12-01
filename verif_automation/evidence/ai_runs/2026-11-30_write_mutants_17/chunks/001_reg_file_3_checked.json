@@ -1,0 +1,36 @@
+[
+ {
+  "proposal": {
+   "line": 802,
+   "before": [
+    "    threshold_reject = !unlock_armed"
+   ],
+   "after": [
+    "    threshold_reject = (!unlock_armed && !(temp_dirty[2] && temp_dirty[10:3] == 8'h00 && temp_dirty[1:0] == 2'b00))"
+   ],
+   "category": "missing_case",
+   "description": "The write-access key is not required when MAX_STRIKES is the only threshold written in the transaction",
+   "reason": "A transaction writing only MAX_STRIKES with a valid CRC but no WRITE_KEY commits max_strikes and leaves write_rejected clear, instead of being rejected and flagged in STATUS bit 7."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.802.AIM.104"
+ },
+ {
+  "proposal": {
+   "line": 780,
+   "before": [
+    "    off_change = (temp_dirty[7] && (temp_cyc_step    != 8'(cycles_per_step)))"
+   ],
+   "after": [
+    "    off_change = ((temp_dirty[7] || hiccup_any) && (temp_cyc_step    != 8'(cycles_per_step)))"
+   ],
+   "category": "wrong_event",
+   "description": "The cycles_per_step change test also runs whenever a hiccup_base byte is written, comparing a stale cyc_step temp",
+   "reason": "Outside S_OFF, a keyed write-back of the unchanged hiccup_base while temp_cyc_step still holds a stale value different from the live cycles_per_step is wrongly rejected, setting write_rejected and committing nothing."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.780.AIM.105"
+ }
+]

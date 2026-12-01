@@ -1,0 +1,167 @@
+[
+ {
+  "proposal": {
+   "line": 581,
+   "before": [
+    "    ADDR_MAX_ON       : rdata = 8'(max_on_limit);"
+   ],
+   "after": [
+    "    ADDR_MAX_ON       : rdata = temp_max_on;"
+   ],
+   "category": "field",
+   "description": "MAX_ON readback returns the staged temp register instead of the committed, clamped max_on_limit",
+   "reason": "After a write that is rejected, aborted or clamped (e.g. above the default), the host reads back the raw staged byte rather than the value actually in effect."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.581.AIM.28"
+ },
+ {
+  "proposal": {
+   "line": 781,
+   "before": [
+    "              || (hiccup_any    && (temp_hiccup_full != 24'(hiccup_base)))"
+   ],
+   "after": [
+    "              || (hiccup_any    && (temp_hiccup_full[15:0] != 16'(hiccup_base)))"
+   ],
+   "category": "missing_case",
+   "description": "off_change compares only the low two bytes of hiccup_base, ignoring the top byte",
+   "reason": "Outside S_OFF, a write changing only bits [19:16] of hiccup_base looks like a write-back, is not rejected, and changes the cool-down base while the converter runs."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.781.AIM.29"
+ },
+ {
+  "proposal": {
+   "line": 751,
+   "before": [
+    "always_comb off_ok = (sup_state == S_OFF);"
+   ],
+   "after": [
+    "always_comb off_ok = (sup_state == S_OFF) || (sup_state == S_HICCUP);"
+   ],
+   "category": "missing_case",
+   "description": "S_OFF-only registers are also treated as changeable in S_HICCUP",
+   "reason": "In S_HICCUP a changed hiccup_base, cycles_per_step or clean_run_target is committed instead of rejected, and write_rejected / the readback differ."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.751.AIM.30"
+ },
+ {
+  "proposal": {
+   "line": 802,
+   "before": [
+    "    threshold_reject = !unlock_armed"
+   ],
+   "after": [
+    "    threshold_reject = (!unlock_armed && !off_ok)"
+   ],
+   "category": "missing_case",
+   "description": "The write-access key is only enforced outside S_OFF",
+   "reason": "In S_OFF, threshold writes without a valid WRITE_ACCESS_KEY are committed and write_rejected stays clear, defeating the lock."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.802.AIM.31"
+ },
+ {
+  "proposal": {
+   "line": 1013,
+   "before": [
+    "    if(en_switch_rise) spi_enable <= 1'b1;"
+   ],
+   "after": [
+    "    if(en_switch_rise && !(integrity_OK && en_pending && !en_pending_val)) spi_enable <= 1'b1;"
+   ],
+   "category": "priority",
+   "description": "A host disable committing on the same clock beats the physical enable-switch rise",
+   "reason": "If en_switch_rise coincides with the integrity_OK of an armed disable, spi_enable ends 0 instead of 1; the switch no longer always wins."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.1013.AIM.32"
+ },
+ {
+  "proposal": {
+   "line": 1003,
+   "before": [
+    "    if (wd_expired) begin"
+   ],
+   "after": [
+    "    if (wd_expired && !(integrity_OK && en_pending)) begin"
+   ],
+   "category": "priority",
+   "description": "A committing CONTROL write takes priority over the watchdog release on the same clock",
+   "reason": "When the watchdog expires on the clock a validated CONTROL write commits a disable, the veto stays held and wd_restored is not set, instead of the watchdog releasing it."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.1003.AIM.33"
+ },
+ {
+  "proposal": {
+   "line": 1012,
+   "before": [
+    "    if (integrity_OK && en_pending && !en_pending_val) wd_restored <= 1'b0;",
+    "    if(en_switch_rise) spi_enable <= 1'b1;"
+   ],
+   "after": [
+    "    if (integrity_OK && en_pending && !en_pending_val) wd_restored <= 1'b0;",
+    "    if(en_switch_rise) begin spi_enable <= 1'b1; wd_restored <= 1'b0; end"
+   ],
+   "category": "wrong_event",
+   "description": "wd_restored is also cleared by the physical enable-switch rise",
+   "reason": "After a watchdog release, a switch rise wrongly clears CONTROL bit 3, hiding that the watchdog re-enabled the converter."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.1013.AIM.34"
+ },
+ {
+  "proposal": {
+   "line": 982,
+   "before": [
+    "    if (integrity_OK) begin",
+    "",
+    "        if (en_pending)      spi_enable <= en_pending_val;",
+    "        if (scratch_pending) scratch_r  <= scratch_temp;",
+    "",
+    "    end"
+   ],
+   "after": [
+    "    if (integrity_OK) begin",
+    "",
+    "        if (en_pending)      spi_enable <= en_pending_val;",
+    "        if (scratch_pending) scratch_r  <= scratch_temp;",
+    "",
+    "    end else if (txn_abort && scratch_pending) scratch_r <= scratch_temp;"
+   ],
+   "category": "wrong_event",
+   "description": "A SCRATCH write is committed on txn_abort as well as on integrity_OK",
+   "reason": "A SCRATCH write in a transaction with a bad CRC changes the scratch readback instead of being discarded."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.987.AIM.35"
+ },
+ {
+  "proposal": {
+   "line": 868,
+   "before": [
+    "          if (temp_dirty[0]) trip_run         <= clamp_trip_run   (temp_trip_run);"
+   ],
+   "after": [
+    "          if (temp_dirty[0]) trip_run         <= clamp_trip_ss    (temp_trip_run);"
+   ],
+   "category": "field",
+   "description": "trip_run is committed through the soft-start clamp (WINDOW_SS) instead of the run-window clamp",
+   "reason": "Writing TRIP_RUN with a value between 17 and 32 is stored as written instead of saturating at 16, so the trip threshold readback and S_RUN protection differ."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.868.AIM.36"
+ }
+]

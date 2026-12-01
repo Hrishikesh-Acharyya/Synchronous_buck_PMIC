@@ -1,0 +1,182 @@
+[
+ {
+  "proposal": {
+   "line": 260,
+   "before": [
+    "  fault_reg_read_done = rd_byte_done && (addr == ADDR_FTIME_2);"
+   ],
+   "after": [
+    "  fault_reg_read_done = (rd_byte_done || rd_first) && (addr == ADDR_FTIME_2);"
+   ],
+   "category": "wrong_event",
+   "description": "The fault record is also cleared at the start of a read transaction that begins at 0x20, not only after the 0x20 byte is delivered",
+   "reason": "A read whose first address is 0x20 clears the record on the start pulse, before the byte is clocked out, so the host loses the top timestamp byte it was reading and fault logging restarts early."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.260.AIM.209"
+ },
+ {
+  "proposal": {
+   "line": 549,
+   "before": [
+    "    ADDR_STRIKE_LEVEL :  rdata   = 8'(strike_level);",
+    "    ADDR_DUTY_COUNT   :  rdata   = (duty_count);",
+    "    ADDR_PREV_PERIOD  :  rdata   = (prev_period);",
+    "    ADDR_FCOUNT_RUN   :  rdata   = 8'(fault_count_run);",
+    "    ADDR_FCOUNT_SS    :  rdata   = 8'(fault_count_ss);"
+   ],
+   "after": [
+    "    ADDR_STRIKE_LEVEL :  rdata   = 8'(fault_count_ss);",
+    "    ADDR_DUTY_COUNT   :  rdata   = (duty_count);",
+    "    ADDR_PREV_PERIOD  :  rdata   = (prev_period);",
+    "    ADDR_FCOUNT_RUN   :  rdata   = 8'(fault_count_run);",
+    "    ADDR_FCOUNT_SS    :  rdata   = 8'(strike_level);"
+   ],
+   "category": "field",
+   "description": "STRIKE_LEVEL and FCOUNT_SS telemetry sources swapped at their addresses",
+   "reason": "Reading STRIKE_LEVEL returns the soft-start fault count and FCOUNT_SS returns the live strike level whenever those two values differ."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.549.AIM.210"
+ },
+ {
+  "proposal": {
+   "line": 951,
+   "before": [
+    "        ADDR_DISABLE_KEY : disable_armed <= (wdata == DISABLE_KEY_ID);",
+    "        ADDR_WRITE_KEY : unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID);"
+   ],
+   "after": [
+    "        ADDR_DISABLE_KEY : unlock_armed <= (wdata == DISABLE_KEY_ID);",
+    "        ADDR_WRITE_KEY : disable_armed <= (wdata == WRITE_ACCESS_KEY_ID);"
+   ],
+   "category": "wrong_event",
+   "description": "The two key addresses arm each other's protection: DISABLE_KEY arms the threshold unlock and WRITE_KEY arms the host disable",
+   "reason": "Writing the correct disable key unlocks threshold writes and the correct write key arms a CONTROL disable, so the documented key sequences stop working and the readbacks at 0x?? show the wrong armed flag."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.951.AIM.211"
+ },
+ {
+  "proposal": {
+   "line": 472,
+   "before": [
+    "    if      (input_cyc_step < 8'd1)                       clamp_cyc_step = CYC_STEP_W'(1);"
+   ],
+   "after": [
+    "    if      (input_cyc_step < 8'd1)                       clamp_cyc_step = CYC_STEP_W'(CYCLES_PER_STEP_MAX);"
+   ],
+   "category": "boundary",
+   "description": "A zero CYC_PER_STEP write saturates to the maximum step length instead of 1",
+   "reason": "After committing a zero write, the CYC_PER_STEP readback and the ramp rate show the slowest step instead of the fastest."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.472.AIM.212"
+ },
+ {
+  "proposal": {
+   "line": 398,
+   "before": [
+    "  else if (input_trip_run>8'(WINDOW_RUN)) clamp_trip_run = TRIP_W'(WINDOW_RUN);"
+   ],
+   "after": [
+    "  else if (input_trip_run>8'(WINDOW_RUN)) clamp_trip_run = TRIP_W'(1);"
+   ],
+   "category": "boundary",
+   "description": "An over-range TRIP_RUN write saturates to 1 instead of the window depth",
+   "reason": "Writing a TRIP_RUN above WINDOW_RUN with the key armed reads back 1 and trips on the first over-current cycle instead of the deepest threshold."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.398.AIM.213"
+ },
+ {
+  "proposal": {
+   "line": 413,
+   "before": [
+    "    else if (input_trip_ss>8'(WINDOW_SS)) clamp_trip_ss = TRIP_W'(WINDOW_SS);"
+   ],
+   "after": [
+    "    else if (input_trip_ss>8'(WINDOW_SS)) clamp_trip_ss = TRIP_W'(1);"
+   ],
+   "category": "boundary",
+   "description": "An over-range TRIP_SS write saturates to 1 instead of the soft-start window depth",
+   "reason": "A committed TRIP_SS above WINDOW_SS reads back 1 instead of WINDOW_SS."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.413.AIM.214"
+ },
+ {
+  "proposal": {
+   "line": 506,
+   "before": [
+    "    else if (raw > 24'((2**CLEAN_RUN_W)-1))    clamp_clean_run = CLEAN_RUN_W'((2**CLEAN_RUN_W)-1);"
+   ],
+   "after": [
+    "    else if (raw > 24'((2**CLEAN_RUN_W)-1))    clamp_clean_run = CLEAN_RUN_W'(CLEAN_RUN_MIN_CYCLES);"
+   ],
+   "category": "boundary",
+   "description": "An over-range clean-run target saturates to the minimum length instead of the counter maximum",
+   "reason": "A CLEAN_RUN write above the counter range reads back the minimum, so strikes clear after far fewer clean cycles."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.506.AIM.215"
+ },
+ {
+  "proposal": {
+   "line": 489,
+   "before": [
+    "    if      (input_hiccup < 24'(HICCUP_BASE_MIN_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MIN_CLKS);"
+   ],
+   "after": [
+    "    if      (input_hiccup < 24'(HICCUP_BASE_MIN_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MAX_CLKS);"
+   ],
+   "category": "boundary",
+   "description": "An under-range hiccup base saturates to the maximum cool-down instead of the minimum",
+   "reason": "Writing a hiccup base below the minimum reads back the maximum cool-down, giving the longest instead of the shortest retry delay."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.489.AIM.216"
+ },
+ {
+  "proposal": {
+   "line": 505,
+   "before": [
+    "    if      (raw < 24'(CLEAN_RUN_MIN_CYCLES))  clamp_clean_run = CLEAN_RUN_W'(CLEAN_RUN_MIN_CYCLES);"
+   ],
+   "after": [
+    "    if      (raw < 24'(CLEAN_RUN_MIN_CYCLES))  clamp_clean_run = CLEAN_RUN_W'((2**CLEAN_RUN_W)-1);"
+   ],
+   "category": "boundary",
+   "description": "An under-range clean-run target saturates to the counter maximum instead of the minimum",
+   "reason": "A CLEAN_RUN write below the minimum reads back the largest length instead of the minimum."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.505.AIM.217"
+ },
+ {
+  "proposal": {
+   "line": 369,
+   "before": [
+    "    else if (txn_abort && !(&bus_err_count)) bus_err_count <= bus_err_count + 1'b1;"
+   ],
+   "after": [
+    "    else if (txn_abort && !(&bus_err_count[14:0])) bus_err_count <= bus_err_count + 1'b1;"
+   ],
+   "category": "boundary",
+   "description": "bus_err_count saturation tested on the low 15 bits, so it freezes at 0x7FFF",
+   "reason": "After 32767 failed transactions the BUS_ERR counter stops at 0x7FFF instead of continuing to 0xFFFF."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.369.AIM.218"
+ }
+]

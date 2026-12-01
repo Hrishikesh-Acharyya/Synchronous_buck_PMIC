@@ -1,0 +1,57 @@
+[
+ {
+  "proposal": {
+   "line": 324,
+   "before": [
+    "    else if (integrity_OK) wd_mark <= timestamp_ms;"
+   ],
+   "after": [
+    "    else if (integrity_OK) wd_mark <= timestamp_snap;"
+   ],
+   "category": "sequencing",
+   "description": "Watchdog proof-of-life mark is taken from the read-transaction snapshot instead of the live millisecond counter",
+   "reason": "After a validated write while the veto is held, wd_mark holds a stale snapshot taken at an earlier read, so the watchdog expires early and spi_enable/wd_restored change sooner than WD_TIMEOUT_MS after the last write."
+  },
+  "accepted": false,
+  "why": "the same edit as reg_file.324.SIB.1"
+ },
+ {
+  "proposal": {
+   "line": 342,
+   "before": [
+    "    wd_expired = !spi_enable",
+    "               && ((timestamp_ms - wd_mark) >= TIMESTAMP_W'(WD_TIMEOUT_MS));"
+   ],
+   "after": [
+    "    wd_expired = !spi_enable && !(en_pending && en_pending_val)",
+    "               && ((timestamp_ms - wd_mark) >= TIMESTAMP_W'(WD_TIMEOUT_MS));"
+   ],
+   "category": "missing_case",
+   "description": "Watchdog expiry is suppressed while a host enable is pending, though the veto is still held",
+   "reason": "If the timeout elapses during a transaction that has a CONTROL enable pending, the watchdog release and wd_restored flag are skipped and the enable commits as a host action instead, changing wd_restored in STATUS/CONTROL."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.342.AIM.198"
+ },
+ {
+  "proposal": {
+   "line": 926,
+   "before": [
+    "            disable_armed <= 0;",
+    "            unlock_armed  <= 0;"
+   ],
+   "after": [
+    "            disable_armed <= 0;",
+    "            unlock_armed  <= 0;",
+    "            scratch_pending <= 1'b0;"
+   ],
+   "category": "wrong_event",
+   "description": "Arm-expiry timeout also discards a pending SCRATCH write, which the expiry should not touch",
+   "reason": "When the arm timer saturates in the middle of a transaction that has already staged a SCRATCH write, the write is dropped and SCRATCH readback keeps its old value even though the transaction validates."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.927.AIM.199"
+ }
+]

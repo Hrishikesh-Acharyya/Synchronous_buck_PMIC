@@ -1,0 +1,143 @@
+[
+ {
+  "proposal": {
+   "line": 742,
+   "before": [
+    "always_comb hiccup_all = &temp_dirty[6:4];"
+   ],
+   "after": [
+    "always_comb hiccup_all = &temp_dirty[5:4];"
+   ],
+   "category": "boundary",
+   "description": "hiccup_base completeness check ignores the top byte (HICCUP_2), so only two of the three bytes need to be written",
+   "reason": "A transaction writing only HICCUP_0 and HICCUP_1 is accepted instead of rejected as partial, so hiccup_base is committed with a stale top byte, and write_rejected stays clear."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.742.AIM.37"
+ },
+ {
+  "proposal": {
+   "line": 569,
+   "before": [
+    "    ADDR_CONTROL : rdata = {4'b0, wd_restored, en_pending, disable_armed, spi_enable};"
+   ],
+   "after": [
+    "    ADDR_CONTROL : rdata = {4'b0, wd_restored, en_pending, disable_armed, (en_pending ? en_pending_val : spi_enable)};"
+   ],
+   "category": "field",
+   "description": "CONTROL bit 0 reports the pending enable intent instead of the live spi_enable when a change is pending",
+   "reason": "A CONTROL read while a write is pending shows the not-yet-committed enable value instead of the real enable state, contradicting 'reports reality, not intent'."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.569.AIM.38"
+ },
+ {
+  "proposal": {
+   "line": 947,
+   "before": [
+    "          scratch_temp    <= wdata;"
+   ],
+   "after": [
+    "          scratch_temp    <= wdata;",
+    "          scratch_r       <= wdata;"
+   ],
+   "category": "sequencing",
+   "description": "A SCRATCH write also lands directly in scratch_r, bypassing the integrity_OK staging",
+   "reason": "A SCRATCH write whose transaction aborts (bad CRC) still changes the SCRATCH readback, so the CRC-gated write-path check no longer works."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.947.AIM.39"
+ },
+ {
+  "proposal": {
+   "line": 958,
+   "before": [
+    "            en_pending     <= 1'b1;"
+   ],
+   "after": [
+    "            en_pending     <= 1'b1;",
+    "            spi_enable     <= 1'b1;"
+   ],
+   "category": "sequencing",
+   "description": "A CONTROL enable write takes effect immediately on spi_enable instead of waiting for integrity_OK",
+   "reason": "A CONTROL write setting bit 0 that then fails CRC or aborts still lifts the veto, so spi_enable rises on a bad transaction."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.958.AIM.40"
+ },
+ {
+  "proposal": {
+   "line": 804,
+   "before": [
+    "                     || (hiccup_any && !hiccup_all)"
+   ],
+   "after": [
+    "                     || (hiccup_any && !hiccup_all && !off_ok)"
+   ],
+   "category": "missing_case",
+   "description": "The partial multi-byte hiccup_base rule is only enforced outside S_OFF",
+   "reason": "In S_OFF a transaction writing only some HICCUP bytes is no longer rejected, so hiccup_base is committed from a mix of new and stale temp bytes and write_rejected stays clear."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.804.AIM.41"
+ },
+ {
+  "proposal": {
+   "line": 860,
+   "before": [
+    "          write_rejected <= 1'b1;"
+   ],
+   "after": [
+    "          write_rejected <= 1'b1;",
+    "          if (temp_dirty[0] && unlock_armed) trip_run <= clamp_trip_run(temp_trip_run);"
+   ],
+   "category": "priority",
+   "description": "A rejected transaction still commits TRIP_RUN when the key is armed, breaking all-or-nothing",
+   "reason": "A keyed transaction with TRIP_RUN plus an S_OFF-only change outside S_OFF, or a partial multi-byte write, is rejected and flagged in STATUS, but trip_run still changes at its readback."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.860.AIM.42"
+ },
+ {
+  "proposal": {
+   "line": 550,
+   "before": [
+    "    ADDR_DUTY_COUNT   :  rdata   = (duty_count);",
+    "    ADDR_PREV_PERIOD  :  rdata   = (prev_period);"
+   ],
+   "after": [
+    "    ADDR_DUTY_COUNT   :  rdata   = (prev_period);",
+    "    ADDR_PREV_PERIOD  :  rdata   = (duty_count);"
+   ],
+   "category": "field",
+   "description": "DUTY_COUNT and PREV_PERIOD telemetry sources swapped at their addresses",
+   "reason": "Reads of 0x13 return the previous period and reads of 0x14 return the duty count whenever the two differ."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.550.AIM.43"
+ },
+ {
+  "proposal": {
+   "line": 585,
+   "before": [
+    "    ADDR_CYC_PER_STEP : rdata = 8'(cycles_per_step);"
+   ],
+   "after": [
+    "    ADDR_CYC_PER_STEP : rdata = temp_cyc_step;"
+   ],
+   "category": "field",
+   "description": "CYC_PER_STEP readback returns the staged temp register instead of the committed, clamped cycles_per_step",
+   "reason": "After a write that is clamped, rejected or aborted, or after the dirty bits clear, the readback shows the raw staged byte rather than the live value."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.585.AIM.44"
+ }
+]

@@ -1,0 +1,127 @@
+[
+ {
+  "proposal": {
+   "line": 952,
+   "before": [
+    "        ADDR_WRITE_KEY : unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID);"
+   ],
+   "after": [
+    "        ADDR_WRITE_KEY : begin",
+    "          unlock_armed    <= (wdata == WRITE_ACCESS_KEY_ID);",
+    "          scratch_pending <= 1'b0;",
+    "        end"
+   ],
+   "category": "missing_case",
+   "description": "A write to WRITE_KEY also cancels a pending SCRATCH write staged earlier in the transaction",
+   "reason": "A SCRATCH write followed by a WRITE_KEY write in one CRC-valid transaction no longer updates SCRATCH; reading SCRATCH back returns the old value."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.952.AIM.308"
+ },
+ {
+  "proposal": {
+   "line": 951,
+   "before": [
+    "        ADDR_DISABLE_KEY : disable_armed <= (disable_key_match_placeholder);"
+   ],
+   "after": [
+    "        ADDR_DISABLE_KEY : begin",
+    "          disable_armed   <= (wdata == DISABLE_KEY_ID);",
+    "          scratch_pending <= 1'b0;",
+    "        end"
+   ],
+   "category": "missing_case",
+   "description": "A write to DISABLE_KEY also cancels a pending SCRATCH write staged earlier in the transaction",
+   "reason": "A SCRATCH write followed by a DISABLE_KEY write in one validated transaction is dropped, so SCRATCH reads back its old value."
+  },
+  "accepted": false,
+  "why": "the lines it replaces are not in the file"
+ },
+ {
+  "proposal": {
+   "line": 954,
+   "before": [
+    "        ADDR_CONTROL: begin"
+   ],
+   "after": [
+    "        ADDR_CONTROL: begin",
+    "          scratch_pending <= 1'b0;"
+   ],
+   "category": "other",
+   "description": "Any CONTROL write cancels a pending SCRATCH write staged earlier in the same transaction",
+   "reason": "A transaction writing SCRATCH then CONTROL (even an ignored one) leaves SCRATCH unchanged after the CRC-valid commit."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.954.AIM.309"
+ },
+ {
+  "proposal": {
+   "line": 541,
+   "before": [
+    "                                       disable_armed,    // [6]"
+   ],
+   "after": [
+    "                                       (disable_armed || unlock_armed), // [6]"
+   ],
+   "category": "field",
+   "description": "STATUS bit 6 (disable armed) is also set when only the threshold unlock is armed",
+   "reason": "After writing the WRITE_KEY but not the DISABLE_KEY, a STATUS read shows bit 6 set, misreporting that a host disable is armed."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.541.AIM.310"
+ },
+ {
+  "proposal": {
+   "line": 571,
+   "before": [
+    "    ADDR_DISABLE_KEY :  rdata = {7'b0, disable_armed};"
+   ],
+   "after": [
+    "    ADDR_DISABLE_KEY :  rdata = {7'b0, disable_armed | unlock_armed};"
+   ],
+   "category": "field",
+   "description": "DISABLE_KEY readback also reports set when only the threshold unlock is armed",
+   "reason": "Reading DISABLE_KEY after arming only the WRITE_KEY returns 1 instead of 0."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.571.AIM.311"
+ },
+ {
+  "proposal": {
+   "line": 542,
+   "before": [
+    "                                       spi_enable,       // [5]"
+   ],
+   "after": [
+    "                                       (spi_enable || (en_pending && en_pending_val)), // [5]"
+   ],
+   "category": "field",
+   "description": "STATUS bit 5 reports a pending enable intent as if it were the live enable state",
+   "reason": "Within a transaction that wrote an enable to CONTROL while the veto is held, a STATUS read shows bit 5 set before the change commits on integrity_OK."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.542.AIM.312"
+ },
+ {
+  "proposal": {
+   "line": 323,
+   "before": [
+    "    else if (spi_enable)   wd_mark <= timestamp_ms;"
+   ],
+   "after": [
+    "    else if (spi_enable || en_pending) wd_mark <= timestamp_ms;"
+   ],
+   "category": "sequencing",
+   "description": "The watchdog mark is also refreshed while a CONTROL change is merely pending, before the transaction is validated",
+   "reason": "A bad-CRC (aborted) write that staged a CONTROL change while the veto is held still restarts the bus-silence timeout, so the watchdog release comes later than it should."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.323.AIM.313"
+ }
+]

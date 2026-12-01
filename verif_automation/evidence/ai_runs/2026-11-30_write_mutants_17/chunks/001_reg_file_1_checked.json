@@ -1,0 +1,122 @@
+[
+ {
+  "proposal": {
+   "line": 780,
+   "before": [
+    "    off_change = (temp_dirty[7] && (temp_cyc_step    != 8'(cycles_per_step)))"
+   ],
+   "after": [
+    "    off_change = (temp_dirty[7] && (8'(clamp_cyc_step(temp_cyc_step)) != 8'(cycles_per_step)))"
+   ],
+   "category": "boundary",
+   "description": "off_change compares the clamped CYC_PER_STEP value with the live register instead of the raw staged value",
+   "reason": "Outside S_OFF, a raw CYC_PER_STEP write that only clamps to the live value (e.g. 0 when the live value is 1) is accepted instead of rejected. This shows in write_rejected and in the commit of the other thresholds in that transaction."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.780.AIM.89"
+ },
+ {
+  "proposal": {
+   "line": 781,
+   "before": [
+    "              || (hiccup_any    && (temp_hiccup_full != 24'(hiccup_base)))"
+   ],
+   "after": [
+    "              || (hiccup_any    && (24'(clamp_hiccup(temp_hiccup_full)) != 24'(hiccup_base)))"
+   ],
+   "category": "boundary",
+   "description": "off_change compares the clamped hiccup_base with the live value instead of the raw staged bytes",
+   "reason": "Outside S_OFF, a full HICCUP write whose raw value is out of range but clamps to the live value is accepted rather than refused. write_rejected and the commit of the rest of the frame differ."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.781.AIM.90"
+ },
+ {
+  "proposal": {
+   "line": 782,
+   "before": [
+    "              || (clean_any     && (temp_clean_full  != 24'(clean_run_target)));"
+   ],
+   "after": [
+    "              || (clean_any     && (24'(clamp_clean_run(temp_clean_full)) != 24'(clean_run_target)));"
+   ],
+   "category": "boundary",
+   "description": "off_change compares the clamped clean_run_target with the live value instead of the raw staged bytes",
+   "reason": "Outside S_OFF, a CLEAN_RUN write that is out of range but clamps to the live value is accepted instead of rejected. write_rejected and the other thresholds in the frame behave differently."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.782.AIM.91"
+ },
+ {
+  "proposal": {
+   "line": 878,
+   "before": [
+    "  end"
+   ],
+   "after": [
+    "  end",
+    "  else if (integrity_OK) begin",
+    "      write_rejected <= 1'b0;",
+    "  end"
+   ],
+   "category": "wrong_event",
+   "description": "write_rejected is cleared by any validated transaction, including one that wrote no threshold",
+   "reason": "A rejection should persist until the host reads it or an accepted threshold commit clears it. Here a following control-only or SCRATCH write with a good CRC clears STATUS bit 7."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.878.AIM.92"
+ },
+ {
+  "proposal": {
+   "line": 569,
+   "before": [
+    "    ADDR_CONTROL : rdata = {4'b0, wd_restored, en_pending, disable_armed, spi_enable};"
+   ],
+   "after": [
+    "    ADDR_CONTROL : rdata = {4'b0, wd_restored, en_pending_val, disable_armed, spi_enable};"
+   ],
+   "category": "field",
+   "description": "CONTROL bit 2 reports the pending enable value instead of the en_pending flag",
+   "reason": "After a CONTROL write that requests enable, bit 2 reads 1 as before. After a disable request or an idle bus it differs: a pending disable reads 0 and a stale pending value is not masked."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.569.AIM.93"
+ },
+ {
+  "proposal": {
+   "line": 541,
+   "before": [
+    "                                       disable_armed,    // [6]"
+   ],
+   "after": [
+    "                                       unlock_armed,     // [6]"
+   ],
+   "category": "field",
+   "description": "STATUS bit 6 reports the threshold unlock armed flag instead of the disable armed flag",
+   "reason": "STATUS[6] now follows the write-key state, so a host that arms the disable key sees the wrong value. It reads 1 after a good WRITE_KEY write and 0 after a good DISABLE_KEY write."
+  },
+  "accepted": false,
+  "why": "the same edit as reg_file.541.SIB.1"
+ },
+ {
+  "proposal": {
+   "line": 560,
+   "before": [
+    "    ADDR_FTIME_0      :  rdata   = fault_time[7:0];"
+   ],
+   "after": [
+    "    ADDR_FTIME_0      :  rdata   = timestamp_snap[7:0];"
+   ],
+   "category": "field",
+   "description": "Fault record timestamp byte 0 is read from the millisecond snapshot instead of the frozen fault_time",
+   "reason": "Reading 0x1D returns the current time snapshot low byte instead of the time the fault was logged. The two differ whenever time has advanced since the fault."
+  },
+  "accepted": false,
+  "why": "make lint already catches it: make lint: UNUSEDSIGNAL"
+ }
+]

@@ -1,0 +1,38 @@
+[
+ {
+  "proposal": {
+   "line": 342,
+   "before": [
+    "    wd_expired = !spi_enable",
+    "               && ((timestamp_ms - wd_mark) >= TIMESTAMP_W'(WD_TIMEOUT_MS));"
+   ],
+   "after": [
+    "    wd_expired = !spi_enable && en_switch",
+    "               && ((timestamp_ms - wd_mark) >= TIMESTAMP_W'(WD_TIMEOUT_MS));"
+   ],
+   "category": "missing_case",
+   "description": "The bus-silence watchdog can only expire while the physical enable switch is high",
+   "reason": "With the host veto held and the physical enable switch low, the watchdog no longer releases the veto or sets wd_restored (CONTROL bit 3, spi_enable). It still fires once the switch is high."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.342.AIM.314"
+ },
+ {
+  "proposal": {
+   "line": 952,
+   "before": [
+    "        ADDR_WRITE_KEY : unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID);"
+   ],
+   "after": [
+    "        ADDR_WRITE_KEY : unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID) && spi_enable;"
+   ],
+   "category": "missing_case",
+   "description": "The threshold unlock key can only be armed while the host has the converter enabled (spi_enable high)",
+   "reason": "While the host has disabled the converter, a correct WRITE_KEY write no longer arms the unlock. WRITE_KEY readback stays 0 and threshold writes in that state are rejected and set write_rejected in STATUS."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.952.AIM.315"
+ }
+]

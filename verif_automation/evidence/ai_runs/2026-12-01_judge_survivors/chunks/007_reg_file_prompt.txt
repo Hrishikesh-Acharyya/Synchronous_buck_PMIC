@@ -1,0 +1,395 @@
+# Task: triage mutants
+
+You are helping with mutation testing of a hardware design written in
+SystemVerilog. A mutant is the design with one small edit made to one line.
+Before any mutant is simulated, you sort them: which edits can change what
+the module does, and which cannot.
+
+## What you are given
+
+- This file.
+- A list of mutants of **one module**, as JSON: for each, its `id`, the
+  `line` it is on, the `operator` that made it, a `description`, and the line
+  `before` and `after` the edit.
+- Read access to the RTL in `rtl-systemverilog/`. Read the module's own file
+  in full before judging anything. Read `pkg/pmic_types_pkg.sv` for constants
+  and types. You may read other RTL files when a mutant's meaning depends on
+  them.
+
+You cannot edit files, run commands or simulations, or reach the network, and
+you do not need to. The testbenches and checkers are deliberately not
+readable: your judgement is about the design, not about what the tests would
+catch.
+
+## The question, for each mutant
+
+Can this edit change the module's behaviour as seen at its **ports** - any
+output, on any clock edge, in any state the module can reach, for any input
+sequence the module's header does not rule out?
+
+- **`plausible`** - yes, or you are not certain it cannot. This is the
+  default. Every plausible mutant will be simulated.
+- **`equivalent`** - no. The edit changes nothing that can be observed. Use
+  this only when you can give the specific argument, for example:
+  - the edited code can never execute (say which condition is never true, and
+    why);
+  - the edited value is never used, or is overwritten before anything reads
+    it;
+  - the two forms are the same under an invariant of the module (state the
+    invariant and the lines that establish it).
+
+## Rules
+
+1. **When in doubt, `plausible`.** Calling a real behaviour change
+   "equivalent" hides a possible gap in the verification; calling an
+   equivalent mutant "plausible" only costs a simulation. The first mistake
+   is much worse than the second.
+2. Judge the module **as written, with the parameter values this design
+   uses** (the defaults in its header and the package). Do not assume
+   anything about the inputs beyond what the module's header states.
+3. An edit to a reset value, a counter bound, a comparison or a state
+   transition is almost always plausible. Do not argue such a mutant away
+   with "this case is unlikely" - unlikely is still reachable.
+4. `confidence` is how sure you are of the verdict: `high` only if you could
+   defend the argument line by line; otherwise `medium` or `low`. Only an
+   `equivalent` verdict with `high` confidence keeps a mutant out of
+   simulation - and those are audited by simulating them anyway.
+5. `reason` is one or two sentences, specific to this mutant, naming line
+   numbers. Not "this is a standard mutation".
+6. Give exactly one verdict for every `id` in the list, and no others.
+
+## Output
+
+Return only the structured result: a `verdicts` array, one object per mutant,
+with `id`, `verdict`, `confidence` and `reason`.
+
+## The module
+
+`reg_file`, in `rtl-systemverilog/telemetry/reg_file.sv`.
+
+## The mutants
+
+```json
+[
+ {
+  "id": "reg_file.964.AIM.260",
+  "line": 964,
+  "operator": "AIM",
+  "description": "A CONTROL disable is honoured when either the disable key or the threshold unlock key is armed",
+  "before": "else if (disable_armed) begin",
+  "after": "else if (disable_armed || unlock_armed) begin"
+ },
+ {
+  "id": "reg_file.964.AIM.289",
+  "line": 964,
+  "operator": "AIM",
+  "description": "A CONTROL disable written on the very clock the arm-expiry timer saturates is not honoured, though the arming was still valid when the write was seen",
+  "before": "else if (disable_armed) begin",
+  "after": "else if (disable_armed && !(&arm_timer)) begin"
+ },
+ {
+  "id": "reg_file.968.AIM.237",
+  "line": 968,
+  "operator": "AIM",
+  "description": "A CONTROL write that honours the armed disable does not consume the arming at the write, so it stays armed until the transaction ends",
+  "before": "disable_armed <= 1'b0;",
+  "after": "disable_armed <= disable_armed;"
+ },
+ {
+  "id": "reg_file.968.AIM.141",
+  "line": 968,
+  "operator": "AIM",
+  "description": "A CONTROL disable that consumes the disable arming also drops the threshold unlock",
+  "before": "disable_armed <= 1'b0;",
+  "after": "disable_armed <= 1'b0; / unlock_armed  <= 1'b0;"
+ },
+ {
+  "id": "reg_file.968.AIM.253",
+  "line": 968,
+  "operator": "AIM",
+  "description": "Honouring an armed CONTROL disable also restarts the arm-expiry timer shared with the threshold unlock",
+  "before": "disable_armed <= 1'b0;",
+  "after": "disable_armed <= 1'b0; / arm_timer     <= '0;"
+ },
+ {
+  "id": "reg_file.967.SDL.1",
+  "line": 967,
+  "operator": "SDL",
+  "description": "delete 'en_pending_val <= 1'b0;'",
+  "before": "en_pending_val <= 1'b0;   // disable: armed, so honoured at commit",
+  "after": ";   // disable: armed, so honoured at commit"
+ },
+ {
+  "id": "reg_file.968.SDL.1",
+  "line": 968,
+  "operator": "SDL",
+  "description": "delete 'disable_armed <= 1'b0;'",
+  "before": "disable_armed <= 1'b0;",
+  "after": ";"
+ },
+ {
+  "id": "reg_file.968.SIB.1",
+  "line": 968,
+  "operator": "SIB",
+  "description": "assigns to unlock_armed instead of disable_armed",
+  "before": "disable_armed <= 1'b0;",
+  "after": "unlock_armed <= 1'b0;"
+ },
+ {
+  "id": "reg_file.968.CST.1",
+  "line": 968,
+  "operator": "CST",
+  "description": "1'b0 -> 1'b1",
+  "before": "disable_armed <= 1'b0;",
+  "after": "disable_armed <= 1'b1;"
+ },
+ {
+  "id": "reg_file.971.AIM.164",
+  "line": 971,
+  "operator": "AIM",
+  "description": "A CONTROL write with bit 0 clear and no disable armed cancels a pending enable instead of being silently ignored",
+  "before": "// A disable attempt with no arm is silently ignored here;",
+  "after": "else begin / en_pending <= 1'b0; / end / // A disable attempt with no arm is silently ignored here;"
+ },
+ {
+  "id": "reg_file.971.AIM.287",
+  "line": 971,
+  "operator": "AIM",
+  "description": "A CONTROL write that is ignored (bit 0 clear, no disable armed) also drops the threshold unlock",
+  "before": "// A disable attempt with no arm is silently ignored here;",
+  "after": "else begin / unlock_armed <= 1'b0; / end / // A disable attempt with no arm is silently ignored here;"
+ },
+ {
+  "id": "reg_file.985.AIM.160",
+  "line": 985,
+  "operator": "AIM",
+  "description": "A validated CONTROL change also commits scratch_temp into SCRATCH even when no SCRATCH write is pending",
+  "before": "if (scratch_pending) scratch_r  <= scratch_temp;",
+  "after": "if (scratch_pending || en_pending) scratch_r  <= scratch_temp;"
+ },
+ {
+  "id": "reg_file.985.AIM.178",
+  "line": 985,
+  "operator": "AIM",
+  "description": "A validated SCRATCH write is not committed when a CONTROL enable/disable change is pending in the same transaction",
+  "before": "if (scratch_pending) scratch_r  <= scratch_temp;",
+  "after": "if (scratch_pending && !en_pending) scratch_r  <= scratch_temp;"
+ },
+ {
+  "id": "reg_file.985.AIM.201",
+  "line": 985,
+  "operator": "AIM",
+  "description": "A validated SCRATCH write is dropped when threshold writes in the same transaction are rejected, as if the rejection covered SCRATCH",
+  "before": "if (scratch_pending) scratch_r  <= scratch_temp;",
+  "after": "if (scratch_pending && !(|temp_dirty && threshold_reject)) scratch_r  <= scratch_temp;"
+ },
+ {
+  "id": "reg_file.990.AIM.303",
+  "line": 990,
+  "operator": "AIM",
+  "description": "A DISABLE_KEY write on the same clock as the end-of-transaction clear wins over the clear, so the disable arming survives the transaction that should consume it",
+  "before": "disable_armed  <= 1'b0;",
+  "after": "if (!(wr_en && addr == ADDR_DISABLE_KEY)) begin / disable_armed <= 1'b0; / end"
+ },
+ {
+  "id": "reg_file.990.AIM.71",
+  "line": 990,
+  "operator": "AIM",
+  "description": "The disable arming is consumed only by a validated transaction; an aborted transaction leaves the disable key armed",
+  "before": "disable_armed  <= 1'b0;",
+  "after": "if (integrity_OK) disable_armed <= 1'b0;"
+ },
+ {
+  "id": "reg_file.991.AIM.139",
+  "line": 991,
+  "operator": "AIM",
+  "description": "The threshold unlock key is consumed only by a transaction that staged a threshold, so a key-only transaction leaves it armed",
+  "before": "unlock_armed   <= 1'b0;",
+  "after": "if (txn_abort || (|temp_dirty)) unlock_armed <= 1'b0;"
+ },
+ {
+  "id": "reg_file.991.AIM.292",
+  "line": 991,
+  "operator": "AIM",
+  "description": "A WRITE_KEY write landing on the same clock as the end-of-transaction clear wins over the clear, so the unlock survives the transaction that should consume it",
+  "before": "unlock_armed   <= 1'b0;",
+  "after": "if (!(wr_en && addr == ADDR_WRITE_KEY)) begin / unlock_armed   <= 1'b0; / end"
+ },
+ {
+  "id": "reg_file.992.AIM.324",
+  "line": 992,
+  "operator": "AIM",
+  "description": "A CONTROL write landing on the same clock as the end-of-transaction clear no longer loses to the clear, so a stale pending enable/disable intent survives",
+  "before": "en_pending     <= 1'b0; / en_pending_val <= 1'b0;",
+  "after": "if (!(wr_en && (addr == ADDR_CONTROL))) begin / en_pending     <= 1'b0; / en_pending_val <= 1'b0; / end"
+ },
+ {
+  "id": "reg_file.990.SDL.1",
+  "line": 990,
+  "operator": "SDL",
+  "description": "delete 'disable_armed <= 1'b0;'",
+  "before": "disable_armed  <= 1'b0;",
+  "after": ";"
+ },
+ {
+  "id": "reg_file.990.SIB.1",
+  "line": 990,
+  "operator": "SIB",
+  "description": "assigns to unlock_armed instead of disable_armed",
+  "before": "disable_armed  <= 1'b0;",
+  "after": "unlock_armed  <= 1'b0;"
+ },
+ {
+  "id": "reg_file.994.AIM.323",
+  "line": 994,
+  "operator": "AIM",
+  "description": "A SCRATCH write landing on the same clock as the end-of-transaction clear keeps scratch_pending set instead of losing to the clear",
+  "before": "scratch_pending <= 1'b0;",
+  "after": "if (!(wr_en && (addr == ADDR_SCRATCH))) scratch_pending <= 1'b0;"
+ },
+ {
+  "id": "reg_file.1003.AIM.136",
+  "line": 1003,
+  "operator": "AIM",
+  "description": "Watchdog release of the veto is deferred while a CONTROL change is pending",
+  "before": "if (wd_expired) begin",
+  "after": "if (wd_expired && !en_pending) begin"
+ },
+ {
+  "id": "reg_file.1003.AIM.307",
+  "line": 1003,
+  "operator": "AIM",
+  "description": "The watchdog release of the veto is skipped on the clock a bad-CRC write aborts",
+  "before": "if (wd_expired) begin",
+  "after": "if (wd_expired && !txn_abort) begin"
+ },
+ {
+  "id": "reg_file.1003.AIM.33",
+  "line": 1003,
+  "operator": "AIM",
+  "description": "A committing CONTROL write takes priority over the watchdog release on the same clock",
+  "before": "if (wd_expired) begin",
+  "after": "if (wd_expired && !(integrity_OK && en_pending)) begin"
+ },
+ {
+  "id": "reg_file.1006.AIM.137",
+  "line": 1006,
+  "operator": "AIM",
+  "description": "A watchdog release also discards a pending CONTROL enable/disable intent",
+  "before": "wd_restored <= 1'b1;",
+  "after": "wd_restored <= 1'b1; / en_pending  <= 1'b0;"
+ },
+ {
+  "id": "reg_file.1006.AIM.158",
+  "line": 1006,
+  "operator": "AIM",
+  "description": "A watchdog release of the veto also drops an armed host disable",
+  "before": "wd_restored <= 1'b1;",
+  "after": "wd_restored <= 1'b1; / disable_armed <= 1'b0;"
+ },
+ {
+  "id": "reg_file.1006.AIM.159",
+  "line": 1006,
+  "operator": "AIM",
+  "description": "A watchdog release of the veto also drops an armed threshold unlock",
+  "before": "wd_restored <= 1'b1;",
+  "after": "wd_restored <= 1'b1; / unlock_armed <= 1'b0;"
+ },
+ {
+  "id": "reg_file.1006.AIM.241",
+  "line": 1006,
+  "operator": "AIM",
+  "description": "A watchdog release of the veto also discards a pending SCRATCH write",
+  "before": "wd_restored <= 1'b1;",
+  "after": "wd_restored <= 1'b1; / scratch_pending <= 1'b0;"
+ },
+ {
+  "id": "reg_file.1006.AIM.247",
+  "line": 1006,
+  "operator": "AIM",
+  "description": "A watchdog release of the veto also restarts the shared arm-expiry timer",
+  "before": "wd_restored <= 1'b1;",
+  "after": "wd_restored <= 1'b1; / arm_timer   <= '0;"
+ },
+ {
+  "id": "reg_file.1006.AIM.263",
+  "line": 1006,
+  "operator": "AIM",
+  "description": "The watchdog release records wd_restored only when no CONTROL change is pending, and clears it otherwise",
+  "before": "wd_restored <= 1'b1;",
+  "after": "wd_restored <= !en_pending;"
+ },
+ {
+  "id": "reg_file.1006.AIM.355",
+  "line": 1006,
+  "operator": "AIM",
+  "description": "A watchdog release is not recorded in wd_restored when a host enable is already pending, as if the host had re-enabled it",
+  "before": "wd_restored <= 1'b1;",
+  "after": "wd_restored <= !(en_pending && en_pending_val);"
+ },
+ {
+  "id": "reg_file.1012.AIM.123",
+  "line": 1012,
+  "operator": "AIM",
+  "description": "On the clock the watchdog releases the veto, a committing host disable no longer clears wd_restored",
+  "before": "if (integrity_OK && en_pending && !en_pending_val) wd_restored <= 1'b0;",
+  "after": "if (integrity_OK && en_pending && !en_pending_val && !wd_expired) wd_restored <= 1'b0;"
+ },
+ {
+  "id": "reg_file.1013.AIM.182",
+  "line": 1013,
+  "operator": "AIM",
+  "description": "A physical enable-switch rise also drops an armed host disable",
+  "before": "if(en_switch_rise) spi_enable <= 1'b1;",
+  "after": "if(en_switch_rise) begin / spi_enable    <= 1'b1; / disable_armed <= 1'b0; / end"
+ },
+ {
+  "id": "reg_file.1013.AIM.183",
+  "line": 1013,
+  "operator": "AIM",
+  "description": "A physical enable-switch rise also drops an armed threshold unlock",
+  "before": "if(en_switch_rise) spi_enable <= 1'b1;",
+  "after": "if(en_switch_rise) begin / spi_enable   <= 1'b1; / unlock_armed <= 1'b0; / end"
+ },
+ {
+  "id": "reg_file.1013.AIM.20",
+  "line": 1013,
+  "operator": "AIM",
+  "description": "Physical enable-switch rise is ignored while a CONTROL write is pending",
+  "before": "if(en_switch_rise) spi_enable <= 1'b1;",
+  "after": "if(en_switch_rise && !en_pending) spi_enable <= 1'b1;"
+ },
+ {
+  "id": "reg_file.1013.AIM.32",
+  "line": 1013,
+  "operator": "AIM",
+  "description": "A host disable committing on the same clock beats the physical enable-switch rise",
+  "before": "if(en_switch_rise) spi_enable <= 1'b1;",
+  "after": "if(en_switch_rise && !(integrity_OK && en_pending && !en_pending_val)) spi_enable <= 1'b1;"
+ },
+ {
+  "id": "reg_file.1013.AIM.327",
+  "line": 1013,
+  "operator": "AIM",
+  "description": "A physical enable-switch rise is ignored while a host disable is armed",
+  "before": "if(en_switch_rise) spi_enable <= 1'b1;",
+  "after": "if(en_switch_rise && !disable_armed) spi_enable <= 1'b1;"
+ },
+ {
+  "id": "reg_file.1013.AIM.342",
+  "line": 1013,
+  "operator": "AIM",
+  "description": "A physical enable-switch rise also discards a pending SCRATCH write, which it should not touch",
+  "before": "if(en_switch_rise) spi_enable <= 1'b1;",
+  "after": "if(en_switch_rise) begin / spi_enable      <= 1'b1; / scratch_pending <= 1'b0; / end"
+ },
+ {
+  "id": "reg_file.1013.AIM.73",
+  "line": 1013,
+  "operator": "AIM",
+  "description": "A physical enable-switch rise also cancels a pending host CONTROL change instead of leaving it to commit",
+  "before": "if(en_switch_rise) spi_enable <= 1'b1;",
+  "after": "if(en_switch_rise) begin / spi_enable <= 1'b1; / en_pending <= 1'b0; / end"
+ }
+]
+```

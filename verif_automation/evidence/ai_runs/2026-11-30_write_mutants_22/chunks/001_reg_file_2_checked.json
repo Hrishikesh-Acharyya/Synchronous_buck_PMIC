@@ -1,0 +1,70 @@
+[
+ {
+  "proposal": {
+   "line": 956,
+   "before": [
+    "          if(wdata[0]) begin"
+   ],
+   "after": [
+    "          if(wdata[0] && !disable_armed) begin"
+   ],
+   "category": "priority",
+   "description": "With a disable armed, a CONTROL write that has bit 0 set is treated as the armed disable instead of as an enable request",
+   "reason": "Arm DISABLE_KEY, then write CONTROL with bit 0 set: the enable should win and leave spi_enable high, but the mutant takes the disable branch and spi_enable drops at commit."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.956.AIM.151"
+ },
+ {
+  "proposal": {
+   "line": 840,
+   "before": [
+    "      trip_run         <= TRIP_W'(TRIP_RUN_DEFAULT);"
+   ],
+   "after": [
+    "      trip_run         <= TRIP_W'(TRIP_SS_DEFAULT);"
+   ],
+   "category": "reset_init",
+   "description": "trip_run resets to the soft-start default threshold instead of the run default",
+   "reason": "The TRIP_RUN readback after reset, and the run-window overcurrent trip point, take the soft-start default value whenever it differs from the run default."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.840.AIM.152"
+ },
+ {
+  "proposal": {
+   "line": 490,
+   "before": [
+    "    else if (input_hiccup > 24'(HICCUP_BASE_MAX_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MAX_CLKS);"
+   ],
+   "after": [
+    "    else if (input_hiccup > 24'(HICCUP_BASE_MAX_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_DEFAULT_CLKS);"
+   ],
+   "category": "boundary",
+   "description": "An over-range hiccup base saturates to the default cool-down instead of the maximum",
+   "reason": "A committed HICCUP write above the maximum reads back as the default value rather than the maximum, and the cool-down length is shorter than intended."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.490.AIM.153"
+ },
+ {
+  "proposal": {
+   "line": 489,
+   "before": [
+    "    if      (input_hiccup < 24'(HICCUP_BASE_MIN_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MIN_CLKS);"
+   ],
+   "after": [
+    "    if      (input_hiccup == 24'd0) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MIN_CLKS);"
+   ],
+   "category": "boundary",
+   "description": "The hiccup lower clamp only catches a zero write, so values between 1 and the minimum pass through unclamped",
+   "reason": "A hiccup_base written non-zero but below HICCUP_BASE_MIN_CLKS is committed as written and read back unclamped, giving a too-short cool-down."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.489.AIM.154"
+ }
+]

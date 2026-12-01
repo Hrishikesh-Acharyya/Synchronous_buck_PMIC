@@ -1,0 +1,178 @@
+[
+ {
+  "proposal": {
+   "line": 397,
+   "before": [
+    "  if(input_trip_run<8'd1)                 clamp_trip_run = TRIP_W'(1);"
+   ],
+   "after": [
+    "  if(input_trip_run<8'd1)                 clamp_trip_run = TRIP_W'(TRIP_RUN_DEFAULT);"
+   ],
+   "category": "boundary",
+   "description": "A zero TRIP_RUN write saturates to the default run threshold instead of 1",
+   "reason": "Writing 0 to TRIP_RUN with the unlock armed reads back the default rather than 1, so the run-window overcurrent threshold is wrong."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.397.AIM.94"
+ },
+ {
+  "proposal": {
+   "line": 457,
+   "before": [
+    "    if     (input_max_on > 8'(MAX_ON_COUNTS_DEFAULT)) clamp_max_on = ON_TIME_W'(MAX_ON_COUNTS_DEFAULT);"
+   ],
+   "after": [
+    "    if     (input_max_on > 8'(MAX_ON_COUNTS_DEFAULT)) clamp_max_on = ON_TIME_W'(MIN_ON_COUNTS);"
+   ],
+   "category": "boundary",
+   "description": "An over-range MAX_ON write saturates to the minimum on-time instead of the safe maximum",
+   "reason": "A MAX_ON write above the default ceiling reads back and applies the minimum duty ceiling instead of the default."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.457.AIM.95"
+ },
+ {
+  "proposal": {
+   "line": 343,
+   "before": [
+    "               && ((timestamp_ms - wd_mark) >= TIMESTAMP_W'(WD_TIMEOUT_MS));"
+   ],
+   "after": [
+    "               && (timestamp_ms >= (wd_mark + TIMESTAMP_W'(WD_TIMEOUT_MS)));"
+   ],
+   "category": "boundary",
+   "description": "Watchdog expiry compares the absolute time against mark plus timeout instead of using wrap-safe elapsed subtraction",
+   "reason": "When timestamp_ms wraps or wd_mark+timeout overflows, the watchdog fires wrongly or never fires, changing spi_enable and wd_restored."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.343.AIM.96"
+ },
+ {
+  "proposal": {
+   "line": 842,
+   "before": [
+    "      max_strikes      <= STRIKE_W'(MAX_STRIKES_DEFAULT);"
+   ],
+   "after": [
+    "      max_strikes      <= STRIKE_W'(1);"
+   ],
+   "category": "reset_init",
+   "description": "max_strikes resets to a single strike instead of the default strike limit",
+   "reason": "After reset the MAX_STRIKES readback and the hiccup strike limit are 1 rather than the default."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.842.AIM.97"
+ },
+ {
+  "proposal": {
+   "line": 560,
+   "before": [
+    "    ADDR_FTIME_0      :  rdata   = fault_time[7:0];",
+    "    ADDR_FTIME_1      :  rdata   = fault_time[15:8];",
+    "    ADDR_FTIME_2      :  rdata   = 8'(fault_time[TIMESTAMP_W-1:16]);"
+   ],
+   "after": [
+    "    ADDR_FTIME_0      :  rdata   = 8'(fault_time[TIMESTAMP_W-1:16]);",
+    "    ADDR_FTIME_1      :  rdata   = fault_time[15:8];",
+    "    ADDR_FTIME_2      :  rdata   = fault_time[7:0];"
+   ],
+   "category": "field",
+   "description": "Fault record timestamp low and high bytes returned from each other's addresses",
+   "reason": "Reading 0x1D/0x1F after a fault returns the wrong timestamp bytes; the record also clears at the 0x1F read."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.560.AIM.98"
+ },
+ {
+  "proposal": {
+   "line": 548,
+   "before": [
+    "    ADDR_FAULT_FLAGS  :  rdata   = {5'b0, cp_state, otp_state, uvlo_state};"
+   ],
+   "after": [
+    "    ADDR_FAULT_FLAGS  :  rdata   = {5'b0, uvlo_state, otp_state, cp_state};"
+   ],
+   "category": "field",
+   "description": "FAULT_FLAGS bits 2 and 0 carry uvlo_state and cp_state in swapped positions",
+   "reason": "With UVLO and charge-pump states differing, the FAULT_FLAGS byte reports them in the wrong bits."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.548.AIM.99"
+ },
+ {
+  "proposal": {
+   "line": 569,
+   "before": [
+    "    ADDR_CONTROL : rdata = {4'b0, wd_restored, en_pending, disable_armed, spi_enable};"
+   ],
+   "after": [
+    "    ADDR_CONTROL : rdata = {4'b0, wd_restored, disable_armed, en_pending, spi_enable};"
+   ],
+   "category": "field",
+   "description": "CONTROL readback bits 2 and 1 carry disable_armed and en_pending in swapped positions",
+   "reason": "A read of CONTROL after arming a disable or staging a change shows the flags in each other's bit."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.569.AIM.100"
+ },
+ {
+  "proposal": {
+   "line": 580,
+   "before": [
+    "    ADDR_MAX_STRIKES  : rdata = 8'(max_strikes);",
+    "    ADDR_MAX_ON       : rdata = 8'(max_on_limit);"
+   ],
+   "after": [
+    "    ADDR_MAX_STRIKES  : rdata = 8'(max_on_limit);",
+    "    ADDR_MAX_ON       : rdata = 8'(max_strikes);"
+   ],
+   "category": "field",
+   "description": "MAX_STRIKES and MAX_ON readbacks return each other's committed value",
+   "reason": "Reading either threshold register returns the other's value."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.580.AIM.101"
+ },
+ {
+  "proposal": {
+   "line": 854,
+   "before": [
+    "  else if (integrity_OK && |temp_dirty) begin"
+   ],
+   "after": [
+    "  else if ((integrity_OK || txn_abort) && |temp_dirty) begin"
+   ],
+   "category": "wrong_event",
+   "description": "Threshold commit/reject also runs on an aborted (bad-CRC) transaction",
+   "reason": "A threshold write with bad CRC and the key armed commits its staged values (or sets write_rejected), violating that only validated transactions change thresholds."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.854.AIM.102"
+ },
+ {
+  "proposal": {
+   "line": 1012,
+   "before": [
+    "    if (integrity_OK && en_pending && !en_pending_val) wd_restored <= 1'b0;"
+   ],
+   "after": [
+    "    if (integrity_OK) wd_restored <= 1'b0;"
+   ],
+   "category": "wrong_event",
+   "description": "wd_restored is cleared by any validated write, not only by a host-commanded disable",
+   "reason": "After a watchdog release, any validated write (e.g. SCRATCH) clears the CONTROL bit 3 flag before the host can see why the converter re-enabled."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.1012.AIM.103"
+ }
+]

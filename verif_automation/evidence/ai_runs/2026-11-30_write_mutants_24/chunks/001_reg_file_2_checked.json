@@ -1,0 +1,55 @@
+[
+ {
+  "proposal": {
+   "line": 922,
+   "before": [
+    "        arm_timer <= arm_timer + 1;"
+   ],
+   "after": [
+    "        arm_timer <= wr_en ? '0 : arm_timer + 1;"
+   ],
+   "category": "wrong_event",
+   "description": "The arm-expiry timer restarts on any write strobe, so bus activity keeps an armed key alive",
+   "reason": "With a disable or unlock armed, writes to any other address keep resetting the timeout, so the key never expires while the host keeps writing. An idle-then-expire test sees the correct timeout, but one with intervening writes sees the key still armed."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.922.AIM.165"
+ },
+ {
+  "proposal": {
+   "line": 545,
+   "before": [
+    "                                       pgood,            // [2]",
+    "                                       sup_state};       // [1:0]"
+   ],
+   "after": [
+    "                                       sup_state[1],     // [2]",
+    "                                       pgood, sup_state[0]};"
+   ],
+   "category": "field",
+   "description": "STATUS bit 2 carries sup_state[1] and bit 1 carries pgood, swapped",
+   "reason": "A STATUS read shows pgood and the upper supervisor-state bit in each other's positions. It is visible whenever pgood differs from sup_state[1]."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.545.AIM.166"
+ },
+ {
+  "proposal": {
+   "line": 964,
+   "before": [
+    "          else if (disable_armed) begin"
+   ],
+   "after": [
+    "          else if (disable_armed && !en_pending) begin"
+   ],
+   "category": "priority",
+   "description": "An armed CONTROL disable is ignored when an enable is already pending in the same transaction, so the earlier enable wins",
+   "reason": "In one transaction, writing CONTROL with bit 0 set and then CONTROL with bit 0 clear after a valid disable key should leave a pending disable. With this fault the disable is dropped and not consumed, and the converter stays enabled at commit."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.964.AIM.167"
+ }
+]

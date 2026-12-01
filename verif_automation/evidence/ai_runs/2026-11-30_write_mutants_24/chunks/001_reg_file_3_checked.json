@@ -1,0 +1,57 @@
+[
+ {
+  "proposal": {
+   "line": 966,
+   "before": [
+    "            en_pending     <= 1'b1;",
+    "            en_pending_val <= 1'b0;   // disable: armed, so honoured at commit",
+    "            disable_armed <= 1'b0;"
+   ],
+   "after": [
+    "            en_pending     <= 1'b1;",
+    "            en_pending_val <= 1'b0;   // disable: armed, so honoured at commit",
+    "            spi_enable     <= 1'b0;",
+    "            disable_armed <= 1'b0;"
+   ],
+   "category": "sequencing",
+   "description": "An armed CONTROL disable drops spi_enable at the write itself instead of waiting for integrity_OK",
+   "reason": "A disable write whose transaction then fails CRC (txn_abort) still leaves the converter disabled, and the veto rises before the transaction is validated; the all-or-nothing deferral is lost."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.968.AIM.168"
+ },
+ {
+  "proposal": {
+   "line": 1012,
+   "before": [
+    "    if (integrity_OK && en_pending && !en_pending_val) wd_restored <= 1'b0;"
+   ],
+   "after": [
+    "    if (wr_en && addr == ADDR_CONTROL && !wdata[0] && disable_armed) wd_restored <= 1'b0;"
+   ],
+   "category": "wrong_event",
+   "description": "wd_restored is cleared when the armed disable is written to CONTROL, not when the disable commits on integrity_OK",
+   "reason": "If the disabling transaction aborts on a bad CRC, wd_restored is cleared although no disable was applied, so CONTROL bit 3 loses the record that the watchdog released the veto."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.1012.AIM.169"
+ },
+ {
+  "proposal": {
+   "line": 1012,
+   "before": [
+    "    if (integrity_OK && en_pending && !en_pending_val) wd_restored <= 1'b0;"
+   ],
+   "after": [
+    "    if (integrity_OK && en_pending) wd_restored <= 1'b0;"
+   ],
+   "category": "missing_case",
+   "description": "wd_restored is cleared by any committing CONTROL change, including an enable, not only a host-commanded disable",
+   "reason": "After a watchdog release, a host enable write that commits clears CONTROL bit 3 although no host disable occurred, so the board loses its note that it recovered on its own."
+  },
+  "accepted": false,
+  "why": "the same edit as reg_file.1012.CTD.3"
+ }
+]

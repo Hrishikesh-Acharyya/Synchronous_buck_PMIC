@@ -1,0 +1,55 @@
+[
+ {
+  "proposal": {
+   "line": 947,
+   "before": [
+    "          scratch_temp    <= wdata;"
+   ],
+   "after": [
+    "          if (!scratch_pending) scratch_temp <= wdata;"
+   ],
+   "category": "priority",
+   "description": "A second SCRATCH write in the same transaction is ignored, so the first staged value is committed instead of the last",
+   "reason": "A frame that writes SCRATCH twice before CRC validation commits the first byte; reading SCRATCH back after the transaction returns the earlier value instead of the later one."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.947.AIM.338"
+ },
+ {
+  "proposal": {
+   "line": 804,
+   "before": [
+    "                     || (hiccup_any && !hiccup_all)",
+    "                     || (clean_any  && !clean_all);"
+   ],
+   "after": [
+    "                     || (hiccup_any && !hiccup_all && off_ok)",
+    "                     || (clean_any  && !clean_all && off_ok);"
+   ],
+   "category": "missing_case",
+   "description": "The partial multi-byte hiccup_base/clean_run_target rule is enforced only in S_OFF, though the header says it holds in every state",
+   "reason": "Outside S_OFF, a transaction writing only some bytes of HICCUP or CLEAN_RUN (with the key armed) is accepted and commits a mix of new and stale bytes instead of being rejected with write_rejected set."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.804.AIM.339"
+ },
+ {
+  "proposal": {
+   "line": 802,
+   "before": [
+    "    threshold_reject = !unlock_armed"
+   ],
+   "after": [
+    "    threshold_reject = (!unlock_armed && off_ok)"
+   ],
+   "category": "missing_case",
+   "description": "The write-access key is required only in S_OFF; outside S_OFF threshold writes commit without it",
+   "reason": "With the supervisor in S_SS or S_RUN and no WRITE_KEY written, a TRIP_RUN or MAX_ON write commits and write_rejected stays clear, instead of being rejected."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.802.AIM.340"
+ }
+]

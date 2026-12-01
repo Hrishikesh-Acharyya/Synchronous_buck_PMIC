@@ -1,0 +1,98 @@
+[
+ {
+  "proposal": {
+   "line": 554,
+   "before": [
+    "    ADDR_TIME_0       :  rdata   = rd_first ? timestamp_ms[7:0]  : timestamp_snap[7:0];"
+   ],
+   "after": [
+    "    ADDR_TIME_0       :  rdata   = rd_first ? timestamp_ms[15:8] : timestamp_snap[7:0];"
+   ],
+   "category": "field",
+   "description": "TIME_0 first-byte bypass returns the live middle byte of the millisecond counter instead of the low byte",
+   "reason": "A read transaction that starts at TIME_0 returns the wrong first byte (middle byte of the live counter) while later bytes and non-first reads stay correct."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.554.AIM.243"
+ },
+ {
+  "proposal": {
+   "line": 550,
+   "before": [
+    "    ADDR_DUTY_COUNT   :  rdata   = (duty_count);",
+    "    ADDR_PREV_PERIOD  :  rdata   = (prev_period);",
+    "    ADDR_FCOUNT_RUN   :  rdata   = 8'(fault_count_run);"
+   ],
+   "after": [
+    "    ADDR_DUTY_COUNT   :  rdata   = 8'(fault_count_run);",
+    "    ADDR_PREV_PERIOD  :  rdata   = (prev_period);",
+    "    ADDR_FCOUNT_RUN   :  rdata   = (duty_count);"
+   ],
+   "category": "field",
+   "description": "DUTY_COUNT and FCOUNT_RUN telemetry sources swapped at their addresses (non-adjacent pair)",
+   "reason": "Reading DUTY_COUNT returns the run-fault counter and FCOUNT_RUN returns the duty count whenever the two values differ."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.550.AIM.244"
+ },
+ {
+  "proposal": {
+   "line": 551,
+   "before": [
+    "    ADDR_PREV_PERIOD  :  rdata   = (prev_period);",
+    "    ADDR_FCOUNT_RUN   :  rdata   = 8'(fault_count_run);",
+    "    ADDR_FCOUNT_SS    :  rdata   = 8'(fault_count_ss);"
+   ],
+   "after": [
+    "    ADDR_PREV_PERIOD  :  rdata   = 8'(fault_count_ss);",
+    "    ADDR_FCOUNT_RUN   :  rdata   = 8'(fault_count_run);",
+    "    ADDR_FCOUNT_SS    :  rdata   = (prev_period);"
+   ],
+   "category": "field",
+   "description": "PREV_PERIOD and FCOUNT_SS telemetry sources swapped at their addresses (non-adjacent pair)",
+   "reason": "Reading PREV_PERIOD returns the soft-start fault count and FCOUNT_SS returns the previous switching period when the values differ."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.551.AIM.245"
+ },
+ {
+  "proposal": {
+   "line": 549,
+   "before": [
+    "    ADDR_STRIKE_LEVEL :  rdata   = 8'(strike_level);",
+    "    ADDR_DUTY_COUNT   :  rdata   = (duty_count);"
+   ],
+   "after": [
+    "    ADDR_STRIKE_LEVEL :  rdata   = (duty_count);",
+    "    ADDR_DUTY_COUNT   :  rdata   = 8'(strike_level);"
+   ],
+   "category": "field",
+   "description": "STRIKE_LEVEL and DUTY_COUNT telemetry sources swapped at their addresses",
+   "reason": "A host reading STRIKE_LEVEL sees the duty count and vice versa whenever a strike is active or duty is non-zero."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.549.AIM.246"
+ },
+ {
+  "proposal": {
+   "line": 552,
+   "before": [
+    "    ADDR_FCOUNT_RUN   :  rdata   = 8'(fault_count_run);",
+    "    ADDR_FCOUNT_SS    :  rdata   = 8'(fault_count_ss);"
+   ],
+   "after": [
+    "    ADDR_FCOUNT_RUN   :  rdata   = 8'(fault_count_ss);",
+    "    ADDR_FCOUNT_SS    :  rdata   = 8'(fault_count_run);"
+   ],
+   "category": "field",
+   "description": "FCOUNT_RUN and FCOUNT_SS return each other's counter via a different pair edit shape",
+   "reason": "Fault counters are mis-attributed between run and soft-start windows when the counts differ."
+  },
+  "accepted": false,
+  "why": "the same edit as reg_file.552.AIM.59"
+ }
+]

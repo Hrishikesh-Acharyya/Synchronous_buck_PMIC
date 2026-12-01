@@ -1,0 +1,70 @@
+[
+ {
+  "proposal": {
+   "line": 324,
+   "before": [
+    "    else if (integrity_OK) wd_mark <= timestamp_ms;"
+   ],
+   "after": [
+    "    else if (integrity_OK && !(|temp_dirty && threshold_reject)) wd_mark <= timestamp_ms;"
+   ],
+   "category": "missing_case",
+   "description": "Watchdog proof-of-life is withheld from a CRC-valid transaction whose threshold writes are being rejected (threshold_reject)",
+   "reason": "The header says a rejected threshold write still proves the host is alive. While the veto is held, a host that only sends a rejected threshold write (no key) no longer refreshes wd_mark, so the watchdog releases the veto early and sets wd_restored."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.324.AIM.170"
+ },
+ {
+  "proposal": {
+   "line": 984,
+   "before": [
+    "        if (en_pending)      spi_enable <= en_pending_val;"
+   ],
+   "after": [
+    "        if (en_pending && en_pending_val) spi_enable <= en_pending_val;"
+   ],
+   "category": "missing_case",
+   "description": "The validated commit applies only a pending enable; a pending armed disable is never committed to spi_enable",
+   "reason": "After DISABLE_KEY then CONTROL bit0=0 with a good CRC, spi_enable stays high and CONTROL bit 0 / STATUS bit 5 still show enabled, and the converter is not vetoed. Only the pending disable is lost; enable still works."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.984.AIM.171"
+ },
+ {
+  "proposal": {
+   "line": 804,
+   "before": [
+    "                     || (hiccup_any && !hiccup_all)"
+   ],
+   "after": [
+    "                     || (temp_dirty[4] && !hiccup_all)"
+   ],
+   "category": "missing_case",
+   "description": "The partial hiccup_base rule fires only when byte 0 was written, so a transaction writing only HICCUP_1 or HICCUP_2 is not seen as partial",
+   "reason": "A keyed transaction that writes only the upper hiccup bytes is no longer rejected. It commits a value mixed from new upper bytes and a stale low byte, so the HICCUP readback changes and write_rejected is not set."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.804.AIM.172"
+ },
+ {
+  "proposal": {
+   "line": 805,
+   "before": [
+    "                     || (clean_any  && !clean_all);"
+   ],
+   "after": [
+    "                     || (temp_dirty[8] && !clean_all);"
+   ],
+   "category": "missing_case",
+   "description": "The partial clean_run_target rule fires only when byte 0 was written, so a transaction writing only CLEAN_RUN_1 or CLEAN_RUN_2 is not seen as partial",
+   "reason": "A keyed S_OFF transaction writing only the upper clean-run bytes is no longer rejected. It commits a mixed stale and new value, so the CLEAN_RUN readback changes and write_rejected stays clear."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.805.AIM.173"
+ }
+]
