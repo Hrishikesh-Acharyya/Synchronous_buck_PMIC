@@ -216,6 +216,9 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 15 | 2026-11-15 15:06 | e6d9ec9 | designer's decision: accepted | pwm_mask.79.SDL.1, pwm_mask.84.STK.2, pwm_mask.84.AIM.8 - differ only if max_on_counts rises during a pulse; soft_start raises it only at pwm_fall, between pulses |
 | 16 | 2026-11-15 15:06 | e6d9ec9 | designer's decision: accepted | pwm_mask.94.AIM.6 - differs only for a one-clock low phase; the 70% analog duty clamp keeps every low phase above 6 clocks |
 | 17 | 2026-11-15 15:06 | e6d9ec9 | designer's decision: accepted | pwm_mask.76.AIM.9 - differs only at a ceiling of 0; the floor is MIN_ON_COUNTS and reg_file clamps MAX_ON to it |
+| 18 | 2026-12-01 06:48 | 3b15657 | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-01_064307_close_gaps: 4 gap groups, 4 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-01_close_gaps` |
+| 19 | 2026-12-01 06:48 | 3b15657 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-01_064307_close_gaps: killed pwm_mask.65.BDL.1, pwm_mask.65.CSK.1, pwm_mask.67.CST.1, pwm_mask.67.SDL.1, pwm_mask.68.CST.1, pwm_mask.68.SDL.1, pwm_mask.118.CSK.1, pwm_mask.120.SDL.1, pwm_mask.78.AOR.1, pwm_mask.78.CST.2, pwm_mask.78.STK.2, pwm_mask.78.VNG.1, pwm_mask.76.AIM.4, pwm_mask.85.AIM.10, pwm_mask.84.AIM.1, pwm_mask.84.VNG.1; still alive none |
+| 20 | 2026-12-01 06:49 | 3b15657 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-01_064307_close_gaps: killed pwm_mask.65.BDL.1, pwm_mask.65.CSK.1, pwm_mask.67.CST.1, pwm_mask.67.SDL.1, pwm_mask.68.CST.1, pwm_mask.68.SDL.1, pwm_mask.118.CSK.1, pwm_mask.120.SDL.1, pwm_mask.78.AOR.1, pwm_mask.78.CST.2, pwm_mask.78.STK.2, pwm_mask.78.VNG.1, pwm_mask.76.AIM.4, pwm_mask.85.AIM.10, pwm_mask.84.AIM.1, pwm_mask.84.VNG.1; still alive none |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 

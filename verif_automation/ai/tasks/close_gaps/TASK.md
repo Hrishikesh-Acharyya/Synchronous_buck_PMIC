@@ -24,15 +24,24 @@ The rules above are binding. Read them first.
 
 1. Read the existing checker and the testbench. Learn the layout, the helpers
    and the `dut_<signal>` convention.
-2. For each gap group, decide: can a checker close it - does the testbench
-   already drive the situation, so that an assertion would see the fault?
-3. Write one new file, `out/new_sva/<module>_closure_sva.sv`, holding a new
+2. For each gap group decide what closes it. If the existing checkers would
+   fail on the fault once the situation is driven, but the testbench never
+   drives it (typical: a reset in the middle of an operation, a rare
+   sequence), the gap needs **stimulus**: insert a test group into a copy of
+   the testbench (rule 8). If the situation is driven but nothing checks the
+   result, it needs a **checker**. It may need both.
+3. For a checker, write `out/new_sva/<module>_closure_sva.sv`: a new
    checker module and its `bind`. One PAC group per gap. Use the helpers in
    `ref/sva/sva_pkg.sv`. If an existing checker's rule is vacuous or wrong, you
    may write a revised full copy in `out/edits/` (rule 7) - rarely.
-4. For a gap the testbench never stimulates, write no checker that cannot
-   fire; list it as `needs_stimulus` and say what the stimulus must do.
-5. Answer in the structured form. Do not summarise outside it.
+4. Write no checker that cannot fire. Use `needs_stimulus` only for a gap
+   you cannot close with insertions in a single-file testbench.
+5. Verilator warnings are errors here: no unused signal or unused bits (use
+   the widths the testbench's own variables use, or `int` only where the bits
+   are all used). Every port of a new checker must be used inside it (Verilator treats an
+   unused signal as an error): list only the ports you read. Keep the
+   existing testbench's layout, comments and naming, and the house lint rules.
+6. Answer in the structured form. Do not summarise outside it.
 
 ## The gap groups
 

@@ -266,6 +266,80 @@
    "mutants": [
     "pwm_mask.76.AIM.9"
    ]
+  },
+  {
+   "n": 18,
+   "kind": "closure",
+   "date": "2026-12-01",
+   "time": "06:48",
+   "commit": "3b15657",
+   "uncommitted": false,
+   "scratch_run": "2026-12-01_064307_close_gaps",
+   "groups": 4,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "written": 4,
+   "needs_stimulus": 0,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-01_close_gaps"
+  },
+  {
+   "n": 19,
+   "kind": "closure_mutate",
+   "date": "2026-12-01",
+   "time": "06:48",
+   "commit": "3b15657",
+   "uncommitted": false,
+   "scratch_run": "2026-12-01_064307_close_gaps",
+   "killed": [
+    "pwm_mask.65.BDL.1",
+    "pwm_mask.65.CSK.1",
+    "pwm_mask.67.CST.1",
+    "pwm_mask.67.SDL.1",
+    "pwm_mask.68.CST.1",
+    "pwm_mask.68.SDL.1",
+    "pwm_mask.118.CSK.1",
+    "pwm_mask.120.SDL.1",
+    "pwm_mask.78.AOR.1",
+    "pwm_mask.78.CST.2",
+    "pwm_mask.78.STK.2",
+    "pwm_mask.78.VNG.1",
+    "pwm_mask.76.AIM.4",
+    "pwm_mask.85.AIM.10",
+    "pwm_mask.84.AIM.1",
+    "pwm_mask.84.VNG.1"
+   ],
+   "alive": []
+  },
+  {
+   "n": 20,
+   "kind": "closure_mutate",
+   "date": "2026-12-01",
+   "time": "06:49",
+   "commit": "3b15657",
+   "uncommitted": false,
+   "scratch_run": "2026-12-01_064307_close_gaps",
+   "killed": [
+    "pwm_mask.65.BDL.1",
+    "pwm_mask.65.CSK.1",
+    "pwm_mask.67.CST.1",
+    "pwm_mask.67.SDL.1",
+    "pwm_mask.68.CST.1",
+    "pwm_mask.68.SDL.1",
+    "pwm_mask.118.CSK.1",
+    "pwm_mask.120.SDL.1",
+    "pwm_mask.78.AOR.1",
+    "pwm_mask.78.CST.2",
+    "pwm_mask.78.STK.2",
+    "pwm_mask.78.VNG.1",
+    "pwm_mask.76.AIM.4",
+    "pwm_mask.85.AIM.10",
+    "pwm_mask.84.AIM.1",
+    "pwm_mask.84.VNG.1"
+   ],
+   "alive": []
   }
  ],
  "mutants": {
