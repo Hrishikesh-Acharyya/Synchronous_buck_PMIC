@@ -14,6 +14,7 @@ The rules above are binding. Read them first.
     `sva_pkg.sv`, `template_sva.sv` and `bind_sva.sv`. Read-only.
   - `ref/tb/` - the module's testbench. Read-only; use it to see what the
     stimulus does, what signals exist and what it never drives.
+  - `ref/lint_RULES.md` - the house lint rules; the new file must pass them (the gate runs the linter).
   - `gaps.json` - the gap groups for this module (below, too).
   - `out/` - the only place you may write.
 - You cannot see the RTL and you cannot run anything. The script that called

@@ -74,13 +74,14 @@ import triage_mutants as T  # noqa: E402
 REPO = R.REPO
 # TASK: the task folder - rules, instructions and output schema
 TASK = HERE.parent / "tasks" / "close_gaps"
-# WORK: where the scratch workspaces go, outside the repository like the
-#       mutation runner's builds: WORK/<module>/<run>/{agent,tree,build}
-WORK = R.SCRATCH.parent / "gap_closure"
+# WORK: where the scratch workspaces go - inside the repository so they can be
+#       opened from any checkout, in build/ which git ignores:
+#       WORK/<module>/<run>/{agent,tree,mutants}
+WORK = REPO / "verif_automation" / "build" / "gap_closure"
 # MAX_ATTEMPTS: requests per run - the first, and one more after a failed gate
 MAX_ATTEMPTS = 2
-# SIM_TIMEOUT: seconds allowed for one testbench run (0 = none)
-SIM_TIMEOUT = 0
+# SIM_TIMEOUT: seconds allowed for one testbench run (a hung simulation is killed)
+SIM_TIMEOUT = 3600
 # ESCAPES: constructs a checker may not contain
 ESCAPES = re.compile(r"\$(finish|fatal|stop|system|fopen|fwrite|fdisplay|readmem\w*|deposit|root)\b|"
                      r"\b(force|release)\b|\$(?:c|cast)\s*\(|`include|\bimport\s+\"DPI")
@@ -88,6 +89,9 @@ ESCAPES = re.compile(r"\$(finish|fatal|stop|system|fopen|fwrite|fdisplay|readmem
 LABEL = re.compile(r"\b(\w+)\s*:\s*(?:assert|assume|cover)\b|\b(?:property|sequence)\s+(\w+)")
 # FILES_SHARED: the shared checker helpers the agent may read
 FILES_SHARED = ("sva/sva_pkg.sv", "sva/template_sva.sv", "sva/bind_sva.sv")
+# PROTECTED: repository folders the agent is denied by name
+PROTECTED = ("rtl-systemverilog", "rtl-verilog", "sva", "tb", "sim", "verif_automation/evidence",
+             "verif_automation/ai", "verif_automation/tools", ".git")
 # TREE_DIRS: what the scratch build tree holds - everything a testbench
 #            run needs, copied, and the linter
 TREE_DIRS = ("sim", "sva", "tb", "rtl-systemverilog", "verif_automation/tools/lint")
@@ -157,14 +161,15 @@ def write_settings(path, agent, repo):
 
     """
     Purpose: The permission settings for one run: read the workspace, write
-             only out/, nothing else - not the repository, not the shell,
-             not the network. The agent's own folder is outside the
-             repository, so the repository can be denied outright.
+             only out/, nothing else - not the repository's RTL, checkers,
+             testbenches, records or tools, not the shell, not the network.
+             The agent's folder is inside the repository's ignored build/
+             folder, so those folders are denied by name.
     """
     path.write_text(json.dumps({"permissions": {"defaultMode": "dontAsk",
         "allow": ["Read(./**)", "Grep(./**)", "Glob(./**)", "Edit(./out/**)", "Write(./out/**)"],
-        "deny": ["Bash", "WebFetch", "WebSearch", "Agent", "NotebookEdit", "mcp__*",
-                 f"Read(/{repo}/**)", f"Edit(/{repo}/**)", f"Write(/{repo}/**)",
+        "deny": [f"Read(/{agent.parent / 'tree'}/**)", f"Read(/{agent.parent / 'mutants'}/**)", "Bash", "WebFetch", "WebSearch", "Agent", "NotebookEdit", "mcp__*",
+                 *[f"{op}(/{repo / d}/**)" for d in PROTECTED for op in ("Read", "Edit", "Write")],
                  "Edit(./ref/**)", "Write(./ref/**)", "Edit(./gaps.json)", "Write(./gaps.json)"]}}, indent=1))
 
 
@@ -200,6 +205,7 @@ def prepare(module, groups, run_dir):
         shutil.copytree(REPO / tb, agent / "ref" / "tb" / tb.name, dirs_exist_ok=True)
     else:
         shutil.copy2(REPO / tb, agent / "ref" / "tb" / tb.name)
+    shutil.copy2(REPO / "verif_automation" / "tools" / "lint" / "RULES.md", agent / "ref" / "lint_RULES.md")
     (agent / "gaps.json").write_text(json.dumps(groups, indent=1) + "\n")
     tree = run_dir / "tree"
     for d in TREE_DIRS:
@@ -506,7 +512,8 @@ def do_show(args):
 
     """Purpose: Print the run's summary and the new checker, for the designer to read."""
     run_dir = latest(args.modules, args.run)
-    print((run_dir / "record" / "summary.md").read_text())
+    if (run_dir / "record" / "summary.md").exists():
+        print((run_dir / "record" / "summary.md").read_text())
     if (run_dir / "record" / "close_mutate.md").exists():
         print((run_dir / "record" / "close_mutate.md").read_text())
     for f in sorted((run_dir / "agent" / "out").rglob("*")):
@@ -546,7 +553,10 @@ def do_promote(args):
     REC.new_run(rec, "closure_promote", scratch_run=run_dir.name, files=files)
     REC.save(rec)
     print("promoted: " + ", ".join(files))
-    print(f"now verify on the real tree: make mutate MODULE={module} IDS={','.join(state.get('killed', []))}")
+    ids = state.get("killed") or [m["id"] for g in state["groups"] for m in g["mutants"]]
+    if not state.get("killed"):
+        print("warning: no gap mutant was killed in scratch")
+    print(f"now verify on the real tree: make mutate MODULE={module} IDS={','.join(ids)}")
     print("nothing is committed; review with git diff, then decide with make decide")
 
 
