@@ -1,0 +1,36 @@
+[
+ {
+  "proposal": {
+   "line": 576,
+   "before": [
+    "                sdio_out <= rdata[7];"
+   ],
+   "after": [
+    "                sdio_out <= tx_shift[7];"
+   ],
+   "category": "sequencing",
+   "description": "The first read byte's MSB on MISO is taken from the old tx_shift instead of the freshly loaded rdata",
+   "reason": "At the turnaround load, sdio_out shows a stale bit (the previous byte's leftover, 0 after reset) instead of rdata[7], so the first bit of the first read byte is wrong whenever rdata[7] is 1."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.576.AIM.63"
+ },
+ {
+  "proposal": {
+   "line": 588,
+   "before": [
+    "                    sdio_out <= rdata[7];"
+   ],
+   "after": [
+    "                    sdio_out <= tx_shift[7];"
+   ],
+   "category": "sequencing",
+   "description": "On each later read byte boundary, MISO's first bit is taken from the stale tx_shift instead of the newly loaded rdata",
+   "reason": "In a burst read, the MSB of every byte after the first is driven from the previous byte's shifter, so it is wrong whenever it differs from rdata[7]."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.588.AIM.64"
+ }
+]

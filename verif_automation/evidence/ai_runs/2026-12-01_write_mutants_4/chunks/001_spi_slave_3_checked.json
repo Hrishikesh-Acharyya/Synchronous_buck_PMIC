@@ -1,0 +1,36 @@
+[
+ {
+  "proposal": {
+   "line": 587,
+   "before": [
+    "                    tx_shift <= rdata;"
+   ],
+   "after": [
+    "                    tx_shift <= {rdata[6:0], 1'b0};"
+   ],
+   "category": "protocol",
+   "description": "Read bytes after the first are loaded into tx_shift already shifted left, as if bit 7 had been sent by the load",
+   "reason": "For the second and later bytes of a burst read, bit 6 of rdata is never sent: MISO shows bit 7, then bit 5 where bit 6 belongs, and the last bit is 0. The first byte is unaffected."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.587.AIM.41"
+ },
+ {
+  "proposal": {
+   "line": 575,
+   "before": [
+    "                tx_shift <= rdata;"
+   ],
+   "after": [
+    "                tx_shift <= {rdata[6:0], 1'b0};"
+   ],
+   "category": "protocol",
+   "description": "The first read byte, loaded at the end of the turnaround, is loaded pre-shifted",
+   "reason": "The first byte of every read has its bit 6 skipped on MISO: bit 7, then bit 5 in bit 6's slot, and the last bit is 0. Later bytes of a burst are correct."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.575.AIM.42"
+ }
+]

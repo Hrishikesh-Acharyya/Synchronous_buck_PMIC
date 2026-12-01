@@ -1,0 +1,38 @@
+[
+ {
+  "proposal": {
+   "line": 774,
+   "before": [
+    "        if (cs_rise && !rw) begin"
+   ],
+   "after": [
+    "        if (cs_rise && !rw && held_valid) begin"
+   ],
+   "category": "missing_case",
+   "description": "Write end-of-transaction decision is skipped when no data byte was ever held in the delay line",
+   "reason": "A write cut short after the command byte or before any data byte completes (CS rises with held_valid low) no longer pulses txn_abort, so reg_file is not told the transaction was a bus error."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.774.AIM.35"
+ },
+ {
+  "proposal": {
+   "line": 442,
+   "before": [
+    "                rw   <= rx_byte[7];",
+    "                addr <= rx_byte[6:0];"
+   ],
+   "after": [
+    "                rw   <= rx_byte[7];",
+    "                if (rx_byte[7]) addr <= rx_byte[6:0];"
+   ],
+   "category": "missing_case",
+   "description": "Starting address from the command byte is loaded only for read commands, not for writes",
+   "reason": "A write frame keeps the stale address from the previous transaction, so its data bytes reach the wrong register and wr_en/addr at the ports differ."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.443.AIM.36"
+ }
+]

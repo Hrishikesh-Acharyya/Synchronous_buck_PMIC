@@ -1,0 +1,36 @@
+[
+ {
+  "proposal": {
+   "line": 566,
+   "before": [
+    "        if (sck_fall) begin"
+   ],
+   "after": [
+    "        if (sck_fall || sck_rise) begin"
+   ],
+   "category": "protocol",
+   "description": "The MISO load/shift logic runs on both SCK edges instead of only falling edges",
+   "reason": "In a read, MISO advances on the rising edge where the master samples it, so data is shifted twice per bit and the bits the master reads are wrong or skipped."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.566.AIM.61"
+ },
+ {
+  "proposal": {
+   "line": 509,
+   "before": [
+    "        if (crc[7] ^ sdio_in) crc <= (crc << 1) ^ 8'h07;"
+   ],
+   "after": [
+    "        if (crc[7] ^ sdio_in) crc <= (crc ^ 8'h07) << 1;"
+   ],
+   "category": "field",
+   "description": "CRC-8 polynomial is XORed in before the shift instead of after it",
+   "reason": "The CRC register follows a different algorithm from the documented CRC-8 0x07, so a write frame with a correct host CRC no longer leaves crc at 0 and gets txn_abort instead of integrity_ok."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.509.AIM.62"
+ }
+]

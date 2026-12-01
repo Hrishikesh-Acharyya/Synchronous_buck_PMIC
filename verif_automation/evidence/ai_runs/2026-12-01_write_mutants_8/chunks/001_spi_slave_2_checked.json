@@ -1,0 +1,57 @@
+[
+ {
+  "proposal": {
+   "line": 423,
+   "before": [
+    "        if (wr_en) addr <= addr + 7'd1;"
+   ],
+   "after": [
+    "        if (wr_en) addr <= {addr[6], addr[5:0] + 6'd1};"
+   ],
+   "category": "boundary",
+   "description": "Write auto-increment of addr carries only within the low six bits, so it wraps from 0x3F to 0x00 instead of continuing to 0x40",
+   "reason": "A burst write that crosses address 0x3F lands its next byte on the wrong register (0x00 rather than 0x40), and addr is visible at the port."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.423.AIM.65"
+ },
+ {
+  "proposal": {
+   "line": 464,
+   "before": [
+    "                addr <= addr + 7'd1;"
+   ],
+   "after": [
+    "                addr <= {addr[6], addr[5:0] + 6'd1};"
+   ],
+   "category": "boundary",
+   "description": "Read auto-increment of addr carries only within the low six bits, so it wraps from 0x3F to 0x00 instead of continuing to 0x40",
+   "reason": "A burst read that crosses address 0x3F fetches the next byte from the wrong register (0x00 rather than 0x40), and addr changes at the port."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.464.AIM.66"
+ },
+ {
+  "proposal": {
+   "line": 691,
+   "before": [
+    "      if(cs_n) begin",
+    "",
+    "        idle_counter <= 0;"
+   ],
+   "after": [
+    "      if(cs_n) begin",
+    "",
+    "        idle_counter <= idle_counter;"
+   ],
+   "category": "reset_init",
+   "description": "The SCK idle counter is held rather than cleared while CS is high, so it carries a stale count into the next transaction",
+   "reason": "After a transaction ends with the counter partly advanced, the next transaction starts with that count. A master that is slow to clock its first edge after CS falls can then be timed out early and poisoned to S_DEAD, so a write gets txn_abort or MISO is dropped."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.693.AIM.67"
+ }
+]

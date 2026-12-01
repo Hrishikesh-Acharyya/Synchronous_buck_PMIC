@@ -1,0 +1,72 @@
+[
+ {
+  "proposal": {
+   "line": 265,
+   "before": [
+    "    else if (sck_timeout && (spi_state != S_IDLE)) begin"
+   ],
+   "after": [
+    "    else if (sck_timeout && (spi_state != S_IDLE) && (spi_state != S_READ)) begin"
+   ],
+   "category": "missing_case",
+   "description": "SCK idle timeout does not poison a transaction in S_READ",
+   "reason": "A master that stalls SCK mid-read with CS low no longer drops the slave to S_DEAD, so sdio_oe stays high and MISO keeps driving stale data, which the header says the timeout must prevent."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.265.AIM.12"
+ },
+ {
+  "proposal": {
+   "line": 265,
+   "before": [
+    "    else if (sck_timeout && (spi_state != S_IDLE)) begin"
+   ],
+   "after": [
+    "    else if (sck_timeout && (spi_state != S_IDLE) && (spi_state != S_CMD)) begin"
+   ],
+   "category": "missing_case",
+   "description": "SCK idle timeout does not poison a transaction while the command byte is being received",
+   "reason": "If SCK stalls during the command byte and then resumes, a write that should have been refused as timed out can complete and commit with integrity_ok instead of txn_abort."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.265.AIM.13"
+ },
+ {
+  "proposal": {
+   "line": 442,
+   "before": [
+    "                rw   <= rx_byte[7];",
+    "                addr <= rx_byte[6:0];"
+   ],
+   "after": [
+    "                rw   <= rx_byte[7];",
+    "                addr <= rx_byte[6:0];",
+    "                held_valid <= 1'b1;"
+   ],
+   "category": "sequencing",
+   "description": "The command byte arms the write delay line, so held_valid is set before any data byte has arrived",
+   "reason": "On a write the first data byte then releases the stale held_data (0 after reset, or the previous write's byte) as an extra wr_en to the start address. This shifts every write by one byte and produces a spurious reg_file write."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.443.AIM.14"
+ },
+ {
+  "proposal": {
+   "line": 502,
+   "before": [
+    "    else if (cs_fall) begin"
+   ],
+   "after": [
+    "    else if (cs_rise) begin"
+   ],
+   "category": "reset_init",
+   "description": "CRC is cleared at the end of a transaction instead of at its start",
+   "reason": "Any SCK activity while CS is high, or a transaction restarted by cs_fall without a cs_rise, starts the next CRC from a nonzero value. A valid write is then refused with txn_abort, or a corrupt one is accepted."
+  },
+  "accepted": false,
+  "why": "the same edit as spi_slave.502.SIB.2"
+ }
+]

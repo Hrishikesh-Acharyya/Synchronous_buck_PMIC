@@ -1,0 +1,70 @@
+[
+ {
+  "proposal": {
+   "line": 443,
+   "before": [
+    "                addr <= rx_byte[6:0];"
+   ],
+   "after": [
+    "                addr <= rx_shift;"
+   ],
+   "category": "field",
+   "description": "Starting address is taken from the pre-edge rx_shift instead of the completed command byte, so it is the command shifted right by one",
+   "reason": "Every transaction starts at the wrong address (cmd[7:1] instead of cmd[6:0]), so reads and writes hit the wrong register."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.443.AIM.15"
+ },
+ {
+  "proposal": {
+   "line": 779,
+   "before": [
+    "                    (crc == 8'h00)) begin"
+   ],
+   "after": [
+    "                    (crc[6:0] == 7'h00)) begin"
+   ],
+   "category": "field",
+   "description": "CRC check ignores the top bit of the CRC register",
+   "reason": "A write whose CRC leaves only bit 7 set is committed with integrity_ok instead of txn_abort."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.779.AIM.16"
+ },
+ {
+  "proposal": {
+   "line": 564,
+   "before": [
+    "        sdio_oe <= (spi_state_next == S_READ);"
+   ],
+   "after": [
+    "        sdio_oe <= (spi_state_next == S_READ) || (spi_state_next == S_TURN);"
+   ],
+   "category": "missing_case",
+   "description": "MISO output enable also asserted during the turnaround byte",
+   "reason": "sdio_oe goes high in S_TURN, so the slave drives MISO while the master is still in its dummy byte, breaking the half-duplex framing."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.564.AIM.17"
+ },
+ {
+  "proposal": {
+   "line": 625,
+   "before": [
+    "    rd_first = sck_fall && (spi_state == S_TURN) && (bit_count == 3'd7);"
+   ],
+   "after": [
+    "    rd_first = sck_fall && (spi_state == S_TURN) && (bit_count == 3'd7) && !sck_timeout;"
+   ],
+   "category": "other",
+   "description": "placeholder",
+   "reason": "placeholder"
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.624.AIM.18"
+ }
+]
