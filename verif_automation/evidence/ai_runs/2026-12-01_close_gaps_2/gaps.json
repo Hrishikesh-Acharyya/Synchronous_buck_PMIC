@@ -1,0 +1,110 @@
+[
+ {
+  "group": 1,
+  "missing": "reset values untested: reset only at time zero with pwm_sync low; needs a reset applied mid-pulse and released with pwm_sync high",
+  "decision_run": 7,
+  "mutants": [
+   {
+    "id": "pwm_mask.65.BDL.1",
+    "operator": "BDL",
+    "description": "empty the 2-statement body of the if at line 65"
+   },
+   {
+    "id": "pwm_mask.65.CSK.1",
+    "operator": "CSK",
+    "description": "if (!rst_n) -> if (1'b0): never taken"
+   },
+   {
+    "id": "pwm_mask.67.CST.1",
+    "operator": "CST",
+    "description": "0 -> 1"
+   },
+   {
+    "id": "pwm_mask.67.SDL.1",
+    "operator": "SDL",
+    "description": "delete 'run_counter <= 0;'"
+   },
+   {
+    "id": "pwm_mask.68.CST.1",
+    "operator": "CST",
+    "description": "1 -> 0"
+   },
+   {
+    "id": "pwm_mask.68.SDL.1",
+    "operator": "SDL",
+    "description": "delete 'pulse_allowed <= 1;'"
+   },
+   {
+    "id": "pwm_mask.118.CSK.1",
+    "operator": "CSK",
+    "description": "if (!rst_n) -> if (1'b0): never taken"
+   },
+   {
+    "id": "pwm_mask.120.SDL.1",
+    "operator": "SDL",
+    "description": "delete 'pwm_out <= 0;'"
+   }
+  ]
+ },
+ {
+  "group": 2,
+  "missing": "truncation point checked only as an upper bound; needs a check that a pulse longer than the ceiling is cut at exactly max_on_counts+1 clocks and one shorter passes whole",
+  "decision_run": 8,
+  "mutants": [
+   {
+    "id": "pwm_mask.78.AOR.1",
+    "operator": "AOR",
+    "description": "+ -> -"
+   },
+   {
+    "id": "pwm_mask.78.CST.2",
+    "operator": "CST",
+    "description": "1 -> 2"
+   },
+   {
+    "id": "pwm_mask.78.STK.2",
+    "operator": "STK",
+    "description": "run_counter stuck at all-ones (was 'run_counter + 1')"
+   },
+   {
+    "id": "pwm_mask.78.VNG.1",
+    "operator": "VNG",
+    "description": "run_counter inverted (was 'run_counter + 1')"
+   }
+  ]
+ },
+ {
+  "group": 3,
+  "missing": "ceiling lowered below the elapsed count mid-pulse never tested; reachable in the design via a MAX_ON write during soft start",
+  "decision_run": 9,
+  "mutants": [
+   {
+    "id": "pwm_mask.76.AIM.4",
+    "operator": "AIM",
+    "description": "The ceiling test is equality instead of less-than, so a ceiling lowered below the running count is missed"
+   },
+   {
+    "id": "pwm_mask.85.AIM.10",
+    "operator": "AIM",
+    "description": "The envelope is closed only when the elapsed count equals the ceiling, so the case of a ceiling that has dropped below the elapsed count leaves pulse_allowed open"
+   }
+  ]
+ },
+ {
+  "group": 4,
+  "missing": "pwm_sync never held high long after truncation; needs a stuck-high input longer than the counter range, with a ceiling above half the range",
+  "decision_run": 14,
+  "mutants": [
+   {
+    "id": "pwm_mask.84.AIM.1",
+    "operator": "AIM",
+    "description": "run_counter keeps counting past max_on_counts and wraps instead of saturating at the ceiling"
+   },
+   {
+    "id": "pwm_mask.84.VNG.1",
+    "operator": "VNG",
+    "description": "run_counter inverted (was 'run_counter')"
+   }
+  ]
+ }
+]

@@ -262,6 +262,48 @@ def prompt_for(module, groups, failures):
     return text
 
 
+STRIP = re.compile(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\])*"', re.S)
+
+
+def escapes_in(name, lines, added_at):
+
+    """
+    Purpose: Escape constructs on the added lines of a file, with comments and
+             string literals blanked out first, so a word inside a message is
+             not taken for code. Returns one problem per hit, each naming the
+             construct, the line of the agent's file and what to do.
+    """
+    text = "\n".join(lines)
+    clean = STRIP.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), text)
+    out = []
+    for m in ESCAPES.finditer(clean):
+        n = clean.count("\n", 0, m.start())
+        if n in added_at:
+            out.append(f"3. {name} line {n + 1}: `{lines[n].strip()[:100]}` uses `{m.group(0).strip()}`, which "
+                       "added code may not use (no $finish/$fatal/$stop, file or system calls, force/release, "
+                       "hierarchical writes). Report failures through the existing assertion/note_failure style")
+    return out
+
+
+def restore_unchanged(old, new):
+
+    """
+    Purpose: Lines the agent changed only in their whitespace (trailing spaces,
+             an emptied blank line) and blank lines it dropped are put back as they were, so only real
+             additions remain. Returns (old, new) with the originals restored.
+    """
+    new = list(new)
+    for t, i1, i2, j1, j2 in difflib.SequenceMatcher(None, old, new, autojunk=False).get_opcodes():
+        if t == "replace" and i2 - i1 == j2 - j1 and all(a.strip() == b.strip() for a, b in zip(old[i1:i2], new[j1:j2])):
+            new[j1:j2] = old[i1:i2]
+    # blank lines the agent dropped (often the last line of the file) are put back,
+    # from the end so the earlier positions stay right
+    for t, i1, i2, j1, j2 in reversed(difflib.SequenceMatcher(None, old, new, autojunk=False).get_opcodes()):
+        if t == "delete" and all(not x.strip() for x in old[i1:i2]):
+            new[j1:j1] = old[i1:i2]
+    return old, new
+
+
 def labels_of(text):
 
     """Purpose: The names of the assertions, covers and properties in a checker."""
@@ -293,33 +335,36 @@ def gate(module, agent, tree, sva, before, tb=None):
                 + ") or the testbench with additions (out/" + str(allowed_tb) + ") is needed"], facts
     # 3. the checker: the existing file with lines added in a marked closure section
     if allowed_sva in written:
-        old, new = (REPO / sva).read_text().splitlines(), (out / allowed_sva).read_text().splitlines()
+        old, new = restore_unchanged((REPO / sva).read_text().splitlines(), (out / allowed_sva).read_text().splitlines())
+        (out / allowed_sva).write_text("\n".join(new) + "\n")
         ops = difflib.SequenceMatcher(None, old, new, autojunk=False).get_opcodes()
-        added = [l for t, i1, i2, j1, j2 in ops if t in ("insert", "replace") for l in new[j1:j2]]
+        added_at = {j for t, i1, i2, j1, j2 in ops if t in ("insert", "replace") for j in range(j1, j2)}
+        added = [new[j] for j in sorted(added_at)]
         facts["sva_changed"] = sum(t in ("delete", "replace") for t, *_ in ops)
         lost = labels_of("\n".join(old)) - labels_of("\n".join(new))
         if lost:
-            problems.append(f"3. the checker lost: {', '.join(sorted(lost))} - nothing may be removed")
-        if ESCAPES.search(re.sub(r"//.*|/\*.*?\*/", "", "\n".join(added), flags=re.S)):
-            problems.append("3. the checker additions use a construct that is not allowed")
-        if not any(re.search(r"gap closure", l, re.I) and l.lstrip().startswith(("//", "/*", "*")) for l in added):
-            problems.append("3. the added section has no comment naming it a 'Gap closure' section "
-                            "(say which gap groups it closes, once, above the added code)")
+            problems.append(f"3. the checker lost these assertions/covers/properties: {', '.join(sorted(lost))}. "
+                            "Nothing may be removed or renamed: put them back exactly as they were")
+        problems += escapes_in(f"out/{allowed_sva}", new, added_at)
+        if not any(re.search(r"gap[\s_-]*closure", l, re.I) and "/" in l for l in added):
+            problems.append(f"3. out/{allowed_sva}: no added comment says 'Gap closure'. Put one comment line, e.g. "
+                            "`// Gap closure: groups 1 to 4 of the pwm_mask gap decisions`, directly above the first "
+                            "block you add")
         facts["sva_diff"] = list(difflib.unified_diff(old, new, f"a/{sva}", f"b/{sva}", lineterm="", n=2))
         facts["new_labels"] = sorted(labels_of("\n".join(added)))
     if tb is not None and allowed_tb in written:
-        old, new = (REPO / tb).read_text().splitlines(), (out / allowed_tb).read_text().splitlines()
+        old, new = restore_unchanged((REPO / tb).read_text().splitlines(), (out / allowed_tb).read_text().splitlines())
+        (out / allowed_tb).write_text("\n".join(new) + "\n")
         ops = difflib.SequenceMatcher(None, old, new, autojunk=False).get_opcodes()
         bad = [(i1, i2, j1, j2) for t, i1, i2, j1, j2 in ops if t in ("delete", "replace")]
         if bad:
             i1, i2, j1, j2 = bad[0]
             problems.append(
-                f"3. the testbench copy changes or removes {len(bad)} place(s) of the original, first at line {i1 + 1}: "
-                f"original {old[i1:i2][:3]!r}, yours {new[j1:j2][:3]!r}. A testbench edit may only insert lines - "
-                "put the original lines back exactly (every character, including spaces) and add around them")
-        if ESCAPES.search(re.sub(r"//.*|/\*.*?\*/", "", "\n".join(new), flags=re.S)) and not ESCAPES.search(
-                re.sub(r"//.*|/\*.*?\*/", "", "\n".join(old), flags=re.S)):
-            problems.append("3. the testbench additions use a construct that is not allowed")
+                f"3. out/{allowed_tb}: {len(bad)} place(s) change or remove original lines, first at original line "
+                f"{i1 + 1}: original {old[i1:i2][:3]!r}, yours {new[j1:j2][:3]!r}. A testbench edit may only insert "
+                "lines - put the original lines back exactly and add around them")
+        problems += escapes_in(f"out/{allowed_tb}", new, {j for t, i1, i2, j1, j2 in ops if t in ("insert", "replace")
+                                                          for j in range(j1, j2)})
         facts["tb_diff"] = list(difflib.unified_diff(old, new, f"a/{tb}", f"b/{tb}", lineterm="", n=2))
     if (out / "pkg_request.md").exists():
         facts["pkg_request"] = (out / "pkg_request.md").read_text()
@@ -552,8 +597,9 @@ def finish(module, run_dir, rec_dir, agent, groups, groups_out, answer, facts, f
     (run_dir / "state.json").write_text(json.dumps(
         {"module": module, "groups": groups, "gate_passed": passed, "facts": {k: v for k, v in facts.items()
          if k not in ("sva_diff", "tb_diff")}, "needs_approval": bool(facts.get("sva_changed") or facts.get("tb_diff")), "mutated": False}, indent=1) + "\n")
-    table = [l.split(" | ")[0] + " | " + l.split(" | ")[2] if l.startswith("| ") and l.count(" | ") >= 3 else l
-             for l in lines[:6 + len(groups)]]
+    by = {g["group"]: g.get("outcome", "no answer") for g in groups_out}
+    table = lines[:4] + ["| Group | Mutants | Outcome |", "|---|---:|---|"] + [
+        f"| {g['group']} | {len(g['mutants'])} | {by.get(g['group'], 'no answer')} |" for g in groups]
     nxt = (f"next: make close_show MODULE={module}  then  make close_mutate MODULE={module}" if passed else
            f"the gate failed: the problems are in {rec_dir / 'summary.md'} (Gate failures). Run make close_gaps again, "
            f"or fix the files in {agent / 'out'} by hand and run make close_recheck MODULE={module}")
