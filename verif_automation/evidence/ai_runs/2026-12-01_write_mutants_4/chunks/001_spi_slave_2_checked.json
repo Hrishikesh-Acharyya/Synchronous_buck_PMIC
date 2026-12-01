@@ -1,0 +1,40 @@
+[
+ {
+  "proposal": {
+   "line": 784,
+   "before": [
+    "                else begin",
+    "",
+    "                    txn_abort        <= 1'b1;"
+   ],
+   "after": [
+    "                else if (byte_count >= 4'd3) begin",
+    "",
+    "                    txn_abort        <= 1'b1;"
+   ],
+   "category": "missing_case",
+   "description": "txn_abort is only raised for a write that reached three bytes; a byte-aligned write that is too short ends silently",
+   "reason": "A write frame such as command only, or command plus one byte, ending on a byte boundary should pulse txn_abort at cs_rise because its length is illegal. With the fault neither pulse occurs, so reg_file never discards its temporary registers."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.784.AIM.39"
+ },
+ {
+  "proposal": {
+   "line": 774,
+   "before": [
+    "        if (cs_rise && !rw) begin"
+   ],
+   "after": [
+    "        if (cs_rise && !rw && (spi_state != S_CMD)) begin"
+   ],
+   "category": "missing_case",
+   "description": "A transaction whose command byte never completed (CS rises in S_CMD) is no longer judged, so it is not counted as a write abort",
+   "reason": "A truncated command, such as a CS blip or lost SCK edges, must produce txn_abort because rw is cleared and the frame is short. With the fault, CS rising during S_CMD produces no pulse, so the bus error is not reported."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.774.AIM.40"
+ }
+]

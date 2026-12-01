@@ -17,6 +17,7 @@ One record per module, added to by every step run on it and never cut: the AI wr
 | [`reg_file`](reg_file.md) | 1542 | 368 | 1022 | 229 | 11 | 0 | 280 | 0 | 81.8% | 0 | 86.1% | 34 / 1 / 1 | 2026-12-01 8845535 |
 | [`reset_sync`](reset_sync.md) | 22 | 2 | 17 | 5 | 0 | 0 | 0 | 0 | 100.0% | 0 | 100.0% | 3 / 1 / 0 | 2026-11-14 664452d |
 | [`soft_start`](soft_start.md) | 173 | 50 | 147 | 17 | 0 | 0 | 9 | 0 | 94.8% | 0 | 97.0% | 12 / 1 / 1 | 2026-11-17 743c83a |
+| [`spi_slave`](spi_slave.md) | 657 | 67 | 513 | 49 | 0 | 0 | 95 | 0 | 85.5% | 0 | 90.8% | 8 / 1 / 1 | 2026-12-01 f47e81d |
 | [`strike_counter`](strike_counter.md) | 151 | 33 | 101 | 28 | 0 | 0 | 22 | 0 | 85.4% | 0 | 92.1% | 5 / 1 / 1 | 2026-11-17 530e2fe |
 | [`supervisor`](supervisor.md) | 285 | 76 | 232 | 41 | 0 | 0 | 12 | 0 | 95.8% | 0 | 100.0% | 6 / 2 / 1 | 2026-11-27 f2ddab0 |
 | [`timestamp`](timestamp.md) | 46 | 5 | 42 | 0 | 0 | 0 | 4 | 0 | 91.3% | 0 | 97.7% | 2 / 1 / 1 | 2026-11-15 05405e5 |

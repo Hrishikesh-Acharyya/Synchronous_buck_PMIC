@@ -1,0 +1,36 @@
+[
+ {
+  "proposal": {
+   "line": 697,
+   "before": [
+    "      else if (sck_rise || sck_fall) begin"
+   ],
+   "after": [
+    "      else if (byte_done || sck_fall) begin"
+   ],
+   "category": "wrong_event",
+   "description": "The SCK idle timeout is re-armed only by completed bytes and falling edges, not by every SCK rising edge",
+   "reason": "A master that clocks slowly, with more than the timeout between two rising edges inside a byte, is now declared dead and the transaction is poisoned to S_DEAD, so it is aborted or MISO drops. The correct design re-arms on every edge."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.697.AIM.55"
+ },
+ {
+  "proposal": {
+   "line": 458,
+   "before": [
+    "                held_valid <= 1'b1;"
+   ],
+   "after": [
+    "                held_valid <= (byte_count > 4'd1);"
+   ],
+   "category": "boundary",
+   "description": "The delay line is marked valid only from the second data byte on, so the first data byte after the command is never released",
+   "reason": "In every write frame the first data byte is overwritten before release, so it never produces wr_en. All later data bytes are written, and the written data and the number of wr_en pulses are wrong."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.458.AIM.56"
+ }
+]

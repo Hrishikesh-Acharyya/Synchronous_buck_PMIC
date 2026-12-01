@@ -1,0 +1,63 @@
+[
+ {
+  "proposal": {
+   "line": 440,
+   "before": [
+    "            if (spi_state == S_CMD) begin"
+   ],
+   "after": [
+    "            if (spi_state == S_CMD || spi_state == S_TURN) begin"
+   ],
+   "category": "missing_case",
+   "description": "The command-capture branch also runs when the turnaround (dummy) byte completes, reloading rw and addr from the dummy byte",
+   "reason": "On every read, addr is reloaded from the dummy byte's low bits at the end of S_TURN, so the data comes from the wrong start address. rw is also overwritten with the dummy byte's bit 7, so a read can be judged a write at cs_rise and raise txn_abort."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.440.AIM.57"
+ },
+ {
+  "proposal": {
+   "line": 450,
+   "before": [
+    "                if (held_valid) begin",
+    "",
+    "                    wdata <= held_data;",
+    "                    wr_en <= 1'b1;          // addr advances on the next clock",
+    "",
+    "                end"
+   ],
+   "after": [
+    "                wdata <= held_data;",
+    "",
+    "                if (held_valid) begin",
+    "",
+    "                    wr_en <= 1'b1;          // addr advances on the next clock",
+    "",
+    "                end"
+   ],
+   "category": "sequencing",
+   "description": "wdata is loaded from the delay line on every data byte completion, not only when a held byte is released with wr_en",
+   "reason": "The wdata port changes without a wr_en strobe on the first data byte of a write, where it takes the stale held_data. A checker that watches wdata outside wr_en would see it."
+  },
+  "accepted": false,
+  "why": "the same edit as spi_slave.450.AIM.24"
+ },
+ {
+  "proposal": {
+   "line": 457,
+   "before": [
+    "                held_data  <= rx_byte;"
+   ],
+   "after": [
+    "                held_data  <= {1'b0, rx_shift};"
+   ],
+   "category": "field",
+   "description": "The delay line stores the pre-edge staging register (previous seven bits, zero-extended) rather than the completed byte rx_byte",
+   "reason": "Every released write data byte has the wrong value, shifted right by one with the last MOSI bit lost. wdata differs on every write whose bytes have bit 0 set or a nonzero top bit."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.457.AIM.58"
+ }
+]

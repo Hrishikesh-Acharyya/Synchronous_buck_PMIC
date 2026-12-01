@@ -1,0 +1,53 @@
+[
+ {
+  "proposal": {
+   "line": 464,
+   "before": [
+    "                addr <= addr + 7'd1;"
+   ],
+   "after": [
+    "                if (addr != 7'h7F) addr <= addr + 7'd1;"
+   ],
+   "category": "boundary",
+   "description": "Read auto-increment of addr saturates at 0x7F instead of wrapping to 0x00",
+   "reason": "A burst read that runs past address 0x7F keeps returning the data at 0x7F instead of wrapping to address 0, so rdata and rd_byte_done addressing differ after the last register."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.464.AIM.43"
+ },
+ {
+  "proposal": {
+   "line": 423,
+   "before": [
+    "        if (wr_en) addr <= addr + 7'd1;"
+   ],
+   "after": [
+    "        if (wr_en && (addr != 7'h7F)) addr <= addr + 7'd1;"
+   ],
+   "category": "boundary",
+   "description": "Write auto-increment of addr saturates at 0x7F instead of wrapping to 0x00",
+   "reason": "A write burst starting near the top of the address space puts every byte after 0x7F on address 0x7F instead of wrapping to 0, so the addr/wdata pairs seen by reg_file differ."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.423.AIM.44"
+ },
+ {
+  "proposal": {
+   "line": 509,
+   "before": [
+    "        if (crc[7] ^ sdio_in) crc <= (crc << 1) ^ 8'h07;"
+   ],
+   "after": [
+    "        if (crc[7] ^ rx_shift[0]) crc <= (crc << 1) ^ 8'h07;"
+   ],
+   "category": "sequencing",
+   "description": "CRC feedback uses the previously received bit (rx_shift[0]) instead of the bit arriving on this rising edge",
+   "reason": "The CRC is computed one bit stale, so crc != 0 at cs_rise for valid frames. integrity_ok is not raised and txn_abort fires on a correct write."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.509.AIM.45"
+ }
+]

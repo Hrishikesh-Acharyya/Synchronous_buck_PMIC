@@ -1,0 +1,1050 @@
+{
+ "mutants": [
+  {
+   "key": 1,
+   "line": 277,
+   "category": "sequencing",
+   "description": "Command direction decoded from the latched rw instead of the arriving rx_byte[7]",
+   "reason": "On the command byte's completing edge rw still holds the cleared (write) value, so every read command enters S_WRITE and no read data is ever sent.",
+   "before": [
+    "        S_CMD   : if (byte_done) spi_state_next = rx_byte[7] ? S_TURN : S_WRITE;"
+   ],
+   "after": [
+    "        S_CMD   : if (byte_done) spi_state_next = rw ? S_TURN : S_WRITE;"
+   ],
+   "run": "2026-12-01_write_mutants"
+  },
+  {
+   "key": 2,
+   "line": 458,
+   "category": "wrong_event",
+   "description": "addr auto-increments at the end of the turnaround byte as well as after each read data byte",
+   "reason": "In a read, the second data byte comes from address+2 and the first byte's rd_byte_done points at the wrong address, so burst reads skip a register.",
+   "before": [
+    "                held_valid <= 1'b1;",
+    "",
+    "            end",
+    "",
+    "            else if (spi_state == S_READ) begin"
+   ],
+   "after": [
+    "                held_valid <= 1'b1;",
+    "",
+    "            end",
+    "",
+    "            else if ((spi_state == S_READ) || (spi_state == S_TURN)) begin"
+   ],
+   "run": "2026-12-01_write_mutants"
+  },
+  {
+   "key": 3,
+   "line": 506,
+   "category": "missing_case",
+   "description": "CRC does not accumulate the command byte's bits",
+   "reason": "A write frame whose CRC covers command, address and data fails the crc==0 check, so valid writes get txn_abort instead of integrity_ok.",
+   "before": [
+    "    end",
+    "    else if (sck_rise) begin"
+   ],
+   "after": [
+    "    end",
+    "    else if (sck_rise && (spi_state != S_CMD)) begin"
+   ],
+   "run": "2026-12-01_write_mutants"
+  },
+  {
+   "key": 4,
+   "line": 355,
+   "category": "missing_case",
+   "description": "byte_count counts only bytes completed in S_WRITE, so the command byte is not counted",
+   "reason": "A minimal write of command, one data byte and CRC counts only two bytes and is aborted by the length check; it takes a four-byte frame to commit.",
+   "before": [
+    "    if(byte_done && !(&byte_count)) begin"
+   ],
+   "after": [
+    "    if(byte_done && (spi_state == S_WRITE) && !(&byte_count)) begin"
+   ],
+   "run": "2026-12-01_write_mutants"
+  },
+  {
+   "key": 5,
+   "line": 774,
+   "category": "missing_case",
+   "description": "A timed-out read also reaches the write commit/abort decision",
+   "reason": "A read poisoned by an SCK timeout and then ended by CS rise pulses txn_abort, whereas reads must produce neither pulse.",
+   "before": [
+    "        if (cs_rise && !rw) begin"
+   ],
+   "after": [
+    "        if (cs_rise && (!rw || (spi_state == S_DEAD))) begin"
+   ],
+   "run": "2026-12-01_write_mutants"
+  },
+  {
+   "key": 6,
+   "line": 265,
+   "category": "missing_case",
+   "description": "SCK idle timeout does not poison a transaction in S_WRITE",
+   "reason": "A write stalled mid-frame is never sent to S_DEAD, so if the master resumes and finishes with a valid CRC it commits when it should be aborted.",
+   "before": [
+    "    else if (sck_timeout && (spi_state != S_IDLE)) begin"
+   ],
+   "after": [
+    "    else if (sck_timeout && (spi_state != S_IDLE) && (spi_state != S_WRITE)) begin"
+   ],
+   "run": "2026-12-01_write_mutants"
+  },
+  {
+   "key": 7,
+   "line": 564,
+   "category": "sequencing",
+   "description": "sdio_oe registered from the current state rather than the next state",
+   "reason": "MISO enable rises one clock after entering S_READ and stays high one clock after leaving it, including a clock after CS rises.",
+   "before": [
+    "        sdio_oe <= (spi_state_next == S_READ);"
+   ],
+   "after": [
+    "        sdio_oe <= (spi_state == S_READ);"
+   ],
+   "run": "2026-12-01_write_mutants"
+  },
+  {
+   "key": 8,
+   "line": 624,
+   "category": "wrong_event",
+   "description": "rd_first also pulses on the last falling edge of every read data byte",
+   "reason": "reg_file re-snapshots its multi-byte values mid-burst, so later bytes of a burst read can come from a newer snapshot and tear.",
+   "before": [
+    "    rd_first = sck_fall && (spi_state == S_TURN) && (bit_count == 3'd7);"
+   ],
+   "after": [
+    "    rd_first = sck_fall && ((spi_state == S_TURN) || (spi_state == S_READ)) && (bit_count == 3'd7);"
+   ],
+   "run": "2026-12-01_write_mutants"
+  },
+  {
+   "key": 9,
+   "line": 643,
+   "category": "wrong_event",
+   "description": "rd_byte_done also pulses on the end of the turnaround byte",
+   "reason": "reg_file is told a data byte was read when only the dummy byte has been clocked, so read-to-clear or read-tracking registers are consumed one byte early.",
+   "before": [
+    "    rd_byte_done = byte_done && (spi_state == S_READ);"
+   ],
+   "after": [
+    "    rd_byte_done = byte_done && ((spi_state == S_READ) || (spi_state == S_TURN));"
+   ],
+   "run": "2026-12-01_write_mutants"
+  },
+  {
+   "key": 10,
+   "line": 434,
+   "category": "reset_init",
+   "description": "rw is no longer cleared on cs_fall, so it keeps the previous transaction's direction",
+   "reason": "A truncated command after a read is classed as a read and produces no txn_abort, whereas after a write it aborts; behaviour depends on history.",
+   "before": [
+    "            rw         <= 1'b0;             // direction unknown until the command completes"
+   ],
+   "after": [
+    "            rw         <= rw;               // direction unknown until the command completes"
+   ],
+   "run": "2026-12-01_write_mutants"
+  },
+  {
+   "key": 11,
+   "line": 433,
+   "category": "reset_init",
+   "description": "held_valid survives cs_fall, so the delay line carries a byte into the next transaction",
+   "reason": "After a write that held a CRC byte, the next write's first data byte releases the stale held_data as a spurious wr_en with old data at the new address.",
+   "before": [
+    "            held_valid <= 1'b0;             // nothing carries between transactions"
+   ],
+   "after": [
+    "            held_valid <= held_valid;       // nothing carries between transactions"
+   ],
+   "run": "2026-12-01_write_mutants"
+  },
+  {
+   "key": 12,
+   "line": 265,
+   "category": "missing_case",
+   "description": "SCK idle timeout does not poison a transaction in S_READ",
+   "reason": "A master that stalls SCK mid-read with CS low no longer drops the slave to S_DEAD, so sdio_oe stays high and MISO keeps driving stale data, which the header says the timeout must prevent.",
+   "before": [
+    "    else if (sck_timeout && (spi_state != S_IDLE)) begin"
+   ],
+   "after": [
+    "    else if (sck_timeout && (spi_state != S_IDLE) && (spi_state != S_READ)) begin"
+   ],
+   "run": "2026-12-01_write_mutants"
+  },
+  {
+   "key": 13,
+   "line": 265,
+   "category": "missing_case",
+   "description": "SCK idle timeout does not poison a transaction while the command byte is being received",
+   "reason": "If SCK stalls during the command byte and then resumes, a write that should have been refused as timed out can complete and commit with integrity_ok instead of txn_abort.",
+   "before": [
+    "    else if (sck_timeout && (spi_state != S_IDLE)) begin"
+   ],
+   "after": [
+    "    else if (sck_timeout && (spi_state != S_IDLE) && (spi_state != S_CMD)) begin"
+   ],
+   "run": "2026-12-01_write_mutants"
+  },
+  {
+   "key": 14,
+   "line": 442,
+   "category": "sequencing",
+   "description": "The command byte arms the write delay line, so held_valid is set before any data byte has arrived",
+   "reason": "On a write the first data byte then releases the stale held_data (0 after reset, or the previous write's byte) as an extra wr_en to the start address. This shifts every write by one byte and produces a spurious reg_file write.",
+   "before": [
+    "                rw   <= rx_byte[7];",
+    "                addr <= rx_byte[6:0];"
+   ],
+   "after": [
+    "                rw   <= rx_byte[7];",
+    "                addr <= rx_byte[6:0];",
+    "                held_valid <= 1'b1;"
+   ],
+   "run": "2026-12-01_write_mutants"
+  },
+  {
+   "key": 15,
+   "line": 443,
+   "category": "field",
+   "description": "Starting address is taken from the pre-edge rx_shift instead of the completed command byte, so it is the command shifted right by one",
+   "reason": "Every transaction starts at the wrong address (cmd[7:1] instead of cmd[6:0]), so reads and writes hit the wrong register.",
+   "before": [
+    "                addr <= rx_byte[6:0];"
+   ],
+   "after": [
+    "                addr <= rx_shift;"
+   ],
+   "run": "2026-12-01_write_mutants"
+  },
+  {
+   "key": 16,
+   "line": 779,
+   "category": "field",
+   "description": "CRC check ignores the top bit of the CRC register",
+   "reason": "A write whose CRC leaves only bit 7 set is committed with integrity_ok instead of txn_abort.",
+   "before": [
+    "                    (crc == 8'h00)) begin"
+   ],
+   "after": [
+    "                    (crc[6:0] == 7'h00)) begin"
+   ],
+   "run": "2026-12-01_write_mutants"
+  },
+  {
+   "key": 17,
+   "line": 564,
+   "category": "missing_case",
+   "description": "MISO output enable also asserted during the turnaround byte",
+   "reason": "sdio_oe goes high in S_TURN, so the slave drives MISO while the master is still in its dummy byte, breaking the half-duplex framing.",
+   "before": [
+    "        sdio_oe <= (spi_state_next == S_READ);"
+   ],
+   "after": [
+    "        sdio_oe <= (spi_state_next == S_READ) || (spi_state_next == S_TURN);"
+   ],
+   "run": "2026-12-01_write_mutants"
+  },
+  {
+   "key": 18,
+   "line": 624,
+   "category": "other",
+   "description": "placeholder",
+   "reason": "placeholder",
+   "before": [
+    "    rd_first = sck_fall && (spi_state == S_TURN) && (bit_count == 3'd7);"
+   ],
+   "after": [
+    "    rd_first = sck_fall && (spi_state == S_TURN) && (bit_count == 3'd7) && !sck_timeout;"
+   ],
+   "run": "2026-12-01_write_mutants"
+  },
+  {
+   "key": 19,
+   "line": 509,
+   "category": "field",
+   "description": "CRC-8 feedback uses polynomial 0x1D (SAE J1850) instead of the documented 0x07",
+   "reason": "A write frame carrying a correct CRC-8/0x07 no longer divides to zero, so integrity_ok is not asserted and txn_abort pulses. Short frames with a CRC byte of 0x00 and data 0x00 still pass.",
+   "before": [
+    "        if (crc[7] ^ sdio_in) crc <= (crc << 1) ^ 8'h07;"
+   ],
+   "after": [
+    "        if (crc[7] ^ sdio_in) crc <= (crc << 1) ^ 8'h1D;"
+   ],
+   "run": "2026-12-01_write_mutants_2"
+  },
+  {
+   "key": 20,
+   "line": 423,
+   "category": "sequencing",
+   "description": "Write address auto-increment fires on each completed write byte instead of on the clock after the wr_en strobe",
+   "reason": "The first data byte (which produces no wr_en) already advances addr, and the increment now precedes the delayed byte's wr_en. Written data lands at the wrong register address on every write frame.",
+   "before": [
+    "        if (wr_en) addr <= addr + 7'd1;"
+   ],
+   "after": [
+    "        if (byte_done && (spi_state == S_WRITE)) addr <= addr + 7'd1;"
+   ],
+   "run": "2026-12-01_write_mutants_2"
+  },
+  {
+   "key": 21,
+   "line": 285,
+   "category": "sequencing",
+   "description": "Turnaround ends on the last falling edge of the turnaround byte instead of its eighth rising edge",
+   "reason": "sdio_oe rises half an SCK period early, and the eighth turnaround rising edge is now treated as a read byte completion. This gives a spurious rd_byte_done pulse and an extra addr increment, so the first read data byte comes from the wrong address.",
+   "before": [
+    "        S_TURN  : if (byte_done) spi_state_next = S_READ;"
+   ],
+   "after": [
+    "        S_TURN  : if (sck_fall && (bit_count == 3'd7)) spi_state_next = S_READ;"
+   ],
+   "run": "2026-12-01_write_mutants_2"
+  },
+  {
+   "key": 22,
+   "line": 265,
+   "category": "missing_case",
+   "description": "SCK idle timeout does not poison a transaction stuck in the read turnaround byte",
+   "reason": "If the master stalls during the turnaround byte and then resumes, the slave carries on to S_READ and drives MISO (sdio_oe) instead of staying in S_DEAD with MISO low.",
+   "before": [
+    "    else if (sck_timeout && (spi_state != S_IDLE)) begin"
+   ],
+   "after": [
+    "    else if (sck_timeout && (spi_state != S_IDLE) && (spi_state != S_TURN)) begin"
+   ],
+   "run": "2026-12-01_write_mutants_2"
+  },
+  {
+   "key": 23,
+   "line": 437,
+   "category": "wrong_event",
+   "description": "rw is reloaded from bit 7 of every completed byte, not only the command byte",
+   "reason": "A write whose data or CRC byte has bit 7 set flips rw to 1, so cs_rise skips the commit/abort decision and neither integrity_ok nor txn_abort pulses. A read's turnaround byte with bit 7 low makes the read look like a write, so it can pulse txn_abort.",
+   "before": [
+    "        else if (byte_done) begin"
+   ],
+   "after": [
+    "        else if (byte_done) begin",
+    "            rw <= rx_byte[7];"
+   ],
+   "run": "2026-12-01_write_mutants_2"
+  },
+  {
+   "key": 24,
+   "line": 450,
+   "category": "sequencing",
+   "description": "wdata is loaded from the delay line on every data byte completion, including the first, when nothing valid is held",
+   "reason": "On the first data byte of a write, wdata takes stale held_data (the previous transaction's last byte, or the reset value) with no wr_en. The wdata port changes at a time it should hold its value.",
+   "before": [
+    "                if (held_valid) begin",
+    "",
+    "                    wdata <= held_data;",
+    "                    wr_en <= 1'b1;          // addr advances on the next clock",
+    "",
+    "                end"
+   ],
+   "after": [
+    "                wdata <= held_data;",
+    "                if (held_valid) begin",
+    "                    wr_en <= 1'b1;          // addr advances on the next clock",
+    "                end"
+   ],
+   "run": "2026-12-01_write_mutants_2"
+  },
+  {
+   "key": 25,
+   "line": 624,
+   "category": "missing_case",
+   "description": "rd_first also fires on the last falling edge of the command byte, in every frame",
+   "reason": "rd_first pulses once on every write frame and a second time on every read frame, one byte before the real first read load. reg_file then snapshots its multi-byte counter at the wrong moment, or on a write.",
+   "before": [
+    "    rd_first = sck_fall && (spi_state == S_TURN) && (bit_count == 3'd7);"
+   ],
+   "after": [
+    "    rd_first = sck_fall && ((spi_state == S_TURN) || (spi_state == S_CMD)) && (bit_count == 3'd7);"
+   ],
+   "run": "2026-12-01_write_mutants_2"
+  },
+  {
+   "key": 26,
+   "line": 643,
+   "category": "sequencing",
+   "description": "rd_byte_done is raised on the falling edge after a read byte's eighth rising edge instead of on the eighth rising edge itself",
+   "reason": "The pulse arrives half an SCK period late, when addr has already advanced to the next byte, so reg_file sees the wrong address as read. It also pulses on the first falling edge of S_READ, before any read data byte has been clocked out.",
+   "before": [
+    "    rd_byte_done = byte_done && (spi_state == S_READ);"
+   ],
+   "after": [
+    "    rd_byte_done = sck_fall && (spi_state == S_READ) && (bit_count == 3'd0);"
+   ],
+   "run": "2026-12-01_write_mutants_2"
+  },
+  {
+   "key": 27,
+   "line": 355,
+   "category": "boundary",
+   "description": "byte_count saturates at 2 instead of 15, so it can never reach the three-byte minimum",
+   "reason": "On a legal write of command, data and CRC, byte_count stops at 2 and the byte_count >= 3 length check fails. The frame produces txn_abort instead of integrity_ok.",
+   "before": [
+    "    if(byte_done && !(&byte_count)) begin"
+   ],
+   "after": [
+    "    if(byte_done && !byte_count[1]) begin"
+   ],
+   "run": "2026-12-01_write_mutants_2"
+  },
+  {
+   "key": 28,
+   "line": 564,
+   "category": "missing_case",
+   "description": "MISO output enable is also held on in the poisoned S_DEAD state, not only in S_READ",
+   "reason": "After an SCK timeout the slave should return MISO to low (sdio_oe low); with this fault sdio_oe stays high from the timeout until CS rises, driving a stale sdio_out bit onto the pin.",
+   "before": [
+    "        sdio_oe <= (spi_state_next == S_READ);"
+   ],
+   "after": [
+    "        sdio_oe <= (spi_state_next == S_READ) || (spi_state_next == S_DEAD);"
+   ],
+   "run": "2026-12-01_write_mutants_3"
+  },
+  {
+   "key": 29,
+   "line": 776,
+   "category": "sequencing",
+   "description": "The S_DEAD check at cs_rise looks at the next state instead of the current one",
+   "reason": "At cs_rise the next state is always S_IDLE, so a timed-out write whose bytes happen to satisfy length, boundary and CRC checks commits (integrity_ok) instead of pulsing txn_abort.",
+   "before": [
+    "                if ((spi_state != S_DEAD) &&"
+   ],
+   "after": [
+    "                if ((spi_state_next != S_DEAD) &&"
+   ],
+   "run": "2026-12-01_write_mutants_3"
+  },
+  {
+   "key": 30,
+   "line": 781,
+   "category": "missing_case",
+   "description": "A write poisoned by an SCK timeout (S_DEAD) no longer produces txn_abort",
+   "reason": "A write that timed out and then ended with CS rising produces neither integrity_ok nor txn_abort, so reg_file is never told to discard its temporary registers.",
+   "before": [
+    "                        integrity_ok <= 1'b1;",
+    "",
+    "                end",
+    "                else begin"
+   ],
+   "after": [
+    "                        integrity_ok <= 1'b1;",
+    "",
+    "                end",
+    "                else if (spi_state != S_DEAD) begin"
+   ],
+   "run": "2026-12-01_write_mutants_3"
+  },
+  {
+   "key": 31,
+   "line": 448,
+   "category": "missing_case",
+   "description": "The write delay line keeps releasing data bytes in the poisoned S_DEAD state",
+   "reason": "If the master resumes clocking after an SCK timeout in a write, bytes completing in S_DEAD still pulse wr_en and update wdata and addr, although a poisoned transaction must commit nothing.",
+   "before": [
+    "            else if (spi_state == S_WRITE) begin"
+   ],
+   "after": [
+    "            else if ((spi_state == S_WRITE) || (spi_state == S_DEAD)) begin"
+   ],
+   "run": "2026-12-01_write_mutants_3"
+  },
+  {
+   "key": 32,
+   "line": 436,
+   "category": "wrong_event",
+   "description": "The delay line is flushed at cs_rise, releasing the held byte (the CRC) as a data write",
+   "reason": "At the end of every write the byte still held is the CRC byte; with this fault wr_en pulses at cs_rise with the CRC as wdata, which the header says must never reach reg_file.",
+   "before": [
+    "            end",
+    "            else if (byte_done) begin"
+   ],
+   "after": [
+    "            end",
+    "            else if (cs_rise && held_valid) begin",
+    "",
+    "                wdata <= held_data;",
+    "                wr_en <= 1'b1;",
+    "            end",
+    "            else if (byte_done) begin"
+   ],
+   "run": "2026-12-01_write_mutants_3"
+  },
+  {
+   "key": 33,
+   "line": 564,
+   "category": "sequencing",
+   "description": "sdio_oe is held one clock past the end of S_READ (CS rise or SCK timeout) because it also follows the current state",
+   "reason": "After cs_rise or a timeout in S_READ, sdio_oe stays high for one extra clk, so MISO is driven for a clock after the transaction ends, contrary to the no-overhang rule.",
+   "before": [
+    "        sdio_oe <= (spi_state_next == S_READ);"
+   ],
+   "after": [
+    "        sdio_oe <= (spi_state_next == S_READ) || (spi_state == S_READ);"
+   ],
+   "run": "2026-12-01_write_mutants_3"
+  },
+  {
+   "key": 34,
+   "line": 703,
+   "category": "boundary",
+   "description": "SCK idle timeout fires one clock earlier than the configured SCK_IDLE_TIMEOUT_CLKS",
+   "reason": "A master pausing SCK for exactly the timeout length is poisoned to S_DEAD when it should not be; the write is aborted and MISO drops one clock early.",
+   "before": [
+    "       else if (idle_counter == SCK_IDLE_TIMEOUT_CLKS[$bits(idle_counter)-1:0]) begin"
+   ],
+   "after": [
+    "       else if (idle_counter == SCK_IDLE_TIMEOUT_CLKS[$bits(idle_counter)-1:0] - 1'b1) begin"
+   ],
+   "run": "2026-12-01_write_mutants_3"
+  },
+  {
+   "key": 35,
+   "line": 774,
+   "category": "missing_case",
+   "description": "Write end-of-transaction decision is skipped when no data byte was ever held in the delay line",
+   "reason": "A write cut short after the command byte or before any data byte completes (CS rises with held_valid low) no longer pulses txn_abort, so reg_file is not told the transaction was a bus error.",
+   "before": [
+    "        if (cs_rise && !rw) begin"
+   ],
+   "after": [
+    "        if (cs_rise && !rw && held_valid) begin"
+   ],
+   "run": "2026-12-01_write_mutants_3"
+  },
+  {
+   "key": 36,
+   "line": 442,
+   "category": "missing_case",
+   "description": "Starting address from the command byte is loaded only for read commands, not for writes",
+   "reason": "A write frame keeps the stale address from the previous transaction, so its data bytes reach the wrong register and wr_en/addr at the ports differ.",
+   "before": [
+    "                rw   <= rx_byte[7];",
+    "                addr <= rx_byte[6:0];"
+   ],
+   "after": [
+    "                rw   <= rx_byte[7];",
+    "                if (rx_byte[7]) addr <= rx_byte[6:0];"
+   ],
+   "run": "2026-12-01_write_mutants_3"
+  },
+  {
+   "key": 37,
+   "line": 450,
+   "category": "sequencing",
+   "description": "The delay line only captures a new byte into held_data when it is also releasing one, so the first data byte is never stored",
+   "reason": "In a write with two or more data bytes, held_valid is set after the first data byte but held_data still holds a stale value, so the first wr_en pulse writes the wrong wdata (the previous transaction's byte or reset value) and every later byte is one position stale.",
+   "before": [
+    "                if (held_valid) begin",
+    "",
+    "                    wdata <= held_data;",
+    "                    wr_en <= 1'b1;          // addr advances on the next clock",
+    "",
+    "                end",
+    "",
+    "                held_data  <= rx_byte;"
+   ],
+   "after": [
+    "                if (held_valid) begin",
+    "",
+    "                    wdata <= held_data;",
+    "                    wr_en <= 1'b1;          // addr advances on the next clock",
+    "                    held_data  <= rx_byte;",
+    "                end",
+    "",
+    "                "
+   ],
+   "run": "2026-12-01_write_mutants_4"
+  },
+  {
+   "key": 38,
+   "line": 576,
+   "category": "missing_case",
+   "description": "The MISO load/shift logic also runs during the turnaround byte, not only in S_READ",
+   "reason": "During the turnaround byte of a read frame, sdio_out loads rdata and shifts out bits on the falling edges instead of staying low as the header says. The sdio_out port toggles in S_TURN, and it carries different data from the final turnaround load.",
+   "before": [
+    "                sdio_out <= rdata[7];",
+    "",
+    "            end",
+    "",
+    "            else if (spi_state == S_READ) begin"
+   ],
+   "after": [
+    "                sdio_out <= rdata[7];",
+    "",
+    "            end",
+    "",
+    "            else if ((spi_state == S_READ) || (spi_state == S_TURN)) begin"
+   ],
+   "run": "2026-12-01_write_mutants_4"
+  },
+  {
+   "key": 39,
+   "line": 784,
+   "category": "missing_case",
+   "description": "txn_abort is only raised for a write that reached three bytes; a byte-aligned write that is too short ends silently",
+   "reason": "A write frame such as command only, or command plus one byte, ending on a byte boundary should pulse txn_abort at cs_rise because its length is illegal. With the fault neither pulse occurs, so reg_file never discards its temporary registers.",
+   "before": [
+    "                else begin",
+    "",
+    "                    txn_abort        <= 1'b1;"
+   ],
+   "after": [
+    "                else if (byte_count >= 4'd3) begin",
+    "",
+    "                    txn_abort        <= 1'b1;"
+   ],
+   "run": "2026-12-01_write_mutants_4"
+  },
+  {
+   "key": 40,
+   "line": 774,
+   "category": "missing_case",
+   "description": "A transaction whose command byte never completed (CS rises in S_CMD) is no longer judged, so it is not counted as a write abort",
+   "reason": "A truncated command, such as a CS blip or lost SCK edges, must produce txn_abort because rw is cleared and the frame is short. With the fault, CS rising during S_CMD produces no pulse, so the bus error is not reported.",
+   "before": [
+    "        if (cs_rise && !rw) begin"
+   ],
+   "after": [
+    "        if (cs_rise && !rw && (spi_state != S_CMD)) begin"
+   ],
+   "run": "2026-12-01_write_mutants_4"
+  },
+  {
+   "key": 41,
+   "line": 585,
+   "category": "protocol",
+   "description": "Read bytes after the first are loaded into tx_shift already shifted left, as if bit 7 had been sent by the load",
+   "reason": "For the second and later bytes of a burst read, bit 6 of rdata is never sent: MISO shows bit 7, then bit 5 where bit 6 belongs, and the last bit is 0. The first byte is unaffected.",
+   "before": [
+    "                if (bit_count == 3'd0) begin",
+    "",
+    "                    tx_shift <= rdata;"
+   ],
+   "after": [
+    "                if (bit_count == 3'd0) begin",
+    "",
+    "                    tx_shift <= {rdata[6:0], 1'b0};"
+   ],
+   "run": "2026-12-01_write_mutants_4"
+  },
+  {
+   "key": 42,
+   "line": 573,
+   "category": "protocol",
+   "description": "The first read byte, loaded at the end of the turnaround, is loaded pre-shifted",
+   "reason": "The first byte of every read has its bit 6 skipped on MISO: bit 7, then bit 5 in bit 6's slot, and the last bit is 0. Later bytes of a burst are correct.",
+   "before": [
+    "            if ((spi_state == S_TURN) && (bit_count == 3'd7)) begin",
+    "",
+    "                tx_shift <= rdata;"
+   ],
+   "after": [
+    "            if ((spi_state == S_TURN) && (bit_count == 3'd7)) begin",
+    "",
+    "                tx_shift <= {rdata[6:0], 1'b0};"
+   ],
+   "run": "2026-12-01_write_mutants_4"
+  },
+  {
+   "key": 43,
+   "line": 464,
+   "category": "boundary",
+   "description": "Read auto-increment of addr saturates at 0x7F instead of wrapping to 0x00",
+   "reason": "A burst read that runs past address 0x7F keeps returning the data at 0x7F instead of wrapping to address 0, so rdata and rd_byte_done addressing differ after the last register.",
+   "before": [
+    "                addr <= addr + 7'd1;"
+   ],
+   "after": [
+    "                if (addr != 7'h7F) addr <= addr + 7'd1;"
+   ],
+   "run": "2026-12-01_write_mutants_5"
+  },
+  {
+   "key": 44,
+   "line": 423,
+   "category": "boundary",
+   "description": "Write auto-increment of addr saturates at 0x7F instead of wrapping to 0x00",
+   "reason": "A write burst starting near the top of the address space puts every byte after 0x7F on address 0x7F instead of wrapping to 0, so the addr/wdata pairs seen by reg_file differ.",
+   "before": [
+    "        if (wr_en) addr <= addr + 7'd1;"
+   ],
+   "after": [
+    "        if (wr_en && (addr != 7'h7F)) addr <= addr + 7'd1;"
+   ],
+   "run": "2026-12-01_write_mutants_5"
+  },
+  {
+   "key": 45,
+   "line": 509,
+   "category": "sequencing",
+   "description": "CRC feedback uses the previously received bit (rx_shift[0]) instead of the bit arriving on this rising edge",
+   "reason": "The CRC is computed one bit stale, so crc != 0 at cs_rise for valid frames. integrity_ok is not raised and txn_abort fires on a correct write.",
+   "before": [
+    "        if (crc[7] ^ sdio_in) crc <= (crc << 1) ^ 8'h07;"
+   ],
+   "after": [
+    "        if (crc[7] ^ rx_shift[0]) crc <= (crc << 1) ^ 8'h07;"
+   ],
+   "run": "2026-12-01_write_mutants_5"
+  },
+  {
+   "key": 46,
+   "line": 427,
+   "category": "protocol",
+   "description": "Receive staging register shifts toward the LSB, so bits are staged in the wrong order for rx_byte.",
+   "reason": "Every received byte (command address and direction, write data) is assembled with its bits scrambled, so the address, wdata and the rw decision seen at the ports are wrong for any frame.",
+   "before": [
+    "            rx_shift <= {rx_shift[5:0], sdio_in};"
+   ],
+   "after": [
+    "            rx_shift <= {sdio_in, rx_shift[6:1]};"
+   ],
+   "run": "2026-12-01_write_mutants_5"
+  },
+  {
+   "key": 47,
+   "line": 425,
+   "category": "protocol",
+   "description": "rx_shift also shifts on falling SCK edges, so MOSI is staged on both clock phases instead of only the rising one.",
+   "reason": "The staged byte contains duplicated or transitional bits, so addr, wdata and the command direction are wrong in every frame.",
+   "before": [
+    "        if (sck_rise) begin"
+   ],
+   "after": [
+    "        if (sck_rise || sck_fall) begin"
+   ],
+   "run": "2026-12-01_write_mutants_5"
+  },
+  {
+   "key": 48,
+   "line": 576,
+   "category": "missing_case",
+   "description": "The MISO load/shift logic keeps running in the poisoned S_DEAD state as well as in S_READ.",
+   "reason": "After an SCK timeout in a read, if SCK resumes before CS rises, sdio_out keeps changing and reloads rdata, where it should stay frozen with MISO released.",
+   "before": [
+    "                sdio_out <= rdata[7];",
+    "",
+    "            end",
+    "",
+    "            else if (spi_state == S_READ) begin"
+   ],
+   "after": [
+    "                sdio_out <= rdata[7];",
+    "",
+    "            end",
+    "",
+    "            else if ((spi_state == S_READ) || (spi_state == S_DEAD)) begin"
+   ],
+   "run": "2026-12-01_write_mutants_5"
+  },
+  {
+   "key": 49,
+   "line": 458,
+   "category": "missing_case",
+   "description": "Read auto-increment of addr also happens in the poisoned S_DEAD state.",
+   "reason": "After an SCK timeout, if SCK resumes before CS rises, addr keeps advancing on completed bytes, where a poisoned transaction should leave it alone. This is visible on addr at the reg_file port.",
+   "before": [
+    "                held_valid <= 1'b1;",
+    "",
+    "            end",
+    "",
+    "            else if (spi_state == S_READ) begin"
+   ],
+   "after": [
+    "                held_valid <= 1'b1;",
+    "",
+    "            end",
+    "",
+    "            else if ((spi_state == S_READ) || (spi_state == S_DEAD)) begin"
+   ],
+   "run": "2026-12-01_write_mutants_5"
+  },
+  {
+   "key": 50,
+   "line": 442,
+   "category": "missing_case",
+   "description": "The command byte's starting address is loaded only for write commands, so a read command leaves addr at its previous value",
+   "reason": "A read frame starts at the stale address left by the previous transaction instead of the address in the command byte. rdata and rd_first/rd_byte_done are tied to the wrong register for every read.",
+   "before": [
+    "                rw   <= rx_byte[7];",
+    "                addr <= rx_byte[6:0];"
+   ],
+   "after": [
+    "                rw   <= rx_byte[7];",
+    "                if (!rx_byte[7]) addr <= rx_byte[6:0];"
+   ],
+   "run": "2026-12-01_write_mutants_5"
+  },
+  {
+   "key": 51,
+   "line": 697,
+   "category": "wrong_event",
+   "description": "The SCK idle timeout is re-armed by SCK being high rather than by an SCK edge",
+   "reason": "A master that dies with SCK held high and CS low never times out, so the transaction is not poisoned. A write is then not aborted and a read keeps sdio_oe asserted indefinitely.",
+   "before": [
+    "      else if (sck_rise || sck_fall) begin"
+   ],
+   "after": [
+    "      else if (sck || sck_fall) begin"
+   ],
+   "run": "2026-12-01_write_mutants_5"
+  },
+  {
+   "key": 52,
+   "line": 774,
+   "category": "missing_case",
+   "description": "A read frame that ends while still in the turnaround byte (S_TURN) is judged as a write at cs_rise",
+   "reason": "When the host raises CS during the read turnaround byte, txn_abort pulses (length under three bytes) although a read must produce neither integrity_ok nor txn_abort.",
+   "before": [
+    "        if (cs_rise && !rw) begin"
+   ],
+   "after": [
+    "        if (cs_rise && (!rw || (spi_state == S_TURN))) begin"
+   ],
+   "run": "2026-12-01_write_mutants_6"
+  },
+  {
+   "key": 53,
+   "line": 643,
+   "category": "missing_case",
+   "description": "rd_byte_done also pulses on completed bytes in the poisoned S_DEAD state",
+   "reason": "After an SCK timeout in a transaction, if the master resumes clocking, each eighth rising edge pulses rd_byte_done though no read byte is being sent, so reg_file sees a read completion it must not.",
+   "before": [
+    "    rd_byte_done = byte_done && (spi_state == S_READ);"
+   ],
+   "after": [
+    "    rd_byte_done = byte_done && ((spi_state == S_READ) || (spi_state == S_DEAD));"
+   ],
+   "run": "2026-12-01_write_mutants_6"
+  },
+  {
+   "key": 54,
+   "line": 443,
+   "category": "field",
+   "description": "The starting address loaded from the command byte is one too high",
+   "reason": "Every read and write frame starts at the wrong register, so the first read byte and first write byte go to or come from address+1.",
+   "before": [
+    "                addr <= rx_byte[6:0];"
+   ],
+   "after": [
+    "                addr <= rx_byte[6:0] + 7'd1;"
+   ],
+   "run": "2026-12-01_write_mutants_6"
+  },
+  {
+   "key": 55,
+   "line": 697,
+   "category": "wrong_event",
+   "description": "The SCK idle timeout is re-armed only by completed bytes and falling edges, not by every SCK rising edge",
+   "reason": "A master that clocks slowly, with more than the timeout between two rising edges inside a byte, is now declared dead and the transaction is poisoned to S_DEAD, so it is aborted or MISO drops. The correct design re-arms on every edge.",
+   "before": [
+    "      else if (sck_rise || sck_fall) begin"
+   ],
+   "after": [
+    "      else if (byte_done || sck_fall) begin"
+   ],
+   "run": "2026-12-01_write_mutants_6"
+  },
+  {
+   "key": 56,
+   "line": 458,
+   "category": "boundary",
+   "description": "The delay line is marked valid only from the second data byte on, so the first data byte after the command is never released",
+   "reason": "In every write frame the first data byte is overwritten before release, so it never produces wr_en. All later data bytes are written, and the written data and the number of wr_en pulses are wrong.",
+   "before": [
+    "                held_valid <= 1'b1;"
+   ],
+   "after": [
+    "                held_valid <= (byte_count > 4'd1);"
+   ],
+   "run": "2026-12-01_write_mutants_6"
+  },
+  {
+   "key": 57,
+   "line": 440,
+   "category": "missing_case",
+   "description": "The command-capture branch also runs when the turnaround (dummy) byte completes, reloading rw and addr from the dummy byte",
+   "reason": "On every read, addr is reloaded from the dummy byte's low bits at the end of S_TURN, so the data comes from the wrong start address. rw is also overwritten with the dummy byte's bit 7, so a read can be judged a write at cs_rise and raise txn_abort.",
+   "before": [
+    "            if (spi_state == S_CMD) begin"
+   ],
+   "after": [
+    "            if (spi_state == S_CMD || spi_state == S_TURN) begin"
+   ],
+   "run": "2026-12-01_write_mutants_7"
+  },
+  {
+   "key": 58,
+   "line": 457,
+   "category": "field",
+   "description": "The delay line stores the pre-edge staging register (previous seven bits, zero-extended) rather than the completed byte rx_byte",
+   "reason": "Every released write data byte has the wrong value, shifted right by one with the last MOSI bit lost. wdata differs on every write whose bytes have bit 0 set or a nonzero top bit.",
+   "before": [
+    "                held_data  <= rx_byte;"
+   ],
+   "after": [
+    "                held_data  <= {1'b0, rx_shift};"
+   ],
+   "run": "2026-12-01_write_mutants_7"
+  },
+  {
+   "key": 59,
+   "line": 774,
+   "category": "missing_case",
+   "description": "A read that ends mid-byte is judged as a write at cs_rise, so it is counted as a write abort",
+   "reason": "Reads must produce neither pulse, and a host may stop a read mid-byte. With this fault a read ended off a byte boundary pulses txn_abort.",
+   "before": [
+    "        if (cs_rise && !rw) begin"
+   ],
+   "after": [
+    "        if (cs_rise && (!rw || bit_count != 3'd0)) begin"
+   ],
+   "run": "2026-12-01_write_mutants_7"
+  },
+  {
+   "key": 60,
+   "line": 624,
+   "category": "sequencing",
+   "description": "rd_first is raised on the eighth rising edge of the turnaround byte instead of on the falling edge that loads the first read byte",
+   "reason": "rd_first comes about half an SCK period after the first byte is loaded. reg_file then serves the first read byte from the stale snapshot.",
+   "before": [
+    "    rd_first = sck_fall && (spi_state == S_TURN) && (bit_count == 3'd7);"
+   ],
+   "after": [
+    "    rd_first = byte_done && (spi_state == S_TURN);"
+   ],
+   "run": "2026-12-01_write_mutants_7"
+  },
+  {
+   "key": 61,
+   "line": 566,
+   "category": "protocol",
+   "description": "The MISO load/shift logic runs on both SCK edges instead of only falling edges",
+   "reason": "In a read, MISO advances on the rising edge where the master samples it, so data is shifted twice per bit and the bits the master reads are wrong or skipped.",
+   "before": [
+    "        if (sck_fall) begin"
+   ],
+   "after": [
+    "        if (sck_fall || sck_rise) begin"
+   ],
+   "run": "2026-12-01_write_mutants_7"
+  },
+  {
+   "key": 62,
+   "line": 509,
+   "category": "field",
+   "description": "CRC-8 polynomial is XORed in before the shift instead of after it",
+   "reason": "The CRC register follows a different algorithm from the documented CRC-8 0x07, so a write frame with a correct host CRC no longer leaves crc at 0 and gets txn_abort instead of integrity_ok.",
+   "before": [
+    "        if (crc[7] ^ sdio_in) crc <= (crc << 1) ^ 8'h07;"
+   ],
+   "after": [
+    "        if (crc[7] ^ sdio_in) crc <= (crc ^ 8'h07) << 1;"
+   ],
+   "run": "2026-12-01_write_mutants_7"
+  },
+  {
+   "key": 63,
+   "line": 573,
+   "category": "sequencing",
+   "description": "The first read byte's MSB on MISO is taken from the old tx_shift instead of the freshly loaded rdata",
+   "reason": "At the turnaround load, sdio_out shows a stale bit (the previous byte's leftover, 0 after reset) instead of rdata[7], so the first bit of the first read byte is wrong whenever rdata[7] is 1.",
+   "before": [
+    "            if ((spi_state == S_TURN) && (bit_count == 3'd7)) begin",
+    "",
+    "                tx_shift <= rdata;",
+    "                sdio_out <= rdata[7];"
+   ],
+   "after": [
+    "            if ((spi_state == S_TURN) && (bit_count == 3'd7)) begin",
+    "",
+    "                tx_shift <= rdata;",
+    "                sdio_out <= tx_shift[7];"
+   ],
+   "run": "2026-12-01_write_mutants_8"
+  },
+  {
+   "key": 64,
+   "line": 585,
+   "category": "sequencing",
+   "description": "On each later read byte boundary, MISO's first bit is taken from the stale tx_shift instead of the newly loaded rdata",
+   "reason": "In a burst read, the MSB of every byte after the first is driven from the previous byte's shifter, so it is wrong whenever it differs from rdata[7].",
+   "before": [
+    "                if (bit_count == 3'd0) begin",
+    "",
+    "                    tx_shift <= rdata;",
+    "                    sdio_out <= rdata[7];"
+   ],
+   "after": [
+    "                if (bit_count == 3'd0) begin",
+    "",
+    "                    tx_shift <= rdata;",
+    "                    sdio_out <= tx_shift[7];"
+   ],
+   "run": "2026-12-01_write_mutants_8"
+  },
+  {
+   "key": 65,
+   "line": 423,
+   "category": "boundary",
+   "description": "Write auto-increment of addr carries only within the low six bits, so it wraps from 0x3F to 0x00 instead of continuing to 0x40",
+   "reason": "A burst write that crosses address 0x3F lands its next byte on the wrong register (0x00 rather than 0x40), and addr is visible at the port.",
+   "before": [
+    "        if (wr_en) addr <= addr + 7'd1;"
+   ],
+   "after": [
+    "        if (wr_en) addr <= {addr[6], addr[5:0] + 6'd1};"
+   ],
+   "run": "2026-12-01_write_mutants_8"
+  },
+  {
+   "key": 66,
+   "line": 464,
+   "category": "boundary",
+   "description": "Read auto-increment of addr carries only within the low six bits, so it wraps from 0x3F to 0x00 instead of continuing to 0x40",
+   "reason": "A burst read that crosses address 0x3F fetches the next byte from the wrong register (0x00 rather than 0x40), and addr changes at the port.",
+   "before": [
+    "                addr <= addr + 7'd1;"
+   ],
+   "after": [
+    "                addr <= {addr[6], addr[5:0] + 6'd1};"
+   ],
+   "run": "2026-12-01_write_mutants_8"
+  },
+  {
+   "key": 67,
+   "line": 691,
+   "category": "reset_init",
+   "description": "The SCK idle counter is held rather than cleared while CS is high, so it carries a stale count into the next transaction",
+   "reason": "After a transaction ends with the counter partly advanced, the next transaction starts with that count. A master that is slow to clock its first edge after CS falls can then be timed out early and poisoned to S_DEAD, so a write gets txn_abort or MISO is dropped.",
+   "before": [
+    "      if(cs_n) begin",
+    "",
+    "        idle_counter <= 0;"
+   ],
+   "after": [
+    "      if(cs_n) begin",
+    "",
+    "        idle_counter <= idle_counter;"
+   ],
+   "run": "2026-12-01_write_mutants_8"
+  }
+ ],
+ "unit": "spi_slave",
+ "file": "rtl-systemverilog/telemetry/spi_slave.sv",
+ "last_key": 67
+}

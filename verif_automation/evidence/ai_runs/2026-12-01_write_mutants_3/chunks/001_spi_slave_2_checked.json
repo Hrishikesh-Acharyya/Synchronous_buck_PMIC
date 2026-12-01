@@ -1,0 +1,36 @@
+[
+ {
+  "proposal": {
+   "line": 564,
+   "before": [
+    "        sdio_oe <= (spi_state_next == S_READ);"
+   ],
+   "after": [
+    "        sdio_oe <= (spi_state_next == S_READ) || (spi_state == S_READ);"
+   ],
+   "category": "sequencing",
+   "description": "sdio_oe is held one clock past the end of S_READ (CS rise or SCK timeout) because it also follows the current state",
+   "reason": "After cs_rise or a timeout in S_READ, sdio_oe stays high for one extra clk, so MISO is driven for a clock after the transaction ends, contrary to the no-overhang rule."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.564.AIM.33"
+ },
+ {
+  "proposal": {
+   "line": 703,
+   "before": [
+    "       else if (idle_counter == SCK_IDLE_TIMEOUT_CLKS[$bits(idle_counter)-1:0]) begin"
+   ],
+   "after": [
+    "       else if (idle_counter == SCK_IDLE_TIMEOUT_CLKS[$bits(idle_counter)-1:0] - 1'b1) begin"
+   ],
+   "category": "boundary",
+   "description": "SCK idle timeout fires one clock earlier than the configured SCK_IDLE_TIMEOUT_CLKS",
+   "reason": "A master pausing SCK for exactly the timeout length is poisoned to S_DEAD when it should not be; the write is aborted and MISO drops one clock early."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.703.AIM.34"
+ }
+]

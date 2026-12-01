@@ -1,0 +1,50 @@
+[
+ {
+  "proposal": {
+   "line": 450,
+   "before": [
+    "                if (held_valid) begin",
+    "",
+    "                    wdata <= held_data;",
+    "                    wr_en <= 1'b1;          // addr advances on the next clock",
+    "",
+    "                end",
+    "",
+    "                held_data  <= rx_byte;"
+   ],
+   "after": [
+    "                if (held_valid) begin",
+    "",
+    "                    wdata <= held_data;",
+    "                    wr_en <= 1'b1;          // addr advances on the next clock",
+    "                    held_data  <= rx_byte;",
+    "                end",
+    "",
+    "                "
+   ],
+   "category": "sequencing",
+   "description": "The delay line only captures a new byte into held_data when it is also releasing one, so the first data byte is never stored",
+   "reason": "In a write with two or more data bytes, held_valid is set after the first data byte but held_data still holds a stale value, so the first wr_en pulse writes the wrong wdata (the previous transaction's byte or reset value) and every later byte is one position stale."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.454.AIM.37"
+ },
+ {
+  "proposal": {
+   "line": 580,
+   "before": [
+    "            else if (spi_state == S_READ) begin"
+   ],
+   "after": [
+    "            else if ((spi_state == S_READ) || (spi_state == S_TURN)) begin"
+   ],
+   "category": "missing_case",
+   "description": "The MISO load/shift logic also runs during the turnaround byte, not only in S_READ",
+   "reason": "During the turnaround byte of a read frame, sdio_out loads rdata and shifts out bits on the falling edges instead of staying low as the header says. The sdio_out port toggles in S_TURN, and it carries different data from the final turnaround load."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.580.AIM.38"
+ }
+]

@@ -1,0 +1,36 @@
+[
+ {
+  "proposal": {
+   "line": 774,
+   "before": [
+    "        if (cs_rise && !rw) begin"
+   ],
+   "after": [
+    "        if (cs_rise && (!rw || (spi_state == S_TURN))) begin"
+   ],
+   "category": "missing_case",
+   "description": "A read frame that ends while still in the turnaround byte (S_TURN) is judged as a write at cs_rise",
+   "reason": "When the host raises CS during the read turnaround byte, txn_abort pulses (length under three bytes) although a read must produce neither integrity_ok nor txn_abort."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.774.AIM.52"
+ },
+ {
+  "proposal": {
+   "line": 643,
+   "before": [
+    "    rd_byte_done = byte_done && (spi_state == S_READ);"
+   ],
+   "after": [
+    "    rd_byte_done = byte_done && ((spi_state == S_READ) || (spi_state == S_DEAD));"
+   ],
+   "category": "missing_case",
+   "description": "rd_byte_done also pulses on completed bytes in the poisoned S_DEAD state",
+   "reason": "After an SCK timeout in a transaction, if the master resumes clocking, each eighth rising edge pulses rd_byte_done though no read byte is being sent, so reg_file sees a read completion it must not."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.643.AIM.53"
+ }
+]

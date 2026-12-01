@@ -1,0 +1,94 @@
+[
+ {
+  "proposal": {
+   "line": 564,
+   "before": [
+    "        sdio_oe <= (spi_state_next == S_READ);"
+   ],
+   "after": [
+    "        sdio_oe <= (spi_state_next == S_READ) || (spi_state_next == S_DEAD);"
+   ],
+   "category": "missing_case",
+   "description": "MISO output enable is also held on in the poisoned S_DEAD state, not only in S_READ",
+   "reason": "After an SCK timeout the slave should return MISO to low (sdio_oe low); with this fault sdio_oe stays high from the timeout until CS rises, driving a stale sdio_out bit onto the pin."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.564.AIM.28"
+ },
+ {
+  "proposal": {
+   "line": 776,
+   "before": [
+    "                if ((spi_state != S_DEAD) &&"
+   ],
+   "after": [
+    "                if ((spi_state_next != S_DEAD) &&"
+   ],
+   "category": "sequencing",
+   "description": "The S_DEAD check at cs_rise looks at the next state instead of the current one",
+   "reason": "At cs_rise the next state is always S_IDLE, so a timed-out write whose bytes happen to satisfy length, boundary and CRC checks commits (integrity_ok) instead of pulsing txn_abort."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.776.AIM.29"
+ },
+ {
+  "proposal": {
+   "line": 784,
+   "before": [
+    "                else begin"
+   ],
+   "after": [
+    "                else if (spi_state != S_DEAD) begin"
+   ],
+   "category": "missing_case",
+   "description": "A write poisoned by an SCK timeout (S_DEAD) no longer produces txn_abort",
+   "reason": "A write that timed out and then ended with CS rising produces neither integrity_ok nor txn_abort, so reg_file is never told to discard its temporary registers."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.784.AIM.30"
+ },
+ {
+  "proposal": {
+   "line": 448,
+   "before": [
+    "            else if (spi_state == S_WRITE) begin"
+   ],
+   "after": [
+    "            else if ((spi_state == S_WRITE) || (spi_state == S_DEAD)) begin"
+   ],
+   "category": "missing_case",
+   "description": "The write delay line keeps releasing data bytes in the poisoned S_DEAD state",
+   "reason": "If the master resumes clocking after an SCK timeout in a write, bytes completing in S_DEAD still pulse wr_en and update wdata and addr, although a poisoned transaction must commit nothing."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.448.AIM.31"
+ },
+ {
+  "proposal": {
+   "line": 436,
+   "before": [
+    "            end",
+    "            else if (byte_done) begin"
+   ],
+   "after": [
+    "            end",
+    "            else if (cs_rise && held_valid) begin",
+    "",
+    "                wdata <= held_data;",
+    "                wr_en <= 1'b1;",
+    "            end",
+    "            else if (byte_done) begin"
+   ],
+   "category": "wrong_event",
+   "description": "The delay line is flushed at cs_rise, releasing the held byte (the CRC) as a data write",
+   "reason": "At the end of every write the byte still held is the CRC byte; with this fault wr_en pulses at cs_rise with the CRC as wdata, which the header says must never reach reg_file."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.437.AIM.32"
+ }
+]

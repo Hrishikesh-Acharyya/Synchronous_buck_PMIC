@@ -1,0 +1,36 @@
+[
+ {
+  "proposal": {
+   "line": 643,
+   "before": [
+    "    rd_byte_done = byte_done && (spi_state == S_READ);"
+   ],
+   "after": [
+    "    rd_byte_done = sck_fall && (spi_state == S_READ) && (bit_count == 3'd0);"
+   ],
+   "category": "sequencing",
+   "description": "rd_byte_done is raised on the falling edge after a read byte's eighth rising edge instead of on the eighth rising edge itself",
+   "reason": "The pulse arrives half an SCK period late, when addr has already advanced to the next byte, so reg_file sees the wrong address as read. It also pulses on the first falling edge of S_READ, before any read data byte has been clocked out."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.643.AIM.26"
+ },
+ {
+  "proposal": {
+   "line": 355,
+   "before": [
+    "    if(byte_done && !(&byte_count)) begin"
+   ],
+   "after": [
+    "    if(byte_done && !byte_count[1]) begin"
+   ],
+   "category": "boundary",
+   "description": "byte_count saturates at 2 instead of 15, so it can never reach the three-byte minimum",
+   "reason": "On a legal write of command, data and CRC, byte_count stops at 2 and the byte_count >= 3 length check fails. The frame produces txn_abort instead of integrity_ok."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.355.AIM.27"
+ }
+]
