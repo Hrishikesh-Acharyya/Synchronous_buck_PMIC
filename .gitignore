@@ -103,3 +103,10 @@ tb/top/pmic_top/soak/*
 !tb/top/pmic_top/soak/all_events.csv
 !tb/top/pmic_top/soak/merged.dat
 !tb/top/pmic_top/soak/functional_coverage.xml
+
+# verif_automation/ (mutation testing, AI steps) exists only on the
+# AI_assisted_verification_addition branch. Its ignored output - build/,
+# mutation scratch trees - stays on disk after checking out this branch.
+/verif_automation/
+# Session handoff notes
+.ai-context/
