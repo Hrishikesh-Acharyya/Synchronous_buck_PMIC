@@ -1835,3 +1835,90 @@ async def fault_clear_first_byte(dut):
 
     await scoreboard_check(dut, model)
     await check_sva(dut, failures_before)
+
+
+# ADDR_TIME_2: timestamp_ms byte 2, two above ADDR_TIME_0
+ADDR_TIME_2 = ADDR_TIME_0 + 2
+
+
+@cocotb.test()
+async def time_2_first_byte_live_counter(dut):
+
+    """
+    Purpose: Closes gap group 1 (TIME_2 and TIME_1 first bytes, second round).
+             A read that STARTS at TIME_2 must return the live top byte of
+             timestamp_ms as its first byte: the snapshot is only taken on the
+             clock after rd_first. Each read follows a move of the counter,
+             so the old snapshot differs from the live counter in every byte,
+             and the three bytes of every value differ from each other, so a
+             bypass that is missing, reads the snapshot, or returns the middle
+             byte instead of the top one shows. Reads that start at TIME_1
+             repeat this for the middle byte with new values. a_time2_first_
+             byte_live and a_time1_first_byte_live compare the first byte at
+             rd_first; the burst is also compared with the model.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    # a first read leaves an old snapshot behind
+    await set_timestamp(dut, model, 0x1B2C3D)
+    await spi_read(dut, ADDR_STATUS, 1)
+
+    # (description, start address, new counter value)
+    first_byte_reads = [
+        ("TIME_2 first, counter moved",  ADDR_TIME_2, 0xB42DE7),
+        ("TIME_1 first, counter moved",  ADDR_TIME_1, 0x5DC81F),
+        ("TIME_2 first again",           ADDR_TIME_2, 0x71E4A9),
+        ("TIME_2 first, top bits high",  ADDR_TIME_2, 0xE9163C),
+    ]
+
+    for description, address, new_timestamp in first_byte_reads:
+        dut._log.info(f"time first byte: {description}")
+        await set_timestamp(dut, model, new_timestamp)
+        expected = model.predict_reads(address, 3)
+        time_read = await spi_read(dut, address, 3)
+        assert time_read == expected, \
+            f"{description}: DUT {[hex(b) for b in time_read]}, snapshot {[hex(b) for b in expected]}"
+
+    await scoreboard_check(dut, model)
+    await check_sva(dut, failures_before)
+
+
+@cocotb.test()
+async def control_flags_in_long_writes(dut):
+
+    """
+    Purpose: Closes gap group 1 (CONTROL bits 2 and 1). reg_file's read mux
+             depends on the address alone, so CONTROL is on rdata whenever the
+             host address is 0x41 - in a write too. No read transaction shows
+             a key armed or a CONTROL change pending, so bits 2 and 1 were
+             never non-zero. Three writes put them there:
+               - from the disable key 0x40: the key is taken and the address
+                 moves to 0x41 before the next byte lands, so bit 1 (the
+                 disable key armed) is high and bit 2 low
+               - from CONTROL 0x41, 128 bytes: the enable written at the start
+                 is still pending when the address wraps back to 0x41, so
+                 bit 2 (change pending) is high and bit 1 low
+               - the same frame ending in the disable key at 0x40: both
+                 high
+             a_control_flag_bits sees each one on the clock the address is
+             0x41. The model decides the outcome of every write and the
+             scoreboard compares every register after each.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    # (description, start address, data bytes)
+    long_writes = [
+        ("disable key taken, address at CONTROL", ADDR_DISABLE_KEY, [DISABLE_KEY, 0x01]),
+        ("enable pending, wrap to CONTROL",       ADDR_CONTROL,     [0x01] + [0x00] * 127),
+        ("enable pending and disable key armed",  ADDR_CONTROL,     [0x01] + [0x00] * 126 + [DISABLE_KEY]),
+    ]
+
+    for description, address, data in long_writes:
+        dut._log.info(f"control flags: {description}")
+        await spi_write(dut, address, data)
+        model.apply_write(address, data)
+        await scoreboard_check(dut, model)
+
+    await check_sva(dut, failures_before)
