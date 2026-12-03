@@ -442,6 +442,184 @@
     "fault_cause.209.AIM.77",
     "fault_cause.138.AIM.84"
    ]
+  },
+  {
+   "n": 27,
+   "kind": "closure",
+   "date": "2026-12-03",
+   "time": "17:48",
+   "commit": "ec52de2",
+   "uncommitted": false,
+   "scratch_run": "2026-12-03_174407_close_gaps",
+   "groups": 6,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "written": 6,
+   "needs_stimulus": 0,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-03_close_gaps_13"
+  },
+  {
+   "n": 28,
+   "kind": "closure_mutate",
+   "date": "2026-12-03",
+   "time": "17:55",
+   "commit": "ec52de2",
+   "uncommitted": false,
+   "scratch_run": "2026-12-03_174407_close_gaps",
+   "killed": [
+    "fault_cause.118.AIM.15",
+    "fault_cause.118.AIM.57",
+    "fault_cause.118.AIM.90",
+    "fault_cause.205.AIM.115",
+    "fault_cause.205.AIM.46",
+    "fault_cause.206.AIM.10",
+    "fault_cause.206.AIM.63",
+    "fault_cause.206.AIM.76",
+    "fault_cause.206.AIM.93",
+    "fault_cause.207.AIM.62",
+    "fault_cause.207.AIM.94",
+    "fault_cause.118.AIM.60",
+    "fault_cause.205.AIM.87",
+    "fault_cause.206.AIM.18",
+    "fault_cause.205.AIM.56",
+    "fault_cause.206.AIM.7",
+    "fault_cause.208.AIM.37",
+    "fault_cause.139.AIM.100",
+    "fault_cause.138.AIM.70",
+    "fault_cause.104.AIM.108",
+    "fault_cause.203.AIM.40",
+    "fault_cause.211.AIM.52",
+    "fault_cause.211.AIM.67",
+    "fault_cause.138.AIM.73",
+    "fault_cause.211.AIM.104",
+    "fault_cause.165.AIM.2",
+    "fault_cause.165.AIM.96",
+    "fault_cause.197.AIM.61",
+    "fault_cause.197.AIM.83",
+    "fault_cause.138.AIM.17",
+    "fault_cause.206.AIM.95"
+   ],
+   "alive": []
+  },
+  {
+   "n": 29,
+   "kind": "closure_mutate",
+   "date": "2026-12-03",
+   "time": "18:04",
+   "commit": "ec52de2",
+   "uncommitted": false,
+   "scratch_run": "2026-12-03_174407_close_gaps",
+   "killed": [
+    "fault_cause.118.AIM.15",
+    "fault_cause.118.AIM.57",
+    "fault_cause.118.AIM.90",
+    "fault_cause.205.AIM.115",
+    "fault_cause.205.AIM.46",
+    "fault_cause.206.AIM.10",
+    "fault_cause.206.AIM.63",
+    "fault_cause.206.AIM.76",
+    "fault_cause.206.AIM.93",
+    "fault_cause.207.AIM.62",
+    "fault_cause.207.AIM.94",
+    "fault_cause.118.AIM.60",
+    "fault_cause.205.AIM.87",
+    "fault_cause.206.AIM.18",
+    "fault_cause.205.AIM.56",
+    "fault_cause.206.AIM.7",
+    "fault_cause.208.AIM.37",
+    "fault_cause.139.AIM.100",
+    "fault_cause.138.AIM.70",
+    "fault_cause.104.AIM.108",
+    "fault_cause.203.AIM.40",
+    "fault_cause.211.AIM.52",
+    "fault_cause.211.AIM.67",
+    "fault_cause.138.AIM.73",
+    "fault_cause.211.AIM.104",
+    "fault_cause.165.AIM.2",
+    "fault_cause.165.AIM.96",
+    "fault_cause.197.AIM.61",
+    "fault_cause.197.AIM.83",
+    "fault_cause.138.AIM.17",
+    "fault_cause.206.AIM.95"
+   ],
+   "alive": []
+  },
+  {
+   "n": 30,
+   "kind": "closure_mutate",
+   "date": "2026-12-03",
+   "time": "18:11",
+   "commit": "ec52de2",
+   "uncommitted": false,
+   "scratch_run": "2026-12-03_174407_close_gaps",
+   "killed": [
+    "fault_cause.118.AIM.15",
+    "fault_cause.118.AIM.57",
+    "fault_cause.118.AIM.90",
+    "fault_cause.205.AIM.115",
+    "fault_cause.205.AIM.46",
+    "fault_cause.206.AIM.10",
+    "fault_cause.206.AIM.63",
+    "fault_cause.206.AIM.76",
+    "fault_cause.206.AIM.93",
+    "fault_cause.207.AIM.62",
+    "fault_cause.207.AIM.94",
+    "fault_cause.118.AIM.60",
+    "fault_cause.205.AIM.87",
+    "fault_cause.206.AIM.18",
+    "fault_cause.205.AIM.56",
+    "fault_cause.206.AIM.7",
+    "fault_cause.208.AIM.37",
+    "fault_cause.139.AIM.100",
+    "fault_cause.138.AIM.70",
+    "fault_cause.104.AIM.108",
+    "fault_cause.203.AIM.40",
+    "fault_cause.211.AIM.52",
+    "fault_cause.211.AIM.67",
+    "fault_cause.138.AIM.73",
+    "fault_cause.211.AIM.104",
+    "fault_cause.165.AIM.2",
+    "fault_cause.165.AIM.96",
+    "fault_cause.197.AIM.61",
+    "fault_cause.197.AIM.83",
+    "fault_cause.138.AIM.17",
+    "fault_cause.206.AIM.95"
+   ],
+   "alive": []
+  },
+  {
+   "n": 31,
+   "kind": "closure_promote",
+   "date": "2026-12-03",
+   "time": "18:11",
+   "commit": "ec52de2",
+   "uncommitted": true,
+   "scratch_run": "2026-12-03_174407_close_gaps",
+   "files": [
+    "tb/telemetry/fault_cause_tb.sv"
+   ]
+  },
+  {
+   "n": 32,
+   "kind": "mutation",
+   "date": "2026-12-03",
+   "time": "18:16",
+   "commit": "ec52de2",
+   "uncommitted": true,
+   "scope": "ids fault_cause.104.AIM.108,fault_cause.118.AIM.15,fault_cause.118.AIM.57,fault_cause.118.AIM.60,fault_cause.118.AIM.90,fault_cause.138.AIM.17,fault_cause.138.AIM.70,fault_cause.138.AIM.73,fault_cause.139.AIM.100,fault_cause.165.AIM.2,fault_cause.165.AIM.96,fault_cause.197.AIM.61,fault_cause.197.AIM.83,fault_cause.203.AIM.40,fault_cause.205.AIM.115,fault_cause.205.AIM.46,fault_cause.205.AIM.56,fault_cause.205.AIM.87,fault_cause.206.AIM.10,fault_cause.206.AIM.18,fault_cause.206.AIM.63,fault_cause.206.AIM.7,fault_cause.206.AIM.76,fault_cause.206.AIM.93,fault_cause.206.AIM.95,fault_cause.207.AIM.62,fault_cause.207.AIM.94,fault_cause.208.AIM.37,fault_cause.211.AIM.104,fault_cause.211.AIM.52,fault_cause.211.AIM.67",
+   "mutants": 31,
+   "counts": {
+    "killed": 31
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_fault_cause": 27.687662601470947
+   }
   }
  ],
  "mutants": {
@@ -477,6 +655,19 @@
     {
      "run": 16,
      "status": "survived"
+    },
+    {
+     "run": 32,
+     "status": "killed",
+     "detail": "assertion a_read_clears +1",
+     "killed_by": {
+      "assertions": [
+       "a_read_clears",
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -626,6 +817,18 @@
     {
      "run": 16,
      "status": "survived"
+    },
+    {
+     "run": 32,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -713,6 +916,18 @@
     {
      "run": 16,
      "status": "survived"
+    },
+    {
+     "run": 32,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -854,6 +1069,18 @@
     {
      "run": 16,
      "status": "survived"
+    },
+    {
+     "run": 32,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -920,6 +1147,18 @@
     {
      "run": 16,
      "status": "survived"
+    },
+    {
+     "run": 32,
+     "status": "killed",
+     "detail": "assertion a_time_moves_by_known_path",
+     "killed_by": {
+      "assertions": [
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -953,6 +1192,18 @@
     {
      "run": 16,
      "status": "survived"
+    },
+    {
+     "run": 32,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1470,6 +1721,18 @@
     {
      "run": 16,
      "status": "survived"
+    },
+    {
+     "run": 32,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1557,6 +1820,19 @@
     {
      "run": 16,
      "status": "survived"
+    },
+    {
+     "run": 32,
+     "status": "killed",
+     "detail": "assertion a_hold_when_stopped +1",
+     "killed_by": {
+      "assertions": [
+       "a_hold_when_stopped",
+       "a_time_at_episode_start"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1725,6 +2001,18 @@
     {
      "run": 16,
      "status": "survived"
+    },
+    {
+     "run": 32,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1894,6 +2182,19 @@
     {
      "run": 16,
      "status": "survived"
+    },
+    {
+     "run": 32,
+     "status": "killed",
+     "detail": "assertion a_hold_when_stopped +1",
+     "killed_by": {
+      "assertions": [
+       "a_hold_when_stopped",
+       "a_time_at_episode_start"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -2014,6 +2315,18 @@
     {
      "run": 16,
      "status": "survived"
+    },
+    {
+     "run": 32,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -2047,6 +2360,18 @@
     {
      "run": 16,
      "status": "survived"
+    },
+    {
+     "run": 32,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -2135,6 +2460,18 @@
     {
      "run": 16,
      "status": "survived"
+    },
+    {
+     "run": 32,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -2168,6 +2505,18 @@
     {
      "run": 16,
      "status": "survived"
+    },
+    {
+     "run": 32,
+     "status": "killed",
+     "detail": "assertion a_read_clears",
+     "killed_by": {
+      "assertions": [
+       "a_read_clears"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -2201,6 +2550,18 @@
     {
      "run": 16,
      "status": "survived"
+    },
+    {
+     "run": 32,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -2234,6 +2595,18 @@
     {
      "run": 16,
      "status": "survived"
+    },
+    {
+     "run": 32,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -2348,6 +2721,19 @@
     {
      "run": 16,
      "status": "survived"
+    },
+    {
+     "run": 32,
+     "status": "killed",
+     "detail": "assertion a_hold_when_stopped +1",
+     "killed_by": {
+      "assertions": [
+       "a_hold_when_stopped",
+       "a_time_at_episode_start"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -2435,6 +2821,18 @@
     {
      "run": 16,
      "status": "survived"
+    },
+    {
+     "run": 32,
+     "status": "killed",
+     "detail": "assertion a_time_moves_by_known_path",
+     "killed_by": {
+      "assertions": [
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -2522,6 +2920,18 @@
     {
      "run": 16,
      "status": "survived"
+    },
+    {
+     "run": 32,
+     "status": "killed",
+     "detail": "assertion a_time_moves_by_known_path",
+     "killed_by": {
+      "assertions": [
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -2598,6 +3008,18 @@
     {
      "run": 16,
      "status": "survived"
+    },
+    {
+     "run": 32,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -2767,6 +3189,19 @@
     {
      "run": 16,
      "status": "survived"
+    },
+    {
+     "run": 32,
+     "status": "killed",
+     "detail": "assertion a_read_clears +1",
+     "killed_by": {
+      "assertions": [
+       "a_read_clears",
+       "a_time_at_episode_start"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -2882,6 +3317,18 @@
     {
      "run": 16,
      "status": "survived"
+    },
+    {
+     "run": 32,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -2970,6 +3417,18 @@
     {
      "run": 16,
      "status": "survived"
+    },
+    {
+     "run": 32,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -3057,6 +3516,18 @@
     {
      "run": 16,
      "status": "survived"
+    },
+    {
+     "run": 32,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -3090,6 +3561,18 @@
     {
      "run": 16,
      "status": "survived"
+    },
+    {
+     "run": 32,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -3123,6 +3606,18 @@
     {
      "run": 16,
      "status": "survived"
+    },
+    {
+     "run": 32,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -3156,6 +3651,18 @@
     {
      "run": 16,
      "status": "survived"
+    },
+    {
+     "run": 32,
+     "status": "killed",
+     "detail": "assertion a_read_clears",
+     "killed_by": {
+      "assertions": [
+       "a_read_clears"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -3248,6 +3755,18 @@
     {
      "run": 16,
      "status": "survived"
+    },
+    {
+     "run": 32,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -3363,6 +3882,18 @@
     {
      "run": 16,
      "status": "survived"
+    },
+    {
+     "run": 32,
+     "status": "killed",
+     "detail": "assertion a_hold_when_stopped",
+     "killed_by": {
+      "assertions": [
+       "a_hold_when_stopped"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -3477,6 +4008,19 @@
     {
      "run": 16,
      "status": "survived"
+    },
+    {
+     "run": 32,
+     "status": "killed",
+     "detail": "assertion a_hold_when_stopped +1",
+     "killed_by": {
+      "assertions": [
+       "a_hold_when_stopped",
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -3673,6 +4217,18 @@
     {
      "run": 16,
      "status": "survived"
+    },
+    {
+     "run": 32,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [

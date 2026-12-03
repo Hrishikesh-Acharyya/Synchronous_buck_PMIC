@@ -1,0 +1,199 @@
+[
+ {
+  "group": 1,
+  "missing": "no test raises two causes on the same clock: each cause is recorded alone, so a cause masked by another live cause goes unseen; needs simultaneous pairs of causes with every bit checked",
+  "decision_run": 18,
+  "mutants": [
+   {
+    "id": "fault_cause.118.AIM.15",
+    "operator": "AIM",
+    "description": "OVP inference is suppressed while an overcurrent window trip is live, on the assumption that the latch trip then belongs to the overcurrent"
+   },
+   {
+    "id": "fault_cause.118.AIM.57",
+    "operator": "AIM",
+    "description": "OVP inference is suppressed while UVLO is live, on the assumption that the SCR readback is not trustworthy during a brown-out"
+   },
+   {
+    "id": "fault_cause.118.AIM.90",
+    "operator": "AIM",
+    "description": "OVP inference is suppressed while OTP is live, as if the over-temperature comparator were a third trip source of the shared protection latch"
+   },
+   {
+    "id": "fault_cause.205.AIM.115",
+    "operator": "AIM",
+    "description": "OTP is not recorded while the protection latch reads back set, on the belief that a latched converter is no longer heating the board, so any over-temperature then is not part of the fault"
+   },
+   {
+    "id": "fault_cause.205.AIM.46",
+    "operator": "AIM",
+    "description": "OTP is recorded only when UVLO is not live, as if a brown-out made the OTP reading unreliable and UVLO took precedence"
+   },
+   {
+    "id": "fault_cause.206.AIM.10",
+    "operator": "AIM",
+    "description": "Causes are captured through a priority chain, one per clock, instead of independently accumulated"
+   },
+   {
+    "id": "fault_cause.206.AIM.63",
+    "operator": "AIM",
+    "description": "UVLO is not recorded while the protection latch reads back set, on the belief that an input droop after a latch trip is caused by the trip"
+   },
+   {
+    "id": "fault_cause.206.AIM.76",
+    "operator": "AIM",
+    "description": "UVLO is not recorded while an overcurrent window trip is live, on the belief that an input droop under overcurrent is caused by the load current"
+   },
+   {
+    "id": "fault_cause.206.AIM.93",
+    "operator": "AIM",
+    "description": "UVLO is not recorded while OTP is live, as if over-temperature outranked and explained a simultaneous input brown-out"
+   },
+   {
+    "id": "fault_cause.207.AIM.62",
+    "operator": "AIM",
+    "description": "The OVERCURRENT bit is not recorded while an OVP is inferred, on the belief that a window trip during an analog overvoltage is only a consequence of the overshoot"
+   },
+   {
+    "id": "fault_cause.207.AIM.94",
+    "operator": "AIM",
+    "description": "The OVERCURRENT bit is not recorded while UVLO is live, on the belief that a window trip during a brown-out is only the input-current surge the droop causes"
+   }
+  ]
+ },
+ {
+  "group": 2,
+  "missing": "no test adds a cause after another is already recorded in the orders that matter (UVLO second, a lower-priority cause after a higher one, OVP after any cause); needs causes arriving in several orders, each checked to be added",
+  "decision_run": 19,
+  "mutants": [
+   {
+    "id": "fault_cause.118.AIM.60",
+    "operator": "AIM",
+    "description": "OVP is inferred only into an empty record, on the belief that an analog latch trip after any other recorded cause must be a consequence of that cause"
+   },
+   {
+    "id": "fault_cause.205.AIM.87",
+    "operator": "AIM",
+    "description": "The bit-position priority is applied to recording: once a higher-priority cause is recorded, every lower-priority cause is dropped as its consequence, instead of all causes being OR-accumulated"
+   },
+   {
+    "id": "fault_cause.206.AIM.18",
+    "operator": "AIM",
+    "description": "UVLO is recorded only as the first cause of an episode; a UVLO that follows another recorded cause is treated as a consequence and dropped"
+   }
+  ]
+ },
+ {
+  "group": 3,
+  "missing": "no cause is raised during soft start: OTP, UVLO and OVP captured in S_SS, the episode stamp from S_SS and a second cause in S_SS are untested; needs causes in S_SS with fault_reg and fault_time checked",
+  "decision_run": 20,
+  "mutants": [
+   {
+    "id": "fault_cause.205.AIM.56",
+    "operator": "AIM",
+    "description": "OTP is recorded only in S_RUN, on the assumption that the board can only overheat under regulated load current, so an over-temperature during soft start is forgotten"
+   },
+   {
+    "id": "fault_cause.206.AIM.7",
+    "operator": "AIM",
+    "description": "UVLO is recorded only in S_RUN; a UVLO that interrupts soft start is forgotten"
+   },
+   {
+    "id": "fault_cause.208.AIM.37",
+    "operator": "AIM",
+    "description": "OVP is recorded only in S_RUN, on the assumption that overvoltage can only occur once the output is regulated, so an OVP overshoot during soft start is not recorded"
+   },
+   {
+    "id": "fault_cause.139.AIM.100",
+    "operator": "AIM",
+    "description": "UVLO opens an episode only in S_RUN: a Vin dip during soft start is treated as inrush sag and does not stamp fault_time, although the accumulator still records it"
+   },
+   {
+    "id": "fault_cause.138.AIM.70",
+    "operator": "AIM",
+    "description": "Each soft-start retry is treated as a new episode: a cause captured during S_SS re-stamps fault_time even when the record already holds causes"
+   }
+  ]
+ },
+ {
+  "group": 4,
+  "missing": "nothing is raised while the converter is stopped: the header says a fault asserting while stopped is not captured and the record holds until read, but no test raises latch_state, latch_assert or OTP (or lets OTP clear) with the converter stopped and checks fault_reg and fault_time stay as they were",
+  "decision_run": 21,
+  "mutants": [
+   {
+    "id": "fault_cause.104.AIM.108",
+    "operator": "AIM",
+    "description": "The capture gate is held open while the protection latch reads back set, so that the analog OVP trip that stops the converter is sure to be recorded"
+   },
+   {
+    "id": "fault_cause.203.AIM.40",
+    "operator": "AIM",
+    "description": "The capture gate is held open while the CPLD's latch trip is asserted, so the trip that stops the converter is sure to be seen. Because latch_assert is held until reset, the gate never closes after a latch trip."
+   },
+   {
+    "id": "fault_cause.211.AIM.52",
+    "operator": "AIM",
+    "description": "OVP is recorded even while the converter is stopped, on the assumption that the analog comparator can trip the latch at any time and should always be logged"
+   },
+   {
+    "id": "fault_cause.211.AIM.67",
+    "operator": "AIM",
+    "description": "The LATCH_ASSERT bit bypasses the capture gate on the assumption that the CPLD's latch trip is always worth logging. It is recorded even while the converter is stopped, unlike every other cause."
+   },
+   {
+    "id": "fault_cause.138.AIM.73",
+    "operator": "AIM",
+    "description": "Episode start lets the latch causes (inferred OVP and latch_assert) bypass the capture gate, on the belief that a latch trip always marks an episode, while the accumulator still gates them, so the two blocks disagree once the converter has stopped"
+   },
+   {
+    "id": "fault_cause.211.AIM.104",
+    "operator": "AIM",
+    "description": "Once the converter has stopped, the OTP bit is withdrawn as soon as the board cools, as if a self-clearing over-temperature should clear its own record before the next start"
+   }
+  ]
+ },
+ {
+  "group": 5,
+  "missing": "host reads are only tested while running with causes gone: a read on the clock the first cause is captured, a read while stopped, and a read of an empty record with a cause live are untested",
+  "decision_run": 22,
+  "mutants": [
+   {
+    "id": "fault_cause.165.AIM.2",
+    "operator": "AIM",
+    "description": "fault_time capture takes priority over its clear-on-read, the opposite of fault_reg"
+   },
+   {
+    "id": "fault_cause.165.AIM.96",
+    "operator": "AIM",
+    "description": "A host read clears fault_time only while the converter is in S_SS or S_RUN. A read after a shutdown clears fault_reg but leaves the old episode start time."
+   },
+   {
+    "id": "fault_cause.197.AIM.61",
+    "operator": "AIM",
+    "description": "A host read clears fault_reg only while the converter is running, so the cause of a shutdown cannot be read away until the converter restarts"
+   },
+   {
+    "id": "fault_cause.197.AIM.83",
+    "operator": "AIM",
+    "description": "A host read clears fault_reg only when the record is non-empty, on the belief that an empty record has nothing to clear, so a cause live on the read clock is captured through the read instead of losing to the clear"
+   }
+  ]
+ },
+ {
+  "group": 6,
+  "missing": "an episode opened by OVP alone and a UVLO record surviving a later soft start are untested; needs an OVP-only record followed by a second cause (fault_time held), and a restart after a recorded UVLO",
+  "decision_run": 23,
+  "mutants": [
+   {
+    "id": "fault_cause.138.AIM.17",
+    "operator": "AIM",
+    "description": "The record is judged empty from the four lower cause bits only; a recorded OVP does not count as an open episode"
+   },
+   {
+    "id": "fault_cause.206.AIM.95",
+    "operator": "AIM",
+    "description": "The UVLO bit is withdrawn during soft start once Vin is back. A restart after a recovered brown-out is taken to mean the UVLO was a routine power cycle and not a fault."
+   }
+  ]
+ }
+]
