@@ -156,6 +156,7 @@ Survivors: 16 - 5 decided equivalent, 6 accepted, 5 a gap still to close, **0 no
 | 23 | 2026-12-03 17:38 | 7688ab4 + | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-03_173528_close_gaps: 1 gap groups, 1 with a checker, 0 needing stimulus; gate FAILED; `ai_runs/2026-12-03_close_gaps_11` |
 | 24 | 2026-12-03 17:41 | 7688ab4 + | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-03_173819_close_gaps: 1 gap groups, 1 with a checker, 0 needing stimulus; gate FAILED; `ai_runs/2026-12-03_close_gaps_12` |
 | 25 | 2026-12-03 17:42 | 7688ab4 + | mutation run - ids strike_counter.63.BDL.1,strike_counter.63.CSK.1,strike_counter.65.CST.1,strike_counter.65.SDL.1,strike_counter.66.CST.1,strike_counter.66.SDL.1,strike_counter.165.CSK.1,strike_counter.167.CST.1,strike_counter.167.SDL.1,strike_counter.143.AIM.34,strike_counter.140.AIM.29 | 11 mutants: 6 killed, 5 survived; score 54.5% |
+| 26 | 2026-12-03 17:43 | 7841dce + | mutation run - ids strike_counter.63.BDL.1,strike_counter.63.CSK.1,strike_counter.65.CST.1,strike_counter.65.SDL.1,strike_counter.143.AIM.34,strike_counter.140.AIM.29 | 6 mutants: 6 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -215,12 +216,12 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | Mutant | The edit | Outcomes | Killed by |
 |---|---|---|---|
 | `strike_counter.54.EDG.1` | posedge clk -> negedge clk | 8:killed | a_strike_per_entry, a_last_strike_trips |
-| `strike_counter.63.BDL.1` | empty the 2-statement body of the if at line 63 | 8:survived 19:survived 25:killed | a_entry_after_release, a_strike_per_entry |
-| `strike_counter.63.CSK.1` | if (!rst_n) -> if (1'b0): never taken | 8:survived 19:survived 25:killed | a_entry_after_release, a_strike_per_entry |
+| `strike_counter.63.BDL.1` | empty the 2-statement body of the if at line 63 | 8:survived 19:survived 25:killed 26:killed | a_entry_after_release, a_strike_per_entry |
+| `strike_counter.63.CSK.1` | if (!rst_n) -> if (1'b0): never taken | 8:survived 19:survived 25:killed 26:killed | a_entry_after_release, a_strike_per_entry |
 | `strike_counter.63.CSK.2` | if (!rst_n) -> if (1'b1): always taken | 8:killed | a_level_moves_by_known_path, a_latch_earned +1 |
 | `strike_counter.63.UOD.1` | drop the '!' before rst_n | 8:killed | a_level_moves_by_known_path, a_latch_earned +1 |
-| `strike_counter.65.CST.1` | 0 -> 1 | 8:survived 19:killed 25:killed | a_entry_after_release, a_strike_per_entry |
-| `strike_counter.65.SDL.1` | delete 'hiccup_active_d <= 0;' | 8:survived 19:survived 25:killed | a_entry_after_release, a_strike_per_entry |
+| `strike_counter.65.CST.1` | 0 -> 1 | 8:survived 19:killed 25:killed 26:killed | a_entry_after_release, a_strike_per_entry |
+| `strike_counter.65.SDL.1` | delete 'hiccup_active_d <= 0;' | 8:survived 19:survived 25:killed 26:killed | a_entry_after_release, a_strike_per_entry |
 | `strike_counter.66.CST.1` | 0 -> 1 | 8:survived 19:survived 25:survived |  |
 | `strike_counter.66.SDL.1` | delete 'pwm_sync_d <= 0;' | 8:survived 19:survived 25:survived |  |
 | `strike_counter.69.EDL.1` | delete the else branch at line 69 | 8:killed | a_level_moves_by_known_path, a_latch_earned +1 |
@@ -310,7 +311,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `strike_counter.140.AIM.11` | The strike clear waits for the next switching-cycle boundary after the clean run completes, instead of happening on the next clock | 8:killed | a_clean_run_clears |
 | `strike_counter.140.AIM.16` | The pre-increment -1 used by the latch test is copied into the clean-run clear, so strikes are forgiven one switching cycle before the clean run is complete | 8:killed | a_clear_earned, a_level_moves_by_known_path |
 | `strike_counter.140.AIM.28` | The strike clear fires when the clean count is at or above clean_run_target, while the clean-run counter itself saturates only on an exact match | 8:survived |  |
-| `strike_counter.140.AIM.29` | A window_trip on the clock the clean run completes cancels the strike forgiveness, although the run had already earned it | 8:survived 19:killed 25:killed | a_forgiven_despite_trip, a_clean_run_clears |
+| `strike_counter.140.AIM.29` | A window_trip on the clock the clean run completes cancels the strike forgiveness, although the run had already earned it | 8:survived 19:killed 25:killed 26:killed | a_forgiven_despite_trip, a_clean_run_clears |
 | `strike_counter.140.AIM.33` | The strike clear tries to anticipate the clean-run counter reaching its target on the switching-cycle boundary, instead of waiting for the counter to actually hold clean_run_target | 8:killed | a_clear_earned, a_level_moves_by_known_path |
 | `strike_counter.140.CSK.1` | if (clean_counter == clean_run_target) -> if (1'b1): always taken | 8:killed | a_clear_earned, a_level_moves_by_known_path |
 | `strike_counter.140.EDL.1` | delete the else branch at line 140 | 8:killed | a_clean_run_clears |
@@ -319,7 +320,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `strike_counter.142.AIM.26` | A completed clean run sets the strike count back to one strike, treated wrongly as the base cool-down level, instead of clearing it to no strikes. | 8:killed | a_clean_run_clears, a_level_moves_by_known_path |
 | `strike_counter.142.CST.1` | '0 -> '1 | 8:killed | a_clean_run_clears, a_level_moves_by_known_path |
 | `strike_counter.142.SDL.1` | delete 'strike_level <= '0;' | 8:killed | a_clean_run_clears |
-| `strike_counter.143.AIM.34` | A completed clean run clears latch_assert along with the strike count, as though forgiveness reset the whole protection state, although latch_assert is meant to be set-only and cleared by rst_n alone | 8:survived 19:killed 25:killed | a_latch_held, a_latch_survives_clean_run |
+| `strike_counter.143.AIM.34` | A completed clean run clears latch_assert along with the strike count, as though forgiveness reset the whole protection state, although latch_assert is meant to be set-only and cleared by rst_n alone | 8:survived 19:killed 25:killed 26:killed | a_latch_held, a_latch_survives_clean_run |
 | `strike_counter.144.AIM.5` | The latch also trips on the strike level alone, outside a hiccup entry | 8:killed | a_latch_earned |
 | `strike_counter.150.EDG.1` | posedge clk -> negedge clk | 8:killed | a_clear_earned, a_level_moves_by_known_path |
 | `strike_counter.165.CSK.1` | if (!rst_n) -> if (1'b0): never taken | 8:survived 19:survived 25:survived |  |

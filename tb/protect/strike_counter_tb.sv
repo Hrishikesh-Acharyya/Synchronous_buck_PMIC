@@ -617,7 +617,7 @@ initial begin
 
     set_state(1'b1, 1'b0);
     repeat (2) @(posedge clk);
-    rst_n = 1'b1;
+    #(DRIVE_OFFSET_NS) rst_n = 1'b1;
     #1;
     rst_n = 1'b0;
     repeat (2) @(posedge clk);
