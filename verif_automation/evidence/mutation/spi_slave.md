@@ -10,7 +10,7 @@
 | AI-written | 67 | 65 | 0 | 0 | 0 | 2 | 0 | 0 | 97.0% |
 | all | 657 | 564 | 49 | 0 | 0 | 44 | 0 | 0 | 93.3% |
 
-Survivors: 44 - 38 decided equivalent, 0 accepted, 6 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 99.0%.
+Survivors: 44 - 43 decided equivalent, 1 accepted, 0 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 100.0%.
 
 ## Survivors (44)
 
@@ -125,6 +125,7 @@ Survivors: 44 - 38 decided equivalent, 0 accepted, 6 a gap still to close, **0 n
 - after: `else if (cs_n) begin`
 - AI judgement (step 10): **plausible**, medium confidence - Clearing on cs_n high instead of the cs_fall pulse means a sck_rise in the cs_fall cycle is counted instead of cleared. bit_count and byte_count then start off by one.
 - designer's decision (step 14): **gap** - framing corners untested: an SCK edge on the same clock as a CS edge, SCK activity while CS is high, a transaction longer than 15 bytes, and the SCK-idle timeout checked to the clock and with SCK stalled high
+- designer's decision (step 35): **equivalent** - cs_fall -> cs_n / cs_rise only changes behaviour when an SCK edge lands on the same clock as a CS edge; a_cs_moves_with_sck_low forbids that on the bus, and every counter, held_valid, rw and the CRC are cleared by the CS fall before the first SCK edge of a frame either way
 
 ### `spi_slave.407.CST.1` - 7'h00 -> 7'h1
 
@@ -188,6 +189,7 @@ Survivors: 44 - 38 decided equivalent, 0 accepted, 6 a gap still to close, **0 n
 - after: `if (cs_n) begin`
 - AI judgement (step 10): **plausible**, medium confidence - Gating on cs_n high changes line 431: the cs_fall cycle is no longer exclusive. A byte_done in the cs_rise cycle (sck_rise coinciding with CS rising, which the header does not rule out) is now skipped, dropping a wr_en release or an address increment.
 - designer's decision (step 14): **gap** - framing corners untested: an SCK edge on the same clock as a CS edge, SCK activity while CS is high, a transaction longer than 15 bytes, and the SCK-idle timeout checked to the clock and with SCK stalled high
+- designer's decision (step 35): **equivalent** - cs_fall -> cs_n / cs_rise only changes behaviour when an SCK edge lands on the same clock as a CS edge; a_cs_moves_with_sck_low forbids that on the bus, and every counter, held_valid, rw and the CRC are cleared by the CS fall before the first SCK edge of a frame either way
 
 ### `spi_slave.431.SIB.2` - cs_fall -> cs_rise
 
@@ -195,6 +197,7 @@ Survivors: 44 - 38 decided equivalent, 0 accepted, 6 a gap still to close, **0 n
 - after: `if (cs_rise) begin`
 - AI judgement (step 10): **plausible**, medium confidence - Clearing held_valid and rw on cs_rise rather than cs_fall changes which cycles run the byte_done branch. A byte_done coinciding with cs_rise or cs_fall is handled differently, which can change wr_en or addr.
 - designer's decision (step 14): **gap** - framing corners untested: an SCK edge on the same clock as a CS edge, SCK activity while CS is high, a transaction longer than 15 bytes, and the SCK-idle timeout checked to the clock and with SCK stalled high
+- designer's decision (step 35): **equivalent** - cs_fall -> cs_n / cs_rise only changes behaviour when an SCK edge lands on the same clock as a CS edge; a_cs_moves_with_sck_low forbids that on the bus, and every counter, held_valid, rw and the CRC are cleared by the CS fall before the first SCK edge of a frame either way
 
 ### `spi_slave.477.EDG.1` - posedge clk -> negedge clk
 
@@ -202,6 +205,7 @@ Survivors: 44 - 38 decided equivalent, 0 accepted, 6 a gap still to close, **0 n
 - after: `always_ff @(negedge clk or negedge rst_n) begin`
 - AI judgement (step 10): **plausible**, medium confidence - The CRC block moves to the falling clk edge, so crc is updated half a cycle early. If sck_rise and cs_rise share a cycle, the line 779 check sees the updated crc and the result can differ.
 - designer's decision (step 14): **gap** - framing corners untested: an SCK edge on the same clock as a CS edge, SCK activity while CS is high, a transaction longer than 15 bytes, and the SCK-idle timeout checked to the clock and with SCK stalled high
+- designer's decision (step 36): **equivalent** - moving the CRC flop to the falling clk edge changes nothing the rest of the design sees: its inputs are registered on the rising edge, so the value is settled one half-cycle early and identical at the next rising edge where integrity_ok is sampled
 
 ### `spi_slave.497.CSK.1` - if (!rst_n) -> if (1'b0): never taken
 
@@ -230,6 +234,7 @@ Survivors: 44 - 38 decided equivalent, 0 accepted, 6 a gap still to close, **0 n
 - after: `else if (cs_n) begin`
 - AI judgement (step 10): **plausible**, medium confidence - crc is now cleared whenever cs_n is high instead of on the cs_fall pulse. If sck_rise coincides with cs_fall, the original ignores that bit but the mutant folds it into crc, so CRC and integrity_ok can differ.
 - designer's decision (step 14): **gap** - framing corners untested: an SCK edge on the same clock as a CS edge, SCK activity while CS is high, a transaction longer than 15 bytes, and the SCK-idle timeout checked to the clock and with SCK stalled high
+- designer's decision (step 35): **equivalent** - cs_fall -> cs_n / cs_rise only changes behaviour when an SCK edge lands on the same clock as a CS edge; a_cs_moves_with_sck_low forbids that on the bus, and every counter, held_valid, rw and the CRC are cleared by the CS fall before the first SCK edge of a frame either way
 
 ### `spi_slave.546.CST.1` - 8'h00 -> 8'h1
 
@@ -293,6 +298,7 @@ Survivors: 44 - 38 decided equivalent, 0 accepted, 6 a gap still to close, **0 n
 - after: `rd_first = sck_fall && (spi_state == S_TURN) && (bit_count == 3'd7) && !sck_timeout;`
 - AI judgement (step 10): **plausible**, medium confidence - sck_timeout is a registered pulse one clock after the silent period. If sck_fall at bit_count 7 in S_TURN lands in that same cycle, the original asserts rd_first and the mutant suppresses it.
 - designer's decision (step 14): **gap** - framing corners untested: an SCK edge on the same clock as a CS edge, SCK activity while CS is high, a transaction longer than 15 bytes, and the SCK-idle timeout checked to the clock and with SCK stalled high
+- designer's decision (step 37): **accepted** - differs only when the last turnaround SCK fall lands on the exact clock the SCK-idle timeout fires; that frame is already going to S_DEAD, and the mutant drops the read start there - the safer way. Killing it needs a clock-exact stall test
 
 ### `spi_slave.683.CST.1` - 0 -> 1
 
@@ -360,6 +366,9 @@ Survivors: 44 - 38 decided equivalent, 0 accepted, 6 a gap still to close, **0 n
 | 32 | 2026-12-03 21:00 | d6c1ad1 + | gap mutants run against the new checkers (scratch) | scratch run 2026-12-03_205337_close_gaps: killed spi_slave.170.CSK.1, spi_slave.172.SDL.1, spi_slave.172.CST.1, spi_slave.680.CSK.1, spi_slave.680.BDL.1, spi_slave.682.SDL.1, spi_slave.682.CST.1; still alive none |
 | 33 | 2026-12-03 21:00 | d6c1ad1 + | designer promoted the new checkers | scratch run 2026-12-03_205337_close_gaps: sva/telemetry/spi_slave_sva.sv, tb/telemetry/host_if/test_host_if.py |
 | 34 | 2026-12-03 21:02 | d6c1ad1 + | mutation run - ids spi_slave.170.CSK.1,spi_slave.172.SDL.1,spi_slave.172.CST.1,spi_slave.680.CSK.1,spi_slave.680.BDL.1,spi_slave.682.SDL.1,spi_slave.682.CST.1 | 7 mutants: 7 killed; score 100.0% |
+| 35 | 2026-12-03 21:22 | a627e66 | designer's decision: equivalent | spi_slave.344.SIB.1, spi_slave.431.SIB.1, spi_slave.431.SIB.2, spi_slave.502.SIB.1 - cs_fall -> cs_n / cs_rise only changes behaviour when an SCK edge lands on the same clock as a CS edge; a_cs_moves_with_sck_low forbids that on the bus, and every counter, held_valid, rw and the CRC are cleared by the CS fall before the first SCK edge of a frame either way |
+| 36 | 2026-12-03 21:22 | a627e66 | designer's decision: equivalent | spi_slave.477.EDG.1 - moving the CRC flop to the falling clk edge changes nothing the rest of the design sees: its inputs are registered on the rising edge, so the value is settled one half-cycle early and identical at the next rising edge where integrity_ok is sampled |
+| 37 | 2026-12-03 21:22 | a627e66 | designer's decision: accepted | spi_slave.624.AIM.18 - differs only when the last turnaround SCK fall lands on the exact clock the SCK-idle timeout fires; that frame is already going to S_DEAD, and the mutant drops the read start there - the safer way. Killing it needs a clock-exact stall test |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
