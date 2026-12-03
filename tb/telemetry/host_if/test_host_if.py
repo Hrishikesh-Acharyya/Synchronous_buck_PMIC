@@ -1638,3 +1638,200 @@ async def reset_with_sck_high(dut):
     await ai_cs_low_aftermath(dut, "reset with SCK held high")
 
     await check_sva(dut, failures_before)
+
+
+# ==============================================================================
+# AI-written tests - gap closure: groups 1 of the reg_file gap decisions
+#
+# What this section holds: tests written by the gap-closure agent, not by the
+#                   designer. Everything above this block is the designer's
+#                   and is unchanged. Each test below closes part of gap group
+#                   1 found by mutation testing of reg_file, drives it through
+#                   the top-level ports only, and ends in check_sva like the
+#                   designer's tests:
+#                     group 1 - status_flags_in_long_writes: a write long
+#                               enough to wrap the 7-bit address back to 0x10
+#                               with the write key armed, or a CONTROL change
+#                               pending, so STATUS bits 6 and 5 are seen
+#                               where the flags differ
+#                             - time_first_byte_live_counter: first-byte reads
+#                               of TIME_0 and TIME_1 with a stale snapshot
+#                             - bus_err_high_byte: the bus-error count above 255
+#                             - fault_clear_first_byte: 0x20 as the first byte
+#                               of one-byte and longer reads
+# ==============================================================================
+
+# ADDR_TIME_1: timestamp_ms byte 1, one above ADDR_TIME_0
+ADDR_TIME_1 = ADDR_TIME_0 + 1
+
+
+@cocotb.test()
+async def status_flags_in_long_writes(dut):
+
+    """
+    Purpose: Closes gap group 1 (STATUS bits 6 and 5). reg_file's read mux
+             depends on the address alone, so STATUS is on rdata whenever the
+             host address passes 0x10 - during a write too, once the 7-bit
+             address has wrapped past 0x7F. Three long writes put a flag in
+             play at that moment, which no read transaction can (keys and
+             pending CONTROL changes never survive into a read):
+               - from the write key 0x4F, key armed, 0x10 reached 66 bytes
+                 later: STATUS bit 6 must stay 0 (only the DISABLE key shows
+                 there)
+               - from the disable key 0x40 then CONTROL = 0: a disable is
+                 pending, spi_enable is still 1: bit 5 must read the live 1
+               - from CONTROL = 1 while spi_enable is 0 (the commit of the
+                 write before): an enable is pending, bit 5 must read the
+                 live 0
+             a_status_flag_bits sees each one on the clock the address is 0x10.
+             The model decides the outcome of every write and the scoreboard
+             compares every register after each.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    # span_to_0x14: zero bytes from 0x00 on up to 0x14, STATUS (0x10) in the middle
+    span_to_0x14 = [0x00] * 21
+
+    # (description, start address, data bytes)
+    long_writes = [
+        ("write key armed, wrap to STATUS",   ADDR_WRITE_KEY,   [WRITE_KEY] + [0x00] * 48 + span_to_0x14),
+        ("disable pending, wrap to STATUS",   ADDR_DISABLE_KEY, [DISABLE_KEY, 0x00] + [0x00] * 62 + span_to_0x14),
+        ("enable pending, wrap to STATUS",    ADDR_CONTROL,     [0x01] + [0x00] * 62 + span_to_0x14),
+    ]
+
+    for description, address, data in long_writes:
+        dut._log.info(f"status flags: {description}")
+        await spi_write(dut, address, data)
+        model.apply_write(address, data)
+        await scoreboard_check(dut, model)
+
+    await check_sva(dut, failures_before)
+
+
+@cocotb.test()
+async def time_first_byte_live_counter(dut):
+
+    """
+    Purpose: Closes gap group 1 (first-byte TIME reads). On rd_first the
+             snapshot has not been taken yet, so the first byte of a TIME_0 or
+             TIME_1 read must come from the live counter, not from the old
+             snapshot. Each read follows a move of timestamp_ms, so the old
+             snapshot differs from the live counter in every byte, and the
+             counter bytes are all different (0x96, 0x5A, 0xC3 ...) so a byte
+             taken from the wrong position or shifted by one bit shows too.
+             The last read moves the counter again in the middle of the burst.
+             a_time0_first_byte_live and a_time1_first_byte_live compare the
+             first byte on the clock of rd_first; the burst is also compared
+             with the model's snapshot prediction.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    # a first read leaves an old snapshot behind
+    await set_timestamp(dut, model, 0x123456)
+    await spi_read(dut, ADDR_STATUS, 1)
+
+    # (description, start address, new counter value)
+    first_byte_reads = [
+        ("TIME_0 first, counter moved", ADDR_TIME_0, 0xC35A96),
+        ("TIME_1 first, counter moved", ADDR_TIME_1, 0x6AA5C3),
+        ("TIME_0 first again",          ADDR_TIME_0, 0x9D3C6B),
+    ]
+
+    for description, address, new_timestamp in first_byte_reads:
+        dut._log.info(f"time first byte: {description}")
+        await set_timestamp(dut, model, new_timestamp)
+        expected = model.predict_reads(address, 3)
+        time_read = await spi_read(dut, address, 3)
+        assert time_read == expected, \
+            f"{description}: DUT {[hex(b) for b in time_read]}, snapshot {[hex(b) for b in expected]}"
+
+    # the counter moves again after the first byte of a TIME_0 burst
+    await set_timestamp(dut, model, 0x2468AC)
+    expected = model.predict_reads(ADDR_TIME_0, 3)
+
+    async def tick_after_first_byte():
+        await RisingEdge(dut.spi_rd_byte_done)
+        await FallingEdge(dut.clk)
+        dut.timestamp_ms.value = 0x2468F1
+
+    cocotb.start_soon(tick_after_first_byte())
+    time_read = await spi_read(dut, ADDR_TIME_0, 3)
+    assert time_read == expected, \
+        f"TIME_0 burst with a tick: DUT {[hex(b) for b in time_read]}, snapshot {[hex(b) for b in expected]}"
+
+    model.advance_time(0x2468F1)
+    await scoreboard_check(dut, model)
+    await check_sva(dut, failures_before)
+
+
+@cocotb.test()
+async def bus_err_high_byte(dut):
+
+    """
+    Purpose: Closes gap group 1 (BUS_ERR_H above 255). 260 aborted commands
+             (CS_n falls and rises with no clock, a truncated command) take
+             the bus-error counter to 0x0104, so the high byte at 0x1C is
+             non-zero and the low byte wraps through zero. The scoreboard
+             compares both with the model, and a_bus_err_bytes_read_back
+             compares them at the port.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    blip_frame = build_write_frame(ADDR_SCRATCH, [0x5A])
+
+    for _ in range(260):
+        await spi_transfer(dut, blip_frame, stop_after_bits=0)
+        model.apply_frame(blip_frame, bits_sent=0)
+
+    await scoreboard_check(dut, model)
+    assert model.bus_err_count == 0x0104, f"model counts {model.bus_err_count:#06x}, expected 0x0104"
+
+    await check_sva(dut, failures_before)
+
+
+@cocotb.test()
+async def fault_clear_first_byte(dut):
+
+    """
+    Purpose: Closes gap group 1 (0x20 as the first byte of its read). The
+             fault-record clear must pulse once when 0x20 is the first data
+             byte of a transaction: read alone, read twice in a row, and at the
+             start of a two-byte burst (0x20 then the wrapped 0x21), and still
+             once when 0x20 is the last byte of a burst that began lower.
+             a_fault_clear_exact and a_fault_clear_on_first_byte watch the
+             pulse; the count is also checked here.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    pulse_count = [0]      # a one-item list, so the watcher below can update it
+
+    async def count_clear_pulses():
+        while True:
+            await RisingEdge(dut.fault_reg_read_done)
+            pulse_count[0] = pulse_count[0] + 1
+
+    cocotb.start_soon(count_clear_pulses())
+
+    # (description, start address, bytes, expected pulses)
+    clear_reads = [
+        ("0x20 alone",                  ADDR_FTIME_2,     1, 1),
+        ("0x20 alone, again",           ADDR_FTIME_2,     1, 1),
+        ("0x20 first of a 2-byte read", ADDR_FTIME_2,     2, 1),
+        ("0x20 last of a 2-byte read",  ADDR_FTIME_2 - 1, 2, 1),
+        ("0x1F alone",                  ADDR_FTIME_2 - 1, 1, 0),
+        ("0x20 alone after 0x1F",       ADDR_FTIME_2,     1, 1),
+    ]
+
+    for description, address, count, expected in clear_reads:
+        before = pulse_count[0]
+        await spi_read(dut, address, count)
+        await ClockCycles(dut.clk, IDLE_CLKS)
+        seen = pulse_count[0] - before
+        assert seen == expected, f"{description}: {seen} clear pulse(s), expected {expected}"
+
+    await scoreboard_check(dut, model)
+    await check_sva(dut, failures_before)

@@ -945,6 +945,206 @@ c_bus_err_saturated: cover property (@(posedge clk) disable iff (!rst_n)
 ////////////////////////////////////////////////////////////////////////////////
 */
 
+// Gap closure: groups 1 of the reg_file gap decisions
+
+// ADDR_*: more of reg_file's register map, copied from its header
+localparam logic [6:0] ADDR_STATUS    = 7'h10;
+localparam logic [6:0] ADDR_TIME_0    = 7'h18;
+localparam logic [6:0] ADDR_TIME_1    = 7'h19;
+localparam logic [6:0] ADDR_BUS_ERR_L = 7'h1B;
+localparam logic [6:0] ADDR_BUS_ERR_H = 7'h1C;
+
+// chk_in_first_byte: a read data byte has begun (rd_first seen) and its
+//                    rd_byte_done has not come yet
+logic chk_in_first_byte;
+
+always_ff @(posedge clk) begin
+
+  /*
+  Purpose:
+  ---
+  Track whether the read byte now being clocked out is the first of its
+  transaction: set by rd_first, cleared by the byte's own rd_byte_done.
+  */
+
+  if (!rst_n) begin
+
+    chk_in_first_byte <= 1'b0;
+
+  end else if (rd_byte_done) begin
+
+    chk_in_first_byte <= 1'b0;
+
+  end else if (rd_first) begin
+
+    chk_in_first_byte <= 1'b1;
+
+  end
+
+end
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 1a (gap group 1, STATUS):
+         The flag bits of STATUS, read bit by bit at every clock the host
+         address is 0x10. The read mux is a function of addr alone, so the
+         address also passes 0x10 during a long write (the 7-bit address wraps
+         past 0x7F); there a write key or a pending CONTROL change can be
+         present, which no read transaction ever shows.
+           - bit 7 is write_rejected
+           - bit 6 is disable_armed and only that: the threshold unlock key
+             must not show there
+           - bit 5 is the live spi_enable, never a pending CONTROL write
+         The remaining bits (the status inputs, sup_state) are the scoreboard's.
+*/
+
+property p_status_flag_bits;
+
+  @(posedge clk) disable iff (!rst_n)
+    (addr == ADDR_STATUS)
+        |-> ((rdata[7] == dut_write_rejected)
+          && (rdata[6] == dut_disable_armed)
+          && (rdata[5] == spi_enable));
+
+endproperty
+
+a_status_flag_bits: assert property (p_status_flag_bits)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_status_flag_bits: STATUS read %0h with rejected=%0b disable_armed=%0b unlock_armed=%0b spi_enable=%0b en_pending=%0b/%0b",
+      rdata, dut_write_rejected, dut_disable_armed, dut_unlock_armed, spi_enable,
+      dut_en_pending, dut_en_pending_val));
+
+  end
+
+c_status_addr:             cover property (@(posedge clk) disable iff (!rst_n) (addr == ADDR_STATUS));
+c_status_unlock_only:      cover property (@(posedge clk) disable iff (!rst_n)
+                               (addr == ADDR_STATUS) && dut_unlock_armed && !dut_disable_armed);
+c_status_disable_pending:  cover property (@(posedge clk) disable iff (!rst_n)
+                               (addr == ADDR_STATUS) && dut_en_pending && !dut_en_pending_val && spi_enable);
+c_status_enable_pending:   cover property (@(posedge clk) disable iff (!rst_n)
+                               (addr == ADDR_STATUS) && dut_en_pending && dut_en_pending_val && !spi_enable);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 1b (gap group 1, TIME):
+         The first byte of a timestamp read is the LIVE counter, not the
+         snapshot: the snapshot is only taken on the clock after rd_first, so
+         on rd_first itself TIME_0 reads timestamp_ms[7:0] and TIME_1 reads
+         timestamp_ms[15:8]. The covers need the live byte and the old
+         snapshot to differ, or a read of the snapshot could not be told from
+         the right one.
+*/
+
+property p_time0_first_byte_live;
+
+  @(posedge clk) disable iff (!rst_n)
+    (rd_first && (addr == ADDR_TIME_0)) |-> (rdata == timestamp_ms[7:0]);
+
+endproperty
+
+a_time0_first_byte_live: assert property (p_time0_first_byte_live)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_time0_first_byte_live: first TIME_0 byte %0h, live counter byte %0h, snapshot byte %0h",
+      rdata, timestamp_ms[7:0], dut_timestamp_snap[7:0]));
+
+  end
+
+property p_time1_first_byte_live;
+
+  @(posedge clk) disable iff (!rst_n)
+    (rd_first && (addr == ADDR_TIME_1)) |-> (rdata == timestamp_ms[15:8]);
+
+endproperty
+
+a_time1_first_byte_live: assert property (p_time1_first_byte_live)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_time1_first_byte_live: first TIME_1 byte %0h, live counter byte %0h, snapshot byte %0h",
+      rdata, timestamp_ms[15:8], dut_timestamp_snap[15:8]));
+
+  end
+
+c_time0_first_stale:  cover property (@(posedge clk) disable iff (!rst_n)
+                          rd_first && (addr == ADDR_TIME_0)
+                          && (timestamp_ms[7:0] != dut_timestamp_snap[7:0])
+                          && (timestamp_ms[7:0] != timestamp_ms[15:8])
+                          && (timestamp_ms[7:0] != {timestamp_ms[8], timestamp_ms[7:1]}));
+c_time1_first_stale:  cover property (@(posedge clk) disable iff (!rst_n)
+                          rd_first && (addr == ADDR_TIME_1)
+                          && (timestamp_ms[15:8] != dut_timestamp_snap[15:8]));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 1c (gap group 1, bus errors):
+         The bus-error counter reads back whole: 0x1B is the low byte and 0x1C
+         the high byte, at every clock the address names them. The cover needs
+         a high byte above zero, i.e. a count above 255.
+*/
+
+property p_bus_err_bytes_read_back;
+
+  @(posedge clk) disable iff (!rst_n)
+    ((addr != ADDR_BUS_ERR_L) || (rdata == dut_bus_err_count[7:0]))
+ && ((addr != ADDR_BUS_ERR_H) || (rdata == dut_bus_err_count[15:8]));
+
+endproperty
+
+a_bus_err_bytes_read_back: assert property (p_bus_err_bytes_read_back)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_bus_err_bytes_read_back: addr %0h read %0h, counter %0h", addr, rdata, dut_bus_err_count));
+
+  end
+
+c_bus_err_high_read: cover property (@(posedge clk) disable iff (!rst_n)
+                         (addr == ADDR_BUS_ERR_H) && (dut_bus_err_count[15:8] != 8'h00));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 1d (gap group 1, fault record):
+         When 0x20 is the FIRST byte of its read transaction (a read of 0x20
+         alone, or the start of a longer burst) its byte-done still pulses
+         fault_reg_read_done. a_fault_clear_exact already states the equality
+         on every clock; this group names the first-byte case, with a cover
+         that is only hit when it is driven.
+*/
+
+property p_fault_clear_on_first_byte;
+
+  @(posedge clk) disable iff (!rst_n)
+    (rd_byte_done && (addr == ADDR_FTIME_2) && (chk_in_first_byte || rd_first))
+        |-> fault_reg_read_done;
+
+endproperty
+
+a_fault_clear_on_first_byte: assert property (p_fault_clear_on_first_byte)
+  else begin
+
+    sva_pkg::note_failure("a_fault_clear_on_first_byte: 0x20 read as the first byte did not pulse fault_reg_read_done");
+
+  end
+
+c_fault_clear_first_byte: cover property (@(posedge clk) disable iff (!rst_n)
+                              rd_byte_done && (addr == ADDR_FTIME_2) && (chk_in_first_byte || rd_first));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
 endmodule
 
 `default_nettype wire
