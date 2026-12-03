@@ -369,6 +369,45 @@ c_counter_saturated: cover property (@(posedge clk) disable iff (!rst_n)
 ////////////////////////////////////////////////////////////////////////////////
 */
 
+// Gap closure: groups 1 of the pwm_stats gap decisions
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 7 (gap group 1):
+         A reset released while pwm_sync is high makes the first clock after
+         release a rise, because the delayed copy of pwm_sync is cleared by
+         reset. The counter is therefore cleared on that edge and reads zero
+         one clock later. A delayed copy that came out of reset high, or kept
+         its old value, would miss the rise: the counter would already read
+         one at that point and the first period would be one clock off.
+
+         Group 2's rise check cannot see this. $rose reads the previous sample
+         of pwm_sync, which is already high across the release, and its
+         $past(rst_n) guard skips this very edge.
+*/
+
+property p_rise_after_reset_release;
+
+  @(posedge clk) disable iff (!rst_n)
+    ((rst_n && !$past(rst_n)) && pwm_sync) |=> (dut_period_counter == '0);
+
+endproperty
+
+a_rise_after_reset_release: assert property (p_rise_after_reset_release)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_rise_after_reset_release: period_counter=%0d after a release with pwm_sync high (gap group 1)",
+      dut_period_counter));
+
+  end
+
+c_rise_after_reset_release: cover property (@(posedge clk) disable iff (!rst_n)
+                              ((rst_n && !$past(rst_n)) && pwm_sync));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
 endmodule
 
 `default_nettype wire
