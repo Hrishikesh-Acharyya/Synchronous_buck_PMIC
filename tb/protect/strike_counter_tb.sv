@@ -533,6 +533,99 @@ initial begin
     set_state(1'b0, 1'b0);
     repeat (2) @(posedge clk);
 
+    /*
+    Group 14: reset in the middle of a run, released into a hiccup.
+    ---
+    One strike and three clean cycles, then reset asserted with run_active
+    high and two more switching cycles driven while it is held, so any delay
+    flop or clean-run counter that reset fails to clear keeps counting. Reset
+    is released with pwm_sync low and hiccup_active already high: the first
+    edge must count an entry, so the count reads 1 (a_entry_after_release).
+    Then four clean cycles of a target of five: no clear, which a clean-run
+    counter surviving the reset would give early (a_clear_earned).
+    */
+
+    do_reset();
+    hiccup();
+    run_cycles(3);
+    rst_n = 1'b1;
+    #1;
+    rst_n = 1'b0;
+    repeat (2) drive_cycle();
+    #(DRIVE_OFFSET_NS) pwm_sync = 1'b1;
+    @(posedge clk);
+    #(DRIVE_OFFSET_NS);
+    pwm_sync      = 1'b0;
+    run_active    = 1'b0;
+    hiccup_active = 1'b1;
+    rst_n         = 1'b1;
+    repeat (3) @(posedge clk);
+    set_state(1'b0, 1'b0);
+    @(posedge clk);
+    run_cycles(CLEAN_TB - 1);
+    set_state(1'b0, 1'b0);
+    @(posedge clk);
+
+    /*
+    Group 15: a clean run after the latch has tripped.
+    ---
+    max_strikes 3, three hiccups trip the latch with the count at 3, then a
+    full clean run clears the count. latch_assert must stay high through it
+    and after: forgiveness clears strikes only, reset alone clears the latch.
+    Exercises a_latch_survives_clean_run and a_latch_held.
+    */
+
+    do_reset();
+    set_max(2'd3);
+    repeat (3) hiccup();
+    run_cycles(CLEAN_TB + 1);
+    set_state(1'b0, 1'b0);
+    repeat (2) @(posedge clk);
+
+    /*
+    Group 16: a window_trip on the clock the clean run completes.
+    ---
+    One strike, then a clean run whose fifth fall is followed by a one-clock
+    window_trip on the very edge the run is due. The streak was already
+    earned, so the count must still clear. Exercises a_forgiven_despite_trip.
+    */
+
+    do_reset();
+    hiccup();
+    run_cycles(CLEAN_TB - 1);
+    #(DRIVE_OFFSET_NS) pwm_sync = 1'b1;
+    @(posedge clk);
+    #(DRIVE_OFFSET_NS) pwm_sync = 1'b0;
+    @(posedge clk);
+    #(DRIVE_OFFSET_NS) window_trip = 1'b1;
+    @(posedge clk);
+    #(DRIVE_OFFSET_NS) window_trip = 1'b0;
+    set_state(1'b0, 1'b0);
+    repeat (2) @(posedge clk);
+
+    /*
+    Group 17: reset while hiccup_active is high, released still high.
+    ---
+    One strike, then S_HICCUP entered and held for two clocks, so the
+    hiccup_active delay flop reads 1. Reset is asserted with a genuine falling
+    edge while hiccup_active stays high, held for two clocks, and released
+    with hiccup_active still high. The reset must have cleared the delay flop,
+    so the first edge after release is an entry and the count reads 1; a delay
+    flop that reset does not clear still holds 1, sees no entry and leaves the
+    count at 0. Exercises a_entry_after_release.
+    */
+
+    set_state(1'b1, 1'b0);
+    repeat (2) @(posedge clk);
+    rst_n = 1'b1;
+    #1;
+    rst_n = 1'b0;
+    repeat (2) @(posedge clk);
+    #(DRIVE_OFFSET_NS) rst_n = 1'b1;
+    repeat (3) @(posedge clk);
+    set_state(1'b0, 1'b0);
+    repeat (2) @(posedge clk);
+
     finish_run("normal end");
 
 end
