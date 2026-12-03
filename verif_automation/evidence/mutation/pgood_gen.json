@@ -286,6 +286,85 @@
    "mutants": [
     "pgood_gen.134.SDL.1"
    ]
+  },
+  {
+   "n": 18,
+   "kind": "closure",
+   "date": "2026-12-03",
+   "time": "17:23",
+   "commit": "e2d263a",
+   "uncommitted": false,
+   "scratch_run": "2026-12-03_172018_close_gaps",
+   "groups": 3,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "written": 3,
+   "needs_stimulus": 0,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-03_close_gaps_8"
+  },
+  {
+   "n": 19,
+   "kind": "closure_mutate",
+   "date": "2026-12-03",
+   "time": "17:25",
+   "commit": "e2d263a",
+   "uncommitted": false,
+   "scratch_run": "2026-12-03_172018_close_gaps",
+   "killed": [
+    "pgood_gen.72.STK.2",
+    "pgood_gen.72.VNG.1",
+    "pgood_gen.89.AIM.1",
+    "pgood_gen.89.CTD.2",
+    "pgood_gen.89.CTN.1",
+    "pgood_gen.89.LCR.1",
+    "pgood_gen.89.UOD.1",
+    "pgood_gen.89.VNG.1",
+    "pgood_gen.132.CSK.2",
+    "pgood_gen.140.AOR.1",
+    "pgood_gen.124.AIM.7",
+    "pgood_gen.64.CSK.1",
+    "pgood_gen.66.CST.1",
+    "pgood_gen.66.SDL.1",
+    "pgood_gen.114.CSK.1",
+    "pgood_gen.116.CST.1",
+    "pgood_gen.116.SDL.1"
+   ],
+   "alive": []
+  },
+  {
+   "n": 20,
+   "kind": "closure_promote",
+   "date": "2026-12-03",
+   "time": "17:26",
+   "commit": "e2d263a",
+   "uncommitted": true,
+   "scratch_run": "2026-12-03_172018_close_gaps",
+   "files": [
+    "sva/status/pgood_gen_sva.sv",
+    "tb/status/pgood_gen_tb.sv"
+   ]
+  },
+  {
+   "n": 21,
+   "kind": "mutation",
+   "date": "2026-12-03",
+   "time": "17:27",
+   "commit": "e2d263a",
+   "uncommitted": true,
+   "scope": "ids pgood_gen.114.CSK.1,pgood_gen.116.CST.1,pgood_gen.116.SDL.1,pgood_gen.124.AIM.7,pgood_gen.132.CSK.2,pgood_gen.140.AOR.1,pgood_gen.64.CSK.1,pgood_gen.66.CST.1,pgood_gen.66.SDL.1,pgood_gen.72.STK.2,pgood_gen.72.VNG.1,pgood_gen.89.AIM.1,pgood_gen.89.CTD.2,pgood_gen.89.CTN.1,pgood_gen.89.LCR.1,pgood_gen.89.UOD.1,pgood_gen.89.VNG.1",
+   "mutants": 17,
+   "counts": {
+    "killed": 17
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_pgood_gen": 11.249855041503906
+   }
   }
  ],
  "mutants": {
@@ -294,6 +373,19 @@
     {
      "run": 11,
      "status": "survived"
+    },
+    {
+     "run": 21,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +1",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_low_until_timed_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -446,6 +538,20 @@
     {
      "run": 11,
      "status": "survived"
+    },
+    {
+     "run": 21,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +2",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_resets",
+       "a_dip_on_cycle_boundary_restarts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -852,6 +958,19 @@
     {
      "run": 11,
      "status": "survived"
+    },
+    {
+     "run": 21,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +1",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_low_until_timed_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -916,6 +1035,19 @@
     {
      "run": 11,
      "status": "survived"
+    },
+    {
+     "run": 21,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +1",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_low_until_timed_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -946,6 +1078,19 @@
     {
      "run": 11,
      "status": "survived"
+    },
+    {
+     "run": 21,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +1",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_low_until_timed_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1027,6 +1172,19 @@
     {
      "run": 11,
      "status": "survived"
+    },
+    {
+     "run": 21,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +1",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_low_until_timed_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1057,6 +1215,19 @@
     {
      "run": 11,
      "status": "survived"
+    },
+    {
+     "run": 21,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +1",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_low_until_timed_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1104,6 +1275,19 @@
     {
      "run": 11,
      "status": "survived"
+    },
+    {
+     "run": 21,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +1",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_low_until_timed_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1134,6 +1318,19 @@
     {
      "run": 11,
      "status": "survived"
+    },
+    {
+     "run": 21,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +1",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_low_until_timed_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1198,6 +1395,19 @@
     {
      "run": 11,
      "status": "survived"
+    },
+    {
+     "run": 21,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +1",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_low_until_timed_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1296,6 +1506,19 @@
     {
      "run": 11,
      "status": "survived"
+    },
+    {
+     "run": 21,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +1",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_low_until_timed_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1326,6 +1549,19 @@
     {
      "run": 11,
      "status": "survived"
+    },
+    {
+     "run": 21,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +1",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_low_until_timed_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1381,6 +1617,19 @@
     {
      "run": 11,
      "status": "survived"
+    },
+    {
+     "run": 21,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +1",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_low_until_timed_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1445,6 +1694,19 @@
     {
      "run": 11,
      "status": "survived"
+    },
+    {
+     "run": 21,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +1",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_low_until_timed_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1475,6 +1737,19 @@
     {
      "run": 11,
      "status": "survived"
+    },
+    {
+     "run": 21,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +1",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_low_until_timed_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1851,6 +2126,19 @@
     {
      "run": 11,
      "status": "survived"
+    },
+    {
+     "run": 21,
+     "status": "killed",
+     "detail": "assertion a_pgood_low_until_timed_qualified +1",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_low_until_timed_qualified",
+       "a_qualify_counter_matches_pwm_sync_falls"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -2007,6 +2295,19 @@
     {
      "run": 11,
      "status": "survived"
+    },
+    {
+     "run": 21,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +1",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_low_until_timed_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [

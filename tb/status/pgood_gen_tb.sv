@@ -242,6 +242,50 @@ task automatic drive_cycle();
 endtask
 
 
+task automatic drive_cycle_dip(input logic drop_comp, input logic drop_run);
+
+    /*
+    Purpose:
+    ---
+    drive_cycle_dip: one pwm_sync switching cycle whose falling edge lands on
+    the same clock as a drop of pgood_comp, of run_active, or of both. The
+    caller restores the dropped signal afterwards. Used to see that a dip on
+    the cycle boundary restarts the qualifying count rather than advancing it.
+    */
+
+    #(DRIVE_OFFSET_NS) pwm_sync = 1'b1;
+    repeat (3) @(posedge clk);
+    #(DRIVE_OFFSET_NS) pwm_sync = 1'b0;
+    if (drop_comp) pgood_comp = 1'b0;
+    if (drop_run)  run_active = 1'b0;
+    repeat (3) @(posedge clk);
+
+endtask
+
+
+task automatic do_reset_pwm_high();
+
+    /*
+    Purpose:
+    ---
+    do_reset_pwm_high: a reset applied while pwm_sync is high, released with
+    pwm_sync already low and both live conditions high. The first clock after
+    release then sees pwm_sync low: a stored previous pwm_sync that reset did
+    not clear reads as a cycle boundary there. The last statement consumes that
+    first edge so the next drive_cycle() starts after it.
+    */
+
+    rst_n = 1'b1;
+    #1;
+    rst_n = 1'b0;
+    repeat (RESET_CLKS) @(posedge clk);
+    #(DRIVE_OFFSET_NS) rst_n = 1'b1;
+    #1 pwm_sync = 1'b0;
+    @(posedge clk);
+
+endtask
+
+
 initial begin
 
     /*
@@ -383,6 +427,58 @@ initial begin
     @(posedge clk);
     #(DRIVE_OFFSET_NS) pgood_comp = 1'b1;
     repeat (QUAL_CYCLES_TB + 1) drive_cycle();
+
+    /*
+    Group 10: reset mid-qualification, with pwm_sync high.
+    ---
+    The counter is cleared by a one-clock dip, then run to QUAL_CYCLES_TB-2
+    with both live conditions high, and pwm_sync is left high for two clocks
+    so the stored previous pwm_sync is high. Reset is applied there and
+    released with pwm_sync low and the rail still good. Reset must clear the
+    counter and the stored pwm_sync: otherwise the count survives, or the
+    first clock after release reads a cycle boundary that never happened.
+    The full count is then run to time the rise from the restart.
+    */
+
+    #(DRIVE_OFFSET_NS) pgood_comp = 1'b0;
+    @(posedge clk);
+    #(DRIVE_OFFSET_NS) pgood_comp = 1'b1;
+    repeat (QUAL_CYCLES_TB - 2) drive_cycle();
+    #(DRIVE_OFFSET_NS) pwm_sync = 1'b1;
+    repeat (2) @(posedge clk);
+    do_reset_pwm_high();
+    repeat (QUAL_CYCLES_TB) drive_cycle();
+    repeat (2) @(posedge clk);
+
+    /*
+    Group 11: a rail dip or S_RUN exit on the clock of a cycle boundary.
+    ---
+    The count is run to QUAL_CYCLES_TB-3, then a cycle is driven whose falling
+    edge lands on the same clock as the comparator dropping. The count must
+    restart, not advance, so the following QUAL_CYCLES_TB-1 cycles must not
+    qualify the rail and one more must. The same is repeated with run_active
+    dropping on the boundary instead of the comparator.
+    */
+
+    #(DRIVE_OFFSET_NS) pgood_comp = 1'b0;
+    @(posedge clk);
+    #(DRIVE_OFFSET_NS) pgood_comp = 1'b1;
+    repeat (QUAL_CYCLES_TB - 3) drive_cycle();
+    drive_cycle_dip(1'b1, 1'b0);
+    #(DRIVE_OFFSET_NS) pgood_comp = 1'b1;
+    repeat (QUAL_CYCLES_TB - 1) drive_cycle();
+    drive_cycle();
+    repeat (2) @(posedge clk);
+
+    #(DRIVE_OFFSET_NS) pgood_comp = 1'b0;
+    @(posedge clk);
+    #(DRIVE_OFFSET_NS) pgood_comp = 1'b1;
+    repeat (QUAL_CYCLES_TB - 3) drive_cycle();
+    drive_cycle_dip(1'b0, 1'b1);
+    #(DRIVE_OFFSET_NS) run_active = 1'b1;
+    repeat (QUAL_CYCLES_TB - 1) drive_cycle();
+    drive_cycle();
+    repeat (2) @(posedge clk);
 
     finish_run("normal end");
 

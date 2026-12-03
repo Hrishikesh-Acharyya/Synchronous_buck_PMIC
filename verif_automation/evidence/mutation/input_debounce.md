@@ -6,14 +6,14 @@
 
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| mechanical | 69 | 59 | 3 | 0 | 0 | 7 | 0 | 0 | 89.9% |
+| mechanical | 69 | 63 | 3 | 0 | 0 | 3 | 0 | 0 | 95.7% |
 | AI-written | 16 | 14 | 0 | 2 | 0 | 0 | 0 | 0 | 100.0% |
-| all | 85 | 73 | 3 | 2 | 0 | 7 | 0 | 0 | 91.8% |
+| all | 85 | 77 | 3 | 2 | 0 | 3 | 0 | 0 | 96.5% |
 
-Survivors: 7 - 3 decided equivalent, 0 accepted, 4 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 95.1%.
+Survivors: 3 - 3 decided equivalent, 0 accepted, 0 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 100.0%.
 1 earlier mutants are not in these numbers: 1 AI-written ones the designer withdrew, 0 the generator no longer makes because the RTL changed. Their history is kept below.
 
-## Survivors (7)
+## Survivors (3)
 
 ### `input_debounce.84.CST.1` - localparam CNT_W: 1 -> 0
 
@@ -28,34 +28,6 @@ Survivors: 7 - 3 decided equivalent, 0 accepted, 4 a gap still to close, **0 not
 - after: `localparam int CNT_W = $clog2(CNT_MAX+2);`
 - AI judgement (step 7): **equivalent**, high confidence - $clog2(50002)=$clog2(50001)=16 for the default CNT_MAX=50000, so CNT_W on line 84 is unchanged; a wider counter would in any case only zero-extend values that never exceed CNT_MAX-1.
 - designer's decision (step 8): **equivalent** - CNT_W changes only for a power-of-two CNT_MAX (+0) or CNT_MAX+1 (+2); the only case is the SPI filter (8), where target_clks-1 wraps to 7 in the 3-bit compare, the same count
-
-### `input_debounce.124.CSK.1` - if (!rst_n) -> if (1'b0): never taken
-
-- before: `if(!rst_n) begin`
-- after: `if(1'b0) begin`
-- AI judgement (step 7): **plausible**, high confidence - With the reset branch at line 124 never taken, disagree_counter is not initialised (X out of power-up) and an asynchronous reset mid-operation no longer clears it, so the flag_out qualification on line 176 can differ after reset.
-- designer's decision (step 10): **gap** - counter reset value untested: reset only at time zero, where a two-state simulator holds 0; and the first qualification after reset is not timed to the clock
-
-### `input_debounce.126.CST.1` - 0 -> 1
-
-- before: `disagree_counter <= 0;`
-- after: `disagree_counter <= 1;`
-- AI judgement (step 7): **plausible**, high confidence - Resetting disagree_counter to 1 means that if flag_in differs from RESET_VALUE right after reset, the line 176 compare is reached one clock early, so flag_out flips a cycle sooner.
-- designer's decision (step 10): **gap** - counter reset value untested: reset only at time zero, where a two-state simulator holds 0; and the first qualification after reset is not timed to the clock
-
-### `input_debounce.126.SDL.1` - delete 'disagree_counter <= 0;'
-
-- before: `disagree_counter <= 0;`
-- after: `;`
-- AI judgement (step 7): **plausible**, high confidence - Without line 126 the counter holds its stale or uninitialised value through reset, so after reset release flag_out (line 176) can flip earlier than the full qualification time, or go X.
-- designer's decision (step 10): **gap** - counter reset value untested: reset only at time zero, where a two-state simulator holds 0; and the first qualification after reset is not timed to the clock
-
-### `input_debounce.139.CST.1` - 0 -> 1
-
-- before: `disagree_counter <= 0;`
-- after: `disagree_counter <= 1;`
-- AI judgement (step 7): **plausible**, high confidence - On the qualifying edge flag_out flips (line 178) and the counter gets 1 instead of 0; if flag_in reverses on the next clock, line 130 keeps counting from 1, so the reverse transition qualifies one clock early.
-- designer's decision (step 11): **gap** - a reversal on the clock after a flip may qualify one clock early: the checker starts its hold count at 1 on the flip, so its lower bound is one clock loose in that case
 
 ### `input_debounce.176.CTD.1` - drop the term '(flag_in != flag_out)'
 
@@ -86,6 +58,10 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 9 | 2026-11-15 16:05 | f71cb1f | designer's decision: equivalent | input_debounce.176.CTD.1 - the extra case is flag_in == flag_out, where flag_out <= flag_in assigns the value it already holds |
 | 10 | 2026-11-15 16:05 | f71cb1f | designer's decision: gap | input_debounce.124.CSK.1, input_debounce.126.SDL.1, input_debounce.126.CST.1 - counter reset value untested: reset only at time zero, where a two-state simulator holds 0; and the first qualification after reset is not timed to the clock |
 | 11 | 2026-11-15 16:05 | f71cb1f | designer's decision: gap | input_debounce.139.CST.1 - a reversal on the clock after a flip may qualify one clock early: the checker starts its hold count at 1 on the flip, so its lower bound is one clock loose in that case |
+| 12 | 2026-12-03 17:13 | e2d263a | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-03_171012_close_gaps: 2 gap groups, 2 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-03_close_gaps_5` |
+| 13 | 2026-12-03 17:13 | e2d263a | gap mutants run against the new checkers (scratch) | scratch run 2026-12-03_171012_close_gaps: killed input_debounce.124.CSK.1, input_debounce.126.SDL.1, input_debounce.126.CST.1, input_debounce.139.CST.1; still alive none |
+| 14 | 2026-12-03 17:25 | e2d263a + | designer promoted the new checkers | scratch run 2026-12-03_171012_close_gaps: sva/inputs/input_debounce_sva.sv, tb/inputs/input_debounce_tb.sv |
+| 15 | 2026-12-03 17:26 | e2d263a + | mutation run - ids input_debounce.124.CSK.1,input_debounce.126.CST.1,input_debounce.126.SDL.1,input_debounce.139.CST.1 | 4 mutants: 4 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -132,12 +108,12 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `input_debounce.103.TRN.1` | swap the branches of ?: | 6:killed | a_ASSERT_and_RELEASE_work, a_flag_out_qualified |
 | `input_debounce.103.VNG.1` | target_clks inverted (was 'flag_in ?CNT_W'(ASSERT_CLKS) : CNT_W'(RE') | 6:killed | a_ASSERT_and_RELEASE_work, a_flag_out_qualified |
 | `input_debounce.108.EDG.1` | posedge clk -> negedge clk | 6:killed | a_window_abandoned, a_flag_out_qualified |
-| `input_debounce.124.CSK.1` | if (!rst_n) -> if (1'b0): never taken | 6:survived |  |
+| `input_debounce.124.CSK.1` | if (!rst_n) -> if (1'b0): never taken | 6:survived 15:killed | a_gap1_counter_clear_in_reset, a_flag_out_qualified +1 |
 | `input_debounce.124.CSK.2` | if (!rst_n) -> if (1'b1): always taken | 6:killed | a_ASSERT_and_RELEASE_work |
 | `input_debounce.124.UOD.1` | drop the '!' before rst_n | 6:killed | a_ASSERT_and_RELEASE_work |
 | `input_debounce.126.AIM.14` | The disagreement counter is preloaded to a full count in reset, so the first input level seen after reset is accepted without debouncing | 6:killed | a_flag_out_qualified |
-| `input_debounce.126.CST.1` | 0 -> 1 | 6:survived |  |
-| `input_debounce.126.SDL.1` | delete 'disagree_counter <= 0;' | 6:survived |  |
+| `input_debounce.126.CST.1` | 0 -> 1 | 6:survived 15:killed | a_gap1_counter_clear_in_reset, a_gap2_flag_out_qualified_strict |
+| `input_debounce.126.SDL.1` | delete 'disagree_counter <= 0;' | 6:survived 15:killed | a_gap1_counter_clear_in_reset, a_flag_out_qualified +1 |
 | `input_debounce.130.AIM.11` | The disagreement counter measures flag_in against the fail-safe reset level RESET_VALUE instead of the believed state flag_out, so it counts time away from reset rather than time disagreeing with flag_out | 6:killed | a_ASSERT_and_RELEASE_work, a_window_abandoned |
 | `input_debounce.130.AIM.13` | The disagreement counter only counts the release direction (flag_in low while flag_out is high), the move away from the high reset state, so an assert attempt never builds a count | 6:killed | a_ASSERT_and_RELEASE_work |
 | `input_debounce.130.AIM.15` | The disagreement counter only counts an assert attempt (flag_in high while flag_out is low), so the release direction never builds a count | 6:killed | a_ASSERT_and_RELEASE_work |
@@ -164,7 +140,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `input_debounce.134.VNG.1` | disagree_counter inverted (was 'disagree_counter + 1') | 6:killed | a_flag_out_qualified, a_ASSERT_and_RELEASE_work |
 | `input_debounce.137.AIM.17` | The clear-on-qualify restart only happens when an assert qualifies. On the edge a release qualifies, the disagreement count is left at RELEASE_CLKS-1 | 6:killed | a_flag_out_qualified |
 | `input_debounce.137.AIM.5` | The clear-on-qualify restart only happens when a release qualifies; on the edge an assert qualifies the disagreement count is left at ASSERT_CLKS-1 | 6:killed | a_flag_out_qualified |
-| `input_debounce.139.CST.1` | 0 -> 1 | 6:survived |  |
+| `input_debounce.139.CST.1` | 0 -> 1 | 6:survived 15:killed | a_gap2_flag_out_qualified_strict |
 | `input_debounce.139.SDL.1` | delete 'disagree_counter <= 0;' | 6:killed | a_flag_out_qualified |
 | `input_debounce.145.AIM.3` | The restart on agreement is applied only when flag_in is high, so an aborted assert attempt (flag_in back low while flag_out is low) leaves its partial count in place | 6:killed | a_window_abandoned, a_flag_out_qualified |
 | `input_debounce.145.AIM.9` | The restart on agreement is applied only when flag_in is low, so an aborted release attempt (flag_in dips low while flag_out is high, then returns high) leaves its partial count in the disagreement counter | 6:killed | a_window_abandoned, a_flag_out_qualified |
