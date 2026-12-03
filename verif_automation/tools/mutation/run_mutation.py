@@ -154,12 +154,19 @@ def target_of(module, mutant=None):
              g_no_telemetry branch exists only in the TELEMETRY_EN=0 build,
              so it is tested by tb_top_notel, the SPI-less run.
     """
+    if module in OVERRIDE:
+        return OVERRIDE[module]
     if mutant is not None and module == "pmic_top" and in_notel_branch(mutant):
         return "tb_top_notel", "pmic_top_tb"
     t, top = TARGETS.get(module, DEFAULT_TARGET)
     return t.format(m=module), top.format(m=module)
 
 
+# OVERRIDE: module -> (make target, testbench top) chosen on the command line (--target), to test
+#           a module's mutants with a second testbench - e.g. pmic_top with its cocotb suite
+OVERRIDE = {}
+# EXTRA_TARGETS: the testbenches --target accepts, with the testbench top whose build folder holds the result
+EXTRA_TARGETS = {"tb_top_cocotb": "pmic_top_cocotb"}
 # FLOWS: the sim/ build folder a target writes to, where it is not "sv"
 FLOWS = {"tb_top_notel": "sv_notel"}
 # NOTEL_LINES: pmic_top.sv lines of the g_no_telemetry generate branch, read once
@@ -544,8 +551,14 @@ def main():
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--keep", action="store_true", help="keep each mutant's scratch folder")
     ap.add_argument("--no-record", action="store_true")
+    ap.add_argument("--target", choices=sorted(EXTRA_TARGETS),
+                    help="test the selected module's mutants with this testbench instead of its usual one")
     ap.add_argument("--resume")
     args = ap.parse_args()
+    if args.target:
+        if not args.modules or "," in args.modules:
+            sys.exit("--target needs exactly one --modules")
+        OVERRIDE[args.modules] = (args.target, EXTRA_TARGETS[args.target])
 
     # --resume: the stopped run's own selection, whatever is given now
     selection = ("modules", "operators", "ids", "sample", "seed", "sim_args", "triage", "audit", "check")
@@ -691,8 +704,10 @@ def main():
     header = [f"mutation report - {datetime.date.today().isoformat()} - commit {commit}"
               + (" (uncommitted changes in rtl / sva / tb)" if dirty else ""),
               f"scope: {scope}; modules: {args.modules or 'all'}; operators: {args.operators or 'all'}",
-              "tests: each module's own testbench with its bound checker (reg_file and spi_slave: the host_if "
-              "cocotb suite; pmic_top: the integration testbench)",
+              ("tests: " + args.modules + " mutants run with " + args.target + " (the module's cocotb suite with its "
+               "bound checker), not its usual testbench" if args.target else
+               "tests: each module's own testbench with its bound checker (reg_file and spi_slave: the host_if "
+               "cocotb suite; pmic_top: the integration testbench)"),
               "baseline: make lint passes" + "".join(f", {t} passes ({s:.0f} s)" for t, s in sorted(baseline.items())),
               f"random tests: seed {args.seed}" + (f"; extra sim settings: {args.sim_args}" if args.sim_args else ""),
               *([f"triage: {args.triage}; audit of the mutants it judged equivalent: {args.audit}"]

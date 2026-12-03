@@ -92,7 +92,7 @@ NO_RECORD = $(if $(filter 0,$(RECORD)),--no-record)
 # MUTATION_ARGS: the selectors as runner options
 MUTATION_ARGS = $(if $(MODULE),--modules $(MODULE)) $(if $(OPERATORS),--operators $(OPERATORS)) \
                 $(if $(SAMPLE),--sample $(SAMPLE)) --seed $(SEED) $(if $(JOBS),--jobs $(JOBS)) \
-                $(if $(IDS),--ids $(IDS)) $(if $(SIM_ARGS),--sim-args "$(SIM_ARGS)") \
+                $(if $(IDS),--ids $(IDS)) $(if $(TARGET),--target $(TARGET)) $(if $(SIM_ARGS),--sim-args "$(SIM_ARGS)") \
                 $(if $(TRIAGE),--triage $(TRIAGE) --audit $(AUDIT)) $(if $(RESUME),--resume $(RESUME)) $(NO_RECORD)
 
 # TRIAGE_ARGS: the triage settings as script options
@@ -243,7 +243,7 @@ setup_check:  ## check that the tools these commands need are installed
 #         your machine, a module at a time if you like. The report lands in
 #         build/mutation/<run>/, and each mutant's outcome is added to its
 #         module's record in evidence/mutation/.
-mutate:  ## run mutation testing (MODULE=, OPERATORS=, SAMPLE=, SEED=, JOBS=, IDS=, SIM_ARGS=, RESUME=) - hours for all
+mutate:  ## run mutation testing (MODULE=, OPERATORS=, SAMPLE=, SEED=, JOBS=, IDS=, TARGET=tb_top_cocotb, SIM_ARGS=, RESUME=) - hours for all
 	@$(PYTHON) $(MUTATION) $(MUTATION_ARGS)
 
 check_scripts:  ## syntax-check every script in this folder
