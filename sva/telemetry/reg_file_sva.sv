@@ -1221,6 +1221,94 @@ c_control_pending_only: cover property (@(posedge clk) disable iff (!rst_n)
 ////////////////////////////////////////////////////////////////////////////////
 */
 
+// Gap closure: groups 1 of the reg_file gap decisions (third pass: key readbacks, CONTROL with the other flag set)
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 1g (gap group 1, key registers):
+         The two key registers read back {7'b0, armed} at every clock the
+         address names them: 0x40 shows disable_armed alone, 0x4F shows
+         unlock_armed alone. Neither key survives into a read transaction, so
+         the flags are non-zero only while a long write passes the address;
+         the covers need the write key armed at both addresses, so a swap of
+         the two flags, a missing 0x4F case or a mix of the two keys shows.
+         (disable_armed cannot be armed while the address is 0x4F or 0x40: the
+         write to CONTROL, which lies between, always releases it.)
+*/
+
+property p_key_readbacks;
+
+  @(posedge clk) disable iff (!rst_n)
+    ((addr != ADDR_DISABLE_KEY) || (rdata == {7'b0, dut_disable_armed}))
+ && ((addr != ADDR_WRITE_KEY)   || (rdata == {7'b0, dut_unlock_armed}));
+
+endproperty
+
+a_key_readbacks: assert property (p_key_readbacks)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_key_readbacks: addr %0h read %0h with disable_armed=%0b unlock_armed=%0b",
+      addr, rdata, dut_disable_armed, dut_unlock_armed));
+
+  end
+
+c_key_disable_addr_unlock_armed: cover property (@(posedge clk) disable iff (!rst_n)
+                                   (addr == ADDR_DISABLE_KEY) && dut_unlock_armed && !dut_disable_armed);
+c_key_write_addr_unlock_armed:   cover property (@(posedge clk) disable iff (!rst_n)
+                                   (addr == ADDR_WRITE_KEY) && dut_unlock_armed);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 1h (gap group 1, CONTROL, other flags):
+         a_control_flag_bits already compares all four bits; this group names
+         the situations where the wrong source for a bit differs from the
+         right one, and has the covers that are only hit when they are driven:
+           - the write key armed and the disable key not (bit 1 must not
+             follow unlock_armed)
+           - a SCRATCH write pending and no CONTROL change (bit 2 must not
+             follow scratch_pending)
+           - a disable pending while spi_enable is still high (bit 0 must be
+             the live level, not the pending value)
+           - an enable pending while spi_enable is still low (the same, the
+             other way round)
+*/
+
+property p_control_bits_by_source;
+
+  @(posedge clk) disable iff (!rst_n)
+    (addr == ADDR_CONTROL)
+        |-> ((rdata[1] == dut_disable_armed)
+          && (rdata[2] == dut_en_pending)
+          && (rdata[0] == spi_enable));
+
+endproperty
+
+a_control_bits_by_source: assert property (p_control_bits_by_source)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_control_bits_by_source: CONTROL read %0h with disable_armed=%0b unlock_armed=%0b en_pending=%0b/%0b scratch_pending=%0b spi_enable=%0b",
+      rdata, dut_disable_armed, dut_unlock_armed, dut_en_pending, dut_en_pending_val,
+      dut_scratch_pending, spi_enable));
+
+  end
+
+c_control_unlock_only:         cover property (@(posedge clk) disable iff (!rst_n)
+                                 (addr == ADDR_CONTROL) && dut_unlock_armed && !dut_disable_armed);
+c_control_scratch_only:        cover property (@(posedge clk) disable iff (!rst_n)
+                                 (addr == ADDR_CONTROL) && dut_scratch_pending && !dut_en_pending);
+c_control_disable_pending_hi:  cover property (@(posedge clk) disable iff (!rst_n)
+                                 (addr == ADDR_CONTROL) && dut_en_pending && !dut_en_pending_val && spi_enable);
+c_control_enable_pending_lo:   cover property (@(posedge clk) disable iff (!rst_n)
+                                 (addr == ADDR_CONTROL) && dut_en_pending && dut_en_pending_val && !spi_enable);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
 endmodule
 
 `default_nettype wire

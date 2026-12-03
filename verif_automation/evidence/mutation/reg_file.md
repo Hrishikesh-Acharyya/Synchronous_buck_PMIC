@@ -6,13 +6,13 @@
 
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| mechanical | 1174 | 804 | 229 | 11 | 0 | 130 | 0 | 0 | 88.9% |
-| AI-written | 368 | 236 | 0 | 0 | 0 | 132 | 0 | 0 | 64.1% |
-| all | 1542 | 1040 | 229 | 11 | 0 | 262 | 0 | 0 | 83.0% |
+| mechanical | 1174 | 808 | 229 | 11 | 0 | 126 | 0 | 0 | 89.3% |
+| AI-written | 368 | 240 | 0 | 0 | 0 | 128 | 0 | 0 | 65.2% |
+| all | 1542 | 1048 | 229 | 11 | 0 | 254 | 0 | 0 | 83.5% |
 
-Survivors: 262 - 77 decided equivalent, 0 accepted, 185 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 87.4%.
+Survivors: 254 - 77 decided equivalent, 0 accepted, 177 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 87.9%.
 
-## Survivors (262)
+## Survivors (254)
 
 ### `reg_file.260.AIM.316` - The fault record is not cleared when 0x20 is the first byte of its read transaction, so a one-byte read of 0x20 alone no longer clears it
 
@@ -448,48 +448,6 @@ Survivors: 262 - 77 decided equivalent, 0 accepted, 185 a gap still to close, **
 - AI judgement (step 36): **equivalent**, high confidence - The case at 527 has a default (line 590) that assigns rdata, so every path overwrites the line 525 default and no latch arises; the deleted initialiser is never the final value.
 - designer's decision (step 44): **equivalent** - every case item and the default assign rdata, so the initial and default 8'h00 assignments are never the final value
 
-### `reg_file.569.AIM.270` - CONTROL bit 1 (disable armed) is also set when only the threshold unlock is armed
-
-- before: `ADDR_CONTROL : rdata = {4'b0, wd_restored, en_pending, disable_armed, spi_enable};`
-- after: `ADDR_CONTROL : rdata = {4'b0, wd_restored, en_pending, disable_armed || unlock_armed, spi_enable};`
-- AI judgement (step 36): **plausible**, high confidence - Line 569 CONTROL bit 1 would read 1 when only unlock_armed is set (WRITE_KEY written, disable not armed), a state reachable via line 952, so rdata differs.
-- designer's decision (step 37): **gap** - readbacks not checked bit by bit where the flags differ: STATUS, CONTROL and the key registers with one key armed and not the other or a change pending, first-byte TIME reads while the counter moves, BUS_ERR_H above 255, and a one-byte read of 0x20
-
-### `reg_file.569.AIM.38` - CONTROL bit 0 reports the pending enable intent instead of the live spi_enable when a change is pending
-
-- before: `ADDR_CONTROL : rdata = {4'b0, wd_restored, en_pending, disable_armed, spi_enable};`
-- after: `ADDR_CONTROL : rdata = {4'b0, wd_restored, en_pending, disable_armed, (en_pending ? en_pending_val : spi_enable)};`
-- AI judgement (step 36): **plausible**, high confidence - With en_pending set (lines 958/966) bit 0 reads en_pending_val instead of live spi_enable; they differ e.g. a pending disable while spi_enable=1.
-- designer's decision (step 37): **gap** - readbacks not checked bit by bit where the flags differ: STATUS, CONTROL and the key registers with one key armed and not the other or a change pending, first-byte TIME reads while the counter moves, BUS_ERR_H above 255, and a one-byte read of 0x20
-
-### `reg_file.569.AIM.93` - CONTROL bit 2 reports the pending enable value instead of the en_pending flag
-
-- before: `ADDR_CONTROL : rdata = {4'b0, wd_restored, en_pending, disable_armed, spi_enable};`
-- after: `ADDR_CONTROL : rdata = {4'b0, wd_restored, en_pending_val, disable_armed, spi_enable};`
-- AI judgement (step 36): **plausible**, high confidence - Bit 2 would show en_pending_val rather than en_pending; a pending disable (pending=1, val=0) reads differently at line 569.
-- designer's decision (step 37): **gap** - readbacks not checked bit by bit where the flags differ: STATUS, CONTROL and the key registers with one key armed and not the other or a change pending, first-byte TIME reads while the counter moves, BUS_ERR_H above 255, and a one-byte read of 0x20
-
-### `reg_file.569.SIB.3` - en_pending -> scratch_pending
-
-- before: `ADDR_CONTROL : rdata = {4'b0, wd_restored, en_pending, disable_armed, spi_enable};`
-- after: `ADDR_CONTROL : rdata = {4'b0, wd_restored, scratch_pending, disable_armed, spi_enable};`
-- AI judgement (step 36): **plausible**, high confidence - scratch_pending (set at line 948 on a SCRATCH write) replaces en_pending in CONTROL bit 2; they differ whenever only one is pending.
-- designer's decision (step 37): **gap** - readbacks not checked bit by bit where the flags differ: STATUS, CONTROL and the key registers with one key armed and not the other or a change pending, first-byte TIME reads while the counter moves, BUS_ERR_H above 255, and a one-byte read of 0x20
-
-### `reg_file.569.SIB.4` - disable_armed -> unlock_armed
-
-- before: `ADDR_CONTROL : rdata = {4'b0, wd_restored, en_pending, disable_armed, spi_enable};`
-- after: `ADDR_CONTROL : rdata = {4'b0, wd_restored, en_pending, unlock_armed, spi_enable};`
-- AI judgement (step 36): **plausible**, high confidence - CONTROL bit 1 would show unlock_armed instead of disable_armed; the two are independently settable (lines 951-952), so reads differ.
-- designer's decision (step 37): **gap** - readbacks not checked bit by bit where the flags differ: STATUS, CONTROL and the key registers with one key armed and not the other or a change pending, first-byte TIME reads while the counter moves, BUS_ERR_H above 255, and a one-byte read of 0x20
-
-### `reg_file.570.AIM.24` - WRITE_KEY and DISABLE_KEY readbacks return each other's armed flag
-
-- before: `ADDR_WRITE_KEY    : rdata = {7'b0, unlock_armed}; / ADDR_DISABLE_KEY :  rdata = {7'b0, disable_armed};`
-- after: `ADDR_WRITE_KEY    : rdata = {7'b0, disable_armed}; / ADDR_DISABLE_KEY :  rdata = {7'b0, unlock_armed};`
-- AI judgement (step 36): **plausible**, high confidence - Swaps the armed flags returned at 0x4F and 0x40; they differ whenever only one key is armed.
-- designer's decision (step 37): **gap** - readbacks not checked bit by bit where the flags differ: STATUS, CONTROL and the key registers with one key armed and not the other or a change pending, first-byte TIME reads while the counter moves, BUS_ERR_H above 255, and a one-byte read of 0x20
-
 ### `reg_file.570.AIM.269` - WRITE_KEY readback also reports set when only the host disable is armed
 
 - before: `ADDR_WRITE_KEY    : rdata = {7'b0, unlock_armed};`
@@ -502,20 +460,6 @@ Survivors: 262 - 77 decided equivalent, 0 accepted, 185 a gap still to close, **
 - before: `ADDR_WRITE_KEY    : rdata = {7'b0, unlock_armed};`
 - after: `ADDR_WRITE_KEY    : rdata = {unlock_armed, 7'b0};`
 - AI judgement (step 36): **plausible**, high confidence - The armed flag moves to bit 7, so readback is 0x80 instead of 0x01 when armed.
-- designer's decision (step 37): **gap** - readbacks not checked bit by bit where the flags differ: STATUS, CONTROL and the key registers with one key armed and not the other or a change pending, first-byte TIME reads while the counter moves, BUS_ERR_H above 255, and a one-byte read of 0x20
-
-### `reg_file.570.CID.1` - delete the case item 'ADDR_WRITE_KEY': it takes the default branch
-
-- before: `ADDR_WRITE_KEY    : rdata = {7'b0, unlock_armed};`
-- after: ``
-- AI judgement (step 36): **plausible**, high confidence - Without the item, 0x4F reads 0 via the default (line 590) even when unlock_armed=1.
-- designer's decision (step 37): **gap** - readbacks not checked bit by bit where the flags differ: STATUS, CONTROL and the key registers with one key armed and not the other or a change pending, first-byte TIME reads while the counter moves, BUS_ERR_H above 255, and a one-byte read of 0x20
-
-### `reg_file.570.CIS.1` - case labels ADDR_WRITE_KEY and ADDR_DISABLE_KEY swapped
-
-- before: `ADDR_WRITE_KEY    : rdata = {7'b0, unlock_armed};`
-- after: `ADDR_DISABLE_KEY    : rdata = {7'b0, unlock_armed};`
-- AI judgement (step 36): **plausible**, high confidence - Duplicate label ADDR_DISABLE_KEY: the first match returns unlock_armed for 0x40 and 0x4F falls to default 0, so both readbacks change.
 - designer's decision (step 37): **gap** - readbacks not checked bit by bit where the flags differ: STATUS, CONTROL and the key registers with one key armed and not the other or a change pending, first-byte TIME reads while the counter moves, BUS_ERR_H above 255, and a one-byte read of 0x20
 
 ### `reg_file.570.SDL.1` - delete 'rdata = {7'b0, unlock_armed};'
@@ -1927,6 +1871,10 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 57 | 2026-12-03 22:30 | f10e9ef | gap mutants run against the new checkers (scratch) | scratch run 2026-12-03_222417_close_gaps: killed reg_file.555.AIM.251, reg_file.555.SIB.1, reg_file.555.BSL.1, reg_file.555.BSL.2, reg_file.556.AIM.25, reg_file.556.AIM.257, reg_file.556.SIB.1, reg_file.558.BSL.1, reg_file.569.AIM.100; still alive reg_file.260.AIM.316 |
 | 58 | 2026-12-03 22:30 | f10e9ef + | designer promoted the new checkers | scratch run 2026-12-03_222417_close_gaps: sva/telemetry/reg_file_sva.sv, tb/telemetry/host_if/test_host_if.py |
 | 59 | 2026-12-03 22:34 | f10e9ef + | mutation run - ids reg_file.555.AIM.251,reg_file.555.SIB.1,reg_file.555.BSL.1,reg_file.555.BSL.2,reg_file.556.AIM.25,reg_file.556.AIM.257,reg_file.556.SIB.1,reg_file.558.BSL.1,reg_file.569.AIM.100 | 9 mutants: 9 killed; score 100.0% |
+| 60 | 2026-12-03 22:37 | 6ef3806 | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-03_223431_close_gaps: 1 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-03_close_gaps_28` |
+| 61 | 2026-12-03 22:40 | 6ef3806 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-03_223431_close_gaps: killed reg_file.569.AIM.270, reg_file.569.AIM.38, reg_file.569.AIM.93, reg_file.569.SIB.3, reg_file.569.SIB.4, reg_file.570.AIM.24, reg_file.570.CID.1, reg_file.570.CIS.1; still alive reg_file.260.AIM.316, reg_file.570.AIM.269 |
+| 62 | 2026-12-03 22:40 | 6ef3806 + | designer promoted the new checkers | scratch run 2026-12-03_223431_close_gaps: sva/telemetry/reg_file_sva.sv, tb/telemetry/host_if/test_host_if.py |
+| 63 | 2026-12-03 22:43 | 6ef3806 + | mutation run - ids reg_file.569.AIM.270,reg_file.569.AIM.38,reg_file.569.AIM.93,reg_file.569.SIB.3,reg_file.569.SIB.4,reg_file.570.AIM.24,reg_file.570.CID.1,reg_file.570.CIS.1 | 8 mutants: 8 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -1957,7 +1905,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 21 | 1 | missing_case | trip_ss is committed through the run-window clamp (WINDOW_RUN) instead of the soft-start clamp (WINDOW_SS) | killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | 22 | 1 | reset_init | A pending CONTROL enable/disable intent is cleared only on integrity_OK, so it survives a txn_abort | killed | a_no_state_survives_transaction, control_writes_through_model, random_walk |
 | 23 | 1 | reset_init | scratch_pending is cleared only on integrity_OK, not on txn_abort | killed | a_no_state_survives_transaction, bad_crc_write_rejected, scratch_through_model +4 |
-| 24 | 1 | field | WRITE_KEY and DISABLE_KEY readbacks return each other's armed flag | survived |  |
+| 24 | 1 | field | WRITE_KEY and DISABLE_KEY readbacks return each other's armed flag | killed | a_key_readbacks, key_and_control_flags_third_pass |
 | 25 | 1 | sequencing | TIME_2 read has no first-byte bypass of the snapshot | killed | a_time2_first_byte_live, time_2_first_byte_live_counter |
 | 26 | 1 | missing_case | Commit and write_rejected update ignore the CLEAN_RUN dirty bits | killed | a_write_rejected_matches_decision, random_walk |
 | 27 | 1 | priority | A CONTROL write clearing bit 0 without an armed disable is treated as an enable request | killed | random_walk |
@@ -1971,7 +1919,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 35 | 2 | wrong_event | A SCRATCH write is committed on txn_abort as well as on integrity_OK | killed | a_live_regs_move_only_on_commit, bad_crc_write_rejected, scratch_through_model +3 |
 | 36 | 2 | field | trip_run is committed through the soft-start clamp (WINDOW_SS) instead of the run-window clamp | killed | a_thresholds_in_safe_range, threshold_writes_through_model, random_walk |
 | 37 | 2 | boundary | hiccup_base completeness check ignores the top byte (HICCUP_2), so only two of the three bytes need to be written | killed | a_multibyte_whole_or_nothing, a_write_rejected_matches_decision, threshold_writes_through_model, random_walk +1 |
-| 38 | 2 | field | CONTROL bit 0 reports the pending enable intent instead of the live spi_enable when a change is pending | survived |  |
+| 38 | 2 | field | CONTROL bit 0 reports the pending enable intent instead of the live spi_enable when a change is pending | killed | a_control_flag_bits, a_control_bits_by_source, key_and_control_flags_third_pass |
 | 39 | 2 | sequencing | A SCRATCH write also lands directly in scratch_r, bypassing the integrity_OK staging | killed | a_live_regs_move_only_on_commit, write_scratch_read_back, bad_crc_write_rejected +6 |
 | 40 | 2 | sequencing | A CONTROL enable write takes effect immediately on spi_enable instead of waiting for integrity_OK | killed | a_enable_moves_known_ways, control_writes_through_model, random_walk |
 | 41 | 2 | missing_case | The partial multi-byte hiccup_base rule is only enforced outside S_OFF | killed | a_multibyte_whole_or_nothing, a_write_rejected_matches_decision, threshold_writes_through_model, random_walk +1 |
@@ -2026,7 +1974,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 90 | 5 | boundary | off_change compares the clamped hiccup_base with the live value instead of the raw staged bytes | survived |  |
 | 91 | 5 | boundary | off_change compares the clamped clean_run_target with the live value instead of the raw staged bytes | survived |  |
 | 92 | 5 | wrong_event | write_rejected is cleared by any validated transaction, including one that wrote no threshold | killed | a_write_rejected_only_at_threshold_commit, threshold_writes_through_model, control_writes_through_model +1 |
-| 93 | 5 | field | CONTROL bit 2 reports the pending enable value instead of the en_pending flag | survived |  |
+| 93 | 5 | field | CONTROL bit 2 reports the pending enable value instead of the en_pending flag | killed | a_control_flag_bits, a_control_bits_by_source, key_and_control_flags_third_pass |
 | 94 | 5 | boundary | A zero TRIP_RUN write saturates to the default run threshold instead of 1 | killed | random_walk |
 | 95 | 5 | boundary | An over-range MAX_ON write saturates to the minimum on-time instead of the safe maximum | killed | random_walk |
 | 96 | 5 | boundary | Watchdog expiry compares the absolute time against mark plus timeout instead of using wrap-safe elapsed subtraction | killed | a_wd_restored_rises_only_on_expiry, a_enable_moves_known_ways, watchdog_through_model |
@@ -2203,7 +2151,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 267 | 22 | missing_case | Write-back of an S_OFF-only register's present value is treated as a change, so any write to CYC_PER_STEP, HICCUP or CLEAN_RUN is refused outside S_OFF | killed | a_write_rejected_matches_decision, bank_writeback_while_running, random_walk |
 | 268 | 22 | missing_case | Watchdog proof-of-life counts only validated writes that staged a threshold or a CONTROL change, not a key-only or SCRATCH-only write | killed | watchdog_through_model |
 | 269 | 22 | field | WRITE_KEY readback also reports set when only the host disable is armed | survived |  |
-| 270 | 22 | field | CONTROL bit 1 (disable armed) is also set when only the threshold unlock is armed | survived |  |
+| 270 | 22 | field | CONTROL bit 1 (disable armed) is also set when only the threshold unlock is armed | killed | a_control_flag_bits, a_control_bits_by_source, key_and_control_flags_third_pass |
 | 271 | 22 | wrong_event | bus_err_count is cleared when its high byte is read, though only rst_n may clear it | killed | a_bus_err_moves_only_on_abort, bad_crc_write_rejected, scratch_through_model +6 |
 | 272 | 22 | wrong_event | write_rejected is cleared by reading STATUS instead of staying until an accepted threshold commit | killed | a_write_rejected_only_at_threshold_commit, threshold_writes_through_model, bank_writeback_while_running +2 |
 | 273 | 22 | wrong_event | wd_restored is cleared by reading CONTROL instead of only by a host-commanded disable | killed | a_wd_restored_falls_only_on_host_disable, watchdog_through_model, random_walk |
@@ -2941,12 +2889,12 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.569.AIM.133` | CONTROL bits 3 and 1 carry disable_armed and wd_restored in swapped positions | 35:killed | watchdog_through_model, random_walk |
 | `reg_file.569.AIM.234` | CONTROL readback bits 2 and 0 carry en_pending and spi_enable in swapped positions | 35:killed | scratch_through_model, threshold_writes_through_model +6 |
 | `reg_file.569.AIM.254` | CONTROL readback bits 3 and 0 carry wd_restored and spi_enable in swapped positions | 35:killed | scratch_through_model, threshold_writes_through_model +6 |
-| `reg_file.569.AIM.270` | CONTROL bit 1 (disable armed) is also set when only the threshold unlock is armed | 35:survived |  |
+| `reg_file.569.AIM.270` | CONTROL bit 1 (disable armed) is also set when only the threshold unlock is armed | 35:survived 63:killed | a_control_flag_bits, a_control_bits_by_source, key_and_control_flags_third_pass |
 | `reg_file.569.AIM.350` | CONTROL bit 0 reports the enable state ANDed with the physical enable switch instead of the register's own spi_enable | 35:killed | scratch_through_model, threshold_writes_through_model +6 |
-| `reg_file.569.AIM.38` | CONTROL bit 0 reports the pending enable intent instead of the live spi_enable when a change is pending | 35:survived |  |
+| `reg_file.569.AIM.38` | CONTROL bit 0 reports the pending enable intent instead of the live spi_enable when a change is pending | 35:survived 63:killed | a_control_flag_bits, a_control_bits_by_source, key_and_control_flags_third_pass |
 | `reg_file.569.AIM.5` | CONTROL readback bits 3 and 2 swapped: wd_restored and en_pending | 35:killed | watchdog_through_model, random_walk |
 | `reg_file.569.AIM.69` | CONTROL bits 1 and 0 carry disable_armed and spi_enable in swapped positions | 35:killed | scratch_through_model, threshold_writes_through_model +6 |
-| `reg_file.569.AIM.93` | CONTROL bit 2 reports the pending enable value instead of the en_pending flag | 35:survived |  |
+| `reg_file.569.AIM.93` | CONTROL bit 2 reports the pending enable value instead of the en_pending flag | 35:survived 63:killed | a_control_flag_bits, a_control_bits_by_source, key_and_control_flags_third_pass |
 | `reg_file.569.CCS.1` | swap '4'b0' and 'wd_restored' | 35:killed | watchdog_through_model, random_walk |
 | `reg_file.569.CID.1` | delete the case item 'ADDR_CONTROL': it takes the default branch | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.569.CIS.1` | case labels ADDR_CONTROL and ADDR_WRITE_KEY swapped | 35:killed | scratch_through_model, threshold_writes_through_model +6 |
@@ -2954,16 +2902,16 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.569.SDL.1` | delete 'rdata = {4'b0, wd_restored, en_pending, disable_armed, spi_e' | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.569.SIB.1` | wd_restored -> wd_expired | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.569.SIB.2` | en_pending -> en_switch | 35:killed | telemetry_through_model, random_walk |
-| `reg_file.569.SIB.3` | en_pending -> scratch_pending | 35:survived |  |
-| `reg_file.569.SIB.4` | disable_armed -> unlock_armed | 35:survived |  |
+| `reg_file.569.SIB.3` | en_pending -> scratch_pending | 35:survived 63:killed | a_control_flag_bits, a_control_bits_by_source, key_and_control_flags_third_pass |
+| `reg_file.569.SIB.4` | disable_armed -> unlock_armed | 35:survived 63:killed | a_control_flag_bits, a_control_bits_by_source, control_writes_through_model, watchdog_through_model +4 |
 | `reg_file.569.STK.1` | rdata stuck at all-zeros (was '{4'b0, wd_restored, en_pending, disable_') | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.569.STK.2` | rdata stuck at all-ones (was '{4'b0, wd_restored, en_pending, disable_') | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.569.VNG.1` | rdata inverted (was '{4'b0, wd_restored, en_pending, disable_') | 35:killed | scratch_through_model, threshold_writes_through_model +6 |
-| `reg_file.570.AIM.24` | WRITE_KEY and DISABLE_KEY readbacks return each other's armed flag | 35:survived |  |
+| `reg_file.570.AIM.24` | WRITE_KEY and DISABLE_KEY readbacks return each other's armed flag | 35:survived 63:killed | a_key_readbacks, key_and_control_flags_third_pass |
 | `reg_file.570.AIM.269` | WRITE_KEY readback also reports set when only the host disable is armed | 35:survived |  |
 | `reg_file.570.CCS.1` | swap '7'b0' and 'unlock_armed' | 35:survived |  |
-| `reg_file.570.CID.1` | delete the case item 'ADDR_WRITE_KEY': it takes the default branch | 35:survived |  |
-| `reg_file.570.CIS.1` | case labels ADDR_WRITE_KEY and ADDR_DISABLE_KEY swapped | 35:survived |  |
+| `reg_file.570.CID.1` | delete the case item 'ADDR_WRITE_KEY': it takes the default branch | 35:survived 63:killed | a_key_readbacks, key_and_control_flags_third_pass |
+| `reg_file.570.CIS.1` | case labels ADDR_WRITE_KEY and ADDR_DISABLE_KEY swapped | 35:survived 63:killed | a_key_readbacks, key_and_control_flags_third_pass |
 | `reg_file.570.CST.1` | 7'b0 -> 7'b1 | 35:killed | random_walk |
 | `reg_file.570.SDL.1` | delete 'rdata = {7'b0, unlock_armed};' | 35:survived |  |
 | `reg_file.570.SIB.1` | unlock_armed -> disable_armed | 35:survived |  |

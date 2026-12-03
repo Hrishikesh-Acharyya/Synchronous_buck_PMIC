@@ -1,0 +1,59 @@
+[
+ {
+  "group": 1,
+  "missing": "readbacks not checked bit by bit where the flags differ: STATUS, CONTROL and the key registers with one key armed and not the other or a change pending, first-byte TIME reads while the counter moves, BUS_ERR_H above 255, and a one-byte read of 0x20",
+  "decision_run": 37,
+  "mutants": [
+   {
+    "id": "reg_file.260.AIM.316",
+    "operator": "AIM",
+    "description": "The fault record is not cleared when 0x20 is the first byte of its read transaction, so a one-byte read of 0x20 alone no longer clears it"
+   },
+   {
+    "id": "reg_file.569.AIM.270",
+    "operator": "AIM",
+    "description": "CONTROL bit 1 (disable armed) is also set when only the threshold unlock is armed"
+   },
+   {
+    "id": "reg_file.569.AIM.38",
+    "operator": "AIM",
+    "description": "CONTROL bit 0 reports the pending enable intent instead of the live spi_enable when a change is pending"
+   },
+   {
+    "id": "reg_file.569.AIM.93",
+    "operator": "AIM",
+    "description": "CONTROL bit 2 reports the pending enable value instead of the en_pending flag"
+   },
+   {
+    "id": "reg_file.569.SIB.3",
+    "operator": "SIB",
+    "description": "en_pending -> scratch_pending"
+   },
+   {
+    "id": "reg_file.569.SIB.4",
+    "operator": "SIB",
+    "description": "disable_armed -> unlock_armed"
+   },
+   {
+    "id": "reg_file.570.AIM.24",
+    "operator": "AIM",
+    "description": "WRITE_KEY and DISABLE_KEY readbacks return each other's armed flag"
+   },
+   {
+    "id": "reg_file.570.AIM.269",
+    "operator": "AIM",
+    "description": "WRITE_KEY readback also reports set when only the host disable is armed"
+   },
+   {
+    "id": "reg_file.570.CID.1",
+    "operator": "CID",
+    "description": "delete the case item 'ADDR_WRITE_KEY': it takes the default branch"
+   },
+   {
+    "id": "reg_file.570.CIS.1",
+    "operator": "CIS",
+    "description": "case labels ADDR_WRITE_KEY and ADDR_DISABLE_KEY swapped"
+   }
+  ]
+ }
+]

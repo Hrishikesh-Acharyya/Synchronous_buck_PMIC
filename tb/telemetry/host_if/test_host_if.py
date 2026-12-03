@@ -1922,3 +1922,85 @@ async def control_flags_in_long_writes(dut):
         await scoreboard_check(dut, model)
 
     await check_sva(dut, failures_before)
+
+
+@cocotb.test()
+async def key_and_control_flags_third_pass(dut):
+
+    """
+    Purpose: Closes gap group 1 (key register readbacks, CONTROL with the
+             other flag set). Reads show no armed key and no pending change,
+             so the address is walked past 0x40, 0x41 and 0x4F inside long
+             writes, where the read mux (a function of the address alone) puts
+             those registers on rdata with a flag set:
+               - from the write key, 129 bytes: the key stays armed while the
+                 address wraps past 0x40 (key register, disable not armed),
+                 0x41 (CONTROL bit 1 must stay 0 with only the write key
+                 armed) and back to 0x4F (key register reads 1). The writes
+                 on the way are legal: the bank takes zeros, clamped
+               - from SCRATCH, 64 bytes: a SCRATCH write is pending, no CONTROL
+                 change, when the address reaches 0x41 (bit 2 must stay 0)
+               - from the disable key with a disable, then 128 more bytes: the
+                 disable is pending while spi_enable is still 1 when the
+                 address wraps back to 0x41 (bit 0 must be the live 1)
+               - from CONTROL = enable, 129 bytes, now that the disable has
+                 committed: the enable is pending while spi_enable is 0 at
+                 0x41 (bit 0 must be the live 0)
+             a_key_readbacks and a_control_bits_by_source see each one on the
+             clock the address is there. The model decides the outcome of every
+             write and the scoreboard compares every register after each.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    # (description, start address, data bytes)
+    long_writes = [
+        ("write key armed past 0x40, 0x41 and 0x4F", ADDR_WRITE_KEY,
+                                                     [WRITE_KEY] + [0x00] * 127 + [WRITE_KEY]),
+        ("SCRATCH pending, address at CONTROL",      ADDR_SCRATCH,     [0x5A] + [0x00] * 63),
+        ("disable pending, address at CONTROL",      ADDR_DISABLE_KEY, [DISABLE_KEY, 0x00] + [0x00] * 128),
+        ("enable pending while disabled",            ADDR_CONTROL,     [0x01] + [0x00] * 128),
+    ]
+
+    for description, address, data in long_writes:
+        dut._log.info(f"key and control flags: {description}")
+        await spi_write(dut, address, data)
+        model.apply_write(address, data)
+        await scoreboard_check(dut, model)
+
+    await check_sva(dut, failures_before)
+
+
+@cocotb.test()
+async def fault_clear_alone_at_each_speed(dut):
+
+    """
+    Purpose: Closes gap group 1 (a one-byte read of 0x20). The fault record
+             must clear when 0x20 is the only byte of a read, at every SCK
+             speed the random walk uses and right after a one-byte read of
+             another address. Each read must give exactly one
+             fault_reg_read_done pulse; a_fault_clear_exact and
+             a_fault_clear_on_first_byte see it at the port.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    pulse_count = [0]      # a one-item list, so the watcher below can update it
+
+    async def count_clear_pulses():
+        while True:
+            await RisingEdge(dut.fault_reg_read_done)
+            pulse_count[0] = pulse_count[0] + 1
+
+    cocotb.start_soon(count_clear_pulses())
+
+    for half_period_ns in SCK_HALF_PERIODS:
+        await spi_read(dut, ADDR_STATUS, 1, half_period_ns=half_period_ns)
+        before = pulse_count[0]
+        await spi_read(dut, ADDR_FTIME_2, 1, half_period_ns=half_period_ns)
+        await ClockCycles(dut.clk, IDLE_CLKS)
+        seen = pulse_count[0] - before
+        assert seen == 1, f"0x20 alone at SCK half period {half_period_ns} ns: {seen} clear pulse(s), expected 1"
+
+    await scoreboard_check(dut, model)
+    await check_sva(dut, failures_before)
