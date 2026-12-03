@@ -861,6 +861,46 @@ initial begin
     set_state(1'b0, 1'b0);
     tick(2);
 
+    /*
+    Group 8: stale comparator history across the idle clear (gap group 1).
+    ---
+    The comparator lookback is filled with faults while a state is active
+    (cp_sync high for more than BLANK_CLKS_TB clocks, pwm_sync low), the state
+    is dropped with cp_sync still high - the case of the CP synchroniser
+    resetting high - and re-entered, with the first rise one clock after
+    entry, well inside BLANK_CLKS_TB. The idle clear must have emptied the
+    lookback, so that sample reads no-fault; a lookback that kept its stale
+    faults would count it, and the reference model sees the difference in the
+    count. Done once for S_RUN and once for S_SS, each with the count
+    drained afterwards.
+    */
+
+    set_trips(WINDOW_RUN_TB, WINDOW_SS_TB);
+    set_state(1'b0, 1'b1);
+    drv_cp  = 1'b1;
+    drv_pwm = 1'b0;
+    drive();
+    tick(BLANK_CLKS_TB + 2);
+    set_state(1'b0, 1'b0);
+    tick(2);
+    set_state(1'b0, 1'b1);
+    pwm_cycle(1'b1, 1);
+    pwm_cycles(2, 1'b0);
+    set_state(1'b0, 1'b0);
+    tick(2);
+    set_state(1'b1, 1'b0);
+    drv_cp  = 1'b1;
+    drv_pwm = 1'b0;
+    drive();
+    tick(BLANK_CLKS_TB + 2);
+    set_state(1'b0, 1'b0);
+    tick(2);
+    set_state(1'b1, 1'b0);
+    pwm_cycle(1'b1, 1);
+    pwm_cycles(2, 1'b0);
+    set_state(1'b0, 1'b0);
+    tick(2);
+
        /*
     Group 7: PRBS comparator noise.
     ---

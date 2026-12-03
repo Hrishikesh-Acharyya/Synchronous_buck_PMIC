@@ -405,6 +405,37 @@
     "fault_arbiter.152.SDL.1"
    ],
    "alive": []
+  },
+  {
+   "n": 24,
+   "kind": "closure_promote",
+   "date": "2026-12-03",
+   "time": "17:08",
+   "commit": "a7ded1a",
+   "uncommitted": true,
+   "scratch_run": "2026-12-03_170405_close_gaps",
+   "files": [
+    "tb/protect/fault_arbiter_tb.sv"
+   ]
+  },
+  {
+   "n": 25,
+   "kind": "mutation",
+   "date": "2026-12-03",
+   "time": "17:09",
+   "commit": "a7ded1a",
+   "uncommitted": true,
+   "scope": "ids fault_arbiter.152.SDL.1",
+   "mutants": 1,
+   "counts": {
+    "killed": 1
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_fault_arbiter": 15.796693801879883
+   }
   }
  ],
  "mutants": {
@@ -5558,6 +5589,16 @@
     {
      "run": 11,
      "status": "survived"
+    },
+    {
+     "run": 25,
+     "status": "killed",
+     "detail": "52 testbench checks",
+     "killed_by": {
+      "assertions": [],
+      "tests": [],
+      "checks": 52
+     }
     }
    ],
    "judgements": [

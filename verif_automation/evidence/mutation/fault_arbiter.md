@@ -6,13 +6,13 @@
 
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| mechanical | 193 | 141 | 31 | 0 | 0 | 21 | 0 | 0 | 89.1% |
+| mechanical | 193 | 142 | 31 | 0 | 0 | 20 | 0 | 0 | 89.6% |
 | AI-written | 128 | 115 | 0 | 0 | 0 | 13 | 0 | 0 | 89.8% |
-| all | 321 | 256 | 31 | 0 | 0 | 34 | 0 | 0 | 89.4% |
+| all | 321 | 257 | 31 | 0 | 0 | 33 | 0 | 0 | 89.7% |
 
-Survivors: 34 - 5 decided equivalent, 28 accepted, 1 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 99.7%.
+Survivors: 33 - 5 decided equivalent, 28 accepted, 0 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 100.0%.
 
-## Survivors (34)
+## Survivors (33)
 
 ### `fault_arbiter.60.CST.2` - localparam FCNT_RUN_W: 1 -> 2
 
@@ -90,13 +90,6 @@ Survivors: 34 - 5 decided equivalent, 28 accepted, 1 a gap still to close, **0 n
 - after: `else if ((!run_active && !ss_active) || (pwm_sync_d && !pwm_sync)) begin`
 - AI judgement (step 12): **plausible**, high confidence - Clearing cp_delay on every falling PWM edge zeroes the history whenever the low-side period is shorter than BLANK_CLKS. cp_delay[4] at pwm_rise then reads 0 where the original reads cp_sync.
 - designer's decision (step 17): **accepted** - differ only when the PWM low time is shorter than BLANK_CLKS (5 clocks); on the chip it is at least 28 clocks (111 clocks a period, on-time at most 83), so the tapped sample is the same
-
-### `fault_arbiter.152.SDL.1` - delete 'cp_delay <= '0;'
-
-- before: `cp_delay <= '0;`
-- after: `;`
-- AI judgement (step 12): **plausible**, high confidence - Without the idle clear, cp_delay keeps comparator history from before the idle period. A pwm_rise within 5 clocks of re-entering S_SS/S_RUN samples that stale bit instead of 0.
-- designer's decision (step 20): **gap** - the idle clear of cp_delay is untested: no test enters S_SS (or S_RUN) with cp_sync high in the clocks before and a pwm_rise within BLANK_CLKS of entry, where stale comparator history would enter the fresh window - the case the module header gives (the CP synchroniser resets high)
 
 ### `fault_arbiter.156.AIM.43` - The blanking history only advances while PWM is low (low-side conduction), freezing during the high side, so the tap reads BLANK_CLKS low-side clocks back instead of BLANK_CLKS clocks back.
 
@@ -279,6 +272,8 @@ Survivors: 34 - 5 decided equivalent, 28 accepted, 1 a gap still to close, **0 n
 | 21 | 2026-11-27 17:04 | f2ddab0 | mutation run - ids fault_arbiter.126.DLY.2,fault_arbiter.131.EDG.1,fault_arbiter.144.CSK.2,fault_arbiter.144.UOD.1,fault_arbiter.150.AIM.24,fault_arbiter.150.CND.1,fault_arbiter.150.CSK.1,fault_arbiter.150.CSK.2,fault_arbiter.150.CTD.1,fault_arbiter.150.CTD.2,fault_arbiter.150.LCR.1,fault_arbiter.150.SIB.1,fault_arbiter.150.SIB.2,fault_arbiter.150.UOD.1,fault_arbiter.150.UOD.2,fault_arbiter.152.AIM.76,fault_arbiter.152.CST.1,fault_arbiter.156.AIM.100,fault_arbiter.156.AIM.109,fault_arbiter.156.AIM.2,fault_arbiter.158.AIM.126,fault_arbiter.158.AIM.127,fault_arbiter.158.AIM.14,fault_arbiter.158.AIM.78,fault_arbiter.158.CST.1,fault_arbiter.158.CST.2,fault_arbiter.158.CTD.1,fault_arbiter.158.CTN.1,fault_arbiter.158.CTN.2,fault_arbiter.158.LCR.1,fault_arbiter.158.SHF.1,fault_arbiter.158.VNG.1,fault_arbiter.195.CSK.2,fault_arbiter.195.UOD.1,fault_arbiter.204.AIM.69,fault_arbiter.204.AIM.74,fault_arbiter.204.AIM.87,fault_arbiter.204.CSK.1,fault_arbiter.206.AIM.114,fault_arbiter.206.AIM.3,fault_arbiter.206.AIM.31,fault_arbiter.206.AIM.39,fault_arbiter.206.AIM.41,fault_arbiter.206.AIM.60,fault_arbiter.206.AIM.64,fault_arbiter.206.SDL.1,fault_arbiter.206.STK.1,fault_arbiter.207.AIM.27,fault_arbiter.208.AIM.115,fault_arbiter.208.AIM.6,fault_arbiter.213.AIM.67,fault_arbiter.213.AIM.83,fault_arbiter.213.AIM.88,fault_arbiter.213.CSK.1,fault_arbiter.213.CTN.2,fault_arbiter.213.SIB.2,fault_arbiter.215.AIM.110,fault_arbiter.215.AIM.28,fault_arbiter.215.AIM.5,fault_arbiter.215.AIM.51,fault_arbiter.215.AIM.62,fault_arbiter.215.AIM.63,fault_arbiter.215.SDL.1,fault_arbiter.215.STK.1,fault_arbiter.216.AIM.36,fault_arbiter.216.AIM.42,fault_arbiter.217.AIM.116,fault_arbiter.217.AIM.56,fault_arbiter.82.EDG.1,fault_arbiter.99.STK.2 | 70 mutants: 70 killed; score 100.0% |
 | 22 | 2026-12-03 17:05 | 9f9b53c | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-03_170405_close_gaps: 1 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-03_close_gaps_3` |
 | 23 | 2026-12-03 17:06 | 9f9b53c | gap mutants run against the new checkers (scratch) | scratch run 2026-12-03_170405_close_gaps: killed fault_arbiter.152.SDL.1; still alive none |
+| 24 | 2026-12-03 17:08 | a7ded1a + | designer promoted the new checkers | scratch run 2026-12-03_170405_close_gaps: tb/protect/fault_arbiter_tb.sv |
+| 25 | 2026-12-03 17:09 | a7ded1a + | mutation run - ids fault_arbiter.152.SDL.1 | 1 mutants: 1 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -496,7 +491,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `fault_arbiter.150.UOD.2` | drop the '!' before ss_active | 11:killed 21:killed | 12230 testbench checks |
 | `fault_arbiter.152.AIM.76` | While neither S_SS nor S_RUN is active, the blanking history is preloaded with the current comparator level instead of being cleared, so a CP flag that is high in idle or hiccup carries into the new attempt. | 11:killed 21:killed | 37 testbench checks |
 | `fault_arbiter.152.CST.1` | '0 -> '1 | 11:killed 21:killed | 37 testbench checks |
-| `fault_arbiter.152.SDL.1` | delete 'cp_delay <= '0;' | 11:survived |  |
+| `fault_arbiter.152.SDL.1` | delete 'cp_delay <= '0;' | 11:survived 25:killed | 52 testbench checks |
 | `fault_arbiter.156.AIM.100` | The blanking history cp_delay only advances in S_RUN and forgets S_SS, so through soft start it holds the zero left by the idle clear and every soft-start sample reads as not faulted. | 11:killed 21:killed | 12193 testbench checks |
 | `fault_arbiter.156.AIM.109` | The blanking history cp_delay advances only in S_SS and forgets S_RUN, so through S_RUN it stays frozen at the comparator history from the end of soft start. | 11:killed 21:killed | 11409 testbench checks |
 | `fault_arbiter.156.AIM.2` | The blanking history cp_delay advances once per switching cycle (on pwm_rise) instead of once per clock, so the lookback is BLANK_CLKS cycles rather than BLANK_CLKS clocks. | 11:killed 21:killed | 20134 testbench checks |
