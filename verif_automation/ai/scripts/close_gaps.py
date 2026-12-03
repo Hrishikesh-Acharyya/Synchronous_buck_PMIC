@@ -135,6 +135,10 @@ PY_ESCAPES = re.compile(r"\b(?:import\s+(?:os|sys|subprocess|shutil|socket|pathl
 PY_DEEP_WRITE = re.compile(r"\bdut\.\w+\.[\w.\[\]]+\.value\s*=(?!=)")
 # PY_STRIP: comments and string literals, blanked before the escape search
 PY_STRIP = re.compile(r'#[^\n]*|"""[\s\S]*?"""|' + r"'''[\s\S]*?'''|" + r'"(?:\\.|[^"\\\n])*"|' + r"'(?:\\.|[^'\\\n])*'")
+# NO_SVA_TARGETS: sim targets whose testbench binds no checkers (the plain-Verilog integration
+#                 testbench of pmic_top): a checker file is never seen by their run, so a gap
+#                 there is closed by stimulus and the testbench's own check tasks only
+NO_SVA_TARGETS = ("tb_top", "tb_top_notel")
 # PROTECTED: repository folders the agent is denied by name
 PROTECTED = ("rtl-systemverilog", "rtl-verilog", "sva", "tb", "sim", "verif_automation/evidence",
              "verif_automation/ai", "verif_automation/tools", ".git")
@@ -273,6 +277,13 @@ def prepare(module, groups, run_dir):
     for d in ("ref/sva", "ref/tb", "out/sva", "out/tb_additions"):
         (agent / d).mkdir(parents=True, exist_ok=True)
     shutil.copy2(REPO / sva, agent / "ref" / "sva" / sva.name)
+    # out/ starts as copies of the two files the agent may extend, so it adds to them with
+    # Edit (insertions) instead of retyping them; a copy left unchanged is dropped by the gate
+    ext = extendable(tb)
+    if R.target_of(module)[0] not in NO_SVA_TARGETS:
+        shutil.copy2(REPO / sva, agent / "out" / "sva" / sva.name)
+    if ext is not None:
+        shutil.copy2(REPO / ext, agent / "out" / "tb_additions" / ext.name)
     for f in FILES_SHARED:
         shutil.copy2(REPO / f, agent / "ref" / "sva" / pathlib.Path(f).name)
     if (REPO / tb).is_dir():
@@ -311,16 +322,27 @@ def prompt_for(module, groups, failures):
         for g in groups)
     _, tb = module_files(module)
     ext = extendable(tb)
-    if ext is None:
+    if ext is not None and R.target_of(module)[0] in NO_SVA_TARGETS:
+        target = (f"This module is tested by the plain-Verilog integration testbench `ref/tb/{ext.name}`, which binds "
+                  "NO checkers: a file in `out/sva/` is never run and kills nothing, and the gate refuses it. Close "
+                  "every gap with stimulus - new test groups inserted into the testbench - and its own check tasks "
+                  "(`check`-style PASS/FAIL tasks, as the testbench's existing groups use them), so that a mutant "
+                  "makes a check FAIL. The file is already in `out/tb_additions/" + ext.name + "`: add to it in place "
+                  "with the Edit tool, insertions only (rule 8); do not retype it. Plain Verilog-2005 only; keep "
+                  "the file's phase numbering, comment layout and naming; drive the pins and SPI as the existing "
+                  "phases do.")
+    elif ext is None:
         target = "This module's testbench cannot be extended: report stimulus gaps as `needs_stimulus`."
     elif ext.suffix == ".py":
         target = (f"This module's testbench is the cocotb suite in `ref/tb/{tb.name}/`. New stimulus goes in new "
                   f"cocotb tests appended to its test module: copy `ref/tb/{tb.name}/{ext.name}` whole to "
                   f"`out/tb_additions/{ext.name}` and add your tests at its end, under the AI-written header "
-                  "(rule 8b). The other files of the suite are read-only: use their helpers, do not change them.")
+                  "(rule 8b). The file is already there: add to it in place with the Edit tool, do not retype it. The "
+                  "other files of the suite are read-only: use their helpers, do not change them.")
     else:
         target = (f"This module's testbench is the single SystemVerilog file `ref/tb/{ext.name}`. New stimulus "
-                  f"goes in a copy of it at `out/tb_additions/{ext.name}`, by insertion only (rule 8).")
+                  f"goes in `out/tb_additions/{ext.name}` (already a copy of it: add to it in place with the Edit tool), "
+                  "by insertion only (rule 8).")
     text = ((TASK / "RULES.md").read_text() + "\n---\n\n"
             + (TASK / "TASK.md").read_text().replace("{groups}", gaps).replace("{testbench}", target)
             .replace("<module>", module))
@@ -455,7 +477,17 @@ def gate(module, agent, tree, sva, before, tb=None):
     allowed_sva = f"sva/{sva.name}"
     ext = extendable(tb)
     allowed_tb = f"tb_additions/{ext.name}" if ext is not None else None
+    # a seeded copy the agent did not change is no answer: drop it
+    for name, ref in ((allowed_sva, sva), (allowed_tb, ext)):
+        f = out / name if name else None
+        if f is not None and f.exists() and f.read_bytes().replace(b"\r\n", b"\n") == \
+                (REPO / ref).read_bytes().replace(b"\r\n", b"\n"):
+            f.unlink()
     written = sorted(str(p.relative_to(out)) for p in out.rglob("*") if p.is_file())
+    if R.target_of(module)[0] in NO_SVA_TARGETS and allowed_sva in written:
+        return [f"1. out/{allowed_sva}: {module}'s testbench ({R.target_of(module)[0]}) binds no checkers, so a "
+                "checker is never run and kills nothing. Close the gap with stimulus and the testbench's own check "
+                f"tasks in out/{allowed_tb}, and delete out/{allowed_sva}"], facts
     # 1. only allowed paths
     for w in written:
         if w not in (allowed_sva, allowed_tb, "pkg_request.md"):

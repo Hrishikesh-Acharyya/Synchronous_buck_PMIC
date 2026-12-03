@@ -1,0 +1,59 @@
+[
+ {
+  "group": 1,
+  "missing": "synchroniser and filter reset values untested: reset is applied and released with every input at its idle level; needs a reset released with Osc_in, CP_trig, OTP_trig, UVLO_trig, latch_stat, SCK, CS_n and MOSI each in its opposite state, checking the first clocks after release",
+  "decision_run": 39,
+  "mutants": [
+   {
+    "id": "pmic_top.96.AIM.11",
+    "operator": "AIM",
+    "description": "The PWM synchroniser gets the fault inputs' fail-safe-high reset value, as if the PWM were a fault flag"
+   },
+   {
+    "id": "pmic_top.97.CST.1",
+    "operator": "CST",
+    "description": "u_cp_sync parameter RESET_VALUE: 1'b1 -> 1'b0"
+   },
+   {
+    "id": "pmic_top.98.CST.1",
+    "operator": "CST",
+    "description": "u_otp_sync parameter RESET_VALUE: 1'b1 -> 1'b0"
+   },
+   {
+    "id": "pmic_top.99.CST.1",
+    "operator": "CST",
+    "description": "u_uvlo_sync parameter RESET_VALUE: 1'b1 -> 1'b0"
+   },
+   {
+    "id": "pmic_top.100.CST.1",
+    "operator": "CST",
+    "description": "u_latch_stat_sync parameter RESET_VALUE: 1'b1 -> 1'b0"
+   },
+   {
+    "id": "pmic_top.114.CST.1",
+    "operator": "CST",
+    "description": "u_cs_sync parameter RESET_VALUE: 1'b1 -> 1'b0"
+   },
+   {
+    "id": "pmic_top.140.AIM.80",
+    "operator": "AIM",
+    "description": "The latch read-back debouncer is given the enable's fail-safe-low reset value, so the SCR latch reads clear out of reset although its synchroniser resets high"
+   },
+   {
+    "id": "pmic_top.159.CST.1",
+    "operator": "CST",
+    "description": "u_sck_filt parameter RESET_VALUE: 1'b0 -> 1'b1"
+   },
+   {
+    "id": "pmic_top.162.CST.1",
+    "operator": "CST",
+    "description": "u_cs_filt parameter RESET_VALUE: 1'b1 -> 1'b0"
+   },
+   {
+    "id": "pmic_top.165.CST.1",
+    "operator": "CST",
+    "description": "u_mosi_filt parameter RESET_VALUE: 1'b0 -> 1'b1"
+   }
+  ]
+ }
+]
