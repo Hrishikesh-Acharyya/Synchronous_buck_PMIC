@@ -22,7 +22,8 @@ the script can check is rejected and its output is not used.
      existing checker with the new checks **added in a clearly marked closure
      section** (rule 5); never a separate checker file
    - `out/tb_additions/<testbench file name>` - the testbench with groups
-     inserted (rule 8)
+     inserted (rule 8), or, for a cocotb testbench, its test module with new
+     tests appended under the AI-written header (rule 8b)
    - `out/pkg_request.md` - a request for a helper in `sva_pkg.sv` (rule 6),
      or for a `dut_` port that needs a new line in `bind_sva.sv`
    Every other path is refused by the permission settings.
@@ -60,9 +61,31 @@ the script can check is rejected and its output is not used.
    additions follow the testbench's own structure, tasks and helpers, are
    called from the same place the existing groups are, and keep every earlier
    group running unchanged. They are shown to the designer as a diff and only
-   applied with `APPROVE_EDITS=1`. Only a single-file SystemVerilog testbench
-   can be extended this way; a gap in a folder-style (cocotb) testbench is
-   reported as `needs_stimulus` with what the stimulus must do.
+   applied with `APPROVE_EDITS=1`.
+8b. **A cocotb testbench grows by appended tests, under one header.** When the
+   module is tested by a folder-style cocotb suite, the one file the agent may
+   extend is the suite's test module (the `MODULE` its Makefile names). The
+   same rules as rule 8 hold - insertion only, every existing line and test
+   unchanged, shown as a diff, promoted only with `APPROVE_EDITS=1` - and:
+   - **Human and AI code are kept apart.** Every added line goes at the end of
+     the file, below one comment block whose title line reads
+     `# AI-written tests - gap closure: groups <numbers> of the <module> gap decisions`
+     and which says, in the file's header style, what the section holds and
+     that the tests above it are the designer's. A later run adds below the
+     same header. Nothing is added above it.
+   - **The suite's structure and commenting are kept.** Each new test is an
+     `@cocotb.test()` coroutine with a docstring that has a `Purpose:` block
+     (what it drives, which gap group it closes, which check sees the
+     fault), and it begins with `failures_before = await start_test(dut)` and
+     ends with `await check_sva(dut, failures_before)`, so the bound
+     assertions are counted for it. Comments follow the file's own style.
+   - **The suite's own helpers are used** (bus driver, reference model,
+     scoreboard, constants, the tb_utils setters). The other files of the
+     suite are read-only; a helper that would really be needed is described
+     in `note`, not written into another file.
+   - **Stimulus through the ports only.** New tests drive only the testbench
+     top's ports (`dut.<port>.value`), as the helpers do; they may read
+     internal signals to check them, never write them.
 9. **The house layout.** The new file follows `template_sva.sv`: header
    comment, one PAC group (property, assertion, cover) per claim, `dut_<signal>`
    ports read by name in the bind, `default_nettype` handling as in the
@@ -76,7 +99,8 @@ the script can check is rejected and its output is not used.
 ## What every new checker must do
 
 11. **Pass on the real design.** It must compile, pass lint, and not fail
-    anywhere in the module's testbench run on the unmodified RTL. A checker that
+    anywhere in the module's testbench run on the unmodified RTL. Every new
+    cocotb test must run and pass there. A checker that
     fails the real design is rejected, not repaired by loosening it into
     nothing.
 12. **Not be vacuous.** Every assertion has a cover on its antecedent, and the
@@ -85,7 +109,11 @@ the script can check is rejected and its output is not used.
     belongs to.
 14. **No simulator escapes.** `$finish`, `$fatal`, `$system`, file I/O,
     `force`, `release`, `$deposit` and hierarchical writes to design signals are
-    refused by the script.
+    refused by the script. In cocotb code the same holds: no `os`, `sys`,
+    `subprocess` or other system imports, no `open`/`exec`/`eval`, no
+    `Force`/`Freeze`/`Release`/`Deposit` and no writes below the top, and
+    nothing that turns a failure into a pass (`expect_fail`, `expect_error`,
+    `skip`, `pass_test`).
 
 ## What decides
 

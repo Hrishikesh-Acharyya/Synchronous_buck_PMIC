@@ -69,8 +69,18 @@ improve it and only applied with `APPROVE_EDITS=1`.
 | 10. verify on the real tree | `make mutate MODULE=<m> IDS=<ids>` | the tools, no AI |
 
 Every step is logged to `evidence/ai_runs/` and the module's record, rejected
-runs included. Gaps the testbench never stimulates are reported as
-`needs_stimulus`, not forced.
+runs included.
+
+A gap the testbench never stimulates needs new stimulus, which the agent
+writes under the same insertion-only rules: test groups inserted into a
+single-file SystemVerilog testbench, or, for the cocotb suite that tests
+`reg_file` and `spi_slave` (`tb/telemetry/host_if`), new cocotb tests appended
+to its test module below one `# AI-written tests - gap closure` header, so the
+designer's tests and the agent's are kept apart in the file. Each new test
+keeps the suite's structure (a `Purpose:` docstring, `start_test` ...
+`check_sva`), uses the suite's own helpers, drives only the top-level ports,
+and must run and pass on the real RTL before the gate accepts it. Stimulus
+the agent cannot write there is reported as `needs_stimulus`, not forced.
 
 Nothing in steps 1 or 4 writes a checker or a test, and nothing the agent
 says changes a score: the score comes from step 3 alone.

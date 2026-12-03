@@ -25,6 +25,13 @@
 #                   and then make mutate IDS=... on the real tree is the
 #                   verification that counts.
 #
+#                   A gap the testbench never drives needs stimulus. A
+#                   single-file SystemVerilog testbench takes inserted test
+#                   groups; a folder-style cocotb testbench (the host_if
+#                   suite of reg_file and spi_slave) takes new cocotb tests,
+#                   appended to its test module under one marked header that
+#                   separates the AI-written tests from the designer's.
+#
 #                   What the agent sees: that module's checker and testbench,
 #                   the shared checker helpers, and the gap groups. Not the
 #                   RTL, not other modules, not the mutation records. What it
@@ -38,9 +45,13 @@
 #                     3. no escape constructs; an edited checker kept every
 #                        assertion / cover / property it had, and every
 #                        changed line is listed for the designer's approval
-#                     4. the new file passes make lint
+#                     4. the new file passes make lint; added cocotb code
+#                        parses, sits under the AI-written header and keeps
+#                        the suite's test structure (Purpose docstring,
+#                        start_test ... check_sva)
 #                     5. the module's testbench passes on the real RTL with
-#                        the new checkers bound, and the new covers are hit
+#                        the new checkers bound, the new covers are hit, and
+#                        every new cocotb test ran and passed
 #                   A failed gate gives the agent one more attempt, shown the
 #                   failures; a second failure ends the run as rejected.
 #
@@ -56,6 +67,7 @@
 #                   - see below
 
 import argparse
+import ast
 import concurrent.futures
 import datetime
 import difflib
@@ -66,6 +78,7 @@ import re
 import shutil
 import subprocess
 import sys
+import xml.etree.ElementTree
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -105,6 +118,23 @@ HINTS = {
                     "instead of `int` - or use every bit; do not silence the warning with lint_off.",
     "WIDTH": "make both sides the same width with an explicit cast, e.g. `W'(x)`.",
 }
+# PY_HEADER: the comment line that opens the AI-written section of a cocotb test module
+PY_HEADER = re.compile(r"AI-written.*gap[\s_-]*closure|gap[\s_-]*closure.*AI-written", re.I)
+# PY_ESCAPES: what added cocotb code may not use - system modules, files,
+#             dynamic code, simulator writes that bypass the ports
+#             (Force / Freeze / Release / Deposit), and the ways to make a
+#             failing test pass (expect_fail, skip, pass_test)
+PY_ESCAPES = re.compile(r"\b(?:import\s+(?:os|sys|subprocess|shutil|socket|pathlib|importlib|ctypes)\b|"
+                        r"from\s+(?:os|sys|subprocess|shutil|socket|pathlib|importlib|ctypes)\b|"
+                        r"open\s*\(|exec\s*\(|eval\s*\(|compile\s*\(|__import__|"
+                        r"Force\b|Freeze\b|Release\b|Deposit\b|setimmediatevalue|"
+                        r"expect_fail|expect_error|skip\s*=|pass_test)")
+# PY_DEEP_WRITE: a write below the testbench top (dut.u_x.sig.value = ...): added
+#                stimulus drives the top-level ports only, as rule 14 bans
+#                hierarchical writes in SystemVerilog
+PY_DEEP_WRITE = re.compile(r"\bdut\.\w+\.[\w.\[\]]+\.value\s*=(?!=)")
+# PY_STRIP: comments and string literals, blanked before the escape search
+PY_STRIP = re.compile(r'#[^\n]*|"""[\s\S]*?"""|' + r"'''[\s\S]*?'''|" + r'"(?:\\.|[^"\\\n])*"|' + r"'(?:\\.|[^'\\\n])*'")
 # PROTECTED: repository folders the agent is denied by name
 PROTECTED = ("rtl-systemverilog", "rtl-verilog", "sva", "tb", "sim", "verif_automation/evidence",
              "verif_automation/ai", "verif_automation/tools", ".git")
@@ -147,6 +177,25 @@ def module_files(module):
     return sva[0].relative_to(REPO), tb.relative_to(REPO)
 
 
+def extendable(tb):
+
+    """
+    Purpose: The one testbench file the agent may extend: the testbench
+             itself when it is a single SystemVerilog file, or - for a
+             folder-style cocotb testbench - its test module (the MODULE
+             its Makefile names), which takes new tests in a marked
+             AI-written section. None when neither exists.
+    """
+    if tb is None:
+        return None
+    if (REPO / tb).is_file():
+        return tb
+    mk = REPO / tb / "Makefile"
+    m = re.search(r"(?m)^MODULE\s*[:?]?=\s*(\w+)", mk.read_text()) if mk.exists() else None
+    f = tb / f"{m.group(1)}.py" if m else None
+    return f if f is not None and (REPO / f).is_file() else None
+
+
 def gap_groups(module, only):
 
     """
@@ -163,6 +212,9 @@ def gap_groups(module, only):
         for i in r["mutants"]:
             e = by_id.get(i)
             if e is None or REC.state(e) != "survived" or (REC.decision(e) or {}).get("decision") != "gap":
+                continue
+            # a mutant decided gap again, with a new reason, belongs to its newest decision only
+            if REC.decision(e).get("reason", r["reason"]) != r["reason"]:
                 continue
             if only and i not in only:
                 continue
@@ -255,8 +307,21 @@ def prompt_for(module, groups, failures):
         f"### Gap group {g['group']}\n\nMissing (the designer's words): {g['missing']}\n\n"
         + "\n".join(f"- `{m['id']}` ({m['operator']}): {m['description']}" for m in g["mutants"])
         for g in groups)
+    _, tb = module_files(module)
+    ext = extendable(tb)
+    if ext is None:
+        target = "This module's testbench cannot be extended: report stimulus gaps as `needs_stimulus`."
+    elif ext.suffix == ".py":
+        target = (f"This module's testbench is the cocotb suite in `ref/tb/{tb.name}/`. New stimulus goes in new "
+                  f"cocotb tests appended to its test module: copy `ref/tb/{tb.name}/{ext.name}` whole to "
+                  f"`out/tb_additions/{ext.name}` and add your tests at its end, under the AI-written header "
+                  "(rule 8b). The other files of the suite are read-only: use their helpers, do not change them.")
+    else:
+        target = (f"This module's testbench is the single SystemVerilog file `ref/tb/{ext.name}`. New stimulus "
+                  f"goes in a copy of it at `out/tb_additions/{ext.name}`, by insertion only (rule 8).")
     text = ((TASK / "RULES.md").read_text() + "\n---\n\n"
-            + (TASK / "TASK.md").read_text().replace("{groups}", gaps).replace("<module>", module))
+            + (TASK / "TASK.md").read_text().replace("{groups}", gaps).replace("{testbench}", target)
+            .replace("<module>", module))
     if failures:
         text += ("\n## The previous attempt was refused\n\nThe files you wrote are still in `out/`. Fix them; "
                  "do not start again unless needed. The gate refused:\n\n" + "\n".join(f"- {f}" for f in failures) + "\n")
@@ -284,6 +349,71 @@ def escapes_in(name, lines, added_at):
                        "added code may not use (no $finish/$fatal/$stop, file or system calls, force/release, "
                        "hierarchical writes). Report failures through the existing assertion/note_failure style")
     return out
+
+
+def cocotb_rules(name, lines, added_at):
+
+    """
+    Purpose: The checks on a cocotb test module the agent extended: the file
+             still parses; every added line sits in one AI-written section
+             that opens with the header comment (PY_HEADER) after the
+             designer's code; the added code uses no escape (PY_ESCAPES) and
+             writes no signal below the testbench top; and every new test
+             keeps the suite's structure - an @cocotb.test() coroutine with
+             a Purpose docstring that starts with start_test and ends with
+             check_sva, so the bound assertions are counted for it too.
+             Returns (problems, names of the new tests).
+    """
+    out, tests = [], []
+    text = "\n".join(lines)
+    try:
+        tree = ast.parse(text)
+    except SyntaxError as e:
+        return [f"4. {name} does not parse as Python: line {e.lineno}: {e.msg}"], tests
+    heads = [i for i, l in enumerate(lines) if l.lstrip().startswith("#") and PY_HEADER.search(l)]
+    if not heads:
+        out.append(f"3. {name}: no AI-written section header. Open the added code with a comment block whose "
+                   "title line reads `# AI-written tests - gap closure: groups <numbers> of the <module> gap "
+                   "decisions`, after the last line of the designer's code")
+    elif added_at:
+        start = heads[0]
+        while start > 0 and lines[start - 1].lstrip().startswith("#"):
+            start -= 1
+        early = sorted(j for j in added_at if j < start and lines[j].strip())
+        if early:
+            out.append(f"3. {name} line {early[0] + 1}: added above the AI-written header "
+                       f"(`{lines[early[0]].strip()[:80]}`). Every added line goes below the header, after the "
+                       "designer's code; the designer's part of the file is not touched")
+    clean = PY_STRIP.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), text)
+    for rx, what in ((PY_ESCAPES, "is not allowed in added cocotb code (system modules, files, dynamic code, "
+                                  "Force/Deposit/Release writes, expect_fail/skip/pass_test)"),
+                     (PY_DEEP_WRITE, "writes a signal below the testbench top; drive only the top-level ports "
+                                     "(dut.<port>.value), as the existing helpers do")):
+        for m in rx.finditer(clean):
+            n = clean.count("\n", 0, m.start())
+            if n in added_at:
+                out.append(f"3. {name} line {n + 1}: `{lines[n].strip()[:100]}` - `{m.group(0).strip()}` {what}")
+    names = [f.name for f in tree.body if isinstance(f, (ast.AsyncFunctionDef, ast.FunctionDef))]
+    dup = sorted({n for n in names if names.count(n) > 1})
+    if dup:
+        out.append(f"3. {name}: these names are defined twice, so the later one hides the earlier: {', '.join(dup)}")
+    for f in tree.body:
+        if not isinstance(f, (ast.AsyncFunctionDef, ast.FunctionDef)) or f.lineno - 1 not in added_at:
+            continue
+        is_test = any("cocotb.test" in ast.unparse(d) for d in f.decorator_list)
+        doc = ast.get_docstring(f) or ""
+        if "Purpose:" not in doc:
+            out.append(f"3. {name} line {f.lineno}: `{f.name}` has no docstring with a `Purpose:` block, as every "
+                       "function in the file has")
+        if not is_test:
+            continue
+        tests.append(f.name)
+        calls = [ast.unparse(c.func) for c in ast.walk(f) if isinstance(c, ast.Call)]
+        if not isinstance(f, ast.AsyncFunctionDef) or "start_test" not in calls or "check_sva" not in calls:
+            out.append(f"3. {name} line {f.lineno}: test `{f.name}` must be an async test that begins with "
+                       "`failures_before = await start_test(dut)` and ends with "
+                       "`await check_sva(dut, failures_before)`, like the existing tests")
+    return out, tests
 
 
 def restore_unchanged(old, new):
@@ -321,7 +451,8 @@ def gate(module, agent, tree, sva, before, tb=None):
     problems, facts = [], {"sva_diff": [], "sva_changed": 0, "pkg_request": ""}
     out = agent / "out"
     allowed_sva = f"sva/{sva.name}"
-    allowed_tb = f"tb_additions/{tb.name}" if tb is not None and (REPO / tb).is_file() else None
+    ext = extendable(tb)
+    allowed_tb = f"tb_additions/{ext.name}" if ext is not None else None
     written = sorted(str(p.relative_to(out)) for p in out.rglob("*") if p.is_file())
     # 1. only allowed paths
     for w in written:
@@ -353,8 +484,8 @@ def gate(module, agent, tree, sva, before, tb=None):
                             "block you add")
         facts["sva_diff"] = list(difflib.unified_diff(old, new, f"a/{sva}", f"b/{sva}", lineterm="", n=2))
         facts["new_labels"] = sorted(labels_of("\n".join(added)))
-    if tb is not None and allowed_tb in written:
-        old, new = restore_unchanged((REPO / tb).read_text().splitlines(), (out / allowed_tb).read_text().splitlines())
+    if ext is not None and allowed_tb in written:
+        old, new = restore_unchanged((REPO / ext).read_text().splitlines(), (out / allowed_tb).read_text().splitlines())
         (out / allowed_tb).write_text("\n".join(new) + "\n")
         ops = difflib.SequenceMatcher(None, old, new, autojunk=False).get_opcodes()
         bad = [(i1, i2, j1, j2) for t, i1, i2, j1, j2 in ops if t in ("delete", "replace")]
@@ -364,9 +495,13 @@ def gate(module, agent, tree, sva, before, tb=None):
                 f"3. out/{allowed_tb}: {len(bad)} place(s) change or remove original lines, first at original line "
                 f"{i1 + 1}: original {old[i1:i2][:3]!r}, yours {new[j1:j2][:3]!r}. A testbench edit may only insert "
                 "lines - put the original lines back exactly and add around them")
-        problems += escapes_in(f"out/{allowed_tb}", new, {j for t, i1, i2, j1, j2 in ops if t in ("insert", "replace")
-                                                          for j in range(j1, j2)})
-        facts["tb_diff"] = list(difflib.unified_diff(old, new, f"a/{tb}", f"b/{tb}", lineterm="", n=2))
+        tb_added = {j for t, i1, i2, j1, j2 in ops if t in ("insert", "replace") for j in range(j1, j2)}
+        if ext.suffix == ".py":
+            found, facts["new_tests"] = cocotb_rules(f"out/{allowed_tb}", new, tb_added)
+            problems += found
+        else:
+            problems += escapes_in(f"out/{allowed_tb}", new, tb_added)
+        facts["tb_diff"] = list(difflib.unified_diff(old, new, f"a/{ext}", f"b/{ext}", lineterm="", n=2))
     if (out / "pkg_request.md").exists():
         facts["pkg_request"] = (out / "pkg_request.md").read_text()
     if problems:
@@ -374,26 +509,51 @@ def gate(module, agent, tree, sva, before, tb=None):
     # the repository's files may use CRLF (a Windows checkout): files go back
     # with the endings of the file they sit beside, so a diff shows only the
     # lines that were added
-    for name, ref in ((allowed_sva, sva), (allowed_tb, tb)):
+    for name, ref in ((allowed_sva, sva), (allowed_tb, ext)):
         if name in written and ref is not None:
             crlf = b"\r\n" in (REPO / ref).read_bytes()
             raw = (out / name).read_bytes().replace(b"\r\n", b"\n")
             (out / name).write_bytes(raw.replace(b"\n", b"\r\n") if crlf else raw)
     # 4. lint and 5. the testbench, on a scratch tree with the real RTL
     overlay(tree, agent, module, sva, tb)
-    files = ([str(sva)] if allowed_sva in written else []) + ([str(tb)] if allowed_tb in written else [])
-    lint = subprocess.run([sys.executable, "verif_automation/tools/lint/sv_lint.py", *files], cwd=tree,
-                          capture_output=True, text=True)
-    facts["lint"] = (lint.stdout + lint.stderr).strip()[-1500:]
-    if lint.returncode:
-        problems.append("4. make lint refuses it:\n" + facts["lint"])
-        return problems, facts
+    files = ([str(sva)] if allowed_sva in written else []) + \
+            ([str(ext)] if allowed_tb in written and ext.suffix == ".sv" else [])
+    if files:
+        lint = subprocess.run([sys.executable, "verif_automation/tools/lint/sv_lint.py", *files], cwd=tree,
+                              capture_output=True, text=True)
+        facts["lint"] = (lint.stdout + lint.stderr).strip()[-1500:]
+        if lint.returncode:
+            # only the findings and the rules that fired, not the whole rule table
+            hits = [l.strip() for l in (lint.stdout + lint.stderr).splitlines()
+                    if re.search(r"\.sv:\d+:", l) or re.search(r"^\s*\w+\s+error\s+[1-9]", l)]
+            problems.append("4. make lint refuses it:\n" + "\n".join(hits[:20] or [facts["lint"]]))
+            return problems, facts
     status, secs, detail, covers = sim(module, tree, tree / "build" / "baseline")
     facts.update(baseline=status, baseline_detail=detail, covers=covers)
     if status != "survived":      # the unmutated design must pass
         problems.append(f"5. the testbench does not pass on the real RTL with the new files: {status}: {detail}\n"
                         + why_failed(tree / "build" / "baseline"))
+    elif facts.get("new_tests"):  # every new cocotb test ran, and passed
+        ran = cocotb_results(tree / "build" / "baseline")
+        missing = [t for t in facts["new_tests"] if ran.get(t) != "passed"]
+        if missing:
+            problems.append("5. these new cocotb tests did not run and pass on the real RTL: " + ", ".join(
+                f"{t} ({ran.get(t, 'not run')})" for t in missing))
     return problems, facts
+
+
+def cocotb_results(build):
+
+    """Purpose: Each cocotb test of a baseline run with its result (passed / failed / skipped)."""
+    out = {}
+    for f in build.glob("sv/*/results.xml"):
+        try:
+            for case in xml.etree.ElementTree.parse(f).getroot().iter("testcase"):
+                bad = case.find("failure") is not None or case.find("error") is not None
+                out[case.get("name", "?")] = "failed" if bad else "skipped" if case.find("skipped") is not None else "passed"
+        except xml.etree.ElementTree.ParseError:
+            pass
+    return out
 
 
 def why_failed(build):
@@ -422,8 +582,9 @@ def overlay(tree, agent, module, sva, tb=None):
     out = agent / "out"
     if (out / "sva" / sva.name).exists():
         shutil.copy2(out / "sva" / sva.name, tree / sva)
-    if tb is not None and (out / "tb_additions" / tb.name).exists():
-        shutil.copy2(out / "tb_additions" / tb.name, tree / tb)
+    ext = extendable(tb)
+    if ext is not None and (out / "tb_additions" / ext.name).exists():
+        shutil.copy2(out / "tb_additions" / ext.name, tree / ext)
 
 
 def sim(module, tree, build, rtl=None):
@@ -733,8 +894,10 @@ def do_promote(args):
         sys.exit("promote needs a run that passed the gate and went through make close_mutate")
     sva, tb = module_files(module)
     out = run_dir / "agent" / "out"
-    edit, add = out / "sva" / sva.name, out / "tb_additions" / tb.name
-    touched = [(e, t) for e, t in ((edit, sva), (add, tb)) if e.exists()]
+    ext = extendable(tb)
+    edit = out / "sva" / sva.name
+    add = out / "tb_additions" / ext.name if ext is not None else None
+    touched = [(e, t) for e, t in ((edit, sva), (add, ext)) if e is not None and e.exists()]
     if state.get("needs_approval") and not args.approve_edits:
         sys.exit("the run changes existing lines or the testbench (" + ", ".join(str(t) for _, t in touched) +
                  "; see make close_show). Read the diff, then promote with APPROVE_EDITS=1")
