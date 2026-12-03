@@ -6,14 +6,14 @@
 
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| mechanical | 123 | 102 | 16 | 0 | 0 | 5 | 0 | 0 | 95.9% |
+| mechanical | 123 | 105 | 16 | 0 | 0 | 2 | 0 | 0 | 98.4% |
 | AI-written | 50 | 45 | 1 | 0 | 0 | 4 | 0 | 0 | 92.0% |
-| all | 173 | 147 | 17 | 0 | 0 | 9 | 0 | 0 | 94.8% |
+| all | 173 | 150 | 17 | 0 | 0 | 6 | 0 | 0 | 96.5% |
 
-Survivors: 9 - 1 decided equivalent, 3 accepted, 5 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 97.0%.
+Survivors: 6 - 1 decided equivalent, 3 accepted, 2 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 98.8%.
 5 earlier mutants are not in these numbers: 5 AI-written ones the designer withdrew, 0 the generator no longer makes because the RTL changed. Their history is kept below.
 
-## Survivors (9)
+## Survivors (6)
 
 ### `soft_start.44.CST.2` - localparam MIN_ON_CNT: 1 -> 2
 
@@ -29,13 +29,6 @@ Survivors: 9 - 1 decided equivalent, 3 accepted, 5 a gap still to close, **0 not
 - AI judgement (step 16): **plausible**, high confidence - With the asynchronous reset removed, pwm_sync_d is never cleared: it starts as X, or follows pwm_sync on clocks during reset. If pwm_sync is high just before reset releases and ss_active is high at once, pwm_fall (line 88) can fire on the first clock where the original gives 0, which shifts cycle_counter and the ramp steps.
 - designer's decision (step 17): **gap** - reset values of pwm_sync_d, cycle_counter and SS_done untested: reset only at time zero, where a two-state simulator holds 0; needs a reset applied mid-run
 
-### `soft_start.64.SDL.1` - delete 'pwm_sync_d <= 1'b0;'
-
-- before: `pwm_sync_d <= 1'b0;`
-- after: `;`
-- AI judgement (step 16): **plausible**, high confidence - Without line 64, pwm_sync_d keeps its value from before reset (or X at power-up) instead of 0. A stale 1 makes a false pwm_fall on the first clock after reset if pwm_sync is 0 and ss_active is high, which changes cycle_counter and when max_on_counts steps.
-- designer's decision (step 17): **gap** - reset values of pwm_sync_d, cycle_counter and SS_done untested: reset only at time zero, where a two-state simulator holds 0; needs a reset applied mid-run
-
 ### `soft_start.68.AIM.47` - The edge detector's delayed PWM copy is re-armed low outside S_SS, like the rest of the ramp state, instead of always tracking pwm_sync.
 
 - before: `else begin`
@@ -49,20 +42,6 @@ Survivors: 9 - 1 decided equivalent, 3 accepted, 5 a gap still to close, **0 not
 - after: `else if (ss_active) begin`
 - AI judgement (step 16): **plausible**, high confidence - Outside S_SS, pwm_sync_d stops updating and keeps a stale value, so on the first S_SS clock pwm_fall (line 88) can differ from the original: a missed fall, or a false one. That changes cycle_counter and when max_on_counts steps.
 - designer's decision (step 19): **accepted** - differ only when a PWM fall lands on the first clock of S_SS: the first step window is one switching cycle (about 2.2 us) longer or shorter, and the rest of the ramp is unchanged
-
-### `soft_start.115.SDL.1` - delete 'cycle_counter <= '0;'
-
-- before: `cycle_counter <= '0;`
-- after: `;`
-- AI judgement (step 16): **plausible**, high confidence - Without line 115, reset leaves cycle_counter as it was (X at power-up, or a mid-ramp value). If ss_active goes high right after reset without passing through the clearing branch at line 176, which the header does not rule out, the step timing at lines 128/152 changes.
-- designer's decision (step 17): **gap** - reset values of pwm_sync_d, cycle_counter and SS_done untested: reset only at time zero, where a two-state simulator holds 0; needs a reset applied mid-run
-
-### `soft_start.117.SDL.1` - delete 'SS_done <= 1'b0;'
-
-- before: `SS_done       <= 1'b0;`
-- after: `;`
-- AI judgement (step 16): **plausible**, high confidence - SS_done is an output port. Without line 117, an asserted SS_done stays 1 through reset instead of going to 0, and starts as X at power-up. Both are directly visible at the port.
-- designer's decision (step 17): **gap** - reset values of pwm_sync_d, cycle_counter and SS_done untested: reset only at time zero, where a two-state simulator holds 0; needs a reset applied mid-run
 
 ### `soft_start.128.AIM.52` - The step-window counter wraps at or past its terminal count (the at-or-past form of the target test), while the ceiling-step test still requires the count to equal it.
 
@@ -103,6 +82,12 @@ Survivors: 9 - 1 decided equivalent, 3 accepted, 5 a gap still to close, **0 not
 | 19 | 2026-11-17 17:44 | 743c83a | designer's decision: accepted | soft_start.68.AIM.47, soft_start.68.AIM.6 - differ only when a PWM fall lands on the first clock of S_SS: the first step window is one switching cycle (about 2.2 us) longer or shorter, and the rest of the ramp is unchanged |
 | 20 | 2026-11-17 17:45 | 743c83a | designer's decision: gap | soft_start.152.AIM.43 - no test lowers cycles_per_step below the running count mid-ramp; the mutant then steps the ceiling every switching cycle until the counter wraps, a fast ramp and more inrush; needs a check that the ceiling never steps twice within one programmed window |
 | 21 | 2026-11-17 17:45 | 743c83a | designer's decision: accepted | soft_start.128.AIM.52 - differs only after cycles_per_step is lowered below the running count mid-ramp: the mutant wraps at once, the original runs to 127 and wraps; both give one slower window, the safe direction |
+| 22 | 2026-12-03 17:15 | e2d263a | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-03_171327_close_gaps: 2 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-03_close_gaps_6` |
+| 23 | 2026-12-03 17:15 | e2d263a | gap mutants run against the new checkers (scratch) | scratch run 2026-12-03_171327_close_gaps: killed soft_start.64.SDL.1, soft_start.115.SDL.1, soft_start.117.SDL.1; still alive soft_start.62.CSK.1, soft_start.152.AIM.43 |
+| 24 | 2026-12-03 17:27 | e2d263a + | designer promoted the new checkers | scratch run 2026-12-03_171327_close_gaps: tb/protect/soft_start_tb.sv |
+| 25 | 2026-12-03 17:27 | e2d263a + | mutation run - ids soft_start.115.SDL.1,soft_start.117.SDL.1,soft_start.152.AIM.43,soft_start.62.CSK.1,soft_start.64.SDL.1 | 5 mutants: 3 killed, 2 survived; score 60.0% |
+| 26 | 2026-12-03 17:30 | 7688ab4 + | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-03_172903_close_gaps: 1 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-03_close_gaps_9` |
+| 27 | 2026-12-03 17:31 | 7688ab4 + | gap mutants run against the new checkers (scratch) | scratch run 2026-12-03_172903_close_gaps: killed none; still alive soft_start.62.CSK.1 |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -180,11 +165,11 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `soft_start.44.CST.2` | localparam MIN_ON_CNT: 1 -> 2 | 15:survived |  |
 | `soft_start.44.CST.3` | localparam MIN_ON_CNT: 0 -> 1 | 15:killed | a_reset_floor, a_floor_when_idle +1 |
 | `soft_start.53.EDG.1` | posedge clk -> negedge clk | 15:killed | a_window_steps_ceiling |
-| `soft_start.62.CSK.1` | if (!rst_n) -> if (1'b0): never taken | 15:survived |  |
+| `soft_start.62.CSK.1` | if (!rst_n) -> if (1'b0): never taken | 15:survived 25:survived |  |
 | `soft_start.62.CSK.2` | if (!rst_n) -> if (1'b1): always taken | 15:killed | a_window_steps_ceiling |
 | `soft_start.62.UOD.1` | drop the '!' before rst_n | 15:killed | a_window_steps_ceiling |
 | `soft_start.64.CST.1` | 1'b0 -> 1'b1 | 15:killed | a_ceiling_moves_by_known_path |
-| `soft_start.64.SDL.1` | delete 'pwm_sync_d <= 1'b0;' | 15:survived |  |
+| `soft_start.64.SDL.1` | delete 'pwm_sync_d <= 1'b0;' | 15:survived 25:killed | a_ceiling_moves_by_known_path |
 | `soft_start.68.AIM.47` | The edge detector's delayed PWM copy is re-armed low outside S_SS, like the rest of the ramp state, instead of always tracking pwm_sync. | 15:survived |  |
 | `soft_start.68.AIM.6` | The edge detector's delayed PWM copy is only updated in S_SS, so it holds a stale value from the previous soft start. | 15:survived |  |
 | `soft_start.70.SDL.1` | delete 'pwm_sync_d <= pwm_sync;' | 15:killed | a_window_steps_ceiling |
@@ -212,13 +197,13 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `soft_start.113.CSK.2` | if (!rst_n) -> if (1'b1): always taken | 15:killed | a_window_steps_ceiling, a_done_follows_target |
 | `soft_start.113.UOD.1` | drop the '!' before rst_n | 15:killed | a_window_steps_ceiling, a_done_follows_target |
 | `soft_start.115.CST.1` | '0 -> '1 | 15:killed | a_window_steps_ceiling |
-| `soft_start.115.SDL.1` | delete 'cycle_counter <= '0;' | 15:survived |  |
+| `soft_start.115.SDL.1` | delete 'cycle_counter <= '0;' | 15:survived 25:killed | a_ceiling_moves_by_known_path |
 | `soft_start.116.SDL.1` | delete 'max_on_counts <= MIN_ON_CNT;' | 15:killed | a_reset_floor |
 | `soft_start.116.STK.1` | max_on_counts stuck at all-zeros (was 'MIN_ON_CNT') | 15:killed | a_reset_floor |
 | `soft_start.116.STK.2` | max_on_counts stuck at all-ones (was 'MIN_ON_CNT') | 15:killed | a_reset_floor |
 | `soft_start.116.VNG.1` | max_on_counts inverted (was 'MIN_ON_CNT') | 15:killed | a_reset_floor |
 | `soft_start.117.CST.1` | 1'b0 -> 1'b1 | 15:killed | a_reset_floor |
-| `soft_start.117.SDL.1` | delete 'SS_done <= 1'b0;' | 15:survived |  |
+| `soft_start.117.SDL.1` | delete 'SS_done <= 1'b0;' | 15:survived 25:killed | a_reset_floor |
 | `soft_start.121.AIM.21` | The ramp branch is entered in S_RUN as well as S_SS, so the ramp keeps running under the regulating loop instead of the ceiling being held. | 15:killed | a_hold_in_run, a_ceiling_moves_by_known_path |
 | `soft_start.121.AIM.22` | The ramp branch is gated off once SS_done is set, so the last S_SS clock after the ramp finishes falls through to the idle reset branch. | 15:killed | a_done_follows_target, a_done_falls_on_exit +1 |
 | `soft_start.121.BDL.1` | empty the 2-statement body of the if at line 121 | 15:lint | make lint: UNUSEDSIGNAL |
@@ -285,7 +270,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `soft_start.152.AIM.30` | The ceiling step is taken on the PWM rising edge of the window's last cycle, while the step-window counter still counts falling edges, so the ceiling widens at the start of a pulse instead of after it. | 15:killed | a_ceiling_moves_by_known_path, a_window_steps_ceiling |
 | `soft_start.152.AIM.31` | The ceiling step tests the step-window counter's next value instead of its current value, so the step lands one switching cycle before the window ends. | 15:killed | a_ceiling_moves_by_known_path, a_window_steps_ceiling |
 | `soft_start.152.AIM.35` | The ceiling-step test compares the step-window counter with the package CYCLES_PER_STEP_DEFAULT instead of the programmed cycles_per_step, while the counter still wraps at cycles_per_step. | 15:killed | a_window_steps_ceiling |
-| `soft_start.152.AIM.43` | The ceiling-step test copies the at-or-past (>=) form of the target test, while the step-window counter still wraps only on equality. A cycles_per_step lowered below the running count therefore steps the ceiling on every switching cycle until the counter wraps. | 15:survived |  |
+| `soft_start.152.AIM.43` | The ceiling-step test copies the at-or-past (>=) form of the target test, while the step-window counter still wraps only on equality. A cycles_per_step lowered below the running count therefore steps the ceiling on every switching cycle until the counter wraps. | 15:survived 25:survived |  |
 | `soft_start.152.AIM.8` | The ramp step is an independent if after the at-target clamp rather than its else branch, so on a step boundary the later step assignment wins over the clamp. | 15:killed | a_ceiling_moves_by_known_path, a_ceiling_within_limit |
 | `soft_start.152.AOR.1` | - -> + | 15:killed | a_window_steps_ceiling |
 | `soft_start.152.BDL.1` | empty the 2-statement body of the if at line 152 | 15:killed | a_window_steps_ceiling |

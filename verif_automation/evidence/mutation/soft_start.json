@@ -338,6 +338,105 @@
    "mutants": [
     "soft_start.128.AIM.52"
    ]
+  },
+  {
+   "n": 22,
+   "kind": "closure",
+   "date": "2026-12-03",
+   "time": "17:15",
+   "commit": "e2d263a",
+   "uncommitted": false,
+   "scratch_run": "2026-12-03_171327_close_gaps",
+   "groups": 2,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "written": 1,
+   "needs_stimulus": 0,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-03_close_gaps_6"
+  },
+  {
+   "n": 23,
+   "kind": "closure_mutate",
+   "date": "2026-12-03",
+   "time": "17:15",
+   "commit": "e2d263a",
+   "uncommitted": false,
+   "scratch_run": "2026-12-03_171327_close_gaps",
+   "killed": [
+    "soft_start.64.SDL.1",
+    "soft_start.115.SDL.1",
+    "soft_start.117.SDL.1"
+   ],
+   "alive": [
+    "soft_start.62.CSK.1",
+    "soft_start.152.AIM.43"
+   ]
+  },
+  {
+   "n": 24,
+   "kind": "closure_promote",
+   "date": "2026-12-03",
+   "time": "17:27",
+   "commit": "e2d263a",
+   "uncommitted": true,
+   "scratch_run": "2026-12-03_171327_close_gaps",
+   "files": [
+    "tb/protect/soft_start_tb.sv"
+   ]
+  },
+  {
+   "n": 25,
+   "kind": "mutation",
+   "date": "2026-12-03",
+   "time": "17:27",
+   "commit": "e2d263a",
+   "uncommitted": true,
+   "scope": "ids soft_start.115.SDL.1,soft_start.117.SDL.1,soft_start.152.AIM.43,soft_start.62.CSK.1,soft_start.64.SDL.1",
+   "mutants": 5,
+   "counts": {
+    "killed": 3,
+    "survived": 2
+   },
+   "score": "60.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_soft_start": 11.902096271514893
+   }
+  },
+  {
+   "n": 26,
+   "kind": "closure",
+   "date": "2026-12-03",
+   "time": "17:30",
+   "commit": "7688ab4",
+   "uncommitted": true,
+   "scratch_run": "2026-12-03_172903_close_gaps",
+   "groups": 1,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "written": 1,
+   "needs_stimulus": 0,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-03_close_gaps_9"
+  },
+  {
+   "n": 27,
+   "kind": "closure_mutate",
+   "date": "2026-12-03",
+   "time": "17:31",
+   "commit": "7688ab4",
+   "uncommitted": true,
+   "scratch_run": "2026-12-03_172903_close_gaps",
+   "killed": [],
+   "alive": [
+    "soft_start.62.CSK.1"
+   ]
   }
  ],
  "mutants": {
@@ -1497,6 +1596,10 @@
     {
      "run": 15,
      "status": "survived"
+    },
+    {
+     "run": 25,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -1927,6 +2030,10 @@
     {
      "run": 15,
      "status": "survived"
+    },
+    {
+     "run": 25,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -2029,6 +2136,18 @@
     {
      "run": 15,
      "status": "survived"
+    },
+    {
+     "run": 25,
+     "status": "killed",
+     "detail": "assertion a_ceiling_moves_by_known_path",
+     "killed_by": {
+      "assertions": [
+       "a_ceiling_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -2581,6 +2700,18 @@
     {
      "run": 15,
      "status": "survived"
+    },
+    {
+     "run": 25,
+     "status": "killed",
+     "detail": "assertion a_ceiling_moves_by_known_path",
+     "killed_by": {
+      "assertions": [
+       "a_ceiling_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -2731,6 +2862,18 @@
     {
      "run": 15,
      "status": "survived"
+    },
+    {
+     "run": 25,
+     "status": "killed",
+     "detail": "assertion a_reset_floor",
+     "killed_by": {
+      "assertions": [
+       "a_reset_floor"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
