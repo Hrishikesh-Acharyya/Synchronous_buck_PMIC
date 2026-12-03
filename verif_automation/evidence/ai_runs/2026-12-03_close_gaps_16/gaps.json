@@ -1,0 +1,26 @@
+[
+ {
+  "group": 1,
+  "missing": "reset values of pwm_sync_d, cycle_counter and SS_done untested: reset only at time zero, where a two-state simulator holds 0; needs a reset applied mid-run",
+  "decision_run": 17,
+  "mutants": [
+   {
+    "id": "soft_start.62.CSK.1",
+    "operator": "CSK",
+    "description": "if (!rst_n) -> if (1'b0): never taken"
+   }
+  ]
+ },
+ {
+  "group": 2,
+  "missing": "reachable without breaking the input contract: a_contract_step_stable binds only while ss_active stays high, and reg_file accepts a cycles_per_step change in S_OFF. The step-window count is not cleared when a ramp ends, so a ramp left part-way (ss_active low, e.g. disable or hiccup), cycles_per_step lowered below the count reached, then a new ramp, leaves the count above the new terminal value. The mutant then steps the ceiling on every switching cycle until the count wraps; needs that stimulus and a check that the ceiling never steps twice within one programmed window",
+  "decision_run": 28,
+  "mutants": [
+   {
+    "id": "soft_start.152.AIM.43",
+    "operator": "AIM",
+    "description": "The ceiling-step test copies the at-or-past (>=) form of the target test, while the step-window counter still wraps only on equality. A cycles_per_step lowered below the running count therefore steps the ceiling on every switching cycle until the counter wraps."
+   }
+  ]
+ }
+]

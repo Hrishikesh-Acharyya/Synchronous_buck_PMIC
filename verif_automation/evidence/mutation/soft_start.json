@@ -437,6 +437,111 @@
    "alive": [
     "soft_start.62.CSK.1"
    ]
+  },
+  {
+   "n": 28,
+   "kind": "decision",
+   "date": "2026-12-03",
+   "time": "19:19",
+   "commit": "9973be0",
+   "uncommitted": false,
+   "decision": "gap",
+   "reason": "reachable without breaking the input contract: a_contract_step_stable binds only while ss_active stays high, and reg_file accepts a cycles_per_step change in S_OFF. The step-window count is not cleared when a ramp ends, so a ramp left part-way (ss_active low, e.g. disable or hiccup), cycles_per_step lowered below the count reached, then a new ramp, leaves the count above the new terminal value. The mutant then steps the ceiling on every switching cycle until the count wraps; needs that stimulus and a check that the ceiling never steps twice within one programmed window",
+   "mutants": [
+    "soft_start.152.AIM.43"
+   ]
+  },
+  {
+   "n": 29,
+   "kind": "closure",
+   "date": "2026-12-03",
+   "time": "19:25",
+   "commit": "9973be0",
+   "uncommitted": false,
+   "scratch_run": "2026-12-03_191909_close_gaps",
+   "groups": 2,
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "written": 2,
+   "needs_stimulus": 0,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-03_close_gaps_16"
+  },
+  {
+   "n": 30,
+   "kind": "closure_mutate",
+   "date": "2026-12-03",
+   "time": "19:26",
+   "commit": "9973be0",
+   "uncommitted": false,
+   "scratch_run": "2026-12-03_191909_close_gaps",
+   "killed": [],
+   "alive": [
+    "soft_start.62.CSK.1",
+    "soft_start.152.AIM.43"
+   ]
+  },
+  {
+   "n": 31,
+   "kind": "closure_mutate",
+   "date": "2026-12-03",
+   "time": "19:51",
+   "commit": "9973be0",
+   "uncommitted": false,
+   "scratch_run": "2026-12-03_191909_close_gaps",
+   "killed": [
+    "soft_start.62.CSK.1"
+   ],
+   "alive": [
+    "soft_start.152.AIM.43"
+   ]
+  },
+  {
+   "n": 32,
+   "kind": "decision",
+   "date": "2026-12-03",
+   "time": "20:10",
+   "commit": "9973be0",
+   "uncommitted": true,
+   "decision": "equivalent",
+   "reason": "no legal input sequence reaches it: cycles_per_step changes only in S_OFF (reg_file refuses it elsewhere; a_contract_step_stable holds it while a ramp runs), and soft_start clears the step-window count whenever neither ss_active nor run_active is high, so every ramp starts with the count at 0, never above a lowered terminal value. The >= and == step tests then agree on every fall",
+   "mutants": [
+    "soft_start.152.AIM.43"
+   ]
+  },
+  {
+   "n": 33,
+   "kind": "closure_promote",
+   "date": "2026-12-03",
+   "time": "20:10",
+   "commit": "9973be0",
+   "uncommitted": true,
+   "scratch_run": "2026-12-03_191909_close_gaps",
+   "files": [
+    "sva/protect/soft_start_sva.sv",
+    "tb/protect/soft_start_tb.sv"
+   ]
+  },
+  {
+   "n": 34,
+   "kind": "mutation",
+   "date": "2026-12-03",
+   "time": "20:10",
+   "commit": "9973be0",
+   "uncommitted": true,
+   "scope": "ids soft_start.62.CSK.1",
+   "mutants": 1,
+   "counts": {
+    "killed": 1
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_soft_start": 16.08607053756714
+   }
   }
  ],
  "mutants": {
@@ -1616,6 +1721,18 @@
      "date": "2026-11-17",
      "decision": "gap",
      "reason": "no test lowers cycles_per_step below the running count mid-ramp; the mutant then steps the ceiling every switching cycle until the counter wraps, a fast ramp and more inrush; needs a check that the ceiling never steps twice within one programmed window"
+    },
+    {
+     "run": 28,
+     "date": "2026-12-03",
+     "decision": "gap",
+     "reason": "reachable without breaking the input contract: a_contract_step_stable binds only while ss_active stays high, and reg_file accepts a cycles_per_step change in S_OFF. The step-window count is not cleared when a ramp ends, so a ramp left part-way (ss_active low, e.g. disable or hiccup), cycles_per_step lowered below the count reached, then a new ramp, leaves the count above the new terminal value. The mutant then steps the ceiling on every switching cycle until the count wraps; needs that stimulus and a check that the ceiling never steps twice within one programmed window"
+    },
+    {
+     "run": 32,
+     "date": "2026-12-03",
+     "decision": "equivalent",
+     "reason": "no legal input sequence reaches it: cycles_per_step changes only in S_OFF (reg_file refuses it elsewhere; a_contract_step_stable holds it while a ramp runs), and soft_start clears the step-window count whenever neither ss_active nor run_active is high, so every ramp starts with the count at 0, never above a lowered terminal value. The >= and == step tests then agree on every fall"
     }
    ],
    "id": "soft_start.152.AIM.43",
@@ -2034,6 +2151,19 @@
     {
      "run": 25,
      "status": "survived"
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_step_waits_whole_window +1",
+     "killed_by": {
+      "assertions": [
+       "a_step_waits_whole_window",
+       "a_ceiling_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
