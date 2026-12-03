@@ -6,20 +6,13 @@
 
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| mechanical | 590 | 459 | 49 | 0 | 0 | 82 | 0 | 0 | 86.1% |
-| AI-written | 67 | 61 | 0 | 0 | 0 | 6 | 0 | 0 | 91.0% |
-| all | 657 | 520 | 49 | 0 | 0 | 88 | 0 | 0 | 86.6% |
+| mechanical | 590 | 492 | 49 | 0 | 0 | 49 | 0 | 0 | 91.7% |
+| AI-written | 67 | 64 | 0 | 0 | 0 | 3 | 0 | 0 | 95.5% |
+| all | 657 | 556 | 49 | 0 | 0 | 52 | 0 | 0 | 92.1% |
 
-Survivors: 88 - 38 decided equivalent, 0 accepted, 50 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 91.9%.
+Survivors: 52 - 38 decided equivalent, 0 accepted, 14 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 97.7%.
 
-## Survivors (88)
-
-### `spi_slave.170.BDL.1` - empty the 2-statement body of the if at line 170
-
-- before: `if(!rst_n) begin`
-- after: `if(!rst_n) begin end`
-- AI judgement (step 10): **plausible**, medium confidence - An empty reset branch (line 170) leaves sck_d/cs_n_d stale through reset instead of 0/1, which can create or hide edges on the first clock after reset.
-- designer's decision (step 11): **gap** - reset values untested: reset is applied only at time zero with the bus idle; needs a reset in the middle of a write and of a read (with MISO driven high), with CS low at release, checking every output during and after reset
+## Survivors (52)
 
 ### `spi_slave.170.CSK.1` - if (!rst_n) -> if (1'b0): never taken
 
@@ -40,27 +33,6 @@ Survivors: 88 - 38 decided equivalent, 0 accepted, 50 a gap still to close, **0 
 - before: `sck_d <= 0;`
 - after: `;`
 - AI judgement (step 10): **plausible**, medium confidence - sck_d is no longer reset, so a stale or X value can fake a sck_rise or sck_fall on the first clock after reset. That can reset idle_counter (line 697) and shift the timeout by a clock.
-- designer's decision (step 11): **gap** - reset values untested: reset is applied only at time zero with the bus idle; needs a reset in the middle of a write and of a read (with MISO driven high), with CS low at release, checking every output during and after reset
-
-### `spi_slave.173.SDL.1` - delete 'cs_n_d <= 1;'
-
-- before: `cs_n_d <= 1;`
-- after: `;`
-- AI judgement (step 10): **plausible**, medium confidence - cs_n_d is no longer reset to 1, so after reset mid-transaction the cs_fall that restarts the frame can be missed or faked, changing the FSM state and counters.
-- designer's decision (step 11): **gap** - reset values untested: reset is applied only at time zero with the bus idle; needs a reset in the middle of a write and of a read (with MISO driven high), with CS low at release, checking every output during and after reset
-
-### `spi_slave.214.CSK.1` - if (!rst_n) -> if (1'b0): never taken
-
-- before: `if(!rst_n) begin`
-- after: `if(1'b0) begin`
-- AI judgement (step 10): **plausible**, high confidence - spi_state never resets, so it follows spi_state_next during reset and can stay out of S_IDLE. That changes sdio_oe (line 564) and the end-of-transaction pulses.
-- designer's decision (step 11): **gap** - reset values untested: reset is applied only at time zero with the bus idle; needs a reset in the middle of a write and of a read (with MISO driven high), with CS low at release, checking every output during and after reset
-
-### `spi_slave.216.SDL.1` - delete 'spi_state <= S_IDLE;'
-
-- before: `spi_state <= S_IDLE;`
-- after: `;`
-- AI judgement (step 10): **plausible**, high confidence - spi_state is not reset to S_IDLE, so a reset in S_READ or S_WRITE leaves the old state or X. That affects sdio_oe and the commit behaviour.
 - designer's decision (step 11): **gap** - reset values untested: reset is applied only at time zero with the bus idle; needs a reset in the middle of a write and of a read (with MISO driven high), with CS low at release, checking every output during and after reset
 
 ### `spi_slave.259.SIB.2` - cs_rise -> cs_n
@@ -175,20 +147,6 @@ Survivors: 88 - 38 decided equivalent, 0 accepted, 50 a gap still to close, **0 
 - AI judgement (step 10): **plausible**, medium confidence - Clearing on cs_n high instead of the cs_fall pulse means a sck_rise in the cs_fall cycle is counted instead of cleared. bit_count and byte_count then start off by one.
 - designer's decision (step 14): **gap** - framing corners untested: an SCK edge on the same clock as a CS edge, SCK activity while CS is high, a transaction longer than 15 bytes, and the SCK-idle timeout checked to the clock and with SCK stalled high
 
-### `spi_slave.344.SIB.2` - cs_fall -> cs_rise
-
-- before: `else if (cs_fall) begin`
-- after: `else if (cs_rise) begin`
-- AI judgement (step 10): **plausible**, high confidence - Clearing on cs_rise leaves the counters free to count SCK edges while CS is high. They then start the next transaction nonzero, which changes byte_done, FSM transitions and the length and boundary check.
-- designer's decision (step 14): **gap** - framing corners untested: an SCK edge on the same clock as a CS edge, SCK activity while CS is high, a transaction longer than 15 bytes, and the SCK-idle timeout checked to the clock and with SCK stalled high
-
-### `spi_slave.355.CTD.2` - drop the term '!(&byte_count)'
-
-- before: `if(byte_done && !(&byte_count)) begin`
-- after: `if(byte_done) begin`
-- AI judgement (step 10): **plausible**, high confidence - Without saturation byte_count wraps after 15 bytes. A long write can then look shorter than three bytes (line 778) and give txn_abort instead of integrity_ok.
-- designer's decision (step 14): **gap** - framing corners untested: an SCK edge on the same clock as a CS edge, SCK activity while CS is high, a transaction longer than 15 bytes, and the SCK-idle timeout checked to the clock and with SCK stalled high
-
 ### `spi_slave.407.CST.1` - 7'h00 -> 7'h1
 
 - before: `rx_shift   <= 7'h00;`
@@ -244,27 +202,6 @@ Survivors: 88 - 38 decided equivalent, 0 accepted, 50 a gap still to close, **0 
 - after: `;`
 - AI judgement (step 10): **equivalent**, high confidence - held_valid is read only in S_WRITE (line 450), and every transaction clears it at cs_fall (line 433) before S_WRITE can be entered, so its reset value is never used.
 - designer's decision (step 13): **equivalent** - an internal register whose reset value is overwritten before any use: every transaction starts with a cs_fall that clears it, or its value is reloaded (rx_shift by seven shifts, held_data with held_valid) before it is read
-
-### `spi_slave.412.SDL.1` - delete 'wr_en <= 1'b0;'
-
-- before: `wr_en      <= 1'b0;`
-- after: `;`
-- AI judgement (step 10): **plausible**, high confidence - wr_en is an output. Without its reset it can stay 1 or X through reset, and it drives the addr increment at line 423.
-- designer's decision (step 11): **gap** - reset values untested: reset is applied only at time zero with the bus idle; needs a reset in the middle of a write and of a read (with MISO driven high), with CS low at release, checking every output during and after reset
-
-### `spi_slave.413.CST.1` - 8'h00 -> 8'h1
-
-- before: `wdata      <= 8'h00;`
-- after: `wdata      <= 8'h1;`
-- AI judgement (step 10): **plausible**, high confidence - wdata is an output and now resets to 8'h01 instead of 0, which is visible at the port until the first write.
-- designer's decision (step 11): **gap** - reset values untested: reset is applied only at time zero with the bus idle; needs a reset in the middle of a write and of a read (with MISO driven high), with CS low at release, checking every output during and after reset
-
-### `spi_slave.413.SDL.1` - delete 'wdata <= 8'h00;'
-
-- before: `wdata      <= 8'h00;`
-- after: `;`
-- AI judgement (step 10): **plausible**, high confidence - wdata is an output port and is no longer reset to 0, so it keeps its stale or X value after reset.
-- designer's decision (step 11): **gap** - reset values untested: reset is applied only at time zero with the bus idle; needs a reset in the middle of a write and of a read (with MISO driven high), with CS low at release, checking every output during and after reset
 
 ### `spi_slave.431.SIB.1` - cs_fall -> cs_n
 
@@ -322,27 +259,6 @@ Survivors: 88 - 38 decided equivalent, 0 accepted, 50 a gap still to close, **0 
 - AI judgement (step 10): **plausible**, medium confidence - crc is now cleared whenever cs_n is high instead of on the cs_fall pulse. If sck_rise coincides with cs_fall, the original ignores that bit but the mutant folds it into crc, so CRC and integrity_ok can differ.
 - designer's decision (step 14): **gap** - framing corners untested: an SCK edge on the same clock as a CS edge, SCK activity while CS is high, a transaction longer than 15 bytes, and the SCK-idle timeout checked to the clock and with SCK stalled high
 
-### `spi_slave.502.SIB.2` - cs_fall -> cs_rise
-
-- before: `else if (cs_fall) begin`
-- after: `else if (cs_rise) begin`
-- AI judgement (step 10): **plausible**, high confidence - crc is cleared at cs_rise instead of cs_fall. SCK activity while CS is high still updates crc (no cs gating at line 507), and nothing clears it at the start of the next transaction, so the CRC check at line 779 can change.
-- designer's decision (step 14): **gap** - framing corners untested: an SCK edge on the same clock as a CS edge, SCK activity while CS is high, a transaction longer than 15 bytes, and the SCK-idle timeout checked to the clock and with SCK stalled high
-
-### `spi_slave.544.BDL.1` - empty the 3-statement body of the if at line 544
-
-- before: `if (!rst_n) begin`
-- after: `if (!rst_n) begin end`
-- AI judgement (step 10): **plausible**, high confidence - Reset does nothing to tx_shift, sdio_out or sdio_oe. A stale sdio_out or sdio_oe is visible at the ports after a reset during a read.
-- designer's decision (step 11): **gap** - reset values untested: reset is applied only at time zero with the bus idle; needs a reset in the middle of a write and of a read (with MISO driven high), with CS low at release, checking every output during and after reset
-
-### `spi_slave.544.CSK.1` - if (!rst_n) -> if (1'b0): never taken
-
-- before: `if (!rst_n) begin`
-- after: `if (1'b0) begin`
-- AI judgement (step 10): **plausible**, high confidence - Reset no longer clears sdio_out, sdio_oe or tx_shift. A reset in mid-read leaves sdio_out stale on the port, and sdio_oe can follow the else logic during reset.
-- designer's decision (step 11): **gap** - reset values untested: reset is applied only at time zero with the bus idle; needs a reset in the middle of a write and of a read (with MISO driven high), with CS low at release, checking every output during and after reset
-
 ### `spi_slave.546.CST.1` - 8'h00 -> 8'h1
 
 - before: `tx_shift <= 8'h00;`
@@ -356,48 +272,6 @@ Survivors: 88 - 38 decided equivalent, 0 accepted, 50 a gap still to close, **0 
 - after: `;`
 - AI judgement (step 10): **equivalent**, high confidence - tx_shift reaches sdio_out only via line 596, in S_READ with bit_count != 0. S_READ is entered only through S_TURN, whose load at line 575 happens first. Even that load is overwritten by the bit_count==0 reload at line 587 on the first fall in S_READ, so the reset value is never observed.
 - designer's decision (step 13): **equivalent** - an internal register whose reset value is overwritten before any use: every transaction starts with a cs_fall that clears it, or its value is reloaded (rx_shift by seven shifts, held_data with held_valid) before it is read
-
-### `spi_slave.547.SDL.1` - delete 'sdio_out <= 1'b0;'
-
-- before: `sdio_out <= 1'b0;`
-- after: `;`
-- AI judgement (step 10): **plausible**, high confidence - sdio_out is a port and is no longer cleared by reset. A reset after a 1 was driven leaves sdio_out high until the next load.
-- designer's decision (step 11): **gap** - reset values untested: reset is applied only at time zero with the bus idle; needs a reset in the middle of a write and of a read (with MISO driven high), with CS low at release, checking every output during and after reset
-
-### `spi_slave.547.SIB.1` - assigns to sdio_oe instead of sdio_out
-
-- before: `sdio_out <= 1'b0;`
-- after: `sdio_oe <= 1'b0;`
-- AI judgement (step 10): **plausible**, high confidence - sdio_out loses its reset clear (sdio_oe is just cleared twice). The stale sdio_out value after reset is visible on the port.
-- designer's decision (step 11): **gap** - reset values untested: reset is applied only at time zero with the bus idle; needs a reset in the middle of a write and of a read (with MISO driven high), with CS low at release, checking every output during and after reset
-
-### `spi_slave.548.SDL.1` - delete 'sdio_oe <= 1'b0;'
-
-- before: `sdio_oe  <= 1'b0;`
-- after: `;`
-- AI judgement (step 10): **plausible**, high confidence - sdio_oe is held rather than cleared while rst_n is low. A reset during S_READ leaves the output enable high during reset, which is visible at the port.
-- designer's decision (step 11): **gap** - reset values untested: reset is applied only at time zero with the bus idle; needs a reset in the middle of a write and of a read (with MISO driven high), with CS low at release, checking every output during and after reset
-
-### `spi_slave.548.SIB.1` - assigns to sdio_out instead of sdio_oe
-
-- before: `sdio_oe  <= 1'b0;`
-- after: `sdio_out  <= 1'b0;`
-- AI judgement (step 10): **plausible**, high confidence - sdio_oe is no longer cleared on reset, and sdio_out is cleared twice. A reset during S_READ leaves sdio_oe high while reset is asserted.
-- designer's decision (step 11): **gap** - reset values untested: reset is applied only at time zero with the bus idle; needs a reset in the middle of a write and of a read (with MISO driven high), with CS low at release, checking every output during and after reset
-
-### `spi_slave.573.BDL.1` - empty the 2-statement body of the if at line 573
-
-- before: `if ((spi_state == S_TURN) && (bit_count == 3'd7)) begin`
-- after: `if ((spi_state == S_TURN) && (bit_count == 3'd7)) begin end`
-- AI judgement (step 10): **plausible**, high confidence - The body is emptied, so sdio_out is not loaded at the end of the turnaround. This is the same as never taking the branch, and the port differs in the window before the S_READ reload.
-- designer's decision (step 15): **gap** - sdio_out is checked only while sdio_oe is high: its value during the turnaround byte, in S_DEAD, and in the window between the turnaround's last fall and the first S_READ reload, and wdata outside wr_en, are untested
-
-### `spi_slave.573.CSK.1` - if ((spi_state == S_TURN) && (bit_count == 3'd7)) -> if (1'b0): never taken
-
-- before: `if ((spi_state == S_TURN) && (bit_count == 3'd7)) begin`
-- after: `if (1'b0) begin`
-- AI judgement (step 10): **plausible**, high confidence - The turnaround load never runs, so sdio_out (line 576) does not take rdata[7]. The port differs in the window after the turn byte ends and sdio_oe is already high.
-- designer's decision (step 15): **gap** - sdio_out is checked only while sdio_oe is high: its value during the turnaround byte, in S_DEAD, and in the window between the turnaround's last fall and the first S_READ reload, and wdata outside wr_en, are untested
 
 ### `spi_slave.575.AIM.42` - The first read byte, loaded at the end of the turnaround, is loaded pre-shifted
 
@@ -433,48 +307,6 @@ Survivors: 88 - 38 decided equivalent, 0 accepted, 50 a gap still to close, **0 
 - after: `tx_shift <= ~(rdata);`
 - AI judgement (step 10): **equivalent**, high confidence - The inverted tx_shift from the turn load is overwritten by the S_READ bit_count==0 reload at line 587 before any shift uses it. sdio_out comes from line 576, which is unchanged.
 - designer's decision (step 16): **equivalent** - the turnaround load of tx_shift is overwritten by the bit_count==0 reload on the first S_READ fall before any shift reads it, and a bit shifted in at position 0 never reaches bit 7 within a byte
-
-### `spi_slave.576.AIM.63` - The first read byte's MSB on MISO is taken from the old tx_shift instead of the freshly loaded rdata
-
-- before: `sdio_out <= rdata[7];`
-- after: `sdio_out <= tx_shift[7];`
-- AI judgement (step 10): **plausible**, high confidence - sdio_out gets the old tx_shift[7] instead of rdata[7] from the turn load. The port shows the wrong bit from that fall until the next reload at line 588.
-- designer's decision (step 15): **gap** - sdio_out is checked only while sdio_oe is high: its value during the turnaround byte, in S_DEAD, and in the window between the turnaround's last fall and the first S_READ reload, and wdata outside wr_en, are untested
-
-### `spi_slave.576.BSL.1` - rdata[7] -> [6]
-
-- before: `sdio_out <= rdata[7];`
-- after: `sdio_out <= rdata[6];`
-- AI judgement (step 10): **plausible**, high confidence - sdio_out takes rdata[6] instead of rdata[7] at the turn load. It differs whenever those two bits differ.
-- designer's decision (step 15): **gap** - sdio_out is checked only while sdio_oe is high: its value during the turnaround byte, in S_DEAD, and in the window between the turnaround's last fall and the first S_READ reload, and wdata outside wr_en, are untested
-
-### `spi_slave.576.SDL.1` - delete 'sdio_out <= rdata[7];'
-
-- before: `sdio_out <= rdata[7];`
-- after: `;`
-- AI judgement (step 10): **plausible**, high confidence - sdio_out keeps its old value at the turn load instead of taking rdata[7]. The port shows the wrong bit until the S_READ reload at line 588.
-- designer's decision (step 15): **gap** - sdio_out is checked only while sdio_oe is high: its value during the turnaround byte, in S_DEAD, and in the window between the turnaround's last fall and the first S_READ reload, and wdata outside wr_en, are untested
-
-### `spi_slave.576.STK.1` - sdio_out stuck at all-zeros (was 'rdata[7]')
-
-- before: `sdio_out <= rdata[7];`
-- after: `sdio_out <= '0;`
-- AI judgement (step 10): **plausible**, high confidence - sdio_out is forced to 0 at the turn load. It differs from rdata[7] whenever rdata[7] is 1, and the port is visible until the next reload.
-- designer's decision (step 15): **gap** - sdio_out is checked only while sdio_oe is high: its value during the turnaround byte, in S_DEAD, and in the window between the turnaround's last fall and the first S_READ reload, and wdata outside wr_en, are untested
-
-### `spi_slave.576.STK.2` - sdio_out stuck at all-ones (was 'rdata[7]')
-
-- before: `sdio_out <= rdata[7];`
-- after: `sdio_out <= '1;`
-- AI judgement (step 10): **plausible**, high confidence - sdio_out is forced to 1 at the turn load. It differs whenever rdata[7] is 0, and the port is visible until the next reload.
-- designer's decision (step 15): **gap** - sdio_out is checked only while sdio_oe is high: its value during the turnaround byte, in S_DEAD, and in the window between the turnaround's last fall and the first S_READ reload, and wdata outside wr_en, are untested
-
-### `spi_slave.576.VNG.1` - sdio_out inverted (was 'rdata[7]')
-
-- before: `sdio_out <= rdata[7];`
-- after: `sdio_out <= ~(rdata[7]);`
-- AI judgement (step 10): **plausible**, high confidence - sdio_out is inverted at the turn load, so it is always wrong in the window between the turn's last fall and the S_READ reload at line 588.
-- designer's decision (step 15): **gap** - sdio_out is checked only while sdio_oe is high: its value during the turnaround byte, in S_DEAD, and in the window between the turnaround's last fall and the first S_READ reload, and wdata outside wr_en, are untested
 
 ### `spi_slave.595.CST.1` - 1'b0 -> 1'b1
 
@@ -532,48 +364,6 @@ Survivors: 88 - 38 decided equivalent, 0 accepted, 50 a gap still to close, **0 
 - AI judgement (step 10): **equivalent**, high confidence - sck_timeout is internal and used only at line 265, gated by spi_state != S_IDLE. Async reset forces spi_state to S_IDLE, so a held or unknown sck_timeout during reset is ignored. The next clock after release sets it to 0 at line 689.
 - designer's decision (step 17): **equivalent** - sck_timeout only matters outside S_IDLE and once in S_DEAD only a CS edge leaves it, so its reset value and the counter value after the first timeout never change a transition
 
-### `spi_slave.691.DLY.1` - cs_n -> cs_n_d
-
-- before: `if(cs_n) begin`
-- after: `if(cs_n_d) begin`
-- AI judgement (step 10): **plausible**, high confidence - Delaying the CS clear by one clock changes the counter on the cs_fall cycle (0 instead of 1). The timeout therefore fires one clock later and keeps counting through the cs_rise cycle, so S_DEAD and sdio_oe timing can shift.
-- designer's decision (step 14): **gap** - framing corners untested: an SCK edge on the same clock as a CS edge, SCK activity while CS is high, a transaction longer than 15 bytes, and the SCK-idle timeout checked to the clock and with SCK stalled high
-
-### `spi_slave.691.SIB.1` - cs_n -> cs_fall
-
-- before: `if(cs_n) begin`
-- after: `if(cs_fall) begin`
-- AI judgement (step 10): **plausible**, high confidence - The counter is now cleared only on the one-clock cs_fall pulse instead of being held at zero while CS is high. Counting begins one clock differently, and the counter runs while CS is high, so the timeout timing and poisoning change.
-- designer's decision (step 14): **gap** - framing corners untested: an SCK edge on the same clock as a CS edge, SCK activity while CS is high, a transaction longer than 15 bytes, and the SCK-idle timeout checked to the clock and with SCK stalled high
-
-### `spi_slave.693.CST.1` - 0 -> 1
-
-- before: `idle_counter <= 0;`
-- after: `idle_counter <= 1;`
-- AI judgement (step 10): **plausible**, high confidence - The counter starts a transaction at 1 instead of 0, so the line 703 timeout fires one clock earlier. That changes when the FSM goes to S_DEAD, which is visible in sdio_oe and txn_abort.
-- designer's decision (step 14): **gap** - framing corners untested: an SCK edge on the same clock as a CS edge, SCK activity while CS is high, a transaction longer than 15 bytes, and the SCK-idle timeout checked to the clock and with SCK stalled high
-
-### `spi_slave.697.AIM.51` - The SCK idle timeout is re-armed by SCK being high rather than by an SCK edge
-
-- before: `else if (sck_rise || sck_fall) begin`
-- after: `else if (sck || sck_fall) begin`
-- AI judgement (step 10): **plausible**, high confidence - While SCK is held high with CS low, the counter is re-armed every clock and the timeout never fires. The original times out and goes to S_DEAD, so this is a visible behaviour change.
-- designer's decision (step 14): **gap** - framing corners untested: an SCK edge on the same clock as a CS edge, SCK activity while CS is high, a transaction longer than 15 bytes, and the SCK-idle timeout checked to the clock and with SCK stalled high
-
-### `spi_slave.697.SIB.1` - sck_rise -> sck_d
-
-- before: `else if (sck_rise || sck_fall) begin`
-- after: `else if (sck_d || sck_fall) begin`
-- AI judgement (step 10): **plausible**, high confidence - Re-arming on sck_d (SCK high last clock) instead of sck_rise means a stalled-high SCK never times out. The rise cycle itself also no longer clears the counter.
-- designer's decision (step 14): **gap** - framing corners untested: an SCK edge on the same clock as a CS edge, SCK activity while CS is high, a transaction longer than 15 bytes, and the SCK-idle timeout checked to the clock and with SCK stalled high
-
-### `spi_slave.697.SIB.3` - sck_fall -> sck_d
-
-- before: `else if (sck_rise || sck_fall) begin`
-- after: `else if (sck_rise || sck_d) begin`
-- AI judgement (step 10): **plausible**, high confidence - sck_d re-arms the counter whenever SCK was high on the previous clock, so a master that stops with SCK high never trips the timeout. The original does time out in that case.
-- designer's decision (step 14): **gap** - framing corners untested: an SCK edge on the same clock as a CS edge, SCK activity while CS is high, a transaction longer than 15 bytes, and the SCK-idle timeout checked to the clock and with SCK stalled high
-
 ### `spi_slave.706.CST.1` - '0 -> '1
 
 - before: `idle_counter <= '0;`
@@ -587,48 +377,6 @@ Survivors: 88 - 38 decided equivalent, 0 accepted, 50 a gap still to close, **0 
 - after: `;`
 - AI judgement (step 10): **equivalent**, medium confidence - Without the clear the counter stays at the limit, so sck_timeout repeats every clock. The first pulse is identical and puts the FSM in S_DEAD (line 267), which only cs_fall or cs_rise can leave. Both of those are masked or overridden before the timeout term, so the repeated pulses change nothing.
 - designer's decision (step 17): **equivalent** - sck_timeout only matters outside S_IDLE and once in S_DEAD only a CS edge leaves it, so its reset value and the counter value after the first timeout never change a transition
-
-### `spi_slave.761.BDL.1` - empty the 2-statement body of the if at line 761
-
-- before: `if(!rst_n) begin`
-- after: `if(!rst_n) begin end`
-- AI judgement (step 10): **plausible**, high confidence - With the reset body emptied, integrity_ok and txn_abort are never cleared by reset. They stay X or stale while rst_n is low, because the else branch (line 768) is only entered when rst_n is high.
-- designer's decision (step 11): **gap** - reset values untested: reset is applied only at time zero with the bus idle; needs a reset in the middle of a write and of a read (with MISO driven high), with CS low at release, checking every output during and after reset
-
-### `spi_slave.761.CSK.1` - if (!rst_n) -> if (1'b0): never taken
-
-- before: `if(!rst_n) begin`
-- after: `if(1'b0) begin`
-- AI judgement (step 10): **plausible**, low confidence - The reset branch is never taken, so the else branch runs under reset. Outputs normally still read 0, but if reset asserts on a cs_rise cycle (cs_n_d not yet reset) integrity_ok or txn_abort can pulse during reset. Not provably unobservable.
-- designer's decision (step 11): **gap** - reset values untested: reset is applied only at time zero with the bus idle; needs a reset in the middle of a write and of a read (with MISO driven high), with CS low at release, checking every output during and after reset
-
-### `spi_slave.761.SIB.1` - rst_n -> cs_n
-
-- before: `if(!rst_n) begin`
-- after: `if(!cs_n) begin`
-- AI judgement (step 10): **plausible**, high confidence - The reset condition becomes CS low instead of reset low, so the pulses are forced to 0 whenever CS is low. Reset itself no longer clears them, and the commit and abort decisions on cs_rise change.
-- designer's decision (step 11): **gap** - reset values untested: reset is applied only at time zero with the bus idle; needs a reset in the middle of a write and of a read (with MISO driven high), with CS low at release, checking every output during and after reset
-
-### `spi_slave.763.SDL.1` - delete 'integrity_ok <= 0;'
-
-- before: `integrity_ok <= 0;`
-- after: `;`
-- AI judgement (step 10): **plausible**, high confidence - integrity_ok is no longer reset. It stays X at power-up and holds any stale 1 through reset, because the else branch that clears it at line 771 does not run while rst_n is low.
-- designer's decision (step 11): **gap** - reset values untested: reset is applied only at time zero with the bus idle; needs a reset in the middle of a write and of a read (with MISO driven high), with CS low at release, checking every output during and after reset
-
-### `spi_slave.764.SDL.1` - delete 'txn_abort <= 0;'
-
-- before: `txn_abort <= 0;`
-- after: `;`
-- AI judgement (step 10): **plausible**, high confidence - txn_abort is no longer reset. It stays X at power-up and holds any stale 1 through reset, because the else branch that clears it at line 772 does not run while rst_n is low.
-- designer's decision (step 11): **gap** - reset values untested: reset is applied only at time zero with the bus idle; needs a reset in the middle of a write and of a read (with MISO driven high), with CS low at release, checking every output during and after reset
-
-### `spi_slave.779.AIM.16` - CRC check ignores the top bit of the CRC register
-
-- before: `(crc == 8'h00)) begin`
-- after: `(crc[6:0] == 7'h00)) begin`
-- AI judgement (step 10): **plausible**, high confidence - A residual crc of 8'h80 now passes the check on line 779. A write with a bad CRC whose remainder is 0x80 would commit (integrity_ok) instead of aborting.
-- designer's decision (step 18): **gap** - no write is sent whose CRC remainder is 0x80, so a check that ignores the top CRC bit is not caught
 
 ## History
 
@@ -656,6 +404,10 @@ Survivors: 88 - 38 decided equivalent, 0 accepted, 50 a gap still to close, **0 
 | 20 | 2026-12-03 18:57 | 3b4ba9e | gap mutants run against the new checkers (scratch) | scratch run 2026-12-03_183614_close_gaps: killed spi_slave.573.CTD.2, spi_slave.573.CTN.2, spi_slave.573.ROR.2, spi_slave.573.CST.1, spi_slave.580.AIM.38, spi_slave.580.AIM.48, spi_slave.580.CSK.2; still alive spi_slave.170.CSK.1, spi_slave.170.BDL.1, spi_slave.172.SDL.1, spi_slave.172.CST.1, spi_slave.173.SDL.1, spi_slave.214.CSK.1, spi_slave.216.SDL.1, spi_slave.412.SDL.1, spi_slave.413.SDL.1, spi_slave.413.CST.1, spi_slave.544.CSK.1, spi_slave.544.BDL.1, spi_slave.547.SDL.1, spi_slave.547.SIB.1, spi_slave.548.SDL.1, spi_slave.548.SIB.1, spi_slave.680.CSK.1, spi_slave.680.BDL.1, spi_slave.682.SDL.1, spi_slave.682.CST.1, spi_slave.761.CSK.1, spi_slave.761.SIB.1, spi_slave.761.BDL.1, spi_slave.763.SDL.1, spi_slave.764.SDL.1, spi_slave.344.SIB.1, spi_slave.344.SIB.2, spi_slave.355.CTD.2, spi_slave.431.SIB.1, spi_slave.431.SIB.2, spi_slave.477.EDG.1, spi_slave.502.SIB.1, spi_slave.502.SIB.2, spi_slave.624.AIM.18, spi_slave.691.DLY.1, spi_slave.691.SIB.1, spi_slave.693.CST.1, spi_slave.697.AIM.51, spi_slave.697.SIB.1, spi_slave.697.SIB.3, spi_slave.450.AIM.24, spi_slave.576.AIM.63, spi_slave.573.CSK.1, spi_slave.573.BDL.1, spi_slave.576.SDL.1, spi_slave.576.STK.1, spi_slave.576.STK.2, spi_slave.576.VNG.1, spi_slave.576.BSL.1, spi_slave.779.AIM.16 |
 | 21 | 2026-12-03 19:08 | 3b4ba9e + | designer promoted the new checkers | scratch run 2026-12-03_183614_close_gaps: sva/telemetry/spi_slave_sva.sv |
 | 22 | 2026-12-03 19:09 | 3b4ba9e + | mutation run - ids spi_slave.573.CTD.2,spi_slave.573.CTN.2,spi_slave.573.ROR.2,spi_slave.573.CST.1,spi_slave.580.AIM.38,spi_slave.580.AIM.48,spi_slave.580.CSK.2 | 7 mutants: 7 killed; score 100.0% |
+| 23 | 2026-12-03 19:44 | 9973be0 | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-03_193202_close_gaps: 4 gap groups, 4 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-03_close_gaps_18` |
+| 24 | 2026-12-03 20:10 | 9973be0 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-03_193202_close_gaps: killed spi_slave.170.BDL.1, spi_slave.173.SDL.1, spi_slave.214.CSK.1, spi_slave.216.SDL.1, spi_slave.412.SDL.1, spi_slave.413.SDL.1, spi_slave.413.CST.1, spi_slave.544.CSK.1, spi_slave.544.BDL.1, spi_slave.547.SDL.1, spi_slave.547.SIB.1, spi_slave.548.SDL.1, spi_slave.548.SIB.1, spi_slave.761.CSK.1, spi_slave.761.SIB.1, spi_slave.761.BDL.1, spi_slave.763.SDL.1, spi_slave.764.SDL.1, spi_slave.344.SIB.2, spi_slave.355.CTD.2, spi_slave.502.SIB.2, spi_slave.691.DLY.1, spi_slave.691.SIB.1, spi_slave.693.CST.1, spi_slave.697.AIM.51, spi_slave.697.SIB.1, spi_slave.697.SIB.3, spi_slave.576.AIM.63, spi_slave.573.CSK.1, spi_slave.573.BDL.1, spi_slave.576.SDL.1, spi_slave.576.STK.1, spi_slave.576.STK.2, spi_slave.576.VNG.1, spi_slave.576.BSL.1, spi_slave.779.AIM.16; still alive spi_slave.170.CSK.1, spi_slave.172.SDL.1, spi_slave.172.CST.1, spi_slave.680.CSK.1, spi_slave.680.BDL.1, spi_slave.682.SDL.1, spi_slave.682.CST.1, spi_slave.344.SIB.1, spi_slave.431.SIB.1, spi_slave.431.SIB.2, spi_slave.477.EDG.1, spi_slave.502.SIB.1, spi_slave.624.AIM.18, spi_slave.450.AIM.24 |
+| 25 | 2026-12-03 20:16 | 4c60483 + | designer promoted the new checkers | scratch run 2026-12-03_193202_close_gaps: tb/telemetry/host_if/test_host_if.py |
+| 26 | 2026-12-03 20:27 | 0a8af43 + | mutation run - ids spi_slave.170.BDL.1,spi_slave.173.SDL.1,spi_slave.214.CSK.1,spi_slave.216.SDL.1,spi_slave.412.SDL.1,spi_slave.413.SDL.1,spi_slave.413.CST.1,spi_slave.544.CSK.1,spi_slave.544.BDL.1,spi_slave.547.SDL.1,spi_slave.547.SIB.1,spi_slave.548.SDL.1,spi_slave.548.SIB.1,spi_slave.761.CSK.1,spi_slave.761.SIB.1,spi_slave.761.BDL.1,spi_slave.763.SDL.1,spi_slave.764.SDL.1,spi_slave.344.SIB.2,spi_slave.355.CTD.2,spi_slave.502.SIB.2,spi_slave.691.DLY.1,spi_slave.691.SIB.1,spi_slave.693.CST.1,spi_slave.697.AIM.51,spi_slave.697.SIB.1,spi_slave.697.SIB.3,spi_slave.576.AIM.63,spi_slave.573.CSK.1,spi_slave.573.BDL.1,spi_slave.576.SDL.1,spi_slave.576.STK.1,spi_slave.576.STK.2,spi_slave.576.VNG.1,spi_slave.576.BSL.1,spi_slave.779.AIM.16 | 36 mutants: 36 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -678,7 +430,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 13 | 1 | missing_case | SCK idle timeout does not poison a transaction while the command byte is being received | killed | a_silence_forces_dead, random_walk, broken_frames_through_model |
 | 14 | 1 | sequencing | The command byte arms the write delay line, so held_valid is set before any data byte has arrived | killed | a_strobe_count_excludes_crc, write_scratch_read_back, bad_crc_write_rejected +6 |
 | 15 | 1 | field | Starting address is taken from the pre-edge rx_shift instead of the completed command byte, so it is the command shifted right by one | killed | a_addr_loads_from_command, read_identity_register, write_scratch_read_back +6 |
-| 16 | 1 | field | CRC check ignores the top bit of the CRC register | survived |  |
+| 16 | 1 | field | CRC check ignores the top bit of the CRC register | killed | crc_remainder_top_bit |
 | 17 | 1 | missing_case | MISO output enable also asserted during the turnaround byte | killed | a_miso_enable_tracks_read, read_identity_register, write_scratch_read_back +6 |
 | 18 | 1 | other | placeholder | survived |  |
 | 19 | 2 | field | CRC-8 feedback uses polynomial 0x1D (SAE J1850) instead of the documented 0x07 | killed | write_scratch_read_back, bad_crc_write_rejected +6 |
@@ -713,7 +465,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 48 | 5 | missing_case | The MISO load/shift logic keeps running in the poisoned S_DEAD state as well as in S_READ. | killed | a_miso_still_outside_read, random_walk, broken_frames_through_model |
 | 49 | 5 | missing_case | Read auto-increment of addr also happens in the poisoned S_DEAD state. | killed | a_addr_holds_otherwise, random_walk, broken_frames_through_model +1 |
 | 50 | 5 | missing_case | The command byte's starting address is loaded only for write commands, so a read command leaves addr at its previous value | killed | a_addr_loads_from_command, write_scratch_read_back, bad_crc_write_rejected +6 |
-| 51 | 5 | wrong_event | The SCK idle timeout is re-armed by SCK being high rather than by an SCK edge | survived |  |
+| 51 | 5 | wrong_event | The SCK idle timeout is re-armed by SCK being high rather than by an SCK edge | killed | a_silence_forces_dead, framing_corners |
 | 52 | 6 | missing_case | A read frame that ends while still in the turnaround byte (S_TURN) is judged as a write at cs_rise | killed | a_read_never_resolved, random_walk |
 | 53 | 6 | missing_case | rd_byte_done also pulses on completed bytes in the poisoned S_DEAD state | killed | a_rd_byte_done_exact, a_addr_steps_after_read_byte, random_walk, broken_frames_through_model +1 |
 | 54 | 6 | field | The starting address loaded from the command byte is one too high | killed | a_addr_loads_from_command, read_identity_register, write_scratch_read_back +6 |
@@ -725,7 +477,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 60 | 7 | sequencing | rd_first is raised on the eighth rising edge of the turnaround byte instead of on the falling edge that loads the first read byte | killed | a_rd_first_on_last_turn_fall, read_identity_register, write_scratch_read_back +6 |
 | 61 | 7 | protocol | The MISO load/shift logic runs on both SCK edges instead of only falling edges | killed | a_miso_changes_on_sck_fall, read_identity_register, write_scratch_read_back +6 |
 | 62 | 7 | field | CRC-8 polynomial is XORed in before the shift instead of after it | killed | write_scratch_read_back, bad_crc_write_rejected +6 |
-| 63 | 8 | sequencing | The first read byte's MSB on MISO is taken from the old tx_shift instead of the freshly loaded rdata | survived |  |
+| 63 | 8 | sequencing | The first read byte's MSB on MISO is taken from the old tx_shift instead of the freshly loaded rdata | killed | miso_first_bit_and_wdata |
 | 64 | 8 | sequencing | On each later read byte boundary, MISO's first bit is taken from the stale tx_shift instead of the newly loaded rdata | killed | read_identity_register, bad_crc_write_rejected +6 |
 | 65 | 8 | boundary | Write auto-increment of addr carries only within the low six bits, so it wraps from 0x3F to 0x00 instead of continuing to 0x40 | killed | a_addr_steps_after_strobe, random_walk |
 | 66 | 8 | boundary | Read auto-increment of addr carries only within the low six bits, so it wraps from 0x3F to 0x00 instead of continuing to 0x40 | killed | a_addr_steps_after_read_byte, random_walk |
@@ -757,7 +509,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | Mutant | The edit | Outcomes | Killed by |
 |---|---|---|---|
 | `spi_slave.160.EDG.1` | posedge clk -> negedge clk | 9:killed | a_cs_fall_enters_cmd, a_truncated_command_aborts, read_identity_register, write_scratch_read_back +6 |
-| `spi_slave.170.BDL.1` | empty the 2-statement body of the if at line 170 | 9:survived |  |
+| `spi_slave.170.BDL.1` | empty the 2-statement body of the if at line 170 | 9:survived 26:killed | reset_mid_transaction |
 | `spi_slave.170.CSK.1` | if (!rst_n) -> if (1'b0): never taken | 9:survived |  |
 | `spi_slave.170.CSK.2` | if (!rst_n) -> if (1'b1): always taken | 9:killed | a_cs_rise_enters_idle, a_addr_loads_from_command, read_identity_register, write_scratch_read_back +9 |
 | `spi_slave.170.SIB.1` | rst_n -> cs_n | 9:killed | a_cs_rise_enters_idle, a_addr_loads_from_command, read_identity_register, write_scratch_read_back +9 |
@@ -766,7 +518,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `spi_slave.172.SDL.1` | delete 'sck_d <= 0;' | 9:survived |  |
 | `spi_slave.173.CST.1` | 1 -> 0 | 9:killed | scratch_through_model, threshold_writes_through_model +6 |
 | `spi_slave.173.CST.2` | 1 -> 2 | 9:lint | make lint: WIDTHTRUNC |
-| `spi_slave.173.SDL.1` | delete 'cs_n_d <= 1;' | 9:survived |  |
+| `spi_slave.173.SDL.1` | delete 'cs_n_d <= 1;' | 9:survived 26:killed | reset_mid_transaction |
 | `spi_slave.177.EDL.1` | delete the else branch at line 177 | 9:killed | a_cs_rise_enters_idle, a_addr_loads_from_command, read_identity_register, write_scratch_read_back +9 |
 | `spi_slave.179.SDL.1` | delete 'sck_d <= sck;' | 9:killed | a_addr_holds_otherwise, a_turn_entry, read_identity_register, write_scratch_read_back +12 |
 | `spi_slave.179.STK.1` | sck_d stuck at all-zeros (was 'sck') | 9:killed | a_addr_holds_otherwise, a_turn_entry, read_identity_register, write_scratch_read_back +12 |
@@ -835,12 +587,12 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `spi_slave.197.UOD.1` | drop the '~' before cs_n_d | 9:killed | a_end_pulses_follow_cs_rise, a_cs_rise_enters_idle, idle_bus_after_reset, read_identity_register +9 |
 | `spi_slave.197.VNG.1` | cs_rise inverted (was '~cs_n_d & cs_n') | 9:killed | a_end_pulses_follow_cs_rise, a_idle_entered_only_on_cs_rise, idle_bus_after_reset, read_identity_register +7 |
 | `spi_slave.205.EDG.1` | posedge clk -> negedge clk | 9:killed | a_cmd_entered_only_on_cs_fall, a_turn_entry, read_identity_register, write_scratch_read_back +12 |
-| `spi_slave.214.CSK.1` | if (!rst_n) -> if (1'b0): never taken | 9:survived |  |
+| `spi_slave.214.CSK.1` | if (!rst_n) -> if (1'b0): never taken | 9:survived 26:killed | a_outputs_idle_in_reset, reset_mid_transaction, framing_corners |
 | `spi_slave.214.CSK.2` | if (!rst_n) -> if (1'b1): always taken | 9:killed | a_cs_fall_enters_cmd, a_truncated_command_aborts, read_identity_register, write_scratch_read_back +6 |
 | `spi_slave.214.SIB.1` | rst_n -> cs_n | 9:killed | a_cs_fall_enters_cmd, a_truncated_command_aborts, read_identity_register, write_scratch_read_back +6 |
 | `spi_slave.214.UOD.1` | drop the '!' before rst_n | 9:killed | a_cs_fall_enters_cmd, a_truncated_command_aborts, read_identity_register, write_scratch_read_back +6 |
 | `spi_slave.216.ENM.1` | S_IDLE -> S_CMD | 9:killed | a_outputs_idle_in_reset, idle_bus_after_reset, read_identity_register +6 |
-| `spi_slave.216.SDL.1` | delete 'spi_state <= S_IDLE;' | 9:survived |  |
+| `spi_slave.216.SDL.1` | delete 'spi_state <= S_IDLE;' | 9:survived 26:killed | a_outputs_idle_in_reset, reset_mid_transaction, framing_corners |
 | `spi_slave.222.SDL.1` | delete 'spi_state <= spi_state_next;' | 9:killed | a_cs_fall_enters_cmd, a_truncated_command_aborts, read_identity_register, write_scratch_read_back +6 |
 | `spi_slave.251.SDL.1` | delete 'spi_state_next = spi_state;' | 9:lint | make lint: LATCH |
 | `spi_slave.253.CND.1` | if (cs_fall) -> if (!(...)) | 9:killed | a_cmd_entered_only_on_cs_fall, a_read_never_resolved, idle_bus_after_reset, read_identity_register +9 |
@@ -942,7 +694,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `spi_slave.344.CSK.2` | if (cs_fall) -> if (1'b1): always taken | 9:killed | a_read_never_resolved, a_addr_loads_from_command, read_identity_register, write_scratch_read_back +6 |
 | `spi_slave.344.EDL.1` | delete the else branch at line 344 | 9:killed | a_read_never_resolved, a_addr_loads_from_command, read_identity_register, write_scratch_read_back +6 |
 | `spi_slave.344.SIB.1` | cs_fall -> cs_n | 9:survived |  |
-| `spi_slave.344.SIB.2` | cs_fall -> cs_rise | 9:survived |  |
+| `spi_slave.344.SIB.2` | cs_fall -> cs_rise | 9:survived 26:killed | a_addr_holds_otherwise, a_turn_entry, framing_corners +4 |
 | `spi_slave.346.CST.1` | 0 -> 1 | 9:killed | a_addr_holds_otherwise, a_write_entry, read_identity_register, write_scratch_read_back +12 |
 | `spi_slave.346.SDL.1` | delete 'bit_count <= 0;' | 9:killed | a_addr_holds_otherwise, a_turn_entry, random_walk, broken_frames_through_model +6 |
 | `spi_slave.347.CST.1` | 0 -> 1 | 9:killed | a_no_commit_unframed, broken_frames_through_model |
@@ -965,7 +717,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `spi_slave.355.CND.1` | if (byte_done && !(&byte_count)) -> if (!(...)) | 9:killed | a_no_commit_unframed, threshold_writes_through_model, random_walk +1 |
 | `spi_slave.355.CSK.1` | if (byte_done && !(&byte_count)) -> if (1'b1): always taken | 9:killed | threshold_writes_through_model, bank_writeback_while_running +4 |
 | `spi_slave.355.CTD.1` | drop the term 'byte_done' | 9:killed | a_no_commit_unframed, broken_frames_through_model |
-| `spi_slave.355.CTD.2` | drop the term '!(&byte_count)' | 9:survived |  |
+| `spi_slave.355.CTD.2` | drop the term '!(&byte_count)' | 9:survived 26:killed | framing_corners |
 | `spi_slave.355.CTN.1` | negate the term 'byte_done' | 9:killed | a_no_commit_unframed, broken_frames_through_model |
 | `spi_slave.355.LCR.1` | && -> \|\| | 9:killed | threshold_writes_through_model, bank_writeback_while_running +4 |
 | `spi_slave.355.RDX.1` | reduction &byte_count -> \|byte_count | 9:killed | write_scratch_read_back, bad_crc_write_rejected +6 |
@@ -1001,9 +753,9 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `spi_slave.411.CST.1` | 1'b0 -> 1'b1 | 9:survived |  |
 | `spi_slave.411.SDL.1` | delete 'held_valid <= 1'b0;' | 9:survived |  |
 | `spi_slave.412.CST.1` | 1'b0 -> 1'b1 | 9:killed | a_outputs_idle_in_reset, idle_bus_after_reset, read_identity_register +6 |
-| `spi_slave.412.SDL.1` | delete 'wr_en <= 1'b0;' | 9:survived |  |
-| `spi_slave.413.CST.1` | 8'h00 -> 8'h1 | 9:survived |  |
-| `spi_slave.413.SDL.1` | delete 'wdata <= 8'h00;' | 9:survived |  |
+| `spi_slave.412.SDL.1` | delete 'wr_en <= 1'b0;' | 9:survived 26:killed | a_outputs_idle_in_reset, reset_mid_transaction, framing_corners |
+| `spi_slave.413.CST.1` | 8'h00 -> 8'h1 | 9:survived 26:killed | reset_mid_transaction, miso_first_bit_and_wdata |
+| `spi_slave.413.SDL.1` | delete 'wdata <= 8'h00;' | 9:survived 26:killed | reset_mid_transaction |
 | `spi_slave.416.EDL.1` | delete the else branch at line 416 | 9:lint | make lint: UNUSEDSIGNAL |
 | `spi_slave.418.CST.1` | 1'b0 -> 1'b1 | 9:killed | a_strobe_only_from_write, a_strobe_one_clock, idle_bus_after_reset, read_identity_register +9 |
 | `spi_slave.418.SDL.1` | delete 'wr_en <= 1'b0;' | 9:killed | a_strobe_one_clock, a_strobe_count_excludes_crc, write_scratch_read_back, bad_crc_write_rejected +9 |
@@ -1126,7 +878,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `spi_slave.502.CSK.2` | if (cs_fall) -> if (1'b1): always taken | 9:killed | bad_crc_write_rejected, scratch_through_model +5 |
 | `spi_slave.502.EDL.1` | delete the else branch at line 502 | 9:killed | bad_crc_write_rejected, scratch_through_model +5 |
 | `spi_slave.502.SIB.1` | cs_fall -> cs_n | 9:survived |  |
-| `spi_slave.502.SIB.2` | cs_fall -> cs_rise | 9:survived |  |
+| `spi_slave.502.SIB.2` | cs_fall -> cs_rise | 9:survived 26:killed | framing_corners |
 | `spi_slave.504.CST.1` | 8'h00 -> 8'h1 | 9:killed | write_scratch_read_back, bad_crc_write_rejected +6 |
 | `spi_slave.504.SDL.1` | delete 'crc <= 8'h00;' | 9:killed | bad_crc_write_rejected, threshold_writes_through_model +6 |
 | `spi_slave.507.AIM.3` | CRC does not accumulate the command byte's bits | 9:killed | write_scratch_read_back, bad_crc_write_rejected +6 |
@@ -1165,19 +917,19 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `spi_slave.510.STK.2` | crc stuck at all-ones (was '(crc << 1)') | 9:killed | write_scratch_read_back, bad_crc_write_rejected +6 |
 | `spi_slave.510.VNG.1` | crc inverted (was '(crc << 1)') | 9:killed | write_scratch_read_back, bad_crc_write_rejected +6 |
 | `spi_slave.520.EDG.1` | posedge clk -> negedge clk | 9:killed | a_miso_changes_on_sck_fall, a_miso_enable_tracks_read, read_identity_register, write_scratch_read_back +6 |
-| `spi_slave.544.BDL.1` | empty the 3-statement body of the if at line 544 | 9:survived |  |
-| `spi_slave.544.CSK.1` | if (!rst_n) -> if (1'b0): never taken | 9:survived |  |
+| `spi_slave.544.BDL.1` | empty the 3-statement body of the if at line 544 | 9:survived 26:killed | a_outputs_idle_in_reset, a_miso_enable_tracks_read, reset_mid_transaction, framing_corners |
+| `spi_slave.544.CSK.1` | if (!rst_n) -> if (1'b0): never taken | 9:survived 26:killed | a_outputs_idle_in_reset, reset_mid_transaction, framing_corners |
 | `spi_slave.544.CSK.2` | if (!rst_n) -> if (1'b1): always taken | 9:killed | a_miso_enable_tracks_read, read_identity_register, write_scratch_read_back +6 |
 | `spi_slave.544.SIB.1` | rst_n -> cs_n | 9:killed | a_miso_enable_tracks_read, read_identity_register, write_scratch_read_back +6 |
 | `spi_slave.544.UOD.1` | drop the '!' before rst_n | 9:killed | a_miso_enable_tracks_read, read_identity_register, write_scratch_read_back +6 |
 | `spi_slave.546.CST.1` | 8'h00 -> 8'h1 | 9:survived |  |
 | `spi_slave.546.SDL.1` | delete 'tx_shift <= 8'h00;' | 9:survived |  |
 | `spi_slave.547.CST.1` | 1'b0 -> 1'b1 | 9:killed | a_outputs_idle_in_reset, idle_bus_after_reset, read_identity_register +6 |
-| `spi_slave.547.SDL.1` | delete 'sdio_out <= 1'b0;' | 9:survived |  |
-| `spi_slave.547.SIB.1` | assigns to sdio_oe instead of sdio_out | 9:survived |  |
+| `spi_slave.547.SDL.1` | delete 'sdio_out <= 1'b0;' | 9:survived 26:killed | a_outputs_idle_in_reset, reset_mid_transaction, framing_corners |
+| `spi_slave.547.SIB.1` | assigns to sdio_oe instead of sdio_out | 9:survived 26:killed | a_outputs_idle_in_reset, reset_mid_transaction, framing_corners |
 | `spi_slave.548.CST.1` | 1'b0 -> 1'b1 | 9:killed | a_outputs_idle_in_reset, a_miso_enable_tracks_read, idle_bus_after_reset, read_identity_register +6 |
-| `spi_slave.548.SDL.1` | delete 'sdio_oe <= 1'b0;' | 9:survived |  |
-| `spi_slave.548.SIB.1` | assigns to sdio_out instead of sdio_oe | 9:survived |  |
+| `spi_slave.548.SDL.1` | delete 'sdio_oe <= 1'b0;' | 9:survived 26:killed | a_outputs_idle_in_reset, a_miso_enable_tracks_read, reset_mid_transaction, framing_corners |
+| `spi_slave.548.SIB.1` | assigns to sdio_out instead of sdio_oe | 9:survived 26:killed | a_outputs_idle_in_reset, a_miso_enable_tracks_read, reset_mid_transaction, framing_corners |
 | `spi_slave.551.EDL.1` | delete the else branch at line 551 | 9:lint | make lint: UNUSEDSIGNAL |
 | `spi_slave.564.AIM.17` | MISO output enable also asserted during the turnaround byte | 9:killed | a_miso_enable_tracks_read, read_identity_register, write_scratch_read_back +6 |
 | `spi_slave.564.AIM.28` | MISO output enable is also held on in the poisoned S_DEAD state, not only in S_READ | 9:killed | a_miso_enable_tracks_read, random_walk, broken_frames_through_model +1 |
@@ -1196,9 +948,9 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `spi_slave.566.CSK.2` | if (sck_fall) -> if (1'b1): always taken | 9:killed | a_miso_changes_on_sck_fall, read_identity_register, write_scratch_read_back +6 |
 | `spi_slave.566.SIB.1` | sck_fall -> sck_d | 9:killed | a_miso_changes_on_sck_fall, read_identity_register, write_scratch_read_back +6 |
 | `spi_slave.566.SIB.2` | sck_fall -> sck_rise | 9:killed | a_miso_changes_on_sck_fall, read_identity_register, write_scratch_read_back +6 |
-| `spi_slave.573.BDL.1` | empty the 2-statement body of the if at line 573 | 9:survived |  |
+| `spi_slave.573.BDL.1` | empty the 2-statement body of the if at line 573 | 9:survived 26:killed | miso_first_bit_and_wdata |
 | `spi_slave.573.CND.1` | if ((spi_state == S_TURN) && (bit_count == 3'd7)) -> if (!(...)) | 9:killed | read_identity_register, write_scratch_read_back +6 |
-| `spi_slave.573.CSK.1` | if ((spi_state == S_TURN) && (bit_count == 3'd7)) -> if (1'b0): never taken | 9:survived |  |
+| `spi_slave.573.CSK.1` | if ((spi_state == S_TURN) && (bit_count == 3'd7)) -> if (1'b0): never taken | 9:survived 26:killed | miso_first_bit_and_wdata |
 | `spi_slave.573.CSK.2` | if ((spi_state == S_TURN) && (bit_count == 3'd7)) -> if (1'b1): always taken | 9:killed | read_identity_register, write_scratch_read_back +6 |
 | `spi_slave.573.CST.1` | 3'd7 -> 3'd6 | 9:survived 22:killed | a_miso_still_outside_read, read_identity_register, threshold_writes_through_model +3 |
 | `spi_slave.573.CTD.1` | drop the term '(spi_state == S_TURN)' | 9:killed | read_identity_register, bad_crc_write_rejected +6 |
@@ -1214,14 +966,14 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `spi_slave.575.STK.1` | tx_shift stuck at all-zeros (was 'rdata') | 9:survived |  |
 | `spi_slave.575.STK.2` | tx_shift stuck at all-ones (was 'rdata') | 9:survived |  |
 | `spi_slave.575.VNG.1` | tx_shift inverted (was 'rdata') | 9:survived |  |
-| `spi_slave.576.AIM.63` | The first read byte's MSB on MISO is taken from the old tx_shift instead of the freshly loaded rdata | 9:survived |  |
-| `spi_slave.576.BSL.1` | rdata[7] -> [6] | 9:survived |  |
+| `spi_slave.576.AIM.63` | The first read byte's MSB on MISO is taken from the old tx_shift instead of the freshly loaded rdata | 9:survived 26:killed | miso_first_bit_and_wdata |
+| `spi_slave.576.BSL.1` | rdata[7] -> [6] | 9:survived 26:killed | miso_first_bit_and_wdata |
 | `spi_slave.576.BSL.2` | rdata[7] -> [8] | 9:lint | make lint: SELRANGE |
-| `spi_slave.576.SDL.1` | delete 'sdio_out <= rdata[7];' | 9:survived |  |
+| `spi_slave.576.SDL.1` | delete 'sdio_out <= rdata[7];' | 9:survived 26:killed | miso_first_bit_and_wdata |
 | `spi_slave.576.SIB.1` | assigns to sdio_oe instead of sdio_out | 9:killed | a_miso_enable_tracks_read, read_identity_register, threshold_writes_through_model +4 |
-| `spi_slave.576.STK.1` | sdio_out stuck at all-zeros (was 'rdata[7]') | 9:survived |  |
-| `spi_slave.576.STK.2` | sdio_out stuck at all-ones (was 'rdata[7]') | 9:survived |  |
-| `spi_slave.576.VNG.1` | sdio_out inverted (was 'rdata[7]') | 9:survived |  |
+| `spi_slave.576.STK.1` | sdio_out stuck at all-zeros (was 'rdata[7]') | 9:survived 26:killed | miso_first_bit_and_wdata |
+| `spi_slave.576.STK.2` | sdio_out stuck at all-ones (was 'rdata[7]') | 9:survived 26:killed | miso_first_bit_and_wdata |
+| `spi_slave.576.VNG.1` | sdio_out inverted (was 'rdata[7]') | 9:survived 26:killed | miso_first_bit_and_wdata |
 | `spi_slave.580.AIM.38` | The MISO load/shift logic also runs during the turnaround byte, not only in S_READ | 9:survived 22:killed | a_miso_still_outside_read, read_identity_register, write_scratch_read_back +6 |
 | `spi_slave.580.AIM.48` | The MISO load/shift logic keeps running in the poisoned S_DEAD state as well as in S_READ. | 9:survived 22:killed | a_miso_still_outside_read, random_walk, broken_frames_through_model |
 | `spi_slave.580.CSK.1` | if (spi_state == S_READ) -> if (1'b0): never taken | 9:killed | read_identity_register, write_scratch_read_back +6 |
@@ -1314,13 +1066,13 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `spi_slave.691.CND.1` | if (cs_n) -> if (!(...)) | 9:killed | a_silence_forces_dead, random_walk, broken_frames_through_model +1 |
 | `spi_slave.691.CSK.1` | if (cs_n) -> if (1'b0): never taken | 9:killed | a_dead_entered_at_boundary, random_walk, broken_frames_through_model |
 | `spi_slave.691.CSK.2` | if (cs_n) -> if (1'b1): always taken | 9:killed | a_silence_forces_dead, random_walk, broken_frames_through_model +1 |
-| `spi_slave.691.DLY.1` | cs_n -> cs_n_d | 9:survived |  |
-| `spi_slave.691.SIB.1` | cs_n -> cs_fall | 9:survived |  |
+| `spi_slave.691.DLY.1` | cs_n -> cs_n_d | 9:survived 26:killed | a_silence_forces_dead, a_dead_entered_at_boundary, framing_corners |
+| `spi_slave.691.SIB.1` | cs_n -> cs_fall | 9:survived 26:killed | a_silence_forces_dead, a_dead_entered_at_boundary, framing_corners |
 | `spi_slave.691.SIB.2` | cs_n -> rst_n | 9:killed | a_silence_forces_dead, random_walk, broken_frames_through_model +1 |
 | `spi_slave.693.AIM.67` | The SCK idle counter is held rather than cleared while CS is high, so it carries a stale count into the next transaction | 9:killed | a_dead_entered_at_boundary, random_walk |
-| `spi_slave.693.CST.1` | 0 -> 1 | 9:survived |  |
+| `spi_slave.693.CST.1` | 0 -> 1 | 9:survived 26:killed | a_dead_entered_at_boundary, framing_corners |
 | `spi_slave.693.SDL.1` | delete 'idle_counter <= 0;' | 9:killed | a_dead_entered_at_boundary, random_walk |
-| `spi_slave.697.AIM.51` | The SCK idle timeout is re-armed by SCK being high rather than by an SCK edge | 9:survived |  |
+| `spi_slave.697.AIM.51` | The SCK idle timeout is re-armed by SCK being high rather than by an SCK edge | 9:survived 26:killed | a_silence_forces_dead, framing_corners |
 | `spi_slave.697.AIM.55` | The SCK idle timeout is re-armed only by completed bytes and falling edges, not by every SCK rising edge | 9:killed | a_dead_entered_at_boundary, random_walk |
 | `spi_slave.697.CND.1` | if (sck_rise \|\| sck_fall) -> if (!(...)) | 9:killed | a_silence_forces_dead, random_walk, broken_frames_through_model +1 |
 | `spi_slave.697.CSK.1` | if (sck_rise \|\| sck_fall) -> if (1'b0): never taken | 9:killed | a_dead_entered_at_boundary, read_identity_register, write_scratch_read_back +6 |
@@ -1331,9 +1083,9 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `spi_slave.697.CTN.2` | negate the term 'sck_fall' | 9:killed | a_silence_forces_dead, random_walk, broken_frames_through_model +1 |
 | `spi_slave.697.EDL.1` | delete the else branch at line 697 | 9:lint | make lint: UNUSEDSIGNAL |
 | `spi_slave.697.LCR.1` | \|\| -> && | 9:killed | a_dead_entered_at_boundary, read_identity_register, write_scratch_read_back +6 |
-| `spi_slave.697.SIB.1` | sck_rise -> sck_d | 9:survived |  |
+| `spi_slave.697.SIB.1` | sck_rise -> sck_d | 9:survived 26:killed | a_silence_forces_dead, framing_corners |
 | `spi_slave.697.SIB.2` | sck_rise -> sck_fall | 9:killed | a_dead_entered_at_boundary, random_walk |
-| `spi_slave.697.SIB.3` | sck_fall -> sck_d | 9:survived |  |
+| `spi_slave.697.SIB.3` | sck_fall -> sck_d | 9:survived 26:killed | a_silence_forces_dead, framing_corners |
 | `spi_slave.697.SIB.4` | sck_fall -> sck_rise | 9:killed | a_dead_entered_at_boundary, random_walk, broken_frames_through_model +1 |
 | `spi_slave.699.CST.1` | 0 -> 1 | 9:killed | a_dead_entered_at_boundary, random_walk, broken_frames_through_model +1 |
 | `spi_slave.699.SDL.1` | delete 'idle_counter <= 0;' | 9:killed | a_dead_entered_at_boundary, read_identity_register, write_scratch_read_back +6 |
@@ -1352,15 +1104,15 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `spi_slave.712.CST.2` | 1 -> 2 | 9:killed | a_dead_entered_at_boundary, random_walk, broken_frames_through_model +1 |
 | `spi_slave.712.SDL.1` | delete 'idle_counter <= idle_counter + 1;' | 9:killed | a_silence_forces_dead, random_walk, broken_frames_through_model +1 |
 | `spi_slave.724.EDG.1` | posedge clk -> negedge clk | 9:killed | a_end_pulses_follow_cs_rise, a_write_always_resolved, write_scratch_read_back, bad_crc_write_rejected +7 |
-| `spi_slave.761.BDL.1` | empty the 2-statement body of the if at line 761 | 9:survived |  |
-| `spi_slave.761.CSK.1` | if (!rst_n) -> if (1'b0): never taken | 9:survived |  |
+| `spi_slave.761.BDL.1` | empty the 2-statement body of the if at line 761 | 9:survived 26:killed | a_outputs_idle_in_reset, reset_mid_transaction, framing_corners |
+| `spi_slave.761.CSK.1` | if (!rst_n) -> if (1'b0): never taken | 9:survived 26:killed | reset_mid_transaction |
 | `spi_slave.761.CSK.2` | if (!rst_n) -> if (1'b1): always taken | 9:killed | a_write_always_resolved, a_truncated_command_aborts, write_scratch_read_back, bad_crc_write_rejected +6 |
-| `spi_slave.761.SIB.1` | rst_n -> cs_n | 9:survived |  |
+| `spi_slave.761.SIB.1` | rst_n -> cs_n | 9:survived 26:killed | reset_mid_transaction |
 | `spi_slave.761.UOD.1` | drop the '!' before rst_n | 9:killed | a_write_always_resolved, a_truncated_command_aborts, write_scratch_read_back, bad_crc_write_rejected +6 |
 | `spi_slave.763.CST.1` | 0 -> 1 | 9:killed | a_outputs_idle_in_reset, idle_bus_after_reset, read_identity_register +6 |
-| `spi_slave.763.SDL.1` | delete 'integrity_ok <= 0;' | 9:survived |  |
+| `spi_slave.763.SDL.1` | delete 'integrity_ok <= 0;' | 9:survived 26:killed | a_outputs_idle_in_reset, reset_mid_transaction, framing_corners |
 | `spi_slave.764.CST.1` | 0 -> 1 | 9:killed | a_outputs_idle_in_reset, idle_bus_after_reset, read_identity_register +6 |
-| `spi_slave.764.SDL.1` | delete 'txn_abort <= 0;' | 9:survived |  |
+| `spi_slave.764.SDL.1` | delete 'txn_abort <= 0;' | 9:survived 26:killed | a_outputs_idle_in_reset, reset_mid_transaction, framing_corners |
 | `spi_slave.768.EDL.1` | delete the else branch at line 768 | 9:lint | make lint: UNUSEDSIGNAL |
 | `spi_slave.771.CST.1` | 1'b0 -> 1'b1 | 9:killed | a_end_pulses_follow_cs_rise, a_read_never_resolved, idle_bus_after_reset, read_identity_register +9 |
 | `spi_slave.771.SDL.1` | delete 'integrity_ok <= 1'b0;' | 9:killed | a_end_pulses_follow_cs_rise, a_read_never_resolved, write_scratch_read_back, bad_crc_write_rejected +9 |
@@ -1403,7 +1155,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `spi_slave.778.LCR.1` | && -> \|\| | 9:killed | a_truncated_command_aborts, a_no_commit_unframed, bad_crc_write_rejected, scratch_through_model +6 |
 | `spi_slave.778.ROR.1` | >= -> <= | 9:killed | a_truncated_command_aborts, a_no_commit_unframed, threshold_writes_through_model, bank_writeback_while_running +5 |
 | `spi_slave.778.ROR.2` | >= -> > | 9:killed | write_scratch_read_back, bad_crc_write_rejected +6 |
-| `spi_slave.779.AIM.16` | CRC check ignores the top bit of the CRC register | 9:survived |  |
+| `spi_slave.779.AIM.16` | CRC check ignores the top bit of the CRC register | 9:survived 26:killed | crc_remainder_top_bit |
 | `spi_slave.779.CST.1` | 8'h00 -> 8'h1 | 9:killed | write_scratch_read_back, bad_crc_write_rejected +6 |
 | `spi_slave.779.CTN.1` | negate the term '(crc == 8'h00)' | 9:killed | write_scratch_read_back, bad_crc_write_rejected +6 |
 | `spi_slave.779.ROR.1` | == -> != | 9:killed | write_scratch_read_back, bad_crc_write_rejected +6 |

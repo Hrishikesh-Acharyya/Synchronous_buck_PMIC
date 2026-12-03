@@ -506,6 +506,118 @@
    "baseline": {
     "tb_host_if": 36.16961479187012
    }
+  },
+  {
+   "n": 23,
+   "kind": "closure",
+   "date": "2026-12-03",
+   "time": "19:44",
+   "commit": "9973be0",
+   "uncommitted": false,
+   "scratch_run": "2026-12-03_193202_close_gaps",
+   "groups": 4,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "written": 4,
+   "needs_stimulus": 0,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-03_close_gaps_18"
+  },
+  {
+   "n": 24,
+   "kind": "closure_mutate",
+   "date": "2026-12-03",
+   "time": "20:10",
+   "commit": "9973be0",
+   "uncommitted": false,
+   "scratch_run": "2026-12-03_193202_close_gaps",
+   "killed": [
+    "spi_slave.170.BDL.1",
+    "spi_slave.173.SDL.1",
+    "spi_slave.214.CSK.1",
+    "spi_slave.216.SDL.1",
+    "spi_slave.412.SDL.1",
+    "spi_slave.413.SDL.1",
+    "spi_slave.413.CST.1",
+    "spi_slave.544.CSK.1",
+    "spi_slave.544.BDL.1",
+    "spi_slave.547.SDL.1",
+    "spi_slave.547.SIB.1",
+    "spi_slave.548.SDL.1",
+    "spi_slave.548.SIB.1",
+    "spi_slave.761.CSK.1",
+    "spi_slave.761.SIB.1",
+    "spi_slave.761.BDL.1",
+    "spi_slave.763.SDL.1",
+    "spi_slave.764.SDL.1",
+    "spi_slave.344.SIB.2",
+    "spi_slave.355.CTD.2",
+    "spi_slave.502.SIB.2",
+    "spi_slave.691.DLY.1",
+    "spi_slave.691.SIB.1",
+    "spi_slave.693.CST.1",
+    "spi_slave.697.AIM.51",
+    "spi_slave.697.SIB.1",
+    "spi_slave.697.SIB.3",
+    "spi_slave.576.AIM.63",
+    "spi_slave.573.CSK.1",
+    "spi_slave.573.BDL.1",
+    "spi_slave.576.SDL.1",
+    "spi_slave.576.STK.1",
+    "spi_slave.576.STK.2",
+    "spi_slave.576.VNG.1",
+    "spi_slave.576.BSL.1",
+    "spi_slave.779.AIM.16"
+   ],
+   "alive": [
+    "spi_slave.170.CSK.1",
+    "spi_slave.172.SDL.1",
+    "spi_slave.172.CST.1",
+    "spi_slave.680.CSK.1",
+    "spi_slave.680.BDL.1",
+    "spi_slave.682.SDL.1",
+    "spi_slave.682.CST.1",
+    "spi_slave.344.SIB.1",
+    "spi_slave.431.SIB.1",
+    "spi_slave.431.SIB.2",
+    "spi_slave.477.EDG.1",
+    "spi_slave.502.SIB.1",
+    "spi_slave.624.AIM.18",
+    "spi_slave.450.AIM.24"
+   ]
+  },
+  {
+   "n": 25,
+   "kind": "closure_promote",
+   "date": "2026-12-03",
+   "time": "20:16",
+   "commit": "4c60483",
+   "uncommitted": true,
+   "scratch_run": "2026-12-03_193202_close_gaps",
+   "files": [
+    "tb/telemetry/host_if/test_host_if.py"
+   ]
+  },
+  {
+   "n": 26,
+   "kind": "mutation",
+   "date": "2026-12-03",
+   "time": "20:27",
+   "commit": "0a8af43",
+   "uncommitted": true,
+   "scope": "ids spi_slave.170.BDL.1,spi_slave.173.SDL.1,spi_slave.214.CSK.1,spi_slave.216.SDL.1,spi_slave.412.SDL.1,spi_slave.413.SDL.1,spi_slave.413.CST.1,spi_slave.544.CSK.1,spi_slave.544.BDL.1,spi_slave.547.SDL.1,spi_slave.547.SIB.1,spi_slave.548.SDL.1,spi_slave.548.SIB.1,spi_slave.761.CSK.1,spi_slave.761.SIB.1,spi_slave.761.BDL.1,spi_slave.763.SDL.1,spi_slave.764.SDL.1,spi_slave.344.SIB.2,spi_slave.355.CTD.2,spi_slave.502.SIB.2,spi_slave.691.DLY.1,spi_slave.691.SIB.1,spi_slave.693.CST.1,spi_slave.697.AIM.51,spi_slave.697.SIB.1,spi_slave.697.SIB.3,spi_slave.576.AIM.63,spi_slave.573.CSK.1,spi_slave.573.BDL.1,spi_slave.576.SDL.1,spi_slave.576.STK.1,spi_slave.576.STK.2,spi_slave.576.VNG.1,spi_slave.576.BSL.1,spi_slave.779.AIM.16",
+   "mutants": 36,
+   "counts": {
+    "killed": 36
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_host_if": 40.21287989616394
+   }
   }
  ],
  "mutants": {
@@ -1023,6 +1135,18 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 26,
+     "status": "killed",
+     "detail": "test crc_remainder_top_bit",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "crc_remainder_top_bit"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -2239,6 +2363,20 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 26,
+     "status": "killed",
+     "detail": "assertion a_silence_forces_dead, test framing_corners",
+     "killed_by": {
+      "assertions": [
+       "a_silence_forces_dead"
+      ],
+      "tests": [
+       "framing_corners"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -2640,6 +2778,18 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 26,
+     "status": "killed",
+     "detail": "test miso_first_bit_and_wdata",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "miso_first_bit_and_wdata"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -2828,6 +2978,18 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 26,
+     "status": "killed",
+     "detail": "test reset_mid_transaction",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "reset_mid_transaction"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -3107,6 +3269,18 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 26,
+     "status": "killed",
+     "detail": "test reset_mid_transaction",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "reset_mid_transaction"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -5373,6 +5547,21 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 26,
+     "status": "killed",
+     "detail": "assertion a_outputs_idle_in_reset, test reset_mid_transaction +1",
+     "killed_by": {
+      "assertions": [
+       "a_outputs_idle_in_reset"
+      ],
+      "tests": [
+       "reset_mid_transaction",
+       "framing_corners"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -5538,6 +5727,21 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 26,
+     "status": "killed",
+     "detail": "assertion a_outputs_idle_in_reset, test reset_mid_transaction +1",
+     "killed_by": {
+      "assertions": [
+       "a_outputs_idle_in_reset"
+      ],
+      "tests": [
+       "reset_mid_transaction",
+       "framing_corners"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -8608,6 +8812,25 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 26,
+     "status": "killed",
+     "detail": "assertion a_addr_holds_otherwise +5, test framing_corners",
+     "killed_by": {
+      "assertions": [
+       "a_addr_holds_otherwise",
+       "a_turn_entry",
+       "a_rd_first_on_last_turn_fall",
+       "a_read_entry",
+       "a_rd_byte_done_exact",
+       "a_truncated_command_aborts"
+      ],
+      "tests": [
+       "framing_corners"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -9300,6 +9523,18 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 26,
+     "status": "killed",
+     "detail": "test framing_corners",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "framing_corners"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -10393,6 +10628,21 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 26,
+     "status": "killed",
+     "detail": "assertion a_outputs_idle_in_reset, test reset_mid_transaction +1",
+     "killed_by": {
+      "assertions": [
+       "a_outputs_idle_in_reset"
+      ],
+      "tests": [
+       "reset_mid_transaction",
+       "framing_corners"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -10423,6 +10673,19 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 26,
+     "status": "killed",
+     "detail": "test reset_mid_transaction +1",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "reset_mid_transaction",
+       "miso_first_bit_and_wdata"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -10453,6 +10716,18 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 26,
+     "status": "killed",
+     "detail": "test reset_mid_transaction",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "reset_mid_transaction"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -13587,6 +13862,18 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 26,
+     "status": "killed",
+     "detail": "test framing_corners",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "framing_corners"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -14649,6 +14936,22 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 26,
+     "status": "killed",
+     "detail": "assertion a_outputs_idle_in_reset +1, test reset_mid_transaction +1",
+     "killed_by": {
+      "assertions": [
+       "a_outputs_idle_in_reset",
+       "a_miso_enable_tracks_read"
+      ],
+      "tests": [
+       "reset_mid_transaction",
+       "framing_corners"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -14679,6 +14982,21 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 26,
+     "status": "killed",
+     "detail": "assertion a_outputs_idle_in_reset, test reset_mid_transaction +1",
+     "killed_by": {
+      "assertions": [
+       "a_outputs_idle_in_reset"
+      ],
+      "tests": [
+       "reset_mid_transaction",
+       "framing_corners"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -14901,6 +15219,21 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 26,
+     "status": "killed",
+     "detail": "assertion a_outputs_idle_in_reset, test reset_mid_transaction +1",
+     "killed_by": {
+      "assertions": [
+       "a_outputs_idle_in_reset"
+      ],
+      "tests": [
+       "reset_mid_transaction",
+       "framing_corners"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -14931,6 +15264,21 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 26,
+     "status": "killed",
+     "detail": "assertion a_outputs_idle_in_reset, test reset_mid_transaction +1",
+     "killed_by": {
+      "assertions": [
+       "a_outputs_idle_in_reset"
+      ],
+      "tests": [
+       "reset_mid_transaction",
+       "framing_corners"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -14995,6 +15343,22 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 26,
+     "status": "killed",
+     "detail": "assertion a_outputs_idle_in_reset +1, test reset_mid_transaction +1",
+     "killed_by": {
+      "assertions": [
+       "a_outputs_idle_in_reset",
+       "a_miso_enable_tracks_read"
+      ],
+      "tests": [
+       "reset_mid_transaction",
+       "framing_corners"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -15025,6 +15389,22 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 26,
+     "status": "killed",
+     "detail": "assertion a_outputs_idle_in_reset +1, test reset_mid_transaction +1",
+     "killed_by": {
+      "assertions": [
+       "a_outputs_idle_in_reset",
+       "a_miso_enable_tracks_read"
+      ],
+      "tests": [
+       "reset_mid_transaction",
+       "framing_corners"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -15467,6 +15847,18 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 26,
+     "status": "killed",
+     "detail": "test miso_first_bit_and_wdata",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "miso_first_bit_and_wdata"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -15528,6 +15920,18 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 26,
+     "status": "killed",
+     "detail": "test miso_first_bit_and_wdata",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "miso_first_bit_and_wdata"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -16056,6 +16460,18 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 26,
+     "status": "killed",
+     "detail": "test miso_first_bit_and_wdata",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "miso_first_bit_and_wdata"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -16103,6 +16519,18 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 26,
+     "status": "killed",
+     "detail": "test miso_first_bit_and_wdata",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "miso_first_bit_and_wdata"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -16164,6 +16592,18 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 26,
+     "status": "killed",
+     "detail": "test miso_first_bit_and_wdata",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "miso_first_bit_and_wdata"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -16194,6 +16634,18 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 26,
+     "status": "killed",
+     "detail": "test miso_first_bit_and_wdata",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "miso_first_bit_and_wdata"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -16224,6 +16676,18 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 26,
+     "status": "killed",
+     "detail": "test miso_first_bit_and_wdata",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "miso_first_bit_and_wdata"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -18791,6 +19255,21 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 26,
+     "status": "killed",
+     "detail": "assertion a_silence_forces_dead +1, test framing_corners",
+     "killed_by": {
+      "assertions": [
+       "a_silence_forces_dead",
+       "a_dead_entered_at_boundary"
+      ],
+      "tests": [
+       "framing_corners"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -18821,6 +19300,21 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 26,
+     "status": "killed",
+     "detail": "assertion a_silence_forces_dead +1, test framing_corners",
+     "killed_by": {
+      "assertions": [
+       "a_silence_forces_dead",
+       "a_dead_entered_at_boundary"
+      ],
+      "tests": [
+       "framing_corners"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -18879,6 +19373,20 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 26,
+     "status": "killed",
+     "detail": "assertion a_dead_entered_at_boundary, test framing_corners",
+     "killed_by": {
+      "assertions": [
+       "a_dead_entered_at_boundary"
+      ],
+      "tests": [
+       "framing_corners"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -19184,6 +19692,20 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 26,
+     "status": "killed",
+     "detail": "assertion a_silence_forces_dead, test framing_corners",
+     "killed_by": {
+      "assertions": [
+       "a_silence_forces_dead"
+      ],
+      "tests": [
+       "framing_corners"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -19240,6 +19762,20 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 26,
+     "status": "killed",
+     "detail": "assertion a_silence_forces_dead, test framing_corners",
+     "killed_by": {
+      "assertions": [
+       "a_silence_forces_dead"
+      ],
+      "tests": [
+       "framing_corners"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -19761,6 +20297,21 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 26,
+     "status": "killed",
+     "detail": "assertion a_outputs_idle_in_reset, test reset_mid_transaction +1",
+     "killed_by": {
+      "assertions": [
+       "a_outputs_idle_in_reset"
+      ],
+      "tests": [
+       "reset_mid_transaction",
+       "framing_corners"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -19791,6 +20342,18 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 26,
+     "status": "killed",
+     "detail": "test reset_mid_transaction",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "reset_mid_transaction"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -19855,6 +20418,18 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 26,
+     "status": "killed",
+     "detail": "test reset_mid_transaction",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "reset_mid_transaction"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -19952,6 +20527,21 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 26,
+     "status": "killed",
+     "detail": "assertion a_outputs_idle_in_reset, test reset_mid_transaction +1",
+     "killed_by": {
+      "assertions": [
+       "a_outputs_idle_in_reset"
+      ],
+      "tests": [
+       "reset_mid_transaction",
+       "framing_corners"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -20015,6 +20605,21 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 26,
+     "status": "killed",
+     "detail": "assertion a_outputs_idle_in_reset, test reset_mid_transaction +1",
+     "killed_by": {
+      "assertions": [
+       "a_outputs_idle_in_reset"
+      ],
+      "tests": [
+       "reset_mid_transaction",
+       "framing_corners"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
