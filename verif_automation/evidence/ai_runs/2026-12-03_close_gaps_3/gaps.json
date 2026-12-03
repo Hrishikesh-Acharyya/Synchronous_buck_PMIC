@@ -1,0 +1,14 @@
+[
+ {
+  "group": 1,
+  "missing": "the idle clear of cp_delay is untested: no test enters S_SS (or S_RUN) with cp_sync high in the clocks before and a pwm_rise within BLANK_CLKS of entry, where stale comparator history would enter the fresh window - the case the module header gives (the CP synchroniser resets high)",
+  "decision_run": 20,
+  "mutants": [
+   {
+    "id": "fault_arbiter.152.SDL.1",
+    "operator": "SDL",
+    "description": "delete 'cp_delay <= '0;'"
+   }
+  ]
+ }
+]

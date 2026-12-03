@@ -1,0 +1,14 @@
+[
+ {
+  "group": 1,
+  "missing": "hiccup_done reset untested: the testbench resets only at time zero, where a two-state simulator already holds 0; needs a reset applied while hiccup_done is 1",
+  "decision_run": 11,
+  "mutants": [
+   {
+    "id": "hiccup_timer.85.SDL.1",
+    "operator": "SDL",
+    "description": "delete 'hiccup_done <= 0;'"
+   }
+  ]
+ }
+]

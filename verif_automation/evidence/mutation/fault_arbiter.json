@@ -374,6 +374,37 @@
    "baseline": {
     "tb_fault_arbiter": 0.7687499523162842
    }
+  },
+  {
+   "n": 22,
+   "kind": "closure",
+   "date": "2026-12-03",
+   "time": "17:05",
+   "commit": "9f9b53c",
+   "uncommitted": false,
+   "scratch_run": "2026-12-03_170405_close_gaps",
+   "groups": 1,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "written": 1,
+   "needs_stimulus": 0,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-03_close_gaps_3"
+  },
+  {
+   "n": 23,
+   "kind": "closure_mutate",
+   "date": "2026-12-03",
+   "time": "17:06",
+   "commit": "9f9b53c",
+   "uncommitted": false,
+   "scratch_run": "2026-12-03_170405_close_gaps",
+   "killed": [
+    "fault_arbiter.152.SDL.1"
+   ],
+   "alive": []
   }
  ],
  "mutants": {
