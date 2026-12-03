@@ -1024,6 +1024,69 @@ c_read_dead_before_command:          cover property (@(posedge clk) disable iff 
 ////////////////////////////////////////////////////////////////////////////////
 */
 
+// Gap closure: groups 3 of the spi_slave gap decisions
+
+// chk_quiet_state: the FSM is in a state where MISO is not being shifted -
+//                  command, write, turnaround or poisoned S_DEAD
+logic chk_quiet_state;
+
+// chk_turn_last_fall: the one falling SCK edge outside S_READ where MISO may
+//                     change - the last fall of the turnaround byte, where the
+//                     first read bit is launched
+logic chk_turn_last_fall;
+
+assign chk_quiet_state    = (dut_spi_state == S_CMD) || (dut_spi_state == S_WRITE) ||
+                            (dut_spi_state == S_TURN) || (dut_spi_state == S_DEAD);
+assign chk_turn_last_fall = (dut_spi_state == S_TURN) && !sck && sck_q && (chk_bit_count == 3'd7);
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 10 (closes gap group 3):
+         MISO does not move outside S_READ. Group 5 lets sdio_out change after
+         any falling SCK edge, and checks it only while sdio_oe is high, so
+         the MISO shift logic running in the turnaround byte, in S_DEAD or
+         in the command and write bytes passes unseen.
+           - While the FSM has been in command, write, turnaround or S_DEAD
+             for the last two clocks, sdio_out is stable, except in the
+             clocks after the last falling edge of the turnaround byte,
+             where the first read bit is launched. Two settled clocks are
+             required so a transition into the state is never judged.
+         Whether the launched bit is the right one is an M claim that needs
+         rdata; see out/pkg_request.md.
+*/
+
+property p_miso_still_outside_read;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n, 2) && $past(chk_quiet_state) && $past(chk_quiet_state, 2) &&
+     !$past(chk_turn_last_fall) && !$past(chk_turn_last_fall, 2))
+        |-> $stable(sdio_out);
+
+endproperty
+
+a_miso_still_outside_read: assert property (p_miso_still_outside_read)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_miso_still_outside_read: sdio_out went %0b -> %0b in state %0d with no turnaround launch",
+      $past(sdio_out), sdio_out, $past(dut_spi_state)));
+
+  end
+
+c_miso_quiet_antecedent: cover property (@(posedge clk) disable iff (!rst_n)
+                             $past(rst_n, 2) && $past(chk_quiet_state) && $past(chk_quiet_state, 2) &&
+                             !$past(chk_turn_last_fall) && !$past(chk_turn_last_fall, 2));
+c_miso_quiet_turn:       cover property (@(posedge clk) disable iff (!rst_n)
+                             $past(rst_n, 2) && ($past(dut_spi_state) == S_TURN) &&
+                             ($past(dut_spi_state, 2) == S_TURN) &&
+                             !$past(chk_turn_last_fall) && !$past(chk_turn_last_fall, 2));
+c_miso_quiet_dead:       cover property (@(posedge clk) disable iff (!rst_n)
+                             $past(rst_n, 2) && ($past(dut_spi_state) == S_DEAD) &&
+                             ($past(dut_spi_state, 2) == S_DEAD));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
 endmodule
 
 `default_nettype wire

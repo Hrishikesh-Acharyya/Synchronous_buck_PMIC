@@ -387,6 +387,125 @@
    "mutants": [
     "spi_slave.779.AIM.16"
    ]
+  },
+  {
+   "n": 19,
+   "kind": "closure",
+   "date": "2026-12-03",
+   "time": "18:39",
+   "commit": "3b4ba9e",
+   "uncommitted": false,
+   "scratch_run": "2026-12-03_183614_close_gaps",
+   "groups": 4,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "written": 1,
+   "needs_stimulus": 3,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-03_close_gaps_15"
+  },
+  {
+   "n": 20,
+   "kind": "closure_mutate",
+   "date": "2026-12-03",
+   "time": "18:57",
+   "commit": "3b4ba9e",
+   "uncommitted": false,
+   "scratch_run": "2026-12-03_183614_close_gaps",
+   "killed": [
+    "spi_slave.573.CTD.2",
+    "spi_slave.573.CTN.2",
+    "spi_slave.573.ROR.2",
+    "spi_slave.573.CST.1",
+    "spi_slave.580.AIM.38",
+    "spi_slave.580.AIM.48",
+    "spi_slave.580.CSK.2"
+   ],
+   "alive": [
+    "spi_slave.170.CSK.1",
+    "spi_slave.170.BDL.1",
+    "spi_slave.172.SDL.1",
+    "spi_slave.172.CST.1",
+    "spi_slave.173.SDL.1",
+    "spi_slave.214.CSK.1",
+    "spi_slave.216.SDL.1",
+    "spi_slave.412.SDL.1",
+    "spi_slave.413.SDL.1",
+    "spi_slave.413.CST.1",
+    "spi_slave.544.CSK.1",
+    "spi_slave.544.BDL.1",
+    "spi_slave.547.SDL.1",
+    "spi_slave.547.SIB.1",
+    "spi_slave.548.SDL.1",
+    "spi_slave.548.SIB.1",
+    "spi_slave.680.CSK.1",
+    "spi_slave.680.BDL.1",
+    "spi_slave.682.SDL.1",
+    "spi_slave.682.CST.1",
+    "spi_slave.761.CSK.1",
+    "spi_slave.761.SIB.1",
+    "spi_slave.761.BDL.1",
+    "spi_slave.763.SDL.1",
+    "spi_slave.764.SDL.1",
+    "spi_slave.344.SIB.1",
+    "spi_slave.344.SIB.2",
+    "spi_slave.355.CTD.2",
+    "spi_slave.431.SIB.1",
+    "spi_slave.431.SIB.2",
+    "spi_slave.477.EDG.1",
+    "spi_slave.502.SIB.1",
+    "spi_slave.502.SIB.2",
+    "spi_slave.624.AIM.18",
+    "spi_slave.691.DLY.1",
+    "spi_slave.691.SIB.1",
+    "spi_slave.693.CST.1",
+    "spi_slave.697.AIM.51",
+    "spi_slave.697.SIB.1",
+    "spi_slave.697.SIB.3",
+    "spi_slave.450.AIM.24",
+    "spi_slave.576.AIM.63",
+    "spi_slave.573.CSK.1",
+    "spi_slave.573.BDL.1",
+    "spi_slave.576.SDL.1",
+    "spi_slave.576.STK.1",
+    "spi_slave.576.STK.2",
+    "spi_slave.576.VNG.1",
+    "spi_slave.576.BSL.1",
+    "spi_slave.779.AIM.16"
+   ]
+  },
+  {
+   "n": 21,
+   "kind": "closure_promote",
+   "date": "2026-12-03",
+   "time": "19:08",
+   "commit": "3b4ba9e",
+   "uncommitted": true,
+   "scratch_run": "2026-12-03_183614_close_gaps",
+   "files": [
+    "sva/telemetry/spi_slave_sva.sv"
+   ]
+  },
+  {
+   "n": 22,
+   "kind": "mutation",
+   "date": "2026-12-03",
+   "time": "19:09",
+   "commit": "3b4ba9e",
+   "uncommitted": true,
+   "scope": "ids spi_slave.573.CTD.2,spi_slave.573.CTN.2,spi_slave.573.ROR.2,spi_slave.573.CST.1,spi_slave.580.AIM.38,spi_slave.580.AIM.48,spi_slave.580.CSK.2",
+   "mutants": 7,
+   "counts": {
+    "killed": 7
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_host_if": 36.16961479187012
+   }
   }
  ],
  "mutants": {
@@ -1652,6 +1771,27 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_miso_still_outside_read, test read_identity_register +15",
+     "killed_by": {
+      "assertions": [
+       "a_miso_still_outside_read"
+      ],
+      "tests": [
+       "read_identity_register",
+       "write_scratch_read_back",
+       "bad_crc_write_rejected",
+       "thresholds_reset_defaults",
+       "scratch_through_model",
+       "threshold_writes_through_model",
+       "bank_writeback_while_running",
+       "control_writes_through_model"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1984,6 +2124,21 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_miso_still_outside_read, test random_walk +1",
+     "killed_by": {
+      "assertions": [
+       "a_miso_still_outside_read"
+      ],
+      "tests": [
+       "random_walk",
+       "broken_frames_through_model"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -15434,6 +15589,24 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_miso_still_outside_read, test read_identity_register +4",
+     "killed_by": {
+      "assertions": [
+       "a_miso_still_outside_read"
+      ],
+      "tests": [
+       "read_identity_register",
+       "threshold_writes_through_model",
+       "bank_writeback_while_running",
+       "control_writes_through_model",
+       "random_walk"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -15495,6 +15668,24 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_miso_still_outside_read, test read_identity_register +4",
+     "killed_by": {
+      "assertions": [
+       "a_miso_still_outside_read"
+      ],
+      "tests": [
+       "read_identity_register",
+       "threshold_writes_through_model",
+       "bank_writeback_while_running",
+       "control_writes_through_model",
+       "random_walk"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -15556,6 +15747,24 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_miso_still_outside_read, test read_identity_register +4",
+     "killed_by": {
+      "assertions": [
+       "a_miso_still_outside_read"
+      ],
+      "tests": [
+       "read_identity_register",
+       "threshold_writes_through_model",
+       "bank_writeback_while_running",
+       "control_writes_through_model",
+       "random_walk"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -15679,6 +15888,24 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_miso_still_outside_read, test read_identity_register +4",
+     "killed_by": {
+      "assertions": [
+       "a_miso_still_outside_read"
+      ],
+      "tests": [
+       "read_identity_register",
+       "threshold_writes_through_model",
+       "bank_writeback_while_running",
+       "control_writes_through_model",
+       "random_walk"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -16058,6 +16285,27 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_miso_still_outside_read, test read_identity_register +15",
+     "killed_by": {
+      "assertions": [
+       "a_miso_still_outside_read"
+      ],
+      "tests": [
+       "read_identity_register",
+       "write_scratch_read_back",
+       "bad_crc_write_rejected",
+       "thresholds_reset_defaults",
+       "scratch_through_model",
+       "threshold_writes_through_model",
+       "bank_writeback_while_running",
+       "control_writes_through_model"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [

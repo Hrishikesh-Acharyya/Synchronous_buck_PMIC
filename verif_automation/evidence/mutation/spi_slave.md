@@ -6,13 +6,13 @@
 
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| mechanical | 590 | 454 | 49 | 0 | 0 | 87 | 0 | 0 | 85.3% |
-| AI-written | 67 | 59 | 0 | 0 | 0 | 8 | 0 | 0 | 88.1% |
-| all | 657 | 513 | 49 | 0 | 0 | 95 | 0 | 0 | 85.5% |
+| mechanical | 590 | 459 | 49 | 0 | 0 | 82 | 0 | 0 | 86.1% |
+| AI-written | 67 | 61 | 0 | 0 | 0 | 6 | 0 | 0 | 91.0% |
+| all | 657 | 520 | 49 | 0 | 0 | 88 | 0 | 0 | 86.6% |
 
-Survivors: 95 - 38 decided equivalent, 0 accepted, 57 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 90.8%.
+Survivors: 88 - 38 decided equivalent, 0 accepted, 50 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 91.9%.
 
-## Survivors (95)
+## Survivors (88)
 
 ### `spi_slave.170.BDL.1` - empty the 2-statement body of the if at line 170
 
@@ -399,34 +399,6 @@ Survivors: 95 - 38 decided equivalent, 0 accepted, 57 a gap still to close, **0 
 - AI judgement (step 10): **plausible**, high confidence - The turnaround load never runs, so sdio_out (line 576) does not take rdata[7]. The port differs in the window after the turn byte ends and sdio_oe is already high.
 - designer's decision (step 15): **gap** - sdio_out is checked only while sdio_oe is high: its value during the turnaround byte, in S_DEAD, and in the window between the turnaround's last fall and the first S_READ reload, and wdata outside wr_en, are untested
 
-### `spi_slave.573.CST.1` - 3'd7 -> 3'd6
-
-- before: `if ((spi_state == S_TURN) && (bit_count == 3'd7)) begin`
-- after: `if ((spi_state == S_TURN) && (bit_count == 3'd6)) begin`
-- AI judgement (step 10): **plausible**, high confidence - The load happens at bit_count==6 instead of 7. sdio_out takes rdata[7] one fall early, and the original's last-fall load is missing.
-- designer's decision (step 15): **gap** - sdio_out is checked only while sdio_oe is high: its value during the turnaround byte, in S_DEAD, and in the window between the turnaround's last fall and the first S_READ reload, and wdata outside wr_en, are untested
-
-### `spi_slave.573.CTD.2` - drop the term '(bit_count == 3'd7)'
-
-- before: `if ((spi_state == S_TURN) && (bit_count == 3'd7)) begin`
-- after: `if ((spi_state == S_TURN)) begin`
-- AI judgement (step 10): **plausible**, high confidence - The load now fires on every sck_fall in S_TURN, not just the last one. sdio_out is driven to rdata[7] during the turnaround, where the original holds it low.
-- designer's decision (step 15): **gap** - sdio_out is checked only while sdio_oe is high: its value during the turnaround byte, in S_DEAD, and in the window between the turnaround's last fall and the first S_READ reload, and wdata outside wr_en, are untested
-
-### `spi_slave.573.CTN.2` - negate the term '(bit_count == 3'd7)'
-
-- before: `if ((spi_state == S_TURN) && (bit_count == 3'd7)) begin`
-- after: `if ((spi_state == S_TURN) && !((bit_count == 3'd7))) begin`
-- AI judgement (step 10): **plausible**, high confidence - The load fires on falls with bit_count != 7 and not on the last fall. sdio_out changes during the turnaround and misses the intended load.
-- designer's decision (step 15): **gap** - sdio_out is checked only while sdio_oe is high: its value during the turnaround byte, in S_DEAD, and in the window between the turnaround's last fall and the first S_READ reload, and wdata outside wr_en, are untested
-
-### `spi_slave.573.ROR.2` - == -> !=
-
-- before: `if ((spi_state == S_TURN) && (bit_count == 3'd7)) begin`
-- after: `if ((spi_state == S_TURN) && (bit_count != 3'd7)) begin`
-- AI judgement (step 10): **plausible**, high confidence - The condition is inverted, so the load happens on the wrong falls in S_TURN. sdio_out is changed early and not at bit_count 7.
-- designer's decision (step 15): **gap** - sdio_out is checked only while sdio_oe is high: its value during the turnaround byte, in S_DEAD, and in the window between the turnaround's last fall and the first S_READ reload, and wdata outside wr_en, are untested
-
 ### `spi_slave.575.AIM.42` - The first read byte, loaded at the end of the turnaround, is loaded pre-shifted
 
 - before: `tx_shift <= rdata;`
@@ -502,27 +474,6 @@ Survivors: 95 - 38 decided equivalent, 0 accepted, 57 a gap still to close, **0 
 - before: `sdio_out <= rdata[7];`
 - after: `sdio_out <= ~(rdata[7]);`
 - AI judgement (step 10): **plausible**, high confidence - sdio_out is inverted at the turn load, so it is always wrong in the window between the turn's last fall and the S_READ reload at line 588.
-- designer's decision (step 15): **gap** - sdio_out is checked only while sdio_oe is high: its value during the turnaround byte, in S_DEAD, and in the window between the turnaround's last fall and the first S_READ reload, and wdata outside wr_en, are untested
-
-### `spi_slave.580.AIM.38` - The MISO load/shift logic also runs during the turnaround byte, not only in S_READ
-
-- before: `else if (spi_state == S_READ) begin`
-- after: `else if ((spi_state == S_READ) || (spi_state == S_TURN)) begin`
-- AI judgement (step 10): **plausible**, high confidence - The reload/shift branch now also runs on S_TURN falls where bit_count != 7. sdio_out then toggles to rdata[7] and shifted bits during the turnaround, where the original holds it low.
-- designer's decision (step 15): **gap** - sdio_out is checked only while sdio_oe is high: its value during the turnaround byte, in S_DEAD, and in the window between the turnaround's last fall and the first S_READ reload, and wdata outside wr_en, are untested
-
-### `spi_slave.580.AIM.48` - The MISO load/shift logic keeps running in the poisoned S_DEAD state as well as in S_READ.
-
-- before: `else if (spi_state == S_READ) begin`
-- after: `else if ((spi_state == S_READ) || (spi_state == S_DEAD)) begin`
-- AI judgement (step 10): **plausible**, high confidence - In S_DEAD the shift logic keeps driving sdio_out on falls, whereas the original freezes it. The sdio_out port changes, although sdio_oe is low.
-- designer's decision (step 15): **gap** - sdio_out is checked only while sdio_oe is high: its value during the turnaround byte, in S_DEAD, and in the window between the turnaround's last fall and the first S_READ reload, and wdata outside wr_en, are untested
-
-### `spi_slave.580.CSK.2` - if (spi_state == S_READ) -> if (1'b1): always taken
-
-- before: `else if (spi_state == S_READ) begin`
-- after: `else if (1'b1) begin`
-- AI judgement (step 10): **plausible**, high confidence - The reload/shift branch runs in every state (IDLE, CMD, WRITE, TURN, DEAD) on sck_fall. sdio_out toggles with rdata and shifts when the original holds it.
 - designer's decision (step 15): **gap** - sdio_out is checked only while sdio_oe is high: its value during the turnaround byte, in S_DEAD, and in the window between the turnaround's last fall and the first S_READ reload, and wdata outside wr_en, are untested
 
 ### `spi_slave.595.CST.1` - 1'b0 -> 1'b1
@@ -701,6 +652,10 @@ Survivors: 95 - 38 decided equivalent, 0 accepted, 57 a gap still to close, **0 
 | 16 | 2026-12-01 04:52 | f47e81d | designer's decision: equivalent | spi_slave.575.AIM.42, spi_slave.575.SDL.1, spi_slave.575.STK.1, spi_slave.575.STK.2, spi_slave.575.VNG.1, spi_slave.595.CST.1 - the turnaround load of tx_shift is overwritten by the bit_count==0 reload on the first S_READ fall before any shift reads it, and a bit shifted in at position 0 never reaches bit 7 within a byte |
 | 17 | 2026-12-01 04:52 | f47e81d | designer's decision: equivalent | spi_slave.683.SDL.1, spi_slave.683.CST.1, spi_slave.706.SDL.1, spi_slave.706.CST.1 - sck_timeout only matters outside S_IDLE and once in S_DEAD only a CS edge leaves it, so its reset value and the counter value after the first timeout never change a transition |
 | 18 | 2026-12-01 04:52 | f47e81d | designer's decision: gap | spi_slave.779.AIM.16 - no write is sent whose CRC remainder is 0x80, so a check that ignores the top CRC bit is not caught |
+| 19 | 2026-12-03 18:39 | 3b4ba9e | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-03_183614_close_gaps: 4 gap groups, 1 with a checker, 3 needing stimulus; gate passed; `ai_runs/2026-12-03_close_gaps_15` |
+| 20 | 2026-12-03 18:57 | 3b4ba9e | gap mutants run against the new checkers (scratch) | scratch run 2026-12-03_183614_close_gaps: killed spi_slave.573.CTD.2, spi_slave.573.CTN.2, spi_slave.573.ROR.2, spi_slave.573.CST.1, spi_slave.580.AIM.38, spi_slave.580.AIM.48, spi_slave.580.CSK.2; still alive spi_slave.170.CSK.1, spi_slave.170.BDL.1, spi_slave.172.SDL.1, spi_slave.172.CST.1, spi_slave.173.SDL.1, spi_slave.214.CSK.1, spi_slave.216.SDL.1, spi_slave.412.SDL.1, spi_slave.413.SDL.1, spi_slave.413.CST.1, spi_slave.544.CSK.1, spi_slave.544.BDL.1, spi_slave.547.SDL.1, spi_slave.547.SIB.1, spi_slave.548.SDL.1, spi_slave.548.SIB.1, spi_slave.680.CSK.1, spi_slave.680.BDL.1, spi_slave.682.SDL.1, spi_slave.682.CST.1, spi_slave.761.CSK.1, spi_slave.761.SIB.1, spi_slave.761.BDL.1, spi_slave.763.SDL.1, spi_slave.764.SDL.1, spi_slave.344.SIB.1, spi_slave.344.SIB.2, spi_slave.355.CTD.2, spi_slave.431.SIB.1, spi_slave.431.SIB.2, spi_slave.477.EDG.1, spi_slave.502.SIB.1, spi_slave.502.SIB.2, spi_slave.624.AIM.18, spi_slave.691.DLY.1, spi_slave.691.SIB.1, spi_slave.693.CST.1, spi_slave.697.AIM.51, spi_slave.697.SIB.1, spi_slave.697.SIB.3, spi_slave.450.AIM.24, spi_slave.576.AIM.63, spi_slave.573.CSK.1, spi_slave.573.BDL.1, spi_slave.576.SDL.1, spi_slave.576.STK.1, spi_slave.576.STK.2, spi_slave.576.VNG.1, spi_slave.576.BSL.1, spi_slave.779.AIM.16 |
+| 21 | 2026-12-03 19:08 | 3b4ba9e + | designer promoted the new checkers | scratch run 2026-12-03_183614_close_gaps: sva/telemetry/spi_slave_sva.sv |
+| 22 | 2026-12-03 19:09 | 3b4ba9e + | mutation run - ids spi_slave.573.CTD.2,spi_slave.573.CTN.2,spi_slave.573.ROR.2,spi_slave.573.CST.1,spi_slave.580.AIM.38,spi_slave.580.AIM.48,spi_slave.580.CSK.2 | 7 mutants: 7 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -745,7 +700,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 35 | 3 | missing_case | Write end-of-transaction decision is skipped when no data byte was ever held in the delay line | killed | a_write_always_resolved, a_truncated_command_aborts, random_walk, broken_frames_through_model |
 | 36 | 3 | missing_case | Starting address from the command byte is loaded only for read commands, not for writes | killed | a_addr_loads_from_command, write_scratch_read_back, bad_crc_write_rejected +6 |
 | 37 | 4 | sequencing | The delay line only captures a new byte into held_data when it is also releasing one, so the first data byte is never stored | killed | write_scratch_read_back, bad_crc_write_rejected +5 |
-| 38 | 4 | missing_case | The MISO load/shift logic also runs during the turnaround byte, not only in S_READ | survived |  |
+| 38 | 4 | missing_case | The MISO load/shift logic also runs during the turnaround byte, not only in S_READ | killed | a_miso_still_outside_read, read_identity_register, write_scratch_read_back +6 |
 | 39 | 4 | missing_case | txn_abort is only raised for a write that reached three bytes; a byte-aligned write that is too short ends silently | killed | a_write_always_resolved, a_truncated_command_aborts, random_walk, broken_frames_through_model |
 | 40 | 4 | missing_case | A transaction whose command byte never completed (CS rises in S_CMD) is no longer judged, so it is not counted as a write abort | killed | a_truncated_command_aborts, random_walk, broken_frames_through_model |
 | 41 | 4 | protocol | Read bytes after the first are loaded into tx_shift already shifted left, as if bit 7 had been sent by the load | killed | read_identity_register, write_scratch_read_back +6 |
@@ -755,7 +710,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 45 | 5 | sequencing | CRC feedback uses the previously received bit (rx_shift[0]) instead of the bit arriving on this rising edge | killed | threshold_writes_through_model, bank_writeback_while_running +3 |
 | 46 | 5 | protocol | Receive staging register shifts toward the LSB, so bits are staged in the wrong order for rx_byte. | killed | a_addr_loads_from_command, a_write_entry, read_identity_register, write_scratch_read_back +10 |
 | 47 | 5 | protocol | rx_shift also shifts on falling SCK edges, so MOSI is staged on both clock phases instead of only the rising one. | killed | a_write_entry, a_strobe_count_excludes_crc, read_identity_register, write_scratch_read_back +10 |
-| 48 | 5 | missing_case | The MISO load/shift logic keeps running in the poisoned S_DEAD state as well as in S_READ. | survived |  |
+| 48 | 5 | missing_case | The MISO load/shift logic keeps running in the poisoned S_DEAD state as well as in S_READ. | killed | a_miso_still_outside_read, random_walk, broken_frames_through_model |
 | 49 | 5 | missing_case | Read auto-increment of addr also happens in the poisoned S_DEAD state. | killed | a_addr_holds_otherwise, random_walk, broken_frames_through_model +1 |
 | 50 | 5 | missing_case | The command byte's starting address is loaded only for write commands, so a read command leaves addr at its previous value | killed | a_addr_loads_from_command, write_scratch_read_back, bad_crc_write_rejected +6 |
 | 51 | 5 | wrong_event | The SCK idle timeout is re-armed by SCK being high rather than by an SCK edge | survived |  |
@@ -1245,15 +1200,15 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `spi_slave.573.CND.1` | if ((spi_state == S_TURN) && (bit_count == 3'd7)) -> if (!(...)) | 9:killed | read_identity_register, write_scratch_read_back +6 |
 | `spi_slave.573.CSK.1` | if ((spi_state == S_TURN) && (bit_count == 3'd7)) -> if (1'b0): never taken | 9:survived |  |
 | `spi_slave.573.CSK.2` | if ((spi_state == S_TURN) && (bit_count == 3'd7)) -> if (1'b1): always taken | 9:killed | read_identity_register, write_scratch_read_back +6 |
-| `spi_slave.573.CST.1` | 3'd7 -> 3'd6 | 9:survived |  |
+| `spi_slave.573.CST.1` | 3'd7 -> 3'd6 | 9:survived 22:killed | a_miso_still_outside_read, read_identity_register, threshold_writes_through_model +3 |
 | `spi_slave.573.CTD.1` | drop the term '(spi_state == S_TURN)' | 9:killed | read_identity_register, bad_crc_write_rejected +6 |
-| `spi_slave.573.CTD.2` | drop the term '(bit_count == 3'd7)' | 9:survived |  |
+| `spi_slave.573.CTD.2` | drop the term '(bit_count == 3'd7)' | 9:survived 22:killed | a_miso_still_outside_read, read_identity_register, threshold_writes_through_model +3 |
 | `spi_slave.573.CTN.1` | negate the term '(spi_state == S_TURN)' | 9:killed | read_identity_register, bad_crc_write_rejected +6 |
-| `spi_slave.573.CTN.2` | negate the term '(bit_count == 3'd7)' | 9:survived |  |
+| `spi_slave.573.CTN.2` | negate the term '(bit_count == 3'd7)' | 9:survived 22:killed | a_miso_still_outside_read, read_identity_register, threshold_writes_through_model +3 |
 | `spi_slave.573.ENM.1` | S_TURN -> S_READ | 9:killed | read_identity_register, bad_crc_write_rejected +6 |
 | `spi_slave.573.LCR.1` | && -> \|\| | 9:killed | read_identity_register, bad_crc_write_rejected +6 |
 | `spi_slave.573.ROR.1` | == -> != | 9:killed | read_identity_register, bad_crc_write_rejected +6 |
-| `spi_slave.573.ROR.2` | == -> != | 9:survived |  |
+| `spi_slave.573.ROR.2` | == -> != | 9:survived 22:killed | a_miso_still_outside_read, read_identity_register, threshold_writes_through_model +3 |
 | `spi_slave.575.AIM.42` | The first read byte, loaded at the end of the turnaround, is loaded pre-shifted | 9:survived |  |
 | `spi_slave.575.SDL.1` | delete 'tx_shift <= rdata;' | 9:survived |  |
 | `spi_slave.575.STK.1` | tx_shift stuck at all-zeros (was 'rdata') | 9:survived |  |
@@ -1267,10 +1222,10 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `spi_slave.576.STK.1` | sdio_out stuck at all-zeros (was 'rdata[7]') | 9:survived |  |
 | `spi_slave.576.STK.2` | sdio_out stuck at all-ones (was 'rdata[7]') | 9:survived |  |
 | `spi_slave.576.VNG.1` | sdio_out inverted (was 'rdata[7]') | 9:survived |  |
-| `spi_slave.580.AIM.38` | The MISO load/shift logic also runs during the turnaround byte, not only in S_READ | 9:survived |  |
-| `spi_slave.580.AIM.48` | The MISO load/shift logic keeps running in the poisoned S_DEAD state as well as in S_READ. | 9:survived |  |
+| `spi_slave.580.AIM.38` | The MISO load/shift logic also runs during the turnaround byte, not only in S_READ | 9:survived 22:killed | a_miso_still_outside_read, read_identity_register, write_scratch_read_back +6 |
+| `spi_slave.580.AIM.48` | The MISO load/shift logic keeps running in the poisoned S_DEAD state as well as in S_READ. | 9:survived 22:killed | a_miso_still_outside_read, random_walk, broken_frames_through_model |
 | `spi_slave.580.CSK.1` | if (spi_state == S_READ) -> if (1'b0): never taken | 9:killed | read_identity_register, write_scratch_read_back +6 |
-| `spi_slave.580.CSK.2` | if (spi_state == S_READ) -> if (1'b1): always taken | 9:survived |  |
+| `spi_slave.580.CSK.2` | if (spi_state == S_READ) -> if (1'b1): always taken | 9:survived 22:killed | a_miso_still_outside_read, read_identity_register, write_scratch_read_back +6 |
 | `spi_slave.580.EDL.1` | delete the else branch at line 580 | 9:killed | read_identity_register, write_scratch_read_back +6 |
 | `spi_slave.580.ENM.1` | S_READ -> S_DEAD | 9:killed | read_identity_register, write_scratch_read_back +6 |
 | `spi_slave.580.ROR.1` | == -> != | 9:killed | read_identity_register, write_scratch_read_back +6 |
