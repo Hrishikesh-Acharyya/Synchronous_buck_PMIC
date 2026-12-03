@@ -763,6 +763,48 @@
    "baseline": {
     "tb_host_if": 38.97775387763977
    }
+  },
+  {
+   "n": 35,
+   "kind": "decision",
+   "date": "2026-12-03",
+   "time": "21:22",
+   "commit": "a627e66",
+   "uncommitted": false,
+   "decision": "equivalent",
+   "reason": "cs_fall -> cs_n / cs_rise only changes behaviour when an SCK edge lands on the same clock as a CS edge; a_cs_moves_with_sck_low forbids that on the bus, and every counter, held_valid, rw and the CRC are cleared by the CS fall before the first SCK edge of a frame either way",
+   "mutants": [
+    "spi_slave.344.SIB.1",
+    "spi_slave.431.SIB.1",
+    "spi_slave.431.SIB.2",
+    "spi_slave.502.SIB.1"
+   ]
+  },
+  {
+   "n": 36,
+   "kind": "decision",
+   "date": "2026-12-03",
+   "time": "21:22",
+   "commit": "a627e66",
+   "uncommitted": false,
+   "decision": "equivalent",
+   "reason": "moving the CRC flop to the falling clk edge changes nothing the rest of the design sees: its inputs are registered on the rising edge, so the value is settled one half-cycle early and identical at the next rising edge where integrity_ok is sampled",
+   "mutants": [
+    "spi_slave.477.EDG.1"
+   ]
+  },
+  {
+   "n": 37,
+   "kind": "decision",
+   "date": "2026-12-03",
+   "time": "21:22",
+   "commit": "a627e66",
+   "uncommitted": false,
+   "decision": "accepted",
+   "reason": "differs only when the last turnaround SCK fall lands on the exact clock the SCK-idle timeout fires; that frame is already going to S_DEAD, and the mutant drops the read start there - the safer way. Killing it needs a clock-exact stall test",
+   "mutants": [
+    "spi_slave.624.AIM.18"
+   ]
   }
  ],
  "mutants": {
@@ -1377,6 +1419,12 @@
      "date": "2026-12-01",
      "decision": "gap",
      "reason": "framing corners untested: an SCK edge on the same clock as a CS edge, SCK activity while CS is high, a transaction longer than 15 bytes, and the SCK-idle timeout checked to the clock and with SCK stalled high"
+    },
+    {
+     "run": 37,
+     "date": "2026-12-03",
+     "decision": "accepted",
+     "reason": "differs only when the last turnaround SCK fall lands on the exact clock the SCK-idle timeout fires; that frame is already going to S_DEAD, and the mutant drops the read start there - the safer way. Killing it needs a clock-exact stall test"
     }
    ],
    "id": "spi_slave.624.AIM.18",
@@ -9008,6 +9056,12 @@
      "date": "2026-12-01",
      "decision": "gap",
      "reason": "framing corners untested: an SCK edge on the same clock as a CS edge, SCK activity while CS is high, a transaction longer than 15 bytes, and the SCK-idle timeout checked to the clock and with SCK stalled high"
+    },
+    {
+     "run": 35,
+     "date": "2026-12-03",
+     "decision": "equivalent",
+     "reason": "cs_fall -> cs_n / cs_rise only changes behaviour when an SCK edge lands on the same clock as a CS edge; a_cs_moves_with_sck_low forbids that on the bus, and every counter, held_valid, rw and the CRC are cleared by the CS fall before the first SCK edge of a frame either way"
     }
    ],
    "id": "spi_slave.344.SIB.1",
@@ -11956,6 +12010,12 @@
      "date": "2026-12-01",
      "decision": "gap",
      "reason": "framing corners untested: an SCK edge on the same clock as a CS edge, SCK activity while CS is high, a transaction longer than 15 bytes, and the SCK-idle timeout checked to the clock and with SCK stalled high"
+    },
+    {
+     "run": 35,
+     "date": "2026-12-03",
+     "decision": "equivalent",
+     "reason": "cs_fall -> cs_n / cs_rise only changes behaviour when an SCK edge lands on the same clock as a CS edge; a_cs_moves_with_sck_low forbids that on the bus, and every counter, held_valid, rw and the CRC are cleared by the CS fall before the first SCK edge of a frame either way"
     }
    ],
    "id": "spi_slave.431.SIB.1",
@@ -11986,6 +12046,12 @@
      "date": "2026-12-01",
      "decision": "gap",
      "reason": "framing corners untested: an SCK edge on the same clock as a CS edge, SCK activity while CS is high, a transaction longer than 15 bytes, and the SCK-idle timeout checked to the clock and with SCK stalled high"
+    },
+    {
+     "run": 35,
+     "date": "2026-12-03",
+     "decision": "equivalent",
+     "reason": "cs_fall -> cs_n / cs_rise only changes behaviour when an SCK edge lands on the same clock as a CS edge; a_cs_moves_with_sck_low forbids that on the bus, and every counter, held_valid, rw and the CRC are cleared by the CS fall before the first SCK edge of a frame either way"
     }
    ],
    "id": "spi_slave.431.SIB.2",
@@ -13727,6 +13793,12 @@
      "date": "2026-12-01",
      "decision": "gap",
      "reason": "framing corners untested: an SCK edge on the same clock as a CS edge, SCK activity while CS is high, a transaction longer than 15 bytes, and the SCK-idle timeout checked to the clock and with SCK stalled high"
+    },
+    {
+     "run": 36,
+     "date": "2026-12-03",
+     "decision": "equivalent",
+     "reason": "moving the CRC flop to the falling clk edge changes nothing the rest of the design sees: its inputs are registered on the rising edge, so the value is settled one half-cycle early and identical at the next rising edge where integrity_ok is sampled"
     }
    ],
    "id": "spi_slave.477.EDG.1",
@@ -14058,6 +14130,12 @@
      "date": "2026-12-01",
      "decision": "gap",
      "reason": "framing corners untested: an SCK edge on the same clock as a CS edge, SCK activity while CS is high, a transaction longer than 15 bytes, and the SCK-idle timeout checked to the clock and with SCK stalled high"
+    },
+    {
+     "run": 35,
+     "date": "2026-12-03",
+     "decision": "equivalent",
+     "reason": "cs_fall -> cs_n / cs_rise only changes behaviour when an SCK edge lands on the same clock as a CS edge; a_cs_moves_with_sck_low forbids that on the bus, and every counter, held_valid, rw and the CRC are cleared by the CS fall before the first SCK edge of a frame either way"
     }
    ],
    "id": "spi_slave.502.SIB.1",
