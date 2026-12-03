@@ -199,6 +199,68 @@
    "mutants": [
     "hiccup_timer.85.SDL.1"
    ]
+  },
+  {
+   "n": 12,
+   "kind": "closure",
+   "date": "2026-12-03",
+   "time": "17:03",
+   "commit": "9f9b53c",
+   "uncommitted": false,
+   "scratch_run": "2026-12-03_170235_close_gaps",
+   "groups": 1,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "written": 1,
+   "needs_stimulus": 0,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-03_close_gaps_2"
+  },
+  {
+   "n": 13,
+   "kind": "closure_mutate",
+   "date": "2026-12-03",
+   "time": "17:04",
+   "commit": "9f9b53c",
+   "uncommitted": false,
+   "scratch_run": "2026-12-03_170235_close_gaps",
+   "killed": [
+    "hiccup_timer.85.SDL.1"
+   ],
+   "alive": []
+  },
+  {
+   "n": 14,
+   "kind": "closure_promote",
+   "date": "2026-12-03",
+   "time": "17:08",
+   "commit": "9f9b53c",
+   "uncommitted": true,
+   "scratch_run": "2026-12-03_170235_close_gaps",
+   "files": [
+    "tb/protect/hiccup_timer_tb.sv"
+   ]
+  },
+  {
+   "n": 15,
+   "kind": "mutation",
+   "date": "2026-12-03",
+   "time": "17:08",
+   "commit": "9f9b53c",
+   "uncommitted": true,
+   "scope": "ids hiccup_timer.85.SDL.1",
+   "mutants": 1,
+   "counts": {
+    "killed": 1
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_hiccup_timer": 15.222861766815186
+   }
   }
  ],
  "mutants": {
@@ -853,6 +915,18 @@
     {
      "run": 7,
      "status": "survived"
+    },
+    {
+     "run": 15,
+     "status": "killed",
+     "detail": "assertion a_reset_done_low, 1 testbench check",
+     "killed_by": {
+      "assertions": [
+       "a_reset_done_low"
+      ],
+      "tests": [],
+      "checks": 1
+     }
     }
    ],
    "judgements": [

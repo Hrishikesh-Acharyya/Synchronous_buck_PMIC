@@ -6,13 +6,13 @@
 
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| mechanical | 43 | 27 | 11 | 0 | 0 | 5 | 0 | 0 | 88.4% |
+| mechanical | 43 | 28 | 11 | 0 | 0 | 4 | 0 | 0 | 90.7% |
 | AI-written | 12 | 11 | 0 | 0 | 0 | 1 | 0 | 0 | 91.7% |
-| all | 55 | 38 | 11 | 0 | 0 | 6 | 0 | 0 | 89.1% |
+| all | 55 | 39 | 11 | 0 | 0 | 5 | 0 | 0 | 90.9% |
 
-Survivors: 6 - 5 decided equivalent, 0 accepted, 1 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 98.0%.
+Survivors: 5 - 5 decided equivalent, 0 accepted, 0 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 100.0%.
 
-## Survivors (6)
+## Survivors (5)
 
 ### `hiccup_timer.56.AIM.1` - The cast to TIMER_W is applied after the shift, so base_clks << strike_level is evaluated at HICCUP_BASE_W width and its top bits are lost before widening
 
@@ -20,13 +20,6 @@ Survivors: 6 - 5 decided equivalent, 0 accepted, 1 a gap still to close, **0 not
 - after: `cool_down_target = TIMER_W'(base_clks<<strike_level);`
 - AI judgement (step 8): **plausible**, high confidence - Moving the cast inside the shift on line 56 can change how wide the shift is evaluated. Depending on the tool's sizing rules, the top bits of base_clks<<strike_level can be lost at HICCUP_BASE_W, which gives a smaller cool_down_target and changes when line 96 matches and hiccup_done rises.
 - designer's decision (step 10): **equivalent** - a size cast evaluates its operand in an assignment context of the cast width (IEEE 1800 6.24.1), so the shift is TIMER_W wide either way; sv2v renders the cast as a function with a TIMER_W input, same result
-
-### `hiccup_timer.85.SDL.1` - delete 'hiccup_done <= 0;'
-
-- before: `hiccup_done <= 0;`
-- after: `;`
-- AI judgement (step 8): **plausible**, high confidence - Without line 85, the asynchronous reset no longer clears hiccup_done. At power-up it stays X, and a reset that arrives while it is 1 leaves it at 1, which shows on the output port.
-- designer's decision (step 11): **gap** - hiccup_done reset untested: the testbench resets only at time zero, where a two-state simulator already holds 0; needs a reset applied while hiccup_done is 1
 
 ### `hiccup_timer.99.SDL.1` - delete 'cool_counter <= cool_counter;'
 
@@ -71,6 +64,10 @@ Survivors: 6 - 5 decided equivalent, 0 accepted, 1 a gap still to close, **0 not
 | 9 | 2026-11-15 14:42 | a1dc229 | designer's decision: equivalent | hiccup_timer.99.SDL.1, hiccup_timer.99.STK.1, hiccup_timer.99.STK.2, hiccup_timer.99.VNG.1 - line 99 runs only as hiccup_done is set; hiccup_done then stays 1 until reset or leaving S_HICCUP, both of which also clear cool_counter; cool_counter is not a port, so its held value never reaches an output |
 | 10 | 2026-11-15 14:42 | a1dc229 | designer's decision: equivalent | hiccup_timer.56.AIM.1 - a size cast evaluates its operand in an assignment context of the cast width (IEEE 1800 6.24.1), so the shift is TIMER_W wide either way; sv2v renders the cast as a function with a TIMER_W input, same result |
 | 11 | 2026-11-15 14:42 | a1dc229 | designer's decision: gap | hiccup_timer.85.SDL.1 - hiccup_done reset untested: the testbench resets only at time zero, where a two-state simulator already holds 0; needs a reset applied while hiccup_done is 1 |
+| 12 | 2026-12-03 17:03 | 9f9b53c | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-03_170235_close_gaps: 1 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-03_close_gaps_2` |
+| 13 | 2026-12-03 17:04 | 9f9b53c | gap mutants run against the new checkers (scratch) | scratch run 2026-12-03_170235_close_gaps: killed hiccup_timer.85.SDL.1; still alive none |
+| 14 | 2026-12-03 17:08 | 9f9b53c + | designer promoted the new checkers | scratch run 2026-12-03_170235_close_gaps: tb/protect/hiccup_timer_tb.sv |
+| 15 | 2026-12-03 17:08 | 9f9b53c + | mutation run - ids hiccup_timer.85.SDL.1 | 1 mutants: 1 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -137,7 +134,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `hiccup_timer.84.CST.1` | 0 -> 1 | 7:killed | a_done_not_early |
 | `hiccup_timer.84.SDL.1` | delete 'cool_counter <= 0;' | 7:killed | a_done_not_early |
 | `hiccup_timer.85.CST.1` | 0 -> 1 | 7:killed | a_reset_done_low |
-| `hiccup_timer.85.SDL.1` | delete 'hiccup_done <= 0;' | 7:survived |  |
+| `hiccup_timer.85.SDL.1` | delete 'hiccup_done <= 0;' | 7:survived 15:killed | a_reset_done_low, 1 testbench checks |
 | `hiccup_timer.89.AIM.10` | The interval-reached test wins over the leave-S_HICCUP clear, so a cool-down that finished is not re-armed when the supervisor leaves S_HICCUP | 7:killed | a_done_cleared_outside |
 | `hiccup_timer.89.AIM.4` | The counter and flag are cleared on leaving S_HICCUP only if the cool-down had finished; an early exit (g_en low, UVLO, OTP) leaves the counter running | 7:killed | a_done_not_early, a_done_cleared_outside |
 | `hiccup_timer.89.BDL.1` | empty the 2-statement body of the if at line 89 | 7:killed | a_done_cleared_outside, a_done_not_early |

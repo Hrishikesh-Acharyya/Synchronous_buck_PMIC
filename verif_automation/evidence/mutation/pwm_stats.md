@@ -56,6 +56,8 @@ Survivors: 4 - 1 decided equivalent, 0 accepted, 3 a gap still to close, **0 not
 | 8 | 2026-11-17 00:49 | 58da85b | AI judged survivors (claude-opus-5-5) | 4 judged, 1 called equivalent with high confidence; `ai_runs/2026-11-17_judge_survivors_2` |
 | 9 | 2026-11-17 00:51 | 58da85b | designer's decision: equivalent | pwm_stats.146.STK.2 - the branch runs only when period_counter == '1, the same width as duty_count, so '1 is the value it would copy |
 | 10 | 2026-11-17 00:51 | 58da85b | designer's decision: gap | pwm_stats.84.CSK.1, pwm_stats.86.CST.1, pwm_stats.86.SDL.1 - pwm_sync_d reset untested: reset only at time zero with pwm_sync low; needs a reset released with pwm_sync high, which makes the first period one clock off |
+| 11 | 2026-12-03 17:07 | 9f9b53c | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-03_170605_close_gaps: 1 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-03_close_gaps_4` |
+| 12 | 2026-12-03 17:07 | 9f9b53c | gap mutants run against the new checkers (scratch) | scratch run 2026-12-03_170605_close_gaps: killed pwm_stats.84.CSK.1, pwm_stats.86.CST.1, pwm_stats.86.SDL.1; still alive none |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 

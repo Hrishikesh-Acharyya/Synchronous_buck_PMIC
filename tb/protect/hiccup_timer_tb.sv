@@ -542,6 +542,30 @@ initial begin
     check(hiccup_done_pkg, "package instance released after a 2 ms cool-down");
     leave_hiccup();
 
+    /*
+    Group 13: reset while hiccup_done is high.
+    ---
+    Group 1 resets only at time zero, where hiccup_done already reads 0, and
+    group 9 resets before the release, so neither shows the flag being
+    cleared by reset itself. Here the small instance is allowed to release,
+    then reset falls mid-cycle with hiccup_active still high. hiccup_done
+    must drop at once, asynchronously, and stay low through every edge of
+    reset. Exercises a_reset_done_low with the flag set going in.
+    */
+
+    set_bases(HICCUP_BASE_W'(BASE_TB), HICCUP_BASE_W'(HICCUP_BASE_DEFAULT_CLKS));
+    enter_hiccup(2'd1);
+    wait_done(100, clocks);
+    check(hiccup_done, "hiccup_done high before the reset of group 13");
+    rst_n = 1'b0;
+    #(SETTLE_NS);
+    check(!hiccup_done, "hiccup_done cleared by reset while it was high");
+    repeat (RESET_CLKS) @(posedge clk);
+    #(DRIVE_OFFSET_NS);
+    rst_n = 1'b1;
+    repeat (RESET_CLKS) @(posedge clk);
+    leave_hiccup();
+
     finish_run("normal end");
     
 end
