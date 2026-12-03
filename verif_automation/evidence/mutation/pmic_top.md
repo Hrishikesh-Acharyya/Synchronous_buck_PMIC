@@ -6,54 +6,19 @@
 
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| mechanical | 153 | 115 | 12 | 0 | 0 | 26 | 0 | 0 | 83.0% |
-| AI-written | 369 | 213 | 1 | 0 | 0 | 155 | 0 | 0 | 58.0% |
-| all | 522 | 328 | 13 | 0 | 0 | 181 | 0 | 0 | 65.3% |
+| mechanical | 153 | 121 | 12 | 0 | 0 | 20 | 0 | 0 | 86.9% |
+| AI-written | 369 | 215 | 1 | 0 | 0 | 153 | 0 | 0 | 58.5% |
+| all | 522 | 336 | 13 | 0 | 0 | 173 | 0 | 0 | 66.9% |
 
-Survivors: 181 - 22 decided equivalent, 1 accepted, 158 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 68.3%.
+Survivors: 173 - 22 decided equivalent, 1 accepted, 150 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 69.9%.
 
-## Survivors (181)
-
-### `pmic_top.96.AIM.11` - The PWM synchroniser gets the fault inputs' fail-safe-high reset value, as if the PWM were a fault flag
-
-- before: `input_sync u_osc_sync (.clk(clk), .rst_n(rst_n), .async_in(Osc_in), .sync_out(Osc_sync));`
-- after: `input_sync #(.RESET_VALUE(1'b1)) u_osc_sync (.clk(clk), .rst_n(rst_n), .async_in(Osc_in), .sync_out(Osc_sync));`
-- AI judgement (step 31): **plausible**, medium confidence - Osc_sync resets to 1 instead of 0 (line 96), so edge detectors in pwm_stats, pwm_mask, soft_start and strike_counter can see a different first-clocks-after-reset level.
-- designer's decision (step 39): **gap** - synchroniser and filter reset values untested: reset is applied and released with every input at its idle level; needs a reset released with Osc_in, CP_trig, OTP_trig, UVLO_trig, latch_stat, SCK, CS_n and MOSI each in its opposite state, checking the first clocks after release
+## Survivors (173)
 
 ### `pmic_top.97.CST.1` - u_cp_sync parameter RESET_VALUE: 1'b1 -> 1'b0
 
 - before: `input_sync #(.RESET_VALUE(1'b1)) u_cp_sync (.clk(clk), .rst_n(rst_n), .async_in(CP_trig), .sync_out(CP_sync));`
 - after: `input_sync #(.RESET_VALUE(1'b0)) u_cp_sync (.clk(clk), .rst_n(rst_n), .async_in(CP_trig), .sync_out(CP_sync));`
 - AI judgement (step 31): **plausible**, high confidence - CP_sync reset 1->0 (line 97) changes the CP value fault_arbiter and reg_file see for the first clocks after reset.
-- designer's decision (step 39): **gap** - synchroniser and filter reset values untested: reset is applied and released with every input at its idle level; needs a reset released with Osc_in, CP_trig, OTP_trig, UVLO_trig, latch_stat, SCK, CS_n and MOSI each in its opposite state, checking the first clocks after release
-
-### `pmic_top.98.CST.1` - u_otp_sync parameter RESET_VALUE: 1'b1 -> 1'b0
-
-- before: `input_sync #(.RESET_VALUE(1'b1)) u_otp_sync (.clk(clk), .rst_n(rst_n), .async_in(OTP_trig), .sync_out(OTP_sync));`
-- after: `input_sync #(.RESET_VALUE(1'b0)) u_otp_sync (.clk(clk), .rst_n(rst_n), .async_in(OTP_trig), .sync_out(OTP_sync));`
-- AI judgement (step 31): **plausible**, high confidence - OTP_sync reset 1->0 (line 98) changes the debouncer's disagreement count at line 138 and so the timing at which OTP_sync_db releases.
-- designer's decision (step 39): **gap** - synchroniser and filter reset values untested: reset is applied and released with every input at its idle level; needs a reset released with Osc_in, CP_trig, OTP_trig, UVLO_trig, latch_stat, SCK, CS_n and MOSI each in its opposite state, checking the first clocks after release
-
-### `pmic_top.99.CST.1` - u_uvlo_sync parameter RESET_VALUE: 1'b1 -> 1'b0
-
-- before: `input_sync #(.RESET_VALUE(1'b1)) u_uvlo_sync (.clk(clk), .rst_n(rst_n), .async_in(UVLO_trig), .sync_out(UVLO_sync));`
-- after: `input_sync #(.RESET_VALUE(1'b0)) u_uvlo_sync (.clk(clk), .rst_n(rst_n), .async_in(UVLO_trig), .sync_out(UVLO_sync));`
-- AI judgement (step 31): **plausible**, high confidence - UVLO_sync reset 1->0 (line 99) changes the UVLO debounce timing and the fail-safe reset behaviour into the supervisor.
-- designer's decision (step 39): **gap** - synchroniser and filter reset values untested: reset is applied and released with every input at its idle level; needs a reset released with Osc_in, CP_trig, OTP_trig, UVLO_trig, latch_stat, SCK, CS_n and MOSI each in its opposite state, checking the first clocks after release
-
-### `pmic_top.100.CST.1` - u_latch_stat_sync parameter RESET_VALUE: 1'b1 -> 1'b0
-
-- before: `input_sync #(.RESET_VALUE(1'b1)) u_latch_stat_sync (.clk(clk), .rst_n(rst_n), .async_in(latch_stat), .sync_out(latch_stat_sync));`
-- after: `input_sync #(.RESET_VALUE(1'b0)) u_latch_stat_sync (.clk(clk), .rst_n(rst_n), .async_in(latch_stat), .sync_out(latch_stat_sync));`
-- AI judgement (step 31): **plausible**, high confidence - latch_stat_sync reset 1->0 (line 100) alters the latch read-back debounce timing and the supervisor start-up gating.
-- designer's decision (step 39): **gap** - synchroniser and filter reset values untested: reset is applied and released with every input at its idle level; needs a reset released with Osc_in, CP_trig, OTP_trig, UVLO_trig, latch_stat, SCK, CS_n and MOSI each in its opposite state, checking the first clocks after release
-
-### `pmic_top.114.CST.1` - u_cs_sync parameter RESET_VALUE: 1'b1 -> 1'b0
-
-- before: `input_sync #(.RESET_VALUE(1'b1)) u_cs_sync  (.clk(clk), .rst_n(rst_n), .async_in(CS_n), .sync_out(cs_n_sync));`
-- after: `input_sync #(.RESET_VALUE(1'b0)) u_cs_sync  (.clk(clk), .rst_n(rst_n), .async_in(CS_n), .sync_out(cs_n_sync));`
-- AI judgement (step 31): **plausible**, high confidence - cs_n_sync resetting low (line 114) can manufacture a false chip-select assertion through the CS filter (line 162) right after reset, as the SPI comment at lines 107-109 warns.
 - designer's decision (step 39): **gap** - synchroniser and filter reset values untested: reset is applied and released with every input at its idle level; needs a reset released with Osc_in, CP_trig, OTP_trig, UVLO_trig, latch_stat, SCK, CS_n and MOSI each in its opposite state, checking the first clocks after release
 
 ### `pmic_top.136.AIM.131` - The 20 ms enable debouncer is fed the combined enable (switch AND host CONTROL enable) instead of the physical switch alone, as if 'the enable' to be debounced were the supervisor's g_en
@@ -70,26 +35,12 @@ Survivors: 181 - 22 decided equivalent, 1 accepted, 158 a gap still to close, **
 - AI judgement (step 31): **plausible**, high confidence - ORing latch_out into the latch read-back (line 140) feeds the strike trip back into latch_state, which changes supervisor state and telemetry timing.
 - designer's decision (step 51): **gap** - top-level supervisor handshakes are not checked to the clock (S_SS to S_RUN on SS_done, S_RUN to S_HICCUP on the window trip), and no soft-start overcurrent is applied on a retry ramp, on the clock the ramp completes, or with CP high at the end of the ramp; nor is latch_stat checked to follow the SCR alone
 
-### `pmic_top.140.AIM.80` - The latch read-back debouncer is given the enable's fail-safe-low reset value, so the SCR latch reads clear out of reset although its synchroniser resets high
-
-- before: `input_debounce u_latch_stat_sync_db (.clk(clk), .rst_n(rst_n), .flag_in(latch_stat_sync), .flag_out(latch_stat_sync_db));`
-- after: `input_debounce #(.RESET_VALUE(1'b0)) u_latch_stat_sync_db (.clk(clk), .rst_n(rst_n), .flag_in(latch_stat_sync), .flag_out(latch_stat_sync_db));`
-- AI judgement (step 31): **plausible**, medium confidence - latch debouncer resets low (line 140) while its synchroniser resets high, so latch_stat_sync_db differs from reset until the 1 ms assert qualifies; this is visible in the supervisor and in reg_file.
-- designer's decision (step 39): **gap** - synchroniser and filter reset values untested: reset is applied and released with every input at its idle level; needs a reset released with Osc_in, CP_trig, OTP_trig, UVLO_trig, latch_stat, SCK, CS_n and MOSI each in its opposite state, checking the first clocks after release
-
 ### `pmic_top.159.AIM.289` - The SCK glitch filter releases one clock later than it asserts, so the filtered falling SCK edge is delayed one clock relative to the rising edge and to MOSI.
 
 - before: `input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS), .RELEASE_CLKS(SPI_FILTER_CLKS), .RESET_VALUE(1'b0))`
 - after: `input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS), .RELEASE_CLKS(SPI_FILTER_CLKS + 1), .RESET_VALUE(1'b0))`
 - AI judgement (step 31): **plausible**, high confidence - SCK release filter becomes 9 clocks (line 159), delaying the falling SCK edge relative to the MOSI and CS filters and shifting SPI sampling.
 - designer's decision (step 40): **gap** - SPI glitch-filter timing untested at clock level: the master's SCK, CS_n and MOSI edges are many clocks apart, so a one-clock skew between the three filters or one edge bypassing its filter is not seen; needs edges placed within SPI_FILTER_CLKS of each other and glitches just under and over the filter length
-
-### `pmic_top.159.CST.1` - u_sck_filt parameter RESET_VALUE: 1'b0 -> 1'b1
-
-- before: `input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS), .RELEASE_CLKS(SPI_FILTER_CLKS), .RESET_VALUE(1'b0))`
-- after: `input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS), .RELEASE_CLKS(SPI_FILTER_CLKS), .RESET_VALUE(1'b1))`
-- AI judgement (step 31): **plausible**, high confidence - SCK filter resets high (line 159) while the synchroniser resets low, which manufactures an SCK edge after reset.
-- designer's decision (step 39): **gap** - synchroniser and filter reset values untested: reset is applied and released with every input at its idle level; needs a reset released with Osc_in, CP_trig, OTP_trig, UVLO_trig, latch_stat, SCK, CS_n and MOSI each in its opposite state, checking the first clocks after release
 
 ### `pmic_top.162.AIM.238` - The CS_n glitch filter is given half the SPI filter length, as if chip select only had to beat the first SCK edge, against the header's rule that all three SPI filters carry identical parameters
 
@@ -111,13 +62,6 @@ Survivors: 181 - 22 decided equivalent, 1 accepted, 158 a gap still to close, **
 - after: `input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS), .RELEASE_CLKS(SPI_FILTER_CLKS+1), .RESET_VALUE(1'b1))`
 - AI judgement (step 31): **plausible**, high confidence - CS filter RELEASE_CLKS is 9 (line 162), delaying the falling (select) edge by a clock relative to SCK and MOSI.
 - designer's decision (step 40): **gap** - SPI glitch-filter timing untested at clock level: the master's SCK, CS_n and MOSI edges are many clocks apart, so a one-clock skew between the three filters or one edge bypassing its filter is not seen; needs edges placed within SPI_FILTER_CLKS of each other and glitches just under and over the filter length
-
-### `pmic_top.162.CST.1` - u_cs_filt parameter RESET_VALUE: 1'b1 -> 1'b0
-
-- before: `input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS), .RELEASE_CLKS(SPI_FILTER_CLKS), .RESET_VALUE(1'b1))`
-- after: `input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS), .RELEASE_CLKS(SPI_FILTER_CLKS), .RESET_VALUE(1'b0))`
-- AI judgement (step 31): **plausible**, high confidence - CS filter resets low (line 162), so spi_slave sees chip select asserted out of reset.
-- designer's decision (step 39): **gap** - synchroniser and filter reset values untested: reset is applied and released with every input at its idle level; needs a reset released with Osc_in, CP_trig, OTP_trig, UVLO_trig, latch_stat, SCK, CS_n and MOSI each in its opposite state, checking the first clocks after release
 
 ### `pmic_top.165.AIM.290` - The MOSI glitch filter asserts one clock later than it releases, so rising data bits are delayed one clock more than falling ones relative to the filtered SCK.
 
@@ -1345,6 +1289,10 @@ Survivors: 181 - 22 decided equivalent, 1 accepted, 158 a gap still to close, **
 | 58 | 2026-12-03 21:21 | d5b74e3 | mutation run - ids pmic_top.453.CST.1,pmic_top.454.CST.1,pmic_top.455.STK.1,pmic_top.455.STK.2,pmic_top.455.VNG.1,pmic_top.456.STK.1,pmic_top.456.STK.2,pmic_top.456.VNG.1,pmic_top.457.STK.1,pmic_top.457.STK.2,pmic_top.457.VNG.1,pmic_top.458.STK.1,pmic_top.458.STK.2,pmic_top.458.VNG.1,pmic_top.459.STK.1,pmic_top.459.STK.2,pmic_top.459.VNG.1,pmic_top.460.STK.1,pmic_top.460.STK.2,pmic_top.460.VNG.1,pmic_top.461.STK.1,pmic_top.461.STK.2,pmic_top.461.VNG.1 | 23 mutants: 22 killed, 1 survived; score 95.7% |
 | 59 | 2026-12-03 21:27 | 12afcc3 | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-03_212156_close_gaps: 1 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-03_close_gaps_23` |
 | 60 | 2026-12-03 21:31 | 12afcc3 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-03_212156_close_gaps: killed none; still alive pmic_top.96.AIM.11, pmic_top.97.CST.1, pmic_top.98.CST.1, pmic_top.99.CST.1, pmic_top.100.CST.1, pmic_top.114.CST.1, pmic_top.140.AIM.80, pmic_top.159.CST.1, pmic_top.162.CST.1, pmic_top.165.CST.1 |
+| 61 | 2026-12-03 21:39 | 9a3ffbb | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-03_213415_close_gaps: 1 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-03_close_gaps_24` |
+| 62 | 2026-12-03 21:43 | 9a3ffbb | gap mutants run against the new checkers (scratch) | scratch run 2026-12-03_213415_close_gaps: killed pmic_top.96.AIM.11, pmic_top.98.CST.1, pmic_top.99.CST.1, pmic_top.100.CST.1, pmic_top.114.CST.1, pmic_top.140.AIM.80, pmic_top.159.CST.1, pmic_top.162.CST.1; still alive pmic_top.97.CST.1, pmic_top.165.CST.1 |
+| 63 | 2026-12-03 21:43 | 9a3ffbb + | designer promoted the new checkers | scratch run 2026-12-03_213415_close_gaps: tb/pmic_top_tb.v |
+| 64 | 2026-12-03 21:48 | 9a3ffbb + | mutation run - ids pmic_top.96.AIM.11,pmic_top.98.CST.1,pmic_top.99.CST.1,pmic_top.100.CST.1,pmic_top.114.CST.1,pmic_top.140.AIM.80,pmic_top.159.CST.1,pmic_top.162.CST.1 | 8 mutants: 8 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -1362,7 +1310,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 8 | 1 | other | pwm_stats measures the masked PWM_out instead of the synchronised modulator PWM | survived |  |
 | 9 | 1 | boundary | The enable switch debouncer gets the fault-flag asymmetric release time (assert/5, 4 ms) instead of the symmetric 20 ms | killed | 7 testbench checks |
 | 10 | 1 | reset_init | The UVLO debouncer is given the enable's fail-safe-low reset value instead of fault-asserted high, so it disagrees with its high-resetting synchroniser | killed | 1 testbench checks |
-| 11 | 1 | reset_init | The PWM synchroniser gets the fault inputs' fail-safe-high reset value, as if the PWM were a fault flag | survived |  |
+| 11 | 1 | reset_init | The PWM synchroniser gets the fault inputs' fail-safe-high reset value, as if the PWM were a fault flag | killed | 2 testbench checks |
 | 12 | 1 | protocol | The SCK filter is instanced with the fault-flag debounce defaults instead of the short symmetric SPI_FILTER_CLKS | killed | 110 testbench checks |
 | 13 | 1 | protocol | MISO idles high outside the read-data phase (open-drain pull-up convention) instead of held low | killed | 4 testbench checks |
 | 14 | 1 | wrong_event | Supervisor's enable input takes the switch-press edge pulse en_switch_rise instead of the debounced switch level | killed | 117 testbench checks |
@@ -1431,7 +1379,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 77 | 5 | missing_case | reg_file's SCR latch status bit takes the synchronised but undebounced latch_stat instead of the debounced copy the supervisor acts on | survived |  |
 | 78 | 5 | wrong_event | reg_file's enable-switch status bit is fed the switch-press edge pulse en_switch_rise instead of the debounced switch level | survived |  |
 | 79 | 5 | missing_case | fault_LED's latch indication is fed the synchronised but undebounced SCR read-back instead of the debounced copy | killed | 1 testbench checks |
-| 80 | 5 | reset_init | The latch read-back debouncer is given the enable's fail-safe-low reset value, so the SCR latch reads clear out of reset although its synchroniser resets high | survived |  |
+| 80 | 5 | reset_init | The latch read-back debouncer is given the enable's fail-safe-low reset value, so the SCR latch reads clear out of reset although its synchroniser resets high | killed | 2 testbench checks |
 | 81 | 5 | boundary | The OTP debouncer's asymmetry is reversed: 200 us to assert and 1 ms to release, the 'trip fast, clear slow' habit applied where the design wants assert to be the longer qualification | killed | 12 testbench checks |
 | 82 | 5 | protocol | The MOSI glitch filter is instanced with the fault-flag debounce times (1 ms high, 200 us low) instead of the short symmetric SPI_FILTER_CLKS, so it no longer matches the SCK filter | killed | 110 testbench checks |
 | 83 | 5 | other | The UVLO debouncer is copied from the enable-switch instance above it, so it gets the symmetric 20 ms switch qualification instead of the fault-flag default of 1 ms assert and 200 us release | killed | 14 testbench checks |
@@ -1772,22 +1720,22 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 
 | Mutant | The edit | Outcomes | Killed by |
 |---|---|---|---|
-| `pmic_top.96.AIM.11` | The PWM synchroniser gets the fault inputs' fail-safe-high reset value, as if the PWM were a fault flag | 30:survived |  |
+| `pmic_top.96.AIM.11` | The PWM synchroniser gets the fault inputs' fail-safe-high reset value, as if the PWM were a fault flag | 30:survived 64:killed | 2 testbench checks |
 | `pmic_top.96.AIM.154` | Master_PWM from the modulator is taken as active low (as if it were the low-side drive command), so it is inverted before its synchroniser | 30:killed | 28 testbench checks |
 | `pmic_top.96.AIM.169` | Master_PWM goes through the short symmetric SPI glitch filter after its synchroniser, as if switch-node pickup on the modulator line needed the same 160 ns filter as SCK, so every block's cycle reference is delayed and short pulses are swallowed | 30:killed | 3 testbench checks |
 | `pmic_top.96.ICS.1` | .async_in of u_osc_sync and u_cp_sync swapped | 30:killed | 2 testbench checks |
 | `pmic_top.97.CST.1` | u_cp_sync parameter RESET_VALUE: 1'b1 -> 1'b0 | 30:survived |  |
 | `pmic_top.97.ICS.1` | .async_in of u_cp_sync and u_otp_sync swapped | 30:killed | 54 testbench checks |
-| `pmic_top.98.CST.1` | u_otp_sync parameter RESET_VALUE: 1'b1 -> 1'b0 | 30:survived |  |
+| `pmic_top.98.CST.1` | u_otp_sync parameter RESET_VALUE: 1'b1 -> 1'b0 | 30:survived 64:killed | 2 testbench checks |
 | `pmic_top.98.ICS.1` | .async_in of u_otp_sync and u_uvlo_sync swapped | 30:killed | 9 testbench checks |
-| `pmic_top.99.CST.1` | u_uvlo_sync parameter RESET_VALUE: 1'b1 -> 1'b0 | 30:survived |  |
+| `pmic_top.99.CST.1` | u_uvlo_sync parameter RESET_VALUE: 1'b1 -> 1'b0 | 30:survived 64:killed | 2 testbench checks |
 | `pmic_top.99.ICS.1` | .async_in of u_uvlo_sync and u_latch_stat_sync swapped | 30:killed | 9 testbench checks |
-| `pmic_top.100.CST.1` | u_latch_stat_sync parameter RESET_VALUE: 1'b1 -> 1'b0 | 30:survived |  |
+| `pmic_top.100.CST.1` | u_latch_stat_sync parameter RESET_VALUE: 1'b1 -> 1'b0 | 30:survived 64:killed | 2 testbench checks |
 | `pmic_top.100.ICS.1` | .async_in of u_latch_stat_sync and u_pgood_comp_sync swapped | 30:killed | 109 testbench checks |
 | `pmic_top.101.ICS.1` | .async_in of u_pgood_comp_sync and u_en_from_switch_sync swapped | 30:killed | 42 testbench checks |
 | `pmic_top.102.ICS.1` | .async_in of u_en_from_switch_sync and u_sck_sync swapped | 30:killed | 179 testbench checks |
 | `pmic_top.113.ICS.1` | .async_in of u_sck_sync and u_cs_sync swapped | 30:killed | 30 testbench checks |
-| `pmic_top.114.CST.1` | u_cs_sync parameter RESET_VALUE: 1'b1 -> 1'b0 | 30:survived |  |
+| `pmic_top.114.CST.1` | u_cs_sync parameter RESET_VALUE: 1'b1 -> 1'b0 | 30:survived 64:killed | 1 testbench checks |
 | `pmic_top.114.ICS.1` | .async_in of u_cs_sync and u_mosi_sync swapped | 30:killed | 30 testbench checks |
 | `pmic_top.132.AIM.255` | The enable switch debouncer asserts after 2 ms while it still releases after 20 ms. | 30:killed | 8 testbench checks |
 | `pmic_top.132.AIM.76` | The enable-switch debounce time is converted with ms_to_sw_cycles instead of ms_to_clks, so the debouncer, which counts clk ticks, gets 9000 clocks (180 us) instead of 20 ms | 30:killed | 33 testbench checks |
@@ -1818,19 +1766,19 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `pmic_top.140.AIM.105` | The CPLD's own strike trip latch_out is ORed into the SCR read-back before debouncing, as if the read-back had to follow the CPLD's drive, so the latch read-back no longer reports only the physical SCR | 30:survived |  |
 | `pmic_top.140.AIM.148` | The SCR latch read-back is taken as active low (the anode node pulled down when the SCR fires), so the synchronised read-back is inverted before debouncing | 30:killed | 120 testbench checks |
 | `pmic_top.140.AIM.34` | The latch read-back debouncer is given the short symmetric SPI glitch-filter length (8 clocks) instead of the fault-flag 1 ms / 200 us qualification | 30:killed | 2 testbench checks |
-| `pmic_top.140.AIM.80` | The latch read-back debouncer is given the enable's fail-safe-low reset value, so the SCR latch reads clear out of reset although its synchroniser resets high | 30:survived |  |
+| `pmic_top.140.AIM.80` | The latch read-back debouncer is given the enable's fail-safe-low reset value, so the SCR latch reads clear out of reset although its synchroniser resets high | 30:survived 64:killed | 2 testbench checks |
 | `pmic_top.140.AIM.84` | The SCR latch read-back debouncer has its asymmetry reversed: it asserts after 200 us and releases after 1 ms, the 'trip fast, clear slow' habit applied where the fault flags want assert to be the longer qualification | 30:killed | 4 testbench checks |
 | `pmic_top.140.AIM.87` | The SCR latch read-back debouncer is copied from the enable-switch instance, so it gets the symmetric 20 ms switch qualification instead of the fault-flag default of 1 ms assert and 200 us release | 30:killed | 8 testbench checks |
 | `pmic_top.140.ICS.1` | .flag_in of u_latch_stat_sync_db and u_sck_filt swapped | 30:killed | 114 testbench checks |
 | `pmic_top.159.AIM.12` | The SCK filter is instanced with the fault-flag debounce defaults instead of the short symmetric SPI_FILTER_CLKS | 30:killed | 110 testbench checks |
 | `pmic_top.159.AIM.289` | The SCK glitch filter releases one clock later than it asserts, so the filtered falling SCK edge is delayed one clock relative to the rising edge and to MOSI. | 30:survived |  |
-| `pmic_top.159.CST.1` | u_sck_filt parameter RESET_VALUE: 1'b0 -> 1'b1 | 30:survived |  |
+| `pmic_top.159.CST.1` | u_sck_filt parameter RESET_VALUE: 1'b0 -> 1'b1 | 30:survived 64:killed | 1 testbench checks |
 | `pmic_top.160.ICS.1` | .flag_in of u_sck_filt and u_cs_filt swapped | 30:killed | 30 testbench checks |
 | `pmic_top.162.AIM.238` | The CS_n glitch filter is given half the SPI filter length, as if chip select only had to beat the first SCK edge, against the header's rule that all three SPI filters carry identical parameters | 30:survived |  |
 | `pmic_top.162.AIM.347` | The CS_n glitch filter takes one clock longer to see chip select go high (deselect) than to see it go low, unlike the SCK and MOSI filters. | 30:survived |  |
 | `pmic_top.162.AIM.348` | The CS_n glitch filter takes one clock longer to see chip select go low (select) than to see it go high, so selection is skewed against the SCK and MOSI filters. | 30:survived |  |
 | `pmic_top.162.AIM.69` | The CS_n glitch filter is instanced with the fault-flag debounce defaults (1 ms high, 200 us low) instead of the short symmetric SPI_FILTER_CLKS | 30:killed | 112 testbench checks |
-| `pmic_top.162.CST.1` | u_cs_filt parameter RESET_VALUE: 1'b1 -> 1'b0 | 30:survived |  |
+| `pmic_top.162.CST.1` | u_cs_filt parameter RESET_VALUE: 1'b1 -> 1'b0 | 30:survived 64:killed | 3 testbench checks |
 | `pmic_top.163.ICS.1` | .flag_in of u_cs_filt and u_mosi_filt swapped | 30:killed | 30 testbench checks |
 | `pmic_top.165.AIM.290` | The MOSI glitch filter asserts one clock later than it releases, so rising data bits are delayed one clock more than falling ones relative to the filtered SCK. | 30:survived |  |
 | `pmic_top.165.AIM.82` | The MOSI glitch filter is instanced with the fault-flag debounce times (1 ms high, 200 us low) instead of the short symmetric SPI_FILTER_CLKS, so it no longer matches the SCK filter | 30:killed | 110 testbench checks |
