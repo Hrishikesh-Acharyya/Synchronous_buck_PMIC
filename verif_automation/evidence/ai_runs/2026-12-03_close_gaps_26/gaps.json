@@ -1,0 +1,59 @@
+[
+ {
+  "group": 1,
+  "missing": "readbacks not checked bit by bit where the flags differ: STATUS, CONTROL and the key registers with one key armed and not the other or a change pending, first-byte TIME reads while the counter moves, BUS_ERR_H above 255, and a one-byte read of 0x20",
+  "decision_run": 37,
+  "mutants": [
+   {
+    "id": "reg_file.260.AIM.316",
+    "operator": "AIM",
+    "description": "The fault record is not cleared when 0x20 is the first byte of its read transaction, so a one-byte read of 0x20 alone no longer clears it"
+   },
+   {
+    "id": "reg_file.541.AIM.310",
+    "operator": "AIM",
+    "description": "STATUS bit 6 (disable armed) is also set when only the threshold unlock is armed"
+   },
+   {
+    "id": "reg_file.541.SIB.1",
+    "operator": "SIB",
+    "description": "disable_armed -> unlock_armed"
+   },
+   {
+    "id": "reg_file.542.AIM.312",
+    "operator": "AIM",
+    "description": "STATUS bit 5 reports a pending enable intent as if it were the live enable state"
+   },
+   {
+    "id": "reg_file.554.AIM.11",
+    "operator": "AIM",
+    "description": "TIME_0 read has no first-byte bypass of the snapshot"
+   },
+   {
+    "id": "reg_file.554.AIM.243",
+    "operator": "AIM",
+    "description": "TIME_0 first-byte bypass returns the live middle byte of the millisecond counter instead of the low byte"
+   },
+   {
+    "id": "reg_file.554.SIB.1",
+    "operator": "SIB",
+    "description": "timestamp_ms -> timestamp_snap"
+   },
+   {
+    "id": "reg_file.554.TRN.1",
+    "operator": "TRN",
+    "description": "swap the branches of ?:"
+   },
+   {
+    "id": "reg_file.554.BSL.1",
+    "operator": "BSL",
+    "description": "timestamp_ms[7:0] -> [8:1]"
+   },
+   {
+    "id": "reg_file.555.AIM.12",
+    "operator": "AIM",
+    "description": "TIME_1 read has no first-byte bypass of the snapshot"
+   }
+  ]
+ }
+]
