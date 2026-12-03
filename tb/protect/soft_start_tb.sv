@@ -362,6 +362,28 @@ task automatic ramp_to_done(input int max_cycles, output int cycles);
 
 endtask
 
+task automatic reset_pwm_high();
+
+    /*
+    Purpose:
+    ---
+    reset_pwm_high: a reset applied while pwm_sync is high, with pwm_sync
+    dropped during the reset and still low at release. A pwm_sync history
+    flop that does not clear then holds 1 across the reset, and the first
+    clock after release reads a falling edge that never happened.
+    */
+
+    #(DRIVE_OFFSET_NS) pwm_sync = 1'b1;
+    repeat (2) @(posedge clk);
+    #(DRIVE_OFFSET_NS) rst_n = 1'b0;
+    @(posedge clk);
+    #(DRIVE_OFFSET_NS) pwm_sync = 1'b0;
+    repeat (2) @(posedge clk);
+    #(DRIVE_OFFSET_NS) rst_n = 1'b1;
+    repeat (RESET_CLKS) @(posedge clk);
+
+endtask
+
 
 initial begin
 
@@ -600,6 +622,54 @@ initial begin
           $sformatf("package instance done after %0d cycles at 1 cycle/step",
                     MAX_ON_COUNTS_DEFAULT - MIN_ON_COUNTS));
     set_state(1'b0, 1'b1);
+    repeat (2) drive_cycle();
+    go_idle();
+
+    /*
+    Group 15: reset mid-window, step counter must clear.
+    ---
+    Gap group 1. Three cycles a step, two falls into the first window, then a
+    reset with ss_active still high. After it the ceiling must still be at
+    the floor: one fall is one fall into a fresh window, not the completing
+    one. A step counter that kept its count across the reset steps at once,
+    which a_ceiling_moves_by_known_path sees as a move with no completed
+    window.
+    */
+
+    configure(3, 7);
+    set_state(1'b1, 1'b0);
+    repeat (2) drive_cycle();
+    do_reset();
+    drive_cycle();
+    go_idle();
+
+    /*
+    Group 16: reset with SS_done high.
+    ---
+    Gap group 1. Ramp to done, then reset with ss_active still high. SS_done
+    must be low for as long as reset is held; a_reset_floor reads it on the
+    clocks inside the reset. Also takes the reset path in a state where it
+    changes something.
+    */
+
+    configure(1, 4);
+    set_state(1'b1, 1'b0);
+    ramp_to_done(20, cycles);
+    do_reset();
+    go_idle();
+
+    /*
+    Group 17: reset with pwm_sync high, released with it low.
+    ---
+    Gap group 1. A ramp at one cycle a step, pwm_sync high when reset hits
+    and low when it ends. No fall happened in the checker's view, so the
+    ceiling must stay at the floor; a pwm_sync history flop that kept its 1
+    through the reset reads a fall on the first clock and steps.
+    */
+
+    configure(1, 7);
+    set_state(1'b1, 1'b0);
+    reset_pwm_high();
     repeat (2) drive_cycle();
     go_idle();
 
