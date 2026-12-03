@@ -112,6 +112,68 @@
     "timestamp.78.SIB.1",
     "timestamp.113.SIB.1"
    ]
+  },
+  {
+   "n": 8,
+   "kind": "closure",
+   "date": "2026-12-03",
+   "time": "17:01",
+   "commit": "06cbe7c",
+   "uncommitted": false,
+   "scratch_run": "2026-12-03_170026_close_gaps",
+   "groups": 1,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "written": 1,
+   "needs_stimulus": 0,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-03_close_gaps"
+  },
+  {
+   "n": 9,
+   "kind": "closure_mutate",
+   "date": "2026-12-03",
+   "time": "17:01",
+   "commit": "06cbe7c",
+   "uncommitted": false,
+   "scratch_run": "2026-12-03_170026_close_gaps",
+   "killed": [
+    "timestamp.72.SDL.1"
+   ],
+   "alive": []
+  },
+  {
+   "n": 10,
+   "kind": "closure_promote",
+   "date": "2026-12-03",
+   "time": "17:01",
+   "commit": "06cbe7c",
+   "uncommitted": true,
+   "scratch_run": "2026-12-03_170026_close_gaps",
+   "files": [
+    "tb/status/timestamp_tb.sv"
+   ]
+  },
+  {
+   "n": 11,
+   "kind": "mutation",
+   "date": "2026-12-03",
+   "time": "17:02",
+   "commit": "06cbe7c",
+   "uncommitted": true,
+   "scope": "ids timestamp.72.SDL.1",
+   "mutants": 1,
+   "counts": {
+    "killed": 1
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_timestamp": 11.863513708114624
+   }
   }
  ],
  "mutants": {
@@ -384,6 +446,18 @@
     {
      "run": 3,
      "status": "survived"
+    },
+    {
+     "run": 11,
+     "status": "killed",
+     "detail": "assertion a_counters_zero_in_reset",
+     "killed_by": {
+      "assertions": [
+       "a_counters_zero_in_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [

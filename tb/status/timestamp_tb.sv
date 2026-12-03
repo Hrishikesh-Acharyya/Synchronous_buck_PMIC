@@ -299,6 +299,28 @@ initial begin
     */
     repeat (2 * TICK_CLKS) @(posedge clk);
 
+    /*
+    Group 6: reset with the prescaler provably non-zero.
+    ---
+    Group 4's reset lands on a tick boundary: do_reset leaves RESET_CLKS clocks
+    of counting after release, so the clocks run since the previous release
+    add up to a multiple of TICK_CLKS and the prescaler is already zero when
+    the clear arrives. A prescaler that kept its value through reset would
+    pass unseen. Here the wait is chosen so the clocks since the last release
+    are one short of a tick boundary (RESET_CLKS + 2 * TICK_CLKS + TICK_CLKS
+    + 1 is not a multiple of TICK_CLKS), so the prescaler is mid-count when
+    the clear arrives and a_counters_zero_in_reset must see it return to zero.
+    */
+    repeat (TICK_CLKS + 1) @(posedge clk);
+    do_reset();
+
+    /*
+    Group 7: counting resumes after the non-zero-prescaler reset.
+    ---
+    One more tick, so the prescaler is seen restarting from zero.
+    */
+    repeat (TICK_CLKS) @(posedge clk);
+
     finish_run("normal end");
 
 end
