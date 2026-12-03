@@ -448,6 +448,46 @@ c_blink_low:  cover property (@(posedge clk) disable iff (!rst_n) !dut_blink);
 ////////////////////////////////////////////////////////////////////////////////
 */
 
+// Gap closure: groups 1, 2 of the fault_LED gap decisions
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 9 (gap groups 1 and 2):
+         The blink timebase is cleared by reset: the counter at zero and blink
+         low at every edge while rst_n is low. Group 1 of the gap decisions
+         covers a reset that leaves the counter or blink at the value they
+         held; group 2 covers blink coming out of reset high, which would make
+         Red_LED1 start on a lit half-period instead of a dark one. Carries no
+         disable iff, for the same reason as group 1: reset is the condition
+         under test.
+
+         The cover asks for a reset with an indicator input live, so the
+         property is seen against a timebase that was running with something
+         to display rather than a reset at time zero.
+*/
+
+property p_blink_timebase_clear_in_reset;
+
+  @(posedge clk)
+    (!rst_n) |-> ((dut_blink_counter == '0) && !dut_blink);
+
+endproperty
+
+a_blink_timebase_clear_in_reset: assert property (p_blink_timebase_clear_in_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_blink_timebase_clear_in_reset: in reset with blink_counter=%0d blink=%b",
+      dut_blink_counter, dut_blink));
+
+  end
+
+c_blink_timebase_clear_in_reset: cover property (@(posedge clk)
+                                   (!rst_n) && (otp_state || uvlo_state || (strike_level != '0)));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
 endmodule
 
 `default_nettype wire
