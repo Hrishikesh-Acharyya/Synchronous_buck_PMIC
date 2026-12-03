@@ -1,0 +1,14 @@
+[
+ {
+  "group": 1,
+  "missing": "prescaler reset value untested: the testbench resets only at time zero, where a two-state simulator already holds 0; needs a mid-run reset with the prescaler non-zero",
+  "decision_run": 6,
+  "mutants": [
+   {
+    "id": "timestamp.72.SDL.1",
+    "operator": "SDL",
+    "description": "delete 'prescalar <= '0;'"
+   }
+  ]
+ }
+]

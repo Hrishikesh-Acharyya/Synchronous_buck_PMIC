@@ -20,6 +20,6 @@ One record per module, added to by every step run on it and never cut: the AI wr
 | [`spi_slave`](spi_slave.md) | 657 | 67 | 513 | 49 | 0 | 0 | 95 | 0 | 85.5% | 0 | 90.8% | 8 / 1 / 1 | 2026-12-01 f47e81d |
 | [`strike_counter`](strike_counter.md) | 151 | 33 | 101 | 28 | 0 | 0 | 22 | 0 | 85.4% | 0 | 92.1% | 5 / 1 / 1 | 2026-11-17 530e2fe |
 | [`supervisor`](supervisor.md) | 285 | 76 | 232 | 41 | 0 | 0 | 12 | 0 | 95.8% | 0 | 100.0% | 6 / 2 / 1 | 2026-11-27 f2ddab0 |
-| [`timestamp`](timestamp.md) | 46 | 5 | 42 | 0 | 0 | 0 | 4 | 0 | 91.3% | 0 | 97.7% | 2 / 1 / 1 | 2026-11-15 05405e5 |
+| [`timestamp`](timestamp.md) | 46 | 5 | 43 | 0 | 0 | 0 | 3 | 0 | 93.5% | 0 | 100.0% | 2 / 2 / 1 | 2026-12-03 06cbe7c |
 
 Score = (killed + lint + covers + timeout) / (those + survived), over each mutant's newest outcome. The aim is no undecided survivor, not 100% - see `tools/mutation/README.md`.

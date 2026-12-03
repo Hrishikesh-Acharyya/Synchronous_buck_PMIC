@@ -6,13 +6,13 @@
 
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| mechanical | 41 | 37 | 0 | 0 | 0 | 4 | 0 | 0 | 90.2% |
+| mechanical | 41 | 38 | 0 | 0 | 0 | 3 | 0 | 0 | 92.7% |
 | AI-written | 5 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 100.0% |
-| all | 46 | 42 | 0 | 0 | 0 | 4 | 0 | 0 | 91.3% |
+| all | 46 | 43 | 0 | 0 | 0 | 3 | 0 | 0 | 93.5% |
 
-Survivors: 4 - 2 decided equivalent, 1 accepted, 1 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 97.7%.
+Survivors: 3 - 2 decided equivalent, 1 accepted, 0 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 100.0%.
 
-## Survivors (4)
+## Survivors (3)
 
 ### `timestamp.62.EDG.1` - posedge clk -> negedge clk
 
@@ -20,13 +20,6 @@ Survivors: 4 - 2 decided equivalent, 1 accepted, 1 a gap still to close, **0 not
 - after: `always_ff @ (negedge clk or negedge rst_n) begin`
 - AI judgement (step 4): **plausible**, high confidence - Line 62 moves the prescaler update to the falling clock edge, while the timestamp_ms block (line 94) still runs on the rising edge. This shifts when line 113 sees the terminal count, so timestamp_ms increments on different clock edges.
 - designer's decision (step 5): **accepted** - tick moves half a clock earlier relative to reset; period unchanged; a 50 ns shift on a 1 ms fault-log timestamp has no consumer
-
-### `timestamp.72.SDL.1` - delete 'prescalar <= '0;'
-
-- before: `prescalar <= '0;`
-- after: `;`
-- AI judgement (step 4): **plausible**, high confidence - Without line 72, reset leaves prescalar uninitialised (X in simulation, an arbitrary value in hardware). In simulation the compares on lines 78 and 113 and the add on line 86 then keep it X, so timestamp_ms never increments correctly; in hardware the first tick comes at a different time.
-- designer's decision (step 6): **gap** - prescaler reset value untested: the testbench resets only at time zero, where a two-state simulator already holds 0; needs a mid-run reset with the prescaler non-zero
 
 ### `timestamp.78.SIB.1` - PRESCALAR_W -> TIMESTAMP_W
 
@@ -53,6 +46,10 @@ Survivors: 4 - 2 decided equivalent, 1 accepted, 1 a gap still to close, **0 not
 | 5 | 2026-11-15 14:14 | 05405e5 | designer's decision: accepted | timestamp.62.EDG.1 - tick moves half a clock earlier relative to reset; period unchanged; a 50 ns shift on a 1 ms fault-log timestamp has no consumer |
 | 6 | 2026-11-15 14:16 | 05405e5 | designer's decision: gap | timestamp.72.SDL.1 - prescaler reset value untested: the testbench resets only at time zero, where a two-state simulator already holds 0; needs a mid-run reset with the prescaler non-zero |
 | 7 | 2026-11-15 14:16 | 05405e5 | designer's decision: equivalent | timestamp.78.SIB.1, timestamp.113.SIB.1 - PRESCALE_VAL-1 fits in both widths in every configuration (design 16 vs 24 bits, testbench 3 vs 4), so the cast never changes the compared value |
+| 8 | 2026-12-03 17:01 | 06cbe7c | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-03_170026_close_gaps: 1 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-03_close_gaps` |
+| 9 | 2026-12-03 17:01 | 06cbe7c | gap mutants run against the new checkers (scratch) | scratch run 2026-12-03_170026_close_gaps: killed timestamp.72.SDL.1; still alive none |
+| 10 | 2026-12-03 17:01 | 06cbe7c + | designer promoted the new checkers | scratch run 2026-12-03_170026_close_gaps: tb/status/timestamp_tb.sv |
+| 11 | 2026-12-03 17:02 | 06cbe7c + | mutation run - ids timestamp.72.SDL.1 | 1 mutants: 1 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -82,7 +79,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `timestamp.70.UOD.1` | drop the '!' before rst_n | 3:killed | a_counters_zero_in_reset, a_prescalar_advances_by_one |
 | `timestamp.72.AIM.4` | The prescaler resets to its terminal count instead of 0, so the first millisecond tick comes on the first clock after reset instead of after a full PRESCALE_VAL period | 3:killed | a_counters_zero_in_reset |
 | `timestamp.72.CST.1` | '0 -> '1 | 3:killed | a_counters_zero_in_reset, a_prescalar_in_range |
-| `timestamp.72.SDL.1` | delete 'prescalar <= '0;' | 3:survived |  |
+| `timestamp.72.SDL.1` | delete 'prescalar <= '0;' | 3:survived 11:killed | a_counters_zero_in_reset |
 | `timestamp.76.EDL.1` | delete the else branch at line 76 | 3:killed | a_prescalar_advances_by_one |
 | `timestamp.78.AOR.1` | - -> + | 3:killed | a_prescalar_in_range, a_prescalar_wraps_to_zero +1 |
 | `timestamp.78.CSK.1` | if (prescalar == PRESCALAR_W'(PRESCALE_VAL-1)) -> if (1'b0): never taken | 3:killed | a_prescalar_in_range, a_prescalar_wraps_to_zero |

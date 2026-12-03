@@ -1,0 +1,43 @@
+{
+ "problems": [],
+ "facts": {
+  "sva_diff": [],
+  "sva_changed": 0,
+  "pkg_request": "",
+  "tb_diff": [
+   "--- a/tb/status/timestamp_tb.sv",
+   "+++ b/tb/status/timestamp_tb.sv",
+   "@@ -300,4 +300,26 @@",
+   "     repeat (2 * TICK_CLKS) @(posedge clk);",
+   " ",
+   "+    /*",
+   "+    Group 6: reset with the prescaler provably non-zero.",
+   "+    ---",
+   "+    Group 4's reset lands on a tick boundary: do_reset leaves RESET_CLKS clocks",
+   "+    of counting after release, so the clocks run since the previous release",
+   "+    add up to a multiple of TICK_CLKS and the prescaler is already zero when",
+   "+    the clear arrives. A prescaler that kept its value through reset would",
+   "+    pass unseen. Here the wait is chosen so the clocks since the last release",
+   "+    are one short of a tick boundary (RESET_CLKS + 2 * TICK_CLKS + TICK_CLKS",
+   "+    + 1 is not a multiple of TICK_CLKS), so the prescaler is mid-count when",
+   "+    the clear arrives and a_counters_zero_in_reset must see it return to zero.",
+   "+    */",
+   "+    repeat (TICK_CLKS + 1) @(posedge clk);",
+   "+    do_reset();",
+   "+",
+   "+    /*",
+   "+    Group 7: counting resumes after the non-zero-prescaler reset.",
+   "+    ---",
+   "+    One more tick, so the prescaler is seen restarting from zero.",
+   "+    */",
+   "+    repeat (TICK_CLKS) @(posedge clk);",
+   "+",
+   "     finish_run(\"normal end\");",
+   " "
+  ],
+  "lint": " task and function has a Purpose block, inside it\n  S1   error         0  multi-line if / else use begin / end\n  S2   error         0  blank line after every block opener, and after a block's Purpose block\n  S3   error         0  blank line before every block closer\n  S4   warning       0  module body at the indentation of module / endmodule\n  S5   error         0  multi-line always / initial / loop bodies use begin / end\n  S6   error         0  every line inside a block sits deeper than its opening line\n  K1   error         0  parameters and localparams in ALL CAPS\n  N1   error         0  a_ / c_ / p_ naming in checkers\n  N2   error         0  every property used; a_X asserts p_X\n  N3   error         0  every PAC group with an assertion has a cover, or says why not\n  N4   error         0  assertions report through note_failure() with a label-first message\n  N5   error         0  no $error / $fatal in checkers, no $fatal in testbenches\n  P1   error         0  a property about reset has no disable iff\n  P2   error         0  no === / !== in checkers\n  P3   error         0  no $rose / $fell on multi-bit signals\n  P4   error         0  a property reaching back one edge is guarded by $past(rst_n) or an out-of-reset helper\n  B2   error         0  checkers reach DUT internals through dut_ ports, not hierarchical names\n  T1   error         0  testbench stimulus after a clock edge is offset by #(DRIVE_OFFSET_NS)\n  B1   error         0  every checker bound, every bind's checker exists",
+  "baseline": "survived",
+  "baseline_detail": "",
+  "covers": 6
+ }
+}
