@@ -264,6 +264,22 @@ def agent_command(model, effort, settings):
     return cmd
 
 
+def seed_out(module, agent, sva, tb):
+
+    """
+    Purpose: Put a copy of each file the agent may extend into out/, where it
+             is missing, so the agent adds to it with Edit (insertions) instead
+             of retyping it. A copy left unchanged is dropped by the gate, so
+             this runs again before every attempt.
+    """
+    ext = extendable(tb)
+    out = agent / "out"
+    if R.target_of(module)[0] not in NO_SVA_TARGETS and not (out / "sva" / sva.name).exists():
+        shutil.copy2(REPO / sva, out / "sva" / sva.name)
+    if ext is not None and not (out / "tb_additions" / ext.name).exists():
+        shutil.copy2(REPO / ext, out / "tb_additions" / ext.name)
+
+
 def prepare(module, groups, run_dir):
 
     """
@@ -277,13 +293,7 @@ def prepare(module, groups, run_dir):
     for d in ("ref/sva", "ref/tb", "out/sva", "out/tb_additions"):
         (agent / d).mkdir(parents=True, exist_ok=True)
     shutil.copy2(REPO / sva, agent / "ref" / "sva" / sva.name)
-    # out/ starts as copies of the two files the agent may extend, so it adds to them with
-    # Edit (insertions) instead of retyping them; a copy left unchanged is dropped by the gate
-    ext = extendable(tb)
-    if R.target_of(module)[0] not in NO_SVA_TARGETS:
-        shutil.copy2(REPO / sva, agent / "out" / "sva" / sva.name)
-    if ext is not None:
-        shutil.copy2(REPO / ext, agent / "out" / "tb_additions" / ext.name)
+    seed_out(module, agent, sva, tb)
     for f in FILES_SHARED:
         shutil.copy2(REPO / f, agent / "ref" / "sva" / pathlib.Path(f).name)
     if (REPO / tb).is_dir():
@@ -497,8 +507,11 @@ def gate(module, agent, tree, sva, before, tb=None):
     if problems:
         return problems, facts
     if allowed_sva not in written and allowed_tb not in written:
-        return ["1. nothing was written: the checker with its additions (out/" + allowed_sva
-                + ") or the testbench with additions (out/" + str(allowed_tb) + ") is needed"], facts
+        return ["1. nothing was written: the files in out/ are still exact copies of the repository's (or missing). "
+                "The mutants listed SURVIVE the files as they are now, so what is in ref/ does not close them - "
+                "whatever you believe already covers them does not kill them in the simulator. Add the new checker "
+                "(out/" + str(allowed_sva) + ") or the new stimulus (out/" + str(allowed_tb) + ") with Edit, "
+                "inserting only, or answer `unclosable` / `needs_stimulus` with the reason"], facts
     # 3. the checker: the existing file with lines added in a marked closure section
     if allowed_sva in written:
         old, new = restore_unchanged((REPO / sva).read_text().splitlines(), (out / allowed_sva).read_text().splitlines())
@@ -673,6 +686,7 @@ def do_run(args):
         before = sha_tree("rtl-systemverilog", "sva", "tb")
         failures, facts, answer, models, spend = [], {}, None, set(), []
         for attempt in range(1, MAX_ATTEMPTS + 1):
+            seed_out(module, agent, sva, tb)
             prompt = prompt_for(module, groups, failures)
             (rec_dir / "attempts" / f"{attempt:02d}_prompt.txt").write_text(prompt)
             print(f"{module}: asking for checkers for {len(groups)} gap groups (attempt {attempt}) ...", flush=True)
