@@ -193,6 +193,37 @@
     "pwm_stats.86.SDL.1"
    ],
    "alive": []
+  },
+  {
+   "n": 13,
+   "kind": "closure_promote",
+   "date": "2026-12-03",
+   "time": "17:09",
+   "commit": "758a4db",
+   "uncommitted": true,
+   "scratch_run": "2026-12-03_170605_close_gaps",
+   "files": [
+    "sva/telemetry/pwm_stats_sva.sv"
+   ]
+  },
+  {
+   "n": 14,
+   "kind": "mutation",
+   "date": "2026-12-03",
+   "time": "17:09",
+   "commit": "758a4db",
+   "uncommitted": true,
+   "scope": "ids pwm_stats.84.CSK.1,pwm_stats.86.CST.1,pwm_stats.86.SDL.1",
+   "mutants": 3,
+   "counts": {
+    "killed": 3
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_pwm_stats": 12.412651062011719
+   }
   }
  ],
  "mutants": {
@@ -878,6 +909,18 @@
     {
      "run": 7,
      "status": "survived"
+    },
+    {
+     "run": 14,
+     "status": "killed",
+     "detail": "assertion a_rise_after_reset_release",
+     "killed_by": {
+      "assertions": [
+       "a_rise_after_reset_release"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -959,6 +1002,18 @@
     {
      "run": 7,
      "status": "survived"
+    },
+    {
+     "run": 14,
+     "status": "killed",
+     "detail": "assertion a_rise_after_reset_release",
+     "killed_by": {
+      "assertions": [
+       "a_rise_after_reset_release"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -989,6 +1044,18 @@
     {
      "run": 7,
      "status": "survived"
+    },
+    {
+     "run": 14,
+     "status": "killed",
+     "detail": "assertion a_rise_after_reset_release",
+     "killed_by": {
+      "assertions": [
+       "a_rise_after_reset_release"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [

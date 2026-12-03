@@ -6,34 +6,13 @@
 
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| mechanical | 100 | 86 | 10 | 0 | 0 | 4 | 0 | 0 | 96.0% |
+| mechanical | 100 | 89 | 10 | 0 | 0 | 1 | 0 | 0 | 99.0% |
 | AI-written | 23 | 23 | 0 | 0 | 0 | 0 | 0 | 0 | 100.0% |
-| all | 123 | 109 | 10 | 0 | 0 | 4 | 0 | 0 | 96.7% |
+| all | 123 | 112 | 10 | 0 | 0 | 1 | 0 | 0 | 99.2% |
 
-Survivors: 4 - 1 decided equivalent, 0 accepted, 3 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 97.5%.
+Survivors: 1 - 1 decided equivalent, 0 accepted, 0 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 100.0%.
 
-## Survivors (4)
-
-### `pwm_stats.84.CSK.1` - if (!rst_n) -> if (1'b0): never taken
-
-- before: `if(!rst_n) begin`
-- after: `if(1'b0) begin`
-- AI judgement (step 8): **plausible**, high confidence - With the reset branch at line 84 never taken, pwm_sync_d is no longer cleared and keeps tracking pwm_sync, including on the negedge of rst_n. If pwm_sync is 1 when reset is released, the original sees a rise (pwm_sync_d=0) and holds period_counter at 0 (lines 129-132), while the mutant sees no rise and counts to 1, so the next prev_period/duty_count capture is off by one; pwm_sync_d is also X at power-up.
-- designer's decision (step 10): **gap** - pwm_sync_d reset untested: reset only at time zero with pwm_sync low; needs a reset released with pwm_sync high, which makes the first period one clock off
-
-### `pwm_stats.86.CST.1` - 0 -> 1
-
-- before: `pwm_sync_d <= 0;`
-- after: `pwm_sync_d <= 1;`
-- AI judgement (step 8): **plausible**, high confidence - With pwm_sync_d reset to 1, a pwm_sync that is high at the first clock after reset no longer produces pwm_rise (line 105). period_counter then increments to 1 instead of being cleared to 0 at line 132, so the next captured duty_count/prev_period is off by one.
-- designer's decision (step 10): **gap** - pwm_sync_d reset untested: reset only at time zero with pwm_sync low; needs a reset released with pwm_sync high, which makes the first period one clock off
-
-### `pwm_stats.86.SDL.1` - delete 'pwm_sync_d <= 0;'
-
-- before: `pwm_sync_d <= 0;`
-- after: `;`
-- AI judgement (step 8): **plausible**, high confidence - Without line 86, pwm_sync_d keeps its pre-reset value (or X at power-up) through reset. If it was 1 and pwm_sync is 1 when reset is released, the pwm_rise at line 129 is missed and period_counter counts from 1 instead of 0. That changes the captured prev_period/duty_count values.
-- designer's decision (step 10): **gap** - pwm_sync_d reset untested: reset only at time zero with pwm_sync low; needs a reset released with pwm_sync high, which makes the first period one clock off
+## Survivors (1)
 
 ### `pwm_stats.146.STK.2` - duty_count stuck at all-ones (was 'period_counter')
 
@@ -58,6 +37,8 @@ Survivors: 4 - 1 decided equivalent, 0 accepted, 3 a gap still to close, **0 not
 | 10 | 2026-11-17 00:51 | 58da85b | designer's decision: gap | pwm_stats.84.CSK.1, pwm_stats.86.CST.1, pwm_stats.86.SDL.1 - pwm_sync_d reset untested: reset only at time zero with pwm_sync low; needs a reset released with pwm_sync high, which makes the first period one clock off |
 | 11 | 2026-12-03 17:07 | 9f9b53c | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-03_170605_close_gaps: 1 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-03_close_gaps_4` |
 | 12 | 2026-12-03 17:07 | 9f9b53c | gap mutants run against the new checkers (scratch) | scratch run 2026-12-03_170605_close_gaps: killed pwm_stats.84.CSK.1, pwm_stats.86.CST.1, pwm_stats.86.SDL.1; still alive none |
+| 13 | 2026-12-03 17:09 | 758a4db + | designer promoted the new checkers | scratch run 2026-12-03_170605_close_gaps: sva/telemetry/pwm_stats_sva.sv |
+| 14 | 2026-12-03 17:09 | 758a4db + | mutation run - ids pwm_stats.84.CSK.1,pwm_stats.86.CST.1,pwm_stats.86.SDL.1 | 3 mutants: 3 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -96,11 +77,11 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | Mutant | The edit | Outcomes | Killed by |
 |---|---|---|---|
 | `pwm_stats.75.EDG.1` | posedge clk -> negedge clk | 7:killed | a_counter_clears_on_rise, a_prev_period_captures_on_rise +1 |
-| `pwm_stats.84.CSK.1` | if (!rst_n) -> if (1'b0): never taken | 7:survived |  |
+| `pwm_stats.84.CSK.1` | if (!rst_n) -> if (1'b0): never taken | 7:survived 14:killed | a_rise_after_reset_release |
 | `pwm_stats.84.CSK.2` | if (!rst_n) -> if (1'b1): always taken | 7:killed | a_counter_advances_otherwise, a_prev_period_stable_otherwise |
 | `pwm_stats.84.UOD.1` | drop the '!' before rst_n | 7:killed | a_counter_advances_otherwise, a_prev_period_stable_otherwise +1 |
-| `pwm_stats.86.CST.1` | 0 -> 1 | 7:survived |  |
-| `pwm_stats.86.SDL.1` | delete 'pwm_sync_d <= 0;' | 7:survived |  |
+| `pwm_stats.86.CST.1` | 0 -> 1 | 7:survived 14:killed | a_rise_after_reset_release |
+| `pwm_stats.86.SDL.1` | delete 'pwm_sync_d <= 0;' | 7:survived 14:killed | a_rise_after_reset_release |
 | `pwm_stats.92.SDL.1` | delete 'pwm_sync_d <= pwm_sync;' | 7:killed | a_counter_advances_otherwise, a_prev_period_stable_otherwise |
 | `pwm_stats.92.SIB.1` | pwm_sync -> pwm_fall | 7:killed | a_counter_advances_otherwise, a_prev_period_stable_otherwise |
 | `pwm_stats.92.SIB.2` | pwm_sync -> pwm_rise | 7:killed | a_counter_never_wraps, a_counter_advances_otherwise +2 |
