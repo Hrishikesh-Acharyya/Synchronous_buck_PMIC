@@ -1145,6 +1145,82 @@ c_fault_clear_first_byte: cover property (@(posedge clk) disable iff (!rst_n)
 ////////////////////////////////////////////////////////////////////////////////
 */
 
+// Gap closure: groups 1 of the reg_file gap decisions (second pass: TIME_2 first byte, CONTROL bits)
+
+// ADDR_*: the third timestamp byte, one above TIME_1
+localparam logic [6:0] ADDR_TIME_2 = 7'h1A;
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 1e (gap group 1, TIME_2 first byte):
+         The first byte of a read that starts at TIME_2 is the LIVE top byte of
+         the counter, timestamp_ms[23:16], as group 1b states for TIME_0 and
+         TIME_1. The cover needs the live top byte to differ from the old
+         snapshot's and from the live middle byte, or a bypass that is missing,
+         reads the snapshot, or reads the middle byte could not be told apart.
+*/
+
+property p_time2_first_byte_live;
+
+  @(posedge clk) disable iff (!rst_n)
+    (rd_first && (addr == ADDR_TIME_2)) |-> (rdata == timestamp_ms[23:16]);
+
+endproperty
+
+a_time2_first_byte_live: assert property (p_time2_first_byte_live)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_time2_first_byte_live: first TIME_2 byte %0h, live counter byte %0h, snapshot byte %0h",
+      rdata, timestamp_ms[23:16], dut_timestamp_snap[23:16]));
+
+  end
+
+c_time2_first_stale:  cover property (@(posedge clk) disable iff (!rst_n)
+                          rd_first && (addr == ADDR_TIME_2)
+                          && (timestamp_ms[23:16] != dut_timestamp_snap[23:16])
+                          && (timestamp_ms[23:16] != timestamp_ms[15:8]));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 1f (gap group 1, CONTROL):
+         The CONTROL readback, bit by bit at every clock the address is 0x41:
+         bit 3 is wd_restored, bit 2 the pending CONTROL write en_pending,
+         bit 1 disable_armed, bit 0 the live spi_enable. The address passes 0x41
+         with a key armed or a change pending only in a write (right after the
+         disable key is taken, or after a wrap of the 7-bit address), never in
+         a read. The covers need each of bits 2 and 1 high without the other,
+         or a swap of the two could not be told from the right order.
+*/
+
+property p_control_flag_bits;
+
+  @(posedge clk) disable iff (!rst_n)
+    (addr == ADDR_CONTROL)
+        |-> (rdata[3:0] == {dut_wd_restored, dut_en_pending, dut_disable_armed, spi_enable});
+
+endproperty
+
+a_control_flag_bits: assert property (p_control_flag_bits)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_control_flag_bits: CONTROL read %0h with wd_restored=%0b disable_armed=%0b en_pending=%0b spi_enable=%0b",
+      rdata, dut_wd_restored, dut_disable_armed, dut_en_pending, spi_enable));
+
+  end
+
+c_control_disable_only: cover property (@(posedge clk) disable iff (!rst_n)
+                            (addr == ADDR_CONTROL) && dut_disable_armed && !dut_en_pending);
+c_control_pending_only: cover property (@(posedge clk) disable iff (!rst_n)
+                            (addr == ADDR_CONTROL) && dut_en_pending && !dut_disable_armed);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
 endmodule
 
 `default_nettype wire

@@ -6,13 +6,13 @@
 
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| mechanical | 1174 | 799 | 229 | 11 | 0 | 135 | 0 | 0 | 88.5% |
-| AI-written | 368 | 232 | 0 | 0 | 0 | 136 | 0 | 0 | 63.0% |
-| all | 1542 | 1031 | 229 | 11 | 0 | 271 | 0 | 0 | 82.4% |
+| mechanical | 1174 | 804 | 229 | 11 | 0 | 130 | 0 | 0 | 88.9% |
+| AI-written | 368 | 236 | 0 | 0 | 0 | 132 | 0 | 0 | 64.1% |
+| all | 1542 | 1040 | 229 | 11 | 0 | 262 | 0 | 0 | 83.0% |
 
-Survivors: 271 - 77 decided equivalent, 0 accepted, 194 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 86.8%.
+Survivors: 262 - 77 decided equivalent, 0 accepted, 185 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 87.4%.
 
-## Survivors (271)
+## Survivors (262)
 
 ### `reg_file.260.AIM.316` - The fault record is not cleared when 0x20 is the first byte of its read transaction, so a one-byte read of 0x20 alone no longer clears it
 
@@ -447,69 +447,6 @@ Survivors: 271 - 77 decided equivalent, 0 accepted, 194 a gap still to close, **
 - after: `;`
 - AI judgement (step 36): **equivalent**, high confidence - The case at 527 has a default (line 590) that assigns rdata, so every path overwrites the line 525 default and no latch arises; the deleted initialiser is never the final value.
 - designer's decision (step 44): **equivalent** - every case item and the default assign rdata, so the initial and default 8'h00 assignments are never the final value
-
-### `reg_file.555.AIM.251` - The TIME_1 first-byte bypass returns the live low byte of the millisecond counter instead of its middle byte
-
-- before: `ADDR_TIME_1       :  rdata   = rd_first ? timestamp_ms[15:8] : timestamp_snap[15:8];`
-- after: `ADDR_TIME_1       :  rdata   = rd_first ? timestamp_ms[7:0] : timestamp_snap[15:8];`
-- AI judgement (step 36): **plausible**, high confidence - First-byte TIME_1 would return the low byte instead of the middle byte.
-- designer's decision (step 37): **gap** - readbacks not checked bit by bit where the flags differ: STATUS, CONTROL and the key registers with one key armed and not the other or a change pending, first-byte TIME reads while the counter moves, BUS_ERR_H above 255, and a one-byte read of 0x20
-
-### `reg_file.555.BSL.1` - timestamp_ms[15:8] -> [14:7]
-
-- before: `ADDR_TIME_1       :  rdata   = rd_first ? timestamp_ms[15:8] : timestamp_snap[15:8];`
-- after: `ADDR_TIME_1       :  rdata   = rd_first ? timestamp_ms[14:7] : timestamp_snap[15:8];`
-- AI judgement (step 36): **plausible**, high confidence - First-byte TIME_1 would return bits [14:7], a different slice.
-- designer's decision (step 37): **gap** - readbacks not checked bit by bit where the flags differ: STATUS, CONTROL and the key registers with one key armed and not the other or a change pending, first-byte TIME reads while the counter moves, BUS_ERR_H above 255, and a one-byte read of 0x20
-
-### `reg_file.555.BSL.2` - timestamp_ms[15:8] -> [16:9]
-
-- before: `ADDR_TIME_1       :  rdata   = rd_first ? timestamp_ms[15:8] : timestamp_snap[15:8];`
-- after: `ADDR_TIME_1       :  rdata   = rd_first ? timestamp_ms[16:9] : timestamp_snap[15:8];`
-- AI judgement (step 36): **plausible**, high confidence - First-byte TIME_1 would return bits [16:9], a different slice.
-- designer's decision (step 37): **gap** - readbacks not checked bit by bit where the flags differ: STATUS, CONTROL and the key registers with one key armed and not the other or a change pending, first-byte TIME reads while the counter moves, BUS_ERR_H above 255, and a one-byte read of 0x20
-
-### `reg_file.555.SIB.1` - timestamp_ms -> timestamp_snap
-
-- before: `ADDR_TIME_1       :  rdata   = rd_first ? timestamp_ms[15:8] : timestamp_snap[15:8];`
-- after: `ADDR_TIME_1       :  rdata   = rd_first ? timestamp_snap[15:8] : timestamp_snap[15:8];`
-- AI judgement (step 36): **plausible**, high confidence - On rd_first the live timestamp_ms[15:8] differs from the snapshot whenever it has changed.
-- designer's decision (step 37): **gap** - readbacks not checked bit by bit where the flags differ: STATUS, CONTROL and the key registers with one key armed and not the other or a change pending, first-byte TIME reads while the counter moves, BUS_ERR_H above 255, and a one-byte read of 0x20
-
-### `reg_file.556.AIM.25` - TIME_2 read has no first-byte bypass of the snapshot
-
-- before: `ADDR_TIME_2       :  rdata   = rd_first ? 8'(timestamp_ms[TIMESTAMP_W-1:16])                                 : 8'(timestamp_snap[TIMESTAMP_W-1:16]);`
-- after: `ADDR_TIME_2       :  rdata   = 8'(timestamp_snap[TIMESTAMP_W-1:16]);`
-- AI judgement (step 36): **plausible**, high confidence - First-byte TIME_2 would return the stale snapshot rather than the live top byte.
-- designer's decision (step 37): **gap** - readbacks not checked bit by bit where the flags differ: STATUS, CONTROL and the key registers with one key armed and not the other or a change pending, first-byte TIME reads while the counter moves, BUS_ERR_H above 255, and a one-byte read of 0x20
-
-### `reg_file.556.AIM.257` - TIME_2 first-byte bypass returns the live middle byte of the millisecond counter instead of its top byte
-
-- before: `ADDR_TIME_2       :  rdata   = rd_first ? 8'(timestamp_ms[TIMESTAMP_W-1:16])                                 : 8'(timestamp_snap[TIMESTAMP_W-1:16]);`
-- after: `ADDR_TIME_2       :  rdata   = rd_first ? 8'(timestamp_ms[15:8])                                 : 8'(timestamp_snap[TIMESTAMP_W-1:16]);`
-- AI judgement (step 36): **plausible**, high confidence - First-byte TIME_2 would return the middle byte instead of the top byte.
-- designer's decision (step 37): **gap** - readbacks not checked bit by bit where the flags differ: STATUS, CONTROL and the key registers with one key armed and not the other or a change pending, first-byte TIME reads while the counter moves, BUS_ERR_H above 255, and a one-byte read of 0x20
-
-### `reg_file.556.SIB.1` - timestamp_ms -> timestamp_snap
-
-- before: `ADDR_TIME_2       :  rdata   = rd_first ? 8'(timestamp_ms[TIMESTAMP_W-1:16])                                 : 8'(timestamp_snap[TIMESTAMP_W-1:16]);`
-- after: `ADDR_TIME_2       :  rdata   = rd_first ? 8'(timestamp_snap[TIMESTAMP_W-1:16])                                 : 8'(timestamp_snap[TIMESTAMP_W-1:16]);`
-- AI judgement (step 36): **plausible**, high confidence - On rd_first the live top byte differs from the snapshot after a carry into it.
-- designer's decision (step 37): **gap** - readbacks not checked bit by bit where the flags differ: STATUS, CONTROL and the key registers with one key armed and not the other or a change pending, first-byte TIME reads while the counter moves, BUS_ERR_H above 255, and a one-byte read of 0x20
-
-### `reg_file.558.BSL.1` - bus_err_count[15:8] -> [14:7]
-
-- before: `ADDR_BUS_ERR_H    :  rdata   = (bus_err_count[15:8]);`
-- after: `ADDR_BUS_ERR_H    :  rdata   = (bus_err_count[14:7]);`
-- AI judgement (step 36): **plausible**, high confidence - BUS_ERR_H would read bits [14:7] instead of [15:8], differing once the count is nonzero.
-- designer's decision (step 37): **gap** - readbacks not checked bit by bit where the flags differ: STATUS, CONTROL and the key registers with one key armed and not the other or a change pending, first-byte TIME reads while the counter moves, BUS_ERR_H above 255, and a one-byte read of 0x20
-
-### `reg_file.569.AIM.100` - CONTROL readback bits 2 and 1 carry disable_armed and en_pending in swapped positions
-
-- before: `ADDR_CONTROL : rdata = {4'b0, wd_restored, en_pending, disable_armed, spi_enable};`
-- after: `ADDR_CONTROL : rdata = {4'b0, wd_restored, disable_armed, en_pending, spi_enable};`
-- AI judgement (step 36): **plausible**, high confidence - CONTROL readback bits 2 and 1 are swapped, observable whenever exactly one of disable_armed or en_pending is set.
-- designer's decision (step 37): **gap** - readbacks not checked bit by bit where the flags differ: STATUS, CONTROL and the key registers with one key armed and not the other or a change pending, first-byte TIME reads while the counter moves, BUS_ERR_H above 255, and a one-byte read of 0x20
 
 ### `reg_file.569.AIM.270` - CONTROL bit 1 (disable armed) is also set when only the threshold unlock is armed
 
@@ -1986,6 +1923,10 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 53 | 2026-12-03 22:21 | 04d7815 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-03_221337_close_gaps: killed reg_file.541.AIM.310, reg_file.541.SIB.1, reg_file.542.AIM.312, reg_file.554.AIM.11, reg_file.554.AIM.243, reg_file.554.SIB.1, reg_file.554.TRN.1, reg_file.554.BSL.1, reg_file.555.AIM.12; still alive reg_file.260.AIM.316 |
 | 54 | 2026-12-03 22:21 | 04d7815 + | designer promoted the new checkers | scratch run 2026-12-03_221337_close_gaps: sva/telemetry/reg_file_sva.sv, tb/telemetry/host_if/test_host_if.py |
 | 55 | 2026-12-03 22:24 | 04d7815 + | mutation run - ids reg_file.541.AIM.310,reg_file.541.SIB.1,reg_file.542.AIM.312,reg_file.554.AIM.11,reg_file.554.AIM.243,reg_file.554.SIB.1,reg_file.554.TRN.1,reg_file.554.BSL.1,reg_file.555.AIM.12 | 9 mutants: 9 killed; score 100.0% |
+| 56 | 2026-12-03 22:28 | f10e9ef | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-03_222417_close_gaps: 1 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-03_close_gaps_27` |
+| 57 | 2026-12-03 22:30 | f10e9ef | gap mutants run against the new checkers (scratch) | scratch run 2026-12-03_222417_close_gaps: killed reg_file.555.AIM.251, reg_file.555.SIB.1, reg_file.555.BSL.1, reg_file.555.BSL.2, reg_file.556.AIM.25, reg_file.556.AIM.257, reg_file.556.SIB.1, reg_file.558.BSL.1, reg_file.569.AIM.100; still alive reg_file.260.AIM.316 |
+| 58 | 2026-12-03 22:30 | f10e9ef + | designer promoted the new checkers | scratch run 2026-12-03_222417_close_gaps: sva/telemetry/reg_file_sva.sv, tb/telemetry/host_if/test_host_if.py |
+| 59 | 2026-12-03 22:34 | f10e9ef + | mutation run - ids reg_file.555.AIM.251,reg_file.555.SIB.1,reg_file.555.BSL.1,reg_file.555.BSL.2,reg_file.556.AIM.25,reg_file.556.AIM.257,reg_file.556.SIB.1,reg_file.558.BSL.1,reg_file.569.AIM.100 | 9 mutants: 9 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -2017,7 +1958,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 22 | 1 | reset_init | A pending CONTROL enable/disable intent is cleared only on integrity_OK, so it survives a txn_abort | killed | a_no_state_survives_transaction, control_writes_through_model, random_walk |
 | 23 | 1 | reset_init | scratch_pending is cleared only on integrity_OK, not on txn_abort | killed | a_no_state_survives_transaction, bad_crc_write_rejected, scratch_through_model +4 |
 | 24 | 1 | field | WRITE_KEY and DISABLE_KEY readbacks return each other's armed flag | survived |  |
-| 25 | 1 | sequencing | TIME_2 read has no first-byte bypass of the snapshot | survived |  |
+| 25 | 1 | sequencing | TIME_2 read has no first-byte bypass of the snapshot | killed | a_time2_first_byte_live, time_2_first_byte_live_counter |
 | 26 | 1 | missing_case | Commit and write_rejected update ignore the CLEAN_RUN dirty bits | killed | a_write_rejected_matches_decision, random_walk |
 | 27 | 1 | priority | A CONTROL write clearing bit 0 without an armed disable is treated as an enable request | killed | random_walk |
 | 28 | 2 | field | MAX_ON readback returns the staged temp register instead of the committed, clamped max_on_limit | killed | thresholds_reset_defaults, scratch_through_model +6 |
@@ -2092,7 +2033,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 97 | 5 | reset_init | max_strikes resets to a single strike instead of the default strike limit | killed | a_reset_values, idle_bus_after_reset, read_identity_register +6 |
 | 98 | 5 | field | Fault record timestamp low and high bytes returned from each other's addresses | killed | telemetry_through_model, random_walk |
 | 99 | 5 | field | FAULT_FLAGS bits 2 and 0 carry uvlo_state and cp_state in swapped positions | killed | random_walk |
-| 100 | 5 | field | CONTROL readback bits 2 and 1 carry disable_armed and en_pending in swapped positions | survived |  |
+| 100 | 5 | field | CONTROL readback bits 2 and 1 carry disable_armed and en_pending in swapped positions | killed | a_control_flag_bits, control_writes_through_model, watchdog_through_model +3 |
 | 101 | 5 | field | MAX_STRIKES and MAX_ON readbacks return each other's committed value | killed | thresholds_reset_defaults, scratch_through_model +6 |
 | 102 | 5 | wrong_event | Threshold commit/reject also runs on an aborted (bad-CRC) transaction | killed | a_live_regs_move_only_on_commit, a_write_rejected_only_at_threshold_commit, threshold_writes_through_model, random_walk |
 | 103 | 5 | wrong_event | wd_restored is cleared by any validated write, not only by a host-commanded disable | killed | a_wd_restored_falls_only_on_host_disable, random_walk |
@@ -2243,13 +2184,13 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 248 | 20 | boundary | The clean-run lower clamp tests against the default length instead of the minimum, so any target below the default is forced to the minimum | survived |  |
 | 249 | 20 | boundary | The hiccup lower clamp tests against the default cool-down instead of the minimum, so every base below the default collapses to the minimum | survived |  |
 | 250 | 20 | boundary | The ramp step upper clamp tests against the default step length instead of the maximum, jumping to the maximum for anything above the default | killed | threshold_writes_through_model |
-| 251 | 20 | field | The TIME_1 first-byte bypass returns the live low byte of the millisecond counter instead of its middle byte | survived |  |
+| 251 | 20 | field | The TIME_1 first-byte bypass returns the live low byte of the millisecond counter instead of its middle byte | killed | a_time1_first_byte_live, time_first_byte_live_counter, time_2_first_byte_live_counter |
 | 252 | 20 | other | A SCRATCH write also cancels a pending CONTROL enable/disable intent staged earlier in the same transaction | survived |  |
 | 253 | 20 | wrong_event | Honouring an armed CONTROL disable also restarts the arm-expiry timer shared with the threshold unlock | survived |  |
 | 254 | 20 | field | CONTROL readback bits 3 and 0 carry wd_restored and spi_enable in swapped positions | killed | scratch_through_model, threshold_writes_through_model +6 |
 | 255 | 20 | field | STATUS bits 6 and 4 carry disable_armed and en_switch in swapped positions (non-adjacent pair) | killed | telemetry_through_model, random_walk |
 | 256 | 20 | field | STATUS bits 5 and 3 carry spi_enable and latch_state in swapped positions (non-adjacent pair) | killed | scratch_through_model, threshold_writes_through_model +6 |
-| 257 | 20 | field | TIME_2 first-byte bypass returns the live middle byte of the millisecond counter instead of its top byte | survived |  |
+| 257 | 20 | field | TIME_2 first-byte bypass returns the live middle byte of the millisecond counter instead of its top byte | killed | a_time2_first_byte_live, time_2_first_byte_live_counter |
 | 258 | 20 | boundary | The disable key is matched on its lower nibble only | survived |  |
 | 259 | 20 | boundary | The threshold unlock key is matched on its lower nibble only | killed | a_unlock_key_rises_only_on_key, random_walk |
 | 260 | 20 | missing_case | A CONTROL disable is honoured when either the disable key or the threshold unlock key is armed | survived |  |
@@ -2925,26 +2866,26 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.554.TRN.1` | swap the branches of ?: | 35:survived 55:killed | a_time0_first_byte_live, timestamp_coherent_across_carry, time_first_byte_live_counter |
 | `reg_file.554.VNG.1` | rdata inverted (was 'rd_first ? timestamp_ms[7:0] : timestamp') | 35:killed | scratch_through_model, threshold_writes_through_model +6 |
 | `reg_file.555.AIM.12` | TIME_1 read has no first-byte bypass of the snapshot | 35:survived 55:killed | a_time1_first_byte_live, time_first_byte_live_counter |
-| `reg_file.555.AIM.251` | The TIME_1 first-byte bypass returns the live low byte of the millisecond counter instead of its middle byte | 35:survived |  |
-| `reg_file.555.BSL.1` | timestamp_ms[15:8] -> [14:7] | 35:survived |  |
-| `reg_file.555.BSL.2` | timestamp_ms[15:8] -> [16:9] | 35:survived |  |
+| `reg_file.555.AIM.251` | The TIME_1 first-byte bypass returns the live low byte of the millisecond counter instead of its middle byte | 35:survived 59:killed | a_time1_first_byte_live, time_first_byte_live_counter, time_2_first_byte_live_counter |
+| `reg_file.555.BSL.1` | timestamp_ms[15:8] -> [14:7] | 35:survived 59:killed | a_time1_first_byte_live, time_first_byte_live_counter, time_2_first_byte_live_counter |
+| `reg_file.555.BSL.2` | timestamp_ms[15:8] -> [16:9] | 35:survived 59:killed | a_time1_first_byte_live, time_first_byte_live_counter, time_2_first_byte_live_counter |
 | `reg_file.555.BSL.3` | timestamp_snap[15:8] -> [14:7] | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.555.BSL.4` | timestamp_snap[15:8] -> [16:9] | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.555.CID.1` | delete the case item 'ADDR_TIME_1': it takes the default branch | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.555.CIS.1` | case labels ADDR_TIME_1 and ADDR_TIME_2 swapped | 35:killed | watchdog_through_model, telemetry_through_model +2 |
 | `reg_file.555.SDL.1` | delete 'rdata = rd_first ? timestamp_ms[15:8] : timestamp_snap[15:8]' | 35:lint | make lint: UNUSEDSIGNAL |
-| `reg_file.555.SIB.1` | timestamp_ms -> timestamp_snap | 35:survived |  |
+| `reg_file.555.SIB.1` | timestamp_ms -> timestamp_snap | 35:survived 59:killed | a_time1_first_byte_live, time_first_byte_live_counter, time_2_first_byte_live_counter |
 | `reg_file.555.SIB.2` | timestamp_snap -> timestamp_ms | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.555.STK.1` | rdata stuck at all-zeros (was 'rd_first ? timestamp_ms[15:8] : timestam') | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.555.STK.2` | rdata stuck at all-ones (was 'rd_first ? timestamp_ms[15:8] : timestam') | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.555.TRN.1` | swap the branches of ?: | 35:killed | timestamp_coherent_across_carry |
 | `reg_file.555.VNG.1` | rdata inverted (was 'rd_first ? timestamp_ms[15:8] : timestam') | 35:killed | scratch_through_model, threshold_writes_through_model +6 |
-| `reg_file.556.AIM.25` | TIME_2 read has no first-byte bypass of the snapshot | 35:survived |  |
-| `reg_file.556.AIM.257` | TIME_2 first-byte bypass returns the live middle byte of the millisecond counter instead of its top byte | 35:survived |  |
+| `reg_file.556.AIM.25` | TIME_2 read has no first-byte bypass of the snapshot | 35:survived 59:killed | a_time2_first_byte_live, time_2_first_byte_live_counter |
+| `reg_file.556.AIM.257` | TIME_2 first-byte bypass returns the live middle byte of the millisecond counter instead of its top byte | 35:survived 59:killed | a_time2_first_byte_live, time_2_first_byte_live_counter |
 | `reg_file.556.CID.1` | delete the case item 'ADDR_TIME_2': it takes the default branch | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.556.CIS.1` | case labels ADDR_TIME_2 and ADDR_BUS_ERR_L swapped | 35:killed | bad_crc_write_rejected, scratch_through_model +6 |
 | `reg_file.556.SDL.1` | delete 'rdata = rd_first ? 8'(timestamp_ms[TIMESTAMP_W-1:16]) : 8'(t' | 35:lint | make lint: UNUSEDSIGNAL |
-| `reg_file.556.SIB.1` | timestamp_ms -> timestamp_snap | 35:survived |  |
+| `reg_file.556.SIB.1` | timestamp_ms -> timestamp_snap | 35:survived 59:killed | a_time2_first_byte_live, time_2_first_byte_live_counter |
 | `reg_file.556.SIB.2` | timestamp_snap -> timestamp_ms | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.556.STK.1` | rdata stuck at all-zeros (was 'rd_first ? 8'(timestamp_ms[TIMESTAMP_W-1') | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.556.STK.2` | rdata stuck at all-ones (was 'rd_first ? 8'(timestamp_ms[TIMESTAMP_W-1') | 35:lint | make lint: UNUSEDSIGNAL |
@@ -2958,7 +2899,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.557.STK.1` | rdata stuck at all-zeros (was '(bus_err_count[7:0])') | 35:killed | bad_crc_write_rejected, scratch_through_model +6 |
 | `reg_file.557.STK.2` | rdata stuck at all-ones (was '(bus_err_count[7:0])') | 35:killed | bad_crc_write_rejected, scratch_through_model +6 |
 | `reg_file.557.VNG.1` | rdata inverted (was '(bus_err_count[7:0])') | 35:killed | bad_crc_write_rejected, scratch_through_model +6 |
-| `reg_file.558.BSL.1` | bus_err_count[15:8] -> [14:7] | 35:survived |  |
+| `reg_file.558.BSL.1` | bus_err_count[15:8] -> [14:7] | 35:survived 59:killed | a_bus_err_bytes_read_back, bus_err_high_byte |
 | `reg_file.558.BSL.2` | bus_err_count[15:8] -> [16:9] | 35:lint | make lint: SELRANGE |
 | `reg_file.558.CID.1` | delete the case item 'ADDR_BUS_ERR_H': it takes the default branch | 35:killed | bus_error_counter_saturates |
 | `reg_file.558.CIS.1` | case labels ADDR_BUS_ERR_H and ADDR_FAULT_CAUSE swapped | 35:killed | telemetry_through_model, random_walk +1 |
@@ -2996,7 +2937,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.562.STK.1` | rdata stuck at all-zeros (was '8'(fault_time[TIMESTAMP_W-1:16])') | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.562.STK.2` | rdata stuck at all-ones (was '8'(fault_time[TIMESTAMP_W-1:16])') | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.562.VNG.1` | rdata inverted (was '8'(fault_time[TIMESTAMP_W-1:16])') | 35:killed | scratch_through_model, threshold_writes_through_model +6 |
-| `reg_file.569.AIM.100` | CONTROL readback bits 2 and 1 carry disable_armed and en_pending in swapped positions | 35:survived |  |
+| `reg_file.569.AIM.100` | CONTROL readback bits 2 and 1 carry disable_armed and en_pending in swapped positions | 35:survived 59:killed | a_control_flag_bits, control_writes_through_model, watchdog_through_model +3 |
 | `reg_file.569.AIM.133` | CONTROL bits 3 and 1 carry disable_armed and wd_restored in swapped positions | 35:killed | watchdog_through_model, random_walk |
 | `reg_file.569.AIM.234` | CONTROL readback bits 2 and 0 carry en_pending and spi_enable in swapped positions | 35:killed | scratch_through_model, threshold_writes_through_model +6 |
 | `reg_file.569.AIM.254` | CONTROL readback bits 3 and 0 carry wd_restored and spi_enable in swapped positions | 35:killed | scratch_through_model, threshold_writes_through_model +6 |
