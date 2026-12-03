@@ -553,6 +553,103 @@ c_strikes_above_max: cover property (@(posedge clk) disable iff (!rst_n)
 ////////////////////////////////////////////////////////////////////////////////
 */
 
+// Gap closure: groups 1, 2, 3 of the strike_counter gap decisions
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 9 (gap group 1):
+         THE FIRST EDGE AFTER RESET STILL COUNTS AN ENTRY. When reset is
+         released with hiccup_active already high, the first edge sees a
+         hiccup entry (the delayed copy was cleared by reset), so the count
+         is 1 after it. A DUT whose hiccup_active delay flop was not cleared
+         by reset keeps the pre-reset high level, misses the entry and leaves
+         the count at 0. Needs a reset applied while hiccup_active is high.
+*/
+
+property p_entry_after_release;
+
+  @(posedge clk) disable iff (!rst_n)
+    (!out_of_reset && hiccup_active) |=> (out_of_reset -> (strike_level == STRIKE_W'(1)));
+
+endproperty
+
+a_entry_after_release: assert property (p_entry_after_release)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_entry_after_release: hiccup held through reset release, strike_level = %0d, expected 1",
+      strike_level));
+
+  end
+
+c_entry_after_release: cover property (@(posedge clk) disable iff (!rst_n)
+    !out_of_reset && hiccup_active);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 10 (gap group 2):
+         A CLEAN RUN DOES NOT UN-LATCH. On the edge a clean run completes with
+         strikes forgiven, latch_assert, if high, stays high: forgiveness
+         clears the count only, and reset alone clears the latch. Group 6
+         states the same hold in general; this one names the completion edge
+         and needs a clean run after the latch has tripped.
+*/
+
+property p_latch_survives_clean_run;
+
+  @(posedge clk) disable iff (!rst_n)
+    (latch_assert && run_active && clean_run_due) |=> (out_of_reset -> latch_assert);
+
+endproperty
+
+a_latch_survives_clean_run: assert property (p_latch_survives_clean_run)
+  else begin
+
+    sva_pkg::note_failure("a_latch_survives_clean_run: latch_assert fell when a clean run completed");
+
+  end
+
+c_latch_survives_clean_run: cover property (@(posedge clk) disable iff (!rst_n)
+    latch_assert && run_active && clean_run_due && (strike_level != '0));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 11 (gap group 3):
+         A TRIP ON THE COMPLETING CLOCK DOES NOT CANCEL THE FORGIVENESS. The
+         clean run had already reached its target when window_trip arrived on
+         that same clock, so the count still goes to zero after the edge. A
+         trip breaks a streak still in progress, not one already earned.
+*/
+
+property p_forgiven_despite_trip;
+
+  @(posedge clk) disable iff (!rst_n)
+    (run_active && window_trip && clean_run_due && !entry)
+      |=> (out_of_reset -> (strike_level == '0));
+
+endproperty
+
+a_forgiven_despite_trip: assert property (p_forgiven_despite_trip)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_forgiven_despite_trip: window_trip on the completing clock, strike_level still %0d",
+      strike_level));
+
+  end
+
+c_forgiven_despite_trip: cover property (@(posedge clk) disable iff (!rst_n)
+    run_active && window_trip && clean_run_due && !entry && (strike_level != '0));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
 endmodule
 
 `default_nettype wire

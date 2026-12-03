@@ -1,0 +1,78 @@
+[
+ {
+  "group": 1,
+  "missing": "reset values of the delay flops and clean counter untested: reset only at time zero, where a two-state simulator holds 0; needs a reset applied mid-run",
+  "decision_run": 10,
+  "mutants": [
+   {
+    "id": "strike_counter.63.BDL.1",
+    "operator": "BDL",
+    "description": "empty the 2-statement body of the if at line 63"
+   },
+   {
+    "id": "strike_counter.63.CSK.1",
+    "operator": "CSK",
+    "description": "if (!rst_n) -> if (1'b0): never taken"
+   },
+   {
+    "id": "strike_counter.65.CST.1",
+    "operator": "CST",
+    "description": "0 -> 1"
+   },
+   {
+    "id": "strike_counter.65.SDL.1",
+    "operator": "SDL",
+    "description": "delete 'hiccup_active_d <= 0;'"
+   },
+   {
+    "id": "strike_counter.66.CST.1",
+    "operator": "CST",
+    "description": "0 -> 1"
+   },
+   {
+    "id": "strike_counter.66.SDL.1",
+    "operator": "SDL",
+    "description": "delete 'pwm_sync_d <= 0;'"
+   },
+   {
+    "id": "strike_counter.165.CSK.1",
+    "operator": "CSK",
+    "description": "if (!rst_n) -> if (1'b0): never taken"
+   },
+   {
+    "id": "strike_counter.167.CST.1",
+    "operator": "CST",
+    "description": "0 -> 1"
+   },
+   {
+    "id": "strike_counter.167.SDL.1",
+    "operator": "SDL",
+    "description": "delete 'clean_counter <= 0;'"
+   }
+  ]
+ },
+ {
+  "group": 2,
+  "missing": "latch_assert must be cleared by reset alone, but no test runs a clean window after the latch; needs a clean run after latching with latch_assert checked to stay high",
+  "decision_run": 11,
+  "mutants": [
+   {
+    "id": "strike_counter.143.AIM.34",
+    "operator": "AIM",
+    "description": "A completed clean run clears latch_assert along with the strike count, as though forgiveness reset the whole protection state, although latch_assert is meant to be set-only and cleared by rst_n alone"
+   }
+  ]
+ },
+ {
+  "group": 3,
+  "missing": "a window trip on the clock the clean run completes is never tested; the earned forgiveness must still clear the strikes",
+  "decision_run": 12,
+  "mutants": [
+   {
+    "id": "strike_counter.140.AIM.29",
+    "operator": "AIM",
+    "description": "A window_trip on the clock the clean run completes cancels the strike forgiveness, although the run had already earned it"
+   }
+  ]
+ }
+]

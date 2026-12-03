@@ -254,6 +254,192 @@
     "strike_counter.72.AIM.19",
     "strike_counter.132.AIM.22"
    ]
+  },
+  {
+   "n": 16,
+   "kind": "closure",
+   "date": "2026-12-03",
+   "time": "17:19",
+   "commit": "e2d263a",
+   "uncommitted": false,
+   "scratch_run": "2026-12-03_171544_close_gaps",
+   "groups": 3,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "written": 3,
+   "needs_stimulus": 0,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-03_close_gaps_7"
+  },
+  {
+   "n": 17,
+   "kind": "closure_mutate",
+   "date": "2026-12-03",
+   "time": "17:20",
+   "commit": "e2d263a",
+   "uncommitted": false,
+   "scratch_run": "2026-12-03_171544_close_gaps",
+   "killed": [
+    "strike_counter.65.CST.1",
+    "strike_counter.143.AIM.34",
+    "strike_counter.140.AIM.29"
+   ],
+   "alive": [
+    "strike_counter.63.BDL.1",
+    "strike_counter.63.CSK.1",
+    "strike_counter.65.SDL.1",
+    "strike_counter.66.CST.1",
+    "strike_counter.66.SDL.1",
+    "strike_counter.165.CSK.1",
+    "strike_counter.167.CST.1",
+    "strike_counter.167.SDL.1"
+   ]
+  },
+  {
+   "n": 18,
+   "kind": "closure_promote",
+   "date": "2026-12-03",
+   "time": "17:27",
+   "commit": "e2d263a",
+   "uncommitted": true,
+   "scratch_run": "2026-12-03_171544_close_gaps",
+   "files": [
+    "sva/protect/strike_counter_sva.sv",
+    "tb/protect/strike_counter_tb.sv"
+   ]
+  },
+  {
+   "n": 19,
+   "kind": "mutation",
+   "date": "2026-12-03",
+   "time": "17:28",
+   "commit": "e2d263a",
+   "uncommitted": true,
+   "scope": "ids strike_counter.140.AIM.29,strike_counter.143.AIM.34,strike_counter.165.CSK.1,strike_counter.167.CST.1,strike_counter.167.SDL.1,strike_counter.63.BDL.1,strike_counter.63.CSK.1,strike_counter.65.CST.1,strike_counter.65.SDL.1,strike_counter.66.CST.1,strike_counter.66.SDL.1",
+   "mutants": 11,
+   "counts": {
+    "killed": 3,
+    "survived": 8
+   },
+   "score": "27.3%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_strike_counter": 12.303799629211426
+   }
+  },
+  {
+   "n": 20,
+   "kind": "closure",
+   "date": "2026-12-03",
+   "time": "17:34",
+   "commit": "7688ab4",
+   "uncommitted": true,
+   "scratch_run": "2026-12-03_173200_close_gaps",
+   "groups": 1,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "written": 1,
+   "needs_stimulus": 0,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-03_close_gaps_10"
+  },
+  {
+   "n": 21,
+   "kind": "closure_mutate",
+   "date": "2026-12-03",
+   "time": "17:35",
+   "commit": "7688ab4",
+   "uncommitted": true,
+   "scratch_run": "2026-12-03_173200_close_gaps",
+   "killed": [
+    "strike_counter.63.BDL.1",
+    "strike_counter.63.CSK.1",
+    "strike_counter.65.SDL.1"
+   ],
+   "alive": [
+    "strike_counter.66.CST.1",
+    "strike_counter.66.SDL.1",
+    "strike_counter.165.CSK.1",
+    "strike_counter.167.CST.1",
+    "strike_counter.167.SDL.1"
+   ]
+  },
+  {
+   "n": 22,
+   "kind": "closure_promote",
+   "date": "2026-12-03",
+   "time": "17:35",
+   "commit": "7688ab4",
+   "uncommitted": true,
+   "scratch_run": "2026-12-03_173200_close_gaps",
+   "files": [
+    "tb/protect/strike_counter_tb.sv"
+   ]
+  },
+  {
+   "n": 23,
+   "kind": "closure",
+   "date": "2026-12-03",
+   "time": "17:38",
+   "commit": "7688ab4",
+   "uncommitted": true,
+   "scratch_run": "2026-12-03_173528_close_gaps",
+   "groups": 1,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "written": 1,
+   "needs_stimulus": 0,
+   "gate_passed": false,
+   "problems": [
+    "4. make lint refuses it:\n task and function has a Purpose block, inside it\n  S1   error         0  multi-line if / else use begin / end\n  S2   error         0  blank line after every block opener, and after a block's Purpose block\n  S3   error         0  blank line before every block closer\n  S4   warning       0  module body at the indentation of module / endmodule\n  S5   error         0  multi-line always / initial / loop bodies use begin / end\n  S6   error         0  every line inside a block sits deeper than its opening line\n  K1   error         0  parameters and localparams in ALL CAPS\n  N1   error         0  a_ / c_ / p_ naming in checkers\n  N2   error         0  every property used; a_X asserts p_X\n  N3   error         0  every PAC group with an assertion has a cover, or says why not\n  N4   error         0  assertions report through note_failure() with a label-first message\n  N5   error         0  no $error / $fatal in checkers, no $fatal in testbenches\n  P1   error         0  a property about reset has no disable iff\n  P2   error         0  no === / !== in checkers\n  P3   error         0  no $rose / $fell on multi-bit signals\n  P4   error         0  a property reaching back one edge is guarded by $past(rst_n) or an out-of-reset helper\n  B2   error         0  checkers reach DUT internals through dut_ ports, not hierarchical names\n  T1   error         1  testbench stimulus after a clock edge is offset by #(DRIVE_OFFSET_NS)\n  B1   error         0  every checker bound, every bind's checker exists"
+   ],
+   "run_record": "ai_runs/2026-12-03_close_gaps_11"
+  },
+  {
+   "n": 24,
+   "kind": "closure",
+   "date": "2026-12-03",
+   "time": "17:41",
+   "commit": "7688ab4",
+   "uncommitted": true,
+   "scratch_run": "2026-12-03_173819_close_gaps",
+   "groups": 1,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "written": 1,
+   "needs_stimulus": 0,
+   "gate_passed": false,
+   "problems": [
+    "3. out/tb_additions/strike_counter_tb.sv: 1 place(s) change or remove original lines, first at original line 620: original [\"    rst_n = 1'b1;\"], yours [\"    #(DRIVE_OFFSET_NS) rst_n = 1'b1;\"]. A testbench edit may only insert lines - put the original lines back exactly and add around them"
+   ],
+   "run_record": "ai_runs/2026-12-03_close_gaps_12"
+  },
+  {
+   "n": 25,
+   "kind": "mutation",
+   "date": "2026-12-03",
+   "time": "17:42",
+   "commit": "7688ab4",
+   "uncommitted": true,
+   "scope": "ids strike_counter.63.BDL.1,strike_counter.63.CSK.1,strike_counter.65.CST.1,strike_counter.65.SDL.1,strike_counter.66.CST.1,strike_counter.66.SDL.1,strike_counter.165.CSK.1,strike_counter.167.CST.1,strike_counter.167.SDL.1,strike_counter.143.AIM.34,strike_counter.140.AIM.29",
+   "mutants": 11,
+   "counts": {
+    "killed": 6,
+    "survived": 5
+   },
+   "score": "54.5%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_strike_counter": 16.094007968902588
+   }
   }
  ],
  "mutants": {
@@ -1061,6 +1247,32 @@
     {
      "run": 8,
      "status": "survived"
+    },
+    {
+     "run": 19,
+     "status": "killed",
+     "detail": "assertion a_forgiven_despite_trip +1",
+     "killed_by": {
+      "assertions": [
+       "a_forgiven_despite_trip",
+       "a_clean_run_clears"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 25,
+     "status": "killed",
+     "detail": "assertion a_forgiven_despite_trip +1",
+     "killed_by": {
+      "assertions": [
+       "a_forgiven_despite_trip",
+       "a_clean_run_clears"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1194,6 +1406,32 @@
     {
      "run": 8,
      "status": "survived"
+    },
+    {
+     "run": 19,
+     "status": "killed",
+     "detail": "assertion a_latch_held +1",
+     "killed_by": {
+      "assertions": [
+       "a_latch_held",
+       "a_latch_survives_clean_run"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 25,
+     "status": "killed",
+     "detail": "assertion a_latch_held +1",
+     "killed_by": {
+      "assertions": [
+       "a_latch_held",
+       "a_latch_survives_clean_run"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1280,6 +1518,23 @@
     {
      "run": 8,
      "status": "survived"
+    },
+    {
+     "run": 19,
+     "status": "survived"
+    },
+    {
+     "run": 25,
+     "status": "killed",
+     "detail": "assertion a_entry_after_release +1",
+     "killed_by": {
+      "assertions": [
+       "a_entry_after_release",
+       "a_strike_per_entry"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1310,6 +1565,23 @@
     {
      "run": 8,
      "status": "survived"
+    },
+    {
+     "run": 19,
+     "status": "survived"
+    },
+    {
+     "run": 25,
+     "status": "killed",
+     "detail": "assertion a_entry_after_release +1",
+     "killed_by": {
+      "assertions": [
+       "a_entry_after_release",
+       "a_strike_per_entry"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1392,6 +1664,32 @@
     {
      "run": 8,
      "status": "survived"
+    },
+    {
+     "run": 19,
+     "status": "killed",
+     "detail": "assertion a_entry_after_release +1",
+     "killed_by": {
+      "assertions": [
+       "a_entry_after_release",
+       "a_strike_per_entry"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 25,
+     "status": "killed",
+     "detail": "assertion a_entry_after_release +1",
+     "killed_by": {
+      "assertions": [
+       "a_entry_after_release",
+       "a_strike_per_entry"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1422,6 +1720,23 @@
     {
      "run": 8,
      "status": "survived"
+    },
+    {
+     "run": 19,
+     "status": "survived"
+    },
+    {
+     "run": 25,
+     "status": "killed",
+     "detail": "assertion a_entry_after_release +1",
+     "killed_by": {
+      "assertions": [
+       "a_entry_after_release",
+       "a_strike_per_entry"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1452,6 +1767,14 @@
     {
      "run": 8,
      "status": "survived"
+    },
+    {
+     "run": 19,
+     "status": "survived"
+    },
+    {
+     "run": 25,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -1481,6 +1804,14 @@
    "outcomes": [
     {
      "run": 8,
+     "status": "survived"
+    },
+    {
+     "run": 19,
+     "status": "survived"
+    },
+    {
+     "run": 25,
      "status": "survived"
     }
    ],
@@ -3208,6 +3539,14 @@
     {
      "run": 8,
      "status": "survived"
+    },
+    {
+     "run": 19,
+     "status": "survived"
+    },
+    {
+     "run": 25,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -3286,6 +3625,14 @@
     {
      "run": 8,
      "status": "survived"
+    },
+    {
+     "run": 19,
+     "status": "survived"
+    },
+    {
+     "run": 25,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -3315,6 +3662,14 @@
    "outcomes": [
     {
      "run": 8,
+     "status": "survived"
+    },
+    {
+     "run": 19,
+     "status": "survived"
+    },
+    {
+     "run": 25,
      "status": "survived"
     }
    ],

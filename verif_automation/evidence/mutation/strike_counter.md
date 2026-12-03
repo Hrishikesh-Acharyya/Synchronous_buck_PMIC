@@ -6,42 +6,14 @@
 
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| mechanical | 118 | 76 | 28 | 0 | 0 | 14 | 0 | 0 | 88.1% |
-| AI-written | 33 | 25 | 0 | 0 | 0 | 8 | 0 | 0 | 75.8% |
-| all | 151 | 101 | 28 | 0 | 0 | 22 | 0 | 0 | 85.4% |
+| mechanical | 118 | 80 | 28 | 0 | 0 | 10 | 0 | 0 | 91.5% |
+| AI-written | 33 | 27 | 0 | 0 | 0 | 6 | 0 | 0 | 81.8% |
+| all | 151 | 107 | 28 | 0 | 0 | 16 | 0 | 0 | 89.4% |
 
-Survivors: 22 - 5 decided equivalent, 6 accepted, 11 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 92.1%.
+Survivors: 16 - 5 decided equivalent, 6 accepted, 5 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 96.4%.
 2 earlier mutants are not in these numbers: 2 AI-written ones the designer withdrew, 0 the generator no longer makes because the RTL changed. Their history is kept below.
 
-## Survivors (22)
-
-### `strike_counter.63.BDL.1` - empty the 2-statement body of the if at line 63
-
-- before: `if(!rst_n) begin`
-- after: `if(!rst_n) begin end`
-- AI judgement (step 9): **plausible**, high confidence - With the reset body empty, hiccup_active_d and pwm_sync_d keep their old or X power-up values instead of 0. So hiccup_entry (line 93) and pwm_fall (line 94) can differ on the first edges after reset, which changes strike_level and latch_assert.
-- designer's decision (step 10): **gap** - reset values of the delay flops and clean counter untested: reset only at time zero, where a two-state simulator holds 0; needs a reset applied mid-run
-
-### `strike_counter.63.CSK.1` - if (!rst_n) -> if (1'b0): never taken
-
-- before: `if(!rst_n) begin`
-- after: `if(1'b0) begin`
-- AI judgement (step 9): **plausible**, high confidence - With the reset branch at line 63 never taken, hiccup_active_d and pwm_sync_d are never forced to 0. They power up as X and follow their inputs during reset. If hiccup_active is high when reset releases, the entry pulse at line 93 is lost or becomes X, which changes strike_level and latch_assert.
-- designer's decision (step 10): **gap** - reset values of the delay flops and clean counter untested: reset only at time zero, where a two-state simulator holds 0; needs a reset applied mid-run
-
-### `strike_counter.65.CST.1` - 0 -> 1
-
-- before: `hiccup_active_d <= 0;`
-- after: `hiccup_active_d <= 1;`
-- AI judgement (step 9): **plausible**, high confidence - If hiccup_active_d resets to 1 and hiccup_active is high on the first edge after reset, line 93 sees no entry. The original counts a strike there (lines 132-136).
-- designer's decision (step 10): **gap** - reset values of the delay flops and clean counter untested: reset only at time zero, where a two-state simulator holds 0; needs a reset applied mid-run
-
-### `strike_counter.65.SDL.1` - delete 'hiccup_active_d <= 0;'
-
-- before: `hiccup_active_d <= 0;`
-- after: `;`
-- AI judgement (step 9): **plausible**, high confidence - hiccup_active_d is no longer reset. It is X at power-up, or keeps 1 across a mid-run reset. If hiccup_active is high on the first edge after reset, hiccup_entry (line 93) can be X or 0 instead of 1, which changes strike_level and latch_assert.
-- designer's decision (step 10): **gap** - reset values of the delay flops and clean counter untested: reset only at time zero, where a two-state simulator holds 0; needs a reset applied mid-run
+## Survivors (16)
 
 ### `strike_counter.66.CST.1` - 0 -> 1
 
@@ -77,20 +49,6 @@ Survivors: 22 - 5 decided equivalent, 6 accepted, 11 a gap still to close, **0 n
 - after: `else if (clean_counter >= clean_run_target) begin`
 - AI judgement (step 9): **plausible**, high confidence - clean_run_target can be lowered below the running count while strike_level is nonzero, so clean_counter > target is reachable. The mutant then clears strike_level at once; the original waits for the wrap back to exact equality.
 - designer's decision (step 14): **accepted** - differ only if clean_run_target is lowered below the running count; it changes only in S_OFF, where the counter is zero
-
-### `strike_counter.140.AIM.29` - A window_trip on the clock the clean run completes cancels the strike forgiveness, although the run had already earned it
-
-- before: `else if (clean_counter == clean_run_target) begin`
-- after: `else if (clean_counter == clean_run_target && !window_trip) begin`
-- AI judgement (step 9): **plausible**, high confidence - On an edge where clean_counter == clean_run_target and window_trip is high, the original clears strike_level and the mutant does not. clean_counter is then zeroed (line 176), so the strikes stay.
-- designer's decision (step 12): **gap** - a window trip on the clock the clean run completes is never tested; the earned forgiveness must still clear the strikes
-
-### `strike_counter.143.AIM.34` - A completed clean run clears latch_assert along with the strike count, as though forgiveness reset the whole protection state, although latch_assert is meant to be set-only and cleared by rst_n alone
-
-- before: ``
-- after: `latch_assert <= 1'b0; / `
-- AI judgement (step 9): **plausible**, high confidence - A completed clean run (line 140) now also clears latch_assert. After latching, a later clean run in S_RUN would drop the latch_assert output, which only rst_n clears in the original.
-- designer's decision (step 11): **gap** - latch_assert must be cleared by reset alone, but no test runs a clean window after the latch; needs a clean run after latching with latch_assert checked to stay high
 
 ### `strike_counter.165.CSK.1` - if (!rst_n) -> if (1'b0): never taken
 
@@ -188,6 +146,16 @@ Survivors: 22 - 5 decided equivalent, 6 accepted, 11 a gap still to close, **0 n
 | 13 | 2026-11-17 09:11 | 530e2fe | designer's decision: equivalent | strike_counter.186.SDL.1, strike_counter.186.STK.1, strike_counter.186.STK.2, strike_counter.186.VNG.1, strike_counter.184.CSK.1 - after the count reaches clean_run_target the strikes are cleared; strike_level then changes only on hiccup entry, which requires leaving S_RUN, which clears the counter, so its later value never reaches an output |
 | 14 | 2026-11-17 09:11 | 530e2fe | designer's decision: accepted | strike_counter.140.AIM.28, strike_counter.184.AIM.25, strike_counter.184.AIM.10 - differ only if clean_run_target is lowered below the running count; it changes only in S_OFF, where the counter is zero |
 | 15 | 2026-11-17 09:11 | 530e2fe | designer's decision: accepted | strike_counter.176.AIM.18, strike_counter.72.AIM.19, strike_counter.132.AIM.22 - shifts of one clock or one switching cycle: forgiveness on a 1 s window, or the latch 100 ns before the hiccup entry that sets it anyway |
+| 16 | 2026-12-03 17:19 | e2d263a | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-03_171544_close_gaps: 3 gap groups, 3 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-03_close_gaps_7` |
+| 17 | 2026-12-03 17:20 | e2d263a | gap mutants run against the new checkers (scratch) | scratch run 2026-12-03_171544_close_gaps: killed strike_counter.65.CST.1, strike_counter.143.AIM.34, strike_counter.140.AIM.29; still alive strike_counter.63.BDL.1, strike_counter.63.CSK.1, strike_counter.65.SDL.1, strike_counter.66.CST.1, strike_counter.66.SDL.1, strike_counter.165.CSK.1, strike_counter.167.CST.1, strike_counter.167.SDL.1 |
+| 18 | 2026-12-03 17:27 | e2d263a + | designer promoted the new checkers | scratch run 2026-12-03_171544_close_gaps: sva/protect/strike_counter_sva.sv, tb/protect/strike_counter_tb.sv |
+| 19 | 2026-12-03 17:28 | e2d263a + | mutation run - ids strike_counter.140.AIM.29,strike_counter.143.AIM.34,strike_counter.165.CSK.1,strike_counter.167.CST.1,strike_counter.167.SDL.1,strike_counter.63.BDL.1,strike_counter.63.CSK.1,strike_counter.65.CST.1,strike_counter.65.SDL.1,strike_counter.66.CST.1,strike_counter.66.SDL.1 | 11 mutants: 3 killed, 8 survived; score 27.3% |
+| 20 | 2026-12-03 17:34 | 7688ab4 + | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-03_173200_close_gaps: 1 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-03_close_gaps_10` |
+| 21 | 2026-12-03 17:35 | 7688ab4 + | gap mutants run against the new checkers (scratch) | scratch run 2026-12-03_173200_close_gaps: killed strike_counter.63.BDL.1, strike_counter.63.CSK.1, strike_counter.65.SDL.1; still alive strike_counter.66.CST.1, strike_counter.66.SDL.1, strike_counter.165.CSK.1, strike_counter.167.CST.1, strike_counter.167.SDL.1 |
+| 22 | 2026-12-03 17:35 | 7688ab4 + | designer promoted the new checkers | scratch run 2026-12-03_173200_close_gaps: tb/protect/strike_counter_tb.sv |
+| 23 | 2026-12-03 17:38 | 7688ab4 + | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-03_173528_close_gaps: 1 gap groups, 1 with a checker, 0 needing stimulus; gate FAILED; `ai_runs/2026-12-03_close_gaps_11` |
+| 24 | 2026-12-03 17:41 | 7688ab4 + | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-03_173819_close_gaps: 1 gap groups, 1 with a checker, 0 needing stimulus; gate FAILED; `ai_runs/2026-12-03_close_gaps_12` |
+| 25 | 2026-12-03 17:42 | 7688ab4 + | mutation run - ids strike_counter.63.BDL.1,strike_counter.63.CSK.1,strike_counter.65.CST.1,strike_counter.65.SDL.1,strike_counter.66.CST.1,strike_counter.66.SDL.1,strike_counter.165.CSK.1,strike_counter.167.CST.1,strike_counter.167.SDL.1,strike_counter.143.AIM.34,strike_counter.140.AIM.29 | 11 mutants: 6 killed, 5 survived; score 54.5% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -223,12 +191,12 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 26 | 5 | reset_init | A completed clean run sets the strike count back to one strike, treated wrongly as the base cool-down level, instead of clearing it to no strikes. | killed | a_clean_run_clears, a_level_moves_by_known_path |
 | 27 | 5 | wrong_event | The run-window trip is counted as a strike as well as the hiccup entry it causes, so every hiccup out of S_RUN adds two strikes | killed | a_clear_earned, a_level_moves_by_known_path |
 | 28 | 5 | boundary | The strike clear fires when the clean count is at or above clean_run_target, while the clean-run counter itself saturates only on an exact match | survived |  |
-| 29 | 5 | priority | A window_trip on the clock the clean run completes cancels the strike forgiveness, although the run had already earned it | survived |  |
+| 29 | 5 | priority | A window_trip on the clock the clean run completes cancels the strike forgiveness, although the run had already earned it | killed | a_forgiven_despite_trip, a_clean_run_clears |
 | 30 | 5 | missing_case | The clean-run streak is broken by leaving S_RUN for any state except S_HICCUP, so a completed clean count survives into the cool-down | withdrawn: part of AIM.21: the count survives only the exit into S_HICCUP, which AIM.21 also does; any test that kills AIM.21 on a hiccup exit kills it |  |
 | 31 | 5 | other | Copy-paste slip in the delay-flop block: pwm_sync_d is loaded from hiccup_active instead of pwm_sync, so the switching-cycle boundary pwm_fall only fires around a hiccup exit and never while the converter is in S_RUN | killed | a_clean_run_clears |
 | 32 | 5 | other | Copy-paste slip in the delay-flop block: hiccup_active_d is loaded from pwm_sync instead of hiccup_active, so hiccup_entry is no longer a single pulse on entry into S_HICCUP | killed | a_level_moves_by_known_path, a_latch_earned +1 |
 | 33 | 5 | sequencing | The strike clear tries to anticipate the clean-run counter reaching its target on the switching-cycle boundary, instead of waiting for the counter to actually hold clean_run_target | killed | a_clear_earned, a_level_moves_by_known_path |
-| 34 | 5 | reset_init | A completed clean run clears latch_assert along with the strike count, as though forgiveness reset the whole protection state, although latch_assert is meant to be set-only and cleared by rst_n alone | survived |  |
+| 34 | 5 | reset_init | A completed clean run clears latch_assert along with the strike count, as though forgiveness reset the whole protection state, although latch_assert is meant to be set-only and cleared by rst_n alone | killed | a_latch_held, a_latch_survives_clean_run |
 | 35 | 5 | sequencing | The latch test is moved out of the hiccup-entry branch to a later point in the cool-down. It compares the count after it has landed with MAX_STRIKES while hiccup_active is high, instead of testing the count about to land on the entry clock. | killed | a_last_strike_trips, a_latch_earned |
 
 Rejected by the gate in step 1 (2):
@@ -247,14 +215,14 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | Mutant | The edit | Outcomes | Killed by |
 |---|---|---|---|
 | `strike_counter.54.EDG.1` | posedge clk -> negedge clk | 8:killed | a_strike_per_entry, a_last_strike_trips |
-| `strike_counter.63.BDL.1` | empty the 2-statement body of the if at line 63 | 8:survived |  |
-| `strike_counter.63.CSK.1` | if (!rst_n) -> if (1'b0): never taken | 8:survived |  |
+| `strike_counter.63.BDL.1` | empty the 2-statement body of the if at line 63 | 8:survived 19:survived 25:killed | a_entry_after_release, a_strike_per_entry |
+| `strike_counter.63.CSK.1` | if (!rst_n) -> if (1'b0): never taken | 8:survived 19:survived 25:killed | a_entry_after_release, a_strike_per_entry |
 | `strike_counter.63.CSK.2` | if (!rst_n) -> if (1'b1): always taken | 8:killed | a_level_moves_by_known_path, a_latch_earned +1 |
 | `strike_counter.63.UOD.1` | drop the '!' before rst_n | 8:killed | a_level_moves_by_known_path, a_latch_earned +1 |
-| `strike_counter.65.CST.1` | 0 -> 1 | 8:survived |  |
-| `strike_counter.65.SDL.1` | delete 'hiccup_active_d <= 0;' | 8:survived |  |
-| `strike_counter.66.CST.1` | 0 -> 1 | 8:survived |  |
-| `strike_counter.66.SDL.1` | delete 'pwm_sync_d <= 0;' | 8:survived |  |
+| `strike_counter.65.CST.1` | 0 -> 1 | 8:survived 19:killed 25:killed | a_entry_after_release, a_strike_per_entry |
+| `strike_counter.65.SDL.1` | delete 'hiccup_active_d <= 0;' | 8:survived 19:survived 25:killed | a_entry_after_release, a_strike_per_entry |
+| `strike_counter.66.CST.1` | 0 -> 1 | 8:survived 19:survived 25:survived |  |
+| `strike_counter.66.SDL.1` | delete 'pwm_sync_d <= 0;' | 8:survived 19:survived 25:survived |  |
 | `strike_counter.69.EDL.1` | delete the else branch at line 69 | 8:killed | a_level_moves_by_known_path, a_latch_earned +1 |
 | `strike_counter.71.AIM.32` | Copy-paste slip in the delay-flop block: hiccup_active_d is loaded from pwm_sync instead of hiccup_active, so hiccup_entry is no longer a single pulse on entry into S_HICCUP | 8:killed | a_level_moves_by_known_path, a_latch_earned +1 |
 | `strike_counter.71.SDL.1` | delete 'hiccup_active_d <= hiccup_active;' | 8:killed | a_level_moves_by_known_path, a_latch_earned +1 |
@@ -342,7 +310,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `strike_counter.140.AIM.11` | The strike clear waits for the next switching-cycle boundary after the clean run completes, instead of happening on the next clock | 8:killed | a_clean_run_clears |
 | `strike_counter.140.AIM.16` | The pre-increment -1 used by the latch test is copied into the clean-run clear, so strikes are forgiven one switching cycle before the clean run is complete | 8:killed | a_clear_earned, a_level_moves_by_known_path |
 | `strike_counter.140.AIM.28` | The strike clear fires when the clean count is at or above clean_run_target, while the clean-run counter itself saturates only on an exact match | 8:survived |  |
-| `strike_counter.140.AIM.29` | A window_trip on the clock the clean run completes cancels the strike forgiveness, although the run had already earned it | 8:survived |  |
+| `strike_counter.140.AIM.29` | A window_trip on the clock the clean run completes cancels the strike forgiveness, although the run had already earned it | 8:survived 19:killed 25:killed | a_forgiven_despite_trip, a_clean_run_clears |
 | `strike_counter.140.AIM.33` | The strike clear tries to anticipate the clean-run counter reaching its target on the switching-cycle boundary, instead of waiting for the counter to actually hold clean_run_target | 8:killed | a_clear_earned, a_level_moves_by_known_path |
 | `strike_counter.140.CSK.1` | if (clean_counter == clean_run_target) -> if (1'b1): always taken | 8:killed | a_clear_earned, a_level_moves_by_known_path |
 | `strike_counter.140.EDL.1` | delete the else branch at line 140 | 8:killed | a_clean_run_clears |
@@ -351,14 +319,14 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `strike_counter.142.AIM.26` | A completed clean run sets the strike count back to one strike, treated wrongly as the base cool-down level, instead of clearing it to no strikes. | 8:killed | a_clean_run_clears, a_level_moves_by_known_path |
 | `strike_counter.142.CST.1` | '0 -> '1 | 8:killed | a_clean_run_clears, a_level_moves_by_known_path |
 | `strike_counter.142.SDL.1` | delete 'strike_level <= '0;' | 8:killed | a_clean_run_clears |
-| `strike_counter.143.AIM.34` | A completed clean run clears latch_assert along with the strike count, as though forgiveness reset the whole protection state, although latch_assert is meant to be set-only and cleared by rst_n alone | 8:survived |  |
+| `strike_counter.143.AIM.34` | A completed clean run clears latch_assert along with the strike count, as though forgiveness reset the whole protection state, although latch_assert is meant to be set-only and cleared by rst_n alone | 8:survived 19:killed 25:killed | a_latch_held, a_latch_survives_clean_run |
 | `strike_counter.144.AIM.5` | The latch also trips on the strike level alone, outside a hiccup entry | 8:killed | a_latch_earned |
 | `strike_counter.150.EDG.1` | posedge clk -> negedge clk | 8:killed | a_clear_earned, a_level_moves_by_known_path |
-| `strike_counter.165.CSK.1` | if (!rst_n) -> if (1'b0): never taken | 8:survived |  |
+| `strike_counter.165.CSK.1` | if (!rst_n) -> if (1'b0): never taken | 8:survived 19:survived 25:survived |  |
 | `strike_counter.165.CSK.2` | if (!rst_n) -> if (1'b1): always taken | 8:killed | a_clean_run_clears |
 | `strike_counter.165.UOD.1` | drop the '!' before rst_n | 8:killed | a_clean_run_clears |
-| `strike_counter.167.CST.1` | 0 -> 1 | 8:survived |  |
-| `strike_counter.167.SDL.1` | delete 'clean_counter <= 0;' | 8:survived |  |
+| `strike_counter.167.CST.1` | 0 -> 1 | 8:survived 19:survived 25:survived |  |
+| `strike_counter.167.SDL.1` | delete 'clean_counter <= 0;' | 8:survived 19:survived 25:survived |  |
 | `strike_counter.176.AIM.18` | A switching-cycle boundary outranks the streak break, so a PWM fall on the clock S_RUN is left still counts as a clean cycle | 8:survived |  |
 | `strike_counter.176.AIM.20` | The clean-run streak is broken only on a switching-cycle boundary, so leaving S_RUN or a window trip between PWM falls leaves the saturated clean count standing | 8:killed | a_clear_earned, a_level_moves_by_known_path |
 | `strike_counter.176.AIM.21` | Leaving S_RUN only pauses the clean-run count instead of clearing it; only window_trip restarts the streak | 8:killed | a_clear_earned, a_level_moves_by_known_path |
