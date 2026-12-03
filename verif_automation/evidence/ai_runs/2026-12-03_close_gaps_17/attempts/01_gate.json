@@ -1,0 +1,10 @@
+{
+ "problems": [
+  "1. nothing was written: the checker with its additions (out/sva/strike_counter_sva.sv) or the testbench with additions (out/tb_additions/strike_counter_tb.sv) is needed"
+ ],
+ "facts": {
+  "sva_diff": [],
+  "sva_changed": 0,
+  "pkg_request": ""
+ }
+}

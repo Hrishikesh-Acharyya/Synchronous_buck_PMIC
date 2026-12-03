@@ -626,6 +626,34 @@ initial begin
     set_state(1'b0, 1'b0);
     repeat (2) @(posedge clk);
 
+    /*
+    Group 18: reset asserted mid-streak with pwm_sync high.
+    ---
+    One strike and two clean cycles in S_RUN, so the clean-run counter is
+    part-way, then pwm_sync driven high and clocked in, so the pwm_sync
+    delay flop reads 1. Reset is asserted with a genuine falling edge just
+    after that edge and held two clocks with pwm_sync still high: both the
+    counter and the delay flop must read 0 throughout, which a reset value
+    deleted or set to 1 does not give. Released with pwm_sync low and S_RUN
+    left. Exercises a_reset_clears_internals and lights
+    c_reset_after_pwm_high.
+    */
+
+    do_reset();
+    hiccup();
+    run_cycles(2);
+    #(DRIVE_OFFSET_NS) pwm_sync = 1'b1;
+    @(posedge clk);
+    #(DRIVE_OFFSET_NS) rst_n = 1'b1;
+    #1;
+    rst_n = 1'b0;
+    repeat (2) @(posedge clk);
+    #(DRIVE_OFFSET_NS);
+    pwm_sync   = 1'b0;
+    run_active = 1'b0;
+    rst_n      = 1'b1;
+    repeat (2) @(posedge clk);
+
     finish_run("normal end");
 
 end

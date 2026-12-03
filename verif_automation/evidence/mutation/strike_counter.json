@@ -459,6 +459,127 @@
    "baseline": {
     "tb_strike_counter": 16.140968322753906
    }
+  },
+  {
+   "n": 27,
+   "kind": "closure",
+   "date": "2026-12-03",
+   "time": "19:31",
+   "commit": "9973be0",
+   "uncommitted": false,
+   "scratch_run": "2026-12-03_192615_close_gaps",
+   "groups": 1,
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "written": 0,
+   "needs_stimulus": 0,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-03_close_gaps_17"
+  },
+  {
+   "n": 28,
+   "kind": "closure_mutate",
+   "date": "2026-12-03",
+   "time": "19:32",
+   "commit": "9973be0",
+   "uncommitted": false,
+   "scratch_run": "2026-12-03_192615_close_gaps",
+   "killed": [],
+   "alive": [
+    "strike_counter.66.CST.1",
+    "strike_counter.66.SDL.1",
+    "strike_counter.165.CSK.1",
+    "strike_counter.167.CST.1",
+    "strike_counter.167.SDL.1"
+   ]
+  },
+  {
+   "n": 29,
+   "kind": "closure",
+   "date": "2026-12-03",
+   "time": "20:15",
+   "commit": "4c60483",
+   "uncommitted": true,
+   "scratch_run": "2026-12-03_201123_close_gaps",
+   "groups": 1,
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "written": 1,
+   "needs_stimulus": 0,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-03_close_gaps_19"
+  },
+  {
+   "n": 30,
+   "kind": "closure_mutate",
+   "date": "2026-12-03",
+   "time": "20:15",
+   "commit": "4c60483",
+   "uncommitted": true,
+   "scratch_run": "2026-12-03_201123_close_gaps",
+   "killed": [
+    "strike_counter.66.CST.1",
+    "strike_counter.66.SDL.1",
+    "strike_counter.165.CSK.1",
+    "strike_counter.167.CST.1",
+    "strike_counter.167.SDL.1"
+   ],
+   "alive": []
+  },
+  {
+   "n": 31,
+   "kind": "closure_promote",
+   "date": "2026-12-03",
+   "time": "20:16",
+   "commit": "4c60483",
+   "uncommitted": true,
+   "scratch_run": "2026-12-03_201123_close_gaps",
+   "files": [
+    "sva/protect/strike_counter_sva.sv",
+    "tb/protect/strike_counter_tb.sv"
+   ]
+  },
+  {
+   "n": 32,
+   "kind": "mutation",
+   "date": "2026-12-03",
+   "time": "20:17",
+   "commit": "4c60483",
+   "uncommitted": true,
+   "scope": "ids strike_counter.66.CST.1,strike_counter.66.SDL.1,strike_counter.165.CSK.1,strike_counter.167.CST.1,strike_counter.167.SDL.1",
+   "mutants": 5,
+   "counts": {
+    "killed": 5
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_strike_counter": 15.173376321792603
+   }
+  },
+  {
+   "n": 33,
+   "kind": "mutation",
+   "date": "2026-12-03",
+   "time": "20:19",
+   "commit": "4c60483",
+   "uncommitted": true,
+   "scope": "ids strike_counter.66.CST.1,strike_counter.66.SDL.1,strike_counter.165.CSK.1,strike_counter.167.CST.1,strike_counter.167.SDL.1",
+   "mutants": 5,
+   "counts": {
+    "killed": 5
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_strike_counter": 14.420779943466187
+   }
   }
  ],
  "mutants": {
@@ -1872,6 +1993,30 @@
     {
      "run": 25,
      "status": "survived"
+    },
+    {
+     "run": 32,
+     "status": "killed",
+     "detail": "assertion a_reset_clears_internals",
+     "killed_by": {
+      "assertions": [
+       "a_reset_clears_internals"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_reset_clears_internals",
+     "killed_by": {
+      "assertions": [
+       "a_reset_clears_internals"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1910,6 +2055,30 @@
     {
      "run": 25,
      "status": "survived"
+    },
+    {
+     "run": 32,
+     "status": "killed",
+     "detail": "assertion a_reset_clears_internals",
+     "killed_by": {
+      "assertions": [
+       "a_reset_clears_internals"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_reset_clears_internals",
+     "killed_by": {
+      "assertions": [
+       "a_reset_clears_internals"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -3644,6 +3813,30 @@
     {
      "run": 25,
      "status": "survived"
+    },
+    {
+     "run": 32,
+     "status": "killed",
+     "detail": "assertion a_reset_clears_internals",
+     "killed_by": {
+      "assertions": [
+       "a_reset_clears_internals"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_reset_clears_internals",
+     "killed_by": {
+      "assertions": [
+       "a_reset_clears_internals"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -3730,6 +3923,30 @@
     {
      "run": 25,
      "status": "survived"
+    },
+    {
+     "run": 32,
+     "status": "killed",
+     "detail": "assertion a_reset_clears_internals",
+     "killed_by": {
+      "assertions": [
+       "a_reset_clears_internals"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_reset_clears_internals",
+     "killed_by": {
+      "assertions": [
+       "a_reset_clears_internals"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -3768,6 +3985,30 @@
     {
      "run": 25,
      "status": "survived"
+    },
+    {
+     "run": 32,
+     "status": "killed",
+     "detail": "assertion a_reset_clears_internals",
+     "killed_by": {
+      "assertions": [
+       "a_reset_clears_internals"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_reset_clears_internals",
+     "killed_by": {
+      "assertions": [
+       "a_reset_clears_internals"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [

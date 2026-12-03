@@ -67,7 +67,11 @@ module strike_counter_sva
     input  wire logic [STRIKE_W-1:0]    max_strikes,
     input  wire logic [CLEAN_RUN_W-1:0] clean_run_target,
     input  wire logic [STRIKE_W-1:0]    strike_level,
-    input  wire logic                   latch_assert
+    input  wire logic                   latch_assert,
+    // DUT internals, for the reset-value checks: the clean-run streak count
+    // and the one-clock copy of pwm_sync
+    input  wire logic [CLEAN_RUN_W-1:0] dut_clean_counter,
+    input  wire logic                   dut_pwm_sync_d
 );
 
 // out_of_reset: low from an asynchronous reset until the first clock edge with
@@ -645,6 +649,50 @@ a_forgiven_despite_trip: assert property (p_forgiven_despite_trip)
 
 c_forgiven_despite_trip: cover property (@(posedge clk) disable iff (!rst_n)
     run_active && window_trip && clean_run_due && !entry && (strike_level != '0));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+// Gap closure: group 1 of the strike_counter gap decisions (2026-12-03)
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 12 (gap group 1 of the
+         2026-12-03 decisions):
+         RESET CLEARS THE INTERNAL STATE. While rst_n is low the clean-run
+         streak count is zero and the one-clock copy of pwm_sync is low, so
+         the first clock after release neither sees a falling edge pwm_sync
+         never made nor resumes a streak from before the reset. A two-state
+         simulator holds 0 at time zero, so only a reset applied mid-run -
+         with the streak part-way and pwm_sync high - can show a flop that
+         reset fails to clear. Like group 1, no disable iff: reset is the
+         condition under test.
+
+         Two covers: any clock in reset (the antecedent), and the first clock
+         of a reset asserted after an edge that loaded pwm_sync high into the
+         copy - the case a reset value deleted from it shows in.
+*/
+
+property p_reset_clears_internals;
+
+  @(posedge clk)
+    !rst_n |-> (dut_clean_counter == '0) && !dut_pwm_sync_d;
+
+endproperty
+
+a_reset_clears_internals: assert property (p_reset_clears_internals)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_reset_clears_internals: in reset clean_counter = %0d, pwm_sync_d = %b",
+      dut_clean_counter, dut_pwm_sync_d));
+
+  end
+
+c_reset_clears_internals: cover property (@(posedge clk) !rst_n);
+
+c_reset_after_pwm_high: cover property (@(posedge clk)
+    !rst_n && $past(rst_n) && $past(pwm_sync));
 
 /*
 ////////////////////////////////////////////////////////////////////////////////
