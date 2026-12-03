@@ -1,0 +1,2006 @@
+#
+# Filename:         test_host_if.py
+#
+# File Description: cocotb tests for the host interface (spi_slave + reg_file
+#                   through host_if_wrapper). The tests act as the host MCU.
+#                   Constants come from host_if_constants.py, bring-up and the
+#                   SVA verdict from tb_utils.py, bus access from spi_driver.py,
+#                   the reference model from reg_file_model.py and the full
+#                   readback comparison from scoreboard.py. This file holds
+#                   only the tests:
+#                     directed   - reset and idle bus, identity read, SCRATCH
+#                                  write/readback, bad-CRC discard, threshold
+#                                  defaults, then model-checked walks of the
+#                                  threshold rules, the bank write-back
+#                                  while running, the enable path, the
+#                                  watchdog, telemetry mapping, the timestamp
+#                                  snapshot, the fault-record clear, broken
+#                                  frames, key lapse and counter saturation
+#                     model-only - crc8_model_check, clamp_model_check: the
+#                                  reference functions against hand-worked
+#                                  values; they do not use the DUT
+#                     random     - random_walk: constrained-random traffic
+#                                  checked against the model
+#
+# Global variables: None
+
+import csv
+import os
+import random
+
+import cocotb
+from cocotb.triggers import ClockCycles, FallingEdge, RisingEdge
+
+from host_if_constants import (S_IDLE, READ_FLAG, ADDR_PMIC_ID, PMIC_ID, VERSION_ID,
+                               ADDR_SCRATCH, ADDR_BUS_ERR_L, ADDR_TRIP_RUN, IDLE_CLKS,
+                               ADDR_WRITE_KEY, WRITE_KEY, ADDR_DISABLE_KEY, DISABLE_KEY,
+                               ADDR_CONTROL, SUP_S_OFF, SUP_S_SS, SUP_S_RUN, SUP_S_HICCUP,
+                               WD_TIMEOUT_MS, TIMESTAMP_MASK, SCK_PAUSE_NS, ADDR_STATUS,
+                               ADDR_TIME_0, ADDR_FAULT_CAUSE, ADDR_FTIME_2, ARM_LAPSE_NS, SCK_HALF_PERIODS)
+from tb_utils import (start_test, check_sva, set_sup_state, set_status_input,
+                      set_timestamp, pulse_switch_rise)
+from spi_driver import spi_transfer, spi_write, spi_read, crc8, build_write_frame
+from reg_file_model import THRESHOLD_DEFAULTS, clamp, RegfileModel, THRESHOLD_BIODATA
+from scoreboard import read_thresholds, scoreboard_check
+from functional_coverage import sample_threshold, sample_frame, report_coverage, sample_clamp
+
+
+@cocotb.test()
+async def idle_bus_after_reset(dut): 
+
+    """
+    Purpose: After reset and IDLE_CLKS of an idle bus, MISO is low and
+             spi_slave is in S_IDLE.
+    """
+
+    failures_before = await start_test(dut)
+
+    await ClockCycles(dut.clk, IDLE_CLKS)
+
+    miso_level = int(dut.MISO.value)
+    assert miso_level == 0, f"MISO = {miso_level} on an idle bus, expected 0"
+
+    dut_state = int(dut.u_spi_slave.spi_state.value)
+    assert dut_state == S_IDLE, f"SPI state = {dut_state} on an idle bus, expected {S_IDLE}"
+    
+    await check_sva(dut, failures_before)
+
+
+
+@cocotb.test()
+async def read_identity_register(dut): 
+
+    """
+    Purpose: Read PMIC_ID and VERSION in one burst. Both values are fixed by
+             reg_file's parameters, so this proves the command, turnaround
+             and burst-read path end to end. The command and turnaround
+             bytes must read back 0x00 (MISO is held low outside S_READ).
+    """
+    
+    failures_before = await start_test(dut)
+
+    command_byte = READ_FLAG|ADDR_PMIC_ID
+
+    read_frame = [command_byte, 0x00, 0x00,0x00]
+    result = await spi_transfer(dut, read_frame)
+    # Let CS_n's rise pass the input filter and reach spi_slave before the
+    # checks, so the end-of-transaction assertions and covers are evaluated.
+    await ClockCycles(dut.clk, IDLE_CLKS)
+
+    assert result[0] == 0x00, f"Command byte answer should be 0x00, read {result[0]:#04x}"
+    assert result[1] == 0x00, f"Turnaround byte answer should be 0x00, read {result[1]:#04x}"
+    assert result[2] == PMIC_ID, f"PMIC_ID value read as {result[2]:#04x}, should be {PMIC_ID:#04x}"
+    assert result[3] == VERSION_ID, f"VERSION_ID value read as {result[3]:#04x}, should be {VERSION_ID:#04x}"
+
+    await check_sva(dut, failures_before)
+
+    
+@cocotb.test()
+async def crc8_model_check(dut):
+
+    """
+    Purpose: Check the CRC model itself: the published CRC-8/SMBUS check
+             value (0xF4 for "123456789"), and the zero-remainder property
+             spi_slave relies on - a message followed by its own CRC divides
+             to zero. Does not use the DUT.
+    """
+
+    # the standard check message, ASCII "123456789"
+    send_message = list(range(0x31,0x3A))
+    crc = crc8(send_message)
+    assert crc==0xF4, f"The crc value received for 123456789 is {crc:#04x}, whereas it should be 0xF4"
+    
+    # message followed by its own CRC: the remainder must be zero
+    appended_message = send_message + [crc]
+    crc_zero = crc8(appended_message)
+    assert crc_zero == 0, f"The crc value of the message + its crc is {crc_zero:#04x}, it should be 0"
+    
+@cocotb.test()
+async def write_scratch_read_back(dut):
+    """
+    Purpose: Write SCRATCH and read it back. A correct readback proves the
+             whole write path: command, data, CRC, integrity_OK and the commit
+             in reg_file.
+    """
+
+    failures_before = await start_test(dut)
+
+    scratch_value = 0x5A
+    
+    await spi_write(dut, ADDR_SCRATCH, [scratch_value])
+
+    read_data = await spi_read (dut, ADDR_SCRATCH, 1)
+
+    assert read_data[0] == scratch_value, f"Data sent was {scratch_value:#04x}, received is: {read_data[0]:#04x}"
+
+    # Let CS_n's rise pass the input filter and reach spi_slave before the
+    # checks, so the end-of-transaction assertions and covers are evaluated.
+    await ClockCycles(dut.clk, IDLE_CLKS)
+    await check_sva(dut, failures_before)
+
+    
+@cocotb.test()
+async def bad_crc_write_rejected(dut):
+    """
+    Purpose: A good SCRATCH write, then one with a corrupted CRC. The bad
+             write must be discarded (SCRATCH keeps the good value) and the
+             bus-error counter must rise by exactly one.
+    """
+
+    failures_before = await start_test(dut)
+
+    scratch_value = 0x5A
+    bad_value = 0xA5
+
+    bus_error_count_initial_list = await spi_read(dut, ADDR_BUS_ERR_L, 2)
+   
+    await spi_write(dut, ADDR_SCRATCH, [scratch_value])
+    good_read_data = await spi_read (dut, ADDR_SCRATCH, 1)
+    assert good_read_data[0] == scratch_value, f"Read returned {good_read_data[0]:#04x} on writing {scratch_value:#04x} even with good crc"
+    
+    
+    await spi_write(dut, ADDR_SCRATCH, [bad_value], corrupt_crc=True)
+    bad_read_data = await spi_read(dut, ADDR_SCRATCH, 1)
+    assert bad_read_data[0] == scratch_value, f"Sent bad data {bad_value:#04x}, reg_file allowed it to be written"
+
+
+    bus_error_count_final_list = await spi_read(dut, ADDR_BUS_ERR_L, 2)
+    await ClockCycles(dut.clk, IDLE_CLKS)  
+
+    errors_before = (bus_error_count_initial_list[1] << 8) | bus_error_count_initial_list[0]
+    errors_after  = (bus_error_count_final_list[1] << 8) | bus_error_count_final_list[0] 
+    assert errors_after - errors_before == 1, f"The bus_error rose by {int(errors_after-errors_before)}, after sending one bad-CRC byte"
+
+    await check_sva(dut, failures_before)
+
+@cocotb.test()
+async def thresholds_reset_defaults(dut):
+    """
+    Purpose: After reset, every threshold (bank 0x50-0x5A) reads back its
+             reset default.
+    """
+
+    failures_before = await start_test(dut)
+    read_back = await read_thresholds(dut)
+
+    for name, expected in THRESHOLD_DEFAULTS.items():
+        actual = read_back[name]
+        assert actual == expected, f"{name}: read {actual}, expected {expected}"
+
+    await check_sva(dut,failures_before)
+    
+@cocotb.test()
+async def clamp_model_check(dut):
+    """
+    Purpose: Checks the clamp model against values worked out by hand from
+             pmic_types_pkg, independent of THRESHOLD_BIODATA - so a wrong
+             entry in the table fails here. Covers below, inside, at and above
+             a bound, a minimum other than 1, and the largest raw value each
+             register width can carry (0xFF, 0xFFFFFF). Does not use the DUT.
+    """
+
+    # (register, raw value written, expected value after clamp)
+
+    clamp_cases = [
+        ("trip_run",         0,        1),
+        ("trip_run",         10,       10),
+        ("trip_run",         0xFF,     16),        # WINDOW_RUN
+
+        ("trip_ss",          0,        1),
+        ("trip_ss",          20,       20),
+        ("trip_ss",          0xFF,     32),        # WINDOW_SS
+
+        ("max_strikes",      0,        1),
+        ("max_strikes",      2,        2),
+        ("max_strikes",      0xFF,     3),         # MAX_STRIKES_DEFAULT: downward only
+
+        ("max_on_limit",     5,        12),        # MIN_ON_COUNTS: 240 ns -> 12 clks
+        ("max_on_limit",     50,       50),
+        ("max_on_limit",     83,       83),        # exactly at the ceiling
+        ("max_on_limit",     0xFF,     83),        # MAX_ON_COUNTS_DEFAULT: downward only
+
+        ("hiccup_base",      0,        50000),     # 1 ms
+        ("hiccup_base",      250000,   250000),    # the 5 ms default
+        ("hiccup_base",      0xFFFFFF, 1000000),   # 20 ms
+
+        ("cycles_per_step",  0,        1),
+        ("cycles_per_step",  16,       16),
+        ("cycles_per_step",  0xFF,     64),        # CYCLES_PER_STEP_MAX
+
+        ("clean_run_target", 1,        45000),     # 100 ms of 450 kHz cycles
+        ("clean_run_target", 450000,   450000),    # the 1 s default
+        ("clean_run_target", 0xFFFFFF, 524287),    # 2^19 - 1, the 19-bit width
+    ]
+
+    for name, raw_value, expected in clamp_cases:
+        result = clamp(name, raw_value)
+        assert result == expected, f"clamp({name}, {raw_value}) gave {result}, expected {expected}"
+        
+
+
+@cocotb.test()
+async def scratch_through_model(dut):
+
+    """
+    Purpose: Drives SCRATCH and the bus-error counter through the register
+             model - one good write, one bad-CRC write - and compares the DUT
+             against the model's prediction. No expected value is typed in:
+             the test states what it did, the model states what should have
+             happened, and the DUT is checked against the model.
+    """
+
+    failures_before = await start_test(dut)
+
+    # the model starts from reset, like the DUT start_test just reset
+    model = RegfileModel()
+
+    # good_value / bad_value: differ from each other and from SCRATCH's reset
+    # value 0x00, so neither a rejected write nor a stuck register can pass
+    good_value = 0x5A
+    bad_value  = 0xA5
+
+    # Good write: do it on the bus, then tell the model the same thing.
+    await spi_write(dut, ADDR_SCRATCH, [good_value])
+    model.apply_write(ADDR_SCRATCH, [good_value])
+
+    # Bad-CRC write: the DUT must discard it; the model predicts that too.
+    await spi_write(dut, ADDR_SCRATCH, [bad_value], corrupt_crc=True)
+    model.apply_write(ADDR_SCRATCH, [bad_value], crc_ok=False)
+
+    # SCRATCH and the bus-error counter are both in the scoreboard's readback
+    await scoreboard_check(dut, model)
+
+    await check_sva(dut, failures_before)
+    
+@cocotb.test()
+async def threshold_writes_through_model(dut):
+
+    """
+    Purpose: Walks the threshold write rules as a sequence of scenarios on one
+             DUT and one model: the write key, the S_OFF gate, the multi-byte
+             rule, all-or-nothing rejection, the clamp, and CRC discard. Rows
+             run in order and state carries between them. After each row the
+             scoreboard compares every register against the model, so the test
+             asserts nothing by hand.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    key = WRITE_KEY
+
+    # hiccup_default_bytes: 250000 (the 5 ms default) as three bytes, low first
+    hiccup_default_bytes = [0x90, 0xD0, 0x03]
+
+    # Row 6 and row 7: the same frame, run in S_RUN and then in S_OFF. It passes
+    # through every live threshold and hiccup_base on its way to cycles_per_step.
+    through_cycles_frame = [key, 9, 20, 2, 60] + hiccup_default_bytes + [32]
+
+    # (description, sup_state, start address, data bytes, crc_ok)
+    threshold_cases = [
+        ("key + trip_run",                  SUP_S_OFF, ADDR_WRITE_KEY, [key, 8],              True),
+        ("no key",                          SUP_S_OFF, ADDR_TRIP_RUN,  [10],                  True),
+        ("SCRATCH after a rejection",       SUP_S_OFF, ADDR_SCRATCH,   [0x77],                True),
+        ("wrong key value",                 SUP_S_OFF, ADDR_WRITE_KEY, [0x12, 10],            True),
+        ("live thresholds while running",   SUP_S_RUN, ADDR_WRITE_KEY, [key, 9, 20, 2, 60],   True),
+        ("cycles_per_step while running",   SUP_S_RUN, ADDR_WRITE_KEY, through_cycles_frame,  True),
+        ("same frame in S_OFF",             SUP_S_OFF, ADDR_WRITE_KEY, through_cycles_frame,  True),
+        ("partial hiccup_base",             SUP_S_OFF, ADDR_WRITE_KEY, [key, 12, 28, 3, 83, 0x50, 0xC3], True),
+        ("everything out of range",         SUP_S_OFF, ADDR_WRITE_KEY,
+                                            [key, 0xFF, 0xFF, 0xFF, 0x00,
+                                             0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF],             True),
+        ("key + trip_run, bad CRC",         SUP_S_OFF, ADDR_WRITE_KEY, [key, 5],              False),
+    ]
+
+    for description, state, address, data, crc_ok in threshold_cases:
+        dut._log.info(f"threshold row: {description}")
+
+        set_sup_state(dut, model, state)
+
+        await spi_write(dut, address, data, corrupt_crc=not crc_ok)
+        model.apply_write(address, data, crc_ok=crc_ok)
+
+        await scoreboard_check(dut, model)
+
+    await check_sva(dut, failures_before)
+
+@cocotb.test()
+async def bank_writeback_while_running(dut):
+
+    """
+    Purpose: The S_OFF gate refuses a CHANGE to hiccup_base, cycles_per_step
+             or clean_run_target outside S_OFF, not a write that passes
+             through them. Firmware reaches a threshold by rewriting the bank
+             from 0x4F upward, as read back; each row builds that frame from
+             the model's live values and checks every register afterwards:
+               - S_RUN, whole bank, trip_run changed: accepted
+               - S_RUN, whole bank, hiccup_base one count higher: rejected,
+                 trip_run's change with it (all or nothing)
+               - S_OFF, cycles_per_step set to its ceiling (64)
+               - S_RUN, cycles_per_step written raw 200, which would clamp to
+                 the live 64: still a change (raw is compared), rejected
+               - S_RUN, the frame cut inside hiccup_base, bytes unchanged:
+                 rejected as partial - that rule holds whatever the value
+               - S_SS and S_HICCUP, the bank written back unchanged: accepted,
+                 and write_rejected clears
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    def bank(**changes):
+        values = dict(model.thresholds)
+        values.update(changes)
+        data = [WRITE_KEY]
+        for name, info in THRESHOLD_BIODATA.items():
+            data += [(values[name] >> (8 * i)) & 0xFF for i in range(info["bytes"])]
+        return data
+
+    rows = [
+        ("running, trip_run changed",              SUP_S_RUN,    lambda: bank(trip_run=9),                          "writeback"),
+        ("running, hiccup_base + 1",               SUP_S_RUN,    lambda: bank(trip_run=7, hiccup_base=model.thresholds["hiccup_base"] + 1), "not_off"),
+        ("off, cycles_per_step to its ceiling",    SUP_S_OFF,    lambda: bank(cycles_per_step=64),                  "accepted"),
+        ("running, cycles_per_step raw 200 -> 64", SUP_S_RUN,    lambda: bank(cycles_per_step=200),                 "not_off"),
+        ("running, cut inside hiccup_base",        SUP_S_RUN,    lambda: bank()[:6],                                "partial"),
+        ("soft start, unchanged bank",             SUP_S_SS,     lambda: bank(),                                    "writeback"),
+        ("hiccup, unchanged bank",                 SUP_S_HICCUP, lambda: bank(),                                    "writeback"),
+    ]
+
+    for description, state, frame, wanted in rows:
+        dut._log.info(f"write-back row: {description}")
+        set_sup_state(dut, model, state)
+        data = frame()
+        await spi_write(dut, ADDR_WRITE_KEY, data)
+        reason = model.apply_write(ADDR_WRITE_KEY, data)
+        assert reason == wanted, f"{description}: model decided {reason}, the row expects {wanted}"
+        await scoreboard_check(dut, model)
+
+    await check_sva(dut, failures_before)
+
+@cocotb.test()
+async def control_writes_through_model(dut):
+
+    """
+    Purpose: Walks the host enable path as a sequence of scenarios on one DUT
+             and one model: enable needs no key, disable needs the disable key
+             in the same frame, a disable without it is ignored, a bad CRC
+             discards a disable, the physical switch overrides the veto, and a
+             CONTROL write commits independently of a rejected threshold write
+             in the same frame. The scoreboard compares every register after
+             each row.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    # unmapped_gap: the 13 bytes for 0x42..0x4E, between CONTROL and the write
+    # key. Writes there are ignored, so a frame can run from DISABLE_KEY into
+    # the threshold bank.
+    unmapped_gap = [0x00] * 13
+
+    # (description, start address, data bytes, crc_ok)
+    # address None = pulse the physical switch instead of a bus write
+    control_cases = [
+        ("enable while already enabled",        ADDR_CONTROL,     [0x01],              True),
+        ("disable without key: ignored",        ADDR_CONTROL,     [0x00],              True),
+        ("wrong disable key: ignored",          ADDR_DISABLE_KEY, [0x12, 0x00],        True),
+        ("keyed disable",                       ADDR_DISABLE_KEY, [DISABLE_KEY, 0x00], True),
+        ("enable needs no key",                 ADDR_CONTROL,     [0x01],              True),
+        ("keyed disable, bad CRC: discarded",   ADDR_DISABLE_KEY, [DISABLE_KEY, 0x00], False),
+        ("keyed disable again",                 ADDR_DISABLE_KEY, [DISABLE_KEY, 0x00], True),
+        ("physical switch overrides the veto",  None,             None,                True),
+        # key + disable, then the gap, a WRONG write key at 0x4F and trip_run:
+        # the threshold is rejected, the disable still commits
+        ("disable + rejected threshold, one frame",
+                                                ADDR_DISABLE_KEY,
+                                                [DISABLE_KEY, 0x00] + unmapped_gap + [0x00, 7],
+                                                                                       True),
+        ("key then enable: enable wins",        ADDR_DISABLE_KEY, [DISABLE_KEY, 0x01], True),
+    ]
+
+    for description, address, data, crc_ok in control_cases:
+        dut._log.info(f"control row: {description}")
+
+        if address is None:
+            await pulse_switch_rise(dut, model)
+        else:
+            await spi_write(dut, address, data, corrupt_crc=not crc_ok)
+            model.apply_write(address, data, crc_ok=crc_ok)
+
+        await scoreboard_check(dut, model)
+
+    await check_sva(dut, failures_before)
+    
+    
+
+@cocotb.test()
+async def watchdog_through_model(dut):
+
+    """
+    Purpose: Walks the bus-silence watchdog through the model: a keyed disable
+             holds the veto; a valid write (SCRATCH heartbeat) extends it; reads
+             and a bad-CRC write do not; after WD_TIMEOUT_MS of silence the veto
+             is released and wd_restored set; a fresh keyed disable clears
+             wd_restored; and the timeout is measured correctly across the
+             24-bit timestamp wrap. The scoreboard checks every register after
+             every step.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    async def host_write(description, address, data, crc_ok=True):
+        dut._log.info(f"watchdog step: {description}")
+        await spi_write(dut, address, data, corrupt_crc=not crc_ok)
+        model.apply_write(address, data, crc_ok=crc_ok)
+        await scoreboard_check(dut, model)
+
+    async def time_passes(description, new_timestamp_ms):
+        dut._log.info(f"watchdog step: {description} (timestamp_ms = {new_timestamp_ms})")
+        await set_timestamp(dut, model, new_timestamp_ms)
+        await scoreboard_check(dut, model)
+
+    keyed_disable = [DISABLE_KEY, 0x00]
+
+    # ---- the veto, extended by a heartbeat, then released by silence ----
+    t_disable = 1000
+    await time_passes("clock running, converter enabled", t_disable)
+    await host_write("keyed disable: veto held", ADDR_DISABLE_KEY, keyed_disable)
+    await time_passes("1 ms short of the timeout", t_disable + WD_TIMEOUT_MS - 1)
+
+    t_heartbeat = t_disable + WD_TIMEOUT_MS - 1
+    await host_write("SCRATCH heartbeat re-marks the watchdog", ADDR_SCRATCH, [0x11])
+    await time_passes("heartbeat extended the veto", t_heartbeat + WD_TIMEOUT_MS - 1)
+
+    # scoreboard_check has been READING throughout - reads must not extend it
+    await time_passes("reads alone: veto released", t_heartbeat + WD_TIMEOUT_MS)
+
+    # ---- a bad-CRC heartbeat is not proof of life ----
+    t_second = t_heartbeat + WD_TIMEOUT_MS
+    await host_write("fresh keyed disable clears wd_restored", ADDR_DISABLE_KEY, keyed_disable)
+    await host_write("bad-CRC heartbeat", ADDR_SCRATCH, [0x22], crc_ok=False)
+    await time_passes("bad heartbeat did not extend: released", t_second + WD_TIMEOUT_MS)
+
+    # ---- the 24-bit wrap ----
+    t_wrap = 0xFFFF00
+    await time_passes("counter just below the wrap", t_wrap)
+    await host_write("keyed disable near the wrap", ADDR_DISABLE_KEY, keyed_disable)
+    await time_passes("across the wrap, 1 ms short", (t_wrap + WD_TIMEOUT_MS - 1) & TIMESTAMP_MASK)
+    await time_passes("across the wrap: released",   (t_wrap + WD_TIMEOUT_MS)     & TIMESTAMP_MASK)
+
+    await check_sva(dut, failures_before)
+
+@cocotb.test()
+async def telemetry_through_model(dut):
+
+    """
+    Purpose: Drives every reg_file status input to two distinct patterns -
+             one, then its complement - and lets the scoreboard compare the
+             whole telemetry block 0x10-0x20 against the model's map. Proves
+             each input reaches the right address and bit position, with no
+             two sources swapped (complementary patterns make every bit
+             change between the two checks).
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    # (port, value in pattern A, value in pattern B); each fits its port width
+    patterns = [
+        ("PGOOD",                  1,        0),
+        ("latch_stat_sync_db",     0,        1),
+        ("en_from_switch_sync_db", 1,        0),
+        ("CP_sync",                1,        0),
+        ("OTP_sync_db",            0,        1),
+        ("UVLO_sync_db",           1,        0),
+        ("strike_level",           2,        1),         # 2 bits
+        ("duty_count",             0x5A,     0xA5),
+        ("prev_period",            0xA5,     0x5A),
+        ("fault_count_run",        0x15,     0x0A),      # 5 bits
+        ("fault_count_ss",         0x2A,     0x15),      # 6 bits
+        ("fault_reg",              0x13,     0x0C),      # 5 bits
+        ("fault_time",             0x123456, 0xEDCBA9),  # 24 bits
+    ]
+
+    for pattern_index, sup_state, timestamp in [(1, SUP_S_RUN, 0xABCDEF), (2, SUP_S_OFF, 0x543210)]:
+        dut._log.info(f"telemetry pattern {'A' if pattern_index == 1 else 'B'}")
+        for port_name, value_a, value_b in patterns:
+            set_status_input(dut, model, port_name, value_a if pattern_index == 1 else value_b)
+        set_sup_state(dut, model, sup_state)
+        await set_timestamp(dut, model, timestamp)
+        await scoreboard_check(dut, model)
+
+    await check_sva(dut, failures_before)
+
+@cocotb.test()
+async def timestamp_coherent_across_carry(dut):
+
+    """
+    Purpose: Proves the read snapshot (contract F5): timestamp_ms ticks from
+             0x00FFFF to 0x010000 in the MIDDLE of a burst read of 0x18-0x1A.
+             Without the snapshot the bytes would stitch old and new values
+             into 0x0100FF - 65 seconds adrift. With it, the burst returns the
+             value held when the read began.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    await set_timestamp(dut, model, 0x00FFFF)
+    expected = model.predict_reads(ADDR_TIME_0, 3)     # predicted at the read's start
+
+    async def tick_mid_burst():
+        # wait for the first data byte to be clocked out, then roll the counter over
+        await RisingEdge(dut.spi_rd_byte_done)
+        await FallingEdge(dut.clk)
+        dut.timestamp_ms.value = 0x010000
+
+    cocotb.start_soon(tick_mid_burst())
+    time_read = await spi_read(dut, ADDR_TIME_0, 3)
+
+    assert time_read == expected, \
+        f"timestamp burst: DUT {[hex(b) for b in time_read]}, snapshot {[hex(b) for b in expected]}"
+
+    # the tick really happened: bring the model up to date and check everything
+    model.advance_time(0x010000)
+    await scoreboard_check(dut, model)
+    await check_sva(dut, failures_before)
+
+@cocotb.test()
+async def fault_record_clear_pulse(dut):
+
+    """
+    Purpose: Proves the fault-record clear end to end (contract F6): a read
+             that stops before 0x20 produces no fault_reg_read_done pulse, a
+             read covering 0x20 produces exactly one, a one-byte read of 0x20
+             alone produces one, and a WRITE passing through 0x20 produces none.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    pulse_count = [0]      # a one-item list, so the watcher below can update it
+
+    async def count_clear_pulses():
+        while True:
+            await RisingEdge(dut.fault_reg_read_done)
+            pulse_count[0] = pulse_count[0] + 1
+
+    cocotb.start_soon(count_clear_pulses())
+
+    async def expect_pulses(description, action, expected):
+        before = pulse_count[0]
+        await action
+        await ClockCycles(dut.clk, IDLE_CLKS)
+        seen = pulse_count[0] - before
+        assert seen == expected, f"{description}: {seen} clear pulse(s), expected {expected}"
+
+    await expect_pulses("partial record 0x1D-0x1F",  spi_read(dut, ADDR_FAULT_CAUSE, 3), 0)
+    await expect_pulses("full record 0x1D-0x20",     spi_read(dut, ADDR_FAULT_CAUSE, 4), 1)
+    await expect_pulses("0x20 alone",                spi_read(dut, ADDR_FTIME_2, 1),     1)
+    await expect_pulses("write through 0x20",        spi_write(dut, ADDR_FAULT_CAUSE, [0, 0, 0, 0]), 0)
+    model.apply_write(ADDR_FAULT_CAUSE, [0, 0, 0, 0])   # read-only addresses: ignored, but a valid write
+
+    await scoreboard_check(dut, model)
+    await check_sva(dut, failures_before)
+
+
+
+
+
+@cocotb.test()
+async def random_walk(dut):
+
+    """
+    Purpose: Constrained-random traffic against the register model. Each event
+             is a weighted random choice of:
+               bus traffic   - a burst read (checked against the model as it
+                               happens), a SCRATCH write, a threshold frame
+                               from the write key (right key 80% of the time,
+                               1-11 threshold bytes), a CONTROL frame (keyed or
+                               plain), or an unconstrained write anywhere;
+               state events  - a random supervisor state, a random status
+                               input (within its width), a time step biased
+                               toward the 5000 ms watchdog boundary, or a pulse
+                               of the physical enable switch.
+             One write in ten carries a bad CRC; data values are biased toward
+             boundaries (0x00, 0x01, 0x7F, 0x80, 0xFE, 0xFF). The full
+             scoreboard runs every SCOREBOARD_EVERY events and at the end, and
+             a tally of the event kinds drawn is logged. Every run is
+             reproducible: the log's first line is the `make replay` command
+             for it. Under `make soak`, each event is also written to a CSV.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    # RANDOM_EVENTS: events per run; set RANDOM_EVENTS=<n> on the make line to change it
+    RANDOM_EVENTS = int(os.environ.get("RANDOM_EVENTS", "30"))
+    # SCOREBOARD_EVERY: run the full scoreboard after every N events, so a
+    #                   failure is pinned to the last N; set on the make line
+    SCOREBOARD_EVERY = int(os.environ.get("SCOREBOARD_EVERY", "10"))
+
+    dut._log.info(f"random_walk: {RANDOM_EVENTS} events - to replay this exact run: "
+                  f"make replay SEED={cocotb.RANDOM_SEED} EVENTS={RANDOM_EVENTS}")
+
+    # RANDOM_CSV: if set (by `make soak`), one CSV row per event recording the
+    #             event and the model state after it - for offline analysis
+    csv_path   = os.environ.get("RANDOM_CSV")
+    csv_file   = open(csv_path, "w", newline="") if csv_path else None
+    csv_writer = csv.writer(csv_file) if csv_file else None
+    if csv_writer:
+        csv_writer.writerow(["seed", "event", "kind", "note", "sup_state", "spi_enable",
+                             "wd_restored", "write_rejected", "bus_err_count",
+                             "timestamp_ms", "scratch"] + list(THRESHOLD_DEFAULTS))
+
+    EVENT_KINDS   = ["read", "scratch", "threshold", "control", "raw_write",
+                     "sup_state", "status", "time", "switch",
+                     "broken_write", "broken_read"]
+    EVENT_WEIGHTS = [25,     8,         20,          12,        15,
+                     7,           7,        7,      3,
+                     6,              3]
+
+    def biased_byte():
+        # half the time an edge value, the other half anything
+        if random.random() < 0.5:
+            return random.choice([0x00, 0x01, 0x7F, 0x80, 0xFE, 0xFF])
+        return random.randint(0x00, 0xFF)
+
+    def threshold_value(name):
+        # one of five regions of the register's range, equally likely - so
+        # in-range commits are as common as clamped ones
+        info = THRESHOLD_BIODATA[name]
+        low, high = info["min"], info["max"]
+        top = (1 << (8 * info["bytes"])) - 1          # largest value the bytes can carry
+        region = random.choice(["below", "at_min", "inside", "at_max", "above"])
+        if region == "below":
+            return random.randint(0, low - 1)
+        if region == "at_min":
+            return low
+        if region == "inside":
+            return random.randint(low, high)
+        if region == "at_max":
+            return high
+        return random.randint(high + 1, top)
+
+    def threshold_bank_bytes():
+        # all 11 bank bytes, 0x50..0x5A, one region-picked value per register,
+        # multi-byte registers low byte first (THRESHOLD_BIODATA is in address order)
+        bank = []
+        for name, info in THRESHOLD_BIODATA.items():
+            value = threshold_value(name)
+            bank += [(value >> (8 * i)) & 0xFF for i in range(info["bytes"])]
+        return bank
+
+    def bank_read_modify_write():
+        # what firmware actually sends: the bank as read back (the live,
+        # post-clamp values), with at most one register changed - a live
+        # threshold, an S_OFF-only one, or none at all
+        values = dict(model.thresholds)
+        change = random.choice(["live", "live", "off_only", "none"])
+        if change == "live":
+            name = random.choice([n for n, i in THRESHOLD_BIODATA.items() if not i["S_OFF_only"]])
+            values[name] = threshold_value(name)
+        elif change == "off_only":
+            name = random.choice([n for n, i in THRESHOLD_BIODATA.items() if i["S_OFF_only"]])
+            values[name] = threshold_value(name)
+        bank = []
+        for name, info in THRESHOLD_BIODATA.items():
+            bank += [(values[name] >> (8 * i)) & 0xFF for i in range(info["bytes"])]
+        return bank
+
+    async def random_write(address, data, half_period_ns):
+        crc_ok = random.random() < 0.9                    # 1 write in 10 is corrupted
+        await spi_write(dut, address, data, corrupt_crc=not crc_ok,
+                        half_period_ns=half_period_ns)
+        threshold_reason = model.apply_write(address, data, crc_ok=crc_ok)
+        # functional coverage, sampled from what the model just decided
+        sample_frame("clean" if crc_ok else "bad_crc")
+        if threshold_reason is not None:
+            sample_threshold(threshold_reason, model.sup_state)
+        for name, region in model.committed_regions:
+            sample_clamp(name, region)
+
+        return f"write @{address:#04x} {[hex(b) for b in data]} crc_ok={crc_ok} sck_half={half_period_ns}"
+
+    # STATUS_WIDTHS: width of each status input, so a random value always fits
+    STATUS_WIDTHS = {
+        "PGOOD": 1, "latch_stat_sync_db": 1, "en_from_switch_sync_db": 1,
+        "CP_sync": 1, "OTP_sync_db": 1, "UVLO_sync_db": 1,
+        "strike_level": 2, "duty_count": 8, "prev_period": 8,
+        "fault_count_run": 5, "fault_count_ss": 6, "fault_reg": 5, "fault_time": 24,
+    }
+
+    # timestamp: the time this test has driven so far; time events add to it
+    timestamp = 0
+    # event_counts: how many times each kind was drawn this run
+    event_counts = {kind: 0 for kind in EVENT_KINDS}
+
+    for event_number in range(1, RANDOM_EVENTS + 1):
+
+        random_event = random.choices(EVENT_KINDS, weights=EVENT_WEIGHTS)[0]
+        event_counts[random_event] = event_counts[random_event] + 1
+        half_period_ns = random.choice(SCK_HALF_PERIODS)
+
+        if random_event == "read":
+            rand_start_addr = random.randint(0x00, 0x7F)
+            rand_count      = random.randint(1, 16)
+
+            read_model_bytes = model.predict_reads(rand_start_addr, rand_count)   # before the read
+            read_dut_bytes   = await spi_read(dut, rand_start_addr, rand_count)
+
+            if read_dut_bytes != read_model_bytes:
+                # list only the addresses that differ, so a 16-byte burst is not a wall of hex
+                diffs = [f"{(rand_start_addr + i) & 0x7F:#04x}: DUT {d:#04x} model {m:#04x}"
+                         for i, (d, m) in enumerate(zip(read_dut_bytes, read_model_bytes))
+                         if d != m]
+                assert False, (f"event {event_number}: read @{rand_start_addr:#04x} x{rand_count} "
+                               f"mismatch at {len(diffs)} address(es):\n  " + "\n  ".join(diffs))
+            sample_frame("read")
+
+            note = f"read @{rand_start_addr:#04x} x{rand_count} -> {[hex(b) for b in read_dut_bytes]}"
+
+        elif random_event == "scratch":
+            note = await random_write(ADDR_SCRATCH, [random.randint(0x00, 0xFF)], half_period_ns)
+
+        elif random_event == "threshold":
+            # constrained shape: start at the write key so the first byte IS the key;
+            # right key 80% of the time, then 1-11 threshold bytes - fresh
+            # region-picked values, or (40%) a read-modify-write of the bank,
+            # usually the whole bank
+            key  = WRITE_KEY if random.random() < 0.8 else biased_byte()
+            if random.random() < 0.4:
+                length = 11 if random.random() < 0.7 else random.randint(1, 11)
+                data   = [key] + bank_read_modify_write()[:length]
+            else:
+                data   = [key] + threshold_bank_bytes()[:random.randint(1, 11)]
+            note = await random_write(ADDR_WRITE_KEY, data, half_period_ns)
+
+        elif random_event == "control":
+            control_byte = random.choice([0x00, 0x01])          # disable or enable
+            if random.random() < 0.5:
+                # keyed form: [disable key, CONTROL]; right key 70% of the time
+                key  = DISABLE_KEY if random.random() < 0.7 else biased_byte()
+                note = await random_write(ADDR_DISABLE_KEY, [key, control_byte], half_period_ns)
+            else:
+                # plain CONTROL write: an enable works, a disable is ignored
+                note = await random_write(ADDR_CONTROL, [control_byte], half_period_ns)
+
+        elif random_event == "raw_write":
+            # no constraint: anywhere, 1-8 bytes - read-only addresses, wraps past
+            # 0x7F, and the occasional accidental key all come from here
+            address = random.randint(0x00, 0x7F)
+            data    = [biased_byte() for _ in range(random.randint(1, 8))]
+            note    = await random_write(address, data, half_period_ns)
+
+        elif random_event == "sup_state":
+            # any supervisor state; outside S_OFF the S_OFF-only thresholds are refused
+            rand_state = random.choice([SUP_S_OFF, SUP_S_SS, SUP_S_RUN, SUP_S_HICCUP])
+            set_sup_state(dut, model, rand_state)
+            note = f"sup_state -> {rand_state}"
+
+        elif random_event == "status":
+            # one random status input, a random value that fits its width
+            rand_port  = random.choice(list(STATUS_WIDTHS))
+            rand_value = random.randint(0, (1 << STATUS_WIDTHS[rand_port]) - 1)
+            set_status_input(dut, model, rand_port, rand_value)
+            note = f"{rand_port} -> {rand_value:#x}"
+
+        elif random_event == "time":
+            # steps biased to land on the watchdog boundary, plus any jump
+            rand_step = random.choice([1, 100, WD_TIMEOUT_MS - 1, WD_TIMEOUT_MS,
+                                       WD_TIMEOUT_MS + 1, random.randint(0, 20000)])
+            timestamp = (timestamp + rand_step) & TIMESTAMP_MASK
+            await set_timestamp(dut, model, timestamp)
+            note = f"time +{rand_step} -> {timestamp}"
+
+        elif random_event == "switch":
+            # the physical enable switch: forces spi_enable high, overriding a veto
+            await pulse_switch_rise(dut, model)
+            note = "switch pulse"
+
+        elif random_event == "broken_write":
+            # a write the host ends badly: cut at a random bit, or stalled past
+            # the SCK timeout at a random bit. 0-4 data bytes, so short frames too
+            frame = build_write_frame(random.randint(0x00, 0x7F),
+                                      [biased_byte() for _ in range(random.randint(0, 4))])
+            total_bits = 8 * len(frame)
+            if random.random() < 0.5:
+                stop_after_bits, pause_after_bits = random.randint(0, total_bits - 1), None
+            else:
+                stop_after_bits, pause_after_bits = None, random.randint(0, total_bits)
+            await spi_transfer(dut, frame, half_period_ns=half_period_ns,
+                               stop_after_bits=stop_after_bits, pause_after_bits=pause_after_bits,
+                               pause_ns=SCK_PAUSE_NS if pause_after_bits is not None else 0)
+            ending = model.apply_frame(frame, bits_sent=stop_after_bits, dead_after_bits=pause_after_bits)
+            sample_frame(ending)
+            for name, region in model.committed_regions:   # a cut frame can still commit
+                sample_clamp(name, region)
+            note = (f"broken write {[hex(b) for b in frame]} cut={stop_after_bits} "
+                    f"stall={pause_after_bits} sck_half={half_period_ns}")
+
+        elif random_event == "broken_read":
+            # a read the host ends badly: cut or stalled anywhere, including
+            # during its command (which counts as an aborted write)
+            frame = [READ_FLAG | random.randint(0x00, 0x7F), 0x00] + [0x00] * random.randint(1, 8)
+            total_bits = 8 * len(frame)
+            if random.random() < 0.5:
+                stop_after_bits, pause_after_bits = random.randint(0, total_bits - 1), None
+            else:
+                stop_after_bits, pause_after_bits = None, random.randint(0, total_bits)
+            await spi_transfer(dut, frame, half_period_ns=half_period_ns,
+                               stop_after_bits=stop_after_bits, pause_after_bits=pause_after_bits,
+                               pause_ns=SCK_PAUSE_NS if pause_after_bits is not None else 0)
+            ending = model.apply_frame(frame, bits_sent=stop_after_bits, dead_after_bits=pause_after_bits)
+            sample_frame(ending)
+            note = (f"broken read @{frame[0] & 0x7F:#04x} cut={stop_after_bits} "
+                    f"stall={pause_after_bits} sck_half={half_period_ns}")
+
+        # one line per event: what happened, in order - the log a failure is read from
+        dut._log.info(f"event {event_number}: {random_event}: {note}")
+
+        if csv_writer:
+            csv_writer.writerow([cocotb.RANDOM_SEED, event_number, random_event, note,
+                                 model.sup_state, model.spi_enable, model.wd_restored,
+                                 model.write_rejected, model.bus_err_count,
+                                 model.timestamp_ms, model.scratch]
+                                + [model.thresholds[name] for name in THRESHOLD_DEFAULTS])
+            csv_file.flush()      # keep every row even if a later event fails the test
+
+        if event_number % SCOREBOARD_EVERY == 0:
+            dut._log.info(f"event {event_number}: scoreboard check")
+            await scoreboard_check(dut, model)
+
+    dut._log.info(f"random_walk: events drawn per kind: {event_counts}")
+    never_drawn = [kind for kind, count in event_counts.items() if count == 0]
+    if never_drawn:
+        dut._log.warning(f"random_walk: never drawn this run: {never_drawn}")
+
+    if csv_file:
+        csv_file.close()
+
+    dut._log.info(f"random_walk: all {RANDOM_EVENTS} events done, final scoreboard check")
+    # covergroup report in the log; FCOV_XML (set by soak / cov_all and by
+    # sim/Makefile) also exports the database for merging across runs
+    report_coverage(dut._log, os.environ.get("FCOV_XML"))
+    await scoreboard_check(dut, model)
+    await check_sva(dut, failures_before)
+
+@cocotb.test()
+async def broken_frames_through_model(dut):
+
+    """
+    Purpose: Drives every way a host can end a frame badly, each checked by
+             the model and the scoreboard: commands cut short (after a read,
+             after a write, and a CS blip with no clocks), a write cut mid-byte
+             and on a byte boundary, a short [command][CRC] frame, SCK stalls
+             past the timeout in S_CMD / S_WRITE / after a whole frame / in
+             S_TURN / S_READ, a read stalled during its command, and a read
+             cut mid-byte. Writes that end badly must abort and count one bus
+             error; reads must change nothing. Ends with a clean write to show
+             the slave recovers. First exercise of spi_slave_sva's timeout
+             and abort properties.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    good_write = build_write_frame(ADDR_SCRATCH, [0x5A])          # 24 bits
+    short_frm  = build_write_frame(ADDR_SCRATCH, [])              # [command][CRC]: 16 bits
+    read_frm   = [READ_FLAG | ADDR_STATUS, 0x00, 0x00, 0x00]      # 32 bits
+
+    # (description, frame, stop_after_bits, pause_after_bits, scoreboard after?)
+    # the scoreboard READS, so it is skipped where the next row needs the
+    # previous completed command to have been a WRITE
+    broken_cases = [
+        ("clean write",                        good_write, None, None, False),
+        ("command cut after a write",          good_write, 5,    None, True),
+        ("clean read",                         read_frm,   None, None, False),
+        ("command cut after a read",           read_frm,   4,    None, True),
+        ("CS blip, no clocks",                 good_write, 0,    None, True),
+        ("write cut mid-byte",                 good_write, 13,   None, True),
+        ("write cut on a byte boundary",       good_write, 16,   None, True),
+        ("short frame [command][CRC]",         short_frm,  None, None, True),
+        ("SCK stall in S_CMD (write)",         good_write, None, 3,    True),
+        ("SCK stall in S_WRITE",               good_write, None, 12,   True),
+        ("SCK stall after the whole frame",    good_write, None, 24,   True),
+        ("SCK stall in S_TURN",                read_frm,   None, 12,   True),
+        ("SCK stall in S_READ",                read_frm,   None, 20,   True),
+        ("SCK stall in a read's command",      read_frm,   None, 3,    True),
+        ("read cut mid-byte",                  read_frm,   20,   None, True),
+        ("clean write: slave recovered",       build_write_frame(ADDR_SCRATCH, [0xC3]),
+                                                           None, None, True),
+    ]
+
+    for description, frame, stop_after_bits, pause_after_bits, check_after in broken_cases:
+        dut._log.info(f"broken-frame row: {description}")
+
+        await spi_transfer(dut, frame, stop_after_bits=stop_after_bits,
+                           pause_after_bits=pause_after_bits,
+                           pause_ns=SCK_PAUSE_NS if pause_after_bits is not None else 0)
+        model.apply_frame(frame, bits_sent=stop_after_bits, dead_after_bits=pause_after_bits)
+
+        if check_after:
+            await scoreboard_check(dut, model)
+
+    await check_sva(dut, failures_before)
+
+@cocotb.test()
+async def arm_key_lapses(dut):
+
+    """
+    Purpose: A key left armed lapses after 2^16 clocks. A frame from the
+             write key carries one more byte so the key is released to
+             reg_file (spi_slave strobes a byte only when the next one
+             completes), then
+             SCK stalls with CS low for ARM_LAPSE_NS (~1.4 ms, past the arm
+             timer). The slave also times out, so the frame ends in an abort.
+             Hits c_arm_lapse and exercises a_arm_timer_lapses_keys. Slow:
+             about 1.4 ms of simulated time.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    frame = build_write_frame(ADDR_WRITE_KEY, [WRITE_KEY, 0x10])   # key, then trip_run
+    await spi_transfer(dut, frame, pause_after_bits=24, pause_ns=ARM_LAPSE_NS)
+    model.apply_frame(frame, dead_after_bits=24)
+
+    await scoreboard_check(dut, model)
+    await check_sva(dut, failures_before)
+
+
+@cocotb.test()
+async def bus_error_counter_saturates(dut):
+
+    """
+    Purpose: The bus-error counter holds at 0xFFFF instead of wrapping.
+             Rather than 65,535 aborts, the counter is deposited at
+             0xFFFE (model told the same), then two bad-CRC writes take it to
+             0xFFFF and try to go past it; the scoreboard checks the result.
+
+             A cocotb deposit is invisible to Verilator's $stable / $past
+             sampling, so a_bus_err_moves_only_on_abort does not fire on the
+             deposit; its ability to fail was confirmed separately, by moving
+             the count in the RTL without an abort. This test therefore
+             expects zero SVA failures and relies on the scoreboard and
+             a_bus_err_saturates.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    await FallingEdge(dut.clk)                       # never change state on a rising edge
+    dut.u_reg_file.bus_err_count.value = 0xFFFE
+    model.bus_err_count = 0xFFFE
+
+    for _ in range(2):
+        await spi_write(dut, ADDR_SCRATCH, [0x11], corrupt_crc=True)
+        model.apply_write(ADDR_SCRATCH, [0x11], crc_ok=False)
+
+    await scoreboard_check(dut, model)
+    await check_sva(dut, failures_before)
+
+
+# ==============================================================================
+# AI-written tests - gap closure: groups 1, 2, 3, 4 of the spi_slave gap decisions
+#
+# What this section holds: tests written by the gap-closure agent, not by the
+#                   designer. Everything above this block is the designer's
+#                   and is unchanged. Each test below closes one gap group
+#                   found by mutation testing of spi_slave, drives it through
+#                   the top-level pins only, and ends in check_sva like the
+#                   designer's tests:
+#                     group 1 - reset_mid_transaction: rst_n pulled in the
+#                               middle of a write, a read (MISO high), the
+#                               end-of-transaction pulses and S_DEAD, with
+#                               CS_n low at release; every output checked
+#                               during and after reset
+#                     group 2 - framing_corners: SCK pulses while CS_n is high,
+#                               a stall straight after CS_n falls, SCK stalled
+#                               HIGH, and frames longer than 15 bytes
+#                     group 3 - miso_first_bit_and_wdata: MISO sampled inside
+#                               the window between the turnaround's last
+#                               falling edge and the first read reload, and
+#                               wdata held until the first write strobe
+#                     group 4 - crc_remainder_top_bit: a bad CRC whose final
+#                               remainder is 0x80
+# ==============================================================================
+
+from cocotb.triggers import Timer
+
+from host_if_constants import S_CMD, S_DEAD, CLK_PERIOD_NS, SCK_HALF_PERIOD_NS, RESET_CLKS
+
+# ADDR_VERSION_ID: register-map version, one above PMIC_ID
+ADDR_VERSION_ID = ADDR_PMIC_ID + 1
+
+
+def ai_bits(byte_list):
+
+    """
+    Purpose: The bits of byte_list, MSB first, as one flat list - the same
+             order spi_transfer shifts them.
+    """
+    return [(byte >> bit_index) & 1 for byte in byte_list for bit_index in range(7, -1, -1)]
+
+
+async def ai_open_frame(dut):
+
+    """
+    Purpose: Start a hand-driven frame: align to a falling clk edge, then CS_n
+             low. Every later step is a multiple of the clk period, so SCK,
+             MOSI and CS_n never change on a rising edge.
+    """
+    await FallingEdge(dut.clk)
+    dut.CS_n.value = 0
+
+
+async def ai_send_bits(dut, bits, half_period_ns=SCK_HALF_PERIOD_NS):
+
+    """
+    Purpose: Clock bits out in Mode 0 with CS_n already low: MOSI set while
+             SCK is low, SCK high for a half period, SCK low for a half period.
+             Ends with SCK low.
+    """
+    for send_bit in bits:
+        dut.MOSI.value = send_bit
+        await Timer(half_period_ns, units="ns")
+        dut.SCK.value = 1
+        await Timer(half_period_ns, units="ns")
+        dut.SCK.value = 0
+
+
+async def ai_send_bits_until(dut, bits, signal, half_period_ns=SCK_HALF_PERIOD_NS):
+
+    """
+    Purpose: Like ai_send_bits, but looks at signal on every falling clk edge
+             and stops at once when it reads 1. Returns True if it did (SCK may
+             be high), False if every bit went out first. Lets a test catch a
+             one-clock pulse such as wr_en, or a level such as MISO.
+    """
+    steps = half_period_ns // CLK_PERIOD_NS
+    for send_bit in bits:
+        dut.MOSI.value = send_bit
+        for _ in range(steps):
+            await Timer(CLK_PERIOD_NS, units="ns")
+            if int(signal.value) == 1:
+                return True
+        dut.SCK.value = 1
+        for _ in range(steps):
+            await Timer(CLK_PERIOD_NS, units="ns")
+            if int(signal.value) == 1:
+                return True
+        dut.SCK.value = 0
+    return False
+
+
+async def ai_wait_high(dut, signal, label, limit_clks=200):
+
+    """
+    Purpose: Wait, on falling clk edges, until signal reads 1; fail with label
+             if it never does. Returns on a falling edge.
+    """
+    for _ in range(limit_clks):
+        await FallingEdge(dut.clk)
+        if int(signal.value) == 1:
+            return
+    assert False, f"{label}: signal never went high within {limit_clks} clocks"
+
+
+def ai_check_idle(dut, when):
+
+    """
+    Purpose: Every spi_slave output, as seen at the wrapper, is at its reset
+             value and spi_slave is in S_IDLE: MISO and its two sources, the
+             write port, the read handshakes, the end-of-transaction pulses
+             and the address.
+    """
+    levels = {
+        "MISO":             int(dut.MISO.value),
+        "sdio_out":         int(dut.sdio_out.value),
+        "sdio_oe":          int(dut.sdio_oe.value),
+        "spi_wr_en":        int(dut.spi_wr_en.value),
+        "spi_wdata":        int(dut.spi_wdata.value),
+        "spi_rd_first":     int(dut.spi_rd_first.value),
+        "spi_rd_byte_done": int(dut.spi_rd_byte_done.value),
+        "spi_integrity_ok": int(dut.spi_integrity_ok.value),
+        "spi_abort":        int(dut.spi_abort.value),
+        "spi_addr":         int(dut.spi_addr.value),
+    }
+    for name, level in levels.items():
+        assert level == 0, f"{when}: {name} = {level:#x}, expected 0"
+    state = int(dut.u_spi_slave.spi_state.value)
+    assert state == S_IDLE, f"{when}: spi_state = {state}, expected {S_IDLE}"
+
+
+async def ai_reset_cycle(dut, label):
+
+    """
+    Purpose: Pull rst_n low NOW (the caller is on a falling clk edge), with SCK
+             forced low so the bus is legal at release, check every output
+             straight after the fall, at the end of reset and on the first
+             clocks after release. CS_n is left as the caller had it.
+    """
+    dut.rst_n.value = 0
+    dut.SCK.value = 0
+    await Timer(1, units="ns")
+    ai_check_idle(dut, f"{label}: just after rst_n fell")
+
+    await ClockCycles(dut.clk, RESET_CLKS)
+    ai_check_idle(dut, f"{label}: end of reset")
+
+    await FallingEdge(dut.clk)
+    dut.rst_n.value = 1
+    await ClockCycles(dut.clk, 3)
+    ai_check_idle(dut, f"{label}: first clocks after release")
+
+
+async def ai_cs_low_aftermath(dut, label):
+
+    """
+    Purpose: After a reset released with CS_n still low: spi_slave must see a
+             fresh CS fall and enter S_CMD, and the host's CS_n rise must then
+             count as exactly one aborted (truncated) command. The register
+             model, fresh like the reset DUT, is compared with the scoreboard.
+    """
+    await ClockCycles(dut.clk, 40)
+    state = int(dut.u_spi_slave.spi_state.value)
+    assert state == S_CMD, f"{label}: spi_state = {state} with CS_n low after reset, expected {S_CMD}"
+
+    await FallingEdge(dut.clk)
+    dut.CS_n.value = 1
+    await ClockCycles(dut.clk, 40)
+
+    model = RegfileModel()
+    model.apply_frame(build_write_frame(ADDR_SCRATCH, [0x5A]), bits_sent=0)
+    await scoreboard_check(dut, model)
+
+
+async def ai_after_reset_cs_high(dut, label):
+
+    """
+    Purpose: After a reset released with CS_n high: nothing may have been
+             counted or committed, so a fresh model must match the DUT.
+    """
+    await ClockCycles(dut.clk, 40)
+    ai_check_idle(dut, f"{label}: settled after release")
+    await scoreboard_check(dut, RegfileModel())
+
+
+@cocotb.test()
+async def reset_mid_transaction(dut):
+
+    """
+    Purpose: Closes gap group 1. Until now reset was applied only at time zero
+             with the bus idle, so a reset branch that forgets a register was
+             never seen. Here rst_n is pulled in the middle of eight different
+             situations, each placed to catch a stale register:
+               - on the wr_en pulse of a write (wr_en, wdata); CS_n left low
+               - at the clock CS_n's rise reaches spi_slave, just before
+                 integrity_ok, and again on the integrity_ok pulse
+               - the same two points for txn_abort after a cut command
+               - in a read at a moment MISO is high (sdio_out and sdio_oe
+                 both 1); CS_n left low
+               - in S_DEAD after an SCK stall; CS_n left low
+               - mid-byte in a write; CS_n left low
+             Each time every output is checked during reset and after release
+             (a_outputs_idle_in_reset also watches during reset). With CS_n
+             low at release spi_slave must see a fresh CS fall (S_CMD) and the
+             later CS rise must abort exactly once; a stale edge-detect
+             register would fake a CS rise and a second abort, which the
+             scoreboard sees in the bus-error counter.
+    """
+    failures_before = await start_test(dut)
+
+    good_frame = build_write_frame(ADDR_SCRATCH, [0x5A, 0xA5])      # [cmd][5A][A5][crc]
+
+    # ---- 1. reset on the first wr_en pulse of a write ----
+    await ai_open_frame(dut)
+    seen = await ai_send_bits_until(dut, ai_bits(good_frame), dut.spi_wr_en)
+    assert seen, "write: no wr_en pulse while the frame was clocked in"
+    wdata_at_strobe = int(dut.spi_wdata.value)
+    assert wdata_at_strobe == 0x5A, f"write: wdata = {wdata_at_strobe:#04x} on the first strobe, expected 0x5a"
+    await ai_reset_cycle(dut, "reset on wr_en")
+    await ai_cs_low_aftermath(dut, "reset on wr_en")
+
+    # ---- 2. and 3. reset around integrity_ok ----
+    for point, signal_name in [("CS rise clock", "cs_n_filt"), ("integrity_ok pulse", "spi_integrity_ok")]:
+        await ai_open_frame(dut)
+        await ai_send_bits(dut, ai_bits(build_write_frame(ADDR_SCRATCH, [0x5A])))
+        await Timer(SCK_HALF_PERIOD_NS, units="ns")
+        dut.CS_n.value = 1
+        await ai_wait_high(dut, getattr(dut, signal_name), f"write, {point}")
+        await ai_reset_cycle(dut, f"reset at integrity: {point}")
+        await ai_after_reset_cs_high(dut, f"reset at integrity: {point}")
+
+    # ---- 4. and 5. reset around txn_abort (a command cut after 5 bits) ----
+    for point, signal_name in [("CS rise clock", "cs_n_filt"), ("txn_abort pulse", "spi_abort")]:
+        await ai_open_frame(dut)
+        await ai_send_bits(dut, ai_bits(good_frame)[:5])
+        await Timer(SCK_HALF_PERIOD_NS, units="ns")
+        dut.CS_n.value = 1
+        await ai_wait_high(dut, getattr(dut, signal_name), f"cut command, {point}")
+        await ai_reset_cycle(dut, f"reset at abort: {point}")
+        await ai_after_reset_cs_high(dut, f"reset at abort: {point}")
+
+    # ---- 6. reset in a read while MISO is high ----
+    # PMIC_ID is 0xB5, so its first data bit is 1: sdio_out and sdio_oe are
+    # both high once the first data bit is launched.
+    await ai_open_frame(dut)
+    seen = await ai_send_bits_until(dut, ai_bits([READ_FLAG | ADDR_PMIC_ID, 0x00, 0x00]), dut.MISO)
+    assert seen, "read: MISO never went high while PMIC_ID was clocked out"
+    assert int(dut.sdio_oe.value) == 1 and int(dut.sdio_out.value) == 1, "read: MISO high but sdio_oe/sdio_out are not both 1"
+    await ai_reset_cycle(dut, "reset in a read, MISO high")
+    await ai_cs_low_aftermath(dut, "reset in a read, MISO high")
+
+    # ---- 7. reset in S_DEAD (SCK stalled past the timeout) ----
+    await ai_open_frame(dut)
+    await ai_send_bits(dut, ai_bits(good_frame)[:3])
+    await Timer(SCK_PAUSE_NS, units="ns")
+    dead_state = int(dut.u_spi_slave.spi_state.value)
+    assert dead_state == S_DEAD, f"stall: spi_state = {dead_state} after the SCK timeout, expected {S_DEAD}"
+    await ai_reset_cycle(dut, "reset in S_DEAD")
+    await ai_cs_low_aftermath(dut, "reset in S_DEAD")
+
+    # ---- 8. reset in the middle of a write byte ----
+    await ai_open_frame(dut)
+    await ai_send_bits(dut, ai_bits(good_frame)[:13])
+    await ai_reset_cycle(dut, "reset mid-byte in a write")
+    await ai_cs_low_aftermath(dut, "reset mid-byte in a write")
+
+    await check_sva(dut, failures_before)
+
+
+async def ai_sck_pulses_cs_high(dut, count):
+
+    """
+    Purpose: count full SCK pulses while CS_n is high, MOSI held high so a
+             stray shift register would fill with ones, then MOSI back low.
+             SCK ends low. CS_n is not touched.
+    """
+    await FallingEdge(dut.clk)
+    dut.MOSI.value = 1
+    for _ in range(count):
+        await Timer(SCK_HALF_PERIOD_NS, units="ns")
+        dut.SCK.value = 1
+        await Timer(SCK_HALF_PERIOD_NS, units="ns")
+        dut.SCK.value = 0
+    await Timer(SCK_HALF_PERIOD_NS, units="ns")
+    dut.MOSI.value = 0
+
+
+async def ai_transfer_high_stall(dut, frame, stall_bit):
+
+    """
+    Purpose: Send frame like spi_transfer, but stretch the HIGH phase of bit
+             number stall_bit to SCK_PAUSE_NS - SCK stalled high, the case
+             spi_transfer's low stalls never reach - then carry on to the end
+             and raise CS_n.
+    """
+    await ai_open_frame(dut)
+    for bit_number, send_bit in enumerate(ai_bits(frame)):
+        dut.MOSI.value = send_bit
+        await Timer(SCK_HALF_PERIOD_NS, units="ns")
+        dut.SCK.value = 1
+        if bit_number == stall_bit:
+            await Timer(SCK_PAUSE_NS, units="ns")
+        await Timer(SCK_HALF_PERIOD_NS, units="ns")
+        dut.SCK.value = 0
+    await Timer(SCK_HALF_PERIOD_NS, units="ns")
+    dut.CS_n.value = 1
+    await Timer(SCK_HALF_PERIOD_NS, units="ns")
+
+
+@cocotb.test()
+async def framing_corners(dut):
+
+    """
+    Purpose: Closes gap group 2, the framing corners the suite never drove:
+               - SCK pulses while CS_n is high (3, 5 and 7, so every bit
+                 position is hit), then a long quiet CS-high wait, then a
+                 normal write that must frame from bit 0. A bit or byte count
+                 not cleared at CS fall misframes it.
+               - an SCK stall straight after CS_n falls, with no SCK edge yet:
+                 the timeout is measured from CS fall and a_dead_entered_at_
+                 boundary checks it to the clock.
+               - SCK stalled HIGH in S_CMD, S_WRITE, S_TURN and S_READ: the
+                 idle timeout is re-armed by SCK EDGES, not by SCK being high,
+                 so each stall must still end in S_DEAD (a_silence_forces_dead).
+               - frames longer than 15 bytes: a write of 16, 17 and 18 bytes
+                 in total, whose byte count must saturate rather than wrap to
+                 a value that looks like a short frame (and abort), and a read
+                 of 20 bytes.
+             The register model decides every outcome; the scoreboard checks
+             them. An SCK edge on the same clock as a CS edge is not driven:
+             a_cs_moves_with_sck_low makes it an input-contract violation.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    good_write = build_write_frame(ADDR_SCRATCH, [0x3C])        # 24 bits
+    read_frame = [READ_FLAG | ADDR_STATUS, 0x00, 0x00, 0x00]    # 32 bits
+
+    # ---- SCK activity while CS_n is high ----
+    for pulses in (3, 5, 7):
+        dut._log.info(f"framing corner: {pulses} SCK pulses with CS_n high")
+        await ai_sck_pulses_cs_high(dut, pulses)
+        await ClockCycles(dut.clk, 2 * SCK_PAUSE_NS // CLK_PERIOD_NS)
+        await spi_write(dut, ADDR_SCRATCH, [0x3C + pulses])
+        model.apply_write(ADDR_SCRATCH, [0x3C + pulses])
+        await scoreboard_check(dut, model)
+
+    # ---- a stall straight after CS_n falls ----
+    dut._log.info("framing corner: stall right after CS_n falls")
+    await spi_transfer(dut, good_write, pause_after_bits=0, pause_ns=SCK_PAUSE_NS)
+    model.apply_frame(good_write, dead_after_bits=0)
+    await scoreboard_check(dut, model)
+
+    # ---- SCK stalled high ----
+    # (description, frame, the bit whose high phase is stretched)
+    high_stalls = [
+        ("SCK stalled high in S_CMD",   good_write, 3),
+        ("SCK stalled high in S_WRITE", good_write, 12),
+        ("SCK stalled high in S_TURN",  read_frame, 12),
+        ("SCK stalled high in S_READ",  read_frame, 20),
+    ]
+    for description, frame, stall_bit in high_stalls:
+        dut._log.info(f"framing corner: {description}")
+        await ai_transfer_high_stall(dut, frame, stall_bit)
+        model.apply_frame(frame, dead_after_bits=stall_bit)
+        await scoreboard_check(dut, model)
+
+    # ---- frames longer than 15 bytes ----
+    # data length 14, 15, 16 -> 16, 17, 18 bytes with command and CRC; the
+    # bytes after SCRATCH land on addresses the model knows to ignore or keep
+    for data_length in (14, 15, 16):
+        dut._log.info(f"framing corner: write of {data_length + 2} bytes")
+        long_data = [0x60 + data_length] + [0x00] * (data_length - 1)
+        await spi_write(dut, ADDR_SCRATCH, long_data)
+        model.apply_write(ADDR_SCRATCH, long_data)
+        await scoreboard_check(dut, model)
+
+    dut._log.info("framing corner: read of 20 bytes")
+    long_expected = model.predict_reads(ADDR_PMIC_ID, 20)
+    long_read = await spi_read(dut, ADDR_PMIC_ID, 20)
+    assert long_read == long_expected, \
+        f"20-byte read: DUT {[hex(b) for b in long_read]}, model {[hex(b) for b in long_expected]}"
+
+    await check_sva(dut, failures_before)
+
+
+async def ai_read_probe(dut, address, data_bits=8, half_period_ns=SCK_HALF_PERIOD_NS):
+
+    """
+    Purpose: A read driven bit by bit, sampling MISO twice as often as
+             spi_transfer. Besides the usual sample on each rising edge, it
+             samples MISO 4/5 of a half period AFTER the rising edge of the
+             turnaround byte's last bit. By then spi_slave has entered S_READ
+             and sdio_oe is high, but the first falling edge of S_READ has not
+             yet come, so MISO still carries the MSB loaded at the turnaround's
+             last fall. data_bits sets how many data bits are clocked (a read
+             cut short leaves tx_shift part-shifted). Returns
+             (window, turnaround_levels, data_byte): MISO in that window, MISO
+             at the same point of the other turnaround bits, and the data
+             sampled on rising edges.
+    """
+    bits = ai_bits([READ_FLAG | address, 0x00]) + [0] * data_bits
+    window_delay = half_period_ns * 4 // 5
+
+    await ai_open_frame(dut)
+
+    window = None
+    turnaround_levels = []
+    data_byte = 0
+    for bit_number, send_bit in enumerate(bits):
+        dut.MOSI.value = send_bit
+        await Timer(half_period_ns, units="ns")
+        dut.SCK.value = 1
+        if bit_number >= 16:
+            data_byte = (data_byte << 1) | int(dut.MISO.value)
+        if 8 <= bit_number <= 15:
+            await Timer(window_delay, units="ns")
+            if bit_number == 15:
+                window = int(dut.MISO.value)
+            else:
+                turnaround_levels.append(int(dut.MISO.value))
+            await Timer(half_period_ns - window_delay, units="ns")
+        else:
+            await Timer(half_period_ns, units="ns")
+        dut.SCK.value = 0
+
+    await Timer(half_period_ns, units="ns")
+    dut.CS_n.value = 1
+    await Timer(half_period_ns, units="ns")
+
+    return window, turnaround_levels, data_byte
+
+
+@cocotb.test()
+async def miso_first_bit_and_wdata(dut):
+
+    """
+    Purpose: Closes gap group 3. The first read data bit is loaded onto MISO at
+             the last falling edge of the turnaround byte and reloaded at the
+             first falling edge of S_READ, so no ordinary read ever shows the
+             first load: spi_transfer samples MISO only on rising edges, after
+             the reload. ai_read_probe samples inside the window between the
+             two. Reads where the first bit differs from the old MISO level,
+             from the old tx_shift (after a cut read of 0xFF) and from bit 6
+             of the register (0xB5 has 1,0; SCRATCH 0x40 has 0,1) are probed;
+             every turnaround bit must read 0.
+
+             The second half checks wdata outside wr_en: after reset wdata
+             holds 0 and a write must not move it before its first strobe.
+    """
+    failures_before = await start_test(dut)
+
+    # ---- wdata holds its reset value until the first strobe ----
+    wdata_moved = []          # wdata values seen non-zero before the first strobe
+    strobes_seen = [0]        # a one-item list, so the watcher below can update it
+
+    async def watch_wdata():
+        while True:
+            await FallingEdge(dut.clk)
+            if int(dut.spi_wr_en.value) == 1:
+                strobes_seen[0] = strobes_seen[0] + 1
+            if strobes_seen[0] == 0 and int(dut.spi_wdata.value) != 0:
+                wdata_moved.append(int(dut.spi_wdata.value))
+
+    cocotb.start_soon(watch_wdata())
+    await spi_write(dut, ADDR_SCRATCH, [0x5A, 0xA5])
+    await ClockCycles(dut.clk, IDLE_CLKS)
+    assert strobes_seen[0] > 0, "write: no wr_en strobe seen"
+    assert not wdata_moved, f"wdata moved to {[hex(v) for v in wdata_moved]} before the first wr_en strobe"
+
+    # ---- MISO in the first-bit window ----
+    # (description, address, bits to clock after the turnaround, expected register value)
+    async def probe(description, address, data_bits, expected_value):
+        window, turnaround_levels, data_byte = await ai_read_probe(dut, address, data_bits)
+        dut._log.info(f"MISO window probe: {description}: window={window} data={data_byte:#04x}")
+        assert turnaround_levels == [0] * 7, f"{description}: MISO in the turnaround byte read {turnaround_levels}, expected all 0"
+        assert window == (expected_value >> 7) & 1, \
+            f"{description}: MISO in the first-bit window = {window}, expected {(expected_value >> 7) & 1}"
+        if data_bits == 8:
+            assert data_byte == expected_value, f"{description}: data read {data_byte:#04x}, expected {expected_value:#04x}"
+        await ClockCycles(dut.clk, IDLE_CLKS // 2)
+
+    await probe("PMIC_ID (first bit 1, bit 6 0) after reset", ADDR_PMIC_ID,     8, PMIC_ID)
+    await probe("VERSION_ID (first bit 0)",                    ADDR_VERSION_ID, 8, VERSION_ID)
+
+    await spi_write(dut, ADDR_SCRATCH, [0xFF])
+    await probe("SCRATCH 0xFF, cut after 3 data bits",         ADDR_SCRATCH,    3, 0xFF)
+    await probe("VERSION_ID after a cut read of 0xFF",         ADDR_VERSION_ID, 8, VERSION_ID)
+
+    await spi_write(dut, ADDR_SCRATCH, [0x40])
+    await probe("SCRATCH 0x40 (bit 7 0, bit 6 1)",             ADDR_SCRATCH,    8, 0x40)
+    await probe("PMIC_ID again",                               ADDR_PMIC_ID,    8, PMIC_ID)
+
+    await check_sva(dut, failures_before)
+
+
+@cocotb.test()
+async def crc_remainder_top_bit(dut):
+
+    """
+    Purpose: Closes gap group 4. spi_slave accepts a write when the CRC register
+             is zero after the CRC byte. A check that ignores the register's top
+             bit would also accept a frame whose final remainder is 0x80, and
+             no earlier frame ended there. The CRC byte is chosen so the
+             remainder is exactly 0x80: since the remainder after one more byte
+             c is crc8([crc_so_far ^ c]), c = crc_so_far ^ x where crc8([x]) is
+             0x80. Such a write must be discarded and counted as one bus error;
+             the scoreboard compares SCRATCH and the bus-error counter with the
+             model, which applies the CRC rule to the frame as sent.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    # top_bit_xor: the byte x whose own CRC-8 is 0x80
+    top_bit_xor = next(value for value in range(256) if crc8([value]) == 0x80)
+
+    for scratch_value in (0x3C, 0xC3):
+        body = [ADDR_SCRATCH, scratch_value]
+        frame = body + [crc8(body) ^ top_bit_xor]
+        assert crc8(frame) == 0x80, f"frame {[hex(b) for b in frame]} does not end at remainder 0x80"
+
+        await spi_transfer(dut, frame)
+        model.apply_frame(frame)
+        await scoreboard_check(dut, model)
+
+    # a good write after them, so the slave is shown to recover
+    await spi_write(dut, ADDR_SCRATCH, [0x7E])
+    model.apply_write(ADDR_SCRATCH, [0x7E])
+    await scoreboard_check(dut, model)
+
+    await check_sva(dut, failures_before)
+
+
+@cocotb.test()
+async def wdata_holds_between_strobes(dut):
+
+    """
+    Purpose: Closes gap group 3, the wdata mutant (spi_slave.450.AIM.24): wdata
+             loaded from the delay line on EVERY data byte completion, the
+             first included, when nothing valid is held yet. After reset the
+             delay line and wdata are both 0, so a first write cannot show it;
+             here three writes run back to back, so at the start of the second
+             and third the held wdata is the last strobed byte of the write
+             before, while the delay line holds the previous frame's CRC. A
+             watcher samples wr_en and wdata on every falling clock and fails
+             if wdata ever differs from the value of the last strobe (0 before
+             any) on a clock without wr_en. Each write is read back too.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    # held: wdata as of the last strobe; strays: (held, seen) pairs for any
+    #       clock without wr_en where wdata moved; watching: cleared before
+    #       the scoreboard, whose reads are not under test here
+    held = [0]
+    strays = []
+    watching = [True]
+
+    async def watch_wdata_hold():
+        while watching[0]:
+            await FallingEdge(dut.clk)
+            seen_value = int(dut.spi_wdata.value)
+            if int(dut.spi_wr_en.value) == 1:
+                held[0] = seen_value
+            elif seen_value != held[0]:
+                strays.append((held[0], seen_value))
+                held[0] = seen_value
+
+    cocotb.start_soon(watch_wdata_hold())
+
+    for write_value in (0x5A, 0x33, 0xC6):
+        dut._log.info(f"wdata hold: write of {write_value:#04x}")
+        await spi_write(dut, ADDR_SCRATCH, [write_value])
+        model.apply_write(ADDR_SCRATCH, [write_value])
+        await ClockCycles(dut.clk, IDLE_CLKS)
+
+    watching[0] = False
+    await FallingEdge(dut.clk)
+    assert not strays, f"wdata moved without a wr_en strobe: (held, seen) = {[(hex(a), hex(b)) for a, b in strays]}"
+
+    await scoreboard_check(dut, model)
+    await check_sva(dut, failures_before)
+
+
+@cocotb.test()
+async def reset_restarts_idle_timeout(dut):
+
+    """
+    Purpose: Closes gap group 1 for the SCK-idle counter's reset branch. A
+             command is cut after 3 bits and SCK is left idle for 70 clocks
+             (the timeout is 100), so the idle counter is part-way up when
+             rst_n is pulled with CS_n low. The slave is released from reset
+             with CS_n still low and must count the silence afresh: 43 clocks
+             later it must still be in S_CMD. An idle counter that kept its
+             value through reset would add its 70 clocks to those 43 and send
+             the slave to S_DEAD early (a_dead_entered_at_boundary also sees
+             the early entry). The later CS_n rise must abort exactly once.
+    """
+    failures_before = await start_test(dut)
+
+    await ai_open_frame(dut)
+    await ai_send_bits(dut, ai_bits(build_write_frame(ADDR_SCRATCH, [0x5A]))[:3])
+    await Timer(70 * CLK_PERIOD_NS, units="ns")
+    part_state = int(dut.u_spi_slave.spi_state.value)
+    assert part_state == S_CMD, f"idle: spi_state = {part_state} after 70 silent clocks, expected {S_CMD}"
+
+    await ai_reset_cycle(dut, "reset with the idle counter part-way up")
+    await ai_cs_low_aftermath(dut, "reset with the idle counter part-way up")
+
+    await check_sva(dut, failures_before)
+
+
+@cocotb.test()
+async def reset_with_sck_high(dut):
+
+    """
+    Purpose: Closes gap group 1 for the reset values of spi_slave's input-side
+             registers (the one-clock copies of SCK and CS_n, and the SCK-idle
+             counter). Every earlier reset left SCK low, so sck_d held 0
+             either way and a reset branch that drops sck_d or sets it to 1
+             could not be told from the right one. Here CS_n is low and SCK
+             is raised and held for 30 clocks (inside the 100-clock timeout),
+             long enough to pass the input filter, so sck_d is 1 and the idle
+             counter is part-way up when rst_n is pulled; SCK falls with the
+             reset, as on a real master that is reset as well. While rst_n is
+             low a_input_regs_reset_values sees sck_d, cs_n_d and idle_counter
+             at their reset values; a register that kept its old value, or
+             took the wrong one, fails it. The reset is released with CS_n
+             still low: spi_slave must see a fresh CS fall (S_CMD) and the
+             later CS_n rise must abort exactly once, as in the earlier tests
+             of this group.
+    """
+    failures_before = await start_test(dut)
+
+    await ai_open_frame(dut)
+    dut.MOSI.value = 0
+    await Timer(SCK_HALF_PERIOD_NS, units="ns")
+    dut.SCK.value = 1
+    await ClockCycles(dut.clk, 30)
+    await FallingEdge(dut.clk)
+    sck_d_before = int(dut.u_spi_slave.sck_d.value)
+    assert sck_d_before == 1, f"SCK held high for 30 clocks, but sck_d = {sck_d_before}, expected 1"
+
+    await ai_reset_cycle(dut, "reset with SCK held high")
+    await ai_cs_low_aftermath(dut, "reset with SCK held high")
+
+    await check_sva(dut, failures_before)
+
+
+# ==============================================================================
+# AI-written tests - gap closure: groups 1 of the reg_file gap decisions
+#
+# What this section holds: tests written by the gap-closure agent, not by the
+#                   designer. Everything above this block is the designer's
+#                   and is unchanged. Each test below closes part of gap group
+#                   1 found by mutation testing of reg_file, drives it through
+#                   the top-level ports only, and ends in check_sva like the
+#                   designer's tests:
+#                     group 1 - status_flags_in_long_writes: a write long
+#                               enough to wrap the 7-bit address back to 0x10
+#                               with the write key armed, or a CONTROL change
+#                               pending, so STATUS bits 6 and 5 are seen
+#                               where the flags differ
+#                             - time_first_byte_live_counter: first-byte reads
+#                               of TIME_0 and TIME_1 with a stale snapshot
+#                             - bus_err_high_byte: the bus-error count above 255
+#                             - fault_clear_first_byte: 0x20 as the first byte
+#                               of one-byte and longer reads
+# ==============================================================================
+
+# ADDR_TIME_1: timestamp_ms byte 1, one above ADDR_TIME_0
+ADDR_TIME_1 = ADDR_TIME_0 + 1
+
+
+@cocotb.test()
+async def status_flags_in_long_writes(dut):
+
+    """
+    Purpose: Closes gap group 1 (STATUS bits 6 and 5). reg_file's read mux
+             depends on the address alone, so STATUS is on rdata whenever the
+             host address passes 0x10 - during a write too, once the 7-bit
+             address has wrapped past 0x7F. Three long writes put a flag in
+             play at that moment, which no read transaction can (keys and
+             pending CONTROL changes never survive into a read):
+               - from the write key 0x4F, key armed, 0x10 reached 66 bytes
+                 later: STATUS bit 6 must stay 0 (only the DISABLE key shows
+                 there)
+               - from the disable key 0x40 then CONTROL = 0: a disable is
+                 pending, spi_enable is still 1: bit 5 must read the live 1
+               - from CONTROL = 1 while spi_enable is 0 (the commit of the
+                 write before): an enable is pending, bit 5 must read the
+                 live 0
+             a_status_flag_bits sees each one on the clock the address is 0x10.
+             The model decides the outcome of every write and the scoreboard
+             compares every register after each.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    # span_to_0x14: zero bytes from 0x00 on up to 0x14, STATUS (0x10) in the middle
+    span_to_0x14 = [0x00] * 21
+
+    # (description, start address, data bytes)
+    long_writes = [
+        ("write key armed, wrap to STATUS",   ADDR_WRITE_KEY,   [WRITE_KEY] + [0x00] * 48 + span_to_0x14),
+        ("disable pending, wrap to STATUS",   ADDR_DISABLE_KEY, [DISABLE_KEY, 0x00] + [0x00] * 62 + span_to_0x14),
+        ("enable pending, wrap to STATUS",    ADDR_CONTROL,     [0x01] + [0x00] * 62 + span_to_0x14),
+    ]
+
+    for description, address, data in long_writes:
+        dut._log.info(f"status flags: {description}")
+        await spi_write(dut, address, data)
+        model.apply_write(address, data)
+        await scoreboard_check(dut, model)
+
+    await check_sva(dut, failures_before)
+
+
+@cocotb.test()
+async def time_first_byte_live_counter(dut):
+
+    """
+    Purpose: Closes gap group 1 (first-byte TIME reads). On rd_first the
+             snapshot has not been taken yet, so the first byte of a TIME_0 or
+             TIME_1 read must come from the live counter, not from the old
+             snapshot. Each read follows a move of timestamp_ms, so the old
+             snapshot differs from the live counter in every byte, and the
+             counter bytes are all different (0x96, 0x5A, 0xC3 ...) so a byte
+             taken from the wrong position or shifted by one bit shows too.
+             The last read moves the counter again in the middle of the burst.
+             a_time0_first_byte_live and a_time1_first_byte_live compare the
+             first byte on the clock of rd_first; the burst is also compared
+             with the model's snapshot prediction.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    # a first read leaves an old snapshot behind
+    await set_timestamp(dut, model, 0x123456)
+    await spi_read(dut, ADDR_STATUS, 1)
+
+    # (description, start address, new counter value)
+    first_byte_reads = [
+        ("TIME_0 first, counter moved", ADDR_TIME_0, 0xC35A96),
+        ("TIME_1 first, counter moved", ADDR_TIME_1, 0x6AA5C3),
+        ("TIME_0 first again",          ADDR_TIME_0, 0x9D3C6B),
+    ]
+
+    for description, address, new_timestamp in first_byte_reads:
+        dut._log.info(f"time first byte: {description}")
+        await set_timestamp(dut, model, new_timestamp)
+        expected = model.predict_reads(address, 3)
+        time_read = await spi_read(dut, address, 3)
+        assert time_read == expected, \
+            f"{description}: DUT {[hex(b) for b in time_read]}, snapshot {[hex(b) for b in expected]}"
+
+    # the counter moves again after the first byte of a TIME_0 burst
+    await set_timestamp(dut, model, 0x2468AC)
+    expected = model.predict_reads(ADDR_TIME_0, 3)
+
+    async def tick_after_first_byte():
+        await RisingEdge(dut.spi_rd_byte_done)
+        await FallingEdge(dut.clk)
+        dut.timestamp_ms.value = 0x2468F1
+
+    cocotb.start_soon(tick_after_first_byte())
+    time_read = await spi_read(dut, ADDR_TIME_0, 3)
+    assert time_read == expected, \
+        f"TIME_0 burst with a tick: DUT {[hex(b) for b in time_read]}, snapshot {[hex(b) for b in expected]}"
+
+    model.advance_time(0x2468F1)
+    await scoreboard_check(dut, model)
+    await check_sva(dut, failures_before)
+
+
+@cocotb.test()
+async def bus_err_high_byte(dut):
+
+    """
+    Purpose: Closes gap group 1 (BUS_ERR_H above 255). 260 aborted commands
+             (CS_n falls and rises with no clock, a truncated command) take
+             the bus-error counter to 0x0104, so the high byte at 0x1C is
+             non-zero and the low byte wraps through zero. The scoreboard
+             compares both with the model, and a_bus_err_bytes_read_back
+             compares them at the port.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    blip_frame = build_write_frame(ADDR_SCRATCH, [0x5A])
+
+    for _ in range(260):
+        await spi_transfer(dut, blip_frame, stop_after_bits=0)
+        model.apply_frame(blip_frame, bits_sent=0)
+
+    await scoreboard_check(dut, model)
+    assert model.bus_err_count == 0x0104, f"model counts {model.bus_err_count:#06x}, expected 0x0104"
+
+    await check_sva(dut, failures_before)
+
+
+@cocotb.test()
+async def fault_clear_first_byte(dut):
+
+    """
+    Purpose: Closes gap group 1 (0x20 as the first byte of its read). The
+             fault-record clear must pulse once when 0x20 is the first data
+             byte of a transaction: read alone, read twice in a row, and at the
+             start of a two-byte burst (0x20 then the wrapped 0x21), and still
+             once when 0x20 is the last byte of a burst that began lower.
+             a_fault_clear_exact and a_fault_clear_on_first_byte watch the
+             pulse; the count is also checked here.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    pulse_count = [0]      # a one-item list, so the watcher below can update it
+
+    async def count_clear_pulses():
+        while True:
+            await RisingEdge(dut.fault_reg_read_done)
+            pulse_count[0] = pulse_count[0] + 1
+
+    cocotb.start_soon(count_clear_pulses())
+
+    # (description, start address, bytes, expected pulses)
+    clear_reads = [
+        ("0x20 alone",                  ADDR_FTIME_2,     1, 1),
+        ("0x20 alone, again",           ADDR_FTIME_2,     1, 1),
+        ("0x20 first of a 2-byte read", ADDR_FTIME_2,     2, 1),
+        ("0x20 last of a 2-byte read",  ADDR_FTIME_2 - 1, 2, 1),
+        ("0x1F alone",                  ADDR_FTIME_2 - 1, 1, 0),
+        ("0x20 alone after 0x1F",       ADDR_FTIME_2,     1, 1),
+    ]
+
+    for description, address, count, expected in clear_reads:
+        before = pulse_count[0]
+        await spi_read(dut, address, count)
+        await ClockCycles(dut.clk, IDLE_CLKS)
+        seen = pulse_count[0] - before
+        assert seen == expected, f"{description}: {seen} clear pulse(s), expected {expected}"
+
+    await scoreboard_check(dut, model)
+    await check_sva(dut, failures_before)
+
+
+# ADDR_TIME_2: timestamp_ms byte 2, two above ADDR_TIME_0
+ADDR_TIME_2 = ADDR_TIME_0 + 2
+
+
+@cocotb.test()
+async def time_2_first_byte_live_counter(dut):
+
+    """
+    Purpose: Closes gap group 1 (TIME_2 and TIME_1 first bytes, second round).
+             A read that STARTS at TIME_2 must return the live top byte of
+             timestamp_ms as its first byte: the snapshot is only taken on the
+             clock after rd_first. Each read follows a move of the counter,
+             so the old snapshot differs from the live counter in every byte,
+             and the three bytes of every value differ from each other, so a
+             bypass that is missing, reads the snapshot, or returns the middle
+             byte instead of the top one shows. Reads that start at TIME_1
+             repeat this for the middle byte with new values. a_time2_first_
+             byte_live and a_time1_first_byte_live compare the first byte at
+             rd_first; the burst is also compared with the model.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    # a first read leaves an old snapshot behind
+    await set_timestamp(dut, model, 0x1B2C3D)
+    await spi_read(dut, ADDR_STATUS, 1)
+
+    # (description, start address, new counter value)
+    first_byte_reads = [
+        ("TIME_2 first, counter moved",  ADDR_TIME_2, 0xB42DE7),
+        ("TIME_1 first, counter moved",  ADDR_TIME_1, 0x5DC81F),
+        ("TIME_2 first again",           ADDR_TIME_2, 0x71E4A9),
+        ("TIME_2 first, top bits high",  ADDR_TIME_2, 0xE9163C),
+    ]
+
+    for description, address, new_timestamp in first_byte_reads:
+        dut._log.info(f"time first byte: {description}")
+        await set_timestamp(dut, model, new_timestamp)
+        expected = model.predict_reads(address, 3)
+        time_read = await spi_read(dut, address, 3)
+        assert time_read == expected, \
+            f"{description}: DUT {[hex(b) for b in time_read]}, snapshot {[hex(b) for b in expected]}"
+
+    await scoreboard_check(dut, model)
+    await check_sva(dut, failures_before)
+
+
+@cocotb.test()
+async def control_flags_in_long_writes(dut):
+
+    """
+    Purpose: Closes gap group 1 (CONTROL bits 2 and 1). reg_file's read mux
+             depends on the address alone, so CONTROL is on rdata whenever the
+             host address is 0x41 - in a write too. No read transaction shows
+             a key armed or a CONTROL change pending, so bits 2 and 1 were
+             never non-zero. Three writes put them there:
+               - from the disable key 0x40: the key is taken and the address
+                 moves to 0x41 before the next byte lands, so bit 1 (the
+                 disable key armed) is high and bit 2 low
+               - from CONTROL 0x41, 128 bytes: the enable written at the start
+                 is still pending when the address wraps back to 0x41, so
+                 bit 2 (change pending) is high and bit 1 low
+               - the same frame ending in the disable key at 0x40: both
+                 high
+             a_control_flag_bits sees each one on the clock the address is
+             0x41. The model decides the outcome of every write and the
+             scoreboard compares every register after each.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    # (description, start address, data bytes)
+    long_writes = [
+        ("disable key taken, address at CONTROL", ADDR_DISABLE_KEY, [DISABLE_KEY, 0x01]),
+        ("enable pending, wrap to CONTROL",       ADDR_CONTROL,     [0x01] + [0x00] * 127),
+        ("enable pending and disable key armed",  ADDR_CONTROL,     [0x01] + [0x00] * 126 + [DISABLE_KEY]),
+    ]
+
+    for description, address, data in long_writes:
+        dut._log.info(f"control flags: {description}")
+        await spi_write(dut, address, data)
+        model.apply_write(address, data)
+        await scoreboard_check(dut, model)
+
+    await check_sva(dut, failures_before)
+
+
+@cocotb.test()
+async def key_and_control_flags_third_pass(dut):
+
+    """
+    Purpose: Closes gap group 1 (key register readbacks, CONTROL with the
+             other flag set). Reads show no armed key and no pending change,
+             so the address is walked past 0x40, 0x41 and 0x4F inside long
+             writes, where the read mux (a function of the address alone) puts
+             those registers on rdata with a flag set:
+               - from the write key, 129 bytes: the key stays armed while the
+                 address wraps past 0x40 (key register, disable not armed),
+                 0x41 (CONTROL bit 1 must stay 0 with only the write key
+                 armed) and back to 0x4F (key register reads 1). The writes
+                 on the way are legal: the bank takes zeros, clamped
+               - from SCRATCH, 64 bytes: a SCRATCH write is pending, no CONTROL
+                 change, when the address reaches 0x41 (bit 2 must stay 0)
+               - from the disable key with a disable, then 128 more bytes: the
+                 disable is pending while spi_enable is still 1 when the
+                 address wraps back to 0x41 (bit 0 must be the live 1)
+               - from CONTROL = enable, 129 bytes, now that the disable has
+                 committed: the enable is pending while spi_enable is 0 at
+                 0x41 (bit 0 must be the live 0)
+             a_key_readbacks and a_control_bits_by_source see each one on the
+             clock the address is there. The model decides the outcome of every
+             write and the scoreboard compares every register after each.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    # (description, start address, data bytes)
+    long_writes = [
+        ("write key armed past 0x40, 0x41 and 0x4F", ADDR_WRITE_KEY,
+                                                     [WRITE_KEY] + [0x00] * 127 + [WRITE_KEY]),
+        ("SCRATCH pending, address at CONTROL",      ADDR_SCRATCH,     [0x5A] + [0x00] * 63),
+        ("disable pending, address at CONTROL",      ADDR_DISABLE_KEY, [DISABLE_KEY, 0x00] + [0x00] * 128),
+        ("enable pending while disabled",            ADDR_CONTROL,     [0x01] + [0x00] * 128),
+    ]
+
+    for description, address, data in long_writes:
+        dut._log.info(f"key and control flags: {description}")
+        await spi_write(dut, address, data)
+        model.apply_write(address, data)
+        await scoreboard_check(dut, model)
+
+    await check_sva(dut, failures_before)
+
+
+@cocotb.test()
+async def fault_clear_alone_at_each_speed(dut):
+
+    """
+    Purpose: Closes gap group 1 (a one-byte read of 0x20). The fault record
+             must clear when 0x20 is the only byte of a read, at every SCK
+             speed the random walk uses and right after a one-byte read of
+             another address. Each read must give exactly one
+             fault_reg_read_done pulse; a_fault_clear_exact and
+             a_fault_clear_on_first_byte see it at the port.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    pulse_count = [0]      # a one-item list, so the watcher below can update it
+
+    async def count_clear_pulses():
+        while True:
+            await RisingEdge(dut.fault_reg_read_done)
+            pulse_count[0] = pulse_count[0] + 1
+
+    cocotb.start_soon(count_clear_pulses())
+
+    for half_period_ns in SCK_HALF_PERIODS:
+        await spi_read(dut, ADDR_STATUS, 1, half_period_ns=half_period_ns)
+        before = pulse_count[0]
+        await spi_read(dut, ADDR_FTIME_2, 1, half_period_ns=half_period_ns)
+        await ClockCycles(dut.clk, IDLE_CLKS)
+        seen = pulse_count[0] - before
+        assert seen == 1, f"0x20 alone at SCK half period {half_period_ns} ns: {seen} clear pulse(s), expected 1"
+
+    await scoreboard_check(dut, model)
+    await check_sva(dut, failures_before)
