@@ -6,34 +6,13 @@
 
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| mechanical | 590 | 492 | 49 | 0 | 0 | 49 | 0 | 0 | 91.7% |
+| mechanical | 590 | 499 | 49 | 0 | 0 | 42 | 0 | 0 | 92.9% |
 | AI-written | 67 | 65 | 0 | 0 | 0 | 2 | 0 | 0 | 97.0% |
-| all | 657 | 557 | 49 | 0 | 0 | 51 | 0 | 0 | 92.2% |
+| all | 657 | 564 | 49 | 0 | 0 | 44 | 0 | 0 | 93.3% |
 
-Survivors: 51 - 38 decided equivalent, 0 accepted, 13 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 97.9%.
+Survivors: 44 - 38 decided equivalent, 0 accepted, 6 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 99.0%.
 
-## Survivors (51)
-
-### `spi_slave.170.CSK.1` - if (!rst_n) -> if (1'b0): never taken
-
-- before: `if(!rst_n) begin`
-- after: `if(1'b0) begin`
-- AI judgement (step 10): **plausible**, medium confidence - Line 170 never taking reset means sck_d/cs_n_d keep sampling sck/cs_n during reset instead of holding 0/1. The first post-reset edges can differ, and a one-clock shift in idle_counter (line 697) would move the timeout.
-- designer's decision (step 11): **gap** - reset values untested: reset is applied only at time zero with the bus idle; needs a reset in the middle of a write and of a read (with MISO driven high), with CS low at release, checking every output during and after reset
-
-### `spi_slave.172.CST.1` - 0 -> 1
-
-- before: `sck_d <= 0;`
-- after: `sck_d <= 1;`
-- AI judgement (step 10): **plausible**, medium confidence - sck_d resets to 1, so if sck is low or high at reset release a spurious sck_fall or no sck_rise appears. That can change idle_counter timing (line 697) and edge-driven behaviour.
-- designer's decision (step 11): **gap** - reset values untested: reset is applied only at time zero with the bus idle; needs a reset in the middle of a write and of a read (with MISO driven high), with CS low at release, checking every output during and after reset
-
-### `spi_slave.172.SDL.1` - delete 'sck_d <= 0;'
-
-- before: `sck_d <= 0;`
-- after: `;`
-- AI judgement (step 10): **plausible**, medium confidence - sck_d is no longer reset, so a stale or X value can fake a sck_rise or sck_fall on the first clock after reset. That can reset idle_counter (line 697) and shift the timeout by a clock.
-- designer's decision (step 11): **gap** - reset values untested: reset is applied only at time zero with the bus idle; needs a reset in the middle of a write and of a read (with MISO driven high), with CS low at release, checking every output during and after reset
+## Survivors (44)
 
 ### `spi_slave.259.SIB.2` - cs_rise -> cs_n
 
@@ -315,34 +294,6 @@ Survivors: 51 - 38 decided equivalent, 0 accepted, 13 a gap still to close, **0 
 - AI judgement (step 10): **plausible**, medium confidence - sck_timeout is a registered pulse one clock after the silent period. If sck_fall at bit_count 7 in S_TURN lands in that same cycle, the original asserts rd_first and the mutant suppresses it.
 - designer's decision (step 14): **gap** - framing corners untested: an SCK edge on the same clock as a CS edge, SCK activity while CS is high, a transaction longer than 15 bytes, and the SCK-idle timeout checked to the clock and with SCK stalled high
 
-### `spi_slave.680.BDL.1` - empty the 2-statement body of the if at line 680
-
-- before: `if (!rst_n) begin`
-- after: `if (!rst_n) begin end`
-- AI judgement (step 10): **plausible**, medium confidence - The reset body is empty, so idle_counter keeps its value through reset. The first timeout in a transaction that starts with CS low at reset release can fire early.
-- designer's decision (step 11): **gap** - reset values untested: reset is applied only at time zero with the bus idle; needs a reset in the middle of a write and of a read (with MISO driven high), with CS low at release, checking every output during and after reset
-
-### `spi_slave.680.CSK.1` - if (!rst_n) -> if (1'b0): never taken
-
-- before: `if (!rst_n) begin`
-- after: `if (1'b0) begin`
-- AI judgement (step 10): **plausible**, medium confidence - idle_counter and sck_timeout are no longer reset. With CS low during reset the counter keeps counting, so the first timeout after reset can come early. The initial value is also indeterminate.
-- designer's decision (step 11): **gap** - reset values untested: reset is applied only at time zero with the bus idle; needs a reset in the middle of a write and of a read (with MISO driven high), with CS low at release, checking every output during and after reset
-
-### `spi_slave.682.CST.1` - 0 -> 1
-
-- before: `idle_counter <= 0;`
-- after: `idle_counter <= 1;`
-- AI judgement (step 10): **plausible**, medium confidence - idle_counter resets to 1. If CS is low and SCK silent at reset release, the timeout at line 703 fires one clock early, moving the FSM to S_DEAD one clock sooner.
-- designer's decision (step 11): **gap** - reset values untested: reset is applied only at time zero with the bus idle; needs a reset in the middle of a write and of a read (with MISO driven high), with CS low at release, checking every output during and after reset
-
-### `spi_slave.682.SDL.1` - delete 'idle_counter <= 0;'
-
-- before: `idle_counter <= 0;`
-- after: `;`
-- AI judgement (step 10): **plausible**, medium confidence - idle_counter is not cleared by reset. If CS is low at reset release, the stale count shortens the first SCK-idle timeout, which then poisons the transaction to S_DEAD earlier.
-- designer's decision (step 11): **gap** - reset values untested: reset is applied only at time zero with the bus idle; needs a reset in the middle of a write and of a read (with MISO driven high), with CS low at release, checking every output during and after reset
-
 ### `spi_slave.683.CST.1` - 0 -> 1
 
 - before: `sck_timeout <= 0;`
@@ -405,6 +356,10 @@ Survivors: 51 - 38 decided equivalent, 0 accepted, 13 a gap still to close, **0 
 | 28 | 2026-12-03 20:35 | b06a30a | gap mutants run against the new checkers (scratch) | scratch run 2026-12-03_202835_close_gaps: killed spi_slave.450.AIM.24; still alive spi_slave.170.CSK.1, spi_slave.172.SDL.1, spi_slave.172.CST.1, spi_slave.680.CSK.1, spi_slave.680.BDL.1, spi_slave.682.SDL.1, spi_slave.682.CST.1, spi_slave.344.SIB.1, spi_slave.431.SIB.1, spi_slave.431.SIB.2, spi_slave.477.EDG.1, spi_slave.502.SIB.1, spi_slave.624.AIM.18 |
 | 29 | 2026-12-03 20:36 | b06a30a + | designer promoted the new checkers | scratch run 2026-12-03_202835_close_gaps: tb/telemetry/host_if/test_host_if.py |
 | 30 | 2026-12-03 20:37 | b06a30a + | mutation run - ids spi_slave.450.AIM.24 | 1 mutants: 1 killed; score 100.0% |
+| 31 | 2026-12-03 20:59 | d6c1ad1 + | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-03_205337_close_gaps: 1 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-03_close_gaps_21` |
+| 32 | 2026-12-03 21:00 | d6c1ad1 + | gap mutants run against the new checkers (scratch) | scratch run 2026-12-03_205337_close_gaps: killed spi_slave.170.CSK.1, spi_slave.172.SDL.1, spi_slave.172.CST.1, spi_slave.680.CSK.1, spi_slave.680.BDL.1, spi_slave.682.SDL.1, spi_slave.682.CST.1; still alive none |
+| 33 | 2026-12-03 21:00 | d6c1ad1 + | designer promoted the new checkers | scratch run 2026-12-03_205337_close_gaps: sva/telemetry/spi_slave_sva.sv, tb/telemetry/host_if/test_host_if.py |
+| 34 | 2026-12-03 21:02 | d6c1ad1 + | mutation run - ids spi_slave.170.CSK.1,spi_slave.172.SDL.1,spi_slave.172.CST.1,spi_slave.680.CSK.1,spi_slave.680.BDL.1,spi_slave.682.SDL.1,spi_slave.682.CST.1 | 7 mutants: 7 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -507,12 +462,12 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 |---|---|---|---|
 | `spi_slave.160.EDG.1` | posedge clk -> negedge clk | 9:killed | a_cs_fall_enters_cmd, a_truncated_command_aborts, read_identity_register, write_scratch_read_back +6 |
 | `spi_slave.170.BDL.1` | empty the 2-statement body of the if at line 170 | 9:survived 26:killed | reset_mid_transaction |
-| `spi_slave.170.CSK.1` | if (!rst_n) -> if (1'b0): never taken | 9:survived |  |
+| `spi_slave.170.CSK.1` | if (!rst_n) -> if (1'b0): never taken | 9:survived 34:killed | a_input_regs_reset_values, idle_bus_after_reset, reset_mid_transaction +2 |
 | `spi_slave.170.CSK.2` | if (!rst_n) -> if (1'b1): always taken | 9:killed | a_cs_rise_enters_idle, a_addr_loads_from_command, read_identity_register, write_scratch_read_back +9 |
 | `spi_slave.170.SIB.1` | rst_n -> cs_n | 9:killed | a_cs_rise_enters_idle, a_addr_loads_from_command, read_identity_register, write_scratch_read_back +9 |
 | `spi_slave.170.UOD.1` | drop the '!' before rst_n | 9:killed | a_cs_rise_enters_idle, a_addr_loads_from_command, read_identity_register, write_scratch_read_back +9 |
-| `spi_slave.172.CST.1` | 0 -> 1 | 9:survived |  |
-| `spi_slave.172.SDL.1` | delete 'sck_d <= 0;' | 9:survived |  |
+| `spi_slave.172.CST.1` | 0 -> 1 | 9:survived 34:killed | a_input_regs_reset_values, idle_bus_after_reset, read_identity_register +6 |
+| `spi_slave.172.SDL.1` | delete 'sck_d <= 0;' | 9:survived 34:killed | a_input_regs_reset_values, reset_mid_transaction, reset_with_sck_high |
 | `spi_slave.173.CST.1` | 1 -> 0 | 9:killed | scratch_through_model, threshold_writes_through_model +6 |
 | `spi_slave.173.CST.2` | 1 -> 2 | 9:lint | make lint: WIDTHTRUNC |
 | `spi_slave.173.SDL.1` | delete 'cs_n_d <= 1;' | 9:survived 26:killed | reset_mid_transaction |
@@ -1048,13 +1003,13 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `spi_slave.643.STK.2` | rd_byte_done stuck at all-ones (was 'byte_done && (spi_state == S_READ)') | 9:killed | a_outputs_idle_in_reset, a_rd_byte_done_exact, idle_bus_after_reset, read_identity_register +7 |
 | `spi_slave.643.VNG.1` | rd_byte_done inverted (was 'byte_done && (spi_state == S_READ)') | 9:killed | a_outputs_idle_in_reset, a_rd_byte_done_exact, idle_bus_after_reset, read_identity_register +8 |
 | `spi_slave.655.EDG.1` | posedge clk -> negedge clk | 9:killed | a_dead_entered_at_boundary, random_walk, broken_frames_through_model +1 |
-| `spi_slave.680.BDL.1` | empty the 2-statement body of the if at line 680 | 9:survived |  |
-| `spi_slave.680.CSK.1` | if (!rst_n) -> if (1'b0): never taken | 9:survived |  |
+| `spi_slave.680.BDL.1` | empty the 2-statement body of the if at line 680 | 9:survived 34:killed | a_input_regs_reset_values, reset_mid_transaction, reset_restarts_idle_timeout +1 |
+| `spi_slave.680.CSK.1` | if (!rst_n) -> if (1'b0): never taken | 9:survived 34:killed | a_input_regs_reset_values, idle_bus_after_reset, reset_mid_transaction +2 |
 | `spi_slave.680.CSK.2` | if (!rst_n) -> if (1'b1): always taken | 9:killed | a_silence_forces_dead, random_walk, broken_frames_through_model +1 |
 | `spi_slave.680.SIB.1` | rst_n -> cs_n | 9:killed | a_silence_forces_dead, random_walk, broken_frames_through_model +1 |
 | `spi_slave.680.UOD.1` | drop the '!' before rst_n | 9:killed | a_silence_forces_dead, random_walk, broken_frames_through_model +1 |
-| `spi_slave.682.CST.1` | 0 -> 1 | 9:survived |  |
-| `spi_slave.682.SDL.1` | delete 'idle_counter <= 0;' | 9:survived |  |
+| `spi_slave.682.CST.1` | 0 -> 1 | 9:survived 34:killed | a_input_regs_reset_values, idle_bus_after_reset, read_identity_register +6 |
+| `spi_slave.682.SDL.1` | delete 'idle_counter <= 0;' | 9:survived 34:killed | a_input_regs_reset_values, reset_mid_transaction, reset_restarts_idle_timeout +1 |
 | `spi_slave.683.CST.1` | 0 -> 1 | 9:survived |  |
 | `spi_slave.683.SDL.1` | delete 'sck_timeout <= 0;' | 9:survived |  |
 | `spi_slave.687.EDL.1` | delete the else branch at line 687 | 9:lint | make lint: UNUSEDSIGNAL |

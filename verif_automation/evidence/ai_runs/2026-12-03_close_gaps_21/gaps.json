@@ -1,0 +1,44 @@
+[
+ {
+  "group": 1,
+  "missing": "reset values untested: reset is applied only at time zero with the bus idle; needs a reset in the middle of a write and of a read (with MISO driven high), with CS low at release, checking every output during and after reset",
+  "decision_run": 11,
+  "mutants": [
+   {
+    "id": "spi_slave.170.CSK.1",
+    "operator": "CSK",
+    "description": "if (!rst_n) -> if (1'b0): never taken"
+   },
+   {
+    "id": "spi_slave.172.SDL.1",
+    "operator": "SDL",
+    "description": "delete 'sck_d <= 0;'"
+   },
+   {
+    "id": "spi_slave.172.CST.1",
+    "operator": "CST",
+    "description": "0 -> 1"
+   },
+   {
+    "id": "spi_slave.680.CSK.1",
+    "operator": "CSK",
+    "description": "if (!rst_n) -> if (1'b0): never taken"
+   },
+   {
+    "id": "spi_slave.680.BDL.1",
+    "operator": "BDL",
+    "description": "empty the 2-statement body of the if at line 680"
+   },
+   {
+    "id": "spi_slave.682.SDL.1",
+    "operator": "SDL",
+    "description": "delete 'idle_counter <= 0;'"
+   },
+   {
+    "id": "spi_slave.682.CST.1",
+    "operator": "CST",
+    "description": "0 -> 1"
+   }
+  ]
+ }
+]

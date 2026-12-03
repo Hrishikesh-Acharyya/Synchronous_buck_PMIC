@@ -101,6 +101,9 @@ bind spi_slave spi_slave_sva #(
     .SCK_IDLE_TIMEOUT_CLKS(SCK_IDLE_TIMEOUT_CLKS)
 ) u_sva (
     .dut_spi_state(spi_state),
+    .dut_sck_d(sck_d),
+    .dut_cs_n_d(cs_n_d),
+    .dut_idle_counter(idle_counter),
     .*
 );
 

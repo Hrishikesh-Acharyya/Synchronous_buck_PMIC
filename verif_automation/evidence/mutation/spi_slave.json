@@ -694,6 +694,75 @@
    "baseline": {
     "tb_host_if": 38.84027290344238
    }
+  },
+  {
+   "n": 31,
+   "kind": "closure",
+   "date": "2026-12-03",
+   "time": "20:59",
+   "commit": "d6c1ad1",
+   "uncommitted": true,
+   "scratch_run": "2026-12-03_205337_close_gaps",
+   "groups": 1,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "written": 1,
+   "needs_stimulus": 0,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-03_close_gaps_21"
+  },
+  {
+   "n": 32,
+   "kind": "closure_mutate",
+   "date": "2026-12-03",
+   "time": "21:00",
+   "commit": "d6c1ad1",
+   "uncommitted": true,
+   "scratch_run": "2026-12-03_205337_close_gaps",
+   "killed": [
+    "spi_slave.170.CSK.1",
+    "spi_slave.172.SDL.1",
+    "spi_slave.172.CST.1",
+    "spi_slave.680.CSK.1",
+    "spi_slave.680.BDL.1",
+    "spi_slave.682.SDL.1",
+    "spi_slave.682.CST.1"
+   ],
+   "alive": []
+  },
+  {
+   "n": 33,
+   "kind": "closure_promote",
+   "date": "2026-12-03",
+   "time": "21:00",
+   "commit": "d6c1ad1",
+   "uncommitted": true,
+   "scratch_run": "2026-12-03_205337_close_gaps",
+   "files": [
+    "sva/telemetry/spi_slave_sva.sv",
+    "tb/telemetry/host_if/test_host_if.py"
+   ]
+  },
+  {
+   "n": 34,
+   "kind": "mutation",
+   "date": "2026-12-03",
+   "time": "21:02",
+   "commit": "d6c1ad1",
+   "uncommitted": true,
+   "scope": "ids spi_slave.170.CSK.1,spi_slave.172.SDL.1,spi_slave.172.CST.1,spi_slave.680.CSK.1,spi_slave.680.BDL.1,spi_slave.682.SDL.1,spi_slave.682.CST.1",
+   "mutants": 7,
+   "counts": {
+    "killed": 7
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_host_if": 38.97775387763977
+   }
   }
  ],
  "mutants": {
@@ -3108,6 +3177,23 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_input_regs_reset_values, test idle_bus_after_reset +3",
+     "killed_by": {
+      "assertions": [
+       "a_input_regs_reset_values"
+      ],
+      "tests": [
+       "idle_bus_after_reset",
+       "reset_mid_transaction",
+       "reset_restarts_idle_timeout",
+       "reset_with_sck_high"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -3249,6 +3335,27 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_input_regs_reset_values, test idle_bus_after_reset +23",
+     "killed_by": {
+      "assertions": [
+       "a_input_regs_reset_values"
+      ],
+      "tests": [
+       "idle_bus_after_reset",
+       "read_identity_register",
+       "write_scratch_read_back",
+       "bad_crc_write_rejected",
+       "thresholds_reset_defaults",
+       "scratch_through_model",
+       "threshold_writes_through_model",
+       "bank_writeback_while_running"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -3279,6 +3386,21 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_input_regs_reset_values, test reset_mid_transaction +1",
+     "killed_by": {
+      "assertions": [
+       "a_input_regs_reset_values"
+      ],
+      "tests": [
+       "reset_mid_transaction",
+       "reset_with_sck_high"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -18918,6 +19040,22 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_input_regs_reset_values, test reset_mid_transaction +2",
+     "killed_by": {
+      "assertions": [
+       "a_input_regs_reset_values"
+      ],
+      "tests": [
+       "reset_mid_transaction",
+       "reset_restarts_idle_timeout",
+       "reset_with_sck_high"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -18948,6 +19086,23 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_input_regs_reset_values, test idle_bus_after_reset +3",
+     "killed_by": {
+      "assertions": [
+       "a_input_regs_reset_values"
+      ],
+      "tests": [
+       "idle_bus_after_reset",
+       "reset_mid_transaction",
+       "reset_restarts_idle_timeout",
+       "reset_with_sck_high"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -19062,6 +19217,27 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_input_regs_reset_values, test idle_bus_after_reset +23",
+     "killed_by": {
+      "assertions": [
+       "a_input_regs_reset_values"
+      ],
+      "tests": [
+       "idle_bus_after_reset",
+       "read_identity_register",
+       "write_scratch_read_back",
+       "bad_crc_write_rejected",
+       "thresholds_reset_defaults",
+       "scratch_through_model",
+       "threshold_writes_through_model",
+       "bank_writeback_while_running"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -19092,6 +19268,22 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_input_regs_reset_values, test reset_mid_transaction +2",
+     "killed_by": {
+      "assertions": [
+       "a_input_regs_reset_values"
+      ],
+      "tests": [
+       "reset_mid_transaction",
+       "reset_restarts_idle_timeout",
+       "reset_with_sck_high"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
