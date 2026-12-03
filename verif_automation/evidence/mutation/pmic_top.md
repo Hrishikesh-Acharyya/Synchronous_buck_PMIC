@@ -7,12 +7,12 @@
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | mechanical | 153 | 121 | 12 | 0 | 0 | 20 | 0 | 0 | 86.9% |
-| AI-written | 369 | 215 | 1 | 0 | 0 | 153 | 0 | 0 | 58.5% |
-| all | 522 | 336 | 13 | 0 | 0 | 173 | 0 | 0 | 66.9% |
+| AI-written | 369 | 223 | 1 | 0 | 0 | 145 | 0 | 0 | 60.7% |
+| all | 522 | 344 | 13 | 0 | 0 | 165 | 0 | 0 | 68.4% |
 
-Survivors: 173 - 22 decided equivalent, 1 accepted, 150 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 69.9%.
+Survivors: 165 - 22 decided equivalent, 1 accepted, 142 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 71.5%.
 
-## Survivors (173)
+## Survivors (165)
 
 ### `pmic_top.97.CST.1` - u_cp_sync parameter RESET_VALUE: 1'b1 -> 1'b0
 
@@ -34,41 +34,6 @@ Survivors: 173 - 22 decided equivalent, 1 accepted, 150 a gap still to close, **
 - after: `input_debounce u_latch_stat_sync_db (.clk(clk), .rst_n(rst_n), .flag_in(latch_stat_sync | latch_out), .flag_out(latch_stat_sync_db));`
 - AI judgement (step 31): **plausible**, high confidence - ORing latch_out into the latch read-back (line 140) feeds the strike trip back into latch_state, which changes supervisor state and telemetry timing.
 - designer's decision (step 51): **gap** - top-level supervisor handshakes are not checked to the clock (S_SS to S_RUN on SS_done, S_RUN to S_HICCUP on the window trip), and no soft-start overcurrent is applied on a retry ramp, on the clock the ramp completes, or with CP high at the end of the ramp; nor is latch_stat checked to follow the SCR alone
-
-### `pmic_top.159.AIM.289` - The SCK glitch filter releases one clock later than it asserts, so the filtered falling SCK edge is delayed one clock relative to the rising edge and to MOSI.
-
-- before: `input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS), .RELEASE_CLKS(SPI_FILTER_CLKS), .RESET_VALUE(1'b0))`
-- after: `input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS), .RELEASE_CLKS(SPI_FILTER_CLKS + 1), .RESET_VALUE(1'b0))`
-- AI judgement (step 31): **plausible**, high confidence - SCK release filter becomes 9 clocks (line 159), delaying the falling SCK edge relative to the MOSI and CS filters and shifting SPI sampling.
-- designer's decision (step 40): **gap** - SPI glitch-filter timing untested at clock level: the master's SCK, CS_n and MOSI edges are many clocks apart, so a one-clock skew between the three filters or one edge bypassing its filter is not seen; needs edges placed within SPI_FILTER_CLKS of each other and glitches just under and over the filter length
-
-### `pmic_top.162.AIM.238` - The CS_n glitch filter is given half the SPI filter length, as if chip select only had to beat the first SCK edge, against the header's rule that all three SPI filters carry identical parameters
-
-- before: `input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS), .RELEASE_CLKS(SPI_FILTER_CLKS), .RESET_VALUE(1'b1))`
-- after: `input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS/2), .RELEASE_CLKS(SPI_FILTER_CLKS/2), .RESET_VALUE(1'b1))`
-- AI judgement (step 31): **plausible**, high confidence - CS filter shortened to 4 clocks (line 162) breaks the identical-filter rule, so CS timing against SCK and MOSI changes.
-- designer's decision (step 40): **gap** - SPI glitch-filter timing untested at clock level: the master's SCK, CS_n and MOSI edges are many clocks apart, so a one-clock skew between the three filters or one edge bypassing its filter is not seen; needs edges placed within SPI_FILTER_CLKS of each other and glitches just under and over the filter length
-
-### `pmic_top.162.AIM.347` - The CS_n glitch filter takes one clock longer to see chip select go high (deselect) than to see it go low, unlike the SCK and MOSI filters.
-
-- before: `input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS), .RELEASE_CLKS(SPI_FILTER_CLKS), .RESET_VALUE(1'b1))`
-- after: `input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS+1), .RELEASE_CLKS(SPI_FILTER_CLKS), .RESET_VALUE(1'b1))`
-- AI judgement (step 31): **plausible**, high confidence - CS filter ASSERT_CLKS is 9 (line 162). Since flag_in is cs_n, that delays the rising (deselect) edge by a clock, which changes SPI transaction end timing.
-- designer's decision (step 40): **gap** - SPI glitch-filter timing untested at clock level: the master's SCK, CS_n and MOSI edges are many clocks apart, so a one-clock skew between the three filters or one edge bypassing its filter is not seen; needs edges placed within SPI_FILTER_CLKS of each other and glitches just under and over the filter length
-
-### `pmic_top.162.AIM.348` - The CS_n glitch filter takes one clock longer to see chip select go low (select) than to see it go high, so selection is skewed against the SCK and MOSI filters.
-
-- before: `input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS), .RELEASE_CLKS(SPI_FILTER_CLKS), .RESET_VALUE(1'b1))`
-- after: `input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS), .RELEASE_CLKS(SPI_FILTER_CLKS+1), .RESET_VALUE(1'b1))`
-- AI judgement (step 31): **plausible**, high confidence - CS filter RELEASE_CLKS is 9 (line 162), delaying the falling (select) edge by a clock relative to SCK and MOSI.
-- designer's decision (step 40): **gap** - SPI glitch-filter timing untested at clock level: the master's SCK, CS_n and MOSI edges are many clocks apart, so a one-clock skew between the three filters or one edge bypassing its filter is not seen; needs edges placed within SPI_FILTER_CLKS of each other and glitches just under and over the filter length
-
-### `pmic_top.165.AIM.290` - The MOSI glitch filter asserts one clock later than it releases, so rising data bits are delayed one clock more than falling ones relative to the filtered SCK.
-
-- before: `input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS), .RELEASE_CLKS(SPI_FILTER_CLKS), .RESET_VALUE(1'b0))`
-- after: `input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS + 1), .RELEASE_CLKS(SPI_FILTER_CLKS), .RESET_VALUE(1'b0))`
-- AI judgement (step 31): **plausible**, high confidence - MOSI rising edges are delayed one clock more than falling ones (line 165), skewing the data against the filtered SCK.
-- designer's decision (step 40): **gap** - SPI glitch-filter timing untested at clock level: the master's SCK, CS_n and MOSI edges are many clocks apart, so a one-clock skew between the three filters or one edge bypassing its filter is not seen; needs edges placed within SPI_FILTER_CLKS of each other and glitches just under and over the filter length
 
 ### `pmic_top.165.CST.1` - u_mosi_filt parameter RESET_VALUE: 1'b0 -> 1'b1
 
@@ -630,33 +595,12 @@ Survivors: 173 - 22 decided equivalent, 1 accepted, 150 a gap still to close, **
 - AI judgement (step 31): **plausible**, high confidence - The mutant drives MISO to high-impedance z outside S_READ (line 350), where the original drives 0, a different value at the port.
 - designer's decision (step 41): **gap** - MISO driven z outside S_READ shows only in a 4-state simulator: the mutation run is Verilator (2-state), where z reads as 0; the Icarus flow's miso_xz monitor would see it, so the mutation target needs the iv_top flow too
 
-### `pmic_top.350.AIM.138` - MISO is also cut by the unfiltered synchronised CS_n, so read data drops at once on a deselect (or a CS glitch) instead of following spi_slave's S_READ phase on the filtered chip select
-
-- before: `assign MISO = sdio_oe & sdio_out;`
-- after: `assign MISO = sdio_oe & sdio_out & ~cs_n_sync;`
-- AI judgement (step 31): **plausible**, medium confidence - Gating MISO with the unfiltered cs_n_sync (line 350) drops read data earlier than the filtered CS, since the filter (line 162) delays cs_n_filt.
-- designer's decision (step 40): **gap** - SPI glitch-filter timing untested at clock level: the master's SCK, CS_n and MOSI edges are many clocks apart, so a one-clock skew between the three filters or one edge bypassing its filter is not seen; needs edges placed within SPI_FILTER_CLKS of each other and glitches just under and over the filter length
-
 ### `pmic_top.352.AIM.129` - spi_slave's 2 ms dead-master SCK idle timeout is converted with ms_to_sw_cycles instead of ms_to_clks, so the slave, which counts clk ticks, times out after 900 clocks (18 us)
 
 - before: `spi_slave u_spi_slave ( .clk(clk),`
 - after: `spi_slave #(.SCK_IDLE_TIMEOUT_CLKS(ms_to_sw_cycles(2))) u_spi_slave ( .clk(clk),`
 - AI judgement (step 31): **plausible**, high confidence - Shortening the SCK idle timeout to 900 clocks changes when the slave aborts a stalled transaction, which is visible at MISO and in register behaviour.
 - designer's decision (step 42): **gap** - SCK idle timeout checked only by a pause longer than 2 ms; no transaction pauses SCK between a few microseconds and 2 ms and checks it is not aborted
-
-### `pmic_top.354.AIM.213` - spi_slave's SCK falling edge is taken straight from the unfiltered synchronised SCK, so only the rising (sampling) edge goes through the glitch filter, as if only the sample edge needed filtering
-
-- before: `.sck(sck_filt),`
-- after: `.sck(sck_filt & sck_sync),`
-- AI judgement (step 31): **plausible**, medium confidence - ANDing sck_filt with sck_sync (line 354) makes the falling edge arrive earlier, since the filter delays sck_filt, and that shifts MISO output timing.
-- designer's decision (step 40): **gap** - SPI glitch-filter timing untested at clock level: the master's SCK, CS_n and MOSI edges are many clocks apart, so a one-clock skew between the three filters or one edge bypassing its filter is not seen; needs edges placed within SPI_FILTER_CLKS of each other and glitches just under and over the filter length
-
-### `pmic_top.355.AIM.137` - The slave is selected straight from the unfiltered synchronised CS_n and only the deselect goes through the glitch filter, as if 'selection must be immediate'.
-
-- before: `.cs_n(cs_n_filt),`
-- after: `.cs_n(cs_n_filt & cs_n_sync),`
-- AI judgement (step 31): **plausible**, medium confidence - ANDing cs_n_filt with cs_n_sync (line 355) makes the slave select earlier than the filtered CS, so SPI transaction timing changes.
-- designer's decision (step 40): **gap** - SPI glitch-filter timing untested at clock level: the master's SCK, CS_n and MOSI edges are many clocks apart, so a one-clock skew between the three filters or one edge bypassing its filter is not seen; needs edges placed within SPI_FILTER_CLKS of each other and glitches just under and over the filter length
 
 ### `pmic_top.357.ICS.1` - u_spi_slave: .sdio_out and .sdio_oe swapped
 
@@ -1293,6 +1237,10 @@ Survivors: 173 - 22 decided equivalent, 1 accepted, 150 a gap still to close, **
 | 62 | 2026-12-03 21:43 | 9a3ffbb | gap mutants run against the new checkers (scratch) | scratch run 2026-12-03_213415_close_gaps: killed pmic_top.96.AIM.11, pmic_top.98.CST.1, pmic_top.99.CST.1, pmic_top.100.CST.1, pmic_top.114.CST.1, pmic_top.140.AIM.80, pmic_top.159.CST.1, pmic_top.162.CST.1; still alive pmic_top.97.CST.1, pmic_top.165.CST.1 |
 | 63 | 2026-12-03 21:43 | 9a3ffbb + | designer promoted the new checkers | scratch run 2026-12-03_213415_close_gaps: tb/pmic_top_tb.v |
 | 64 | 2026-12-03 21:48 | 9a3ffbb + | mutation run - ids pmic_top.96.AIM.11,pmic_top.98.CST.1,pmic_top.99.CST.1,pmic_top.100.CST.1,pmic_top.114.CST.1,pmic_top.140.AIM.80,pmic_top.159.CST.1,pmic_top.162.CST.1 | 8 mutants: 8 killed; score 100.0% |
+| 65 | 2026-12-03 21:55 | 6acf53d | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-03_214831_close_gaps: 2 gap groups, 2 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-03_close_gaps_25` |
+| 66 | 2026-12-03 21:59 | 6acf53d | gap mutants run against the new checkers (scratch) | scratch run 2026-12-03_214831_close_gaps: killed pmic_top.159.AIM.289, pmic_top.162.AIM.238, pmic_top.162.AIM.347, pmic_top.162.AIM.348, pmic_top.165.AIM.290, pmic_top.350.AIM.138, pmic_top.354.AIM.213, pmic_top.355.AIM.137; still alive pmic_top.97.CST.1, pmic_top.165.CST.1 |
+| 67 | 2026-12-03 21:59 | 6acf53d + | designer promoted the new checkers | scratch run 2026-12-03_214831_close_gaps: tb/pmic_top_tb.v |
+| 68 | 2026-12-03 22:04 | 6acf53d + | mutation run - ids pmic_top.159.AIM.289,pmic_top.162.AIM.238,pmic_top.162.AIM.347,pmic_top.162.AIM.348,pmic_top.165.AIM.290,pmic_top.350.AIM.138,pmic_top.354.AIM.213,pmic_top.355.AIM.137 | 8 mutants: 8 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -1436,8 +1384,8 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 134 | 9 | boundary | The fault-log timebase prescaler is set with ms_to_sw_cycles(1) instead of the clk-based package value. The timestamp counts clk ticks, so a 'millisecond' tick comes every 450 clocks (9 us) instead of every 50000. | killed | 1 testbench checks |
 | 135 | 9 | boundary | The Red_LED1 strike blink half-period is sized in switching cycles (ms_to_sw_cycles(125)), to match the clean-run window it was chosen against. But fault_LED's blink counter counts clk ticks, so it gets 56250 clocks (about 1.1 ms) instead of 125 ms. | survived |  |
 | 136 | 10 | boundary | The per-strike doubling of the hiccup cool-down is also applied at the call site, so hiccup_timer gets a base already shifted by strike_level and shifts it again: each strike quadruples the interval instead of doubling it. | killed | 6 testbench checks |
-| 137 | 10 | protocol | The slave is selected straight from the unfiltered synchronised CS_n and only the deselect goes through the glitch filter, as if 'selection must be immediate'. | survived |  |
-| 138 | 10 | protocol | MISO is also cut by the unfiltered synchronised CS_n, so read data drops at once on a deselect (or a CS glitch) instead of following spi_slave's S_READ phase on the filtered chip select | survived |  |
+| 137 | 10 | protocol | The slave is selected straight from the unfiltered synchronised CS_n and only the deselect goes through the glitch filter, as if 'selection must be immediate'. | killed | 1 testbench checks |
+| 138 | 10 | protocol | MISO is also cut by the unfiltered synchronised CS_n, so read data drops at once on a deselect (or a CS glitch) instead of following spi_slave's S_READ phase on the filtered chip select | killed | 1 testbench checks |
 | 139 | 10 | sequencing | reg_file's STATUS power-good bit is fed fault_LED's registered pgood_LED copy instead of PGOOD itself, so telemetry lags the changeover by a clock | survived |  |
 | 140 | 10 | field | reg_file's SCR latch status bit ORs in the CPLD's own trip drive latch_out, as if 'latch set' meant 'either source driving it', instead of reporting the debounced physical read-back alone | survived |  |
 | 141 | 10 | sequencing | pgood_gen's 'regulating' qualifier is also ANDed with the gate-driver enable, as if PGOOD had to drop with the combinational fault gating of En rather than when the supervisor leaves S_RUN | survived |  |
@@ -1512,7 +1460,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 210 | 17 | boundary | The timestamp prescaler is handed PRESCALE_VAL minus one, an off-by-one 'fix' made at the call site although timestamp already compares its prescaler with PRESCALE_VAL-1 | survived |  |
 | 211 | 17 | sequencing | latch_out is retimed through an extra output flop 'because it drives the SCR gate', though the header says it is driven straight from strike_counter's latch_assert | survived |  |
 | 212 | 17 | sequencing | The gate PWM gets a second pin register at the top level for glitch-free output, although pwm_mask's output is already a flop | survived |  |
-| 213 | 17 | protocol | spi_slave's SCK falling edge is taken straight from the unfiltered synchronised SCK, so only the rising (sampling) edge goes through the glitch filter, as if only the sample edge needed filtering | survived |  |
+| 213 | 17 | protocol | spi_slave's SCK falling edge is taken straight from the unfiltered synchronised SCK, so only the rising (sampling) edge goes through the glitch filter, as if only the sample edge needed filtering | killed | 2 testbench checks |
 | 214 | 17 | missing_case | reg_file's timestamp snapshot is only taken for reads that begin inside the TIME bank (0x18-0x1A), though rd_first must freeze it at the start of any read | survived |  |
 | 215 | 17 | boundary | The dead-master SCK idle timeout is given the 5 s host-silence watchdog interval (WD_TIMEOUT_MS) instead of its own 2 ms | killed | 2 testbench checks |
 | 216 | 17 | field | reg_file's FAULT_TIME registers are given the age of the episode (timestamp_ms minus the episode-start snapshot) instead of the episode-start time itself, reading 'timestamp of the fault' as 'time since the fault' | survived |  |
@@ -1537,7 +1485,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 235 | 18 | field | The one-hot fault-cause record is wired to reg_file bit-reversed, as if bit 0 were the highest-priority cause, so OC appears in the OVP position and OVP in the OC position | killed | 6 testbench checks |
 | 236 | 18 | boundary | strike_counter is given the strike limit plus one, as if MAX_STRIKES counted the hiccups allowed before the latching strike rather than the latching strike itself | killed | 5 testbench checks |
 | 237 | 18 | sequencing | run_active is retimed through a flop before pgood_gen to break the supervisor-to-PGOOD path, so the power-good qualifier lags the FSM by a clock | killed | 2 testbench checks |
-| 238 | 18 | protocol | The CS_n glitch filter is given half the SPI filter length, as if chip select only had to beat the first SCK edge, against the header's rule that all three SPI filters carry identical parameters | survived |  |
+| 238 | 18 | protocol | The CS_n glitch filter is given half the SPI filter length, as if chip select only had to beat the first SCK edge, against the header's rule that all three SPI filters carry identical parameters | killed | 3 testbench checks |
 | 239 | 18 | other | The per-strike doubling meant for the hiccup cool-down is also applied to soft_start's ramp rate, so each strike doubles the switching cycles held at every ceiling step of the retry ramp | killed | 2 testbench checks |
 | 240 | 19 | missing_case | fault_cause's RUN overcurrent input also takes the soft-start window trip, so a soft-start overcurrent is logged as a RUN overcurrent as well | survived |  |
 | 241 | 19 | missing_case | The supervisor ignores input undervoltage while in S_RUN, on the idea that a running converter rides through input sag | killed | 6 testbench checks |
@@ -1588,8 +1536,8 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 286 | 23 | missing_case | reg_file's commit of a validated write is qualified by the host CONTROL enable, so staged writes are discarded while the host has disabled the converter | killed | 4 testbench checks |
 | 287 | 23 | reset_init | spi_slave is held in reset while the CPLD's strike latch is set, as if a latched-off board needed no host link | killed | 6 testbench checks |
 | 288 | 23 | reset_init | hiccup_timer is held in reset whenever the gate driver is disabled, forgetting that En is low throughout the hiccup cool-down it times | killed | 53 testbench checks |
-| 289 | 23 | protocol | The SCK glitch filter releases one clock later than it asserts, so the filtered falling SCK edge is delayed one clock relative to the rising edge and to MOSI. | survived |  |
-| 290 | 23 | protocol | The MOSI glitch filter asserts one clock later than it releases, so rising data bits are delayed one clock more than falling ones relative to the filtered SCK. | survived |  |
+| 289 | 23 | protocol | The SCK glitch filter releases one clock later than it asserts, so the filtered falling SCK edge is delayed one clock relative to the rising edge and to MOSI. | killed | 1 testbench checks |
+| 290 | 23 | protocol | The MOSI glitch filter asserts one clock later than it releases, so rising data bits are delayed one clock more than falling ones relative to the filtered SCK. | killed | 1 testbench checks |
 | 291 | 23 | reset_init | strike_counter is cleared whenever debounced input UVLO is asserted, as if an input collapse earned a fresh set of strikes. | killed | 1 testbench checks |
 | 292 | 23 | priority | fault_LED shows input undervoltage only when no over-temperature is present, so over-temperature outranks UVLO on the indicators | killed | 2 testbench checks |
 | 293 | 23 | priority | fault_cause records over-temperature only when UVLO is not also asserted, as if UVLO outranked OTP in the fault log | survived |  |
@@ -1646,8 +1594,8 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 344 | 27 | missing_case | reg_file's SCR latch status bit is only reported while the supervisor is in S_RUN | killed | 2 testbench checks |
 | 345 | 27 | missing_case | Supervisor ignores the CPLD's own strike latch while in soft start, so the hard-fault rule is applied in every state except S_SS. | survived |  |
 | 346 | 27 | field | FCOUNT_RUN telemetry is shown only while the supervisor is in S_RUN, though the RUN window count must stay readable after the converter leaves S_RUN. | survived |  |
-| 347 | 27 | boundary | The CS_n glitch filter takes one clock longer to see chip select go high (deselect) than to see it go low, unlike the SCK and MOSI filters. | survived |  |
-| 348 | 27 | boundary | The CS_n glitch filter takes one clock longer to see chip select go low (select) than to see it go high, so selection is skewed against the SCK and MOSI filters. | survived |  |
+| 347 | 27 | boundary | The CS_n glitch filter takes one clock longer to see chip select go high (deselect) than to see it go low, unlike the SCK and MOSI filters. | killed | 1 testbench checks |
+| 348 | 27 | boundary | The CS_n glitch filter takes one clock longer to see chip select go low (select) than to see it go high, so selection is skewed against the SCK and MOSI filters. | killed | 1 testbench checks |
 | 349 | 28 | boundary | A host-written soft-start trip threshold of zero is silently raised to one at fault_arbiter | survived |  |
 | 350 | 28 | boundary | A host-written MAX_ON limit of zero falls back to the 75% default ceiling at soft_start | survived |  |
 | 351 | 28 | missing_case | soft_start's ramp is only run on the first start (no strikes outstanding), forgetting the retry ramps after a hiccup | killed | 31 testbench checks |
@@ -1771,16 +1719,16 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `pmic_top.140.AIM.87` | The SCR latch read-back debouncer is copied from the enable-switch instance, so it gets the symmetric 20 ms switch qualification instead of the fault-flag default of 1 ms assert and 200 us release | 30:killed | 8 testbench checks |
 | `pmic_top.140.ICS.1` | .flag_in of u_latch_stat_sync_db and u_sck_filt swapped | 30:killed | 114 testbench checks |
 | `pmic_top.159.AIM.12` | The SCK filter is instanced with the fault-flag debounce defaults instead of the short symmetric SPI_FILTER_CLKS | 30:killed | 110 testbench checks |
-| `pmic_top.159.AIM.289` | The SCK glitch filter releases one clock later than it asserts, so the filtered falling SCK edge is delayed one clock relative to the rising edge and to MOSI. | 30:survived |  |
+| `pmic_top.159.AIM.289` | The SCK glitch filter releases one clock later than it asserts, so the filtered falling SCK edge is delayed one clock relative to the rising edge and to MOSI. | 30:survived 68:killed | 1 testbench checks |
 | `pmic_top.159.CST.1` | u_sck_filt parameter RESET_VALUE: 1'b0 -> 1'b1 | 30:survived 64:killed | 1 testbench checks |
 | `pmic_top.160.ICS.1` | .flag_in of u_sck_filt and u_cs_filt swapped | 30:killed | 30 testbench checks |
-| `pmic_top.162.AIM.238` | The CS_n glitch filter is given half the SPI filter length, as if chip select only had to beat the first SCK edge, against the header's rule that all three SPI filters carry identical parameters | 30:survived |  |
-| `pmic_top.162.AIM.347` | The CS_n glitch filter takes one clock longer to see chip select go high (deselect) than to see it go low, unlike the SCK and MOSI filters. | 30:survived |  |
-| `pmic_top.162.AIM.348` | The CS_n glitch filter takes one clock longer to see chip select go low (select) than to see it go high, so selection is skewed against the SCK and MOSI filters. | 30:survived |  |
+| `pmic_top.162.AIM.238` | The CS_n glitch filter is given half the SPI filter length, as if chip select only had to beat the first SCK edge, against the header's rule that all three SPI filters carry identical parameters | 30:survived 68:killed | 3 testbench checks |
+| `pmic_top.162.AIM.347` | The CS_n glitch filter takes one clock longer to see chip select go high (deselect) than to see it go low, unlike the SCK and MOSI filters. | 30:survived 68:killed | 1 testbench checks |
+| `pmic_top.162.AIM.348` | The CS_n glitch filter takes one clock longer to see chip select go low (select) than to see it go high, so selection is skewed against the SCK and MOSI filters. | 30:survived 68:killed | 1 testbench checks |
 | `pmic_top.162.AIM.69` | The CS_n glitch filter is instanced with the fault-flag debounce defaults (1 ms high, 200 us low) instead of the short symmetric SPI_FILTER_CLKS | 30:killed | 112 testbench checks |
 | `pmic_top.162.CST.1` | u_cs_filt parameter RESET_VALUE: 1'b1 -> 1'b0 | 30:survived 64:killed | 3 testbench checks |
 | `pmic_top.163.ICS.1` | .flag_in of u_cs_filt and u_mosi_filt swapped | 30:killed | 30 testbench checks |
-| `pmic_top.165.AIM.290` | The MOSI glitch filter asserts one clock later than it releases, so rising data bits are delayed one clock more than falling ones relative to the filtered SCK. | 30:survived |  |
+| `pmic_top.165.AIM.290` | The MOSI glitch filter asserts one clock later than it releases, so rising data bits are delayed one clock more than falling ones relative to the filtered SCK. | 30:survived 68:killed | 1 testbench checks |
 | `pmic_top.165.AIM.82` | The MOSI glitch filter is instanced with the fault-flag debounce times (1 ms high, 200 us low) instead of the short symmetric SPI_FILTER_CLKS, so it no longer matches the SCK filter | 30:killed | 110 testbench checks |
 | `pmic_top.165.CST.1` | u_mosi_filt parameter RESET_VALUE: 1'b0 -> 1'b1 | 30:survived |  |
 | `pmic_top.227.EDG.1` | posedge clk -> negedge clk | 30:survived |  |
@@ -1990,7 +1938,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `pmic_top.333.AIM.318` | pwm_mask is handed the on-time ceiling minus one clock, an off-by-one in the ceiling that caps the gate pulse. | 30:killed | 13 testbench checks |
 | `pmic_top.350.AIM.107` | MISO is tri-stated outside the read-data phase, following the usual shared-bus SPI slave habit, instead of being driven low as a plain output | 30:survived |  |
 | `pmic_top.350.AIM.13` | MISO idles high outside the read-data phase (open-drain pull-up convention) instead of held low | 30:killed | 4 testbench checks |
-| `pmic_top.350.AIM.138` | MISO is also cut by the unfiltered synchronised CS_n, so read data drops at once on a deselect (or a CS glitch) instead of following spi_slave's S_READ phase on the filtered chip select | 30:survived |  |
+| `pmic_top.350.AIM.138` | MISO is also cut by the unfiltered synchronised CS_n, so read data drops at once on a deselect (or a CS glitch) instead of following spi_slave's S_READ phase on the filtered chip select | 30:survived 68:killed | 1 testbench checks |
 | `pmic_top.350.AIM.207` | MISO is retimed through an extra clk flop 'to deglitch it', though the header says both terms are already flops and MISO is driven straight from them | 30:killed | 2 testbench checks |
 | `pmic_top.350.AIM.85` | MISO is enabled whenever the slave is selected (CS_n low), the usual 4-wire convention, instead of only during the read-data phase (S_READ) | 30:killed | 1 testbench checks |
 | `pmic_top.350.CTD.1` | drop the term 'sdio_oe' | 30:lint | make lint: UNUSEDSIGNAL |
@@ -2009,11 +1957,11 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `pmic_top.353.AIM.158` | spi_slave is held in reset whenever the filtered chip select is high, meant to stop noise on a deselected bus from disturbing it, so a transaction's end at CS rise is erased before the slave can judge it | 30:killed | 53 testbench checks |
 | `pmic_top.353.AIM.287` | spi_slave is held in reset while the CPLD's strike latch is set, as if a latched-off board needed no host link | 30:killed | 6 testbench checks |
 | `pmic_top.354.AIM.128` | spi_slave's SCK rising edge is taken straight from the unfiltered synchronised SCK, so only the falling edge goes through the glitch filter, as if the filter were needed only on release | 30:killed | 1 testbench checks |
-| `pmic_top.354.AIM.213` | spi_slave's SCK falling edge is taken straight from the unfiltered synchronised SCK, so only the rising (sampling) edge goes through the glitch filter, as if only the sample edge needed filtering | 30:survived |  |
+| `pmic_top.354.AIM.213` | spi_slave's SCK falling edge is taken straight from the unfiltered synchronised SCK, so only the rising (sampling) edge goes through the glitch filter, as if only the sample edge needed filtering | 30:survived 68:killed | 2 testbench checks |
 | `pmic_top.354.AIM.92` | spi_slave is handed the inverted filtered SCK, as if the bus were CPOL=1 (Mode 3) instead of Mode 0, so it samples MOSI on the master's falling SCK edge and shifts MISO on the rising edge | 30:killed | 110 testbench checks |
 | `pmic_top.354.ICS.1` | u_spi_slave: .sck and .cs_n swapped | 30:killed | 111 testbench checks |
 | `pmic_top.355.AIM.117` | Chip-select deassert is taken straight from the unfiltered synchronised CS_n, so only selection goes through the glitch filter, as if 'deselect must be immediate' | 30:killed | 5 testbench checks |
-| `pmic_top.355.AIM.137` | The slave is selected straight from the unfiltered synchronised CS_n and only the deselect goes through the glitch filter, as if 'selection must be immediate'. | 30:survived |  |
+| `pmic_top.355.AIM.137` | The slave is selected straight from the unfiltered synchronised CS_n and only the deselect goes through the glitch filter, as if 'selection must be immediate'. | 30:survived 68:killed | 1 testbench checks |
 | `pmic_top.355.AIM.98` | spi_enable, the host's CONTROL run-enable for the converter, is mistaken for an SPI-interface enable and gates the slave's chip select, so a host that disables the converter is locked off the bus | 30:killed | 8 testbench checks |
 | `pmic_top.355.AIM.99` | spi_slave is handed the inverted filtered chip select, as if CS were active high, so the idle bus looks selected and a real transaction looks deselected | 30:killed | 112 testbench checks |
 | `pmic_top.355.ICS.1` | u_spi_slave: .cs_n and .sdio_in swapped | 30:killed | 111 testbench checks |
