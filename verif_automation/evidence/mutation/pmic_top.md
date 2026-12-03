@@ -6,13 +6,13 @@
 
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| mechanical | 153 | 93 | 12 | 0 | 0 | 48 | 0 | 0 | 68.6% |
+| mechanical | 153 | 115 | 12 | 0 | 0 | 26 | 0 | 0 | 83.0% |
 | AI-written | 369 | 213 | 1 | 0 | 0 | 155 | 0 | 0 | 58.0% |
-| all | 522 | 306 | 13 | 0 | 0 | 203 | 0 | 0 | 61.1% |
+| all | 522 | 328 | 13 | 0 | 0 | 181 | 0 | 0 | 65.3% |
 
-Survivors: 203 - 22 decided equivalent, 1 accepted, 180 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 63.9%.
+Survivors: 181 - 22 decided equivalent, 1 accepted, 158 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 68.3%.
 
-## Survivors (203)
+## Survivors (181)
 
 ### `pmic_top.96.AIM.11` - The PWM synchroniser gets the fault inputs' fail-safe-high reset value, as if the PWM were a fault flag
 
@@ -1106,165 +1106,11 @@ Survivors: 203 - 22 decided equivalent, 1 accepted, 180 a gap still to close, **
 - AI judgement (step 31): **plausible**, high confidence - A write to 0x1D would clear the fault record and time, which the original does not allow, if wr_en pulses for that address.
 - designer's decision (step 47): **gap** - fault log contents untested for: OTP and UVLO together, glitches shorter than the debounce, an overcurrent hiccup out of S_SS, a single CP excursion, and a switch off, switch press, aborted transaction or write to 0x1D that must not clear the record
 
-### `pmic_top.453.CST.1` - 1'b0 -> 1'b1
-
-- before: `assign MISO             = 1'b0;`
-- after: `assign MISO             = 1'b1;`
-- AI judgement (step 31): **equivalent**, medium confidence - Line 453 is in the g_no_telemetry else branch, which is not elaborated with the default TELEMETRY_EN=1. The enabled build drives MISO at line 350. The disabled build would be affected, so this is only medium confidence.
-- designer's decision (step 38): **gap** - lines in the g_no_telemetry branch are elaborated only in the SPI-less build (TELEMETRY_EN=0); the mutation run uses tb_top, the TELEMETRY_EN=1 build, so tb_top_notel must be added to pmic_top's mutation target to test them
-
-### `pmic_top.454.CST.1` - 1'b1 -> 1'b0
-
-- before: `assign spi_enable       = 1'b1;`
-- after: `assign spi_enable       = 1'b0;`
-- AI judgement (step 31): **equivalent**, medium confidence - Line 454 is in the g_no_telemetry branch, which is not elaborated with TELEMETRY_EN=1; the enabled build takes spi_enable from reg_file. It would change behaviour in a TELEMETRY_EN=0 build.
-- designer's decision (step 38): **gap** - lines in the g_no_telemetry branch are elaborated only in the SPI-less build (TELEMETRY_EN=0); the mutation run uses tb_top, the TELEMETRY_EN=1 build, so tb_top_notel must be added to pmic_top's mutation target to test them
-
-### `pmic_top.455.STK.1` - trip_run stuck at all-zeros (was 'TRIP_W'(TRIP_RUN_DEFAULT)')
-
-- before: `assign trip_run         = TRIP_W'(TRIP_RUN_DEFAULT);`
-- after: `assign trip_run         = '0;`
-- AI judgement (step 31): **equivalent**, medium confidence - Line 455 is in the g_no_telemetry branch, not elaborated with default TELEMETRY_EN=1; trip_run comes from reg_file instead. It would change behaviour in a TELEMETRY_EN=0 build.
-- designer's decision (step 38): **gap** - lines in the g_no_telemetry branch are elaborated only in the SPI-less build (TELEMETRY_EN=0); the mutation run uses tb_top, the TELEMETRY_EN=1 build, so tb_top_notel must be added to pmic_top's mutation target to test them
-
-### `pmic_top.455.STK.2` - trip_run stuck at all-ones (was 'TRIP_W'(TRIP_RUN_DEFAULT)')
-
-- before: `assign trip_run         = TRIP_W'(TRIP_RUN_DEFAULT);`
-- after: `assign trip_run         = '1;`
-- AI judgement (step 31): **equivalent**, medium confidence - Line 455 is in the g_no_telemetry branch, not elaborated with default TELEMETRY_EN=1; trip_run comes from reg_file instead. It would change behaviour in a TELEMETRY_EN=0 build.
-- designer's decision (step 38): **gap** - lines in the g_no_telemetry branch are elaborated only in the SPI-less build (TELEMETRY_EN=0); the mutation run uses tb_top, the TELEMETRY_EN=1 build, so tb_top_notel must be added to pmic_top's mutation target to test them
-
-### `pmic_top.455.VNG.1` - trip_run inverted (was 'TRIP_W'(TRIP_RUN_DEFAULT)')
-
-- before: `assign trip_run         = TRIP_W'(TRIP_RUN_DEFAULT);`
-- after: `assign trip_run         = ~(TRIP_W'(TRIP_RUN_DEFAULT));`
-- AI judgement (step 31): **equivalent**, high confidence - Line 455 sits in the g_no_telemetry else-branch (444-463), which is not elaborated because TELEMETRY_EN defaults to 1'b1. In that build trip_run is driven by reg_file (404).
-- designer's decision (step 38): **gap** - lines in the g_no_telemetry branch are elaborated only in the SPI-less build (TELEMETRY_EN=0); the mutation run uses tb_top, the TELEMETRY_EN=1 build, so tb_top_notel must be added to pmic_top's mutation target to test them
-
-### `pmic_top.456.STK.1` - trip_ss stuck at all-zeros (was 'TRIP_W'(TRIP_SS_DEFAULT)')
-
-- before: `assign trip_ss          = TRIP_W'(TRIP_SS_DEFAULT);`
-- after: `assign trip_ss          = '0;`
-- AI judgement (step 31): **equivalent**, high confidence - Line 456 is in the g_no_telemetry branch, which is not elaborated with TELEMETRY_EN=1, so the edit has no effect.
-- designer's decision (step 38): **gap** - lines in the g_no_telemetry branch are elaborated only in the SPI-less build (TELEMETRY_EN=0); the mutation run uses tb_top, the TELEMETRY_EN=1 build, so tb_top_notel must be added to pmic_top's mutation target to test them
-
-### `pmic_top.456.STK.2` - trip_ss stuck at all-ones (was 'TRIP_W'(TRIP_SS_DEFAULT)')
-
-- before: `assign trip_ss          = TRIP_W'(TRIP_SS_DEFAULT);`
-- after: `assign trip_ss          = '1;`
-- AI judgement (step 31): **equivalent**, high confidence - Line 456 is in the g_no_telemetry branch, which is not elaborated with TELEMETRY_EN=1, so the edit has no effect.
-- designer's decision (step 38): **gap** - lines in the g_no_telemetry branch are elaborated only in the SPI-less build (TELEMETRY_EN=0); the mutation run uses tb_top, the TELEMETRY_EN=1 build, so tb_top_notel must be added to pmic_top's mutation target to test them
-
-### `pmic_top.456.VNG.1` - trip_ss inverted (was 'TRIP_W'(TRIP_SS_DEFAULT)')
-
-- before: `assign trip_ss          = TRIP_W'(TRIP_SS_DEFAULT);`
-- after: `assign trip_ss          = ~(TRIP_W'(TRIP_SS_DEFAULT));`
-- AI judgement (step 31): **equivalent**, high confidence - Line 456 is in the g_no_telemetry branch, which is not elaborated with TELEMETRY_EN=1, so the edit has no effect.
-- designer's decision (step 38): **gap** - lines in the g_no_telemetry branch are elaborated only in the SPI-less build (TELEMETRY_EN=0); the mutation run uses tb_top, the TELEMETRY_EN=1 build, so tb_top_notel must be added to pmic_top's mutation target to test them
-
-### `pmic_top.457.STK.1` - max_strikes stuck at all-zeros (was 'STRIKE_W'(MAX_STRIKES_DEFAULT)')
-
-- before: `assign max_strikes      = STRIKE_W'(MAX_STRIKES_DEFAULT);`
-- after: `assign max_strikes      = '0;`
-- AI judgement (step 31): **equivalent**, high confidence - Line 457 is in the g_no_telemetry branch, which is not elaborated with TELEMETRY_EN=1, so the edit has no effect.
-- designer's decision (step 38): **gap** - lines in the g_no_telemetry branch are elaborated only in the SPI-less build (TELEMETRY_EN=0); the mutation run uses tb_top, the TELEMETRY_EN=1 build, so tb_top_notel must be added to pmic_top's mutation target to test them
-
 ### `pmic_top.457.STK.2` - max_strikes stuck at all-ones (was 'STRIKE_W'(MAX_STRIKES_DEFAULT)')
 
 - before: `assign max_strikes      = STRIKE_W'(MAX_STRIKES_DEFAULT);`
 - after: `assign max_strikes      = '1;`
 - AI judgement (step 31): **equivalent**, high confidence - Line 457 is in the g_no_telemetry branch, which is not elaborated with TELEMETRY_EN=1, so the edit has no effect.
-- designer's decision (step 38): **gap** - lines in the g_no_telemetry branch are elaborated only in the SPI-less build (TELEMETRY_EN=0); the mutation run uses tb_top, the TELEMETRY_EN=1 build, so tb_top_notel must be added to pmic_top's mutation target to test them
-
-### `pmic_top.457.VNG.1` - max_strikes inverted (was 'STRIKE_W'(MAX_STRIKES_DEFAULT)')
-
-- before: `assign max_strikes      = STRIKE_W'(MAX_STRIKES_DEFAULT);`
-- after: `assign max_strikes      = ~(STRIKE_W'(MAX_STRIKES_DEFAULT));`
-- AI judgement (step 31): **equivalent**, high confidence - Line 457 is in the g_no_telemetry branch, which is not elaborated with TELEMETRY_EN=1, so the edit has no effect.
-- designer's decision (step 38): **gap** - lines in the g_no_telemetry branch are elaborated only in the SPI-less build (TELEMETRY_EN=0); the mutation run uses tb_top, the TELEMETRY_EN=1 build, so tb_top_notel must be added to pmic_top's mutation target to test them
-
-### `pmic_top.458.STK.1` - max_on_limit stuck at all-zeros (was 'ON_TIME_W'(MAX_ON_COUNTS_DEFAULT)')
-
-- before: `assign max_on_limit     = ON_TIME_W'(MAX_ON_COUNTS_DEFAULT);`
-- after: `assign max_on_limit     = '0;`
-- AI judgement (step 31): **equivalent**, high confidence - Line 458 is in the g_no_telemetry branch, which is not elaborated with TELEMETRY_EN=1, so the edit has no effect.
-- designer's decision (step 38): **gap** - lines in the g_no_telemetry branch are elaborated only in the SPI-less build (TELEMETRY_EN=0); the mutation run uses tb_top, the TELEMETRY_EN=1 build, so tb_top_notel must be added to pmic_top's mutation target to test them
-
-### `pmic_top.458.STK.2` - max_on_limit stuck at all-ones (was 'ON_TIME_W'(MAX_ON_COUNTS_DEFAULT)')
-
-- before: `assign max_on_limit     = ON_TIME_W'(MAX_ON_COUNTS_DEFAULT);`
-- after: `assign max_on_limit     = '1;`
-- AI judgement (step 31): **equivalent**, high confidence - Line 458 is in the g_no_telemetry branch, which is not elaborated with TELEMETRY_EN=1, so the edit has no effect.
-- designer's decision (step 38): **gap** - lines in the g_no_telemetry branch are elaborated only in the SPI-less build (TELEMETRY_EN=0); the mutation run uses tb_top, the TELEMETRY_EN=1 build, so tb_top_notel must be added to pmic_top's mutation target to test them
-
-### `pmic_top.458.VNG.1` - max_on_limit inverted (was 'ON_TIME_W'(MAX_ON_COUNTS_DEFAULT)')
-
-- before: `assign max_on_limit     = ON_TIME_W'(MAX_ON_COUNTS_DEFAULT);`
-- after: `assign max_on_limit     = ~(ON_TIME_W'(MAX_ON_COUNTS_DEFAULT));`
-- AI judgement (step 31): **equivalent**, high confidence - Line 458 is in the g_no_telemetry branch, which is not elaborated with TELEMETRY_EN=1, so the edit has no effect.
-- designer's decision (step 38): **gap** - lines in the g_no_telemetry branch are elaborated only in the SPI-less build (TELEMETRY_EN=0); the mutation run uses tb_top, the TELEMETRY_EN=1 build, so tb_top_notel must be added to pmic_top's mutation target to test them
-
-### `pmic_top.459.STK.1` - hiccup_base stuck at all-zeros (was 'HICCUP_BASE_W'(HICCUP_BASE_DEFAULT_CLKS)')
-
-- before: `assign hiccup_base      = HICCUP_BASE_W'(HICCUP_BASE_DEFAULT_CLKS);`
-- after: `assign hiccup_base      = '0;`
-- AI judgement (step 31): **equivalent**, high confidence - Line 459 is in the g_no_telemetry branch, which is not elaborated with TELEMETRY_EN=1, so the edit has no effect.
-- designer's decision (step 38): **gap** - lines in the g_no_telemetry branch are elaborated only in the SPI-less build (TELEMETRY_EN=0); the mutation run uses tb_top, the TELEMETRY_EN=1 build, so tb_top_notel must be added to pmic_top's mutation target to test them
-
-### `pmic_top.459.STK.2` - hiccup_base stuck at all-ones (was 'HICCUP_BASE_W'(HICCUP_BASE_DEFAULT_CLKS)')
-
-- before: `assign hiccup_base      = HICCUP_BASE_W'(HICCUP_BASE_DEFAULT_CLKS);`
-- after: `assign hiccup_base      = '1;`
-- AI judgement (step 31): **equivalent**, high confidence - Line 459 is in the g_no_telemetry branch, which is not elaborated with TELEMETRY_EN=1, so the edit has no effect.
-- designer's decision (step 38): **gap** - lines in the g_no_telemetry branch are elaborated only in the SPI-less build (TELEMETRY_EN=0); the mutation run uses tb_top, the TELEMETRY_EN=1 build, so tb_top_notel must be added to pmic_top's mutation target to test them
-
-### `pmic_top.459.VNG.1` - hiccup_base inverted (was 'HICCUP_BASE_W'(HICCUP_BASE_DEFAULT_CLKS)')
-
-- before: `assign hiccup_base      = HICCUP_BASE_W'(HICCUP_BASE_DEFAULT_CLKS);`
-- after: `assign hiccup_base      = ~(HICCUP_BASE_W'(HICCUP_BASE_DEFAULT_CLKS));`
-- AI judgement (step 31): **equivalent**, high confidence - Line 459 is in the g_no_telemetry branch, which is not elaborated with TELEMETRY_EN=1, so the edit has no effect.
-- designer's decision (step 38): **gap** - lines in the g_no_telemetry branch are elaborated only in the SPI-less build (TELEMETRY_EN=0); the mutation run uses tb_top, the TELEMETRY_EN=1 build, so tb_top_notel must be added to pmic_top's mutation target to test them
-
-### `pmic_top.460.STK.1` - cycles_per_step stuck at all-zeros (was 'CYC_STEP_W'(CYCLES_PER_STEP_DEFAULT)')
-
-- before: `assign cycles_per_step  = CYC_STEP_W'(CYCLES_PER_STEP_DEFAULT);`
-- after: `assign cycles_per_step  = '0;`
-- AI judgement (step 31): **equivalent**, high confidence - Line 460 is in the g_no_telemetry branch, which is not elaborated with TELEMETRY_EN=1, so the edit has no effect.
-- designer's decision (step 38): **gap** - lines in the g_no_telemetry branch are elaborated only in the SPI-less build (TELEMETRY_EN=0); the mutation run uses tb_top, the TELEMETRY_EN=1 build, so tb_top_notel must be added to pmic_top's mutation target to test them
-
-### `pmic_top.460.STK.2` - cycles_per_step stuck at all-ones (was 'CYC_STEP_W'(CYCLES_PER_STEP_DEFAULT)')
-
-- before: `assign cycles_per_step  = CYC_STEP_W'(CYCLES_PER_STEP_DEFAULT);`
-- after: `assign cycles_per_step  = '1;`
-- AI judgement (step 31): **equivalent**, high confidence - Line 460 is in the g_no_telemetry branch, which is not elaborated with TELEMETRY_EN=1, so the edit has no effect.
-- designer's decision (step 38): **gap** - lines in the g_no_telemetry branch are elaborated only in the SPI-less build (TELEMETRY_EN=0); the mutation run uses tb_top, the TELEMETRY_EN=1 build, so tb_top_notel must be added to pmic_top's mutation target to test them
-
-### `pmic_top.460.VNG.1` - cycles_per_step inverted (was 'CYC_STEP_W'(CYCLES_PER_STEP_DEFAULT)')
-
-- before: `assign cycles_per_step  = CYC_STEP_W'(CYCLES_PER_STEP_DEFAULT);`
-- after: `assign cycles_per_step  = ~(CYC_STEP_W'(CYCLES_PER_STEP_DEFAULT));`
-- AI judgement (step 31): **equivalent**, high confidence - Line 460 is in the g_no_telemetry branch, which is not elaborated with TELEMETRY_EN=1, so the edit has no effect.
-- designer's decision (step 38): **gap** - lines in the g_no_telemetry branch are elaborated only in the SPI-less build (TELEMETRY_EN=0); the mutation run uses tb_top, the TELEMETRY_EN=1 build, so tb_top_notel must be added to pmic_top's mutation target to test them
-
-### `pmic_top.461.STK.1` - clean_run_target stuck at all-zeros (was 'CLEAN_RUN_W'(CLEAN_RUN_CYCLES)')
-
-- before: `assign clean_run_target = CLEAN_RUN_W'(CLEAN_RUN_CYCLES);`
-- after: `assign clean_run_target = '0;`
-- AI judgement (step 31): **equivalent**, high confidence - Line 461 is in the g_no_telemetry branch, which is not elaborated with TELEMETRY_EN=1, so the edit has no effect.
-- designer's decision (step 38): **gap** - lines in the g_no_telemetry branch are elaborated only in the SPI-less build (TELEMETRY_EN=0); the mutation run uses tb_top, the TELEMETRY_EN=1 build, so tb_top_notel must be added to pmic_top's mutation target to test them
-
-### `pmic_top.461.STK.2` - clean_run_target stuck at all-ones (was 'CLEAN_RUN_W'(CLEAN_RUN_CYCLES)')
-
-- before: `assign clean_run_target = CLEAN_RUN_W'(CLEAN_RUN_CYCLES);`
-- after: `assign clean_run_target = '1;`
-- AI judgement (step 31): **equivalent**, high confidence - Line 461 is in the g_no_telemetry branch, which is not elaborated with TELEMETRY_EN=1, so the edit has no effect.
-- designer's decision (step 38): **gap** - lines in the g_no_telemetry branch are elaborated only in the SPI-less build (TELEMETRY_EN=0); the mutation run uses tb_top, the TELEMETRY_EN=1 build, so tb_top_notel must be added to pmic_top's mutation target to test them
-
-### `pmic_top.461.VNG.1` - clean_run_target inverted (was 'CLEAN_RUN_W'(CLEAN_RUN_CYCLES)')
-
-- before: `assign clean_run_target = CLEAN_RUN_W'(CLEAN_RUN_CYCLES);`
-- after: `assign clean_run_target = ~(CLEAN_RUN_W'(CLEAN_RUN_CYCLES));`
-- AI judgement (step 31): **equivalent**, high confidence - Line 461 is in the g_no_telemetry branch, which is not elaborated with TELEMETRY_EN=1, so the edit has no effect.
 - designer's decision (step 38): **gap** - lines in the g_no_telemetry branch are elaborated only in the SPI-less build (TELEMETRY_EN=0); the mutation run uses tb_top, the TELEMETRY_EN=1 build, so tb_top_notel must be added to pmic_top's mutation target to test them
 
 ### `pmic_top.471.AIM.205` - pgood_gen gets the inverted modulator PWM, so it counts its qualifying cycles at high-side turn-on (the cycle boundary fault_arbiter uses) instead of at the end of each pulse
@@ -1495,6 +1341,8 @@ Survivors: 203 - 22 decided equivalent, 1 accepted, 180 a gap still to close, **
 | 54 | 2026-11-30 21:13 | dd69f2e | designer's decision: gap | pmic_top.307.AIM.211, pmic_top.309.AIM.159, pmic_top.309.AIM.246, pmic_top.309.AIM.359, pmic_top.311.AIM.142, pmic_top.311.AIM.263, pmic_top.312.AIM.258, pmic_top.312.AIM.96, pmic_top.312.AIM.250, pmic_top.313.AIM.206, pmic_top.313.AIM.277, pmic_top.313.AIM.328, pmic_top.315.AIM.200, pmic_top.315.AIM.268, pmic_top.315.AIM.325, pmic_top.315.AIM.52 - strike accounting untested for: the clean-run clear to the cycle, strikes kept across a switch off, host disable or switch press, a window trip lasting several clocks, the SCR read-back rising at hiccup entry, a PGOOD dip during the clean run, the clean-run cycle edge, and latch_out timing to the clock |
 | 55 | 2026-11-30 21:13 | dd69f2e | designer's decision: gap | pmic_top.321.AIM.260, pmic_top.321.AIM.95, pmic_top.322.AIM.44, pmic_top.325.AIM.350, pmic_top.326.AIM.355, pmic_top.329.AIM.212, pmic_top.331.AIM.310, pmic_top.332.AIM.162, pmic_top.332.AIM.326, pmic_top.332.AIM.336, pmic_top.332.AIM.357, pmic_top.333.AIM.103 - ramp and gate path untested for: ramp steps against the modulator edges to the clock, MAX_ON written as 0 or changed in S_RUN, cycles_per_step above the default, PWM_out latency to the clock, and PWM_out with CP, the latch, a window trip or a host disable while En is still high |
 | 56 | 2026-11-30 21:13 | dd69f2e | designer's decision: gap | pmic_top.471.AIM.205, pmic_top.471.AIM.262, pmic_top.471.AIM.90, pmic_top.472.AIM.201, pmic_top.472.AIM.301, pmic_top.473.AIM.141, pmic_top.473.AIM.18, pmic_top.473.AIM.202, pmic_top.473.AIM.294, pmic_top.473.AIM.188, pmic_top.526.AIM.302 - PGOOD qualification and drop are not checked to the cycle at pmic_top, and no test has CP, UVLO, a window trip, strikes outstanding or a latch while the rail is good in S_RUN, or checks PGOOD stays low in S_SS; switch_supply is not checked on a latch with the rail good |
+| 57 | 2026-12-03 21:10 | d5b74e3 | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-03_210952_close_gaps: 1 gap groups, 0 with a checker, 0 needing stimulus; gate FAILED; `ai_runs/2026-12-03_close_gaps_22` |
+| 58 | 2026-12-03 21:21 | d5b74e3 | mutation run - ids pmic_top.453.CST.1,pmic_top.454.CST.1,pmic_top.455.STK.1,pmic_top.455.STK.2,pmic_top.455.VNG.1,pmic_top.456.STK.1,pmic_top.456.STK.2,pmic_top.456.VNG.1,pmic_top.457.STK.1,pmic_top.457.STK.2,pmic_top.457.VNG.1,pmic_top.458.STK.1,pmic_top.458.STK.2,pmic_top.458.VNG.1,pmic_top.459.STK.1,pmic_top.459.STK.2,pmic_top.459.VNG.1,pmic_top.460.STK.1,pmic_top.460.STK.2,pmic_top.460.VNG.1,pmic_top.461.STK.1,pmic_top.461.STK.2,pmic_top.461.VNG.1 | 23 mutants: 22 killed, 1 survived; score 95.7% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -2351,29 +2199,29 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `pmic_top.437.AIM.228` | The fault record is also cleared by a write to FAULT_CAUSE (0x1D), applying the write-1-to-clear convention to a register that is read-only and clears on read | 30:survived |  |
 | `pmic_top.437.AIM.340` | fault_cause's record is also cleared when the hiccup cool-down finishes, as if the retry started a new fault episode, instead of only after the host reads 0x20 | 30:killed | 3 testbench checks |
 | `pmic_top.438.AIM.143` | fault_cause's episode-start snapshot is wired to its own fault_time output instead of the free-running timestamp_ms, a slip between the two adjacent TIMESTAMP_W ports, so the snapshot just reloads the cleared value | 30:killed | 1 testbench checks |
-| `pmic_top.453.CST.1` | 1'b0 -> 1'b1 | 30:survived |  |
-| `pmic_top.454.CST.1` | 1'b1 -> 1'b0 | 30:survived |  |
-| `pmic_top.455.STK.1` | trip_run stuck at all-zeros (was 'TRIP_W'(TRIP_RUN_DEFAULT)') | 30:survived |  |
-| `pmic_top.455.STK.2` | trip_run stuck at all-ones (was 'TRIP_W'(TRIP_RUN_DEFAULT)') | 30:survived |  |
-| `pmic_top.455.VNG.1` | trip_run inverted (was 'TRIP_W'(TRIP_RUN_DEFAULT)') | 30:survived |  |
-| `pmic_top.456.STK.1` | trip_ss stuck at all-zeros (was 'TRIP_W'(TRIP_SS_DEFAULT)') | 30:survived |  |
-| `pmic_top.456.STK.2` | trip_ss stuck at all-ones (was 'TRIP_W'(TRIP_SS_DEFAULT)') | 30:survived |  |
-| `pmic_top.456.VNG.1` | trip_ss inverted (was 'TRIP_W'(TRIP_SS_DEFAULT)') | 30:survived |  |
-| `pmic_top.457.STK.1` | max_strikes stuck at all-zeros (was 'STRIKE_W'(MAX_STRIKES_DEFAULT)') | 30:survived |  |
-| `pmic_top.457.STK.2` | max_strikes stuck at all-ones (was 'STRIKE_W'(MAX_STRIKES_DEFAULT)') | 30:survived |  |
-| `pmic_top.457.VNG.1` | max_strikes inverted (was 'STRIKE_W'(MAX_STRIKES_DEFAULT)') | 30:survived |  |
-| `pmic_top.458.STK.1` | max_on_limit stuck at all-zeros (was 'ON_TIME_W'(MAX_ON_COUNTS_DEFAULT)') | 30:survived |  |
-| `pmic_top.458.STK.2` | max_on_limit stuck at all-ones (was 'ON_TIME_W'(MAX_ON_COUNTS_DEFAULT)') | 30:survived |  |
-| `pmic_top.458.VNG.1` | max_on_limit inverted (was 'ON_TIME_W'(MAX_ON_COUNTS_DEFAULT)') | 30:survived |  |
-| `pmic_top.459.STK.1` | hiccup_base stuck at all-zeros (was 'HICCUP_BASE_W'(HICCUP_BASE_DEFAULT_CLKS)') | 30:survived |  |
-| `pmic_top.459.STK.2` | hiccup_base stuck at all-ones (was 'HICCUP_BASE_W'(HICCUP_BASE_DEFAULT_CLKS)') | 30:survived |  |
-| `pmic_top.459.VNG.1` | hiccup_base inverted (was 'HICCUP_BASE_W'(HICCUP_BASE_DEFAULT_CLKS)') | 30:survived |  |
-| `pmic_top.460.STK.1` | cycles_per_step stuck at all-zeros (was 'CYC_STEP_W'(CYCLES_PER_STEP_DEFAULT)') | 30:survived |  |
-| `pmic_top.460.STK.2` | cycles_per_step stuck at all-ones (was 'CYC_STEP_W'(CYCLES_PER_STEP_DEFAULT)') | 30:survived |  |
-| `pmic_top.460.VNG.1` | cycles_per_step inverted (was 'CYC_STEP_W'(CYCLES_PER_STEP_DEFAULT)') | 30:survived |  |
-| `pmic_top.461.STK.1` | clean_run_target stuck at all-zeros (was 'CLEAN_RUN_W'(CLEAN_RUN_CYCLES)') | 30:survived |  |
-| `pmic_top.461.STK.2` | clean_run_target stuck at all-ones (was 'CLEAN_RUN_W'(CLEAN_RUN_CYCLES)') | 30:survived |  |
-| `pmic_top.461.VNG.1` | clean_run_target inverted (was 'CLEAN_RUN_W'(CLEAN_RUN_CYCLES)') | 30:survived |  |
+| `pmic_top.453.CST.1` | 1'b0 -> 1'b1 | 30:survived 58:killed | 7 testbench checks |
+| `pmic_top.454.CST.1` | 1'b1 -> 1'b0 | 30:survived 58:killed | 91 testbench checks |
+| `pmic_top.455.STK.1` | trip_run stuck at all-zeros (was 'TRIP_W'(TRIP_RUN_DEFAULT)') | 30:survived 58:killed | 73 testbench checks |
+| `pmic_top.455.STK.2` | trip_run stuck at all-ones (was 'TRIP_W'(TRIP_RUN_DEFAULT)') | 30:survived 58:killed | 25 testbench checks |
+| `pmic_top.455.VNG.1` | trip_run inverted (was 'TRIP_W'(TRIP_RUN_DEFAULT)') | 30:survived 58:killed | 25 testbench checks |
+| `pmic_top.456.STK.1` | trip_ss stuck at all-zeros (was 'TRIP_W'(TRIP_SS_DEFAULT)') | 30:survived 58:killed | 80 testbench checks |
+| `pmic_top.456.STK.2` | trip_ss stuck at all-ones (was 'TRIP_W'(TRIP_SS_DEFAULT)') | 30:survived 58:killed | 1 testbench checks |
+| `pmic_top.456.VNG.1` | trip_ss inverted (was 'TRIP_W'(TRIP_SS_DEFAULT)') | 30:survived 58:killed | 1 testbench checks |
+| `pmic_top.457.STK.1` | max_strikes stuck at all-zeros (was 'STRIKE_W'(MAX_STRIKES_DEFAULT)') | 30:survived 58:killed | 6 testbench checks |
+| `pmic_top.457.STK.2` | max_strikes stuck at all-ones (was 'STRIKE_W'(MAX_STRIKES_DEFAULT)') | 30:survived 58:survived |  |
+| `pmic_top.457.VNG.1` | max_strikes inverted (was 'STRIKE_W'(MAX_STRIKES_DEFAULT)') | 30:survived 58:killed | 6 testbench checks |
+| `pmic_top.458.STK.1` | max_on_limit stuck at all-zeros (was 'ON_TIME_W'(MAX_ON_COUNTS_DEFAULT)') | 30:survived 58:killed | 28 testbench checks |
+| `pmic_top.458.STK.2` | max_on_limit stuck at all-ones (was 'ON_TIME_W'(MAX_ON_COUNTS_DEFAULT)') | 30:survived 58:killed | 10 testbench checks |
+| `pmic_top.458.VNG.1` | max_on_limit inverted (was 'ON_TIME_W'(MAX_ON_COUNTS_DEFAULT)') | 30:survived 58:killed | 14 testbench checks |
+| `pmic_top.459.STK.1` | hiccup_base stuck at all-zeros (was 'HICCUP_BASE_W'(HICCUP_BASE_DEFAULT_CLKS)') | 30:survived 58:killed | 12 testbench checks |
+| `pmic_top.459.STK.2` | hiccup_base stuck at all-ones (was 'HICCUP_BASE_W'(HICCUP_BASE_DEFAULT_CLKS)') | 30:survived 58:killed | 16 testbench checks |
+| `pmic_top.459.VNG.1` | hiccup_base inverted (was 'HICCUP_BASE_W'(HICCUP_BASE_DEFAULT_CLKS)') | 30:survived 58:killed | 32 testbench checks |
+| `pmic_top.460.STK.1` | cycles_per_step stuck at all-zeros (was 'CYC_STEP_W'(CYCLES_PER_STEP_DEFAULT)') | 30:survived 58:killed | 28 testbench checks |
+| `pmic_top.460.STK.2` | cycles_per_step stuck at all-ones (was 'CYC_STEP_W'(CYCLES_PER_STEP_DEFAULT)') | 30:survived 58:killed | 28 testbench checks |
+| `pmic_top.460.VNG.1` | cycles_per_step inverted (was 'CYC_STEP_W'(CYCLES_PER_STEP_DEFAULT)') | 30:survived 58:killed | 27 testbench checks |
+| `pmic_top.461.STK.1` | clean_run_target stuck at all-zeros (was 'CLEAN_RUN_W'(CLEAN_RUN_CYCLES)') | 30:survived 58:killed | 20 testbench checks |
+| `pmic_top.461.STK.2` | clean_run_target stuck at all-ones (was 'CLEAN_RUN_W'(CLEAN_RUN_CYCLES)') | 30:survived 58:killed | 6 testbench checks |
+| `pmic_top.461.VNG.1` | clean_run_target inverted (was 'CLEAN_RUN_W'(CLEAN_RUN_CYCLES)') | 30:survived 58:killed | 1 testbench checks |
 | `pmic_top.469.AIM.102` | pgood_gen's qualifying delay is converted with ms_to_clks, as for the debouncers, although pgood_gen counts switching cycles, so the 9 ms qualification becomes 450000 PWM cycles (about 1 s) | 30:killed | 5 testbench checks |
 | `pmic_top.469.AIM.130` | pgood_gen's qualifying count is set to 2**PGOOD_DELAY_W, following the package's out-of-date note that the counter saturates at all-ones, instead of PGOOD_DELAY_CYCLES | 30:killed | 1 testbench checks |
 | `pmic_top.469.AIM.17` | PGOOD_comp is debounced before pgood_gen, so the deassert the header requires to be immediate is delayed by the debounce release time | 30:killed | 5 testbench checks |

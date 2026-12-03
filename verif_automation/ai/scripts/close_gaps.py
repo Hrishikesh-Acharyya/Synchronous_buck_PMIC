@@ -171,7 +171,9 @@ def module_files(module):
     _, top = R.target_of(module)
     folder = [p for p in (REPO / "tb").rglob("*") if p.is_dir() and p.name == top[:-3]]
     files = [p for p in (REPO / "tb").rglob(f"{top}.*") if p.is_file()]
-    tb = folder[0] if folder else (files[0] if files else None)
+    # the testbench file the module's sim target runs wins over a folder that merely
+    # shares its name (pmic_top: tb/pmic_top_tb.v is run, tb/top/pmic_top is a separate cocotb suite)
+    tb = files[0] if files else (folder[0] if folder else None)
     if tb is None:
         sys.exit(f"{module}: no testbench found for {top}")
     return sva[0].relative_to(REPO), tb.relative_to(REPO)
@@ -517,7 +519,7 @@ def gate(module, agent, tree, sva, before, tb=None):
     # 4. lint and 5. the testbench, on a scratch tree with the real RTL
     overlay(tree, agent, module, sva, tb)
     files = ([str(sva)] if allowed_sva in written else []) + \
-            ([str(ext)] if allowed_tb in written and ext.suffix == ".sv" else [])
+            ([str(ext)] if allowed_tb in written and ext.suffix in (".sv", ".v") else [])
     if files:
         lint = subprocess.run([sys.executable, "verif_automation/tools/lint/sv_lint.py", *files], cwd=tree,
                               capture_output=True, text=True)

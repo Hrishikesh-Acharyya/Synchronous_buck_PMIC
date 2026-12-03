@@ -147,10 +147,36 @@ SIM = pathlib.Path(os.environ.get("SIM_DIR") or REPO / "sim")
 ACTIVE, ACTIVE_LOCK = set(), threading.Lock()
 
 
-def target_of(module):
-    """Purpose: (make target, testbench top) that tests a module."""
+def target_of(module, mutant=None):
+    """
+    Purpose: (make target, testbench top) that tests a module - or, given a
+             mutant, the one that tests it: a mutant inside pmic_top's
+             g_no_telemetry branch exists only in the TELEMETRY_EN=0 build,
+             so it is tested by tb_top_notel, the SPI-less run.
+    """
+    if mutant is not None and module == "pmic_top" and in_notel_branch(mutant):
+        return "tb_top_notel", "pmic_top_tb"
     t, top = TARGETS.get(module, DEFAULT_TARGET)
     return t.format(m=module), top.format(m=module)
+
+
+# FLOWS: the sim/ build folder a target writes to, where it is not "sv"
+FLOWS = {"tb_top_notel": "sv_notel"}
+# NOTEL_LINES: pmic_top.sv lines of the g_no_telemetry generate branch, read once
+NOTEL_LINES = []
+
+
+def in_notel_branch(m):
+    """Purpose: True when the mutant's line is inside pmic_top's `else begin : g_no_telemetry` ... `end`."""
+    if not NOTEL_LINES:
+        lines = (REPO / "rtl-systemverilog" / "pmic_top.sv").read_text().splitlines()
+        start = next((i for i, l in enumerate(lines) if re.search(r"begin\s*:\s*g_no_telemetry", l)), None)
+        end = None
+        if start is not None:
+            end = next((i for i in range(start + 1, len(lines)) if re.match(r"end\b", lines[i])), None)
+        NOTEL_LINES.append((start + 1, end + 1) if start is not None and end is not None else (0, -1))
+    lo, hi = NOTEL_LINES[0]
+    return m.file.endswith("pmic_top.sv") and lo <= m.line <= hi
 
 
 def mechanical_mutants():
@@ -233,7 +259,7 @@ def run_target(target, top, sv_dir, build, timeout):
     if RUN["stopping"]:
         return "error", time.time() - start, "interrupted", None
     secs = time.time() - start
-    d = build / "sv" / top
+    d = build / FLOWS.get(target, "sv") / top
     result = d / "result.tsv"
     fields = result.read_text().split("\t") if result.exists() else []
     verdict = fields[2] if len(fields) > 2 else "FAIL"
@@ -330,7 +356,7 @@ def run_one(m, work, timeout, keep, simulate=True):
         status, detail = screen(tree)
         secs = time.time() - start
         if status == "clean" and simulate:
-            target, top = target_of(m.unit)
+            target, top = target_of(m.unit, m)
             status, secs, detail, covers = run_target(target, top, tree, root / "build", timeout)
             base = RUN["covers"].get(target)
             if status == "killed":
@@ -595,7 +621,7 @@ def main():
     if status != "clean":
         sys.exit(f"baseline: make lint does not pass on the unmutated RTL ({detail}) - fix that first")
     baseline = {}
-    for target, top in sorted({target_of(m.unit) for m in ms} if not args.check else []):
+    for target, top in sorted({target_of(m.unit, m) for m in ms} if not args.check else []):
         print(f"baseline  {target} ...", flush=True)
         status, secs, detail, covers = run_target(target, top, REPO / "rtl-systemverilog",
                                                   scratch / "baseline" / target, 3600)
@@ -617,7 +643,7 @@ def main():
     results, done, started, told = list(kept.values()), len(kept), time.time(), time.time()
     pool = concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs)
     futures = {pool.submit(run_one, m, work,
-                           max(120.0, args.timeout_factor * baseline.get(target_of(m.unit)[0], 0)),
+                           max(120.0, args.timeout_factor * baseline.get(target_of(m.unit, m)[0], 0)),
                            args.keep, not args.check and m.id not in skip): m
                for m in todo}
     try:
