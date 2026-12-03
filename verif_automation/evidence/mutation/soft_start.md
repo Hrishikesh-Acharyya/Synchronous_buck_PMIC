@@ -6,14 +6,14 @@
 
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| mechanical | 123 | 105 | 16 | 0 | 0 | 2 | 0 | 0 | 98.4% |
+| mechanical | 123 | 106 | 16 | 0 | 0 | 1 | 0 | 0 | 99.2% |
 | AI-written | 50 | 45 | 1 | 0 | 0 | 4 | 0 | 0 | 92.0% |
-| all | 173 | 150 | 17 | 0 | 0 | 6 | 0 | 0 | 96.5% |
+| all | 173 | 151 | 17 | 0 | 0 | 5 | 0 | 0 | 97.1% |
 
-Survivors: 6 - 1 decided equivalent, 3 accepted, 2 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 98.8%.
+Survivors: 5 - 2 decided equivalent, 3 accepted, 0 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 100.0%.
 5 earlier mutants are not in these numbers: 5 AI-written ones the designer withdrew, 0 the generator no longer makes because the RTL changed. Their history is kept below.
 
-## Survivors (6)
+## Survivors (5)
 
 ### `soft_start.44.CST.2` - localparam MIN_ON_CNT: 1 -> 2
 
@@ -21,13 +21,6 @@ Survivors: 6 - 1 decided equivalent, 3 accepted, 2 a gap still to close, **0 not
 - after: `localparam logic [ON_TIME_W-1:0] MIN_ON_CNT = MIN_ON_COUNTS[ON_TIME_W-2:0];`
 - AI judgement (step 16): **equivalent**, high confidence - With the package values, MIN_ON_COUNTS = (50*240+999)/1000 = 12 and ON_TIME_W = $clog2(83+1) = 7. Bit 6 of 12 is 0, so MIN_ON_COUNTS[5:0] zero-extended to 7 bits is still 12, the same as [6:0]; pmic_top.sv:319 does not override the parameters, so MIN_ON_CNT (line 44) is unchanged.
 - designer's decision (step 18): **equivalent** - MIN_ON_COUNTS is 12 and bit 6 of 12 is 0, so [5:0] and [6:0] give the same MIN_ON_CNT; pmic_top does not override the parameter
-
-### `soft_start.62.CSK.1` - if (!rst_n) -> if (1'b0): never taken
-
-- before: `if (!rst_n) begin`
-- after: `if (1'b0) begin`
-- AI judgement (step 16): **plausible**, high confidence - With the asynchronous reset removed, pwm_sync_d is never cleared: it starts as X, or follows pwm_sync on clocks during reset. If pwm_sync is high just before reset releases and ss_active is high at once, pwm_fall (line 88) can fire on the first clock where the original gives 0, which shifts cycle_counter and the ramp steps.
-- designer's decision (step 17): **gap** - reset values of pwm_sync_d, cycle_counter and SS_done untested: reset only at time zero, where a two-state simulator holds 0; needs a reset applied mid-run
 
 ### `soft_start.68.AIM.47` - The edge detector's delayed PWM copy is re-armed low outside S_SS, like the rest of the ramp state, instead of always tracking pwm_sync.
 
@@ -56,6 +49,8 @@ Survivors: 6 - 1 decided equivalent, 3 accepted, 2 a gap still to close, **0 not
 - after: `else if (pwm_fall && (cycle_counter >= cycles_per_step - 1'b1)) begin`
 - AI judgement (step 16): **plausible**, high confidence - If cycles_per_step is lowered below the running cycle_counter, the mutant's >= test steps max_on_counts on every pwm_fall until the counter wraps. The original's == test does not step. This changes max_on_counts and SS_done timing at the ports.
 - designer's decision (step 20): **gap** - no test lowers cycles_per_step below the running count mid-ramp; the mutant then steps the ceiling every switching cycle until the counter wraps, a fast ramp and more inrush; needs a check that the ceiling never steps twice within one programmed window
+- designer's decision (step 28): **gap** - reachable without breaking the input contract: a_contract_step_stable binds only while ss_active stays high, and reg_file accepts a cycles_per_step change in S_OFF. The step-window count is not cleared when a ramp ends, so a ramp left part-way (ss_active low, e.g. disable or hiccup), cycles_per_step lowered below the count reached, then a new ramp, leaves the count above the new terminal value. The mutant then steps the ceiling on every switching cycle until the count wraps; needs that stimulus and a check that the ceiling never steps twice within one programmed window
+- designer's decision (step 32): **equivalent** - no legal input sequence reaches it: cycles_per_step changes only in S_OFF (reg_file refuses it elsewhere; a_contract_step_stable holds it while a ramp runs), and soft_start clears the step-window count whenever neither ss_active nor run_active is high, so every ramp starts with the count at 0, never above a lowered terminal value. The >= and == step tests then agree on every fall
 
 ## History
 
@@ -88,6 +83,13 @@ Survivors: 6 - 1 decided equivalent, 3 accepted, 2 a gap still to close, **0 not
 | 25 | 2026-12-03 17:27 | e2d263a + | mutation run - ids soft_start.115.SDL.1,soft_start.117.SDL.1,soft_start.152.AIM.43,soft_start.62.CSK.1,soft_start.64.SDL.1 | 5 mutants: 3 killed, 2 survived; score 60.0% |
 | 26 | 2026-12-03 17:30 | 7688ab4 + | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-03_172903_close_gaps: 1 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-03_close_gaps_9` |
 | 27 | 2026-12-03 17:31 | 7688ab4 + | gap mutants run against the new checkers (scratch) | scratch run 2026-12-03_172903_close_gaps: killed none; still alive soft_start.62.CSK.1 |
+| 28 | 2026-12-03 19:19 | 9973be0 | designer's decision: gap | soft_start.152.AIM.43 - reachable without breaking the input contract: a_contract_step_stable binds only while ss_active stays high, and reg_file accepts a cycles_per_step change in S_OFF. The step-window count is not cleared when a ramp ends, so a ramp left part-way (ss_active low, e.g. disable or hiccup), cycles_per_step lowered below the count reached, then a new ramp, leaves the count above the new terminal value. The mutant then steps the ceiling on every switching cycle until the count wraps; needs that stimulus and a check that the ceiling never steps twice within one programmed window |
+| 29 | 2026-12-03 19:25 | 9973be0 | AI wrote checkers for the gaps (claude-opus-5-5) | scratch run 2026-12-03_191909_close_gaps: 2 gap groups, 2 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-03_close_gaps_16` |
+| 30 | 2026-12-03 19:26 | 9973be0 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-03_191909_close_gaps: killed none; still alive soft_start.62.CSK.1, soft_start.152.AIM.43 |
+| 31 | 2026-12-03 19:51 | 9973be0 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-03_191909_close_gaps: killed soft_start.62.CSK.1; still alive soft_start.152.AIM.43 |
+| 32 | 2026-12-03 20:10 | 9973be0 + | designer's decision: equivalent | soft_start.152.AIM.43 - no legal input sequence reaches it: cycles_per_step changes only in S_OFF (reg_file refuses it elsewhere; a_contract_step_stable holds it while a ramp runs), and soft_start clears the step-window count whenever neither ss_active nor run_active is high, so every ramp starts with the count at 0, never above a lowered terminal value. The >= and == step tests then agree on every fall |
+| 33 | 2026-12-03 20:10 | 9973be0 + | designer promoted the new checkers | scratch run 2026-12-03_191909_close_gaps: sva/protect/soft_start_sva.sv, tb/protect/soft_start_tb.sv |
+| 34 | 2026-12-03 20:10 | 9973be0 + | mutation run - ids soft_start.62.CSK.1 | 1 mutants: 1 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -165,7 +167,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `soft_start.44.CST.2` | localparam MIN_ON_CNT: 1 -> 2 | 15:survived |  |
 | `soft_start.44.CST.3` | localparam MIN_ON_CNT: 0 -> 1 | 15:killed | a_reset_floor, a_floor_when_idle +1 |
 | `soft_start.53.EDG.1` | posedge clk -> negedge clk | 15:killed | a_window_steps_ceiling |
-| `soft_start.62.CSK.1` | if (!rst_n) -> if (1'b0): never taken | 15:survived 25:survived |  |
+| `soft_start.62.CSK.1` | if (!rst_n) -> if (1'b0): never taken | 15:survived 25:survived 34:killed | a_step_waits_whole_window, a_ceiling_moves_by_known_path |
 | `soft_start.62.CSK.2` | if (!rst_n) -> if (1'b1): always taken | 15:killed | a_window_steps_ceiling |
 | `soft_start.62.UOD.1` | drop the '!' before rst_n | 15:killed | a_window_steps_ceiling |
 | `soft_start.64.CST.1` | 1'b0 -> 1'b1 | 15:killed | a_ceiling_moves_by_known_path |

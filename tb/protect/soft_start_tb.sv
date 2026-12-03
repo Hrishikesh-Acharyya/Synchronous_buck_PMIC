@@ -673,6 +673,84 @@ initial begin
     repeat (2) drive_cycle();
     go_idle();
 
+    /*
+    Group 18: a whole switching cycle inside a held reset.
+    ---
+    Gap group 1. Three cycles a step, one fall into the first window, then
+    reset held low across a complete switching cycle with ss_active high,
+    and one fall after release. Reset must hold the step counter and the
+    pwm_sync history at their reset values for as long as it is low, not
+    only on its falling edge: a counter that kept counting the fall inside
+    the reset reaches the window's end on the first fall after release and
+    steps, which a_ceiling_moves_by_known_path and a_step_waits_whole_window
+    see as a step with no completed window. a_reset_floor reads SS_done and
+    the ceiling on every clock of the reset.
+    */
+
+    configure(3, 7);
+    set_state(1'b1, 1'b0);
+    drive_cycle();
+    #(DRIVE_OFFSET_NS) rst_n = 1'b0;
+    drive_cycle();
+    #(DRIVE_OFFSET_NS) rst_n = 1'b1;
+    repeat (RESET_CLKS) @(posedge clk);
+    drive_cycle();
+    go_idle();
+
+    /*
+    Group 19: cycles_per_step lowered below a part-way window count.
+    ---
+    Gap group 2. From a clean reset, three cycles a step and two falls into
+    the first window, then the ramp is left part-way (a hiccup or disable)
+    and, while off, cycles_per_step is lowered to 2 - legal: reg_file
+    accepts it in S_OFF, and a_contract_step_stable binds only while
+    ss_active stays high (lights c_step_lowered_between_ramps). A window
+    count not cleared at the ramp end starts the new ramp at 2, past the new
+    terminal count of 1. One fall into the new ramp is never a whole window
+    of 2, so the ceiling must not move: a step test reading "at or past the
+    terminal count" steps here, which a_step_waits_whole_window and
+    a_ceiling_moves_by_known_path see. The ramp is left after that one fall,
+    before the checker's own window completes, and a reset follows so no
+    stale count reaches anything after this group.
+    */
+
+    do_reset();
+    configure(3, 7);
+    set_state(1'b1, 1'b0);
+    repeat (2) drive_cycle();
+    go_idle();
+    configure(2, 7);
+    set_state(1'b1, 1'b0);
+    drive_cycle();
+    go_idle();
+    do_reset();
+
+    /*
+    Group 20: pwm_sync falls on the clock reset is released.
+    ---
+    Gap group 1, by the designer (hand edit of the agent's run). One cycle a
+    step, ss_active high, pwm_sync held high through a reset and dropped
+    together with the release. The pwm_sync history must hold its reset
+    value (low) while rst_n is low, so the first clock after release sees no
+    fall and the ceiling stays at the floor. A history flop left out of the
+    reset follows pwm_sync through it, reads high-then-low on that first
+    clock, and steps the ceiling with no fall at the ports, which
+    a_ceiling_moves_by_known_path sees.
+    */
+
+    configure(1, 7);
+    set_state(1'b1, 1'b0);
+    #(DRIVE_OFFSET_NS) pwm_sync = 1'b1;
+    @(posedge clk);
+    #(DRIVE_OFFSET_NS) rst_n = 1'b0;
+    repeat (RESET_CLKS) @(posedge clk);
+    #(DRIVE_OFFSET_NS);
+    rst_n    = 1'b1;
+    pwm_sync = 1'b0;
+    repeat (4) @(posedge clk);
+    go_idle();
+    do_reset();
+
     finish_run("normal end");
 
 end

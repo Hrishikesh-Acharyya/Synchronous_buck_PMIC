@@ -609,6 +609,144 @@ c_ceiling_at_top: cover property (@(posedge clk) disable iff (!rst_n)
 ////////////////////////////////////////////////////////////////////////////////
 */
 
+// Gap closure: groups 2 of the soft_start gap decisions
+
+// ss_active_q: ss_active at the previous edge, the checker's own copy
+logic ss_active_q;
+// ceiling_q: max_on_counts at the previous edge, the checker's own copy
+logic [ON_TIME_W-1:0] ceiling_q;
+// ceiling_stepped: the ceiling rose by exactly one count on the previous
+//                  edge, which was an S_SS edge - the only way it can rise
+//                  (group 5)
+logic ceiling_stepped;
+// falls_since_step: switching-cycle boundaries since the ramp started or the
+//                   ceiling last stepped. Unlike falls_in_window it is NOT
+//                   restarted by a completed window, only by a step it has
+//                   seen land, so it measures the spacing of the steps
+//                   themselves. Saturates at all ones, which is at or above
+//                   any programmed window.
+logic [pmic_types_pkg::CYC_STEP_W-1:0] falls_since_step;
+
+always_ff @(posedge clk or negedge rst_n) begin
+
+  /*
+  Purpose:
+  ---
+  One-clock copies of ss_active and the ceiling, so a step can be seen in
+  procedural code on the edge after it lands.
+  */
+
+  if (!rst_n) begin
+
+    ss_active_q <= 1'b0;
+    ceiling_q   <= MIN_CNT;
+
+  end
+
+  else begin
+
+    ss_active_q <= ss_active;
+    ceiling_q   <= max_on_counts;
+
+  end
+
+end
+
+always_comb begin
+
+  /*
+  Purpose:
+  ---
+  A step is the ceiling one count higher than it was, after an S_SS edge.
+  */
+
+  ceiling_stepped = ss_active_q && (max_on_counts == ceiling_q + 1'b1);
+
+end
+
+always_ff @(posedge clk or negedge rst_n) begin
+
+  /*
+  Purpose:
+  ---
+  Falls counted from S_SS entry or from the last step seen. A fall can never
+  arrive on the edge after the one it stepped on (pwm_sync must rise again
+  first), so clearing on the edge that sees the step loses no fall.
+  */
+
+  if (!rst_n) begin
+
+    falls_since_step <= '0;
+
+  end
+
+  else if (!ss_active) begin
+
+    falls_since_step <= '0;
+
+  end
+
+  else if (ceiling_stepped) begin
+
+    falls_since_step <= '0;
+
+  end
+
+  else if (fall && (falls_since_step != '1)) begin
+
+    falls_since_step <= falls_since_step + 1'b1;
+
+  end
+
+end
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 11:
+         A STEP WAITS FOR A WHOLE PROGRAMMED WINDOW. Gap group 2. Every step
+         of the ceiling lands on a fall that is at least the cycles_per_step-th
+         since the ramp started or the previous step, so the ceiling never
+         steps twice within one window. A ramp left part-way, cycles_per_step
+         lowered while off (legal: a_contract_step_stable binds only while
+         ss_active stays high) and a new ramp started is where a DUT whose
+         window count survived the ramp end and whose step test reads "at or
+         past the terminal count" steps on every fall; this sees it on the
+         first such fall, counting from S_SS entry by itself. Group 5 rejects
+         a step with no completed window too, but against the checker's
+         window reference; this one bounds the step spacing directly.
+
+         Two covers: a step at all, and cycles_per_step lowered between two
+         ramps, the situation the gap needs (testbench group 19).
+*/
+
+property p_step_waits_whole_window;
+
+  @(posedge clk) disable iff (!rst_n)
+    (out_of_reset && ceiling_stepped) |->
+      $past(fall && (falls_since_step >= cycles_per_step - 1'b1));
+
+endproperty
+
+a_step_waits_whole_window: assert property (p_step_waits_whole_window)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_step_waits_whole_window: ceiling %0d -> %0d on fall %0d of a %0d-cycle window (fall seen = %b)",
+      ceiling_q, max_on_counts, $past(falls_since_step) + 1'b1,
+      $past(cycles_per_step), $past(fall)));
+
+  end
+
+c_step_waits_whole_window: cover property (@(posedge clk) disable iff (!rst_n)
+    out_of_reset && ceiling_stepped);
+
+c_step_lowered_between_ramps: cover property (@(posedge clk) disable iff (!rst_n)
+    out_of_reset && !ss_active && !run_active
+      && (cycles_per_step < $past(cycles_per_step)));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
 endmodule
 
 `default_nettype wire
