@@ -65,6 +65,12 @@ localparam realtime DRIVE_OFFSET_NS = 3.0;
 //                6.25 M. Four clocks puts a full blink period at eight.
 localparam int      BLINK_HALF_TB   = 4;
 
+// ST_*: strike levels used by the gap-closure groups, at the strike counter's width
+localparam logic [STRIKE_W-1:0] ST_NONE  = '0;
+localparam logic [STRIKE_W-1:0] ST_ONE   = STRIKE_W'(1);
+localparam logic [STRIKE_W-1:0] ST_TWO   = STRIKE_W'(2);
+localparam logic [STRIKE_W-1:0] ST_THREE = STRIKE_W'(3);
+
 logic clk;
 logic rst_n        = 1'b1;
 logic otp_state    = 1'b0;
@@ -226,6 +232,56 @@ task automatic finish_run(input string reason);
 endtask
 
 
+task automatic drive_state(
+        input logic [STRIKE_W-1:0] k_strikes,
+        input logic k_ss,
+        input logic k_run,
+        input logic k_pgood,
+        input logic k_otp,
+        input logic k_uvlo,
+        input logic k_lstate,
+        input logic k_lassert,
+        input int k_clks);
+
+    /*
+    Purpose:
+    ---
+    drive_state: applies a complete input vector one offset after the current
+    clock edge, then holds it for k_clks clocks. Used by the gap-closure
+    groups, which move several inputs at once.
+    */
+
+    #(DRIVE_OFFSET_NS);
+    strike_level = k_strikes;
+    ss_active    = k_ss;
+    run_active   = k_run;
+    pgood        = k_pgood;
+    otp_state    = k_otp;
+    uvlo_state   = k_uvlo;
+    latch_state  = k_lstate;
+    latch_assert = k_lassert;
+    repeat (k_clks) @(posedge clk);
+
+endtask
+
+
+task automatic wait_red1_lit();
+
+    /*
+    Purpose:
+    ---
+    wait_red1_lit: returns on the first clock edge after Red_LED1 has risen,
+    having first waited for it to be dark. The blink is then at the start of
+    a lit half-period with the counter part-way through it, never at a wrap.
+    Only call with strikes outstanding and no latch, or it never returns.
+    */
+
+    while (Red_LED1) @(posedge clk);
+    while (!Red_LED1) @(posedge clk);
+
+endtask
+
+
 initial begin
 
     /*
@@ -352,6 +408,154 @@ initial begin
     repeat (BLINK_HALF_TB / 2) @(posedge clk);
     do_reset();
     repeat (2 * BLINK_HALF_TB) @(posedge clk);
+
+    /*
+    Group 8: reset applied mid-run with the indicators lit.
+    ---
+    Gap group 1 and 2. Every earlier reset finds the indicators dark, which a
+    two-state simulator also holds at zero from time zero. Here Red_LED1 has
+    just risen with the blink counter part-way through a lit half-period, and
+    Red_LED2, Red_LED3 and pgood_LED are lit, when reset arrives and is held
+    with the inputs still live. A second reset catches Green lit. After
+    release the blink must restart from the dark half-period.
+    */
+    drive_state(ST_ONE, 1'b0, 1'b1, 1'b1, 1'b1, 1'b1, 1'b0, 1'b0, 2);
+    wait_red1_lit();
+    do_reset();
+    repeat (2 * BLINK_HALF_TB) @(posedge clk);
+    drive_state(ST_NONE, 1'b0, 1'b1, 1'b1, 1'b0, 1'b0, 1'b0, 1'b0, 4);
+    do_reset();
+    repeat (BLINK_HALF_TB) @(posedge clk);
+
+    /*
+    Group 9: Red_LED1 going dark again.
+    ---
+    Gap group 3. The strikes clear just after Red_LED1 rises, with most of the
+    lit half-period still to run, and it must fall on the next clock. Then the
+    same for a latch with no strikes, once through each latch path.
+    */
+    drive_state(ST_ONE, 1'b0, 1'b1, 1'b1, 1'b0, 1'b0, 1'b0, 1'b0, 1);
+    wait_red1_lit();
+    drive_state(ST_NONE, 1'b0, 1'b1, 1'b1, 1'b0, 1'b0, 1'b0, 1'b0, 4);
+    drive_state(ST_NONE, 1'b0, 1'b1, 1'b1, 1'b0, 1'b0, 1'b0, 1'b1, 4);
+    drive_state(ST_NONE, 1'b0, 1'b1, 1'b1, 1'b0, 1'b0, 1'b0, 1'b0, 4);
+    drive_state(ST_NONE, 1'b0, 1'b1, 1'b1, 1'b0, 1'b0, 1'b1, 1'b0, 4);
+    drive_state(ST_NONE, 1'b0, 1'b1, 1'b1, 1'b0, 1'b0, 1'b0, 1'b0, 4);
+
+    /*
+    Group 10: latch and strike level combinations.
+    ---
+    Gap group 4. A latch with no strikes and OTP live, through each latch path,
+    a latch with UVLO live, then strike levels 3 and 2 with no latch, which
+    must blink rather than show solid.
+    */
+    drive_state(ST_NONE, 1'b0, 1'b1, 1'b1, 1'b1, 1'b0, 1'b0, 1'b1, 4);
+    drive_state(ST_NONE, 1'b0, 1'b1, 1'b1, 1'b1, 1'b0, 1'b1, 1'b0, 4);
+    drive_state(ST_NONE, 1'b0, 1'b1, 1'b1, 1'b0, 1'b1, 1'b0, 1'b1, 4);
+    drive_state(ST_NONE, 1'b0, 1'b1, 1'b1, 1'b0, 1'b0, 1'b0, 1'b0, 3);
+    drive_state(ST_THREE, 1'b0, 1'b1, 1'b1, 1'b0, 1'b0, 1'b0, 1'b0, 3 * BLINK_HALF_TB);
+    drive_state(ST_TWO, 1'b0, 1'b1, 1'b1, 1'b0, 1'b0, 1'b0, 1'b0, 3 * BLINK_HALF_TB);
+
+    /*
+    Group 11: the strike blink in every state and with faults live.
+    ---
+    Gap group 5. Strikes outstanding in the hiccup off-time, in soft-start, and
+    in run with OTP and with UVLO live, at strike levels 1 to 3. Each is held
+    for more than a blink period so both halves are seen.
+    */
+    drive_state(ST_TWO, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 3 * BLINK_HALF_TB);
+    drive_state(ST_ONE, 1'b1, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 3 * BLINK_HALF_TB);
+    drive_state(ST_TWO, 1'b0, 1'b1, 1'b1, 1'b1, 1'b0, 1'b0, 1'b0, 3 * BLINK_HALF_TB);
+    drive_state(ST_THREE, 1'b0, 1'b1, 1'b1, 1'b0, 1'b1, 1'b0, 1'b0, 3 * BLINK_HALF_TB);
+    drive_state(ST_TWO, 1'b0, 1'b0, 1'b0, 1'b1, 1'b0, 1'b0, 1'b0, 3 * BLINK_HALF_TB);
+
+    /*
+    Group 12: Green in every state.
+    ---
+    Gap group 6. A fault live during soft-start, a retry soft-start with
+    strikes outstanding, and the converter stopping from run, from a retry and
+    with the latch set: Green must be lit exactly when switching with nothing
+    live, and go dark the clock after the converter stops.
+    */
+    drive_state(ST_NONE, 1'b1, 1'b0, 1'b0, 1'b0, 1'b1, 1'b0, 1'b0, 3);
+    drive_state(ST_NONE, 1'b1, 1'b0, 1'b0, 1'b1, 1'b0, 1'b0, 1'b0, 3);
+    drive_state(ST_NONE, 1'b1, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 3);
+    drive_state(ST_ONE, 1'b1, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 3);
+    drive_state(ST_ONE, 1'b0, 1'b1, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 3);
+    drive_state(ST_ONE, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 3);
+    drive_state(ST_NONE, 1'b0, 1'b1, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 3);
+    drive_state(ST_NONE, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 3);
+    drive_state(ST_NONE, 1'b1, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 3);
+    drive_state(ST_NONE, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 3);
+    drive_state(ST_NONE, 1'b0, 1'b1, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 3);
+    drive_state(ST_NONE, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b1, 1'b0, 3);
+    drive_state(ST_NONE, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 3);
+
+    /*
+    Group 13: pgood_LED in every state.
+    ---
+    Gap group 7. pgood low from the start of run, then dropping out and
+    returning while running, then raised in soft-start and with the converter
+    stopped, and dropped while stopped after being lit.
+    */
+    drive_state(ST_NONE, 1'b0, 1'b1, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 3);
+    drive_state(ST_NONE, 1'b0, 1'b1, 1'b1, 1'b0, 1'b0, 1'b0, 1'b0, 3);
+    drive_state(ST_NONE, 1'b0, 1'b1, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 3);
+    drive_state(ST_NONE, 1'b0, 1'b1, 1'b1, 1'b0, 1'b0, 1'b0, 1'b0, 2);
+    drive_state(ST_NONE, 1'b0, 1'b1, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 2);
+    drive_state(ST_NONE, 1'b1, 1'b0, 1'b1, 1'b0, 1'b0, 1'b0, 1'b0, 3);
+    drive_state(ST_NONE, 1'b1, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 3);
+    drive_state(ST_NONE, 1'b0, 1'b0, 1'b1, 1'b0, 1'b0, 1'b0, 1'b0, 3);
+    drive_state(ST_NONE, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 3);
+    drive_state(ST_NONE, 1'b0, 1'b0, 1'b1, 1'b0, 1'b0, 1'b0, 1'b0, 2);
+    drive_state(ST_NONE, 1'b0, 1'b1, 1'b1, 1'b0, 1'b0, 1'b0, 1'b0, 2);
+    drive_state(ST_NONE, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 3);
+
+    /*
+    Group 14: Red_LED2 in every state.
+    ---
+    Gap group 8. OTP while the converter is stopped, clearing while stopped,
+    OTP with each latch path and with strikes outstanding and then clearing
+    while those stay set, OTP clearing after a stop from run, and a train of
+    short OTP and UVLO pulses whose edges fall at every phase of the blink
+    counter.
+    */
+    drive_state(ST_NONE, 1'b0, 1'b0, 1'b0, 1'b1, 1'b0, 1'b0, 1'b0, 3);
+    drive_state(ST_NONE, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 3);
+    drive_state(ST_NONE, 1'b0, 1'b0, 1'b0, 1'b1, 1'b0, 1'b0, 1'b1, 3);
+    drive_state(ST_NONE, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b1, 3);
+    drive_state(ST_NONE, 1'b0, 1'b0, 1'b0, 1'b1, 1'b0, 1'b1, 1'b0, 3);
+    drive_state(ST_NONE, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b1, 1'b0, 3);
+    drive_state(ST_NONE, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 3);
+    drive_state(ST_ONE, 1'b0, 1'b0, 1'b0, 1'b1, 1'b0, 1'b0, 1'b0, 3);
+    drive_state(ST_ONE, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 3);
+    drive_state(ST_NONE, 1'b0, 1'b1, 1'b1, 1'b1, 1'b0, 1'b0, 1'b0, 3);
+    drive_state(ST_NONE, 1'b0, 1'b0, 1'b0, 1'b1, 1'b0, 1'b0, 1'b0, 3);
+    drive_state(ST_NONE, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 3);
+    repeat (2 * BLINK_HALF_TB) begin
+
+        drive_state(ST_NONE, 1'b0, 1'b1, 1'b1, 1'b1, 1'b0, 1'b0, 1'b0, 1);
+        drive_state(ST_NONE, 1'b0, 1'b1, 1'b1, 1'b0, 1'b1, 1'b0, 1'b0, 1);
+        drive_state(ST_NONE, 1'b0, 1'b1, 1'b1, 1'b0, 1'b0, 1'b0, 1'b0, 1);
+
+    end
+
+    /*
+    Group 15: Red_LED3 in every state.
+    ---
+    Gap group 9. UVLO while the converter is stopped, in soft-start, with each
+    latch path, and clearing while stopped, including after a stop from run.
+    */
+    drive_state(ST_NONE, 1'b0, 1'b0, 1'b0, 1'b0, 1'b1, 1'b0, 1'b0, 3);
+    drive_state(ST_NONE, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 3);
+    drive_state(ST_NONE, 1'b1, 1'b0, 1'b0, 1'b0, 1'b1, 1'b0, 1'b0, 3);
+    drive_state(ST_NONE, 1'b0, 1'b0, 1'b0, 1'b0, 1'b1, 1'b0, 1'b1, 3);
+    drive_state(ST_NONE, 1'b0, 1'b0, 1'b0, 1'b0, 1'b1, 1'b1, 1'b0, 3);
+    drive_state(ST_NONE, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 3);
+    drive_state(ST_NONE, 1'b0, 1'b1, 1'b1, 1'b0, 1'b1, 1'b0, 1'b0, 3);
+    drive_state(ST_NONE, 1'b0, 1'b0, 1'b0, 1'b0, 1'b1, 1'b0, 1'b0, 3);
+    drive_state(ST_NONE, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 3);
+    drive_state(ST_NONE, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 2);
 
     finish_run("normal end");
 

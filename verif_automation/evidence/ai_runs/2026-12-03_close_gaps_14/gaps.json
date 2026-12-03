@@ -1,0 +1,280 @@
+[
+ {
+  "group": 1,
+  "missing": "reset values of the blink timebase and the red LEDs untested: reset only at time zero, where a two-state simulator holds 0; needs a reset applied mid-run with the LEDs lit",
+  "decision_run": 11,
+  "mutants": [
+   {
+    "id": "fault_LED.97.BDL.1",
+    "operator": "BDL",
+    "description": "empty the 2-statement body of the if at line 97"
+   },
+   {
+    "id": "fault_LED.97.CSK.1",
+    "operator": "CSK",
+    "description": "if (!rst_n) -> if (1'b0): never taken"
+   },
+   {
+    "id": "fault_LED.99.SDL.1",
+    "operator": "SDL",
+    "description": "delete 'blink_counter <= '0;'"
+   },
+   {
+    "id": "fault_LED.100.SDL.1",
+    "operator": "SDL",
+    "description": "delete 'blink <= 1'b0;'"
+   },
+   {
+    "id": "fault_LED.189.CSK.1",
+    "operator": "CSK",
+    "description": "if (!rst_n) -> if (1'b0): never taken"
+   },
+   {
+    "id": "fault_LED.189.SDL.1",
+    "operator": "SDL",
+    "description": "delete 'Red_LED1 <= 1'b0;'"
+   },
+   {
+    "id": "fault_LED.209.CSK.1",
+    "operator": "CSK",
+    "description": "if (!rst_n) -> if (1'b0): never taken"
+   },
+   {
+    "id": "fault_LED.209.SDL.1",
+    "operator": "SDL",
+    "description": "delete 'Red_LED2 <= 1'b0;'"
+   },
+   {
+    "id": "fault_LED.224.CSK.1",
+    "operator": "CSK",
+    "description": "if (!rst_n) -> if (1'b0): never taken"
+   },
+   {
+    "id": "fault_LED.224.SDL.1",
+    "operator": "SDL",
+    "description": "delete 'Red_LED3 <= 1'b0;'"
+   }
+  ]
+ },
+ {
+  "group": 2,
+  "missing": "the blink phase after reset is not checked: no test looks at whether Red_LED1 starts on a dark or a lit half-period",
+  "decision_run": 12,
+  "mutants": [
+   {
+    "id": "fault_LED.100.CST.1",
+    "operator": "CST",
+    "description": "1'b0 -> 1'b1"
+   }
+  ]
+ },
+ {
+  "group": 3,
+  "missing": "Red_LED1 is never checked to go dark again: no test clears the strikes (or the latch) while Red_LED1 is lit and checks it falls on the next clock",
+  "decision_run": 14,
+  "mutants": [
+   {
+    "id": "fault_LED.195.SDL.1",
+    "operator": "SDL",
+    "description": "delete 'Red_LED1 <= 1'b0;'"
+   },
+   {
+    "id": "fault_LED.195.AIM.7",
+    "operator": "AIM",
+    "description": "Red_LED1 holds its last value when neither a latch nor strikes are present, instead of being cleared"
+   },
+   {
+    "id": "fault_LED.195.AIM.62",
+    "operator": "AIM",
+    "description": "When strikes clear, Red_LED1 stays lit to the end of the current lit blink half-period, to 'finish the pattern cleanly', instead of going dark on the next clock"
+   },
+   {
+    "id": "fault_LED.191.AIM.70",
+    "operator": "AIM",
+    "description": "Latched-trip solid indication is made sticky until reset (the SCR 'cannot be un-tripped'), so once Red_LED1 is lit with no strikes outstanding it never clears from the latch inputs"
+   }
+  ]
+ },
+ {
+  "group": 4,
+  "missing": "the solid latch indication is tested only with strikes outstanding and no other fault: a latch with strike_level 0 (an analog OVP trip), a latch with OTP live, and strike_level 3 under a raised MAX_STRIKES with no latch are untested",
+  "decision_run": 15,
+  "mutants": [
+   {
+    "id": "fault_LED.191.AIM.55",
+    "operator": "AIM",
+    "description": "Latched-trip solid indication is shown only while strikes are outstanding, misreading 'after a latch strike_level stays non-zero' as 'every latch comes with strikes', so a latch tripped by the hardware OVP path with no hiccup history is not shown"
+   },
+   {
+    "id": "fault_LED.191.AIM.82",
+    "operator": "AIM",
+    "description": "The latched-trip solid indication gives way to a live over-temperature, as if a thermal latch were already explained by Red_LED2, so Red_LED1 is not solid while OTP is live"
+   },
+   {
+    "id": "fault_LED.191.AIM.14",
+    "operator": "AIM",
+    "description": "Strike level at its maximum is treated as a latched trip and shown solid instead of blinking"
+   }
+  ]
+ },
+ {
+  "group": 5,
+  "missing": "the strike blink is checked in one state with one strike: blink during the hiccup off-time and in S_SS/S_RUN, with strike_level 2 or 3, and with OTP or UVLO live are untested",
+  "decision_run": 16,
+  "mutants": [
+   {
+    "id": "fault_LED.193.AIM.15",
+    "operator": "AIM",
+    "description": "Strike blink is suppressed while an OTP or UVLO fault is live, though strikes are still outstanding"
+   },
+   {
+    "id": "fault_LED.193.AIM.30",
+    "operator": "AIM",
+    "description": "Strike blink is shown only while the converter is switching, so Red_LED1 goes dark during the hiccup off-time though strikes are outstanding"
+   },
+   {
+    "id": "fault_LED.193.AIM.60",
+    "operator": "AIM",
+    "description": "Outstanding strikes are shown solid while the converter is not switching (hiccup off-time, S_OFF) and blink only during the retry and run, so Red_LED1 looks like a latched trip during every hiccup"
+   },
+   {
+    "id": "fault_LED.193.AIM.76",
+    "operator": "AIM",
+    "description": "Strike blink is shown only while exactly one strike is outstanding, as if strike_level were a single strike flag rather than a count"
+   }
+  ]
+ },
+ {
+  "group": 6,
+  "missing": "Green_LED is checked only in S_RUN: a fault live during soft start, a retry soft start with strikes outstanding, the hiccup off-time with strikes, and Green going dark when the converter stops are untested",
+  "decision_run": 17,
+  "mutants": [
+   {
+    "id": "fault_LED.133.AIM.57",
+    "operator": "AIM",
+    "description": "Green's fault summary ignores input undervoltage during soft-start, treating an input sag under start-up inrush as expected rather than a live fault"
+   },
+   {
+    "id": "fault_LED.149.AIM.35",
+    "operator": "AIM",
+    "description": "Running indication treats outstanding strikes as an active state, so Green stays lit through the hiccup off-time instead of going dark in S_HICCUP"
+   },
+   {
+    "id": "fault_LED.149.AIM.42",
+    "operator": "AIM",
+    "description": "Parentheses lost around the active-state term, so the live-fault mask applies only to S_RUN and Green stays lit through soft-start whatever fault is live"
+   },
+   {
+    "id": "fault_LED.149.AIM.63",
+    "operator": "AIM",
+    "description": "Running indication is held dark during a retry soft-start while strikes are outstanding, as if a retry were not yet 'running', though Green must be lit in S_SS and S_RUN whenever no fault is live"
+   },
+   {
+    "id": "fault_LED.149.AIM.75",
+    "operator": "AIM",
+    "description": "Green_LED is updated only while the converter is switching and keeps its last value in S_OFF, S_HICCUP and S_LATCHED, instead of going dark whenever the converter is not switching"
+   }
+  ]
+ },
+ {
+  "group": 7,
+  "missing": "pgood_LED must follow pgood in every state, but no test drops pgood in S_RUN, raises it in S_OFF or S_SS, or toggles it after it was lit",
+  "decision_run": 18,
+  "mutants": [
+   {
+    "id": "fault_LED.162.AIM.58",
+    "operator": "AIM",
+    "description": "Power-good LED samples the comparator only while the converter is switching and holds its last reading otherwise, as if the comparator were meaningless with the converter off, instead of following it in every state"
+   },
+   {
+    "id": "fault_LED.163.AIM.10",
+    "operator": "AIM",
+    "description": "Power-good LED is gated by run_active, so it ignores the comparator in every state except S_RUN"
+   },
+   {
+    "id": "fault_LED.163.AIM.28",
+    "operator": "AIM",
+    "description": "Power-good LED latches on once regulation is first reached and is cleared only by reset, instead of following the comparator"
+   },
+   {
+    "id": "fault_LED.163.AIM.54",
+    "operator": "AIM",
+    "description": "Power-good LED is held dark during soft-start, as if the comparator could not be trusted until the ramp finishes, instead of following it in every state"
+   },
+   {
+    "id": "fault_LED.163.AIM.59",
+    "operator": "AIM",
+    "description": "Power-good LED is also lit for the whole of S_RUN, on the belief that the supervisor only reaches S_RUN once the rail is in regulation, instead of following the comparator alone"
+   },
+   {
+    "id": "fault_LED.163.AIM.85",
+    "operator": "AIM",
+    "description": "Once pgood_LED is lit, it stays lit through comparator dropouts for as long as the supervisor is in S_RUN. The designer assumed the supervisor's window trip would catch a real loss of regulation, so the LED goes dark only on leaving S_RUN instead of following the comparator."
+   }
+  ]
+ },
+ {
+  "group": 8,
+  "missing": "Red_LED2 is checked only with the converter running and OTP alone: OTP while stopped, OTP with the latch set or strikes outstanding, OTP clearing while stopped, and a change between blink terminal counts are untested",
+  "decision_run": 19,
+  "mutants": [
+   {
+    "id": "fault_LED.209.AIM.49",
+    "operator": "AIM",
+    "description": "Over-temperature indicator is cleared only when the converter is back in S_RUN, treating it as a thermal-shutdown history to keep until restart, instead of showing the live OTP condition"
+   },
+   {
+    "id": "fault_LED.210.AIM.45",
+    "operator": "AIM",
+    "description": "Over-temperature indicator is suppressed while the latch is set, as if the latched-trip display outranked every other red indicator"
+   },
+   {
+    "id": "fault_LED.210.AIM.48",
+    "operator": "AIM",
+    "description": "Over-temperature indicator is shown only while the converter is soft-starting or running, so an OTP that holds the converter off in S_OFF or S_HICCUP leaves Red_LED2 dark"
+   },
+   {
+    "id": "fault_LED.210.AIM.71",
+    "operator": "AIM",
+    "description": "Over-temperature indicator is updated only at each blink half-period terminal count, to keep it in step with the panel blink, instead of following the live OTP condition on every clock"
+   },
+   {
+    "id": "fault_LED.210.AIM.84",
+    "operator": "AIM",
+    "description": "Over-temperature indicator is held lit after the board cools for as long as the SCR readback is set, to keep a thermal latch's cause on the panel, which mixes up the fault_cause history with the live condition"
+   },
+   {
+    "id": "fault_LED.210.AIM.86",
+    "operator": "AIM",
+    "description": "Red_LED2 (over-temperature) stays lit after OTP clears for as long as hiccup strikes are outstanding. The 'recently troubled' persistence meant for the Red_LED1 strike blink is applied to the thermal indicator as well, instead of showing only the live OTP condition."
+   }
+  ]
+ },
+ {
+  "group": 9,
+  "missing": "Red_LED3 is checked only in one state with UVLO alone: UVLO in S_OFF, in S_SS, with the latch set, and UVLO clearing while stopped are untested",
+  "decision_run": 20,
+  "mutants": [
+   {
+    "id": "fault_LED.225.AIM.24",
+    "operator": "AIM",
+    "description": "Undervoltage indicator is suppressed while the latch is set, as if the latched-trip display outranked it the way it outranks the strike blink"
+   },
+   {
+    "id": "fault_LED.225.AIM.27",
+    "operator": "AIM",
+    "description": "Undervoltage indicator is masked during soft-start, as if an input sag during start-up inrush were expected and not worth showing"
+   },
+   {
+    "id": "fault_LED.225.AIM.33",
+    "operator": "AIM",
+    "description": "Undervoltage indicator is shown only while the converter is soft-starting or running, so the case UVLO most often produces - a converter held off in S_OFF - is left dark"
+   },
+   {
+    "id": "fault_LED.225.AIM.41",
+    "operator": "AIM",
+    "description": "Undervoltage indicator is stretched until the converter is running again, as though the UVLO comparator needed stretching, instead of showing the live condition"
+   }
+  ]
+ }
+]
