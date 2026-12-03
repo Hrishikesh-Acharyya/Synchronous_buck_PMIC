@@ -618,6 +618,82 @@
    "baseline": {
     "tb_host_if": 40.21287989616394
    }
+  },
+  {
+   "n": 27,
+   "kind": "closure",
+   "date": "2026-12-03",
+   "time": "20:33",
+   "commit": "b06a30a",
+   "uncommitted": false,
+   "scratch_run": "2026-12-03_202835_close_gaps",
+   "groups": 3,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "written": 2,
+   "needs_stimulus": 0,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-03_close_gaps_20"
+  },
+  {
+   "n": 28,
+   "kind": "closure_mutate",
+   "date": "2026-12-03",
+   "time": "20:35",
+   "commit": "b06a30a",
+   "uncommitted": false,
+   "scratch_run": "2026-12-03_202835_close_gaps",
+   "killed": [
+    "spi_slave.450.AIM.24"
+   ],
+   "alive": [
+    "spi_slave.170.CSK.1",
+    "spi_slave.172.SDL.1",
+    "spi_slave.172.CST.1",
+    "spi_slave.680.CSK.1",
+    "spi_slave.680.BDL.1",
+    "spi_slave.682.SDL.1",
+    "spi_slave.682.CST.1",
+    "spi_slave.344.SIB.1",
+    "spi_slave.431.SIB.1",
+    "spi_slave.431.SIB.2",
+    "spi_slave.477.EDG.1",
+    "spi_slave.502.SIB.1",
+    "spi_slave.624.AIM.18"
+   ]
+  },
+  {
+   "n": 29,
+   "kind": "closure_promote",
+   "date": "2026-12-03",
+   "time": "20:36",
+   "commit": "b06a30a",
+   "uncommitted": true,
+   "scratch_run": "2026-12-03_202835_close_gaps",
+   "files": [
+    "tb/telemetry/host_if/test_host_if.py"
+   ]
+  },
+  {
+   "n": 30,
+   "kind": "mutation",
+   "date": "2026-12-03",
+   "time": "20:37",
+   "commit": "b06a30a",
+   "uncommitted": true,
+   "scope": "ids spi_slave.450.AIM.24",
+   "mutants": 1,
+   "counts": {
+    "killed": 1
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_host_if": 38.84027290344238
+   }
   }
  ],
  "mutants": {
@@ -1423,6 +1499,18 @@
     {
      "run": 9,
      "status": "survived"
+    },
+    {
+     "run": 30,
+     "status": "killed",
+     "detail": "test wdata_holds_between_strobes",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "wdata_holds_between_strobes"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
