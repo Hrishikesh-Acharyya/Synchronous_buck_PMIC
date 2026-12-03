@@ -76,7 +76,11 @@ bind hiccup_timer hiccup_timer_sva #(
 bind strike_counter strike_counter_sva #(
     .CLEAN_RUN_W(CLEAN_RUN_W),
     .STRIKE_W(STRIKE_W)
-) u_sva (.*);
+) u_sva (
+    .dut_clean_counter(clean_counter),
+    .dut_pwm_sync_d(pwm_sync_d),
+    .*
+);
 
 bind fault_cause fault_cause_sva u_sva (.*);
 

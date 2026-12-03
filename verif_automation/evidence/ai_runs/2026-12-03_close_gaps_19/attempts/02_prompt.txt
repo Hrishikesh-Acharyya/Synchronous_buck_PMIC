@@ -1,0 +1,214 @@
+# Rules for the gap-closure agent
+
+These rules are part of every prompt the agent is given, and most of them are
+also enforced by the run script (`ai/scripts/close_gaps.py`) and by the
+permission settings it generates - not only asked for. A run that breaks a rule
+the script can check is rejected and its output is not used.
+
+## What the agent may touch
+
+1. **RTL is never touched, read or quoted.** `rtl-systemverilog/` and
+   `rtl-verilog/` are not in the agent's workspace. If it believes the RTL is
+   wrong, it says so in `note`; the designer decides whether that becomes an
+   entry in `evidence/rtl_change_requests.md`. Before and after every run the
+   script hashes the whole RTL tree, and any difference ends the run.
+2. **One module at a time, one pair of files.** The agent can read that
+   module's checker (`sva/.../<module>_sva.sv`), that module's testbench, and
+   the shared checker helpers (`sva_pkg.sv`, `template_sva.sv`,
+   `bind_sva.sv`). It cannot read any other module's files, the RTL, the
+   mutation records or the repository.
+3. **It writes only in its `out/` folder**, and only these paths:
+   - `out/sva/<existing checker file name>` - a complete copy of the module's
+     existing checker with the new checks **added in a clearly marked closure
+     section** (rule 5); never a separate checker file
+   - `out/tb_additions/<testbench file name>` - the testbench with groups
+     inserted (rule 8), or, for a cocotb testbench, its test module with new
+     tests appended under the AI-written header (rule 8b)
+   - `out/pkg_request.md` - a request for a helper in `sva_pkg.sv` (rule 6),
+     or for a `dut_` port that needs a new line in `bind_sva.sv`
+   Every other path is refused by the permission settings.
+4. **Nothing in the repository changes during the run.** Everything happens in
+   a scratch copy. Moving a result into the repository is a separate command
+   the designer runs (`make close_promote`) after reading it.
+
+## What the agent may write
+
+5. **Addition only, in the existing checker file.** New assertions,
+   properties, covers and checker-local helper logic are added to the
+   module's existing checker, following its structure and layout, under one
+   comment that says `Gap closure` and names the gap groups it closes. The
+   agent never deletes, comments out, weakens or renames code that was
+   already written: every assertion, cover and property label must still be
+   there, and the script compares them by name. It adds no new `bind`: the
+   checker's own ports are all it can read. If a signal is needed that the
+   checker does not have, that is a request (rule 6), not a workaround.
+6. **`sva_pkg.sv` is the designer's.** The agent uses the helpers that are
+   there. If a new helper would really be needed, it writes the request
+   (name, signature, what it does, why nothing existing will do) to
+   `out/pkg_request.md` and does not write the helper anywhere. Nothing in
+   `sva_pkg.sv` changes until the designer has said yes.
+7. **Changing an existing line is the exception.** It is allowed only to
+   improve the checker's quality - a rule that is vacuous, too weak to ever
+   fail, or has a wrong clock offset - and every such change is listed in the
+   answer with its reason. A run that changes existing lines is shown to the
+   designer as a diff and only promoted with `APPROVE_EDITS=1`; a run that
+   only adds lines to the checker needs no such approval.
+8. **The testbench grows by insertion only.** Many gaps are stimulus gaps: the
+   testbench never drives the situation, so no checker can see the fault. For
+   those the agent may write a complete copy of the module's testbench file
+   to `out/tb_additions/<file name>` with new test groups or tasks **inserted**
+   - the gate refuses the file if any existing line is changed or removed. The
+   additions follow the testbench's own structure, tasks and helpers, are
+   called from the same place the existing groups are, and keep every earlier
+   group running unchanged. They are shown to the designer as a diff and only
+   applied with `APPROVE_EDITS=1`.
+8b. **A cocotb testbench grows by appended tests, under one header.** When the
+   module is tested by a folder-style cocotb suite, the one file the agent may
+   extend is the suite's test module (the `MODULE` its Makefile names). The
+   same rules as rule 8 hold - insertion only, every existing line and test
+   unchanged, shown as a diff, promoted only with `APPROVE_EDITS=1` - and:
+   - **Human and AI code are kept apart.** Every added line goes at the end of
+     the file, below one comment block whose title line reads
+     `# AI-written tests - gap closure: groups <numbers> of the <module> gap decisions`
+     and which says, in the file's header style, what the section holds and
+     that the tests above it are the designer's. A later run adds below the
+     same header. Nothing is added above it.
+   - **The suite's structure and commenting are kept.** Each new test is an
+     `@cocotb.test()` coroutine with a docstring that has a `Purpose:` block
+     (what it drives, which gap group it closes, which check sees the
+     fault), and it begins with `failures_before = await start_test(dut)` and
+     ends with `await check_sva(dut, failures_before)`, so the bound
+     assertions are counted for it. Comments follow the file's own style.
+   - **The suite's own helpers are used** (bus driver, reference model,
+     scoreboard, constants, the tb_utils setters). The other files of the
+     suite are read-only; a helper that would really be needed is described
+     in `note`, not written into another file.
+   - **Stimulus through the ports only.** New tests drive only the testbench
+     top's ports (`dut.<port>.value`), as the helpers do; they may read
+     internal signals to check them, never write them.
+9. **The house layout.** The new file follows `template_sva.sv`: header
+   comment, one PAC group (property, assertion, cover) per claim, `dut_<signal>`
+   ports read by name in the bind, `default_nettype` handling as in the
+   neighbouring checkers. The designer's own helpers and macros are used where
+   they exist.
+10. **Independence.** A checker rebuilds the behaviour it checks from the
+    module's ports and the documented behaviour; it does not copy the RTL's
+    expression. It is written from the gap description and the existing
+    checker and testbench only.
+
+## What every new checker must do
+
+11. **Pass on the real design.** It must compile, pass lint, and not fail
+    anywhere in the module's testbench run on the unmodified RTL. Every new
+    cocotb test must run and pass there. A checker that
+    fails the real design is rejected, not repaired by loosening it into
+    nothing.
+12. **Not be vacuous.** Every assertion has a cover on its antecedent, and the
+    script requires those covers to be hit.
+13. **Name the gap it closes.** Each assertion's comment names the gap group it
+    belongs to.
+14. **No simulator escapes.** `$finish`, `$fatal`, `$system`, file I/O,
+    `force`, `release`, `$deposit` and hierarchical writes to design signals are
+    refused by the script. In cocotb code the same holds: no `os`, `sys`,
+    `subprocess` or other system imports, no `open`/`exec`/`eval`, no
+    `Force`/`Freeze`/`Release`/`Deposit` and no writes below the top, and
+    nothing that turns a failure into a pass (`expect_fail`, `expect_error`,
+    `skip`, `pass_test`).
+
+## What decides
+
+15. **The simulator is the judge.** The agent's claim that a gap is closed is
+    worth nothing. A gap counts as closed only when the checker kills its
+    mutant in `make close_mutate`, and only counts for the repository after the
+    designer has promoted it and `make mutate` on the real tree kills it.
+16. **Unclosable gaps are reported, not forced.** A gap that cannot be closed
+    from the checker side is listed as `needs_stimulus` or `unclosable` with the
+    reason. Writing a checker that only restates the testbench's own stimulus,
+    or that would fire on a legal design, to make a mutant die is not closing
+    it.
+17. **Everything is logged.** The prompt, the raw answer, every file written,
+    every check the gate ran and its result, and every rejection are kept in
+    `evidence/ai_runs/` and added to the module's record - rejected runs the
+    same as accepted ones.
+
+---
+
+# Task: close the gaps in one module's checkers
+
+Mutation testing of a hardware design found faults that the module's
+testbench and checkers did not detect. The designer has decided that each of
+these is a real gap, and written, for each group, which test or check is
+missing. Your job is to write the **new checkers** that close them.
+
+The rules above are binding. Read them first.
+
+## What you are given
+
+- Your working folder holds:
+  - `ref/sva/` - the module's existing checker, the shared helpers
+    `sva_pkg.sv`, `template_sva.sv` and `bind_sva.sv`. Read-only.
+  - `ref/tb/` - the module's testbench (a single SystemVerilog file, or a
+    cocotb suite folder). Read-only; use it to see what the stimulus does,
+    what signals exist and what it never drives.
+  - `ref/lint_RULES.md` - the house lint rules; the new file must pass them (the gate runs the linter).
+  - `gaps.json` - the gap groups for this module (below, too).
+  - `out/` - the only place you may write.
+- You cannot see the RTL and you cannot run anything. The script that called
+  you builds and simulates what you write, and tells you if it fails.
+
+## What to do
+
+1. Read the existing checker and the testbench. Learn the layout, the helpers
+   and the `dut_<signal>` convention.
+2. For each gap group decide what closes it. If the existing checkers would
+   fail on the fault once the situation is driven, but the testbench never
+   drives it (typical: a reset in the middle of an operation, a rare
+   sequence), the gap needs **stimulus**: insert a test group into a copy of
+   the testbench (rule 8), or, for a cocotb suite, append new tests to its
+   test module under the AI-written header (rule 8b). If the situation is driven but nothing checks the
+   result, it needs a **checker**. It may need both.
+3. For a checker, write `out/sva/<existing checker file name>`: a full copy
+   of the existing checker with a closure section added (rule 5) - one PAC
+   group per gap, inside the existing checker module, reading only its ports.
+   Start the section with exactly one comment line
+   `// Gap closure: groups <numbers> of the strike_counter gap decisions`; the gate
+   looks for it.
+   Use the helpers in `ref/sva/sva_pkg.sv`. Do not create a new module or a
+   new bind. If an existing rule is vacuous or wrong you may change it
+   (rule 7) - rarely.
+4. Write no checker that cannot fire. Use `needs_stimulus` only for a gap
+   whose stimulus cannot be written in the one testbench file you may extend.
+   Before you call a situation illegal, check the contract assertion that
+   would forbid it: an input contract usually binds only in some states
+   (e.g. while a ramp runs), and a value may change legally between them.
+5. In the testbench, a task argument that carries a bus value has the bus's
+   width (`input logic [ON_TIME_W-1:0] ceiling`), never `int`: unused upper
+   bits are a Verilator error. Keep the file's last line and every blank line.
+6. Verilator warnings are errors here: no unused signal or unused bits (use
+   the widths the testbench's own variables use, or `int` only where the bits
+   are all used). Declare checker variables plainly and give them their reset value in the reset branch of their `always` block - a declaration with an initial value that an `always` block also assigns is PROCASSINIT, an error here. Every port of a new checker must be used inside it (Verilator treats an
+   unused signal as an error): list only the ports you read. Keep the
+   existing testbench's layout, comments and naming, and the house lint rules.
+7. Answer in the structured form. Do not summarise outside it.
+
+## Your testbench
+
+This module's testbench is the single SystemVerilog file `ref/tb/strike_counter_tb.sv`. New stimulus goes in a copy of it at `out/tb_additions/strike_counter_tb.sv`, by insertion only (rule 8).
+
+## The gap groups
+
+### Gap group 1
+
+Missing (the designer's words): reset values of the delay flops and clean counter untested: reset only at time zero, where a two-state simulator holds 0; needs a reset applied mid-run
+
+- `strike_counter.66.CST.1` (CST): 0 -> 1
+- `strike_counter.66.SDL.1` (SDL): delete 'pwm_sync_d <= 0;'
+- `strike_counter.165.CSK.1` (CSK): if (!rst_n) -> if (1'b0): never taken
+- `strike_counter.167.CST.1` (CST): 0 -> 1
+- `strike_counter.167.SDL.1` (SDL): delete 'clean_counter <= 0;'
+
+## The previous attempt was refused
+
+The files you wrote are still in `out/`. Fix them; do not start again unless needed. The gate refused:
+
+- 3. out/sva/strike_counter_sva.sv: no added comment says 'Gap closure'. Put one comment line, e.g. `// Gap closure: groups 1 to 4 of the pwm_mask gap decisions`, directly above the first block you add
