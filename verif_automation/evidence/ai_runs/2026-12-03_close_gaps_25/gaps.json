@@ -1,0 +1,66 @@
+[
+ {
+  "group": 1,
+  "missing": "synchroniser and filter reset values untested: reset is applied and released with every input at its idle level; needs a reset released with Osc_in, CP_trig, OTP_trig, UVLO_trig, latch_stat, SCK, CS_n and MOSI each in its opposite state, checking the first clocks after release",
+  "decision_run": 39,
+  "mutants": [
+   {
+    "id": "pmic_top.97.CST.1",
+    "operator": "CST",
+    "description": "u_cp_sync parameter RESET_VALUE: 1'b1 -> 1'b0"
+   },
+   {
+    "id": "pmic_top.165.CST.1",
+    "operator": "CST",
+    "description": "u_mosi_filt parameter RESET_VALUE: 1'b0 -> 1'b1"
+   }
+  ]
+ },
+ {
+  "group": 2,
+  "missing": "SPI glitch-filter timing untested at clock level: the master's SCK, CS_n and MOSI edges are many clocks apart, so a one-clock skew between the three filters or one edge bypassing its filter is not seen; needs edges placed within SPI_FILTER_CLKS of each other and glitches just under and over the filter length",
+  "decision_run": 40,
+  "mutants": [
+   {
+    "id": "pmic_top.159.AIM.289",
+    "operator": "AIM",
+    "description": "The SCK glitch filter releases one clock later than it asserts, so the filtered falling SCK edge is delayed one clock relative to the rising edge and to MOSI."
+   },
+   {
+    "id": "pmic_top.162.AIM.238",
+    "operator": "AIM",
+    "description": "The CS_n glitch filter is given half the SPI filter length, as if chip select only had to beat the first SCK edge, against the header's rule that all three SPI filters carry identical parameters"
+   },
+   {
+    "id": "pmic_top.162.AIM.347",
+    "operator": "AIM",
+    "description": "The CS_n glitch filter takes one clock longer to see chip select go high (deselect) than to see it go low, unlike the SCK and MOSI filters."
+   },
+   {
+    "id": "pmic_top.162.AIM.348",
+    "operator": "AIM",
+    "description": "The CS_n glitch filter takes one clock longer to see chip select go low (select) than to see it go high, so selection is skewed against the SCK and MOSI filters."
+   },
+   {
+    "id": "pmic_top.165.AIM.290",
+    "operator": "AIM",
+    "description": "The MOSI glitch filter asserts one clock later than it releases, so rising data bits are delayed one clock more than falling ones relative to the filtered SCK."
+   },
+   {
+    "id": "pmic_top.350.AIM.138",
+    "operator": "AIM",
+    "description": "MISO is also cut by the unfiltered synchronised CS_n, so read data drops at once on a deselect (or a CS glitch) instead of following spi_slave's S_READ phase on the filtered chip select"
+   },
+   {
+    "id": "pmic_top.354.AIM.213",
+    "operator": "AIM",
+    "description": "spi_slave's SCK falling edge is taken straight from the unfiltered synchronised SCK, so only the rising (sampling) edge goes through the glitch filter, as if only the sample edge needed filtering"
+   },
+   {
+    "id": "pmic_top.355.AIM.137",
+    "operator": "AIM",
+    "description": "The slave is selected straight from the unfiltered synchronised CS_n and only the deselect goes through the glitch filter, as if 'selection must be immediate'."
+   }
+  ]
+ }
+]
