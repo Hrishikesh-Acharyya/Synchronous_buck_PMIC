@@ -64,7 +64,12 @@ module spi_slave_sva #(
     input  wire logic       txn_abort,
     // DUT internal, connected explicitly in bind_sva.sv. The state names and
     // encodings are part of spi_slave.sv's documented contract.
-    input  wire logic [2:0] dut_spi_state
+    input  wire logic [2:0] dut_spi_state,
+    // DUT internals, for the reset-value checks: the one-clock copies of sck
+    // and cs_n, and the SCK-idle timeout count
+    input  wire logic       dut_sck_d,
+    input  wire logic       dut_cs_n_d,
+    input  wire logic [$clog2(SCK_IDLE_TIMEOUT_CLKS+1)-1:0] dut_idle_counter
 );
 
 // S_*: spi_slave's state encodings, copied from its header. A mismatch here
@@ -1082,6 +1087,50 @@ c_miso_quiet_turn:       cover property (@(posedge clk) disable iff (!rst_n)
 c_miso_quiet_dead:       cover property (@(posedge clk) disable iff (!rst_n)
                              $past(rst_n, 2) && ($past(dut_spi_state) == S_DEAD) &&
                              ($past(dut_spi_state, 2) == S_DEAD));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+// Gap closure: groups 1 of the spi_slave gap decisions
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 11 (closes gap group 1):
+         The reset values of spi_slave's three input-side registers, which
+         group 1 does not see because none of them reaches a port at once.
+           - dut_sck_d is 0 and dut_cs_n_d is 1 in reset: the idle Mode 0 bus.
+             A stale sck_d of 1 would fake a falling SCK edge on the first
+             clock after release, and a stale cs_n_d of 0 a CS rise.
+           - dut_idle_counter is 0 in reset, so the SCK-idle timeout restarts
+             from nothing when a reset is released with CS low.
+         No disable iff - reset is the condition under test. The covers show
+         the checks were made after a reset that really interrupted a bus
+         with SCK high, with CS low, and with the idle counter part-way up,
+         the three histories on which a missing or wrong reset value shows.
+*/
+
+property p_input_regs_reset_values;
+
+  @(posedge clk)
+    (!rst_n) |-> (!dut_sck_d && dut_cs_n_d && (dut_idle_counter == '0));
+
+endproperty
+
+a_input_regs_reset_values: assert property (p_input_regs_reset_values)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_input_regs_reset_values: in reset sck_d=%0b cs_n_d=%0b idle_counter=%0d",
+      dut_sck_d, dut_cs_n_d, dut_idle_counter));
+
+  end
+
+c_reset_after_sck_high:  cover property (@(posedge clk)
+                             (!rst_n) && $past(rst_n) && $past(dut_sck_d));
+c_reset_after_cs_low:    cover property (@(posedge clk)
+                             (!rst_n) && $past(rst_n) && !$past(dut_cs_n_d));
+c_reset_after_idle_count: cover property (@(posedge clk)
+                             (!rst_n) && $past(rst_n) && ($past(dut_idle_counter) != '0));
 
 /*
 ////////////////////////////////////////////////////////////////////////////////

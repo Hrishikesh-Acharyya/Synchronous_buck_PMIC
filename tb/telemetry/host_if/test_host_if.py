@@ -1601,3 +1601,40 @@ async def reset_restarts_idle_timeout(dut):
     await ai_cs_low_aftermath(dut, "reset with the idle counter part-way up")
 
     await check_sva(dut, failures_before)
+
+
+@cocotb.test()
+async def reset_with_sck_high(dut):
+
+    """
+    Purpose: Closes gap group 1 for the reset values of spi_slave's input-side
+             registers (the one-clock copies of SCK and CS_n, and the SCK-idle
+             counter). Every earlier reset left SCK low, so sck_d held 0
+             either way and a reset branch that drops sck_d or sets it to 1
+             could not be told from the right one. Here CS_n is low and SCK
+             is raised and held for 30 clocks (inside the 100-clock timeout),
+             long enough to pass the input filter, so sck_d is 1 and the idle
+             counter is part-way up when rst_n is pulled; SCK falls with the
+             reset, as on a real master that is reset as well. While rst_n is
+             low a_input_regs_reset_values sees sck_d, cs_n_d and idle_counter
+             at their reset values; a register that kept its old value, or
+             took the wrong one, fails it. The reset is released with CS_n
+             still low: spi_slave must see a fresh CS fall (S_CMD) and the
+             later CS_n rise must abort exactly once, as in the earlier tests
+             of this group.
+    """
+    failures_before = await start_test(dut)
+
+    await ai_open_frame(dut)
+    dut.MOSI.value = 0
+    await Timer(SCK_HALF_PERIOD_NS, units="ns")
+    dut.SCK.value = 1
+    await ClockCycles(dut.clk, 30)
+    await FallingEdge(dut.clk)
+    sck_d_before = int(dut.u_spi_slave.sck_d.value)
+    assert sck_d_before == 1, f"SCK held high for 30 clocks, but sck_d = {sck_d_before}, expected 1"
+
+    await ai_reset_cycle(dut, "reset with SCK held high")
+    await ai_cs_low_aftermath(dut, "reset with SCK held high")
+
+    await check_sva(dut, failures_before)
