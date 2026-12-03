@@ -1149,6 +1149,78 @@
     "pmic_top.162.CST.1",
     "pmic_top.165.CST.1"
    ]
+  },
+  {
+   "n": 61,
+   "kind": "closure",
+   "date": "2026-12-03",
+   "time": "21:39",
+   "commit": "9a3ffbb",
+   "uncommitted": false,
+   "scratch_run": "2026-12-03_213415_close_gaps",
+   "groups": 1,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "written": 1,
+   "needs_stimulus": 0,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-03_close_gaps_24"
+  },
+  {
+   "n": 62,
+   "kind": "closure_mutate",
+   "date": "2026-12-03",
+   "time": "21:43",
+   "commit": "9a3ffbb",
+   "uncommitted": false,
+   "scratch_run": "2026-12-03_213415_close_gaps",
+   "killed": [
+    "pmic_top.96.AIM.11",
+    "pmic_top.98.CST.1",
+    "pmic_top.99.CST.1",
+    "pmic_top.100.CST.1",
+    "pmic_top.114.CST.1",
+    "pmic_top.140.AIM.80",
+    "pmic_top.159.CST.1",
+    "pmic_top.162.CST.1"
+   ],
+   "alive": [
+    "pmic_top.97.CST.1",
+    "pmic_top.165.CST.1"
+   ]
+  },
+  {
+   "n": 63,
+   "kind": "closure_promote",
+   "date": "2026-12-03",
+   "time": "21:43",
+   "commit": "9a3ffbb",
+   "uncommitted": true,
+   "scratch_run": "2026-12-03_213415_close_gaps",
+   "files": [
+    "tb/pmic_top_tb.v"
+   ]
+  },
+  {
+   "n": 64,
+   "kind": "mutation",
+   "date": "2026-12-03",
+   "time": "21:48",
+   "commit": "9a3ffbb",
+   "uncommitted": true,
+   "scope": "ids pmic_top.96.AIM.11,pmic_top.98.CST.1,pmic_top.99.CST.1,pmic_top.100.CST.1,pmic_top.114.CST.1,pmic_top.140.AIM.80,pmic_top.159.CST.1,pmic_top.162.CST.1",
+   "mutants": 8,
+   "counts": {
+    "killed": 8
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_top": 86.531320810318
+   }
   }
  ],
  "mutants": {
@@ -1431,6 +1503,16 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 64,
+     "status": "killed",
+     "detail": "2 testbench checks",
+     "killed_by": {
+      "assertions": [],
+      "tests": [],
+      "checks": 2
+     }
     }
    ],
    "judgements": [
@@ -3340,6 +3422,16 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 64,
+     "status": "killed",
+     "detail": "2 testbench checks",
+     "killed_by": {
+      "assertions": [],
+      "tests": [],
+      "checks": 2
+     }
     }
    ],
    "judgements": [
@@ -11343,6 +11435,16 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 64,
+     "status": "killed",
+     "detail": "2 testbench checks",
+     "killed_by": {
+      "assertions": [],
+      "tests": [],
+      "checks": 2
+     }
     }
    ],
    "judgements": [
@@ -11395,6 +11497,16 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 64,
+     "status": "killed",
+     "detail": "2 testbench checks",
+     "killed_by": {
+      "assertions": [],
+      "tests": [],
+      "checks": 2
+     }
     }
    ],
    "judgements": [
@@ -11447,6 +11559,16 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 64,
+     "status": "killed",
+     "detail": "2 testbench checks",
+     "killed_by": {
+      "assertions": [],
+      "tests": [],
+      "checks": 2
+     }
     }
    ],
    "judgements": [
@@ -11565,6 +11687,16 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 64,
+     "status": "killed",
+     "detail": "1 testbench check",
+     "killed_by": {
+      "assertions": [],
+      "tests": [],
+      "checks": 1
+     }
     }
    ],
    "judgements": [
@@ -11815,6 +11947,16 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 64,
+     "status": "killed",
+     "detail": "1 testbench check",
+     "killed_by": {
+      "assertions": [],
+      "tests": [],
+      "checks": 1
+     }
     }
    ],
    "judgements": [
@@ -11867,6 +12009,16 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 64,
+     "status": "killed",
+     "detail": "3 testbench checks",
+     "killed_by": {
+      "assertions": [],
+      "tests": [],
+      "checks": 3
+     }
     }
    ],
    "judgements": [

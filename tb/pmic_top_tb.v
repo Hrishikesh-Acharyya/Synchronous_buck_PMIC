@@ -258,6 +258,7 @@ wire        cs_filt_int;
 wire        integrity_int;
 wire        abort_int;
 wire        rd_first_int;
+wire        sck_d_int;
 // millisecond counter and its read snapshot (g_tel_probes)
 wire [23:0] ts_live_int;
 wire [23:0] ts_snap_int;
@@ -308,6 +309,7 @@ generate
         assign integrity_int  = u_dut.spi_integrity_ok;
         assign abort_int      = u_dut.spi_abort;
         assign rd_first_int   = u_dut.spi_rd_first;
+        assign sck_d_int      = u_dut.g_telemetry.u_spi_slave.sck_d;
         assign ts_live_int    = u_dut.timestamp_ms;
         assign sw_rise_int    = u_dut.en_switch_rise;
         assign flog_clear_int = u_dut.fault_reg_read_done;
@@ -336,6 +338,7 @@ generate
         assign integrity_int  = 1'b0;
         assign abort_int      = 1'b0;
         assign rd_first_int   = 1'b0;
+        assign sck_d_int      = 1'b0;
         assign ts_live_int    = 24'd0;
         assign sw_rise_int    = 1'b0;
         assign flog_clear_int = 1'b0;
@@ -3326,6 +3329,108 @@ task phase_spi_corners;
 
 endtask
 
+task phase_reset_inputs;
+
+    /*
+    Purpose:
+    ---
+    Phase 21: reset released with the inputs away from their reset values. The
+    modulator is held high (its synchroniser resets low), the fault inputs and the
+    latch read-back sit low (their synchronisers and debouncers reset high), CS_n
+    is held low (its synchroniser and filter reset high) and SCK idles low (its
+    filter resets low). The first clocks after the release show the reset values
+    of the synchronisers, debouncers and filters. The CS_n synchroniser is judged
+    by time: the filtered CS_n must fall as late after the release as after the
+    same step in steady state.
+    */
+
+    integer k_i;
+    integer d_a;
+    integer d_s;
+    integer bad_sck;
+    integer bad_csf;
+    begin
+
+        note("Phase 21: reset released with every input away from its reset value");
+        d_a     = 0;
+        d_s     = 0;
+        bad_sck = 0;
+        bad_csf = 0;
+        spi_busy       = 1'b1;
+        osc_stuck_high = 1'b1;
+        #(5.0 * SW_PERIOD_NS);
+        check("modulator held high before the reset", Osc_in === 1'b1);
+        rst_n_pin = 1'b0;
+        if (TELEMETRY_EN) CS_n = 1'b0;
+        #(10.0 * CLK_PERIOD_NS);
+        check("in reset: internal reset low", dut_rst_n === 1'b0);
+        check("in reset: PWM synchroniser at its reset value 0", osc_sync_int === 1'b0);
+        check("in reset: OTP synchroniser at its reset value 1", otp_sync_int === 1'b1);
+        check("in reset: UVLO synchroniser at its reset value 1", uvlo_sync_int === 1'b1);
+        check("in reset: latch read-back synchroniser at its reset value 1", latch_sync_int === 1'b1);
+        check("in reset: latch read-back debouncer at its reset value 1", latch_db_int === 1'b1);
+        if (TELEMETRY_EN) begin
+
+            check("in reset: filtered CS_n at its reset value 1", cs_filt_int === 1'b1);
+            check("in reset: delayed filtered SCK at 0", sck_d_int === 1'b0);
+
+        end
+        shadow_reset;
+        rst_n_pin = 1'b1;
+        if (dut_rst_n !== 1'b1) @(posedge dut_rst_n);
+        #1;
+        check("at release: PWM synchroniser still 0 with the modulator high", osc_sync_int === 1'b0);
+        check("at release: OTP synchroniser still 1 with the input low", otp_sync_int === 1'b1);
+        check("at release: UVLO synchroniser still 1 with the input low", uvlo_sync_int === 1'b1);
+        check("at release: latch synchroniser still 1 with the input low", latch_sync_int === 1'b1);
+        check("at release: latch debouncer still 1", latch_db_int === 1'b1);
+        if (TELEMETRY_EN) begin
+
+            // first clocks after the release, then until the filtered CS_n falls
+            for (k_i = 1; k_i <= 40; k_i = k_i + 1) begin
+
+                @(posedge clk);
+                #1;
+                if ((k_i <= 6) && (sck_d_int !== 1'b0)) bad_sck = bad_sck + 1;
+                if ((k_i <= 4) && (cs_filt_int !== 1'b1)) bad_csf = bad_csf + 1;
+                if ((d_a == 0) && (cs_filt_int === 1'b0)) d_a = k_i;
+
+            end
+            check_eq("first clocks after release: filtered SCK stays low (bad clocks)", bad_sck, 0);
+            check_eq("first clocks after release: filtered CS_n stays high (bad clocks)", bad_csf, 0);
+            check("CS_n held low from reset: filtered CS_n did fall", d_a != 0);
+            CS_n = 1'b1;
+            #(30.0 * CLK_PERIOD_NS);
+            check("CS_n released: filtered CS_n back high", cs_filt_int === 1'b1);
+            @(posedge clk);
+            #1;
+            CS_n = 1'b0;
+            for (k_i = 1; k_i <= 40; k_i = k_i + 1) begin
+
+                @(posedge clk);
+                #1;
+                if ((d_s == 0) && (cs_filt_int === 1'b0)) d_s = k_i;
+
+            end
+            check_eq("filtered CS_n fall after release equals the steady-state fall (clocks)", d_a, d_s);
+            CS_n = 1'b1;
+            #(30.0 * CLK_PERIOD_NS);
+
+        end
+        osc_stuck_high = 1'b0;
+        #(5.0 * SW_PERIOD_NS);
+        spi_busy = 1'b0;
+        if (TELEMETRY_EN) begin
+
+            reg_read(A_ID);
+            check_eq("after the input-opposite reset: SPI works (PMIC_ID)", rd_val, 8'hB5);
+
+        end
+
+    end
+
+endtask
+
 task extra_phases;
 
     /*
@@ -3348,6 +3453,7 @@ task extra_phases;
             phase_spi_corners;
 
         end
+        phase_reset_inputs;
 
     end
 
