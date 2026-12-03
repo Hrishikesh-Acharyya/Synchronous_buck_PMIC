@@ -324,6 +324,82 @@ c_window_abandoned: cover property (@(posedge clk) disable iff (!rst_n)
 //////////////////////////////////////////////////////////////////////////////////////////////
 */
 
+// Gap closure: groups 1, 2 of the input_debounce gap decisions
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Gap group 1:
+         The DUT's disagree_counter is zero whenever reset is asserted. A
+         counter that is not cleared by reset, or is cleared to a non-zero
+         value, keeps a stale partial window across a mid-window reset, so
+         the first window after release qualifies early. The reset is read
+         on the clock edge, after the asynchronous clear has landed. The
+         early qualification itself is caught by gap group 2's strict lower
+         bound once the testbench resets in the middle of a window.
+*/
+
+property p_gap1_counter_clear_in_reset;
+
+  @(posedge clk)
+    (!rst_n) |-> (dut_disagree_counter == '0);
+
+endproperty
+
+a_gap1_counter_clear_in_reset: assert property (p_gap1_counter_clear_in_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_gap1_counter_clear_in_reset: disagree_counter=%0d while rst_n is low",
+       dut_disagree_counter));
+
+  end
+
+c_gap1_counter_clear_in_reset: cover property (@(posedge clk) !rst_n);
+
+/*
+//////////////////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Gap group 2 (also closes the timing
+         half of gap group 1):
+         STRICT LOWER BOUND. A flip seen on this edge happened on the edge
+         before, when hold_count already held every disagreeing edge up to
+         and including that one. So the count read now, without the +1 that
+         a_flag_out_qualified adds, must already reach the target of the
+         level flag_out took. The +1 makes group 3 one clock loose: a flip
+         one clock early still satisfies it. The strict form also covers
+         the window that starts on the clock after a flip, where flag_in has
+         reversed at once and the restart value of the DUT's counter is
+         decisive, and the first window after a reset, where a stale or
+         wrongly preset counter shortens it. Group 4 gives the other bound
+         at the same edge, so together the flip is pinned to one clock.
+*/
+
+property p_gap2_flag_out_qualified_strict;
+
+  @(posedge clk) disable iff (!rst_n)
+    (clks_since_release && $changed(flag_out))
+      |-> (hold_count >= flip_target);
+
+endproperty
+
+a_gap2_flag_out_qualified_strict: assert property (p_gap2_flag_out_qualified_strict)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_gap2_flag_out_qualified_strict: flag_out changed to %b with hold_count=%0d, target=%0d",
+       flag_out, hold_count, flip_target));
+
+  end
+
+c_gap2_flag_out_qualified_strict: cover property (@(posedge clk) disable iff (!rst_n)
+                                      clks_since_release && $changed(flag_out)
+                                      && (hold_count >= flip_target));
+
+/*
+//////////////////////////////////////////////////////////////////////////////////////////////
+*/
+
 endmodule
 
 `default_nettype wire

@@ -171,6 +171,72 @@
    "mutants": [
     "input_debounce.139.CST.1"
    ]
+  },
+  {
+   "n": 12,
+   "kind": "closure",
+   "date": "2026-12-03",
+   "time": "17:13",
+   "commit": "e2d263a",
+   "uncommitted": false,
+   "scratch_run": "2026-12-03_171012_close_gaps",
+   "groups": 2,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "written": 2,
+   "needs_stimulus": 0,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-03_close_gaps_5"
+  },
+  {
+   "n": 13,
+   "kind": "closure_mutate",
+   "date": "2026-12-03",
+   "time": "17:13",
+   "commit": "e2d263a",
+   "uncommitted": false,
+   "scratch_run": "2026-12-03_171012_close_gaps",
+   "killed": [
+    "input_debounce.124.CSK.1",
+    "input_debounce.126.SDL.1",
+    "input_debounce.126.CST.1",
+    "input_debounce.139.CST.1"
+   ],
+   "alive": []
+  },
+  {
+   "n": 14,
+   "kind": "closure_promote",
+   "date": "2026-12-03",
+   "time": "17:25",
+   "commit": "e2d263a",
+   "uncommitted": true,
+   "scratch_run": "2026-12-03_171012_close_gaps",
+   "files": [
+    "sva/inputs/input_debounce_sva.sv",
+    "tb/inputs/input_debounce_tb.sv"
+   ]
+  },
+  {
+   "n": 15,
+   "kind": "mutation",
+   "date": "2026-12-03",
+   "time": "17:26",
+   "commit": "e2d263a",
+   "uncommitted": true,
+   "scope": "ids input_debounce.124.CSK.1,input_debounce.126.CST.1,input_debounce.126.SDL.1,input_debounce.139.CST.1",
+   "mutants": 4,
+   "counts": {
+    "killed": 4
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_input_debounce": 11.202497243881226
+   }
   }
  ],
  "mutants": {
@@ -923,6 +989,20 @@
     {
      "run": 6,
      "status": "survived"
+    },
+    {
+     "run": 15,
+     "status": "killed",
+     "detail": "assertion a_gap1_counter_clear_in_reset +2",
+     "killed_by": {
+      "assertions": [
+       "a_gap1_counter_clear_in_reset",
+       "a_flag_out_qualified",
+       "a_gap2_flag_out_qualified_strict"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1001,6 +1081,19 @@
     {
      "run": 6,
      "status": "survived"
+    },
+    {
+     "run": 15,
+     "status": "killed",
+     "detail": "assertion a_gap1_counter_clear_in_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_gap1_counter_clear_in_reset",
+       "a_gap2_flag_out_qualified_strict"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1031,6 +1124,20 @@
     {
      "run": 6,
      "status": "survived"
+    },
+    {
+     "run": 15,
+     "status": "killed",
+     "detail": "assertion a_gap1_counter_clear_in_reset +2",
+     "killed_by": {
+      "assertions": [
+       "a_gap1_counter_clear_in_reset",
+       "a_flag_out_qualified",
+       "a_gap2_flag_out_qualified_strict"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1547,6 +1654,18 @@
     {
      "run": 6,
      "status": "survived"
+    },
+    {
+     "run": 15,
+     "status": "killed",
+     "detail": "assertion a_gap2_flag_out_qualified_strict",
+     "killed_by": {
+      "assertions": [
+       "a_gap2_flag_out_qualified_strict"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [

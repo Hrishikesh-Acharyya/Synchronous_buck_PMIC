@@ -339,6 +339,33 @@ initial begin
     repeat (12) @(posedge clk);
 
 
+    /*
+    Group 5: reset in the middle of a window.
+    ---
+    The first reset happens at time zero, where every counter already holds
+    zero, so a counter that is not cleared by reset, or is cleared to a wrong
+    value, cannot be seen. Here reset lands mid-window, on the symmetric DUT
+    first and on the asymmetric DUT second, and flag_in is held through the
+    release so the window that follows reset is the one that would be
+    shortened by a stale count. do_reset releases reset for RESET_CLKS clocks
+    and the hold afterwards is long enough for both DUTs to finish the window.
+    The two DUTs reset to opposite levels, so only the one whose reset level
+    disagrees with flag_in has a window to shorten: flag_in high for the
+    symmetric one, flag_in low for the asymmetric one.
+    flag_out was already at the level it earned in group 4, so flag_in is
+    driven to the opposite level of the DUT under test before the reset.
+    */
+
+    #(DRIVE_OFFSET_NS) flag_in = 1'b1;
+    repeat (3) @(posedge clk);          // symmetric DUT three clocks into its assert window
+    do_reset();
+    repeat (12) @(posedge clk);
+    #(DRIVE_OFFSET_NS) flag_in = 1'b0;
+    repeat (2) @(posedge clk);          // asymmetric DUT two clocks into its release window
+    do_reset();
+    repeat (12) @(posedge clk);
+
+
     finish_run("normal end");
 
 

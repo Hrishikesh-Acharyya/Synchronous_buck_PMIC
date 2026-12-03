@@ -42,6 +42,7 @@ module pgood_gen_sva #(
     input  wire logic                     pgood_comp,
     input  wire logic                     run_active,
     input  wire logic                     PGOOD,
+    input  wire logic                     pwm_sync,
     // DUT internals, connected explicitly in bind_sva.sv
     input  wire logic [PGOOD_DELAY_W-1:0] dut_qualify_counter,
     input  wire logic                     dut_pwm_fall
@@ -249,6 +250,152 @@ c_qualify_counter_saturates: cover property (@(posedge clk) disable iff (!rst_n)
  (dut_qualify_counter == QUAL_CYCLES));
 
 
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+
+// Gap closure: groups 1, 2, 3 of the pgood_gen gap decisions
+
+logic [PGOOD_DELAY_W-1:0] model_qual_count;
+logic                     model_pwm_prev;
+logic                     model_pwm_fall;
+
+assign model_pwm_fall = model_pwm_prev && !pwm_sync;
+
+always_ff @(posedge clk) begin
+
+    /*
+    Purpose:
+    ---
+    Checker-local reference for the qualifying count, rebuilt from the module's
+    ports and its documented behaviour. The previous pwm_sync is remembered
+    here, not read from the DUT, so a fault in the DUT's own edge detector or
+    its reset values shows up as a difference. Reset clears everything; a bad
+    rail or a departure from S_RUN restarts the count and wins over a cycle
+    boundary on the same clock; otherwise the count advances once per falling
+    edge of pwm_sync and holds at QUAL_CYCLES.
+    */
+
+    if (!rst_n) begin
+
+        model_pwm_prev   <= 1'b0;
+        model_qual_count <= '0;
+
+    end
+    else begin
+
+        model_pwm_prev <= pwm_sync;
+
+        if (!pgood_comp || !run_active) begin
+
+            model_qual_count <= '0;
+
+        end
+        else if (model_pwm_fall && (model_qual_count != QUAL_CYCLES)) begin
+
+            model_qual_count <= model_qual_count + PGOOD_DELAY_W'(1);
+
+        end
+
+    end
+
+end
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 7 (closes gap groups 1 and 3):
+         The DUT's qualifying counter equals the count of pwm_sync falling
+         edges seen from outside since the start of the current good run, on
+         every edge out of reset. The first edge after reset release is
+         included, so a reset value that is wrong - in the counter or in the
+         stored previous pwm_sync, which shows as a spurious cycle boundary on
+         the first clock - is seen there. Qualification time is therefore
+         timed in pwm_sync falling edges, not in the module's own pulse.
+*/
+
+property p_qualify_counter_matches_pwm_sync_falls;
+
+  @(posedge clk) disable iff (!rst_n)
+    dut_qualify_counter == model_qual_count;
+
+endproperty
+
+a_qualify_counter_matches_pwm_sync_falls: assert property (p_qualify_counter_matches_pwm_sync_falls)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+     "a_qualify_counter_matches_pwm_sync_falls: counter reads %0d, pwm_sync falling edges give %0d",
+     dut_qualify_counter, model_qual_count));
+
+  end
+
+c_qualify_counter_midcount: cover property (@(posedge clk) disable iff (!rst_n)
+  (model_qual_count != 0) && (model_qual_count != QUAL_CYCLES));
+
+c_first_edge_after_reset_good: cover property (@(posedge clk) disable iff (!rst_n)
+  !$past(rst_n) && pgood_comp && run_active && !pwm_sync);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 8 (closes gap group 1):
+         PGOOD stays low until the externally timed count has reached
+         QUAL_CYCLES falling edges of pwm_sync. A rise one cycle early, or on
+         the wrong edge of pwm_sync, is seen on the edge where it happens.
+*/
+
+property p_pgood_low_until_timed_qualified;
+
+  @(posedge clk) disable iff (!rst_n)
+    (model_qual_count != QUAL_CYCLES) |-> !PGOOD;
+
+endproperty
+
+a_pgood_low_until_timed_qualified: assert property (p_pgood_low_until_timed_qualified)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+     "a_pgood_low_until_timed_qualified: PGOOD high with only %0d pwm_sync falling edges counted",
+     model_qual_count));
+
+  end
+
+c_timed_count_short_rail_good: cover property (@(posedge clk) disable iff (!rst_n)
+  (model_qual_count != QUAL_CYCLES) && pgood_comp && run_active);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 9 (closes gap group 2):
+         A cycle boundary on the same clock as a comparator dip or a departure
+         from S_RUN restarts the count; it does not advance it. The count is
+         zero on the next edge whatever the boundary did.
+*/
+
+property p_dip_on_cycle_boundary_restarts;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && model_pwm_fall && (!pgood_comp || !run_active))
+    |=> (dut_qualify_counter == 0);
+
+endproperty
+
+a_dip_on_cycle_boundary_restarts: assert property (p_dip_on_cycle_boundary_restarts)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+     "a_dip_on_cycle_boundary_restarts: counter reads %0d after a dip on a pwm_sync falling edge",
+     dut_qualify_counter));
+
+  end
+
+c_dip_on_cycle_boundary: cover property (@(posedge clk) disable iff (!rst_n)
+  $past(rst_n) && model_pwm_fall && (!pgood_comp || !run_active));
 
 /*
 ////////////////////////////////////////////////////////////////////////////////
