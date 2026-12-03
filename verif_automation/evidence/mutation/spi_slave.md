@@ -7,12 +7,12 @@
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | mechanical | 590 | 492 | 49 | 0 | 0 | 49 | 0 | 0 | 91.7% |
-| AI-written | 67 | 64 | 0 | 0 | 0 | 3 | 0 | 0 | 95.5% |
-| all | 657 | 556 | 49 | 0 | 0 | 52 | 0 | 0 | 92.1% |
+| AI-written | 67 | 65 | 0 | 0 | 0 | 2 | 0 | 0 | 97.0% |
+| all | 657 | 557 | 49 | 0 | 0 | 51 | 0 | 0 | 92.2% |
 
-Survivors: 52 - 38 decided equivalent, 0 accepted, 14 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 97.7%.
+Survivors: 51 - 38 decided equivalent, 0 accepted, 13 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 97.9%.
 
-## Survivors (52)
+## Survivors (51)
 
 ### `spi_slave.170.CSK.1` - if (!rst_n) -> if (1'b0): never taken
 
@@ -217,13 +217,6 @@ Survivors: 52 - 38 decided equivalent, 0 accepted, 14 a gap still to close, **0 
 - AI judgement (step 10): **plausible**, medium confidence - Clearing held_valid and rw on cs_rise rather than cs_fall changes which cycles run the byte_done branch. A byte_done coinciding with cs_rise or cs_fall is handled differently, which can change wr_en or addr.
 - designer's decision (step 14): **gap** - framing corners untested: an SCK edge on the same clock as a CS edge, SCK activity while CS is high, a transaction longer than 15 bytes, and the SCK-idle timeout checked to the clock and with SCK stalled high
 
-### `spi_slave.450.AIM.24` - wdata is loaded from the delay line on every data byte completion, including the first, when nothing valid is held
-
-- before: `if (held_valid) begin /  / wdata <= held_data; / wr_en <= 1'b1;          // addr advances on the next clock / `
-- after: `wdata <= held_data; / if (held_valid) begin / wr_en <= 1'b1;          // addr advances on the next clock`
-- AI judgement (step 10): **plausible**, high confidence - wdata is an output, and the mutant loads it from held_data on the first data byte, when held_valid is 0. wdata then shows stale or reset data without a wr_en.
-- designer's decision (step 15): **gap** - sdio_out is checked only while sdio_oe is high: its value during the turnaround byte, in S_DEAD, and in the window between the turnaround's last fall and the first S_READ reload, and wdata outside wr_en, are untested
-
 ### `spi_slave.477.EDG.1` - posedge clk -> negedge clk
 
 - before: `always_ff @(posedge clk or negedge rst_n) begin`
@@ -408,6 +401,10 @@ Survivors: 52 - 38 decided equivalent, 0 accepted, 14 a gap still to close, **0 
 | 24 | 2026-12-03 20:10 | 9973be0 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-03_193202_close_gaps: killed spi_slave.170.BDL.1, spi_slave.173.SDL.1, spi_slave.214.CSK.1, spi_slave.216.SDL.1, spi_slave.412.SDL.1, spi_slave.413.SDL.1, spi_slave.413.CST.1, spi_slave.544.CSK.1, spi_slave.544.BDL.1, spi_slave.547.SDL.1, spi_slave.547.SIB.1, spi_slave.548.SDL.1, spi_slave.548.SIB.1, spi_slave.761.CSK.1, spi_slave.761.SIB.1, spi_slave.761.BDL.1, spi_slave.763.SDL.1, spi_slave.764.SDL.1, spi_slave.344.SIB.2, spi_slave.355.CTD.2, spi_slave.502.SIB.2, spi_slave.691.DLY.1, spi_slave.691.SIB.1, spi_slave.693.CST.1, spi_slave.697.AIM.51, spi_slave.697.SIB.1, spi_slave.697.SIB.3, spi_slave.576.AIM.63, spi_slave.573.CSK.1, spi_slave.573.BDL.1, spi_slave.576.SDL.1, spi_slave.576.STK.1, spi_slave.576.STK.2, spi_slave.576.VNG.1, spi_slave.576.BSL.1, spi_slave.779.AIM.16; still alive spi_slave.170.CSK.1, spi_slave.172.SDL.1, spi_slave.172.CST.1, spi_slave.680.CSK.1, spi_slave.680.BDL.1, spi_slave.682.SDL.1, spi_slave.682.CST.1, spi_slave.344.SIB.1, spi_slave.431.SIB.1, spi_slave.431.SIB.2, spi_slave.477.EDG.1, spi_slave.502.SIB.1, spi_slave.624.AIM.18, spi_slave.450.AIM.24 |
 | 25 | 2026-12-03 20:16 | 4c60483 + | designer promoted the new checkers | scratch run 2026-12-03_193202_close_gaps: tb/telemetry/host_if/test_host_if.py |
 | 26 | 2026-12-03 20:27 | 0a8af43 + | mutation run - ids spi_slave.170.BDL.1,spi_slave.173.SDL.1,spi_slave.214.CSK.1,spi_slave.216.SDL.1,spi_slave.412.SDL.1,spi_slave.413.SDL.1,spi_slave.413.CST.1,spi_slave.544.CSK.1,spi_slave.544.BDL.1,spi_slave.547.SDL.1,spi_slave.547.SIB.1,spi_slave.548.SDL.1,spi_slave.548.SIB.1,spi_slave.761.CSK.1,spi_slave.761.SIB.1,spi_slave.761.BDL.1,spi_slave.763.SDL.1,spi_slave.764.SDL.1,spi_slave.344.SIB.2,spi_slave.355.CTD.2,spi_slave.502.SIB.2,spi_slave.691.DLY.1,spi_slave.691.SIB.1,spi_slave.693.CST.1,spi_slave.697.AIM.51,spi_slave.697.SIB.1,spi_slave.697.SIB.3,spi_slave.576.AIM.63,spi_slave.573.CSK.1,spi_slave.573.BDL.1,spi_slave.576.SDL.1,spi_slave.576.STK.1,spi_slave.576.STK.2,spi_slave.576.VNG.1,spi_slave.576.BSL.1,spi_slave.779.AIM.16 | 36 mutants: 36 killed; score 100.0% |
+| 27 | 2026-12-03 20:33 | b06a30a | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-03_202835_close_gaps: 3 gap groups, 2 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-03_close_gaps_20` |
+| 28 | 2026-12-03 20:35 | b06a30a | gap mutants run against the new checkers (scratch) | scratch run 2026-12-03_202835_close_gaps: killed spi_slave.450.AIM.24; still alive spi_slave.170.CSK.1, spi_slave.172.SDL.1, spi_slave.172.CST.1, spi_slave.680.CSK.1, spi_slave.680.BDL.1, spi_slave.682.SDL.1, spi_slave.682.CST.1, spi_slave.344.SIB.1, spi_slave.431.SIB.1, spi_slave.431.SIB.2, spi_slave.477.EDG.1, spi_slave.502.SIB.1, spi_slave.624.AIM.18 |
+| 29 | 2026-12-03 20:36 | b06a30a + | designer promoted the new checkers | scratch run 2026-12-03_202835_close_gaps: tb/telemetry/host_if/test_host_if.py |
+| 30 | 2026-12-03 20:37 | b06a30a + | mutation run - ids spi_slave.450.AIM.24 | 1 mutants: 1 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -438,7 +435,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 21 | 2 | sequencing | Turnaround ends on the last falling edge of the turnaround byte instead of its eighth rising edge | killed | a_read_entry, read_identity_register, write_scratch_read_back +6 |
 | 22 | 2 | missing_case | SCK idle timeout does not poison a transaction stuck in the read turnaround byte | killed | a_silence_forces_dead, random_walk, broken_frames_through_model |
 | 23 | 2 | wrong_event | rw is reloaded from bit 7 of every completed byte, not only the command byte | killed | a_read_never_resolved, a_write_always_resolved, read_identity_register, write_scratch_read_back +6 |
-| 24 | 2 | sequencing | wdata is loaded from the delay line on every data byte completion, including the first, when nothing valid is held | survived |  |
+| 24 | 2 | sequencing | wdata is loaded from the delay line on every data byte completion, including the first, when nothing valid is held | killed | wdata_holds_between_strobes |
 | 25 | 2 | missing_case | rd_first also fires on the last falling edge of the command byte, in every frame | killed | a_rd_first_on_last_turn_fall, a_rd_first_once, read_identity_register, write_scratch_read_back +6 |
 | 26 | 2 | sequencing | rd_byte_done is raised on the falling edge after a read byte's eighth rising edge instead of on the eighth rising edge itself | killed | a_rd_byte_done_exact, a_addr_steps_after_read_byte, read_identity_register, write_scratch_read_back +7 |
 | 27 | 2 | boundary | byte_count saturates at 2 instead of 15, so it can never reach the three-byte minimum | killed | write_scratch_read_back, bad_crc_write_rejected +6 |
@@ -832,7 +829,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `spi_slave.448.EDL.1` | delete the else branch at line 448 | 9:lint | make lint: UNUSEDSIGNAL |
 | `spi_slave.448.ENM.1` | S_WRITE -> S_TURN | 9:killed | a_strobe_count_excludes_crc, write_scratch_read_back, bad_crc_write_rejected +6 |
 | `spi_slave.448.ROR.1` | == -> != | 9:killed | a_addr_steps_after_read_byte, a_strobe_only_from_write, read_identity_register, write_scratch_read_back +7 |
-| `spi_slave.450.AIM.24` | wdata is loaded from the delay line on every data byte completion, including the first, when nothing valid is held | 9:survived |  |
+| `spi_slave.450.AIM.24` | wdata is loaded from the delay line on every data byte completion, including the first, when nothing valid is held | 9:survived 30:killed | wdata_holds_between_strobes |
 | `spi_slave.450.BDL.1` | empty the 2-statement body of the if at line 450 | 9:lint | make lint: UNUSEDSIGNAL |
 | `spi_slave.450.CND.1` | if (held_valid) -> if (!(...)) | 9:killed | a_strobe_count_excludes_crc, write_scratch_read_back, bad_crc_write_rejected +6 |
 | `spi_slave.450.CSK.1` | if (held_valid) -> if (1'b1): always taken | 9:lint | make lint: UNUSEDSIGNAL |

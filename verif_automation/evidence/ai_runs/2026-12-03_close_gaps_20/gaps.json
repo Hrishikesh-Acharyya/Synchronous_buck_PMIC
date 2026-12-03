@@ -1,0 +1,93 @@
+[
+ {
+  "group": 1,
+  "missing": "reset values untested: reset is applied only at time zero with the bus idle; needs a reset in the middle of a write and of a read (with MISO driven high), with CS low at release, checking every output during and after reset",
+  "decision_run": 11,
+  "mutants": [
+   {
+    "id": "spi_slave.170.CSK.1",
+    "operator": "CSK",
+    "description": "if (!rst_n) -> if (1'b0): never taken"
+   },
+   {
+    "id": "spi_slave.172.SDL.1",
+    "operator": "SDL",
+    "description": "delete 'sck_d <= 0;'"
+   },
+   {
+    "id": "spi_slave.172.CST.1",
+    "operator": "CST",
+    "description": "0 -> 1"
+   },
+   {
+    "id": "spi_slave.680.CSK.1",
+    "operator": "CSK",
+    "description": "if (!rst_n) -> if (1'b0): never taken"
+   },
+   {
+    "id": "spi_slave.680.BDL.1",
+    "operator": "BDL",
+    "description": "empty the 2-statement body of the if at line 680"
+   },
+   {
+    "id": "spi_slave.682.SDL.1",
+    "operator": "SDL",
+    "description": "delete 'idle_counter <= 0;'"
+   },
+   {
+    "id": "spi_slave.682.CST.1",
+    "operator": "CST",
+    "description": "0 -> 1"
+   }
+  ]
+ },
+ {
+  "group": 2,
+  "missing": "framing corners untested: an SCK edge on the same clock as a CS edge, SCK activity while CS is high, a transaction longer than 15 bytes, and the SCK-idle timeout checked to the clock and with SCK stalled high",
+  "decision_run": 14,
+  "mutants": [
+   {
+    "id": "spi_slave.344.SIB.1",
+    "operator": "SIB",
+    "description": "cs_fall -> cs_n"
+   },
+   {
+    "id": "spi_slave.431.SIB.1",
+    "operator": "SIB",
+    "description": "cs_fall -> cs_n"
+   },
+   {
+    "id": "spi_slave.431.SIB.2",
+    "operator": "SIB",
+    "description": "cs_fall -> cs_rise"
+   },
+   {
+    "id": "spi_slave.477.EDG.1",
+    "operator": "EDG",
+    "description": "posedge clk -> negedge clk"
+   },
+   {
+    "id": "spi_slave.502.SIB.1",
+    "operator": "SIB",
+    "description": "cs_fall -> cs_n"
+   },
+   {
+    "id": "spi_slave.624.AIM.18",
+    "operator": "AIM",
+    "description": "placeholder"
+   }
+  ]
+ },
+ {
+  "group": 3,
+  "missing": "sdio_out is checked only while sdio_oe is high: its value during the turnaround byte, in S_DEAD, and in the window between the turnaround's last fall and the first S_READ reload, and wdata outside wr_en, are untested",
+  "decision_run": 15,
+  "mutants": [
+   {
+    "id": "spi_slave.450.AIM.24",
+    "operator": "AIM",
+    "description": "wdata is loaded from the delay line on every data byte completion, including the first, when nothing valid is held"
+   }
+  ]
+ }
+]
