@@ -1,0 +1,59 @@
+[
+ {
+  "group": 1,
+  "missing": "readbacks not checked bit by bit where the flags differ: STATUS, CONTROL and the key registers with one key armed and not the other or a change pending, first-byte TIME reads while the counter moves, BUS_ERR_H above 255, and a one-byte read of 0x20",
+  "decision_run": 37,
+  "mutants": [
+   {
+    "id": "reg_file.260.AIM.316",
+    "operator": "AIM",
+    "description": "The fault record is not cleared when 0x20 is the first byte of its read transaction, so a one-byte read of 0x20 alone no longer clears it"
+   },
+   {
+    "id": "reg_file.570.AIM.269",
+    "operator": "AIM",
+    "description": "WRITE_KEY readback also reports set when only the host disable is armed"
+   },
+   {
+    "id": "reg_file.570.SDL.1",
+    "operator": "SDL",
+    "description": "delete 'rdata = {7'b0, unlock_armed};'"
+   },
+   {
+    "id": "reg_file.570.STK.1",
+    "operator": "STK",
+    "description": "rdata stuck at all-zeros (was '{7'b0, unlock_armed}')"
+   },
+   {
+    "id": "reg_file.570.CCS.1",
+    "operator": "CCS",
+    "description": "swap '7'b0' and 'unlock_armed'"
+   },
+   {
+    "id": "reg_file.570.SIB.1",
+    "operator": "SIB",
+    "description": "unlock_armed -> disable_armed"
+   },
+   {
+    "id": "reg_file.571.AIM.311",
+    "operator": "AIM",
+    "description": "DISABLE_KEY readback also reports set when only the threshold unlock is armed"
+   },
+   {
+    "id": "reg_file.571.CID.1",
+    "operator": "CID",
+    "description": "delete the case item 'ADDR_DISABLE_KEY': it takes the default branch"
+   },
+   {
+    "id": "reg_file.571.SDL.1",
+    "operator": "SDL",
+    "description": "delete 'rdata = {7'b0, disable_armed};'"
+   },
+   {
+    "id": "reg_file.571.STK.1",
+    "operator": "STK",
+    "description": "rdata stuck at all-zeros (was '{7'b0, disable_armed}')"
+   }
+  ]
+ }
+]

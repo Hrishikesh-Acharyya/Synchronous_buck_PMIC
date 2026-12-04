@@ -6,13 +6,13 @@
 
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| mechanical | 1174 | 808 | 229 | 11 | 0 | 126 | 0 | 0 | 89.3% |
-| AI-written | 368 | 240 | 0 | 0 | 0 | 128 | 0 | 0 | 65.2% |
-| all | 1542 | 1048 | 229 | 11 | 0 | 254 | 0 | 0 | 83.5% |
+| mechanical | 1174 | 812 | 229 | 11 | 0 | 122 | 0 | 0 | 89.6% |
+| AI-written | 368 | 241 | 0 | 0 | 0 | 127 | 0 | 0 | 65.5% |
+| all | 1542 | 1053 | 229 | 11 | 0 | 249 | 0 | 0 | 83.9% |
 
-Survivors: 254 - 77 decided equivalent, 0 accepted, 177 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 87.9%.
+Survivors: 249 - 77 decided equivalent, 0 accepted, 172 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 88.3%.
 
-## Survivors (254)
+## Survivors (249)
 
 ### `reg_file.260.AIM.316` - The fault record is not cleared when 0x20 is the first byte of its read transaction, so a one-byte read of 0x20 alone no longer clears it
 
@@ -453,41 +453,6 @@ Survivors: 254 - 77 decided equivalent, 0 accepted, 177 a gap still to close, **
 - before: `ADDR_WRITE_KEY    : rdata = {7'b0, unlock_armed};`
 - after: `ADDR_WRITE_KEY    : rdata = {7'b0, unlock_armed || disable_armed};`
 - AI judgement (step 36): **plausible**, high confidence - WRITE_KEY readback at line 570 would be 1 when only disable_armed is set, which is reachable via line 951.
-- designer's decision (step 37): **gap** - readbacks not checked bit by bit where the flags differ: STATUS, CONTROL and the key registers with one key armed and not the other or a change pending, first-byte TIME reads while the counter moves, BUS_ERR_H above 255, and a one-byte read of 0x20
-
-### `reg_file.570.CCS.1` - swap '7'b0' and 'unlock_armed'
-
-- before: `ADDR_WRITE_KEY    : rdata = {7'b0, unlock_armed};`
-- after: `ADDR_WRITE_KEY    : rdata = {unlock_armed, 7'b0};`
-- AI judgement (step 36): **plausible**, high confidence - The armed flag moves to bit 7, so readback is 0x80 instead of 0x01 when armed.
-- designer's decision (step 37): **gap** - readbacks not checked bit by bit where the flags differ: STATUS, CONTROL and the key registers with one key armed and not the other or a change pending, first-byte TIME reads while the counter moves, BUS_ERR_H above 255, and a one-byte read of 0x20
-
-### `reg_file.570.SDL.1` - delete 'rdata = {7'b0, unlock_armed};'
-
-- before: `ADDR_WRITE_KEY    : rdata = {7'b0, unlock_armed};`
-- after: `ADDR_WRITE_KEY    : ;`
-- AI judgement (step 36): **plausible**, high confidence - rdata stays at the 0x00 default from line 525, so reading 0x4F with unlock_armed=1 returns 0 instead of 1.
-- designer's decision (step 37): **gap** - readbacks not checked bit by bit where the flags differ: STATUS, CONTROL and the key registers with one key armed and not the other or a change pending, first-byte TIME reads while the counter moves, BUS_ERR_H above 255, and a one-byte read of 0x20
-
-### `reg_file.570.SIB.1` - unlock_armed -> disable_armed
-
-- before: `ADDR_WRITE_KEY    : rdata = {7'b0, unlock_armed};`
-- after: `ADDR_WRITE_KEY    : rdata = {7'b0, disable_armed};`
-- AI judgement (step 36): **plausible**, high confidence - 0x4F would report disable_armed instead of unlock_armed; they are independently settable.
-- designer's decision (step 37): **gap** - readbacks not checked bit by bit where the flags differ: STATUS, CONTROL and the key registers with one key armed and not the other or a change pending, first-byte TIME reads while the counter moves, BUS_ERR_H above 255, and a one-byte read of 0x20
-
-### `reg_file.570.STK.1` - rdata stuck at all-zeros (was '{7'b0, unlock_armed}')
-
-- before: `ADDR_WRITE_KEY    : rdata = {7'b0, unlock_armed};`
-- after: `ADDR_WRITE_KEY    : rdata = '0;`
-- AI judgement (step 36): **plausible**, high confidence - 0x4F always reads 0 although unlock_armed can be 1 (line 952).
-- designer's decision (step 37): **gap** - readbacks not checked bit by bit where the flags differ: STATUS, CONTROL and the key registers with one key armed and not the other or a change pending, first-byte TIME reads while the counter moves, BUS_ERR_H above 255, and a one-byte read of 0x20
-
-### `reg_file.571.AIM.311` - DISABLE_KEY readback also reports set when only the threshold unlock is armed
-
-- before: `ADDR_DISABLE_KEY :  rdata = {7'b0, disable_armed};`
-- after: `ADDR_DISABLE_KEY :  rdata = {7'b0, disable_armed | unlock_armed};`
-- AI judgement (step 36): **plausible**, high confidence - 0x40 would read 1 when only unlock_armed is set, which is reachable via line 952.
 - designer's decision (step 37): **gap** - readbacks not checked bit by bit where the flags differ: STATUS, CONTROL and the key registers with one key armed and not the other or a change pending, first-byte TIME reads while the counter moves, BUS_ERR_H above 255, and a one-byte read of 0x20
 
 ### `reg_file.571.CCS.1` - swap '7'b0' and 'disable_armed'
@@ -1875,6 +1840,12 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 61 | 2026-12-03 22:40 | 6ef3806 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-03_223431_close_gaps: killed reg_file.569.AIM.270, reg_file.569.AIM.38, reg_file.569.AIM.93, reg_file.569.SIB.3, reg_file.569.SIB.4, reg_file.570.AIM.24, reg_file.570.CID.1, reg_file.570.CIS.1; still alive reg_file.260.AIM.316, reg_file.570.AIM.269 |
 | 62 | 2026-12-03 22:40 | 6ef3806 + | designer promoted the new checkers | scratch run 2026-12-03_223431_close_gaps: sva/telemetry/reg_file_sva.sv, tb/telemetry/host_if/test_host_if.py |
 | 63 | 2026-12-03 22:43 | 6ef3806 + | mutation run - ids reg_file.569.AIM.270,reg_file.569.AIM.38,reg_file.569.AIM.93,reg_file.569.SIB.3,reg_file.569.SIB.4,reg_file.570.AIM.24,reg_file.570.CID.1,reg_file.570.CIS.1 | 8 mutants: 8 killed; score 100.0% |
+| 64 | 2026-12-03 22:48 | 7c661ed | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-03_224340_close_gaps: 1 gap groups, 1 with a checker, 0 needing stimulus; gate FAILED; `ai_runs/2026-12-03_close_gaps_29` |
+| 65 | 2026-12-03 23:15 | 721ab60 | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-03_231415_close_gaps: 1 gap groups, 0 with a checker, 0 needing stimulus; gate FAILED; `ai_runs/2026-12-03_close_gaps_30` |
+| 66 | 2026-12-04 01:10 | 721ab60 | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-04_010440_close_gaps: 1 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-04_close_gaps` |
+| 67 | 2026-12-04 01:12 | 721ab60 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-04_010440_close_gaps: killed reg_file.570.SDL.1, reg_file.570.STK.1, reg_file.570.CCS.1, reg_file.570.SIB.1, reg_file.571.AIM.311; still alive reg_file.570.AIM.269, reg_file.571.CID.1, reg_file.571.SDL.1, reg_file.571.STK.1, reg_file.571.CCS.1 |
+| 68 | 2026-12-04 01:12 | 721ab60 + | designer promoted the new checkers | scratch run 2026-12-04_010440_close_gaps: tb/telemetry/host_if/test_host_if.py |
+| 69 | 2026-12-04 01:14 | 721ab60 + | mutation run - ids reg_file.570.SDL.1,reg_file.570.STK.1,reg_file.570.CCS.1,reg_file.570.SIB.1,reg_file.571.AIM.311 | 5 mutants: 5 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -2192,7 +2163,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 308 | 27 | missing_case | A write to WRITE_KEY also cancels a pending SCRATCH write staged earlier in the transaction | survived |  |
 | 309 | 27 | other | Any CONTROL write cancels a pending SCRATCH write staged earlier in the same transaction | survived |  |
 | 310 | 27 | field | STATUS bit 6 (disable armed) is also set when only the threshold unlock is armed | killed | a_status_flag_bits, status_flags_in_long_writes |
-| 311 | 27 | field | DISABLE_KEY readback also reports set when only the threshold unlock is armed | survived |  |
+| 311 | 27 | field | DISABLE_KEY readback also reports set when only the threshold unlock is armed | killed | a_key_readbacks, key_and_control_flags_third_pass, key_registers_read_with_write_key_armed |
 | 312 | 27 | field | STATUS bit 5 reports a pending enable intent as if it were the live enable state | killed | a_status_flag_bits, status_flags_in_long_writes |
 | 313 | 27 | sequencing | The watchdog mark is also refreshed while a CONTROL change is merely pending, before the transaction is validated | killed | a_veto_mark_moves_only_on_write, random_walk |
 | 314 | 27 | missing_case | The bus-silence watchdog can only expire while the physical enable switch is high | killed | a_watchdog_restores, watchdog_through_model, random_walk |
@@ -2909,16 +2880,16 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.569.VNG.1` | rdata inverted (was '{4'b0, wd_restored, en_pending, disable_') | 35:killed | scratch_through_model, threshold_writes_through_model +6 |
 | `reg_file.570.AIM.24` | WRITE_KEY and DISABLE_KEY readbacks return each other's armed flag | 35:survived 63:killed | a_key_readbacks, key_and_control_flags_third_pass |
 | `reg_file.570.AIM.269` | WRITE_KEY readback also reports set when only the host disable is armed | 35:survived |  |
-| `reg_file.570.CCS.1` | swap '7'b0' and 'unlock_armed' | 35:survived |  |
+| `reg_file.570.CCS.1` | swap '7'b0' and 'unlock_armed' | 35:survived 69:killed | a_key_readbacks, key_and_control_flags_third_pass, key_registers_read_with_write_key_armed |
 | `reg_file.570.CID.1` | delete the case item 'ADDR_WRITE_KEY': it takes the default branch | 35:survived 63:killed | a_key_readbacks, key_and_control_flags_third_pass |
 | `reg_file.570.CIS.1` | case labels ADDR_WRITE_KEY and ADDR_DISABLE_KEY swapped | 35:survived 63:killed | a_key_readbacks, key_and_control_flags_third_pass |
 | `reg_file.570.CST.1` | 7'b0 -> 7'b1 | 35:killed | random_walk |
-| `reg_file.570.SDL.1` | delete 'rdata = {7'b0, unlock_armed};' | 35:survived |  |
-| `reg_file.570.SIB.1` | unlock_armed -> disable_armed | 35:survived |  |
-| `reg_file.570.STK.1` | rdata stuck at all-zeros (was '{7'b0, unlock_armed}') | 35:survived |  |
+| `reg_file.570.SDL.1` | delete 'rdata = {7'b0, unlock_armed};' | 35:survived 69:killed | a_key_readbacks, key_and_control_flags_third_pass, key_registers_read_with_write_key_armed |
+| `reg_file.570.SIB.1` | unlock_armed -> disable_armed | 35:survived 69:killed | a_key_readbacks, key_and_control_flags_third_pass, key_registers_read_with_write_key_armed |
+| `reg_file.570.STK.1` | rdata stuck at all-zeros (was '{7'b0, unlock_armed}') | 35:survived 69:killed | a_key_readbacks, key_and_control_flags_third_pass, key_registers_read_with_write_key_armed |
 | `reg_file.570.STK.2` | rdata stuck at all-ones (was '{7'b0, unlock_armed}') | 35:killed | random_walk |
 | `reg_file.570.VNG.1` | rdata inverted (was '{7'b0, unlock_armed}') | 35:killed | random_walk |
-| `reg_file.571.AIM.311` | DISABLE_KEY readback also reports set when only the threshold unlock is armed | 35:survived |  |
+| `reg_file.571.AIM.311` | DISABLE_KEY readback also reports set when only the threshold unlock is armed | 35:survived 69:killed | a_key_readbacks, key_and_control_flags_third_pass, key_registers_read_with_write_key_armed |
 | `reg_file.571.CCS.1` | swap '7'b0' and 'disable_armed' | 35:survived |  |
 | `reg_file.571.CID.1` | delete the case item 'ADDR_DISABLE_KEY': it takes the default branch | 35:survived |  |
 | `reg_file.571.CIS.1` | case labels ADDR_DISABLE_KEY and ADDR_TRIP_RUN swapped | 35:killed | thresholds_reset_defaults, scratch_through_model +6 |

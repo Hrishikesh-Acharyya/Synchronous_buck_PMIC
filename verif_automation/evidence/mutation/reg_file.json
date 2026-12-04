@@ -1407,6 +1407,118 @@
    "baseline": {
     "tb_host_if": 44.54217863082886
    }
+  },
+  {
+   "n": 64,
+   "kind": "closure",
+   "date": "2026-12-03",
+   "time": "22:48",
+   "commit": "7c661ed",
+   "uncommitted": false,
+   "scratch_run": "2026-12-03_224340_close_gaps",
+   "groups": 1,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "written": 1,
+   "needs_stimulus": 0,
+   "gate_passed": false,
+   "problems": [
+    "1. nothing was written: the checker with its additions (out/sva/reg_file_sva.sv) or the testbench with additions (out/tb_additions/test_host_if.py) is needed"
+   ],
+   "run_record": "ai_runs/2026-12-03_close_gaps_29"
+  },
+  {
+   "n": 65,
+   "kind": "closure",
+   "date": "2026-12-03",
+   "time": "23:15",
+   "commit": "721ab60",
+   "uncommitted": false,
+   "scratch_run": "2026-12-03_231415_close_gaps",
+   "groups": 1,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "written": 0,
+   "needs_stimulus": 0,
+   "gate_passed": false,
+   "problems": [
+    "no structured answer: 5-hour limit \u00b7 resets 1am (UTC)\",\"type\":\"result\",\"duration_ms\":582,\"uuid\":\"af871ccf-1388-4cd6-b6ea-d338c980cc57\",\"process_turn_index\":0,\"queued_turn_count\":0,\"result_index\":0,\"process_start_tuning\":0}"
+   ],
+   "run_record": "ai_runs/2026-12-03_close_gaps_30"
+  },
+  {
+   "n": 66,
+   "kind": "closure",
+   "date": "2026-12-04",
+   "time": "01:10",
+   "commit": "721ab60",
+   "uncommitted": false,
+   "scratch_run": "2026-12-04_010440_close_gaps",
+   "groups": 1,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "written": 1,
+   "needs_stimulus": 0,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-04_close_gaps"
+  },
+  {
+   "n": 67,
+   "kind": "closure_mutate",
+   "date": "2026-12-04",
+   "time": "01:12",
+   "commit": "721ab60",
+   "uncommitted": false,
+   "scratch_run": "2026-12-04_010440_close_gaps",
+   "killed": [
+    "reg_file.570.SDL.1",
+    "reg_file.570.STK.1",
+    "reg_file.570.CCS.1",
+    "reg_file.570.SIB.1",
+    "reg_file.571.AIM.311"
+   ],
+   "alive": [
+    "reg_file.570.AIM.269",
+    "reg_file.571.CID.1",
+    "reg_file.571.SDL.1",
+    "reg_file.571.STK.1",
+    "reg_file.571.CCS.1"
+   ]
+  },
+  {
+   "n": 68,
+   "kind": "closure_promote",
+   "date": "2026-12-04",
+   "time": "01:12",
+   "commit": "721ab60",
+   "uncommitted": true,
+   "scratch_run": "2026-12-04_010440_close_gaps",
+   "files": [
+    "tb/telemetry/host_if/test_host_if.py"
+   ]
+  },
+  {
+   "n": 69,
+   "kind": "mutation",
+   "date": "2026-12-04",
+   "time": "01:14",
+   "commit": "721ab60",
+   "uncommitted": true,
+   "scope": "ids reg_file.570.SDL.1,reg_file.570.STK.1,reg_file.570.CCS.1,reg_file.570.SIB.1,reg_file.571.AIM.311",
+   "mutants": 5,
+   "counts": {
+    "killed": 5
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_host_if": 38.17042088508606
+   }
   }
  ],
  "mutants": {
@@ -11347,6 +11459,21 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "killed",
+     "detail": "assertion a_key_readbacks, test key_and_control_flags_third_pass +1",
+     "killed_by": {
+      "assertions": [
+       "a_key_readbacks"
+      ],
+      "tests": [
+       "key_and_control_flags_third_pass",
+       "key_registers_read_with_write_key_armed"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -24313,6 +24440,21 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "killed",
+     "detail": "assertion a_key_readbacks, test key_and_control_flags_third_pass +1",
+     "killed_by": {
+      "assertions": [
+       "a_key_readbacks"
+      ],
+      "tests": [
+       "key_and_control_flags_third_pass",
+       "key_registers_read_with_write_key_armed"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -24455,6 +24597,21 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "killed",
+     "detail": "assertion a_key_readbacks, test key_and_control_flags_third_pass +1",
+     "killed_by": {
+      "assertions": [
+       "a_key_readbacks"
+      ],
+      "tests": [
+       "key_and_control_flags_third_pass",
+       "key_registers_read_with_write_key_armed"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -24485,6 +24642,21 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "killed",
+     "detail": "assertion a_key_readbacks, test key_and_control_flags_third_pass +1",
+     "killed_by": {
+      "assertions": [
+       "a_key_readbacks"
+      ],
+      "tests": [
+       "key_and_control_flags_third_pass",
+       "key_registers_read_with_write_key_armed"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -24515,6 +24687,21 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "killed",
+     "detail": "assertion a_key_readbacks, test key_and_control_flags_third_pass +1",
+     "killed_by": {
+      "assertions": [
+       "a_key_readbacks"
+      ],
+      "tests": [
+       "key_and_control_flags_third_pass",
+       "key_registers_read_with_write_key_armed"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [

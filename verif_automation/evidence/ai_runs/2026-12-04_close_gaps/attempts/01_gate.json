@@ -1,0 +1,10 @@
+{
+ "problems": [
+  "1. nothing was written: the files in out/ are still exact copies of the repository's (or missing). The mutants listed SURVIVE the files as they are now, so what is in ref/ does not close them - whatever you believe already covers them does not kill them in the simulator. Add the new checker (out/sva/reg_file_sva.sv) or the new stimulus (out/tb_additions/test_host_if.py) with Edit, inserting only, or answer `unclosable` / `needs_stimulus` with the reason"
+ ],
+ "facts": {
+  "sva_diff": [],
+  "sva_changed": 0,
+  "pkg_request": ""
+ }
+}

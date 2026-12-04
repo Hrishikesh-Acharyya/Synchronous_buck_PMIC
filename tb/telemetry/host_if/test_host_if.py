@@ -2004,3 +2004,67 @@ async def fault_clear_alone_at_each_speed(dut):
 
     await scoreboard_check(dut, model)
     await check_sva(dut, failures_before)
+
+
+@cocotb.test()
+async def key_registers_read_with_write_key_armed(dut):
+
+    """
+    Purpose: Closes gap group 1 (key register readbacks, WRITE_KEY and
+             DISABLE_KEY with only the write key armed). The earlier rounds
+             relied on the bound a_key_readbacks alone and the mutants lived,
+             so this test also watches the readback itself, on every falling
+             clk edge, through the wrapper's own nets. One write of 129 bytes
+             from the write key 0x4F arms it; 114 bytes later the address
+             passes 0x40 and 129 bytes later 0x4F again, both with the write
+             key armed and the disable key not. There:
+               - 0x4F must read 1 (bit 0 is the write key, never the disable
+                 key and never constant 0)
+               - 0x40 must read 0 (the disable key is not armed: the write key
+                 must not show there)
+             The test fails if the address never reaches 0x4F with the key
+             armed, so the situation cannot go quietly undriven. The disable
+             key cannot be armed at 0x40 or 0x4F by any host write: the CONTROL
+             write at 0x41 always releases it, so that case has no stimulus.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    # hits: samples seen with the address on a key register and the write key armed
+    hits = {"write_key_reg": 0, "disable_key_reg": 0}
+    errors = []
+    watching = [True]      # a one-item list, so the watcher below can stop
+
+    async def watch_key_readbacks():
+        while watching[0]:
+            await FallingEdge(dut.clk)
+            address = int(dut.spi_addr.value)
+            if address not in (ADDR_WRITE_KEY, ADDR_DISABLE_KEY):
+                continue
+            unlock_armed  = int(dut.u_reg_file.unlock_armed.value)
+            disable_armed = int(dut.u_reg_file.disable_armed.value)
+            read_value    = int(dut.spi_rdata.value)
+            if address == ADDR_WRITE_KEY and unlock_armed:
+                hits["write_key_reg"] += 1
+                if read_value != 0x01:
+                    errors.append(f"0x4F read {read_value:#04x} with the write key armed, expected 0x01")
+            if address == ADDR_DISABLE_KEY and unlock_armed and not disable_armed:
+                hits["disable_key_reg"] += 1
+                if read_value != 0x00:
+                    errors.append(f"0x40 read {read_value:#04x} with only the write key armed, expected 0x00")
+
+    cocotb.start_soon(watch_key_readbacks())
+
+    data = [WRITE_KEY] + [0x00] * 127 + [WRITE_KEY]
+    await spi_write(dut, ADDR_WRITE_KEY, data)
+    model.apply_write(ADDR_WRITE_KEY, data)
+    await ClockCycles(dut.clk, IDLE_CLKS)
+    watching[0] = False
+    await FallingEdge(dut.clk)
+
+    assert not errors, "key register readback wrong: " + "; ".join(errors[:4])
+    assert hits["write_key_reg"] > 0, "the address never reached 0x4F with the write key armed"
+    assert hits["disable_key_reg"] > 0, "the address never reached 0x40 with the write key armed"
+
+    await scoreboard_check(dut, model)
+    await check_sva(dut, failures_before)
