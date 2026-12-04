@@ -6,13 +6,13 @@
 
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| mechanical | 1174 | 827 | 229 | 11 | 0 | 107 | 0 | 0 | 90.9% |
-| AI-written | 368 | 259 | 0 | 0 | 0 | 109 | 0 | 0 | 70.4% |
-| all | 1542 | 1086 | 229 | 11 | 0 | 216 | 0 | 0 | 86.0% |
+| mechanical | 1174 | 832 | 229 | 11 | 0 | 102 | 0 | 0 | 91.3% |
+| AI-written | 368 | 264 | 0 | 0 | 0 | 104 | 0 | 0 | 71.7% |
+| all | 1542 | 1096 | 229 | 11 | 0 | 206 | 0 | 0 | 86.6% |
 
-Survivors: 216 - 77 decided equivalent, 0 accepted, 139 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 90.5%.
+Survivors: 206 - 77 decided equivalent, 0 accepted, 129 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 91.2%.
 
-## Survivors (216)
+## Survivors (206)
 
 ### `reg_file.260.AIM.316` - The fault record is not cleared when 0x20 is the first byte of its read transaction, so a one-byte read of 0x20 alone no longer clears it
 
@@ -56,20 +56,6 @@ Survivors: 216 - 77 decided equivalent, 0 accepted, 139 a gap still to close, **
 - AI judgement (step 36): **equivalent**, high confidence - Refreshing wd_mark while spi_enable=1 is redundant. wd_mark is observed only when spi_enable=0, and spi_enable falls only at line 984 on an integrity_OK edge, where line 324 loads wd_mark at the same edge.
 - designer's decision (step 39): **equivalent** - wd_mark is read only while spi_enable is low, which is entered only on an integrity_OK edge that reloads wd_mark, so its reset value and the refresh while enabled are never observed
 
-### `reg_file.369.AIM.218` - bus_err_count saturation tested on the low 15 bits, so it freezes at 0x7FFF
-
-- before: `else if (txn_abort && !(&bus_err_count)) bus_err_count <= bus_err_count + 1'b1;`
-- after: `else if (txn_abort && !(&bus_err_count[14:0])) bus_err_count <= bus_err_count + 1'b1;`
-- AI judgement (step 36): **plausible**, medium confidence - Line 369: the counter would freeze at 0x7FFF instead of 0xFFFF. This needs about 32k aborts, but it is reachable and visible on ADDR_BUS_ERR_H.
-- designer's decision (step 41): **gap** - BUS_ERR is never driven past 255 aborts, so its saturation at 0xFFFF is untested
-
-### `reg_file.369.AIM.3` - bus_err_count saturation tested on the low byte only, so it freezes at 0x00FF
-
-- before: `else if (txn_abort && !(&bus_err_count)) bus_err_count <= bus_err_count + 1'b1;`
-- after: `else if (txn_abort && !(&bus_err_count[7:0])) bus_err_count <= bus_err_count + 1'b1;`
-- AI judgement (step 36): **plausible**, high confidence - Line 369: the counter freezes at 0x00FF instead of continuing to 0xFFFF, which is visible on BUS_ERR_L/H after 256 aborts.
-- designer's decision (step 41): **gap** - BUS_ERR is never driven past 255 aborts, so its saturation at 0xFFFF is untested
-
 ### `reg_file.397.CST.2` - 8'd1 -> 8'd2
 
 - before: `if(input_trip_run<8'd1)                 clamp_trip_run = TRIP_W'(1);`
@@ -112,26 +98,12 @@ Survivors: 216 - 77 decided equivalent, 0 accepted, 139 a gap still to close, **
 - AI judgement (step 36): **equivalent**, high confidence - Line 413: input 32 gives 32 either way (WINDOW_SS=32, TRIP_W=6). Other inputs are unchanged.
 - designer's decision (step 42): **equivalent** - the changed comparison only adds the boundary value itself, which the clamp maps to the same value as the pass-through
 
-### `reg_file.429.AIM.48` - A MAX_STRIKES write of zero saturates to the default strike limit instead of 1
-
-- before: `if      (input_max_strikes < 8'd1)                    clamp_max_strikes = STRIKE_W'(1);`
-- after: `if      (input_max_strikes < 8'd1)                    clamp_max_strikes = STRIKE_W'(MAX_STRIKES_DEFAULT);`
-- AI judgement (step 36): **plausible**, high confidence - Line 429: a MAX_STRIKES write of 0 would clamp to 3 instead of 1, which is visible on the readback at ADDR_MAX_STRIKES (580).
-- designer's decision (step 43): **gap** - threshold clamps are not checked at every region: a write of 0, values between the minimum and the default, between the default and the maximum, and a CLEAN_RUN raw value above the counter maximum, each read back
-
 ### `reg_file.429.CST.2` - 8'd1 -> 8'd2
 
 - before: `if      (input_max_strikes < 8'd1)                    clamp_max_strikes = STRIKE_W'(1);`
 - after: `if      (input_max_strikes < 8'd2)                    clamp_max_strikes = STRIKE_W'(1);`
 - AI judgement (step 36): **equivalent**, high confidence - Line 429: <2 matches 0 and 1, and both give 1, the same as the original.
 - designer's decision (step 42): **equivalent** - the changed comparison only adds the boundary value itself, which the clamp maps to the same value as the pass-through
-
-### `reg_file.429.CST.4` - 1 -> 2
-
-- before: `if      (input_max_strikes < 8'd1)                    clamp_max_strikes = STRIKE_W'(1);`
-- after: `if      (input_max_strikes < 8'd1)                    clamp_max_strikes = STRIKE_W'(2);`
-- AI judgement (step 36): **plausible**, high confidence - Line 429: a zero write would clamp to 2 instead of 1, which is visible on the readback and on the strike limit.
-- designer's decision (step 43): **gap** - threshold clamps are not checked at every region: a write of 0, values between the minimum and the default, between the default and the maximum, and a CLEAN_RUN raw value above the counter maximum, each read back
 
 ### `reg_file.429.ROR.1` - < -> <=
 
@@ -161,27 +133,6 @@ Survivors: 216 - 77 decided equivalent, 0 accepted, 139 a gap still to close, **
 - AI judgement (step 36): **equivalent**, high confidence - Line 458: input equal to MIN_ON_COUNTS gives MIN_ON_COUNTS either way, because the else branch passes it through. The first branch at 457 is evaluated first and is unchanged.
 - designer's decision (step 42): **equivalent** - the changed comparison only adds the boundary value itself, which the clamp maps to the same value as the pass-through
 
-### `reg_file.472.AIM.212` - A zero CYC_PER_STEP write saturates to the maximum step length instead of 1
-
-- before: `if      (input_cyc_step < 8'd1)                       clamp_cyc_step = CYC_STEP_W'(1);`
-- after: `if      (input_cyc_step < 8'd1)                       clamp_cyc_step = CYC_STEP_W'(CYCLES_PER_STEP_MAX);`
-- AI judgement (step 36): **plausible**, high confidence - Line 472: a zero write would clamp to 64 instead of 1, which is visible on the readback at ADDR_CYC_PER_STEP (585).
-- designer's decision (step 43): **gap** - threshold clamps are not checked at every region: a write of 0, values between the minimum and the default, between the default and the maximum, and a CLEAN_RUN raw value above the counter maximum, each read back
-
-### `reg_file.472.AIM.78` - A zero CYC_PER_STEP write saturates to the default ramp step length instead of the minimum of 1
-
-- before: `if      (input_cyc_step < 8'd1)                       clamp_cyc_step = CYC_STEP_W'(1);`
-- after: `if      (input_cyc_step < 8'd1)                       clamp_cyc_step = CYC_STEP_W'(CYCLES_PER_STEP_DEFAULT);`
-- AI judgement (step 36): **plausible**, high confidence - Line 472: a zero write would clamp to 16 instead of 1, which is visible on the readback.
-- designer's decision (step 43): **gap** - threshold clamps are not checked at every region: a write of 0, values between the minimum and the default, between the default and the maximum, and a CLEAN_RUN raw value above the counter maximum, each read back
-
-### `reg_file.472.CSK.1` - if (input_cyc_step < 8'd1) -> if (1'b0): never taken
-
-- before: `if      (input_cyc_step < 8'd1)                       clamp_cyc_step = CYC_STEP_W'(1);`
-- after: `if      (1'b0)                       clamp_cyc_step = CYC_STEP_W'(1);`
-- AI judgement (step 36): **plausible**, high confidence - Line 472: a zero write would no longer clamp to 1 and would pass through as 0.
-- designer's decision (step 43): **gap** - threshold clamps are not checked at every region: a write of 0, values between the minimum and the default, between the default and the maximum, and a CLEAN_RUN raw value above the counter maximum, each read back
-
 ### `reg_file.472.CST.2` - 8'd1 -> 8'd2
 
 - before: `if      (input_cyc_step < 8'd1)                       clamp_cyc_step = CYC_STEP_W'(1);`
@@ -189,33 +140,12 @@ Survivors: 216 - 77 decided equivalent, 0 accepted, 139 a gap still to close, **
 - AI judgement (step 36): **equivalent**, high confidence - Line 472: <2 matches 0 and 1, and both give 1, the same as the original.
 - designer's decision (step 42): **equivalent** - the changed comparison only adds the boundary value itself, which the clamp maps to the same value as the pass-through
 
-### `reg_file.472.CST.3` - 1 -> 0
-
-- before: `if      (input_cyc_step < 8'd1)                       clamp_cyc_step = CYC_STEP_W'(1);`
-- after: `if      (input_cyc_step < 8'd1)                       clamp_cyc_step = CYC_STEP_W'(0);`
-- AI judgement (step 36): **plausible**, high confidence - Line 472: a zero write would clamp to 0 instead of 1, the exact case the clamp comment at 469 guards against.
-- designer's decision (step 43): **gap** - threshold clamps are not checked at every region: a write of 0, values between the minimum and the default, between the default and the maximum, and a CLEAN_RUN raw value above the counter maximum, each read back
-
-### `reg_file.472.CST.4` - 1 -> 2
-
-- before: `if      (input_cyc_step < 8'd1)                       clamp_cyc_step = CYC_STEP_W'(1);`
-- after: `if      (input_cyc_step < 8'd1)                       clamp_cyc_step = CYC_STEP_W'(2);`
-- AI judgement (step 36): **plausible**, high confidence - Line 472: a zero write would clamp to 2 instead of 1, which is visible on the readback.
-- designer's decision (step 43): **gap** - threshold clamps are not checked at every region: a write of 0, values between the minimum and the default, between the default and the maximum, and a CLEAN_RUN raw value above the counter maximum, each read back
-
 ### `reg_file.472.ROR.1` - < -> <=
 
 - before: `if      (input_cyc_step < 8'd1)                       clamp_cyc_step = CYC_STEP_W'(1);`
 - after: `if      (input_cyc_step <= 8'd1)                       clamp_cyc_step = CYC_STEP_W'(1);`
 - AI judgement (step 36): **equivalent**, high confidence - Line 472: input 1 gives 1 either way, because the else branch passes input[6:0]=1 through.
 - designer's decision (step 42): **equivalent** - the changed comparison only adds the boundary value itself, which the clamp maps to the same value as the pass-through
-
-### `reg_file.472.SDL.1` - delete 'clamp_cyc_step = CYC_STEP_W'(1);'
-
-- before: `if      (input_cyc_step < 8'd1)                       clamp_cyc_step = CYC_STEP_W'(1);`
-- after: `if      (input_cyc_step < 8'd1)                       ;`
-- AI judgement (step 36): **plausible**, high confidence - Line 472: with the assignment deleted, a zero write leaves clamp_cyc_step unassigned (0 or a latch) instead of 1, which is visible on the readback.
-- designer's decision (step 43): **gap** - threshold clamps are not checked at every region: a write of 0, values between the minimum and the default, between the default and the maximum, and a CLEAN_RUN raw value above the counter maximum, each read back
 
 ### `reg_file.473.ROR.2` - > -> >=
 
@@ -1643,6 +1573,10 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 95 | 2026-12-04 08:00 | 914bc52 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-04_075428_close_gaps: killed reg_file.1006.AIM.241, reg_file.1006.AIM.247, reg_file.1006.AIM.263, reg_file.1006.AIM.355, reg_file.1012.AIM.123; still alive reg_file.570.AIM.269, reg_file.571.CID.1, reg_file.571.SDL.1, reg_file.571.STK.1, reg_file.571.CCS.1 |
 | 96 | 2026-12-04 08:00 | 914bc52 + | designer promoted the new checkers | scratch run 2026-12-04_075428_close_gaps: sva/telemetry/reg_file_sva.sv, tb/telemetry/host_if/test_host_if.py |
 | 97 | 2026-12-04 08:03 | 914bc52 + | mutation run - ids reg_file.1006.AIM.241,reg_file.1006.AIM.247,reg_file.1006.AIM.263,reg_file.1006.AIM.355,reg_file.1012.AIM.123 | 5 mutants: 5 killed; score 100.0% |
+| 98 | 2026-12-04 08:06 | cef5206 | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-04_080312_close_gaps: 2 gap groups, 2 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-04_close_gaps_9` |
+| 99 | 2026-12-04 08:12 | cef5206 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-04_080312_close_gaps: killed reg_file.369.AIM.218, reg_file.369.AIM.3, reg_file.429.AIM.48, reg_file.429.CST.4, reg_file.472.AIM.212, reg_file.472.AIM.78, reg_file.472.CSK.1, reg_file.472.SDL.1, reg_file.472.CST.3, reg_file.472.CST.4; still alive none |
+| 100 | 2026-12-04 08:12 | cef5206 + | designer promoted the new checkers | scratch run 2026-12-04_080312_close_gaps: tb/telemetry/host_if/test_host_if.py |
+| 101 | 2026-12-04 08:19 | cef5206 + | mutation run - ids reg_file.369.AIM.218,reg_file.369.AIM.3,reg_file.429.AIM.48,reg_file.429.CST.4,reg_file.472.AIM.212,reg_file.472.AIM.78,reg_file.472.CSK.1,reg_file.472.SDL.1,reg_file.472.CST.3,reg_file.472.CST.4 | 10 mutants: 10 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -1652,7 +1586,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 |---:|---:|---|---|---|---|
 | 1 | 1 | wrong_event | timestamp_snap is refreshed at the end of every read byte instead of once at the start of the read transaction | killed | a_snapshot_takes_live_time, a_snapshot_moves_only_on_rd_first, watchdog_through_model, telemetry_through_model +2 |
 | 2 | 1 | wrong_event | Watchdog proof-of-life is taken from any write strobe instead of a CRC-validated write (integrity_OK) | killed | a_veto_mark_moves_only_on_write, watchdog_through_model, random_walk |
-| 3 | 1 | boundary | bus_err_count saturation tested on the low byte only, so it freezes at 0x00FF | survived |  |
+| 3 | 1 | boundary | bus_err_count saturation tested on the low byte only, so it freezes at 0x00FF | killed | a_bus_err_counts_one, bus_err_high_byte, bus_error_counter_full_range |
 | 4 | 1 | field | STATUS bits 3 and 2 carry pgood and latch_state in swapped positions | killed | telemetry_through_model, random_walk |
 | 5 | 1 | field | CONTROL readback bits 3 and 2 swapped: wd_restored and en_pending | killed | watchdog_through_model, random_walk |
 | 6 | 1 | field | hiccup_base assembled big-endian from the three temp bytes instead of little-endian | killed | threshold_writes_through_model, bank_writeback_while_running +1 |
@@ -1697,7 +1631,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 45 | 2 | missing_case | The 'a threshold was written' test ignores the TRIP_RUN dirty bit, so a TRIP_RUN-only transaction is neither committed nor flagged | killed | a_write_rejected_matches_decision, threshold_writes_through_model, control_writes_through_model +1 |
 | 46 | 2 | missing_case | CLEAN_RUN completeness check ignores byte 0, so only the upper two bytes need to be written | survived |  |
 | 47 | 2 | boundary | An over-range hiccup base saturates to the minimum cool-down instead of the maximum | killed | threshold_writes_through_model, random_walk |
-| 48 | 2 | boundary | A MAX_STRIKES write of zero saturates to the default strike limit instead of 1 | survived |  |
+| 48 | 2 | boundary | A MAX_STRIKES write of zero saturates to the default strike limit instead of 1 | killed | status_flags_in_long_writes, key_and_control_flags_third_pass +2 |
 | 49 | 2 | reset_init | cycles_per_step resets to the maximum ramp step length instead of the default | killed | a_reset_values, idle_bus_after_reset, read_identity_register +6 |
 | 50 | 2 | wrong_event | The arm-expiry timer also runs while a CONTROL change is pending, though nothing is armed | survived |  |
 | 51 | 3 | wrong_event | bus_err_count counts validated writes (integrity_OK) instead of failed transactions (txn_abort) | killed | a_bus_err_moves_only_on_abort, a_bus_err_counts_one, write_scratch_read_back, bad_crc_write_rejected +6 |
@@ -1727,7 +1661,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 75 | 4 | boundary | The TRIP_RUN clamp uses the deeper soft-start window as its limit instead of the run window | killed | a_thresholds_in_safe_range, threshold_writes_through_model, random_walk |
 | 76 | 4 | missing_case | The hiccup_base completeness check ignores byte 0 (HICCUP_0), so only the upper two bytes need to be written | survived |  |
 | 77 | 4 | missing_case | The clean_run_target completeness check ignores the top byte (CLEAN_RUN_2), so only two of three bytes need to be written | killed | a_multibyte_whole_or_nothing, a_write_rejected_matches_decision, random_walk +1 |
-| 78 | 4 | boundary | A zero CYC_PER_STEP write saturates to the default ramp step length instead of the minimum of 1 | survived |  |
+| 78 | 4 | boundary | A zero CYC_PER_STEP write saturates to the default ramp step length instead of the minimum of 1 | killed | status_flags_in_long_writes, key_and_control_flags_third_pass +2 |
 | 79 | 4 | boundary | An over-range clean-run target saturates to the default length instead of the counter maximum | killed | threshold_writes_through_model |
 | 80 | 4 | boundary | A zero TRIP_SS write saturates to the default soft-start threshold instead of 1 | killed | random_walk |
 | 81 | 4 | wrong_event | The fault record is cleared when its first byte (cause) leaves, not when the top timestamp byte leaves | killed | a_fault_clear_exact, scratch_through_model, threshold_writes_through_model +6 |
@@ -1861,13 +1795,13 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 209 | 16 | wrong_event | The fault record is also cleared at the start of a read transaction that begins at 0x20, not only after the 0x20 byte is delivered | killed | a_fault_clear_exact, fault_record_clear_pulse |
 | 210 | 16 | field | STRIKE_LEVEL and FCOUNT_SS telemetry sources swapped at their addresses | killed | telemetry_through_model, random_walk |
 | 211 | 16 | wrong_event | The two key addresses arm each other's protection: DISABLE_KEY arms the threshold unlock and WRITE_KEY arms the host disable | killed | a_disable_key_rises_only_on_key, a_unlock_key_rises_only_on_key, threshold_writes_through_model, bank_writeback_while_running +4 |
-| 212 | 16 | boundary | A zero CYC_PER_STEP write saturates to the maximum step length instead of 1 | survived |  |
+| 212 | 16 | boundary | A zero CYC_PER_STEP write saturates to the maximum step length instead of 1 | killed | status_flags_in_long_writes, key_and_control_flags_third_pass +2 |
 | 213 | 16 | boundary | An over-range TRIP_RUN write saturates to 1 instead of the window depth | killed | threshold_writes_through_model, random_walk |
 | 214 | 16 | boundary | An over-range TRIP_SS write saturates to 1 instead of the soft-start window depth | killed | threshold_writes_through_model, random_walk |
 | 215 | 16 | boundary | An over-range clean-run target saturates to the minimum length instead of the counter maximum | killed | threshold_writes_through_model |
 | 216 | 16 | boundary | An under-range hiccup base saturates to the maximum cool-down instead of the minimum | survived |  |
 | 217 | 16 | boundary | An under-range clean-run target saturates to the counter maximum instead of the minimum | survived |  |
-| 218 | 16 | boundary | bus_err_count saturation tested on the low 15 bits, so it freezes at 0x7FFF | survived |  |
+| 218 | 16 | boundary | bus_err_count saturation tested on the low 15 bits, so it freezes at 0x7FFF | killed | a_bus_err_counts_one, bus_error_counter_full_range |
 | 219 | 16 | reset_init | The CYC_PER_STEP dirty bit is not cleared at a transaction boundary, so a staged ramp step survives into later transactions | killed | a_no_state_survives_transaction, threshold_writes_through_model, bank_writeback_while_running +1 |
 | 220 | 17 | field | hiccup_base completeness check looks at the CLEAN_RUN dirty bits instead of the HICCUP dirty bits | killed | a_write_rejected_matches_decision, threshold_writes_through_model, random_walk |
 | 221 | 17 | field | clean_run_target completeness check looks at the HICCUP dirty bits instead of the CLEAN_RUN dirty bits | killed | a_write_rejected_matches_decision, a_rejected_commit_changes_nothing, random_walk +1 |
@@ -2266,9 +2200,9 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.368.SDL.1` | delete 'bus_err_count <= '0;' | 35:killed | a_reset_values, thresholds_reset_defaults, scratch_through_model +6 |
 | `reg_file.368.UOD.1` | drop the '!' before rst_n | 35:killed | a_bus_err_counts_one, bad_crc_write_rejected, scratch_through_model +6 |
 | `reg_file.369.AIM.163` | bus_err_count also counts a CRC-valid transaction whose threshold writes were rejected, not only aborted transactions | 35:killed | a_bus_err_moves_only_on_abort, threshold_writes_through_model, bank_writeback_while_running +2 |
-| `reg_file.369.AIM.218` | bus_err_count saturation tested on the low 15 bits, so it freezes at 0x7FFF | 35:survived |  |
+| `reg_file.369.AIM.218` | bus_err_count saturation tested on the low 15 bits, so it freezes at 0x7FFF | 35:survived 101:killed | a_bus_err_counts_one, bus_error_counter_full_range |
 | `reg_file.369.AIM.271` | bus_err_count is cleared when its high byte is read, though only rst_n may clear it | 35:killed | a_bus_err_moves_only_on_abort, bad_crc_write_rejected, scratch_through_model +6 |
-| `reg_file.369.AIM.3` | bus_err_count saturation tested on the low byte only, so it freezes at 0x00FF | 35:survived |  |
+| `reg_file.369.AIM.3` | bus_err_count saturation tested on the low byte only, so it freezes at 0x00FF | 35:survived 101:killed | a_bus_err_counts_one, bus_err_high_byte, bus_error_counter_full_range |
 | `reg_file.369.AIM.328` | Failed transactions are counted only while the host has the converter enabled | 35:killed | a_bus_err_counts_one, watchdog_through_model, random_walk |
 | `reg_file.369.AIM.51` | bus_err_count counts validated writes (integrity_OK) instead of failed transactions (txn_abort) | 35:killed | a_bus_err_moves_only_on_abort, a_bus_err_counts_one, write_scratch_read_back, bad_crc_write_rejected +6 |
 | `reg_file.369.AOR.1` | + -> - | 35:killed | a_bus_err_counts_one, bad_crc_write_rejected, scratch_through_model +6 |
@@ -2335,14 +2269,14 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.413.ROR.2` | > -> >= | 35:survived |  |
 | `reg_file.413.SDL.1` | delete 'clamp_trip_ss = TRIP_W'(WINDOW_SS);' | 35:killed | a_thresholds_in_safe_range, threshold_writes_through_model, random_walk |
 | `reg_file.414.SDL.1` | delete 'clamp_trip_ss = input_trip_ss[TRIP_W-1:0];' | 35:killed | a_thresholds_in_safe_range, threshold_writes_through_model, bank_writeback_while_running +1 |
-| `reg_file.429.AIM.48` | A MAX_STRIKES write of zero saturates to the default strike limit instead of 1 | 35:survived |  |
+| `reg_file.429.AIM.48` | A MAX_STRIKES write of zero saturates to the default strike limit instead of 1 | 35:survived 101:killed | status_flags_in_long_writes, key_and_control_flags_third_pass +2 |
 | `reg_file.429.CND.1` | if (input_max_strikes < 8'd1) -> if (!(...)) | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.429.CSK.1` | if (input_max_strikes < 8'd1) -> if (1'b0): never taken | 35:killed | a_thresholds_in_safe_range, random_walk |
 | `reg_file.429.CSK.2` | if (input_max_strikes < 8'd1) -> if (1'b1): always taken | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.429.CST.1` | 8'd1 -> 8'd0 | 35:lint | make lint: UNSIGNED |
 | `reg_file.429.CST.2` | 8'd1 -> 8'd2 | 35:survived |  |
 | `reg_file.429.CST.3` | 1 -> 0 | 35:killed | a_thresholds_in_safe_range, random_walk |
-| `reg_file.429.CST.4` | 1 -> 2 | 35:survived |  |
+| `reg_file.429.CST.4` | 1 -> 2 | 35:survived 101:killed | status_flags_in_long_writes, key_and_control_flags_third_pass +2 |
 | `reg_file.429.ROR.1` | < -> <= | 35:survived |  |
 | `reg_file.429.ROR.2` | < -> > | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.429.SDL.1` | delete 'clamp_max_strikes = STRIKE_W'(1);' | 35:killed | a_thresholds_in_safe_range, random_walk |
@@ -2376,18 +2310,18 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.458.ROR.2` | < -> > | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.458.SDL.1` | delete 'clamp_max_on = ON_TIME_W'(MIN_ON_COUNTS);' | 35:killed | a_thresholds_in_safe_range, threshold_writes_through_model, random_walk |
 | `reg_file.459.SDL.1` | delete 'clamp_max_on = input_max_on[ON_TIME_W-1:0];' | 35:killed | a_thresholds_in_safe_range, threshold_writes_through_model, bank_writeback_while_running +1 |
-| `reg_file.472.AIM.212` | A zero CYC_PER_STEP write saturates to the maximum step length instead of 1 | 35:survived |  |
-| `reg_file.472.AIM.78` | A zero CYC_PER_STEP write saturates to the default ramp step length instead of the minimum of 1 | 35:survived |  |
+| `reg_file.472.AIM.212` | A zero CYC_PER_STEP write saturates to the maximum step length instead of 1 | 35:survived 101:killed | status_flags_in_long_writes, key_and_control_flags_third_pass +2 |
+| `reg_file.472.AIM.78` | A zero CYC_PER_STEP write saturates to the default ramp step length instead of the minimum of 1 | 35:survived 101:killed | status_flags_in_long_writes, key_and_control_flags_third_pass +2 |
 | `reg_file.472.CND.1` | if (input_cyc_step < 8'd1) -> if (!(...)) | 35:killed | a_off_only_registers, threshold_writes_through_model, bank_writeback_while_running +1 |
-| `reg_file.472.CSK.1` | if (input_cyc_step < 8'd1) -> if (1'b0): never taken | 35:survived |  |
+| `reg_file.472.CSK.1` | if (input_cyc_step < 8'd1) -> if (1'b0): never taken | 35:survived 101:killed | a_thresholds_in_safe_range, status_flags_in_long_writes, key_and_control_flags_third_pass +2 |
 | `reg_file.472.CSK.2` | if (input_cyc_step < 8'd1) -> if (1'b1): always taken | 35:killed | a_off_only_registers, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.472.CST.1` | 8'd1 -> 8'd0 | 35:lint | make lint: UNSIGNED |
 | `reg_file.472.CST.2` | 8'd1 -> 8'd2 | 35:survived |  |
-| `reg_file.472.CST.3` | 1 -> 0 | 35:survived |  |
-| `reg_file.472.CST.4` | 1 -> 2 | 35:survived |  |
+| `reg_file.472.CST.3` | 1 -> 0 | 35:survived 101:killed | a_thresholds_in_safe_range, status_flags_in_long_writes, key_and_control_flags_third_pass +2 |
+| `reg_file.472.CST.4` | 1 -> 2 | 35:survived 101:killed | status_flags_in_long_writes, key_and_control_flags_third_pass +2 |
 | `reg_file.472.ROR.1` | < -> <= | 35:survived |  |
 | `reg_file.472.ROR.2` | < -> > | 35:killed | a_off_only_registers, threshold_writes_through_model, bank_writeback_while_running +1 |
-| `reg_file.472.SDL.1` | delete 'clamp_cyc_step = CYC_STEP_W'(1);' | 35:survived |  |
+| `reg_file.472.SDL.1` | delete 'clamp_cyc_step = CYC_STEP_W'(1);' | 35:survived 101:killed | a_thresholds_in_safe_range, status_flags_in_long_writes, key_and_control_flags_third_pass +2 |
 | `reg_file.473.AIM.148` | An over-range CYC_PER_STEP write saturates to 1 (fastest ramp) instead of the maximum step length | 35:killed | threshold_writes_through_model, random_walk |
 | `reg_file.473.AIM.250` | The ramp step upper clamp tests against the default step length instead of the maximum, jumping to the maximum for anything above the default | 35:killed | threshold_writes_through_model |
 | `reg_file.473.AIM.335` | An over-range CYC_PER_STEP write saturates one below the maximum ramp step length | 35:killed | threshold_writes_through_model, random_walk |

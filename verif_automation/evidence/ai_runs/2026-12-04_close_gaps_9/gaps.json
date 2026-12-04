@@ -1,0 +1,66 @@
+[
+ {
+  "group": 1,
+  "missing": "BUS_ERR is never driven past 255 aborts, so its saturation at 0xFFFF is untested",
+  "decision_run": 41,
+  "mutants": [
+   {
+    "id": "reg_file.369.AIM.218",
+    "operator": "AIM",
+    "description": "bus_err_count saturation tested on the low 15 bits, so it freezes at 0x7FFF"
+   },
+   {
+    "id": "reg_file.369.AIM.3",
+    "operator": "AIM",
+    "description": "bus_err_count saturation tested on the low byte only, so it freezes at 0x00FF"
+   }
+  ]
+ },
+ {
+  "group": 2,
+  "missing": "threshold clamps are not checked at every region: a write of 0, values between the minimum and the default, between the default and the maximum, and a CLEAN_RUN raw value above the counter maximum, each read back",
+  "decision_run": 43,
+  "mutants": [
+   {
+    "id": "reg_file.429.AIM.48",
+    "operator": "AIM",
+    "description": "A MAX_STRIKES write of zero saturates to the default strike limit instead of 1"
+   },
+   {
+    "id": "reg_file.429.CST.4",
+    "operator": "CST",
+    "description": "1 -> 2"
+   },
+   {
+    "id": "reg_file.472.AIM.212",
+    "operator": "AIM",
+    "description": "A zero CYC_PER_STEP write saturates to the maximum step length instead of 1"
+   },
+   {
+    "id": "reg_file.472.AIM.78",
+    "operator": "AIM",
+    "description": "A zero CYC_PER_STEP write saturates to the default ramp step length instead of the minimum of 1"
+   },
+   {
+    "id": "reg_file.472.CSK.1",
+    "operator": "CSK",
+    "description": "if (input_cyc_step < 8'd1) -> if (1'b0): never taken"
+   },
+   {
+    "id": "reg_file.472.SDL.1",
+    "operator": "SDL",
+    "description": "delete 'clamp_cyc_step = CYC_STEP_W'(1);'"
+   },
+   {
+    "id": "reg_file.472.CST.3",
+    "operator": "CST",
+    "description": "1 -> 0"
+   },
+   {
+    "id": "reg_file.472.CST.4",
+    "operator": "CST",
+    "description": "1 -> 2"
+   }
+  ]
+ }
+]

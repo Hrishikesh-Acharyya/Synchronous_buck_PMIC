@@ -2028,6 +2028,77 @@
    "baseline": {
     "tb_host_if": 53.824193477630615
    }
+  },
+  {
+   "n": 98,
+   "kind": "closure",
+   "date": "2026-12-04",
+   "time": "08:06",
+   "commit": "cef5206",
+   "uncommitted": false,
+   "scratch_run": "2026-12-04_080312_close_gaps",
+   "groups": 2,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "written": 2,
+   "needs_stimulus": 0,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-04_close_gaps_9"
+  },
+  {
+   "n": 99,
+   "kind": "closure_mutate",
+   "date": "2026-12-04",
+   "time": "08:12",
+   "commit": "cef5206",
+   "uncommitted": false,
+   "scratch_run": "2026-12-04_080312_close_gaps",
+   "killed": [
+    "reg_file.369.AIM.218",
+    "reg_file.369.AIM.3",
+    "reg_file.429.AIM.48",
+    "reg_file.429.CST.4",
+    "reg_file.472.AIM.212",
+    "reg_file.472.AIM.78",
+    "reg_file.472.CSK.1",
+    "reg_file.472.SDL.1",
+    "reg_file.472.CST.3",
+    "reg_file.472.CST.4"
+   ],
+   "alive": []
+  },
+  {
+   "n": 100,
+   "kind": "closure_promote",
+   "date": "2026-12-04",
+   "time": "08:12",
+   "commit": "cef5206",
+   "uncommitted": true,
+   "scratch_run": "2026-12-04_080312_close_gaps",
+   "files": [
+    "tb/telemetry/host_if/test_host_if.py"
+   ]
+  },
+  {
+   "n": 101,
+   "kind": "mutation",
+   "date": "2026-12-04",
+   "time": "08:19",
+   "commit": "cef5206",
+   "uncommitted": true,
+   "scope": "ids reg_file.369.AIM.218,reg_file.369.AIM.3,reg_file.429.AIM.48,reg_file.429.CST.4,reg_file.472.AIM.212,reg_file.472.AIM.78,reg_file.472.CSK.1,reg_file.472.SDL.1,reg_file.472.CST.3,reg_file.472.CST.4",
+   "mutants": 10,
+   "counts": {
+    "killed": 10
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_host_if": 91.69454598426819
+   }
   }
  ],
  "mutants": {
@@ -2099,6 +2170,21 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 101,
+     "status": "killed",
+     "detail": "assertion a_bus_err_counts_one, test bus_err_high_byte +1",
+     "killed_by": {
+      "assertions": [
+       "a_bus_err_counts_one"
+      ],
+      "tests": [
+       "bus_err_high_byte",
+       "bus_error_counter_full_range"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -3591,6 +3677,21 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 101,
+     "status": "killed",
+     "detail": "test status_flags_in_long_writes +3",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "status_flags_in_long_writes",
+       "key_and_control_flags_third_pass",
+       "key_registers_read_with_write_key_armed",
+       "threshold_clamp_regions"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -4582,6 +4683,21 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 101,
+     "status": "killed",
+     "detail": "test status_flags_in_long_writes +3",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "status_flags_in_long_writes",
+       "key_and_control_flags_third_pass",
+       "key_registers_read_with_write_key_armed",
+       "threshold_clamp_regions"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -8936,6 +9052,21 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 101,
+     "status": "killed",
+     "detail": "test status_flags_in_long_writes +3",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "status_flags_in_long_writes",
+       "key_and_control_flags_third_pass",
+       "key_registers_read_with_write_key_armed",
+       "threshold_clamp_regions"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -9118,6 +9249,20 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 101,
+     "status": "killed",
+     "detail": "assertion a_bus_err_counts_one, test bus_error_counter_full_range",
+     "killed_by": {
+      "assertions": [
+       "a_bus_err_counts_one"
+      ],
+      "tests": [
+       "bus_error_counter_full_range"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -18902,6 +19047,21 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 101,
+     "status": "killed",
+     "detail": "test status_flags_in_long_writes +3",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "status_flags_in_long_writes",
+       "key_and_control_flags_third_pass",
+       "key_registers_read_with_write_key_armed",
+       "threshold_clamp_regions"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -19635,6 +19795,23 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 101,
+     "status": "killed",
+     "detail": "assertion a_thresholds_in_safe_range, test status_flags_in_long_writes +3",
+     "killed_by": {
+      "assertions": [
+       "a_thresholds_in_safe_range"
+      ],
+      "tests": [
+       "status_flags_in_long_writes",
+       "key_and_control_flags_third_pass",
+       "key_registers_read_with_write_key_armed",
+       "threshold_clamp_regions"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -19740,6 +19917,23 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 101,
+     "status": "killed",
+     "detail": "assertion a_thresholds_in_safe_range, test status_flags_in_long_writes +3",
+     "killed_by": {
+      "assertions": [
+       "a_thresholds_in_safe_range"
+      ],
+      "tests": [
+       "status_flags_in_long_writes",
+       "key_and_control_flags_third_pass",
+       "key_registers_read_with_write_key_armed",
+       "threshold_clamp_regions"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -19770,6 +19964,21 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 101,
+     "status": "killed",
+     "detail": "test status_flags_in_long_writes +3",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "status_flags_in_long_writes",
+       "key_and_control_flags_third_pass",
+       "key_registers_read_with_write_key_armed",
+       "threshold_clamp_regions"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -19858,6 +20067,23 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 101,
+     "status": "killed",
+     "detail": "assertion a_thresholds_in_safe_range, test status_flags_in_long_writes +3",
+     "killed_by": {
+      "assertions": [
+       "a_thresholds_in_safe_range"
+      ],
+      "tests": [
+       "status_flags_in_long_writes",
+       "key_and_control_flags_third_pass",
+       "key_registers_read_with_write_key_armed",
+       "threshold_clamp_regions"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
