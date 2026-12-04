@@ -6,13 +6,13 @@
 
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| mechanical | 1174 | 822 | 229 | 11 | 0 | 112 | 0 | 0 | 90.5% |
+| mechanical | 1174 | 827 | 229 | 11 | 0 | 107 | 0 | 0 | 90.9% |
 | AI-written | 368 | 241 | 0 | 0 | 0 | 127 | 0 | 0 | 65.5% |
-| all | 1542 | 1063 | 229 | 11 | 0 | 239 | 0 | 0 | 84.5% |
+| all | 1542 | 1068 | 229 | 11 | 0 | 234 | 0 | 0 | 84.8% |
 
-Survivors: 239 - 77 decided equivalent, 0 accepted, 162 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 88.9%.
+Survivors: 234 - 77 decided equivalent, 0 accepted, 157 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 89.3%.
 
-## Survivors (239)
+## Survivors (234)
 
 ### `reg_file.260.AIM.316` - The fault record is not cleared when 0x20 is the first byte of its read transaction, so a one-byte read of 0x20 alone no longer clears it
 
@@ -1050,41 +1050,6 @@ Survivors: 239 - 77 decided equivalent, 0 accepted, 162 a gap still to close, **
 - AI judgement (step 36): **equivalent**, high confidence - scratch_r is already reset to 0 at line 907, so the extra assignment is redundant. scratch_temp's reset value is never read, as argued for the SDL mutant (947-948, 985).
 - designer's decision (step 45): **equivalent** - the staged value's reset is never read: it is used only after the write that sets its dirty or pending bit has loaded it, and a partial multi-byte write is rejected whatever the stale byte
 
-### `reg_file.910.SIB.1` - assigns to unlock_armed instead of disable_armed
-
-- before: `disable_armed  <= 1'b0;`
-- after: `unlock_armed  <= 1'b0;`
-- AI judgement (step 36): **plausible**, high confidence - disable_armed is no longer reset (unlock_armed is already reset at line 911), so a stale armed disable can survive a reset.
-- designer's decision (step 38): **gap** - reset is applied only at time zero: no reset in the middle of a transaction with dirty bits, a key armed, or a CONTROL or SCRATCH change pending, and no TIME read before the first snapshot after a reset
-
-### `reg_file.911.SDL.1` - delete 'unlock_armed <= 1'b0;'
-
-- before: `unlock_armed   <= 1'b0;`
-- after: `;`
-- AI judgement (step 36): **plausible**, high confidence - unlock_armed would survive a reset, so a threshold write could be accepted without a fresh key and the WRITE_KEY readback would differ.
-- designer's decision (step 38): **gap** - reset is applied only at time zero: no reset in the middle of a transaction with dirty bits, a key armed, or a CONTROL or SCRATCH change pending, and no TIME read before the first snapshot after a reset
-
-### `reg_file.911.SIB.1` - assigns to disable_armed instead of unlock_armed
-
-- before: `unlock_armed   <= 1'b0;`
-- after: `disable_armed   <= 1'b0;`
-- AI judgement (step 36): **plausible**, high confidence - unlock_armed is no longer reset (disable_armed is already reset at line 910), so a stale unlock can survive a reset.
-- designer's decision (step 38): **gap** - reset is applied only at time zero: no reset in the middle of a transaction with dirty bits, a key armed, or a CONTROL or SCRATCH change pending, and no TIME read before the first snapshot after a reset
-
-### `reg_file.912.SDL.1` - delete 'en_pending <= 1'b0;'
-
-- before: `en_pending     <= 1'b0;`
-- after: `;`
-- AI judgement (step 36): **plausible**, high confidence - en_pending would survive a reset, so a stale CONTROL change could be applied at the next integrity_OK (984), and CONTROL bit 2 reads it.
-- designer's decision (step 38): **gap** - reset is applied only at time zero: no reset in the middle of a transaction with dirty bits, a key armed, or a CONTROL or SCRATCH change pending, and no TIME read before the first snapshot after a reset
-
-### `reg_file.912.SIB.1` - assigns to scratch_pending instead of en_pending
-
-- before: `en_pending     <= 1'b0;`
-- after: `scratch_pending     <= 1'b0;`
-- AI judgement (step 36): **plausible**, high confidence - en_pending is no longer reset, so a stale pending enable change can apply after reset. The extra scratch_pending reset is already done at line 909.
-- designer's decision (step 38): **gap** - reset is applied only at time zero: no reset in the middle of a transaction with dirty bits, a key armed, or a CONTROL or SCRATCH change pending, and no TIME read before the first snapshot after a reset
-
 ### `reg_file.913.CST.1` - 1'b0 -> 1'b1
 
 - before: `en_pending_val <= 1'b0;`
@@ -1784,6 +1749,10 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 75 | 2026-12-04 01:31 | e083ad1 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-04_012634_close_gaps: killed reg_file.619.BDL.1, reg_file.621.SDL.1, reg_file.909.SDL.1, reg_file.909.SIB.1, reg_file.910.SDL.1; still alive reg_file.570.AIM.269, reg_file.571.CID.1, reg_file.571.SDL.1, reg_file.571.STK.1, reg_file.571.CCS.1 |
 | 76 | 2026-12-04 01:31 | e083ad1 + | designer promoted the new checkers | scratch run 2026-12-04_012634_close_gaps: tb/telemetry/host_if/test_host_if.py |
 | 77 | 2026-12-04 01:33 | e083ad1 + | mutation run - ids reg_file.619.BDL.1,reg_file.621.SDL.1,reg_file.909.SDL.1,reg_file.909.SIB.1,reg_file.910.SDL.1 | 5 mutants: 5 killed; score 100.0% |
+| 78 | 2026-12-04 01:38 | 1ff00e8 | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-04_013334_close_gaps: 2 gap groups, 2 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-04_close_gaps_4` |
+| 79 | 2026-12-04 01:40 | 1ff00e8 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-04_013334_close_gaps: killed reg_file.910.SIB.1, reg_file.911.SDL.1, reg_file.911.SIB.1, reg_file.912.SDL.1, reg_file.912.SIB.1; still alive reg_file.570.AIM.269, reg_file.571.CID.1, reg_file.571.SDL.1, reg_file.571.STK.1, reg_file.571.CCS.1 |
+| 80 | 2026-12-04 01:40 | 1ff00e8 + | designer promoted the new checkers | scratch run 2026-12-04_013334_close_gaps: tb/telemetry/host_if/test_host_if.py |
+| 81 | 2026-12-04 01:42 | 1ff00e8 + | mutation run - ids reg_file.910.SIB.1,reg_file.911.SDL.1,reg_file.911.SIB.1,reg_file.912.SDL.1,reg_file.912.SIB.1 | 5 mutants: 5 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -3511,13 +3480,13 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.909.SIB.1` | assigns to en_pending instead of scratch_pending | 35:survived 77:killed | a_reset_values, reset_mid_transaction, reset_mid_transaction_reg_file +1 |
 | `reg_file.910.CST.1` | 1'b0 -> 1'b1 | 35:killed | a_reset_values, idle_bus_after_reset, read_identity_register +6 |
 | `reg_file.910.SDL.1` | delete 'disable_armed <= 1'b0;' | 35:survived 77:killed | a_reset_values, reset_with_disable_key_armed |
-| `reg_file.910.SIB.1` | assigns to unlock_armed instead of disable_armed | 35:survived |  |
+| `reg_file.910.SIB.1` | assigns to unlock_armed instead of disable_armed | 35:survived 81:killed | a_reset_values, reset_with_disable_key_armed, key_registers_read_in_short_key_frames |
 | `reg_file.911.CST.1` | 1'b0 -> 1'b1 | 35:killed | a_reset_values, idle_bus_after_reset, read_identity_register +6 |
-| `reg_file.911.SDL.1` | delete 'unlock_armed <= 1'b0;' | 35:survived |  |
-| `reg_file.911.SIB.1` | assigns to disable_armed instead of unlock_armed | 35:survived |  |
+| `reg_file.911.SDL.1` | delete 'unlock_armed <= 1'b0;' | 35:survived 81:killed | a_reset_values, reset_mid_transaction_reg_file, time_before_first_snapshot_after_reset +1 |
+| `reg_file.911.SIB.1` | assigns to disable_armed instead of unlock_armed | 35:survived 81:killed | a_reset_values, reset_mid_transaction_reg_file, time_before_first_snapshot_after_reset +1 |
 | `reg_file.912.CST.1` | 1'b0 -> 1'b1 | 35:killed | a_reset_values, idle_bus_after_reset, read_identity_register +6 |
-| `reg_file.912.SDL.1` | delete 'en_pending <= 1'b0;' | 35:survived |  |
-| `reg_file.912.SIB.1` | assigns to scratch_pending instead of en_pending | 35:survived |  |
+| `reg_file.912.SDL.1` | delete 'en_pending <= 1'b0;' | 35:survived 81:killed | a_reset_values, reset_mid_transaction_reg_file, time_before_first_snapshot_after_reset +1 |
+| `reg_file.912.SIB.1` | assigns to scratch_pending instead of en_pending | 35:survived 81:killed | a_reset_values, reset_mid_transaction_reg_file, time_before_first_snapshot_after_reset +1 |
 | `reg_file.913.CST.1` | 1'b0 -> 1'b1 | 35:survived |  |
 | `reg_file.913.SDL.1` | delete 'en_pending_val <= 1'b0;' | 35:survived |  |
 | `reg_file.914.CST.1` | 1'b0 -> 1'b1 | 35:killed | a_reset_values, idle_bus_after_reset, read_identity_register +6 |
