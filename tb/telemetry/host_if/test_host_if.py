@@ -2254,3 +2254,28 @@ async def time_before_first_snapshot_after_reset(dut):
     await set_timestamp(dut, fresh_model, 0)
     await scoreboard_check(dut, fresh_model)
     await check_sva(dut, failures_before)
+
+
+@cocotb.test()
+async def reset_with_disable_key_armed(dut):
+
+    """
+    Purpose: Closes gap group 2 (reset with the DISABLE key armed). In
+             reset_mid_transaction_reg_file the disable frame carries a CONTROL
+             byte that has already reached reg_file when the reset comes, and
+             a CONTROL write releases the key, so disable_armed was never high
+             at a reset. Here the frame from 0x40 is [disable key, CONTROL]:
+             the key byte is strobed when the CONTROL byte completes, the
+             CONTROL byte waits for the CRC, and the reset is pulled three bits
+             into the CRC with disable_armed set. After the reset the key must
+             be disarmed. a_reset_values sees disable_armed while rst_n is low,
+             and ai_reset_in_frame checks it before the reset (high) and after
+             (low), then compares the registers with a fresh model.
+    """
+    failures_before = await start_test(dut)
+
+    await ai_reset_in_frame(dut, "reset with the disable key armed",
+                            ADDR_DISABLE_KEY, [DISABLE_KEY, 0x00],
+                            False, ["disable_armed"])
+
+    await check_sva(dut, failures_before)

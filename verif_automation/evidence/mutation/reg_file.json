@@ -1592,6 +1592,78 @@
    "baseline": {
     "tb_host_if": 37.01716160774231
    }
+  },
+  {
+   "n": 74,
+   "kind": "closure",
+   "date": "2026-12-04",
+   "time": "01:28",
+   "commit": "e083ad1",
+   "uncommitted": false,
+   "scratch_run": "2026-12-04_012634_close_gaps",
+   "groups": 2,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "written": 1,
+   "needs_stimulus": 0,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-04_close_gaps_3"
+  },
+  {
+   "n": 75,
+   "kind": "closure_mutate",
+   "date": "2026-12-04",
+   "time": "01:31",
+   "commit": "e083ad1",
+   "uncommitted": false,
+   "scratch_run": "2026-12-04_012634_close_gaps",
+   "killed": [
+    "reg_file.619.BDL.1",
+    "reg_file.621.SDL.1",
+    "reg_file.909.SDL.1",
+    "reg_file.909.SIB.1",
+    "reg_file.910.SDL.1"
+   ],
+   "alive": [
+    "reg_file.570.AIM.269",
+    "reg_file.571.CID.1",
+    "reg_file.571.SDL.1",
+    "reg_file.571.STK.1",
+    "reg_file.571.CCS.1"
+   ]
+  },
+  {
+   "n": 76,
+   "kind": "closure_promote",
+   "date": "2026-12-04",
+   "time": "01:31",
+   "commit": "e083ad1",
+   "uncommitted": true,
+   "scratch_run": "2026-12-04_012634_close_gaps",
+   "files": [
+    "tb/telemetry/host_if/test_host_if.py"
+   ]
+  },
+  {
+   "n": 77,
+   "kind": "mutation",
+   "date": "2026-12-04",
+   "time": "01:33",
+   "commit": "e083ad1",
+   "uncommitted": true,
+   "scope": "ids reg_file.619.BDL.1,reg_file.621.SDL.1,reg_file.909.SDL.1,reg_file.909.SIB.1,reg_file.910.SDL.1",
+   "mutants": 5,
+   "counts": {
+    "killed": 5
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_host_if": 37.90298104286194
+   }
   }
  ],
  "mutants": {
@@ -27537,6 +27609,21 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 77,
+     "status": "killed",
+     "detail": "assertion a_reset_values, test reset_mid_transaction_reg_file +1",
+     "killed_by": {
+      "assertions": [
+       "a_reset_values"
+      ],
+      "tests": [
+       "reset_mid_transaction_reg_file",
+       "time_before_first_snapshot_after_reset"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -27699,6 +27786,21 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 77,
+     "status": "killed",
+     "detail": "assertion a_reset_values, test reset_mid_transaction_reg_file +1",
+     "killed_by": {
+      "assertions": [
+       "a_reset_values"
+      ],
+      "tests": [
+       "reset_mid_transaction_reg_file",
+       "time_before_first_snapshot_after_reset"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -39912,6 +40014,22 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 77,
+     "status": "killed",
+     "detail": "assertion a_reset_values, test reset_mid_transaction +2",
+     "killed_by": {
+      "assertions": [
+       "a_reset_values"
+      ],
+      "tests": [
+       "reset_mid_transaction",
+       "reset_mid_transaction_reg_file",
+       "time_before_first_snapshot_after_reset"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -39942,6 +40060,22 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 77,
+     "status": "killed",
+     "detail": "assertion a_reset_values, test reset_mid_transaction +2",
+     "killed_by": {
+      "assertions": [
+       "a_reset_values"
+      ],
+      "tests": [
+       "reset_mid_transaction",
+       "reset_mid_transaction_reg_file",
+       "time_before_first_snapshot_after_reset"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -40005,6 +40139,20 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 77,
+     "status": "killed",
+     "detail": "assertion a_reset_values, test reset_with_disable_key_armed",
+     "killed_by": {
+      "assertions": [
+       "a_reset_values"
+      ],
+      "tests": [
+       "reset_with_disable_key_armed"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
