@@ -6,13 +6,13 @@
 
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| mechanical | 1174 | 812 | 229 | 11 | 0 | 122 | 0 | 0 | 89.6% |
+| mechanical | 1174 | 817 | 229 | 11 | 0 | 117 | 0 | 0 | 90.0% |
 | AI-written | 368 | 241 | 0 | 0 | 0 | 127 | 0 | 0 | 65.5% |
-| all | 1542 | 1053 | 229 | 11 | 0 | 249 | 0 | 0 | 83.9% |
+| all | 1542 | 1058 | 229 | 11 | 0 | 244 | 0 | 0 | 84.2% |
 
-Survivors: 249 - 77 decided equivalent, 0 accepted, 172 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 88.3%.
+Survivors: 244 - 77 decided equivalent, 0 accepted, 167 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 88.6%.
 
-## Survivors (249)
+## Survivors (244)
 
 ### `reg_file.260.AIM.316` - The fault record is not cleared when 0x20 is the first byte of its read transaction, so a one-byte read of 0x20 alone no longer clears it
 
@@ -20,27 +20,6 @@ Survivors: 249 - 77 decided equivalent, 0 accepted, 172 a gap still to close, **
 - after: `fault_reg_read_done = rd_byte_done && (addr == ADDR_FTIME_2) && !rd_first;`
 - AI judgement (step 36): **plausible**, high confidence - Line 260: rd_first can coincide with rd_byte_done on a one-byte read of 0x20, and the mutant would then not pulse fault_reg_read_done, which is a port output.
 - designer's decision (step 37): **gap** - readbacks not checked bit by bit where the flags differ: STATUS, CONTROL and the key registers with one key armed and not the other or a change pending, first-byte TIME reads while the counter moves, BUS_ERR_H above 255, and a one-byte read of 0x20
-
-### `reg_file.292.CSK.1` - if (!rst_n) -> if (1'b0): never taken
-
-- before: `if(!rst_n)        timestamp_snap <= '0;`
-- after: `if(1'b0)        timestamp_snap <= '0;`
-- AI judgement (step 36): **plausible**, medium confidence - Line 292: timestamp_snap would no longer be reset, so a TIME_x read without a prior rd_first after reset could return a stale or unknown snapshot.
-- designer's decision (step 38): **gap** - reset is applied only at time zero: no reset in the middle of a transaction with dirty bits, a key armed, or a CONTROL or SCRATCH change pending, and no TIME read before the first snapshot after a reset
-
-### `reg_file.292.CST.1` - '0 -> '1
-
-- before: `if(!rst_n)        timestamp_snap <= '0;`
-- after: `if(!rst_n)        timestamp_snap <= '1;`
-- AI judgement (step 36): **plausible**, medium confidence - Line 292: timestamp_snap resets to all ones, which is visible on ADDR_TIME_0..2 reads (554-556) before any rd_first snapshot.
-- designer's decision (step 38): **gap** - reset is applied only at time zero: no reset in the middle of a transaction with dirty bits, a key armed, or a CONTROL or SCRATCH change pending, and no TIME read before the first snapshot after a reset
-
-### `reg_file.292.SDL.1` - delete 'timestamp_snap <= '0;'
-
-- before: `if(!rst_n)        timestamp_snap <= '0;`
-- after: `if(!rst_n)        ;`
-- AI judgement (step 36): **plausible**, medium confidence - Line 292: same as the CSK mutant, timestamp_snap keeps its old value across reset and is visible through ADDR_TIME_x (556) when rd_first is low.
-- designer's decision (step 38): **gap** - reset is applied only at time zero: no reset in the middle of a transaction with dirty bits, a key armed, or a CONTROL or SCRATCH change pending, and no TIME read before the first snapshot after a reset
 
 ### `reg_file.322.CSK.1` - if (!rst_n) -> if (1'b0): never taken
 
@@ -476,13 +455,6 @@ Survivors: 249 - 77 decided equivalent, 0 accepted, 172 a gap still to close, **
 - AI judgement (step 36): **plausible**, high confidence - rdata remains 0x00, so a read of 0x40 with disable_armed=1 returns 0 instead of 1.
 - designer's decision (step 37): **gap** - readbacks not checked bit by bit where the flags differ: STATUS, CONTROL and the key registers with one key armed and not the other or a change pending, first-byte TIME reads while the counter moves, BUS_ERR_H above 255, and a one-byte read of 0x20
 
-### `reg_file.571.SIB.1` - disable_armed -> unlock_armed
-
-- before: `ADDR_DISABLE_KEY :  rdata = {7'b0, disable_armed};`
-- after: `ADDR_DISABLE_KEY :  rdata = {7'b0, unlock_armed};`
-- AI judgement (step 36): **plausible**, high confidence - 0x40 would report unlock_armed instead of disable_armed; they are independently settable.
-- designer's decision (step 37): **gap** - readbacks not checked bit by bit where the flags differ: STATUS, CONTROL and the key registers with one key armed and not the other or a change pending, first-byte TIME reads while the counter moves, BUS_ERR_H above 255, and a one-byte read of 0x20
-
 ### `reg_file.571.STK.1` - rdata stuck at all-zeros (was '{7'b0, disable_armed}')
 
 - before: `ADDR_DISABLE_KEY :  rdata = {7'b0, disable_armed};`
@@ -502,13 +474,6 @@ Survivors: 249 - 77 decided equivalent, 0 accepted, 172 a gap still to close, **
 - before: `if(!rst_n) begin`
 - after: `if(!rst_n) begin end`
 - AI judgement (step 36): **plausible**, high confidence - Reset does nothing, so temp_dirty is never cleared by reset and a reset with stale dirty bits can still commit or reject later.
-- designer's decision (step 38): **gap** - reset is applied only at time zero: no reset in the middle of a transaction with dirty bits, a key armed, or a CONTROL or SCRATCH change pending, and no TIME read before the first snapshot after a reset
-
-### `reg_file.619.CSK.1` - if (!rst_n) -> if (1'b0): never taken
-
-- before: `if(!rst_n) begin`
-- after: `if(1'b0) begin`
-- AI judgement (step 36): **plausible**, high confidence - Reset branch (lines 619-634) never runs, so temp_dirty is not cleared by reset, which can change commit/reject behaviour after a mid-transaction reset.
 - designer's decision (step 38): **gap** - reset is applied only at time zero: no reset in the middle of a transaction with dirty bits, a key armed, or a CONTROL or SCRATCH change pending, and no TIME read before the first snapshot after a reset
 
 ### `reg_file.621.SDL.1` - delete 'temp_dirty <= '0;'
@@ -1846,6 +1811,10 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 67 | 2026-12-04 01:12 | 721ab60 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-04_010440_close_gaps: killed reg_file.570.SDL.1, reg_file.570.STK.1, reg_file.570.CCS.1, reg_file.570.SIB.1, reg_file.571.AIM.311; still alive reg_file.570.AIM.269, reg_file.571.CID.1, reg_file.571.SDL.1, reg_file.571.STK.1, reg_file.571.CCS.1 |
 | 68 | 2026-12-04 01:12 | 721ab60 + | designer promoted the new checkers | scratch run 2026-12-04_010440_close_gaps: tb/telemetry/host_if/test_host_if.py |
 | 69 | 2026-12-04 01:14 | 721ab60 + | mutation run - ids reg_file.570.SDL.1,reg_file.570.STK.1,reg_file.570.CCS.1,reg_file.570.SIB.1,reg_file.571.AIM.311 | 5 mutants: 5 killed; score 100.0% |
+| 70 | 2026-12-04 01:21 | 44a7f2f | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-04_011447_close_gaps: 2 gap groups, 2 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-04_close_gaps_2` |
+| 71 | 2026-12-04 01:24 | 44a7f2f | gap mutants run against the new checkers (scratch) | scratch run 2026-12-04_011447_close_gaps: killed reg_file.571.SIB.1, reg_file.292.CSK.1, reg_file.292.SDL.1, reg_file.292.CST.1, reg_file.619.CSK.1; still alive reg_file.570.AIM.269, reg_file.571.CID.1, reg_file.571.SDL.1, reg_file.571.STK.1, reg_file.571.CCS.1 |
+| 72 | 2026-12-04 01:24 | 44a7f2f + | designer promoted the new checkers | scratch run 2026-12-04_011447_close_gaps: sva/telemetry/reg_file_sva.sv, tb/telemetry/host_if/test_host_if.py |
+| 73 | 2026-12-04 01:26 | 44a7f2f + | mutation run - ids reg_file.571.SIB.1,reg_file.292.CSK.1,reg_file.292.SDL.1,reg_file.292.CST.1,reg_file.619.CSK.1 | 5 mutants: 5 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -2394,10 +2363,10 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.260.STK.2` | fault_reg_read_done stuck at all-ones (was 'rd_byte_done && (addr == ADDR_FTIME_2)') | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.260.VNG.1` | fault_reg_read_done inverted (was 'rd_byte_done && (addr == ADDR_FTIME_2)') | 35:killed | a_fault_clear_exact, idle_bus_after_reset, read_identity_register +6 |
 | `reg_file.267.EDG.1` | posedge clk -> negedge clk | 35:killed | a_snapshot_moves_only_on_rd_first, watchdog_through_model, telemetry_through_model +2 |
-| `reg_file.292.CSK.1` | if (!rst_n) -> if (1'b0): never taken | 35:survived |  |
+| `reg_file.292.CSK.1` | if (!rst_n) -> if (1'b0): never taken | 35:survived 73:killed | a_snapshot_reset, telemetry_through_model, timestamp_coherent_across_carry +6 |
 | `reg_file.292.CSK.2` | if (!rst_n) -> if (1'b1): always taken | 35:killed | a_snapshot_takes_live_time, watchdog_through_model, telemetry_through_model +2 |
-| `reg_file.292.CST.1` | '0 -> '1 | 35:survived |  |
-| `reg_file.292.SDL.1` | delete 'timestamp_snap <= '0;' | 35:survived |  |
+| `reg_file.292.CST.1` | '0 -> '1 | 35:survived 73:killed | a_snapshot_reset, idle_bus_after_reset, read_identity_register +6 |
+| `reg_file.292.SDL.1` | delete 'timestamp_snap <= '0;' | 35:survived 73:killed | a_snapshot_reset, telemetry_through_model, timestamp_coherent_across_carry +6 |
 | `reg_file.292.UOD.1` | drop the '!' before rst_n | 35:killed | a_snapshot_takes_live_time, watchdog_through_model, telemetry_through_model +2 |
 | `reg_file.293.AIM.1` | timestamp_snap is refreshed at the end of every read byte instead of once at the start of the read transaction | 35:killed | a_snapshot_takes_live_time, a_snapshot_moves_only_on_rd_first, watchdog_through_model, telemetry_through_model +2 |
 | `reg_file.293.AIM.85` | The timestamp snapshot is taken only when a read transaction starts at TIME_0, not at the start of any read | 35:killed | a_snapshot_takes_live_time, watchdog_through_model, telemetry_through_model +2 |
@@ -2895,7 +2864,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.571.CIS.1` | case labels ADDR_DISABLE_KEY and ADDR_TRIP_RUN swapped | 35:killed | thresholds_reset_defaults, scratch_through_model +6 |
 | `reg_file.571.CST.1` | 7'b0 -> 7'b1 | 35:killed | random_walk |
 | `reg_file.571.SDL.1` | delete 'rdata = {7'b0, disable_armed};' | 35:survived |  |
-| `reg_file.571.SIB.1` | disable_armed -> unlock_armed | 35:survived |  |
+| `reg_file.571.SIB.1` | disable_armed -> unlock_armed | 35:survived 73:killed | a_key_readbacks, key_and_control_flags_third_pass, key_registers_read_with_write_key_armed |
 | `reg_file.571.STK.1` | rdata stuck at all-zeros (was '{7'b0, disable_armed}') | 35:survived |  |
 | `reg_file.571.STK.2` | rdata stuck at all-ones (was '{7'b0, disable_armed}') | 35:killed | random_walk |
 | `reg_file.571.VNG.1` | rdata inverted (was '{7'b0, disable_armed}') | 35:killed | random_walk |
@@ -2995,7 +2964,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.590.SDL.1` | delete 'rdata = 8'h00;' | 35:survived |  |
 | `reg_file.601.EDG.1` | posedge clk -> negedge clk | 35:killed | threshold_writes_through_model, bank_writeback_while_running +2 |
 | `reg_file.619.BDL.1` | empty the 12-statement body of the if at line 619 | 35:survived |  |
-| `reg_file.619.CSK.1` | if (!rst_n) -> if (1'b0): never taken | 35:survived |  |
+| `reg_file.619.CSK.1` | if (!rst_n) -> if (1'b0): never taken | 35:survived 73:killed | a_reset_values, reset_mid_transaction_reg_file, time_before_first_snapshot_after_reset |
 | `reg_file.619.CSK.2` | if (!rst_n) -> if (1'b1): always taken | 35:killed | threshold_writes_through_model, bank_writeback_while_running +2 |
 | `reg_file.619.UOD.1` | drop the '!' before rst_n | 35:killed | threshold_writes_through_model, bank_writeback_while_running +2 |
 | `reg_file.621.CST.1` | '0 -> '1 | 35:killed | a_reset_values, idle_bus_after_reset, read_identity_register +6 |

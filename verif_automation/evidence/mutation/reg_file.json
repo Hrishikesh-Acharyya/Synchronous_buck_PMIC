@@ -1519,6 +1519,79 @@
    "baseline": {
     "tb_host_if": 38.17042088508606
    }
+  },
+  {
+   "n": 70,
+   "kind": "closure",
+   "date": "2026-12-04",
+   "time": "01:21",
+   "commit": "44a7f2f",
+   "uncommitted": false,
+   "scratch_run": "2026-12-04_011447_close_gaps",
+   "groups": 2,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "written": 2,
+   "needs_stimulus": 0,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-04_close_gaps_2"
+  },
+  {
+   "n": 71,
+   "kind": "closure_mutate",
+   "date": "2026-12-04",
+   "time": "01:24",
+   "commit": "44a7f2f",
+   "uncommitted": false,
+   "scratch_run": "2026-12-04_011447_close_gaps",
+   "killed": [
+    "reg_file.571.SIB.1",
+    "reg_file.292.CSK.1",
+    "reg_file.292.SDL.1",
+    "reg_file.292.CST.1",
+    "reg_file.619.CSK.1"
+   ],
+   "alive": [
+    "reg_file.570.AIM.269",
+    "reg_file.571.CID.1",
+    "reg_file.571.SDL.1",
+    "reg_file.571.STK.1",
+    "reg_file.571.CCS.1"
+   ]
+  },
+  {
+   "n": 72,
+   "kind": "closure_promote",
+   "date": "2026-12-04",
+   "time": "01:24",
+   "commit": "44a7f2f",
+   "uncommitted": true,
+   "scratch_run": "2026-12-04_011447_close_gaps",
+   "files": [
+    "sva/telemetry/reg_file_sva.sv",
+    "tb/telemetry/host_if/test_host_if.py"
+   ]
+  },
+  {
+   "n": 73,
+   "kind": "mutation",
+   "date": "2026-12-04",
+   "time": "01:26",
+   "commit": "44a7f2f",
+   "uncommitted": true,
+   "scope": "ids reg_file.571.SIB.1,reg_file.292.CSK.1,reg_file.292.SDL.1,reg_file.292.CST.1,reg_file.619.CSK.1",
+   "mutants": 5,
+   "counts": {
+    "killed": 5
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_host_if": 37.01716160774231
+   }
   }
  ],
  "mutants": {
@@ -14982,6 +15055,27 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 73,
+     "status": "killed",
+     "detail": "assertion a_snapshot_reset, test telemetry_through_model +7",
+     "killed_by": {
+      "assertions": [
+       "a_snapshot_reset"
+      ],
+      "tests": [
+       "telemetry_through_model",
+       "timestamp_coherent_across_carry",
+       "fault_record_clear_pulse",
+       "broken_frames_through_model",
+       "bus_err_high_byte",
+       "control_flags_in_long_writes",
+       "reset_mid_transaction_reg_file",
+       "time_before_first_snapshot_after_reset"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -15041,6 +15135,27 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 73,
+     "status": "killed",
+     "detail": "assertion a_snapshot_reset, test idle_bus_after_reset +34",
+     "killed_by": {
+      "assertions": [
+       "a_snapshot_reset"
+      ],
+      "tests": [
+       "idle_bus_after_reset",
+       "read_identity_register",
+       "write_scratch_read_back",
+       "bad_crc_write_rejected",
+       "thresholds_reset_defaults",
+       "scratch_through_model",
+       "threshold_writes_through_model",
+       "bank_writeback_while_running"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -15071,6 +15186,27 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 73,
+     "status": "killed",
+     "detail": "assertion a_snapshot_reset, test telemetry_through_model +7",
+     "killed_by": {
+      "assertions": [
+       "a_snapshot_reset"
+      ],
+      "tests": [
+       "telemetry_through_model",
+       "timestamp_coherent_across_carry",
+       "fault_record_clear_pulse",
+       "broken_frames_through_model",
+       "bus_err_high_byte",
+       "control_flags_in_long_writes",
+       "reset_mid_transaction_reg_file",
+       "time_before_first_snapshot_after_reset"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -24925,6 +25061,21 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 73,
+     "status": "killed",
+     "detail": "assertion a_key_readbacks, test key_and_control_flags_third_pass +1",
+     "killed_by": {
+      "assertions": [
+       "a_key_readbacks"
+      ],
+      "tests": [
+       "key_and_control_flags_third_pass",
+       "key_registers_read_with_write_key_armed"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -27416,6 +27567,21 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 73,
+     "status": "killed",
+     "detail": "assertion a_reset_values, test reset_mid_transaction_reg_file +1",
+     "killed_by": {
+      "assertions": [
+       "a_reset_values"
+      ],
+      "tests": [
+       "reset_mid_transaction_reg_file",
+       "time_before_first_snapshot_after_reset"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
