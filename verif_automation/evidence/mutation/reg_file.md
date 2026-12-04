@@ -7,12 +7,12 @@
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | mechanical | 1174 | 827 | 229 | 11 | 0 | 107 | 0 | 0 | 90.9% |
-| AI-written | 368 | 251 | 0 | 0 | 0 | 117 | 0 | 0 | 68.2% |
-| all | 1542 | 1078 | 229 | 11 | 0 | 224 | 0 | 0 | 85.5% |
+| AI-written | 368 | 254 | 0 | 0 | 0 | 114 | 0 | 0 | 69.0% |
+| all | 1542 | 1081 | 229 | 11 | 0 | 221 | 0 | 0 | 85.7% |
 
-Survivors: 224 - 77 decided equivalent, 0 accepted, 147 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 90.0%.
+Survivors: 221 - 77 decided equivalent, 0 accepted, 144 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 90.2%.
 
-## Survivors (224)
+## Survivors (221)
 
 ### `reg_file.260.AIM.316` - The fault record is not cleared when 0x20 is the first byte of its read transaction, so a one-byte read of 0x20 alone no longer clears it
 
@@ -1477,27 +1477,6 @@ Survivors: 224 - 77 decided equivalent, 0 accepted, 147 a gap still to close, **
 - AI judgement (step 36): **plausible**, medium confidence - A SCRATCH write on the end-of-transaction clock keeps scratch_pending set. If these can coincide, a later integrity_OK commits a stale scratch_temp.
 - designer's decision (step 50): **gap** - key arming and CONTROL/SCRATCH sequencing within one transaction untested: wrong keys close to the right value, a key combined with other writes, expiry on the same clock as a key or CONTROL write, aborted transactions, and several CONTROL or SCRATCH writes in one transaction
 
-### `reg_file.1006.AIM.137` - A watchdog release also discards a pending CONTROL enable/disable intent
-
-- before: `wd_restored <= 1'b1;`
-- after: `wd_restored <= 1'b1; / en_pending  <= 1'b0;`
-- AI judgement (step 36): **plausible**, high confidence - The release cancels a pending CONTROL change. The later nonblocking assignment overrides line 992, and the commit at line 984 is lost on the next clock, so spi_enable differs.
-- designer's decision (step 40): **gap** - the bus-silence watchdog is tested only by a plain expiry with forced time: expiry on the clock of a valid write, an abort or a host disable, with a change pending or a key armed, and proof-of-life from rejected or aborted writes are untested
-
-### `reg_file.1006.AIM.158` - A watchdog release of the veto also drops an armed host disable
-
-- before: `wd_restored <= 1'b1;`
-- after: `wd_restored <= 1'b1; / disable_armed <= 1'b0;`
-- AI judgement (step 36): **plausible**, high confidence - A watchdog release clears disable_armed, which is visible in CONTROL bit1 and affects whether a later disable is honoured.
-- designer's decision (step 40): **gap** - the bus-silence watchdog is tested only by a plain expiry with forced time: expiry on the clock of a valid write, an abort or a host disable, with a change pending or a key armed, and proof-of-life from rejected or aborted writes are untested
-
-### `reg_file.1006.AIM.159` - A watchdog release of the veto also drops an armed threshold unlock
-
-- before: `wd_restored <= 1'b1;`
-- after: `wd_restored <= 1'b1; / unlock_armed <= 1'b0;`
-- AI judgement (step 36): **plausible**, high confidence - A watchdog release clears unlock_armed, so a following threshold write is rejected.
-- designer's decision (step 40): **gap** - the bus-silence watchdog is tested only by a plain expiry with forced time: expiry on the clock of a valid write, an abort or a host disable, with a change pending or a key armed, and proof-of-life from rejected or aborted writes are untested
-
 ### `reg_file.1006.AIM.241` - A watchdog release of the veto also discards a pending SCRATCH write
 
 - before: `wd_restored <= 1'b1;`
@@ -1691,6 +1670,10 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 87 | 2026-12-04 02:02 | 3219400 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-04_015517_close_gaps: killed reg_file.342.AIM.227, reg_file.342.AIM.242, reg_file.1003.AIM.136, reg_file.1003.AIM.307, reg_file.1003.AIM.33; still alive reg_file.570.AIM.269, reg_file.571.CID.1, reg_file.571.SDL.1, reg_file.571.STK.1, reg_file.571.CCS.1 |
 | 88 | 2026-12-04 02:02 | 3219400 + | designer promoted the new checkers | scratch run 2026-12-04_015517_close_gaps: sva/telemetry/reg_file_sva.sv, tb/telemetry/host_if/test_host_if.py |
 | 89 | 2026-12-04 02:05 | 3219400 + | mutation run - ids reg_file.342.AIM.227,reg_file.342.AIM.242,reg_file.1003.AIM.136,reg_file.1003.AIM.307,reg_file.1003.AIM.33 | 5 mutants: 5 killed; score 100.0% |
+| 90 | 2026-12-04 02:09 | 790746b | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-04_020529_close_gaps: 2 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-04_close_gaps_7` |
+| 91 | 2026-12-04 07:45 | 790746b | gap mutants run against the new checkers (scratch) | scratch run 2026-12-04_020529_close_gaps: killed reg_file.1006.AIM.137, reg_file.1006.AIM.158, reg_file.1006.AIM.159; still alive reg_file.570.AIM.269, reg_file.571.CID.1, reg_file.571.SDL.1, reg_file.571.STK.1, reg_file.571.CCS.1, reg_file.1006.AIM.241, reg_file.1006.AIM.247 |
+| 92 | 2026-12-04 07:45 | 790746b + | designer promoted the new checkers | scratch run 2026-12-04_020529_close_gaps: sva/telemetry/reg_file_sva.sv, tb/telemetry/host_if/test_host_if.py |
+| 93 | 2026-12-04 07:54 | 790746b + | mutation run - ids reg_file.1006.AIM.137,reg_file.1006.AIM.158,reg_file.1006.AIM.159 | 3 mutants: 3 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -1834,7 +1817,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 134 | 7 | missing_case | Arm-expiry timeout disarms only the host disable, leaving the threshold unlock armed | killed | a_arm_timer_lapses_keys, arm_key_lapses |
 | 135 | 7 | missing_case | Arm-expiry timeout drops only the threshold unlock, leaving the host disable armed | survived |  |
 | 136 | 7 | sequencing | Watchdog release of the veto is deferred while a CONTROL change is pending | killed | a_watchdog_restores, a_watchdog_restores_on_enable_commit, watchdog_expires_with_enable_pending, watchdog_expires_with_disable_pending +1 |
-| 137 | 7 | other | A watchdog release also discards a pending CONTROL enable/disable intent | survived |  |
+| 137 | 7 | other | A watchdog release also discards a pending CONTROL enable/disable intent | killed | a_wd_release_keeps_pending_state, watchdog_expires_with_enable_pending, watchdog_expires_with_disable_pending |
 | 138 | 8 | missing_case | S_OFF-only registers (hiccup_base, cycles_per_step, clean_run_target) are also changeable in S_RUN | killed | a_off_only_registers, a_write_rejected_matches_decision, threshold_writes_through_model, bank_writeback_while_running +2 |
 | 139 | 8 | reset_init | The threshold unlock key is consumed only by a transaction that staged a threshold, so a key-only transaction leaves it armed | survived |  |
 | 140 | 8 | missing_case | The disable key can only be armed while the converter is enabled | survived |  |
@@ -1855,8 +1838,8 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 155 | 9 | wrong_event | A physical enable-switch rise is recorded in wd_restored as if the watchdog had released the veto | killed | a_wd_restored_rises_only_on_expiry, control_writes_through_model, random_walk |
 | 156 | 10 | missing_case | The write-access key is required only for the S_OFF-only registers, so the four live thresholds (TRIP_RUN, TRIP_SS, MAX_STRIKES, MAX_ON) commit without it | killed | a_write_rejected_matches_decision, a_no_key_no_change, threshold_writes_through_model, control_writes_through_model +2 |
 | 157 | 10 | wrong_event | An armed host-disable key is accepted as the threshold write-access key | survived |  |
-| 158 | 10 | reset_init | A watchdog release of the veto also drops an armed host disable | survived |  |
-| 159 | 10 | reset_init | A watchdog release of the veto also drops an armed threshold unlock | survived |  |
+| 158 | 10 | reset_init | A watchdog release of the veto also drops an armed host disable | killed | a_disable_key_falls_known_ways, a_wd_release_keeps_pending_state, watchdog_expires_with_key_armed |
+| 159 | 10 | reset_init | A watchdog release of the veto also drops an armed threshold unlock | killed | a_unlock_key_falls_known_ways, a_wd_release_keeps_pending_state, watchdog_expires_with_key_armed |
 | 160 | 10 | wrong_event | A validated CONTROL change also commits scratch_temp into SCRATCH even when no SCRATCH write is pending | survived |  |
 | 161 | 10 | sequencing | The watchdog expiry is suppressed on the clock a CRC-valid write completes | killed | a_watchdog_restores_on_write_clock, watchdog_expires_on_write_clock |
 | 162 | 10 | wrong_event | The threshold unlock key survives a transaction whose threshold writes were rejected, and is consumed only by accepted or non-threshold transactions | killed | a_no_state_survives_transaction, threshold_writes_through_model, bank_writeback_while_running +1 |
@@ -3651,9 +3634,9 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.1003.SIB.1` | wd_expired -> wd_restored | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.1005.CST.1` | 1'b1 -> 1'b0 | 35:killed | a_watchdog_restores, watchdog_through_model, random_walk |
 | `reg_file.1005.SDL.1` | delete 'spi_enable <= 1'b1;' | 35:killed | a_watchdog_restores, watchdog_through_model, random_walk |
-| `reg_file.1006.AIM.137` | A watchdog release also discards a pending CONTROL enable/disable intent | 35:survived |  |
-| `reg_file.1006.AIM.158` | A watchdog release of the veto also drops an armed host disable | 35:survived |  |
-| `reg_file.1006.AIM.159` | A watchdog release of the veto also drops an armed threshold unlock | 35:survived |  |
+| `reg_file.1006.AIM.137` | A watchdog release also discards a pending CONTROL enable/disable intent | 35:survived 93:killed | a_wd_release_keeps_pending_state, watchdog_expires_with_enable_pending, watchdog_expires_with_disable_pending |
+| `reg_file.1006.AIM.158` | A watchdog release of the veto also drops an armed host disable | 35:survived 93:killed | a_disable_key_falls_known_ways, a_wd_release_keeps_pending_state, watchdog_expires_with_key_armed |
+| `reg_file.1006.AIM.159` | A watchdog release of the veto also drops an armed threshold unlock | 35:survived 93:killed | a_unlock_key_falls_known_ways, a_wd_release_keeps_pending_state, watchdog_expires_with_key_armed |
 | `reg_file.1006.AIM.241` | A watchdog release of the veto also discards a pending SCRATCH write | 35:survived |  |
 | `reg_file.1006.AIM.247` | A watchdog release of the veto also restarts the shared arm-expiry timer | 35:survived |  |
 | `reg_file.1006.AIM.263` | The watchdog release records wd_restored only when no CONTROL change is pending, and clears it otherwise | 35:survived |  |

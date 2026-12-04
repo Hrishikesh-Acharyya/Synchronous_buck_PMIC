@@ -2834,3 +2834,39 @@ async def watchdog_expires_on_enable_commit_clock(dut):
 
     await scoreboard_check(dut, model)
     await check_sva(dut, failures_before)
+
+
+# ==============================================================================
+# AI-written tests, group 2 of the reg_file gap decisions - the bus-silence
+# watchdog, third round (added to the section above; the tests above this
+# line are unchanged):
+#                     group 2 - watchdog_expires_with_scratch_pending: the
+#                               veto runs out while a SCRATCH write waits for
+#                               its CRC
+# ==============================================================================
+
+
+@cocotb.test()
+async def watchdog_expires_with_scratch_pending(dut):
+
+    """
+    Purpose: Closes gap group 2 (release also discards a pending SCRATCH
+             write). Under a keyed disable, a write [SCRATCH = 0x5A, one more
+             byte] is clocked up to three bits into its CRC byte: the SCRATCH
+             byte has reached reg_file (scratch_pending set) while the veto is
+             still held. timestamp_ms is moved to the timeout after the keyed
+             disable: the watchdog must release the veto and set wd_restored
+             at once and leave the SCRATCH write alone. The frame is then
+             finished; it commits, so SCRATCH must read 0x5A, which the
+             scoreboard compares with the model. A release that also drops the
+             pending write leaves SCRATCH at 0x00. a_wd_release_keeps_pending_state
+             sees the clock after the move.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    # the second byte goes to 0x04, an unmapped address: written and ignored
+    await ai_expire_inside_frame(dut, model, ADDR_SCRATCH, [0x5A, 0x00],
+                                 ["scratch_pending"], "SCRATCH write pending", 40000)
+
+    await check_sva(dut, failures_before)
