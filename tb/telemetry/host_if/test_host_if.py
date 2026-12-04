@@ -2870,3 +2870,62 @@ async def watchdog_expires_with_scratch_pending(dut):
                                  ["scratch_pending"], "SCRATCH write pending", 40000)
 
     await check_sva(dut, failures_before)
+
+
+# ==============================================================================
+# AI-written tests, group 2 of the reg_file gap decisions - the bus-silence
+# watchdog, fourth round (added to the section above; the tests above this
+# line are unchanged):
+#                     group 2 - watchdog_expires_on_disable_commit_clock: the
+#                               veto runs out on the clock a second keyed
+#                               disable commits
+# ==============================================================================
+
+
+@cocotb.test()
+async def watchdog_expires_on_disable_commit_clock(dut):
+
+    """
+    Purpose: Closes gap group 2 (a committing host disable on the clock the
+             watchdog releases the veto). Under a keyed disable the counter is
+             left 1 ms short of the timeout, then a second keyed disable
+             [disable key, CONTROL = 0] is sent and timestamp_ms is moved to
+             the timeout on the falling edge inside the clock integrity_OK is
+             up, with the disable pending. The host's disable is the later
+             event: on the next clock wd_restored must be low, not left set by
+             the release. A disable that no longer clears the flag on that
+             clock leaves it high. a_wd_restored_cleared_by_disable_on_expiry_clock
+             sees the clock; the flag is also read here, one clock after the
+             commit. No scoreboard pass follows: which of the two moves
+             spi_enable on that clock is left open by the contract.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    t_expiry = await ai_veto_one_ms_short(dut, model, 1000)
+
+    # seen: what the watcher below found; a dict so it can update the values
+    seen = {"disable_pending": False, "restored_after": None}
+
+    async def move_counter_on_commit():
+        await RisingEdge(dut.spi_integrity_ok)
+        await FallingEdge(dut.clk)
+        commit_up       = int(dut.spi_integrity_ok.value) == 1
+        pending_level   = int(dut.u_reg_file.en_pending.value)
+        pending_enable  = int(dut.u_reg_file.en_pending_val.value)
+        seen["disable_pending"] = commit_up and (pending_level == 1) and (pending_enable == 0)
+        dut.timestamp_ms.value = t_expiry
+        # the clock edge that follows takes the commit; one falling edge later
+        # its result is on the flag
+        await FallingEdge(dut.clk)
+        seen["restored_after"] = int(dut.u_reg_file.wd_restored.value)
+
+    cocotb.start_soon(move_counter_on_commit())
+    await spi_write(dut, ADDR_DISABLE_KEY, [DISABLE_KEY, 0x00])
+    await ClockCycles(dut.clk, IDLE_CLKS)
+
+    assert seen["disable_pending"], "the counter was not moved inside the clock of the disable commit"
+    assert seen["restored_after"] == 0, \
+        "wd_restored still set after a host disable committed on the clock the veto expired"
+
+    await check_sva(dut, failures_before)
