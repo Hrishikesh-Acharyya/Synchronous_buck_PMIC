@@ -2170,6 +2170,79 @@
    "baseline": {
     "tb_host_if": 87.32069635391235
    }
+  },
+  {
+   "n": 106,
+   "kind": "closure",
+   "date": "2026-12-04",
+   "time": "08:44",
+   "commit": "1ebf172",
+   "uncommitted": false,
+   "scratch_run": "2026-12-04_083704_close_gaps",
+   "groups": 2,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "written": 2,
+   "needs_stimulus": 0,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-04_close_gaps_11"
+  },
+  {
+   "n": 107,
+   "kind": "closure_mutate",
+   "date": "2026-12-04",
+   "time": "08:52",
+   "commit": "1ebf172",
+   "uncommitted": false,
+   "scratch_run": "2026-12-04_083704_close_gaps",
+   "killed": [
+    "reg_file.506.AIM.280",
+    "reg_file.506.CSK.1",
+    "reg_file.506.CST.2",
+    "reg_file.506.AOR.1",
+    "reg_file.506.CST.3",
+    "reg_file.656.AIM.295",
+    "reg_file.670.AIM.296",
+    "reg_file.684.AIM.298",
+    "reg_file.698.AIM.297"
+   ],
+   "alive": [
+    "reg_file.636.AIM.226"
+   ]
+  },
+  {
+   "n": 108,
+   "kind": "closure_promote",
+   "date": "2026-12-04",
+   "time": "08:52",
+   "commit": "1ebf172",
+   "uncommitted": true,
+   "scratch_run": "2026-12-04_083704_close_gaps",
+   "files": [
+    "sva/telemetry/reg_file_sva.sv",
+    "tb/telemetry/host_if/test_host_if.py"
+   ]
+  },
+  {
+   "n": 109,
+   "kind": "mutation",
+   "date": "2026-12-04",
+   "time": "09:01",
+   "commit": "1ebf172",
+   "uncommitted": true,
+   "scope": "ids reg_file.506.AIM.280,reg_file.506.CSK.1,reg_file.506.CST.2,reg_file.506.AOR.1,reg_file.506.CST.3,reg_file.656.AIM.295,reg_file.670.AIM.296,reg_file.684.AIM.298,reg_file.698.AIM.297",
+   "mutants": 9,
+   "counts": {
+    "killed": 9
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_host_if": 105.36973476409912
+   }
   }
  ],
  "mutants": {
@@ -11542,6 +11615,21 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 109,
+     "status": "killed",
+     "detail": "assertion a_clean_run_clamped, test threshold_clamp_regions +1",
+     "killed_by": {
+      "assertions": [
+       "a_clean_run_clamped"
+      ],
+      "tests": [
+       "threshold_clamp_regions",
+       "threshold_clamp_mid_regions"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -12024,6 +12112,20 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 109,
+     "status": "killed",
+     "detail": "assertion a_dirty_is_what_was_written, test single_register_writes",
+     "killed_by": {
+      "assertions": [
+       "a_dirty_is_what_was_written"
+      ],
+      "tests": [
+       "single_register_writes"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -12057,6 +12159,20 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 109,
+     "status": "killed",
+     "detail": "assertion a_dirty_is_what_was_written, test single_register_writes",
+     "killed_by": {
+      "assertions": [
+       "a_dirty_is_what_was_written"
+      ],
+      "tests": [
+       "single_register_writes"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -12090,6 +12206,20 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 109,
+     "status": "killed",
+     "detail": "assertion a_dirty_is_what_was_written, test single_register_writes",
+     "killed_by": {
+      "assertions": [
+       "a_dirty_is_what_was_written"
+      ],
+      "tests": [
+       "single_register_writes"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -12123,6 +12253,20 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 109,
+     "status": "killed",
+     "detail": "assertion a_dirty_is_what_was_written, test single_register_writes",
+     "killed_by": {
+      "assertions": [
+       "a_dirty_is_what_was_written"
+      ],
+      "tests": [
+       "single_register_writes"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -21131,6 +21275,22 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 109,
+     "status": "killed",
+     "detail": "assertion a_thresholds_in_safe_range +1, test threshold_clamp_regions +1",
+     "killed_by": {
+      "assertions": [
+       "a_thresholds_in_safe_range",
+       "a_clean_run_clamped"
+      ],
+      "tests": [
+       "threshold_clamp_regions",
+       "threshold_clamp_mid_regions"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -21215,6 +21375,23 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 109,
+     "status": "killed",
+     "detail": "assertion a_clean_run_clamped +1, test random_walk +2",
+     "killed_by": {
+      "assertions": [
+       "a_clean_run_clamped",
+       "a_thresholds_in_safe_range"
+      ],
+      "tests": [
+       "random_walk",
+       "threshold_clamp_regions",
+       "threshold_clamp_mid_regions"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -21299,6 +21476,23 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 109,
+     "status": "killed",
+     "detail": "assertion a_clean_run_clamped +1, test random_walk +2",
+     "killed_by": {
+      "assertions": [
+       "a_clean_run_clamped",
+       "a_thresholds_in_safe_range"
+      ],
+      "tests": [
+       "random_walk",
+       "threshold_clamp_regions",
+       "threshold_clamp_mid_regions"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -21329,6 +21523,22 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 109,
+     "status": "killed",
+     "detail": "assertion a_thresholds_in_safe_range +1, test threshold_clamp_regions +1",
+     "killed_by": {
+      "assertions": [
+       "a_thresholds_in_safe_range",
+       "a_clean_run_clamped"
+      ],
+      "tests": [
+       "threshold_clamp_regions",
+       "threshold_clamp_mid_regions"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
