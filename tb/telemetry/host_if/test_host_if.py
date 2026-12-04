@@ -2604,3 +2604,233 @@ async def watchdog_expires_with_enable_pending(dut):
 
     await scoreboard_check(dut, model)
     await check_sva(dut, failures_before)
+
+
+# ==============================================================================
+# AI-written tests, group 2 of the reg_file gap decisions - the bus-silence
+# watchdog, second round (added to the section above; the tests above this
+# line are unchanged):
+#                     group 2 - watchdog_expires_with_key_armed: the veto runs
+#                               out while the host disable key, then the write
+#                               key, is armed and its frame waits for the CRC
+#                             - watchdog_expires_with_disable_pending: the veto
+#                               runs out while a host disable waits for its CRC
+#                             - watchdog_expires_on_abort_clock: the veto runs
+#                               out on the clock a bad-CRC write aborts
+#                             - watchdog_expires_on_enable_commit_clock: the
+#                               veto runs out on the clock a CONTROL enable
+#                               commits
+# ==============================================================================
+
+
+async def ai_veto_one_ms_short(dut, model, t_disable):
+
+    """
+    Purpose: Put the converter under a keyed-disable veto at t_disable, with
+             the counter left 1 ms short of the watchdog timeout. Returns the
+             timestamp at which the veto runs out.
+    """
+    keyed_disable = [DISABLE_KEY, 0x00]
+
+    await set_timestamp(dut, model, t_disable)
+    await spi_write(dut, ADDR_DISABLE_KEY, keyed_disable)
+    model.apply_write(ADDR_DISABLE_KEY, keyed_disable)
+    await set_timestamp(dut, model, t_disable + WD_TIMEOUT_MS - 1)
+    await scoreboard_check(dut, model)
+    return t_disable + WD_TIMEOUT_MS
+
+
+async def ai_expire_inside_frame(dut, model, address, data, held, label, t_disable):
+
+    """
+    Purpose: Under a keyed-disable veto, clock a write up to three bits into
+             its CRC byte, so every data byte but the last has reached
+             reg_file and the transaction is still open. Check that the state
+             named in held (names of reg_file registers that must read 1) is
+             there and the veto is still held; move timestamp_ms to the
+             timeout after the keyed disable; check the veto is released and
+             wd_restored set at once; then finish the frame. The model is
+             told in the same order.
+    """
+    t_expiry = await ai_veto_one_ms_short(dut, model, t_disable)
+
+    frame_bits = ai_bits(build_write_frame(address, data))
+    sent_bits  = 8 * (len(data) + 1) + 3
+
+    await ai_open_frame(dut)
+    await ai_send_bits(dut, frame_bits[:sent_bits])
+
+    for register_name in held:
+        register_level = int(getattr(dut.u_reg_file, register_name).value)
+        assert register_level == 1, f"{label}: {register_name} is not set, the situation was not reached"
+    spi_enable_before = int(dut.spi_enable.value)
+    assert spi_enable_before == 0, f"{label}: the veto is not held before the timeout"
+
+    await set_timestamp(dut, model, t_expiry)
+
+    # set_timestamp returns on a rising edge; go back to a falling edge so the
+    # frame's SCK and MOSI never change on a rising edge
+    await FallingEdge(dut.clk)
+
+    spi_enable_level = int(dut.spi_enable.value)
+    restored_level   = int(dut.u_reg_file.wd_restored.value)
+    assert spi_enable_level == 1, f"{label}: the veto was not released at the timeout"
+    assert restored_level == 1, f"{label}: wd_restored was not set at the timeout"
+
+    await ai_send_bits(dut, frame_bits[sent_bits:])
+    # CS_n may rise only after SCK has been low for a half-period
+    await Timer(SCK_HALF_PERIOD_NS, units="ns")
+    dut.CS_n.value = 1
+    await ClockCycles(dut.clk, IDLE_CLKS)
+    model.apply_write(address, data)
+
+    await scoreboard_check(dut, model)
+
+
+@cocotb.test()
+async def watchdog_expires_with_key_armed(dut):
+
+    """
+    Purpose: Closes gap group 2 (expiry while a key is armed). Under a keyed
+             disable, a second write [disable key, CONTROL = 0] is clocked up
+             to three bits into its CRC byte: the disable key has reached
+             reg_file (disable_armed set, no CONTROL change yet) while the veto
+             is still held. timestamp_ms is moved to the timeout after the
+             first disable: the watchdog must release the veto and set
+             wd_restored at once, not wait for the key to disarm. The frame is
+             then finished and the scoreboard compares every register with the
+             model. The same is done with a write [write key, trip_run]: the
+             write key is armed (unlock_armed set, a threshold byte staged).
+             a_watchdog_restores_key_armed sees the clock after each move.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    await ai_expire_inside_frame(dut, model, ADDR_DISABLE_KEY, [DISABLE_KEY, 0x00],
+                                 ["disable_armed"], "host disable key armed", 1000)
+
+    await ai_expire_inside_frame(dut, model, ADDR_WRITE_KEY, [WRITE_KEY, 0x05],
+                                 ["unlock_armed"], "threshold write key armed", 20000)
+
+    await check_sva(dut, failures_before)
+
+
+@cocotb.test()
+async def watchdog_expires_with_disable_pending(dut):
+
+    """
+    Purpose: Closes gap group 2 (expiry with a CONTROL change pending, the
+             disable case). Under a keyed disable, a write [disable key,
+             CONTROL = 0, one more byte] is clocked up to three bits into its
+             CRC byte: the disable has reached reg_file and waits for the
+             commit (en_pending set, disable value, the veto still held).
+             timestamp_ms is moved to the timeout after the first disable. The
+             watchdog must release the veto and set wd_restored at once, not
+             wait for the pending change to commit. The frame is then finished
+             (its disable commits) and the scoreboard compares every register
+             with the model. a_watchdog_restores sees the clock after the
+             move.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    await ai_expire_inside_frame(dut, model, ADDR_DISABLE_KEY, [DISABLE_KEY, 0x00, 0x00],
+                                 ["en_pending"], "host disable pending", 1000)
+
+    await check_sva(dut, failures_before)
+
+
+@cocotb.test()
+async def watchdog_expires_on_abort_clock(dut):
+
+    """
+    Purpose: Closes gap group 2 (expiry on the clock of an abort). Under a
+             keyed disable the counter is left 1 ms short of the timeout, then
+             a SCRATCH write with a bad CRC is sent and timestamp_ms is moved
+             to the timeout on the falling edge inside the clock the abort is
+             up. The abort is neither proof of life nor a reason to wait: the
+             veto must be released and wd_restored set on the next clock. The
+             model is told the same, in that order.
+             a_watchdog_restores_on_abort_clock sees the clock; the scoreboard
+             compares the result with the model.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    t_expiry = await ai_veto_one_ms_short(dut, model, 1000)
+
+    pulse_seen = [False]      # a one-item list, so the watcher below can update it
+
+    async def move_counter_on_abort():
+        await RisingEdge(dut.spi_abort)
+        await FallingEdge(dut.clk)
+        pulse_seen[0] = int(dut.spi_abort.value) == 1
+        dut.timestamp_ms.value = t_expiry
+
+    cocotb.start_soon(move_counter_on_abort())
+    await spi_write(dut, ADDR_SCRATCH, [0x5A], corrupt_crc=True)
+    await ClockCycles(dut.clk, IDLE_CLKS)
+    assert pulse_seen[0], "the counter was not moved inside the abort clock"
+
+    # the aborted write changes nothing but the bus-error count; the expiry
+    # was decided against the old mark
+    model.apply_write(ADDR_SCRATCH, [0x5A], crc_ok=False)
+    model.spi_enable  = 1
+    model.wd_restored = 1
+    model.advance_time(t_expiry)
+
+    spi_enable_level = int(dut.spi_enable.value)
+    restored_level   = int(dut.u_reg_file.wd_restored.value)
+    assert spi_enable_level == 1, "the veto was not released after the clock of an abort"
+    assert restored_level == 1, "wd_restored was not set after the clock of an abort"
+
+    await scoreboard_check(dut, model)
+    await check_sva(dut, failures_before)
+
+
+@cocotb.test()
+async def watchdog_expires_on_enable_commit_clock(dut):
+
+    """
+    Purpose: Closes gap group 2 (expiry on the clock a CONTROL change
+             commits). Under a keyed disable the counter is left 1 ms short of
+             the timeout, then a plain CONTROL = enable write is sent and
+             timestamp_ms is moved to the timeout on the falling edge inside
+             the clock integrity_OK is up, with the enable pending. The enable
+             takes spi_enable high either way; the veto, though, has run out
+             against the mark it had before the write, so wd_restored must be
+             set on the next clock: the commit must not take priority over the
+             watchdog's release. The model is told the same, in that order.
+             a_watchdog_restores_on_enable_commit sees the clock; the
+             scoreboard compares the result with the model.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    t_expiry = await ai_veto_one_ms_short(dut, model, 1000)
+
+    pulse_seen = [False]      # a one-item list, so the watcher below can update it
+
+    async def move_counter_on_commit():
+        await RisingEdge(dut.spi_integrity_ok)
+        await FallingEdge(dut.clk)
+        pulse_seen[0] = (int(dut.spi_integrity_ok.value) == 1) and (int(dut.u_reg_file.en_pending.value) == 1)
+        dut.timestamp_ms.value = t_expiry
+
+    cocotb.start_soon(move_counter_on_commit())
+    await spi_write(dut, ADDR_CONTROL, [0x01])
+    await ClockCycles(dut.clk, IDLE_CLKS)
+    assert pulse_seen[0], "the counter was not moved inside the clock of the enable commit"
+
+    model.apply_write(ADDR_CONTROL, [0x01])
+    model.spi_enable  = 1
+    model.wd_restored = 1
+    model.advance_time(t_expiry)
+
+    spi_enable_level = int(dut.spi_enable.value)
+    restored_level   = int(dut.u_reg_file.wd_restored.value)
+    assert spi_enable_level == 1, "spi_enable low after the enable commit"
+    assert restored_level == 1, "wd_restored not set: the enable commit took priority over the watchdog"
+
+    await scoreboard_check(dut, model)
+    await check_sva(dut, failures_before)

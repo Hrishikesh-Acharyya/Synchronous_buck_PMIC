@@ -1469,6 +1469,136 @@ c_veto_abort_stale_mark: cover property (@(posedge clk) disable iff (!rst_n)
 ////////////////////////////////////////////////////////////////////////////////
 */
 
+// Gap closure: groups 2 of the reg_file gap decisions (watchdog: expiry with a key armed, on the clock of an abort, on the clock of an enable commit, with a disable pending)
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 2f (gap group 2, expiry with a
+         key armed):
+         The silence rule has no exception for an armed key: once the veto has
+         run out, the next clock has spi_enable high and wd_restored set
+         whether the host disable key, the threshold write key or neither is
+         armed. a_watchdog_restores holds this on every clock; this group
+         names the two cases and has the covers that are only hit when they
+         are driven (a key taken in a frame that is still waiting for its
+         CRC while the counter moves past the timeout). A watchdog that waits
+         for a key to disarm leaves spi_enable low and fails here.
+*/
+
+property p_watchdog_restores_key_armed;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && chk_wd_expired && !integrity_OK && (dut_disable_armed || dut_unlock_armed))
+        |=> (spi_enable && dut_wd_restored);
+
+endproperty
+
+a_watchdog_restores_key_armed: assert property (p_watchdog_restores_key_armed)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_watchdog_restores_key_armed: veto expired with a key armed (%0b/%0b) but en=%0b restored=%0b",
+      dut_disable_armed, dut_unlock_armed, spi_enable, dut_wd_restored));
+
+  end
+
+c_wd_expired_disable_key_armed: cover property (@(posedge clk) disable iff (!rst_n)
+                                  chk_wd_expired && !integrity_OK && dut_disable_armed);
+c_wd_expired_write_key_armed:   cover property (@(posedge clk) disable iff (!rst_n)
+                                  chk_wd_expired && !integrity_OK && dut_unlock_armed);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 2g (gap group 2, expiry on the
+         clock a bad-CRC write aborts):
+         An abort is not proof of life and not a reason to wait: when the veto
+         runs out on the clock txn_abort is up, the next clock still has
+         spi_enable high and wd_restored set. The cover needs exactly that
+         clock, driven by moving timestamp_ms on the clock the abort is up.
+*/
+
+property p_watchdog_restores_on_abort_clock;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && chk_wd_expired && txn_abort)
+        |=> (spi_enable && dut_wd_restored);
+
+endproperty
+
+a_watchdog_restores_on_abort_clock: assert property (p_watchdog_restores_on_abort_clock)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_watchdog_restores_on_abort_clock: veto expired on the clock of an abort but en=%0b restored=%0b",
+      spi_enable, dut_wd_restored));
+
+  end
+
+c_wd_expired_on_abort_clock: cover property (@(posedge clk) disable iff (!rst_n)
+                               chk_wd_expired && txn_abort);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 2h (gap group 2, expiry on the
+         clock a CONTROL enable commits):
+         The watchdog's release wins over the commit of a pending enable on
+         the same clock: the veto ran out against the mark it had before the
+         write, so wd_restored is set, and spi_enable is high either way. A
+         commit that takes priority over the release leaves wd_restored low,
+         and with spi_enable already high nothing releases it afterwards.
+         (A pending disable on that clock is not stated here: the contract
+         leaves open which of the two wins.) The cover needs exactly that
+         clock.
+*/
+
+property p_watchdog_restores_on_enable_commit;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && chk_wd_expired && integrity_OK && dut_en_pending && dut_en_pending_val)
+        |=> (spi_enable && dut_wd_restored);
+
+endproperty
+
+a_watchdog_restores_on_enable_commit: assert property (p_watchdog_restores_on_enable_commit)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_watchdog_restores_on_enable_commit: veto expired on the clock an enable committed but en=%0b restored=%0b",
+      spi_enable, dut_wd_restored));
+
+  end
+
+c_wd_expired_on_enable_commit: cover property (@(posedge clk) disable iff (!rst_n)
+                                 chk_wd_expired && integrity_OK && dut_en_pending && dut_en_pending_val);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 2i (gap group 2, expiry with a
+         disable pending):
+         a_watchdog_restores already holds on every clock where the veto has
+         expired and no commit lands, whatever is pending; no new property is
+         needed. This group is the cover that shows the case was driven: a
+         host disable recorded (en_pending, disable value) and not yet
+         committed while the veto runs out. A watchdog that waits for a
+         pending CONTROL change, of either value, fails a_watchdog_restores
+         on that clock. No assertion, so no PAC cover to pair.
+*/
+
+c_wd_expired_disable_pending: cover property (@(posedge clk) disable iff (!rst_n)
+                                chk_wd_expired && !integrity_OK && dut_en_pending && !dut_en_pending_val);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
 endmodule
 
 `default_nettype wire
