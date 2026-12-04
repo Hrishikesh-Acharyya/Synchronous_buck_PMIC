@@ -1599,6 +1599,105 @@ c_wd_expired_disable_pending: cover property (@(posedge clk) disable iff (!rst_n
 ////////////////////////////////////////////////////////////////////////////////
 */
 
+// Gap closure: groups 2 of the reg_file gap decisions (watchdog release leaves the transaction's pending state and the arm timer alone)
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 2j (gap group 2, the release
+         touches nothing else):
+         The watchdog's release takes the veto off (spi_enable, wd_restored)
+         and nothing more. On a clock where it fires and the host does nothing
+         else - no write strobe, no valid-write or abort pulse, no arm-timer
+         saturation - the transaction in progress is untouched on the next
+         clock: a pending CONTROL change (and its value), a pending SCRATCH
+         write, the host disable key and the threshold write key all keep the
+         level they had. A release that also discards one of them loses the
+         write the host is in the middle of; for a pending enable that loss
+         cannot be seen at the end of the frame (spi_enable is already high),
+         so only this check sees it. One cover per kind of state, each needing
+         that state present on the expiry clock.
+*/
+
+property p_wd_release_keeps_pending_state;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && chk_wd_expired && !integrity_OK && !txn_abort && !wr_en
+                  && !(&dut_arm_timer))
+        |=> ((dut_en_pending    == $past(dut_en_pending))
+          && (!$past(dut_en_pending) || (dut_en_pending_val == $past(dut_en_pending_val)))
+          && (dut_scratch_pending == $past(dut_scratch_pending))
+          && (dut_disable_armed   == $past(dut_disable_armed))
+          && (dut_unlock_armed    == $past(dut_unlock_armed)));
+
+endproperty
+
+a_wd_release_keeps_pending_state: assert property (p_wd_release_keeps_pending_state)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_wd_release_keeps_pending_state: watchdog release changed pending state (en_pending %0b->%0b, scratch_pending %0b->%0b, armed %0b/%0b -> %0b/%0b)",
+      $past(dut_en_pending), dut_en_pending, $past(dut_scratch_pending), dut_scratch_pending,
+      $past(dut_disable_armed), $past(dut_unlock_armed), dut_disable_armed, dut_unlock_armed));
+
+  end
+
+c_wd_release_en_pending:      cover property (@(posedge clk) disable iff (!rst_n)
+                                chk_wd_expired && !integrity_OK && !txn_abort && !wr_en
+                                && !(&dut_arm_timer) && dut_en_pending);
+c_wd_release_scratch_pending: cover property (@(posedge clk) disable iff (!rst_n)
+                                chk_wd_expired && !integrity_OK && !txn_abort && !wr_en
+                                && !(&dut_arm_timer) && dut_scratch_pending);
+c_wd_release_disable_armed:   cover property (@(posedge clk) disable iff (!rst_n)
+                                chk_wd_expired && !integrity_OK && !txn_abort && !wr_en
+                                && !(&dut_arm_timer) && dut_disable_armed);
+c_wd_release_unlock_armed:    cover property (@(posedge clk) disable iff (!rst_n)
+                                chk_wd_expired && !integrity_OK && !txn_abort && !wr_en
+                                && !(&dut_arm_timer) && dut_unlock_armed);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 2k (gap group 2, the release
+         does not restart the arm timer):
+         While a key is armed the shared arm timer has been counting since the
+         key was taken; the watchdog's release is no reason to start it over.
+         On a clock where the release fires with a key armed, the timer
+         running (non-zero), no write strobe, no end pulse and no saturation,
+         the timer is still non-zero on the next clock (it counts on or holds;
+         only a restart takes it back to zero). A restart would let a key
+         outlive its timeout, which nothing else sees within the testbench's
+         runtime.
+*/
+
+property p_wd_release_keeps_arm_timer;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && chk_wd_expired && !integrity_OK && !txn_abort && !wr_en
+                  && (dut_disable_armed || dut_unlock_armed)
+                  && (dut_arm_timer != '0) && !(&dut_arm_timer))
+        |=> (dut_arm_timer != '0);
+
+endproperty
+
+a_wd_release_keeps_arm_timer: assert property (p_wd_release_keeps_arm_timer)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_wd_release_keeps_arm_timer: arm timer went from %0d to %0d at the watchdog release",
+      $past(dut_arm_timer), dut_arm_timer));
+
+  end
+
+c_wd_release_timer_running: cover property (@(posedge clk) disable iff (!rst_n)
+                              chk_wd_expired && !integrity_OK && !txn_abort && !wr_en
+                              && (dut_disable_armed || dut_unlock_armed)
+                              && (dut_arm_timer != '0) && !(&dut_arm_timer));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
 endmodule
 
 `default_nettype wire
