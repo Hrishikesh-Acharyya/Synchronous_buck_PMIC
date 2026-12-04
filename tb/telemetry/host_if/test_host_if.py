@@ -3131,3 +3131,70 @@ async def threshold_clamp_regions(dut):
 
     await scoreboard_check(dut, model)
     await check_sva(dut, failures_before)
+
+
+@cocotb.test()
+async def threshold_clamp_mid_regions(dut):
+
+    """
+    Purpose: Closes gap group 1 of the second reg_file closure run (HICCUP_BASE
+             and CLEAN_RUN_TARGET clamps at every region). Each register is
+             written, in S_OFF through a whole-bank frame, with raw values that
+             alternate between the far ends of its range and the regions
+             between: 0 and 1 (below the minimum, so a clamp that saturates
+             to the default or the maximum, or only catches a zero write, reads
+             back wrong), values between the minimum and the default, between
+             the default and the maximum, and for CLEAN_RUN_TARGET raw values
+             above its 19-bit counter maximum. The order alternates so each
+             value is read back after one from the other side of the clamp.
+             Every value is compared with a hand-worked one, not the model's.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    # (register, raw value written, value it must read back as)
+    mid_rows = [
+        ("hiccup_base",      0xFFFFFF, 1000000),
+        ("hiccup_base",      1,        50000),
+        ("hiccup_base",      500000,   500000),
+        ("hiccup_base",      0,        50000),
+        ("hiccup_base",      100000,   100000),
+        ("hiccup_base",      49999,    50000),
+        ("hiccup_base",      249999,   249999),
+        ("hiccup_base",      250001,   250001),
+        ("hiccup_base",      1000001,  1000000),
+        ("hiccup_base",      60000,    60000),
+
+        ("clean_run_target", 0xFFFFFF, 524287),
+        ("clean_run_target", 1,        45000),
+        ("clean_run_target", 500000,   500000),
+        ("clean_run_target", 0,        45000),
+        ("clean_run_target", 100000,   100000),
+        ("clean_run_target", 44999,    45000),
+        ("clean_run_target", 449999,   449999),
+        ("clean_run_target", 450001,   450001),
+        ("clean_run_target", 524288,   524287),
+        ("clean_run_target", 60000,    60000),
+        ("clean_run_target", 1000000,  524287),
+    ]
+
+    for name, raw_value, expected in mid_rows:
+        dut._log.info(f"mid-region clamp row: {name} raw {raw_value} -> {expected}")
+
+        values = dict(model.thresholds)
+        values[name] = raw_value
+        data = [WRITE_KEY]
+        for bank_name, info in THRESHOLD_BIODATA.items():
+            data += [(values[bank_name] >> (8 * i)) & 0xFF for i in range(info["bytes"])]
+
+        await spi_write(dut, ADDR_WRITE_KEY, data)
+        model.apply_write(ADDR_WRITE_KEY, data)
+
+        read_back = await read_thresholds(dut)
+        assert read_back[name] == expected, \
+            f"{name} raw {raw_value}: DUT reads back {read_back[name]}, expected {expected}"
+        assert read_back == model.thresholds, \
+            f"{name} raw {raw_value}: another threshold moved: DUT {read_back}, model {model.thresholds}"
+
+    await scoreboard_check(dut, model)
+    await check_sva(dut, failures_before)

@@ -6,13 +6,13 @@
 
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| mechanical | 1174 | 832 | 229 | 11 | 0 | 102 | 0 | 0 | 91.3% |
-| AI-written | 368 | 264 | 0 | 0 | 0 | 104 | 0 | 0 | 71.7% |
-| all | 1542 | 1096 | 229 | 11 | 0 | 206 | 0 | 0 | 86.6% |
+| mechanical | 1174 | 834 | 229 | 11 | 0 | 100 | 0 | 0 | 91.5% |
+| AI-written | 368 | 272 | 0 | 0 | 0 | 96 | 0 | 0 | 73.9% |
+| all | 1542 | 1106 | 229 | 11 | 0 | 196 | 0 | 0 | 87.3% |
 
-Survivors: 206 - 77 decided equivalent, 0 accepted, 129 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 91.2%.
+Survivors: 196 - 77 decided equivalent, 0 accepted, 119 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 91.9%.
 
-## Survivors (206)
+## Survivors (196)
 
 ### `reg_file.260.AIM.316` - The fault record is not cleared when 0x20 is the first byte of its read transaction, so a one-byte read of 0x20 alone no longer clears it
 
@@ -154,40 +154,12 @@ Survivors: 206 - 77 decided equivalent, 0 accepted, 129 a gap still to close, **
 - AI judgement (step 36): **equivalent**, high confidence - Line 473: input 64 gives 64 either way (CYCLES_PER_STEP_MAX=64, which fits in CYC_STEP_W=7). Other inputs are unchanged.
 - designer's decision (step 42): **equivalent** - the changed comparison only adds the boundary value itself, which the clamp maps to the same value as the pass-through
 
-### `reg_file.489.AIM.216` - An under-range hiccup base saturates to the maximum cool-down instead of the minimum
-
-- before: `if      (input_hiccup < 24'(HICCUP_BASE_MIN_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MIN_CLKS);`
-- after: `if      (input_hiccup < 24'(HICCUP_BASE_MIN_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MAX_CLKS);`
-- AI judgement (step 36): **plausible**, high confidence - Under-range hiccup writes (<MIN, line 489) would commit MAX instead of MIN into hiccup_base, observable via HICCUP readback.
-- designer's decision (step 43): **gap** - threshold clamps are not checked at every region: a write of 0, values between the minimum and the default, between the default and the maximum, and a CLEAN_RUN raw value above the counter maximum, each read back
-
-### `reg_file.489.AIM.249` - The hiccup lower clamp tests against the default cool-down instead of the minimum, so every base below the default collapses to the minimum
-
-- before: `if      (input_hiccup < 24'(HICCUP_BASE_MIN_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MIN_CLKS);`
-- after: `if      (input_hiccup < 24'(HICCUP_BASE_DEFAULT_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MIN_CLKS);`
-- AI judgement (step 36): **plausible**, high confidence - Bases between MIN and DEFAULT would collapse to MIN instead of passing through at line 489; visible on HICCUP readback.
-- designer's decision (step 43): **gap** - threshold clamps are not checked at every region: a write of 0, values between the minimum and the default, between the default and the maximum, and a CLEAN_RUN raw value above the counter maximum, each read back
-
-### `reg_file.489.AIM.54` - An under-range hiccup base saturates to the default cool-down instead of the minimum
-
-- before: `if      (input_hiccup < 24'(HICCUP_BASE_MIN_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MIN_CLKS);`
-- after: `if      (input_hiccup < 24'(HICCUP_BASE_MIN_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_DEFAULT_CLKS);`
-- AI judgement (step 36): **plausible**, high confidence - Under-range hiccup values would saturate to DEFAULT rather than MIN at line 489; visible on readback.
-- designer's decision (step 43): **gap** - threshold clamps are not checked at every region: a write of 0, values between the minimum and the default, between the default and the maximum, and a CLEAN_RUN raw value above the counter maximum, each read back
-
 ### `reg_file.489.ROR.1` - < -> <=
 
 - before: `if      (input_hiccup < 24'(HICCUP_BASE_MIN_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MIN_CLKS);`
 - after: `if      (input_hiccup <= 24'(HICCUP_BASE_MIN_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MIN_CLKS);`
 - AI judgement (step 36): **equivalent**, high confidence - The only new case is input_hiccup == MIN, where line 489 yields MIN, identical to the passthrough at 491 (MIN fits in HICCUP_BASE_W).
 - designer's decision (step 42): **equivalent** - the changed comparison only adds the boundary value itself, which the clamp maps to the same value as the pass-through
-
-### `reg_file.490.AIM.279` - The hiccup upper clamp tests against the default cool-down instead of the maximum, so any base above the default is forced up to the maximum
-
-- before: `else if (input_hiccup > 24'(HICCUP_BASE_MAX_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MAX_CLKS);`
-- after: `else if (input_hiccup > 24'(HICCUP_BASE_DEFAULT_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MAX_CLKS);`
-- AI judgement (step 36): **plausible**, high confidence - Any base between DEFAULT and MAX would be forced to MAX at line 490 instead of passing through.
-- designer's decision (step 43): **gap** - threshold clamps are not checked at every region: a write of 0, values between the minimum and the default, between the default and the maximum, and a CLEAN_RUN raw value above the counter maximum, each read back
 
 ### `reg_file.490.ROR.2` - > -> >=
 
@@ -196,54 +168,12 @@ Survivors: 206 - 77 decided equivalent, 0 accepted, 129 a gap still to close, **
 - AI judgement (step 36): **equivalent**, high confidence - Only the case input_hiccup == MAX changes, and line 490 then yields MAX, which equals the passthrough value at 491.
 - designer's decision (step 42): **equivalent** - the changed comparison only adds the boundary value itself, which the clamp maps to the same value as the pass-through
 
-### `reg_file.505.AIM.149` - The clean-run lower clamp only catches a zero write, so values between 1 and the minimum pass through
-
-- before: `if      (raw < 24'(CLEAN_RUN_MIN_CYCLES))  clamp_clean_run = CLEAN_RUN_W'(CLEAN_RUN_MIN_CYCLES);`
-- after: `if      (raw == 24'd0)                     clamp_clean_run = CLEAN_RUN_W'(CLEAN_RUN_MIN_CYCLES);`
-- AI judgement (step 36): **plausible**, high confidence - Values 1..MIN-1 would no longer be raised to the floor at line 505; they would pass through.
-- designer's decision (step 43): **gap** - threshold clamps are not checked at every region: a write of 0, values between the minimum and the default, between the default and the maximum, and a CLEAN_RUN raw value above the counter maximum, each read back
-
-### `reg_file.505.AIM.217` - An under-range clean-run target saturates to the counter maximum instead of the minimum
-
-- before: `if      (raw < 24'(CLEAN_RUN_MIN_CYCLES))  clamp_clean_run = CLEAN_RUN_W'(CLEAN_RUN_MIN_CYCLES);`
-- after: `if      (raw < 24'(CLEAN_RUN_MIN_CYCLES))  clamp_clean_run = CLEAN_RUN_W'((2**CLEAN_RUN_W)-1);`
-- AI judgement (step 36): **plausible**, high confidence - Under-range clean-run writes would commit the counter max rather than MIN at line 505.
-- designer's decision (step 43): **gap** - threshold clamps are not checked at every region: a write of 0, values between the minimum and the default, between the default and the maximum, and a CLEAN_RUN raw value above the counter maximum, each read back
-
-### `reg_file.505.AIM.248` - The clean-run lower clamp tests against the default length instead of the minimum, so any target below the default is forced to the minimum
-
-- before: `if      (raw < 24'(CLEAN_RUN_MIN_CYCLES))  clamp_clean_run = CLEAN_RUN_W'(CLEAN_RUN_MIN_CYCLES);`
-- after: `if      (raw < 24'(CLEAN_RUN_CYCLES))      clamp_clean_run = CLEAN_RUN_W'(CLEAN_RUN_MIN_CYCLES);`
-- AI judgement (step 36): **plausible**, high confidence - Targets between MIN and DEFAULT would be forced to MIN at line 505 instead of passing through.
-- designer's decision (step 43): **gap** - threshold clamps are not checked at every region: a write of 0, values between the minimum and the default, between the default and the maximum, and a CLEAN_RUN raw value above the counter maximum, each read back
-
-### `reg_file.505.AIM.55` - An under-range clean-run target saturates to the default instead of the minimum
-
-- before: `if      (raw < 24'(CLEAN_RUN_MIN_CYCLES))  clamp_clean_run = CLEAN_RUN_W'(CLEAN_RUN_MIN_CYCLES);`
-- after: `if      (raw < 24'(CLEAN_RUN_MIN_CYCLES))  clamp_clean_run = CLEAN_RUN_W'(CLEAN_RUN_CYCLES);`
-- AI judgement (step 36): **plausible**, high confidence - Under-range clean-run writes would commit DEFAULT instead of MIN at line 505.
-- designer's decision (step 43): **gap** - threshold clamps are not checked at every region: a write of 0, values between the minimum and the default, between the default and the maximum, and a CLEAN_RUN raw value above the counter maximum, each read back
-
-### `reg_file.505.CSK.1` - if (raw < 24'(CLEAN_RUN_MIN_CYCLES)) -> if (1'b0): never taken
-
-- before: `if      (raw < 24'(CLEAN_RUN_MIN_CYCLES))  clamp_clean_run = CLEAN_RUN_W'(CLEAN_RUN_MIN_CYCLES);`
-- after: `if      (1'b0)  clamp_clean_run = CLEAN_RUN_W'(CLEAN_RUN_MIN_CYCLES);`
-- AI judgement (step 36): **plausible**, high confidence - The lower clamp never fires, so raw below MIN (including 0) passes through to clean_run_target.
-- designer's decision (step 43): **gap** - threshold clamps are not checked at every region: a write of 0, values between the minimum and the default, between the default and the maximum, and a CLEAN_RUN raw value above the counter maximum, each read back
-
 ### `reg_file.505.ROR.1` - < -> <=
 
 - before: `if      (raw < 24'(CLEAN_RUN_MIN_CYCLES))  clamp_clean_run = CLEAN_RUN_W'(CLEAN_RUN_MIN_CYCLES);`
 - after: `if      (raw <= 24'(CLEAN_RUN_MIN_CYCLES))  clamp_clean_run = CLEAN_RUN_W'(CLEAN_RUN_MIN_CYCLES);`
 - AI judgement (step 36): **equivalent**, high confidence - The only new case is raw == MIN, where line 505 gives MIN, identical to the passthrough at 507.
 - designer's decision (step 42): **equivalent** - the changed comparison only adds the boundary value itself, which the clamp maps to the same value as the pass-through
-
-### `reg_file.505.SDL.1` - delete 'clamp_clean_run = CLEAN_RUN_W'(CLEAN_RUN_MIN_CYCLES);'
-
-- before: `if      (raw < 24'(CLEAN_RUN_MIN_CYCLES))  clamp_clean_run = CLEAN_RUN_W'(CLEAN_RUN_MIN_CYCLES);`
-- after: `if      (raw < 24'(CLEAN_RUN_MIN_CYCLES))  ;`
-- AI judgement (step 36): **plausible**, high confidence - Under-range raw values would no longer be assigned the MIN floor at line 505, so the function result is left unassigned (no floor).
-- designer's decision (step 43): **gap** - threshold clamps are not checked at every region: a write of 0, values between the minimum and the default, between the default and the maximum, and a CLEAN_RUN raw value above the counter maximum, each read back
 
 ### `reg_file.506.AIM.280` - The clean-run upper clamp tests against the default length instead of the counter maximum, so every target above the default jumps to the counter maximum
 
@@ -1577,6 +1507,10 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 99 | 2026-12-04 08:12 | cef5206 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-04_080312_close_gaps: killed reg_file.369.AIM.218, reg_file.369.AIM.3, reg_file.429.AIM.48, reg_file.429.CST.4, reg_file.472.AIM.212, reg_file.472.AIM.78, reg_file.472.CSK.1, reg_file.472.SDL.1, reg_file.472.CST.3, reg_file.472.CST.4; still alive none |
 | 100 | 2026-12-04 08:12 | cef5206 + | designer promoted the new checkers | scratch run 2026-12-04_080312_close_gaps: tb/telemetry/host_if/test_host_if.py |
 | 101 | 2026-12-04 08:19 | cef5206 + | mutation run - ids reg_file.369.AIM.218,reg_file.369.AIM.3,reg_file.429.AIM.48,reg_file.429.CST.4,reg_file.472.AIM.212,reg_file.472.AIM.78,reg_file.472.CSK.1,reg_file.472.SDL.1,reg_file.472.CST.3,reg_file.472.CST.4 | 10 mutants: 10 killed; score 100.0% |
+| 102 | 2026-12-04 08:22 | eb9a0f1 | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-04_082001_close_gaps: 1 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-04_close_gaps_10` |
+| 103 | 2026-12-04 08:29 | eb9a0f1 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-04_082001_close_gaps: killed reg_file.489.AIM.216, reg_file.489.AIM.249, reg_file.489.AIM.54, reg_file.490.AIM.279, reg_file.505.AIM.149, reg_file.505.AIM.217, reg_file.505.AIM.248, reg_file.505.AIM.55, reg_file.505.CSK.1, reg_file.505.SDL.1; still alive none |
+| 104 | 2026-12-04 08:29 | eb9a0f1 + | designer promoted the new checkers | scratch run 2026-12-04_082001_close_gaps: tb/telemetry/host_if/test_host_if.py |
+| 105 | 2026-12-04 08:36 | eb9a0f1 + | mutation run - ids reg_file.489.AIM.216,reg_file.489.AIM.249,reg_file.489.AIM.54,reg_file.490.AIM.279,reg_file.505.AIM.149,reg_file.505.AIM.217,reg_file.505.AIM.248,reg_file.505.AIM.55,reg_file.505.CSK.1,reg_file.505.SDL.1 | 10 mutants: 10 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -1637,8 +1571,8 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 51 | 3 | wrong_event | bus_err_count counts validated writes (integrity_OK) instead of failed transactions (txn_abort) | killed | a_bus_err_moves_only_on_abort, a_bus_err_counts_one, write_scratch_read_back, bad_crc_write_rejected +6 |
 | 52 | 3 | field | HICCUP_0 and HICCUP_1 readbacks return each other's byte of hiccup_base | killed | thresholds_reset_defaults, scratch_through_model +6 |
 | 53 | 3 | field | CLEAN_RUN_1 and CLEAN_RUN_2 readbacks return each other's byte of clean_run_target | killed | thresholds_reset_defaults, scratch_through_model +6 |
-| 54 | 3 | boundary | An under-range hiccup base saturates to the default cool-down instead of the minimum | survived |  |
-| 55 | 3 | boundary | An under-range clean-run target saturates to the default instead of the minimum | survived |  |
+| 54 | 3 | boundary | An under-range hiccup base saturates to the default cool-down instead of the minimum | killed | status_flags_in_long_writes, key_and_control_flags_third_pass +3 |
+| 55 | 3 | boundary | An under-range clean-run target saturates to the default instead of the minimum | killed | status_flags_in_long_writes, key_and_control_flags_third_pass +3 |
 | 56 | 3 | boundary | A too-small MAX_ON write saturates to the maximum duty ceiling instead of the minimum | killed | threshold_writes_through_model, random_walk |
 | 57 | 3 | field | off_change compares only the low two bytes of clean_run_target | survived |  |
 | 58 | 3 | wrong_event | Watchdog proof-of-life also accepted from an aborted (bad-CRC) write | killed | a_veto_mark_moves_only_on_write, watchdog_aborts_are_not_proof_of_life |
@@ -1732,7 +1666,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 146 | 8 | boundary | A zero TRIP_RUN write saturates to the window depth instead of 1 | killed | random_walk |
 | 147 | 8 | boundary | A zero TRIP_SS write saturates to the soft-start window depth instead of 1 | killed | random_walk |
 | 148 | 8 | boundary | An over-range CYC_PER_STEP write saturates to 1 (fastest ramp) instead of the maximum step length | killed | threshold_writes_through_model, random_walk |
-| 149 | 8 | boundary | The clean-run lower clamp only catches a zero write, so values between 1 and the minimum pass through | survived |  |
+| 149 | 8 | boundary | The clean-run lower clamp only catches a zero write, so values between 1 and the minimum pass through | killed | a_thresholds_in_safe_range, threshold_clamp_regions, threshold_clamp_mid_regions |
 | 150 | 8 | missing_case | The partial multi-byte clean_run_target rule is only enforced outside S_OFF | killed | a_write_rejected_matches_decision, a_rejected_commit_changes_nothing, random_walk +1 |
 | 151 | 9 | priority | With a disable armed, a CONTROL write that has bit 0 set is treated as the armed disable instead of as an enable request | killed | a_pending_disable_needs_key, control_writes_through_model, random_walk |
 | 152 | 9 | reset_init | trip_run resets to the soft-start default threshold instead of the run default | killed | a_reset_values, a_thresholds_in_safe_range, idle_bus_after_reset, read_identity_register +6 |
@@ -1799,8 +1733,8 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 213 | 16 | boundary | An over-range TRIP_RUN write saturates to 1 instead of the window depth | killed | threshold_writes_through_model, random_walk |
 | 214 | 16 | boundary | An over-range TRIP_SS write saturates to 1 instead of the soft-start window depth | killed | threshold_writes_through_model, random_walk |
 | 215 | 16 | boundary | An over-range clean-run target saturates to the minimum length instead of the counter maximum | killed | threshold_writes_through_model |
-| 216 | 16 | boundary | An under-range hiccup base saturates to the maximum cool-down instead of the minimum | survived |  |
-| 217 | 16 | boundary | An under-range clean-run target saturates to the counter maximum instead of the minimum | survived |  |
+| 216 | 16 | boundary | An under-range hiccup base saturates to the maximum cool-down instead of the minimum | killed | status_flags_in_long_writes, key_and_control_flags_third_pass +3 |
+| 217 | 16 | boundary | An under-range clean-run target saturates to the counter maximum instead of the minimum | killed | status_flags_in_long_writes, key_and_control_flags_third_pass +3 |
 | 218 | 16 | boundary | bus_err_count saturation tested on the low 15 bits, so it freezes at 0x7FFF | killed | a_bus_err_counts_one, bus_error_counter_full_range |
 | 219 | 16 | reset_init | The CYC_PER_STEP dirty bit is not cleared at a transaction boundary, so a staged ramp step survives into later transactions | killed | a_no_state_survives_transaction, threshold_writes_through_model, bank_writeback_while_running +1 |
 | 220 | 17 | field | hiccup_base completeness check looks at the CLEAN_RUN dirty bits instead of the HICCUP dirty bits | killed | a_write_rejected_matches_decision, threshold_writes_through_model, random_walk |
@@ -1831,8 +1765,8 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 245 | 19 | field | PREV_PERIOD and FCOUNT_SS telemetry sources swapped at their addresses (non-adjacent pair) | killed | telemetry_through_model, random_walk |
 | 246 | 19 | field | STRIKE_LEVEL and DUTY_COUNT telemetry sources swapped at their addresses | killed | telemetry_through_model, random_walk |
 | 247 | 19 | reset_init | A watchdog release of the veto also restarts the shared arm-expiry timer | killed | a_wd_release_keeps_arm_timer, watchdog_expires_with_key_armed |
-| 248 | 20 | boundary | The clean-run lower clamp tests against the default length instead of the minimum, so any target below the default is forced to the minimum | survived |  |
-| 249 | 20 | boundary | The hiccup lower clamp tests against the default cool-down instead of the minimum, so every base below the default collapses to the minimum | survived |  |
+| 248 | 20 | boundary | The clean-run lower clamp tests against the default length instead of the minimum, so any target below the default is forced to the minimum | killed | threshold_clamp_regions, threshold_clamp_mid_regions |
+| 249 | 20 | boundary | The hiccup lower clamp tests against the default cool-down instead of the minimum, so every base below the default collapses to the minimum | killed | threshold_clamp_regions, threshold_clamp_mid_regions |
 | 250 | 20 | boundary | The ramp step upper clamp tests against the default step length instead of the maximum, jumping to the maximum for anything above the default | killed | threshold_writes_through_model |
 | 251 | 20 | field | The TIME_1 first-byte bypass returns the live low byte of the millisecond counter instead of its middle byte | killed | a_time1_first_byte_live, time_first_byte_live_counter, time_2_first_byte_live_counter |
 | 252 | 20 | other | A SCRATCH write also cancels a pending CONTROL enable/disable intent staged earlier in the same transaction | survived |  |
@@ -1862,7 +1796,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 276 | 23 | missing_case | MAX_STRIKES is committed only in S_OFF, though the live thresholds may change in any state | killed | threshold_writes_through_model, random_walk |
 | 277 | 23 | other | S_OFF-only registers are treated as changeable when the host has disabled the converter (spi_enable low) instead of when the supervisor is in S_OFF | killed | a_write_rejected_matches_decision, threshold_writes_through_model, bank_writeback_while_running +1 |
 | 278 | 23 | priority | A disable key written on the same clock the arm-expiry timer saturates loses to the expiry instead of winning | survived |  |
-| 279 | 23 | boundary | The hiccup upper clamp tests against the default cool-down instead of the maximum, so any base above the default is forced up to the maximum | survived |  |
+| 279 | 23 | boundary | The hiccup upper clamp tests against the default cool-down instead of the maximum, so any base above the default is forced up to the maximum | killed | threshold_clamp_regions, threshold_clamp_mid_regions |
 | 280 | 23 | boundary | The clean-run upper clamp tests against the default length instead of the counter maximum, so every target above the default jumps to the counter maximum | survived |  |
 | 281 | 23 | boundary | The TRIP_SS over-range test uses the run-window depth as the limit while still saturating to the soft-start depth | killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | 282 | 24 | field | STRIKE_LEVEL and PREV_PERIOD telemetry sources are read from each other's addresses (non-adjacent pair) | killed | telemetry_through_model, random_walk |
@@ -2335,9 +2269,9 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.473.SDL.1` | delete 'clamp_cyc_step = CYC_STEP_W'(CYCLES_PER_STEP_MAX);' | 35:killed | a_thresholds_in_safe_range, threshold_writes_through_model, random_walk |
 | `reg_file.474.SDL.1` | delete 'clamp_cyc_step = input_cyc_step[CYC_STEP_W-1:0];' | 35:killed | a_thresholds_in_safe_range, a_off_only_registers, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.489.AIM.154` | The hiccup lower clamp only catches a zero write, so values between 1 and the minimum pass through unclamped | 35:killed | a_thresholds_in_safe_range, random_walk |
-| `reg_file.489.AIM.216` | An under-range hiccup base saturates to the maximum cool-down instead of the minimum | 35:survived |  |
-| `reg_file.489.AIM.249` | The hiccup lower clamp tests against the default cool-down instead of the minimum, so every base below the default collapses to the minimum | 35:survived |  |
-| `reg_file.489.AIM.54` | An under-range hiccup base saturates to the default cool-down instead of the minimum | 35:survived |  |
+| `reg_file.489.AIM.216` | An under-range hiccup base saturates to the maximum cool-down instead of the minimum | 35:survived 105:killed | status_flags_in_long_writes, key_and_control_flags_third_pass +3 |
+| `reg_file.489.AIM.249` | The hiccup lower clamp tests against the default cool-down instead of the minimum, so every base below the default collapses to the minimum | 35:survived 105:killed | threshold_clamp_regions, threshold_clamp_mid_regions |
+| `reg_file.489.AIM.54` | An under-range hiccup base saturates to the default cool-down instead of the minimum | 35:survived 105:killed | status_flags_in_long_writes, key_and_control_flags_third_pass +3 |
 | `reg_file.489.CND.1` | if (input_hiccup < 24'(HICCUP_BASE_MIN_CLKS)) -> if (!(...)) | 35:killed | a_off_only_registers, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.489.CSK.1` | if (input_hiccup < 24'(HICCUP_BASE_MIN_CLKS)) -> if (1'b0): never taken | 35:killed | a_thresholds_in_safe_range, random_walk |
 | `reg_file.489.CSK.2` | if (input_hiccup < 24'(HICCUP_BASE_MIN_CLKS)) -> if (1'b1): always taken | 35:killed | a_off_only_registers, threshold_writes_through_model, bank_writeback_while_running +1 |
@@ -2345,7 +2279,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.489.ROR.2` | < -> > | 35:killed | a_off_only_registers, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.489.SDL.1` | delete 'clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MIN_CLKS);' | 35:killed | a_thresholds_in_safe_range, random_walk |
 | `reg_file.490.AIM.153` | An over-range hiccup base saturates to the default cool-down instead of the maximum | 35:killed | threshold_writes_through_model, random_walk |
-| `reg_file.490.AIM.279` | The hiccup upper clamp tests against the default cool-down instead of the maximum, so any base above the default is forced up to the maximum | 35:survived |  |
+| `reg_file.490.AIM.279` | The hiccup upper clamp tests against the default cool-down instead of the maximum, so any base above the default is forced up to the maximum | 35:survived 105:killed | threshold_clamp_regions, threshold_clamp_mid_regions |
 | `reg_file.490.AIM.336` | An over-range hiccup base saturates one clock below the maximum cool-down | 35:killed | threshold_writes_through_model, random_walk |
 | `reg_file.490.AIM.47` | An over-range hiccup base saturates to the minimum cool-down instead of the maximum | 35:killed | threshold_writes_through_model, random_walk |
 | `reg_file.490.CND.1` | if (input_hiccup > 24'(HICCUP_BASE_MAX_CLKS)) -> if (!(...)) | 35:killed | a_off_only_registers, threshold_writes_through_model, bank_writeback_while_running +1 |
@@ -2356,16 +2290,16 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.490.ROR.2` | > -> >= | 35:survived |  |
 | `reg_file.490.SDL.1` | delete 'clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MAX_CLKS);' | 35:killed | a_thresholds_in_safe_range, threshold_writes_through_model, random_walk |
 | `reg_file.491.SDL.1` | delete 'clamp_hiccup = input_hiccup[HICCUP_BASE_W-1:0];' | 35:killed | a_thresholds_in_safe_range, a_off_only_registers, threshold_writes_through_model, bank_writeback_while_running +1 |
-| `reg_file.505.AIM.149` | The clean-run lower clamp only catches a zero write, so values between 1 and the minimum pass through | 35:survived |  |
-| `reg_file.505.AIM.217` | An under-range clean-run target saturates to the counter maximum instead of the minimum | 35:survived |  |
-| `reg_file.505.AIM.248` | The clean-run lower clamp tests against the default length instead of the minimum, so any target below the default is forced to the minimum | 35:survived |  |
-| `reg_file.505.AIM.55` | An under-range clean-run target saturates to the default instead of the minimum | 35:survived |  |
+| `reg_file.505.AIM.149` | The clean-run lower clamp only catches a zero write, so values between 1 and the minimum pass through | 35:survived 105:killed | a_thresholds_in_safe_range, threshold_clamp_regions, threshold_clamp_mid_regions |
+| `reg_file.505.AIM.217` | An under-range clean-run target saturates to the counter maximum instead of the minimum | 35:survived 105:killed | status_flags_in_long_writes, key_and_control_flags_third_pass +3 |
+| `reg_file.505.AIM.248` | The clean-run lower clamp tests against the default length instead of the minimum, so any target below the default is forced to the minimum | 35:survived 105:killed | threshold_clamp_regions, threshold_clamp_mid_regions |
+| `reg_file.505.AIM.55` | An under-range clean-run target saturates to the default instead of the minimum | 35:survived 105:killed | status_flags_in_long_writes, key_and_control_flags_third_pass +3 |
 | `reg_file.505.CND.1` | if (raw < 24'(CLEAN_RUN_MIN_CYCLES)) -> if (!(...)) | 35:killed | a_off_only_registers, threshold_writes_through_model, bank_writeback_while_running +1 |
-| `reg_file.505.CSK.1` | if (raw < 24'(CLEAN_RUN_MIN_CYCLES)) -> if (1'b0): never taken | 35:survived |  |
+| `reg_file.505.CSK.1` | if (raw < 24'(CLEAN_RUN_MIN_CYCLES)) -> if (1'b0): never taken | 35:survived 105:killed | a_thresholds_in_safe_range, status_flags_in_long_writes, key_and_control_flags_third_pass +3 |
 | `reg_file.505.CSK.2` | if (raw < 24'(CLEAN_RUN_MIN_CYCLES)) -> if (1'b1): always taken | 35:killed | a_off_only_registers, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.505.ROR.1` | < -> <= | 35:survived |  |
 | `reg_file.505.ROR.2` | < -> > | 35:killed | a_off_only_registers, threshold_writes_through_model, bank_writeback_while_running +1 |
-| `reg_file.505.SDL.1` | delete 'clamp_clean_run = CLEAN_RUN_W'(CLEAN_RUN_MIN_CYCLES);' | 35:survived |  |
+| `reg_file.505.SDL.1` | delete 'clamp_clean_run = CLEAN_RUN_W'(CLEAN_RUN_MIN_CYCLES);' | 35:survived 105:killed | a_thresholds_in_safe_range, status_flags_in_long_writes, key_and_control_flags_third_pass +3 |
 | `reg_file.506.AIM.192` | The clean-run upper clamp saturates at half the counter range (one bit narrower) instead of the full counter maximum | 35:killed | a_off_only_registers, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.506.AIM.215` | An over-range clean-run target saturates to the minimum length instead of the counter maximum | 35:killed | threshold_writes_through_model |
 | `reg_file.506.AIM.280` | The clean-run upper clamp tests against the default length instead of the counter maximum, so every target above the default jumps to the counter maximum | 35:survived |  |
