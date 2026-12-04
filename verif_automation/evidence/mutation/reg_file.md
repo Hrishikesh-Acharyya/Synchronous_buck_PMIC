@@ -6,13 +6,13 @@
 
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| mechanical | 1174 | 834 | 229 | 11 | 0 | 100 | 0 | 0 | 91.5% |
-| AI-written | 368 | 272 | 0 | 0 | 0 | 96 | 0 | 0 | 73.9% |
-| all | 1542 | 1106 | 229 | 11 | 0 | 196 | 0 | 0 | 87.3% |
+| mechanical | 1174 | 838 | 229 | 11 | 0 | 96 | 0 | 0 | 91.8% |
+| AI-written | 368 | 277 | 0 | 0 | 0 | 91 | 0 | 0 | 75.3% |
+| all | 1542 | 1115 | 229 | 11 | 0 | 187 | 0 | 0 | 87.9% |
 
-Survivors: 196 - 77 decided equivalent, 0 accepted, 119 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 91.9%.
+Survivors: 187 - 77 decided equivalent, 0 accepted, 110 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 92.5%.
 
-## Survivors (196)
+## Survivors (187)
 
 ### `reg_file.260.AIM.316` - The fault record is not cleared when 0x20 is the first byte of its read transaction, so a one-byte read of 0x20 alone no longer clears it
 
@@ -174,41 +174,6 @@ Survivors: 196 - 77 decided equivalent, 0 accepted, 119 a gap still to close, **
 - after: `if      (raw <= 24'(CLEAN_RUN_MIN_CYCLES))  clamp_clean_run = CLEAN_RUN_W'(CLEAN_RUN_MIN_CYCLES);`
 - AI judgement (step 36): **equivalent**, high confidence - The only new case is raw == MIN, where line 505 gives MIN, identical to the passthrough at 507.
 - designer's decision (step 42): **equivalent** - the changed comparison only adds the boundary value itself, which the clamp maps to the same value as the pass-through
-
-### `reg_file.506.AIM.280` - The clean-run upper clamp tests against the default length instead of the counter maximum, so every target above the default jumps to the counter maximum
-
-- before: `else if (raw > 24'((2**CLEAN_RUN_W)-1))    clamp_clean_run = CLEAN_RUN_W'((2**CLEAN_RUN_W)-1);`
-- after: `else if (raw > 24'(CLEAN_RUN_CYCLES))      clamp_clean_run = CLEAN_RUN_W'((2**CLEAN_RUN_W)-1);`
-- AI judgement (step 36): **plausible**, high confidence - Raw values between CLEAN_RUN_CYCLES and 2^W-1 would jump to the counter max at line 506 instead of passing through.
-- designer's decision (step 43): **gap** - threshold clamps are not checked at every region: a write of 0, values between the minimum and the default, between the default and the maximum, and a CLEAN_RUN raw value above the counter maximum, each read back
-
-### `reg_file.506.AOR.1` - - -> +
-
-- before: `else if (raw > 24'((2**CLEAN_RUN_W)-1))    clamp_clean_run = CLEAN_RUN_W'((2**CLEAN_RUN_W)-1);`
-- after: `else if (raw > 24'((2**CLEAN_RUN_W)+1))    clamp_clean_run = CLEAN_RUN_W'((2**CLEAN_RUN_W)-1);`
-- AI judgement (step 36): **plausible**, high confidence - Threshold becomes 2^W+1: raw == 2^W or 2^W+1 would truncate (to 0/1) instead of saturating.
-- designer's decision (step 43): **gap** - threshold clamps are not checked at every region: a write of 0, values between the minimum and the default, between the default and the maximum, and a CLEAN_RUN raw value above the counter maximum, each read back
-
-### `reg_file.506.CSK.1` - if (raw > 24'((2**CLEAN_RUN_W)-1)) -> if (1'b0): never taken
-
-- before: `else if (raw > 24'((2**CLEAN_RUN_W)-1))    clamp_clean_run = CLEAN_RUN_W'((2**CLEAN_RUN_W)-1);`
-- after: `else if (1'b0)    clamp_clean_run = CLEAN_RUN_W'((2**CLEAN_RUN_W)-1);`
-- AI judgement (step 36): **plausible**, high confidence - Raw above 2^W-1 (24-bit raw can exceed it) would truncate at line 507 instead of saturating.
-- designer's decision (step 43): **gap** - threshold clamps are not checked at every region: a write of 0, values between the minimum and the default, between the default and the maximum, and a CLEAN_RUN raw value above the counter maximum, each read back
-
-### `reg_file.506.CST.2` - 2 -> 3
-
-- before: `else if (raw > 24'((2**CLEAN_RUN_W)-1))    clamp_clean_run = CLEAN_RUN_W'((2**CLEAN_RUN_W)-1);`
-- after: `else if (raw > 24'((3**CLEAN_RUN_W)-1))    clamp_clean_run = CLEAN_RUN_W'((2**CLEAN_RUN_W)-1);`
-- AI judgement (step 36): **plausible**, high confidence - The threshold becomes 3^W-1, far higher, so raws in (2^W-1, 3^W-1] would truncate instead of saturating.
-- designer's decision (step 43): **gap** - threshold clamps are not checked at every region: a write of 0, values between the minimum and the default, between the default and the maximum, and a CLEAN_RUN raw value above the counter maximum, each read back
-
-### `reg_file.506.CST.3` - 1 -> 0
-
-- before: `else if (raw > 24'((2**CLEAN_RUN_W)-1))    clamp_clean_run = CLEAN_RUN_W'((2**CLEAN_RUN_W)-1);`
-- after: `else if (raw > 24'((2**CLEAN_RUN_W)-0))    clamp_clean_run = CLEAN_RUN_W'((2**CLEAN_RUN_W)-1);`
-- AI judgement (step 36): **plausible**, high confidence - Threshold becomes 2^W: raw == 2^W is no longer clamped and truncates to 0 instead of saturating.
-- designer's decision (step 43): **gap** - threshold clamps are not checked at every region: a write of 0, values between the minimum and the default, between the default and the maximum, and a CLEAN_RUN raw value above the counter maximum, each read back
 
 ### `reg_file.506.CST.4` - 1 -> 2
 
@@ -551,34 +516,6 @@ Survivors: 196 - 77 decided equivalent, 0 accepted, 119 a gap still to close, **
 - before: `else if (txn_abort || integrity_OK) begin`
 - after: `else if ((txn_abort || integrity_OK) && !wr_en) begin`
 - AI judgement (step 36): **plausible**, medium confidence - If wr_en coincides with txn_abort/integrity_OK, the dirty clear at 638 is skipped and the write at 642 proceeds, so stale dirty bits survive into the next transaction.
-- designer's decision (step 46): **gap** - threshold staging and commit not checked per register: a transaction writing one threshold alone, bytes 1 or 2 of a multi-byte register alone, keyless or unchanged write-backs, a value that clamps to the live one, a change in the top byte only outside S_OFF, and a write strobe on the end-of-transaction clock
-
-### `reg_file.656.AIM.295` - A TRIP_SS write also marks the TRIP_RUN dirty bit, so TRIP_RUN commits from a stale temp
-
-- before: `temp_dirty[1] <= 1'b1;`
-- after: `temp_dirty[1:0] <= 2'b11;`
-- AI judgement (step 36): **plausible**, high confidence - A TRIP_SS write also sets dirty[0], so TRIP_RUN commits (line 868) from a stale temp_trip_run, changing trip_run readback.
-- designer's decision (step 46): **gap** - threshold staging and commit not checked per register: a transaction writing one threshold alone, bytes 1 or 2 of a multi-byte register alone, keyless or unchanged write-backs, a value that clamps to the live one, a change in the top byte only outside S_OFF, and a write strobe on the end-of-transaction clock
-
-### `reg_file.670.AIM.296` - A MAX_ON write also marks the MAX_STRIKES dirty bit, so MAX_STRIKES commits from a stale temp
-
-- before: `temp_dirty[3] <= 1'b1;`
-- after: `temp_dirty[3:2] <= 2'b11;`
-- AI judgement (step 36): **plausible**, high confidence - A MAX_ON write also sets dirty[2], so max_strikes commits (line 870) from a stale temp_max_strk.
-- designer's decision (step 46): **gap** - threshold staging and commit not checked per register: a transaction writing one threshold alone, bytes 1 or 2 of a multi-byte register alone, keyless or unchanged write-backs, a value that clamps to the live one, a change in the top byte only outside S_OFF, and a write strobe on the end-of-transaction clock
-
-### `reg_file.684.AIM.298` - A HICCUP_1 write also marks the HICCUP_0 dirty bit, so a transaction missing byte 0 looks complete
-
-- before: `temp_dirty[5] <= 1'b1;`
-- after: `temp_dirty[5:4] <= 2'b11;`
-- AI judgement (step 36): **plausible**, high confidence - HICCUP_1 write also sets dirty[4], so a transaction missing byte 0 passes hiccup_all (742) and commits a mixed value instead of being rejected.
-- designer's decision (step 46): **gap** - threshold staging and commit not checked per register: a transaction writing one threshold alone, bytes 1 or 2 of a multi-byte register alone, keyless or unchanged write-backs, a value that clamps to the live one, a change in the top byte only outside S_OFF, and a write strobe on the end-of-transaction clock
-
-### `reg_file.698.AIM.297` - A CYC_PER_STEP write also marks the HICCUP_2 dirty bit, making hiccup_base look partially written
-
-- before: `temp_dirty[7] <= 1'b1;`
-- after: `temp_dirty[7:6] <= 2'b11;`
-- AI judgement (step 36): **plausible**, high confidence - CYC_PER_STEP write also sets dirty[6], making hiccup_any true with hiccup_all false, so threshold_reject at 804 fires and write_rejected/commit behaviour changes.
 - designer's decision (step 46): **gap** - threshold staging and commit not checked per register: a transaction writing one threshold alone, bytes 1 or 2 of a multi-byte register alone, keyless or unchanged write-backs, a value that clamps to the live one, a change in the top byte only outside S_OFF, and a write strobe on the end-of-transaction clock
 
 ### `reg_file.742.AIM.76` - The hiccup_base completeness check ignores byte 0 (HICCUP_0), so only the upper two bytes need to be written
@@ -1511,6 +1448,10 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 103 | 2026-12-04 08:29 | eb9a0f1 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-04_082001_close_gaps: killed reg_file.489.AIM.216, reg_file.489.AIM.249, reg_file.489.AIM.54, reg_file.490.AIM.279, reg_file.505.AIM.149, reg_file.505.AIM.217, reg_file.505.AIM.248, reg_file.505.AIM.55, reg_file.505.CSK.1, reg_file.505.SDL.1; still alive none |
 | 104 | 2026-12-04 08:29 | eb9a0f1 + | designer promoted the new checkers | scratch run 2026-12-04_082001_close_gaps: tb/telemetry/host_if/test_host_if.py |
 | 105 | 2026-12-04 08:36 | eb9a0f1 + | mutation run - ids reg_file.489.AIM.216,reg_file.489.AIM.249,reg_file.489.AIM.54,reg_file.490.AIM.279,reg_file.505.AIM.149,reg_file.505.AIM.217,reg_file.505.AIM.248,reg_file.505.AIM.55,reg_file.505.CSK.1,reg_file.505.SDL.1 | 10 mutants: 10 killed; score 100.0% |
+| 106 | 2026-12-04 08:44 | 1ebf172 | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-04_083704_close_gaps: 2 gap groups, 2 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-04_close_gaps_11` |
+| 107 | 2026-12-04 08:52 | 1ebf172 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-04_083704_close_gaps: killed reg_file.506.AIM.280, reg_file.506.CSK.1, reg_file.506.CST.2, reg_file.506.AOR.1, reg_file.506.CST.3, reg_file.656.AIM.295, reg_file.670.AIM.296, reg_file.684.AIM.298, reg_file.698.AIM.297; still alive reg_file.636.AIM.226 |
+| 108 | 2026-12-04 08:52 | 1ebf172 + | designer promoted the new checkers | scratch run 2026-12-04_083704_close_gaps: sva/telemetry/reg_file_sva.sv, tb/telemetry/host_if/test_host_if.py |
+| 109 | 2026-12-04 09:01 | 1ebf172 + | mutation run - ids reg_file.506.AIM.280,reg_file.506.CSK.1,reg_file.506.CST.2,reg_file.506.AOR.1,reg_file.506.CST.3,reg_file.656.AIM.295,reg_file.670.AIM.296,reg_file.684.AIM.298,reg_file.698.AIM.297 | 9 mutants: 9 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -1797,7 +1738,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 277 | 23 | other | S_OFF-only registers are treated as changeable when the host has disabled the converter (spi_enable low) instead of when the supervisor is in S_OFF | killed | a_write_rejected_matches_decision, threshold_writes_through_model, bank_writeback_while_running +1 |
 | 278 | 23 | priority | A disable key written on the same clock the arm-expiry timer saturates loses to the expiry instead of winning | survived |  |
 | 279 | 23 | boundary | The hiccup upper clamp tests against the default cool-down instead of the maximum, so any base above the default is forced up to the maximum | killed | threshold_clamp_regions, threshold_clamp_mid_regions |
-| 280 | 23 | boundary | The clean-run upper clamp tests against the default length instead of the counter maximum, so every target above the default jumps to the counter maximum | survived |  |
+| 280 | 23 | boundary | The clean-run upper clamp tests against the default length instead of the counter maximum, so every target above the default jumps to the counter maximum | killed | a_clean_run_clamped, threshold_clamp_regions, threshold_clamp_mid_regions |
 | 281 | 23 | boundary | The TRIP_SS over-range test uses the run-window depth as the limit while still saturating to the soft-start depth | killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | 282 | 24 | field | STRIKE_LEVEL and PREV_PERIOD telemetry sources are read from each other's addresses (non-adjacent pair) | killed | telemetry_through_model, random_walk |
 | 283 | 24 | field | DUTY_COUNT and FCOUNT_SS telemetry sources swapped at their addresses (non-adjacent pair) | killed | telemetry_through_model, random_walk |
@@ -1812,10 +1753,10 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 292 | 25 | priority | A WRITE_KEY write landing on the same clock as the end-of-transaction clear wins over the clear, so the unlock survives the transaction that should consume it | survived |  |
 | 293 | 25 | priority | The host-disable key cannot be armed while the threshold unlock is already armed in the same transaction | survived |  |
 | 294 | 25 | priority | The threshold unlock key cannot be armed while the host-disable key is already armed in the same transaction | survived |  |
-| 295 | 25 | field | A TRIP_SS write also marks the TRIP_RUN dirty bit, so TRIP_RUN commits from a stale temp | survived |  |
-| 296 | 25 | field | A MAX_ON write also marks the MAX_STRIKES dirty bit, so MAX_STRIKES commits from a stale temp | survived |  |
-| 297 | 25 | field | A CYC_PER_STEP write also marks the HICCUP_2 dirty bit, making hiccup_base look partially written | survived |  |
-| 298 | 25 | field | A HICCUP_1 write also marks the HICCUP_0 dirty bit, so a transaction missing byte 0 looks complete | survived |  |
+| 295 | 25 | field | A TRIP_SS write also marks the TRIP_RUN dirty bit, so TRIP_RUN commits from a stale temp | killed | a_dirty_is_what_was_written, single_register_writes |
+| 296 | 25 | field | A MAX_ON write also marks the MAX_STRIKES dirty bit, so MAX_STRIKES commits from a stale temp | killed | a_dirty_is_what_was_written, single_register_writes |
+| 297 | 25 | field | A CYC_PER_STEP write also marks the HICCUP_2 dirty bit, making hiccup_base look partially written | killed | a_dirty_is_what_was_written, single_register_writes |
+| 298 | 25 | field | A HICCUP_1 write also marks the HICCUP_0 dirty bit, so a transaction missing byte 0 looks complete | killed | a_dirty_is_what_was_written, single_register_writes |
 | 299 | 26 | field | CYC_PER_STEP and CLEAN_RUN_0 writes are staged into each other's temp register while their dirty bits stay put | killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | 300 | 26 | wrong_event | TRIP_SS write sets the MAX_STRIKES dirty bit and a MAX_STRIKES write sets the TRIP_SS dirty bit, while values go to the right temp registers | killed | random_walk |
 | 301 | 26 | field | HICCUP_2 and CYC_PER_STEP writes set each other's dirty bit, so hiccup_base never looks fully written | killed | random_walk |
@@ -2302,16 +2243,16 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.505.SDL.1` | delete 'clamp_clean_run = CLEAN_RUN_W'(CLEAN_RUN_MIN_CYCLES);' | 35:survived 105:killed | a_thresholds_in_safe_range, status_flags_in_long_writes, key_and_control_flags_third_pass +3 |
 | `reg_file.506.AIM.192` | The clean-run upper clamp saturates at half the counter range (one bit narrower) instead of the full counter maximum | 35:killed | a_off_only_registers, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.506.AIM.215` | An over-range clean-run target saturates to the minimum length instead of the counter maximum | 35:killed | threshold_writes_through_model |
-| `reg_file.506.AIM.280` | The clean-run upper clamp tests against the default length instead of the counter maximum, so every target above the default jumps to the counter maximum | 35:survived |  |
+| `reg_file.506.AIM.280` | The clean-run upper clamp tests against the default length instead of the counter maximum, so every target above the default jumps to the counter maximum | 35:survived 109:killed | a_clean_run_clamped, threshold_clamp_regions, threshold_clamp_mid_regions |
 | `reg_file.506.AIM.79` | An over-range clean-run target saturates to the default length instead of the counter maximum | 35:killed | threshold_writes_through_model |
-| `reg_file.506.AOR.1` | - -> + | 35:survived |  |
+| `reg_file.506.AOR.1` | - -> + | 35:survived 109:killed | a_thresholds_in_safe_range, a_clean_run_clamped, threshold_clamp_regions, threshold_clamp_mid_regions |
 | `reg_file.506.AOR.2` | - -> + | 35:killed | a_thresholds_in_safe_range, threshold_writes_through_model, random_walk |
 | `reg_file.506.CND.1` | if (raw > 24'((2**CLEAN_RUN_W)-1)) -> if (!(...)) | 35:killed | a_off_only_registers, bank_writeback_while_running, random_walk |
-| `reg_file.506.CSK.1` | if (raw > 24'((2**CLEAN_RUN_W)-1)) -> if (1'b0): never taken | 35:survived |  |
+| `reg_file.506.CSK.1` | if (raw > 24'((2**CLEAN_RUN_W)-1)) -> if (1'b0): never taken | 35:survived 109:killed | a_clean_run_clamped, a_thresholds_in_safe_range, random_walk, threshold_clamp_regions +1 |
 | `reg_file.506.CSK.2` | if (raw > 24'((2**CLEAN_RUN_W)-1)) -> if (1'b1): always taken | 35:killed | a_off_only_registers, bank_writeback_while_running, random_walk |
 | `reg_file.506.CST.1` | 2 -> 1 | 35:killed | a_off_only_registers, bank_writeback_while_running, random_walk |
-| `reg_file.506.CST.2` | 2 -> 3 | 35:survived |  |
-| `reg_file.506.CST.3` | 1 -> 0 | 35:survived |  |
+| `reg_file.506.CST.2` | 2 -> 3 | 35:survived 109:killed | a_clean_run_clamped, a_thresholds_in_safe_range, random_walk, threshold_clamp_regions +1 |
+| `reg_file.506.CST.3` | 1 -> 0 | 35:survived 109:killed | a_thresholds_in_safe_range, a_clean_run_clamped, threshold_clamp_regions, threshold_clamp_mid_regions |
 | `reg_file.506.CST.4` | 1 -> 2 | 35:survived |  |
 | `reg_file.506.CST.5` | 2 -> 1 | 35:killed | a_thresholds_in_safe_range, threshold_writes_through_model, random_walk |
 | `reg_file.506.CST.6` | 2 -> 3 | 35:killed | threshold_writes_through_model |
@@ -2746,7 +2687,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.655.STK.1` | temp_trip_ss stuck at all-zeros (was 'wdata') | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.655.STK.2` | temp_trip_ss stuck at all-ones (was 'wdata') | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.655.VNG.1` | temp_trip_ss inverted (was 'wdata') | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
-| `reg_file.656.AIM.295` | A TRIP_SS write also marks the TRIP_RUN dirty bit, so TRIP_RUN commits from a stale temp | 35:survived |  |
+| `reg_file.656.AIM.295` | A TRIP_SS write also marks the TRIP_RUN dirty bit, so TRIP_RUN commits from a stale temp | 35:survived 109:killed | a_dirty_is_what_was_written, single_register_writes |
 | `reg_file.656.AIM.300` | TRIP_SS write sets the MAX_STRIKES dirty bit and a MAX_STRIKES write sets the TRIP_SS dirty bit, while values go to the right temp registers | 35:killed | random_walk |
 | `reg_file.656.BSL.1` | temp_dirty[1] -> [0] | 35:killed | threshold_writes_through_model, random_walk |
 | `reg_file.656.BSL.2` | temp_dirty[1] -> [2] | 35:killed | threshold_writes_through_model, random_walk |
@@ -2774,7 +2715,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.669.STK.1` | temp_max_on stuck at all-zeros (was 'wdata') | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.669.STK.2` | temp_max_on stuck at all-ones (was 'wdata') | 35:killed | threshold_writes_through_model, random_walk |
 | `reg_file.669.VNG.1` | temp_max_on inverted (was 'wdata') | 35:killed | threshold_writes_through_model, random_walk |
-| `reg_file.670.AIM.296` | A MAX_ON write also marks the MAX_STRIKES dirty bit, so MAX_STRIKES commits from a stale temp | 35:survived |  |
+| `reg_file.670.AIM.296` | A MAX_ON write also marks the MAX_STRIKES dirty bit, so MAX_STRIKES commits from a stale temp | 35:survived 109:killed | a_dirty_is_what_was_written, single_register_writes |
 | `reg_file.670.BSL.1` | temp_dirty[3] -> [2] | 35:killed | threshold_writes_through_model, random_walk |
 | `reg_file.670.BSL.2` | temp_dirty[3] -> [4] | 35:killed | threshold_writes_through_model, random_walk |
 | `reg_file.670.CST.1` | 1'b1 -> 1'b0 | 35:killed | threshold_writes_through_model, random_walk |
@@ -2804,7 +2745,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.683.STK.1` | temp_hiccup_1 stuck at all-zeros (was 'wdata') | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.683.STK.2` | temp_hiccup_1 stuck at all-ones (was 'wdata') | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.683.VNG.1` | temp_hiccup_1 inverted (was 'wdata') | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
-| `reg_file.684.AIM.298` | A HICCUP_1 write also marks the HICCUP_0 dirty bit, so a transaction missing byte 0 looks complete | 35:survived |  |
+| `reg_file.684.AIM.298` | A HICCUP_1 write also marks the HICCUP_0 dirty bit, so a transaction missing byte 0 looks complete | 35:survived 109:killed | a_dirty_is_what_was_written, single_register_writes |
 | `reg_file.684.BSL.1` | temp_dirty[5] -> [4] | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.684.BSL.2` | temp_dirty[5] -> [6] | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.684.CST.1` | 1'b1 -> 1'b0 | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
@@ -2832,7 +2773,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.697.STK.2` | temp_cyc_step stuck at all-ones (was 'wdata') | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.697.VNG.1` | temp_cyc_step inverted (was 'wdata') | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.698.AIM.261` | A CYC_PER_STEP write marks the MAX_ON dirty bit instead of its own, so the staged ramp step is never committed | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
-| `reg_file.698.AIM.297` | A CYC_PER_STEP write also marks the HICCUP_2 dirty bit, making hiccup_base look partially written | 35:survived |  |
+| `reg_file.698.AIM.297` | A CYC_PER_STEP write also marks the HICCUP_2 dirty bit, making hiccup_base look partially written | 35:survived 109:killed | a_dirty_is_what_was_written, single_register_writes |
 | `reg_file.698.BSL.1` | temp_dirty[7] -> [6] | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.698.BSL.2` | temp_dirty[7] -> [8] | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.698.CST.1` | 1'b1 -> 1'b0 | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |

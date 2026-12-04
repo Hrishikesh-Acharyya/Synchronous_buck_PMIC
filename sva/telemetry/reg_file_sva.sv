@@ -1735,6 +1735,158 @@ c_wd_expired_on_disable_commit: cover property (@(posedge clk) disable iff (!rst
 ////////////////////////////////////////////////////////////////////////////////
 */
 
+// Gap closure: groups 1, 2 of the reg_file gap decisions
+
+// CHK_CLEAN_MIN / CHK_CLEAN_MAX: the clamp range of clean_run_target - the
+//                                 safe minimum and the largest value the
+//                                 counter width carries - at the staged
+//                                 value's 24-bit width
+localparam logic [23:0] CHK_CLEAN_MIN = 24'(CLEAN_RUN_MIN_CYCLES);
+localparam logic [23:0] CHK_CLEAN_MAX = 24'((2 ** CLEAN_RUN_W) - 1);
+
+// chk_clean_clamped: the staged raw clean-run value saturated to the range
+//                    [CHK_CLEAN_MIN, CHK_CLEAN_MAX], never rejected
+logic [23:0] chk_clean_clamped;
+
+assign chk_clean_clamped = (dut_temp_clean_full < CHK_CLEAN_MIN) ? CHK_CLEAN_MIN
+                         : (dut_temp_clean_full > CHK_CLEAN_MAX) ? CHK_CLEAN_MAX
+                         : dut_temp_clean_full;
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 1i (gap group 1, clean-run clamp):
+         An accepted commit of clean_run_target takes the staged raw value
+         saturated to its range: a raw value below the minimum (zero
+         included) reads back as the minimum, one above the counter maximum
+         as the counter maximum, and every value between is taken as written,
+         above the default as well as below it. The antecedent is the
+         contract's own accept decision (key held, S_OFF rule met, all three
+         bytes written), so a rejected or partial write is not judged here.
+         The covers need each region on its own, or a clamp that fails in one
+         region could not be told from one that does not.
+*/
+
+property p_clean_run_clamped;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && integrity_OK && chk_clean_all && !chk_reject)
+        |=> (24'(clean_run_target) == $past(chk_clean_clamped));
+
+endproperty
+
+a_clean_run_clamped: assert property (p_clean_run_clamped)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_clean_run_clamped: clean_run_target=%0d, staged raw %0d clamps to %0d",
+      clean_run_target, $past(dut_temp_clean_full), $past(chk_clean_clamped)));
+
+  end
+
+c_clean_commit_accepted:  cover property (@(posedge clk) disable iff (!rst_n)
+                            integrity_OK && chk_clean_all && !chk_reject);
+c_clean_commit_below_min: cover property (@(posedge clk) disable iff (!rst_n)
+                            integrity_OK && chk_clean_all && !chk_reject
+                            && (dut_temp_clean_full < CHK_CLEAN_MIN));
+c_clean_commit_low_mid:   cover property (@(posedge clk) disable iff (!rst_n)
+                            integrity_OK && chk_clean_all && !chk_reject
+                            && (dut_temp_clean_full > CHK_CLEAN_MIN)
+                            && (dut_temp_clean_full < 24'(CLEAN_RUN_CYCLES)));
+c_clean_commit_high_mid:  cover property (@(posedge clk) disable iff (!rst_n)
+                            integrity_OK && chk_clean_all && !chk_reject
+                            && (dut_temp_clean_full > 24'(CLEAN_RUN_CYCLES))
+                            && (dut_temp_clean_full < CHK_CLEAN_MAX));
+c_clean_commit_above_max: cover property (@(posedge clk) disable iff (!rst_n)
+                            integrity_OK && chk_clean_all && !chk_reject
+                            && (dut_temp_clean_full > CHK_CLEAN_MAX));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+// chk_staged: bit n is set once byte 0x50 + n of the threshold bank has been
+//             written in this transaction, cleared by the end of it. Rebuilt
+//             from the write strobe and the address alone: the order of the
+//             bits is the bank's address order, one bit per byte.
+logic [10:0] chk_staged;
+
+always_ff @(posedge clk) begin
+
+  /*
+  Purpose:
+  ---
+  Track which threshold-bank bytes (0x50-0x5A) the host has written in the
+  transaction in progress. A write strobe sets the bit of its own address
+  only; the end of the transaction (integrity_OK or txn_abort) clears all
+  of them, and wins over a write strobe on the same clock.
+  */
+
+  if (!rst_n) begin
+
+    chk_staged <= '0;
+
+  end else if (integrity_OK || txn_abort) begin
+
+    chk_staged <= '0;
+
+  end else if (wr_en) begin
+
+    for (int i = 0; i < 11; i++) begin
+
+      if (addr == (7'h50 + 7'(i))) chk_staged[i] <= 1'b1;
+
+    end
+
+  end
+
+end
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 2a (gap group 2, staging per register):
+         The dirty bits of the threshold bank are exactly the bytes the host
+         wrote: one bit per address 0x50-0x5A, set by a write strobe at that
+         address and by nothing else, cleared at the end of every transaction
+         even when a write strobe lands on that same clock. No temp may look
+         written because a neighbour was (TRIP_SS marking TRIP_RUN, MAX_ON
+         marking MAX_STRIKES, HICCUP_1 marking HICCUP_0, CYC_PER_STEP marking
+         HICCUP_2), and none may stay marked into the next transaction.
+         The existing rules read the dirty bits as the DUT holds them, so a
+         bit set by the wrong write cannot fail them; this one compares with
+         what was written. A write that reaches one register alone (keyless,
+         as a key cannot be carried past 0x50) shows the stray bit at once.
+         The covers need each of those single-register writes pending at the
+         end of the transaction. A write strobe on the end clock is covered
+         by the same assertion if the stimulus ever produces one; it has no
+         cover of its own because the bus may never line one up.
+*/
+
+property p_dirty_is_what_was_written;
+
+  @(posedge clk) disable iff (!rst_n)
+    (dut_temp_dirty == chk_staged);
+
+endproperty
+
+a_dirty_is_what_was_written: assert property (p_dirty_is_what_was_written)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_dirty_is_what_was_written: dirty bits %0b, bytes written %0b", dut_temp_dirty, chk_staged));
+
+  end
+
+c_staged_trip_ss_alone:     cover property (@(posedge clk) disable iff (!rst_n)
+                              (integrity_OK || txn_abort) && (chk_staged == 11'b000_0000_0010));
+c_staged_max_on_alone:      cover property (@(posedge clk) disable iff (!rst_n)
+                              (integrity_OK || txn_abort) && (chk_staged == 11'b000_0000_1000));
+c_staged_hiccup_1_alone:    cover property (@(posedge clk) disable iff (!rst_n)
+                              (integrity_OK || txn_abort) && (chk_staged == 11'b000_0010_0000));
+c_staged_cyc_step_alone:    cover property (@(posedge clk) disable iff (!rst_n)
+                              (integrity_OK || txn_abort) && (chk_staged == 11'b000_1000_0000));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
 endmodule
 
 `default_nettype wire

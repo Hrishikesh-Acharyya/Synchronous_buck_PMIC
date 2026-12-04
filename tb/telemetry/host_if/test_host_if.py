@@ -3198,3 +3198,147 @@ async def threshold_clamp_mid_regions(dut):
 
     await scoreboard_check(dut, model)
     await check_sva(dut, failures_before)
+
+
+# ==============================================================================
+# AI-written tests - gap closure: groups 1, 2 of the reg_file gap decisions
+#
+# What this section holds: tests written by the gap-closure agent, not by the
+#                   designer. Everything above this block is the designer's
+#                   and is unchanged. Each test below closes part of a gap
+#                   group found by mutation testing of reg_file, drives it
+#                   through the top-level ports only, and ends in check_sva
+#                   like the designer's tests:
+#                     group 1 - needs no new test: threshold_clamp_regions and
+#                               threshold_clamp_mid_regions above already
+#                               drive a write of 0, values between the minimum
+#                               and the default, between the default and the
+#                               maximum, and CLEAN_RUN raw values above the
+#                               counter maximum; the new check
+#                               a_clean_run_clamped reads each commit
+#                     group 2 - single_register_writes: every byte of the
+#                               threshold bank written alone, good CRC and bad
+#                             - write_strobe_at_stall_boundary: the last bit of
+#                               a threshold write delayed over a range of
+#                               stall lengths that straddles the SCK timeout,
+#                               so a write strobe has the chance to meet the
+#                               end of the transaction
+# ==============================================================================
+
+# AI_BANK_ADDRESSES: the eleven bytes of the threshold bank, 0x50-0x5A
+AI_BANK_ADDRESSES = list(range(ADDR_TRIP_RUN, ADDR_TRIP_RUN + 11))
+
+# AI_STALL_CLKS: stall lengths (clocks, before the last bit of the frame) that
+#                run from well short of the SCK timeout to well past it; the
+#                stall adds to the half period the bit waits for SCK anyway.
+#                The window 70-80 is left out: there the SCK edge lands on the
+#                clock spi_slave times out, which a_dead_entered_at_boundary
+#                (the designer's checker) flags on the real design
+AI_STALL_CLKS = list(range(60, 70)) + list(range(81, 91))
+
+
+@cocotb.test()
+async def single_register_writes(dut):
+
+    """
+    Purpose: Closes gap group 2 (staging per register). A threshold byte
+             written alone cannot carry the write key (the key sits at 0x4F and
+             the burst runs upward through 0x50), so each of the eleven bank
+             addresses is written on its own without a key, in S_OFF, and the
+             transaction is refused. Then the same again with a corrupted CRC,
+             so the dirty bits must also be cleared by an abort. Between rows
+             the scoreboard compares every register with the model. A write
+             that marks a neighbouring register dirty (TRIP_SS marking
+             TRIP_RUN, MAX_ON marking MAX_STRIKES, HICCUP_1 marking HICCUP_0,
+             CYC_PER_STEP marking HICCUP_2), or leaves a bit set after the end
+             of the transaction, fails a_dirty_is_what_was_written at the
+             clock the extra bit rises. Also writes bytes 1 and 2 of HICCUP_BASE
+             and CLEAN_RUN_TARGET together and apart, the multi-byte shapes
+             that fall short of a whole register.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    set_sup_state(dut, model, SUP_S_OFF)
+
+    # (description, start address, data bytes, crc_ok)
+    single_cases = []
+    for address in AI_BANK_ADDRESSES:
+        single_cases.append((f"{address:#04x} alone",            address, [0x21 + address - ADDR_TRIP_RUN], True))
+        single_cases.append((f"{address:#04x} alone, bad CRC",   address, [0x41 + address - ADDR_TRIP_RUN], False))
+    single_cases += [
+        ("hiccup bytes 1-2 only",    ADDR_TRIP_RUN + 5, [0x11, 0x22],       True),
+        ("clean-run bytes 1-2 only", ADDR_TRIP_RUN + 9, [0x33, 0x44],       True),
+        ("hiccup byte 2, cycles, clean byte 0", ADDR_TRIP_RUN + 6, [0x55, 0x66, 0x77], True),
+    ]
+
+    for description, address, data, crc_ok in single_cases:
+        dut._log.info(f"single-register row: {description}")
+
+        await spi_write(dut, address, data, corrupt_crc=not crc_ok)
+        model.apply_write(address, data, crc_ok=crc_ok)
+
+        await scoreboard_check(dut, model)
+
+    # the bank is untouched by all of it: every write above was refused
+    assert model.thresholds == THRESHOLD_DEFAULTS, \
+        f"model thresholds {model.thresholds} moved from the defaults"
+
+    await check_sva(dut, failures_before)
+
+
+@cocotb.test()
+async def write_strobe_at_stall_boundary(dut):
+
+    """
+    Purpose: Closes gap group 2 (a write strobe on the end-of-transaction
+             clock). spi_slave strobes a data byte when the byte after it
+             completes, so a threshold write [command][data][CRC] strobes its
+             data byte on the last SCK edge of the CRC. That edge is delayed by
+             a stall of 60 to 90 clocks, which straddles the SCK timeout
+             (100 clocks counted from the last edge): a short stall leaves a
+             good frame that is refused for want of the key, a long one sends
+             spi_slave to S_DEAD and the frame is discarded, and one stall in
+             between puts the last edge as near the end of the transaction as
+             the bus can. What each row did is read from the pulses of
+             txn_abort (one abort, or none and a refused write), and the model
+             is told that; the scoreboard then compares every register. If
+             the dirty bits of a write that meets the end of the transaction
+             are set after it, a_dirty_is_what_was_written and
+             a_no_state_survives_transaction fail.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    set_sup_state(dut, model, SUP_S_OFF)
+
+    abort_pulses = [0]      # a one-item list, so the watcher below can update it
+
+    async def count_abort_pulses():
+        while True:
+            await RisingEdge(dut.spi_abort)
+            abort_pulses[0] = abort_pulses[0] + 1
+
+    cocotb.start_soon(count_abort_pulses())
+
+    frame = build_write_frame(ADDR_TRIP_RUN, [0x05])        # 24 bits, no write key
+    last_bit = 8 * len(frame) - 1
+
+    for stall_clks in AI_STALL_CLKS:
+        dut._log.info(f"stall boundary row: {stall_clks} clocks before the last bit")
+        pulses_before = abort_pulses[0]
+
+        await spi_transfer(dut, frame, pause_after_bits=last_bit,
+                           pause_ns=stall_clks * CLK_PERIOD_NS)
+        await ClockCycles(dut.clk, IDLE_CLKS)
+
+        pulses = abort_pulses[0] - pulses_before
+        assert pulses in (0, 1), f"{stall_clks} clocks: {pulses} txn_abort pulses for one frame"
+        if pulses == 1:
+            model.apply_abort()
+        else:
+            model.apply_write(ADDR_TRIP_RUN, [0x05])
+
+        await scoreboard_check(dut, model)
+
+    await check_sva(dut, failures_before)

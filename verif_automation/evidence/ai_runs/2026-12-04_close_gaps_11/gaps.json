@@ -1,0 +1,66 @@
+[
+ {
+  "group": 1,
+  "missing": "threshold clamps are not checked at every region: a write of 0, values between the minimum and the default, between the default and the maximum, and a CLEAN_RUN raw value above the counter maximum, each read back",
+  "decision_run": 43,
+  "mutants": [
+   {
+    "id": "reg_file.506.AIM.280",
+    "operator": "AIM",
+    "description": "The clean-run upper clamp tests against the default length instead of the counter maximum, so every target above the default jumps to the counter maximum"
+   },
+   {
+    "id": "reg_file.506.CSK.1",
+    "operator": "CSK",
+    "description": "if (raw > 24'((2**CLEAN_RUN_W)-1)) -> if (1'b0): never taken"
+   },
+   {
+    "id": "reg_file.506.CST.2",
+    "operator": "CST",
+    "description": "2 -> 3"
+   },
+   {
+    "id": "reg_file.506.AOR.1",
+    "operator": "AOR",
+    "description": "- -> +"
+   },
+   {
+    "id": "reg_file.506.CST.3",
+    "operator": "CST",
+    "description": "1 -> 0"
+   }
+  ]
+ },
+ {
+  "group": 2,
+  "missing": "threshold staging and commit not checked per register: a transaction writing one threshold alone, bytes 1 or 2 of a multi-byte register alone, keyless or unchanged write-backs, a value that clamps to the live one, a change in the top byte only outside S_OFF, and a write strobe on the end-of-transaction clock",
+  "decision_run": 46,
+  "mutants": [
+   {
+    "id": "reg_file.636.AIM.226",
+    "operator": "AIM",
+    "description": "The end-of-transaction dirty-bit clear loses to a write strobe on the same clock, so the staging path wins over the clear"
+   },
+   {
+    "id": "reg_file.656.AIM.295",
+    "operator": "AIM",
+    "description": "A TRIP_SS write also marks the TRIP_RUN dirty bit, so TRIP_RUN commits from a stale temp"
+   },
+   {
+    "id": "reg_file.670.AIM.296",
+    "operator": "AIM",
+    "description": "A MAX_ON write also marks the MAX_STRIKES dirty bit, so MAX_STRIKES commits from a stale temp"
+   },
+   {
+    "id": "reg_file.684.AIM.298",
+    "operator": "AIM",
+    "description": "A HICCUP_1 write also marks the HICCUP_0 dirty bit, so a transaction missing byte 0 looks complete"
+   },
+   {
+    "id": "reg_file.698.AIM.297",
+    "operator": "AIM",
+    "description": "A CYC_PER_STEP write also marks the HICCUP_2 dirty bit, making hiccup_base look partially written"
+   }
+  ]
+ }
+]
