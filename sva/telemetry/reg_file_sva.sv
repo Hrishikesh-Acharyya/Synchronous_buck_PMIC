@@ -1698,6 +1698,43 @@ c_wd_release_timer_running: cover property (@(posedge clk) disable iff (!rst_n)
 ////////////////////////////////////////////////////////////////////////////////
 */
 
+// Gap closure: groups 2 of the reg_file gap decisions (watchdog expiry on the clock a host disable commits)
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 2l (gap group 2, expiry on the
+         clock a host disable commits):
+         wd_restored falls on every committed host disable (a_wd_restored_falls_only_on_host_disable
+         states the other direction). When the veto runs out on the very clock
+         a keyed disable commits, the host's disable is the later event and
+         has the last word on the flag: the next clock has wd_restored low,
+         not left set by the release. The flag is the only thing stated here,
+         because the contract leaves open which of the two moves spi_enable.
+         The cover needs exactly that clock, driven by moving timestamp_ms on
+         the clock integrity_OK is up with a disable pending.
+*/
+
+property p_wd_restored_cleared_by_disable_on_expiry_clock;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && chk_wd_expired && integrity_OK && dut_en_pending && !dut_en_pending_val)
+        |=> !dut_wd_restored;
+
+endproperty
+
+a_wd_restored_cleared_by_disable_on_expiry_clock: assert property (p_wd_restored_cleared_by_disable_on_expiry_clock)
+  else begin
+
+    sva_pkg::note_failure("a_wd_restored_cleared_by_disable_on_expiry_clock: wd_restored still set after a host disable committed on the clock the veto expired");
+
+  end
+
+c_wd_expired_on_disable_commit: cover property (@(posedge clk) disable iff (!rst_n)
+                                  chk_wd_expired && integrity_OK && dut_en_pending && !dut_en_pending_val);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
 endmodule
 
 `default_nettype wire
