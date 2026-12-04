@@ -1309,6 +1309,46 @@ c_control_enable_pending_lo:   cover property (@(posedge clk) disable iff (!rst_
 ////////////////////////////////////////////////////////////////////////////////
 */
 
+// Gap closure: groups 2 of the reg_file gap decisions
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 2a (gap group 2, reset):
+         The timestamp snapshot is zero while rst_n is low. a_reset_values
+         lists every other register but not this one, so a snapshot that is
+         not cleared by reset, or is set to all ones, was never seen. The
+         covers need a reset that arrives with a non-zero snapshot, and a
+         reset that arrives in the middle of a transaction (dirty bits, a key
+         armed, a CONTROL or SCRATCH change pending), which only the stimulus
+         of the closure tests produces. a_reset_values then sees every one of
+         those registers on the clock after rst_n falls.
+*/
+
+property p_snapshot_reset;
+
+  @(posedge clk)
+    (!rst_n) |-> (dut_timestamp_snap == '0);
+
+endproperty
+
+a_snapshot_reset: assert property (p_snapshot_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_snapshot_reset: timestamp_snap = %0h while rst_n is low, expected 0", dut_timestamp_snap));
+
+  end
+
+c_reset_with_stale_snapshot: cover property (@(posedge clk)
+                               $past(rst_n) && !rst_n && ($past(dut_timestamp_snap) != '0));
+c_reset_mid_transaction:     cover property (@(posedge clk)
+                               $past(rst_n) && !rst_n
+                               && (($past(dut_temp_dirty) != '0) || $past(dut_unlock_armed)
+                                   || $past(dut_en_pending) || $past(dut_scratch_pending)));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
 endmodule
 
 `default_nettype wire
