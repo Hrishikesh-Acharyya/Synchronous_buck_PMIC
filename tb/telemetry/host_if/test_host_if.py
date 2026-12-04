@@ -2279,3 +2279,111 @@ async def reset_with_disable_key_armed(dut):
                             False, ["disable_armed"])
 
     await check_sva(dut, failures_before)
+
+
+@cocotb.test()
+async def key_registers_read_in_short_key_frames(dut):
+
+    """
+    Purpose: Closes gap group 1 (DISABLE_KEY and WRITE_KEY readbacks with a
+             key armed), third attempt. The earlier tests only reach the key
+             registers with the write key armed. Here the key byte is the
+             LAST (or only) data byte of the frame, so the key is armed while
+             the frame waits for its CRC and the address may still be on a key
+             register, with no CONTROL write after it to release the disable
+             key. Frames: the disable key alone at 0x40, the disable key as
+             the second byte from 0x3F, the write key alone at 0x4F, the
+             write key as the second byte from 0x4E, and the disable key at
+             0x40 followed by CONTROL. A falling-edge watcher compares the
+             readback with the armed flags on every clock the address is 0x40
+             or 0x4F: 0x40 must read disable_armed alone and 0x4F must read
+             unlock_armed alone. It counts the clocks where the disable key
+             was armed on a key register; whether any occur is logged, not
+             asserted, because the slave decides when the address moves. The
+             bound a_key_readbacks checks the same on every clock.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    # hits: samples seen with the address on a key register and a key armed
+    hits = {"disable_at_0x40": 0, "disable_at_0x4F": 0, "write_at_0x4F": 0}
+    errors = []
+    watching = [True]      # a one-item list, so the watcher below can stop
+
+    async def watch_key_readbacks():
+        while watching[0]:
+            await FallingEdge(dut.clk)
+            address = int(dut.spi_addr.value)
+            if address not in (ADDR_WRITE_KEY, ADDR_DISABLE_KEY):
+                continue
+            unlock_armed  = int(dut.u_reg_file.unlock_armed.value)
+            disable_armed = int(dut.u_reg_file.disable_armed.value)
+            read_value    = int(dut.spi_rdata.value)
+            if address == ADDR_DISABLE_KEY:
+                if disable_armed:
+                    hits["disable_at_0x40"] += 1
+                if read_value != disable_armed:
+                    errors.append(f"0x40 read {read_value:#04x} with disable_armed={disable_armed}")
+            else:
+                if disable_armed:
+                    hits["disable_at_0x4F"] += 1
+                if unlock_armed:
+                    hits["write_at_0x4F"] += 1
+                if read_value != unlock_armed:
+                    errors.append(f"0x4F read {read_value:#04x} with unlock_armed={unlock_armed} disable_armed={disable_armed}")
+
+    cocotb.start_soon(watch_key_readbacks())
+
+    # (description, start address, data bytes)
+    key_frames = [
+        ("disable key alone at 0x40",            ADDR_DISABLE_KEY,     [DISABLE_KEY]),
+        ("disable key second byte from 0x3F",    ADDR_DISABLE_KEY - 1, [0x00, DISABLE_KEY]),
+        ("write key alone at 0x4F",              ADDR_WRITE_KEY,       [WRITE_KEY]),
+        ("write key second byte from 0x4E",      ADDR_WRITE_KEY - 1,   [0x00, WRITE_KEY]),
+        ("disable key then CONTROL",             ADDR_DISABLE_KEY,     [DISABLE_KEY, 0x01]),
+    ]
+
+    for description, address, data in key_frames:
+        dut._log.info(f"key frame: {description}")
+        await spi_write(dut, address, data)
+        model.apply_write(address, data)
+        await ClockCycles(dut.clk, IDLE_CLKS)
+
+    watching[0] = False
+    await FallingEdge(dut.clk)
+    dut._log.info(f"key register samples with a key armed: {hits}")
+
+    assert not errors, "key register readback wrong: " + "; ".join(errors[:4])
+
+    await scoreboard_check(dut, model)
+    await check_sva(dut, failures_before)
+
+
+@cocotb.test()
+async def reset_with_enable_pending_and_write_key(dut):
+
+    """
+    Purpose: Closes gap group 2 (reset in the middle of a transaction), second
+             attempt. One frame leaves three kinds of pending state at once:
+             an enable written to CONTROL 0x41 (en_pending), then 13 unmapped
+             bytes to the write key at 0x4F (unlock_armed) and three threshold
+             bytes (dirty bits). The reset is pulled three bits into the CRC,
+             after a baseline that left the veto held and the timestamp
+             snapshot non-zero. A reset that leaves any one of the three
+             alone shows as a flag still high afterwards, and a_reset_values
+             sees the same registers while rst_n is low. The frame is then
+             repeated once after a baseline whose watchdog has expired
+             (wd_restored set, spi_enable high), so the reset also meets
+             that state.
+    """
+    failures_before = await start_test(dut)
+
+    await ai_reset_in_frame(dut, "reset with enable pending, write key armed and dirty bits",
+                            ADDR_CONTROL, [0x01] + [0x00] * 13 + [WRITE_KEY, 0x05, 0x07, 0x02],
+                            False, ["en_pending", "unlock_armed", "temp_dirty"])
+
+    await ai_reset_in_frame(dut, "same frame, released watchdog",
+                            ADDR_CONTROL, [0x01] + [0x00] * 13 + [WRITE_KEY, 0x05, 0x07, 0x02],
+                            True, ["en_pending", "unlock_armed", "temp_dirty"])
+
+    await check_sva(dut, failures_before)

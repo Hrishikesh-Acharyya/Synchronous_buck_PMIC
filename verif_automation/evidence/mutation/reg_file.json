@@ -1664,6 +1664,78 @@
    "baseline": {
     "tb_host_if": 37.90298104286194
    }
+  },
+  {
+   "n": 78,
+   "kind": "closure",
+   "date": "2026-12-04",
+   "time": "01:38",
+   "commit": "1ff00e8",
+   "uncommitted": false,
+   "scratch_run": "2026-12-04_013334_close_gaps",
+   "groups": 2,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "written": 2,
+   "needs_stimulus": 0,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-04_close_gaps_4"
+  },
+  {
+   "n": 79,
+   "kind": "closure_mutate",
+   "date": "2026-12-04",
+   "time": "01:40",
+   "commit": "1ff00e8",
+   "uncommitted": false,
+   "scratch_run": "2026-12-04_013334_close_gaps",
+   "killed": [
+    "reg_file.910.SIB.1",
+    "reg_file.911.SDL.1",
+    "reg_file.911.SIB.1",
+    "reg_file.912.SDL.1",
+    "reg_file.912.SIB.1"
+   ],
+   "alive": [
+    "reg_file.570.AIM.269",
+    "reg_file.571.CID.1",
+    "reg_file.571.SDL.1",
+    "reg_file.571.STK.1",
+    "reg_file.571.CCS.1"
+   ]
+  },
+  {
+   "n": 80,
+   "kind": "closure_promote",
+   "date": "2026-12-04",
+   "time": "01:40",
+   "commit": "1ff00e8",
+   "uncommitted": true,
+   "scratch_run": "2026-12-04_013334_close_gaps",
+   "files": [
+    "tb/telemetry/host_if/test_host_if.py"
+   ]
+  },
+  {
+   "n": 81,
+   "kind": "mutation",
+   "date": "2026-12-04",
+   "time": "01:42",
+   "commit": "1ff00e8",
+   "uncommitted": true,
+   "scope": "ids reg_file.910.SIB.1,reg_file.911.SDL.1,reg_file.911.SIB.1,reg_file.912.SDL.1,reg_file.912.SIB.1",
+   "mutants": 5,
+   "counts": {
+    "killed": 5
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_host_if": 38.3715615272522
+   }
   }
  ],
  "mutants": {
@@ -40183,6 +40255,21 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 81,
+     "status": "killed",
+     "detail": "assertion a_reset_values, test reset_with_disable_key_armed +1",
+     "killed_by": {
+      "assertions": [
+       "a_reset_values"
+      ],
+      "tests": [
+       "reset_with_disable_key_armed",
+       "key_registers_read_in_short_key_frames"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -40246,6 +40333,22 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 81,
+     "status": "killed",
+     "detail": "assertion a_reset_values, test reset_mid_transaction_reg_file +2",
+     "killed_by": {
+      "assertions": [
+       "a_reset_values"
+      ],
+      "tests": [
+       "reset_mid_transaction_reg_file",
+       "time_before_first_snapshot_after_reset",
+       "reset_with_enable_pending_and_write_key"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -40276,6 +40379,22 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 81,
+     "status": "killed",
+     "detail": "assertion a_reset_values, test reset_mid_transaction_reg_file +2",
+     "killed_by": {
+      "assertions": [
+       "a_reset_values"
+      ],
+      "tests": [
+       "reset_mid_transaction_reg_file",
+       "time_before_first_snapshot_after_reset",
+       "reset_with_enable_pending_and_write_key"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -40339,6 +40458,22 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 81,
+     "status": "killed",
+     "detail": "assertion a_reset_values, test reset_mid_transaction_reg_file +2",
+     "killed_by": {
+      "assertions": [
+       "a_reset_values"
+      ],
+      "tests": [
+       "reset_mid_transaction_reg_file",
+       "time_before_first_snapshot_after_reset",
+       "reset_with_enable_pending_and_write_key"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -40369,6 +40504,22 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 81,
+     "status": "killed",
+     "detail": "assertion a_reset_values, test reset_mid_transaction_reg_file +2",
+     "killed_by": {
+      "assertions": [
+       "a_reset_values"
+      ],
+      "tests": [
+       "reset_mid_transaction_reg_file",
+       "time_before_first_snapshot_after_reset",
+       "reset_with_enable_pending_and_write_key"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
