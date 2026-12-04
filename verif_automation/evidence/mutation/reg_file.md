@@ -7,12 +7,12 @@
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | mechanical | 1174 | 827 | 229 | 11 | 0 | 107 | 0 | 0 | 90.9% |
-| AI-written | 368 | 246 | 0 | 0 | 0 | 122 | 0 | 0 | 66.8% |
-| all | 1542 | 1073 | 229 | 11 | 0 | 229 | 0 | 0 | 85.1% |
+| AI-written | 368 | 251 | 0 | 0 | 0 | 117 | 0 | 0 | 68.2% |
+| all | 1542 | 1078 | 229 | 11 | 0 | 224 | 0 | 0 | 85.5% |
 
-Survivors: 229 - 77 decided equivalent, 0 accepted, 152 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 89.6%.
+Survivors: 224 - 77 decided equivalent, 0 accepted, 147 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 90.0%.
 
-## Survivors (229)
+## Survivors (224)
 
 ### `reg_file.260.AIM.316` - The fault record is not cleared when 0x20 is the first byte of its read transaction, so a one-byte read of 0x20 alone no longer clears it
 
@@ -55,20 +55,6 @@ Survivors: 229 - 77 decided equivalent, 0 accepted, 152 a gap still to close, **
 - after: `else if (1'b0)   wd_mark <= timestamp_ms;`
 - AI judgement (step 36): **equivalent**, high confidence - Refreshing wd_mark while spi_enable=1 is redundant. wd_mark is observed only when spi_enable=0, and spi_enable falls only at line 984 on an integrity_OK edge, where line 324 loads wd_mark at the same edge.
 - designer's decision (step 39): **equivalent** - wd_mark is read only while spi_enable is low, which is entered only on an integrity_OK edge that reloads wd_mark, so its reset value and the refresh while enabled are never observed
-
-### `reg_file.342.AIM.227` - The bus-silence watchdog cannot expire while a host disable key is armed
-
-- before: `wd_expired = !spi_enable`
-- after: `wd_expired = !spi_enable && !disable_armed`
-- AI judgement (step 36): **plausible**, medium confidence - Line 342: disable_armed can be set while spi_enable=0 and the timeout has elapsed, since the arm timer lasts about 1.3 ms. Expiry would then be blocked in the mutant, changing spi_enable and wd_restored.
-- designer's decision (step 40): **gap** - the bus-silence watchdog is tested only by a plain expiry with forced time: expiry on the clock of a valid write, an abort or a host disable, with a change pending or a key armed, and proof-of-life from rejected or aborted writes are untested
-
-### `reg_file.342.AIM.242` - The bus-silence watchdog cannot expire while the threshold unlock key is armed
-
-- before: `wd_expired = !spi_enable`
-- after: `wd_expired = !spi_enable && !unlock_armed`
-- AI judgement (step 36): **plausible**, medium confidence - Line 342: unlock_armed can be set while spi_enable=0 and the timeout has elapsed, so the mutant blocks an expiry that the original takes.
-- designer's decision (step 40): **gap** - the bus-silence watchdog is tested only by a plain expiry with forced time: expiry on the clock of a valid write, an abort or a host disable, with a change pending or a key armed, and proof-of-life from rejected or aborted writes are untested
 
 ### `reg_file.369.AIM.218` - bus_err_count saturation tested on the low 15 bits, so it freezes at 0x7FFF
 
@@ -1491,27 +1477,6 @@ Survivors: 229 - 77 decided equivalent, 0 accepted, 152 a gap still to close, **
 - AI judgement (step 36): **plausible**, medium confidence - A SCRATCH write on the end-of-transaction clock keeps scratch_pending set. If these can coincide, a later integrity_OK commits a stale scratch_temp.
 - designer's decision (step 50): **gap** - key arming and CONTROL/SCRATCH sequencing within one transaction untested: wrong keys close to the right value, a key combined with other writes, expiry on the same clock as a key or CONTROL write, aborted transactions, and several CONTROL or SCRATCH writes in one transaction
 
-### `reg_file.1003.AIM.136` - Watchdog release of the veto is deferred while a CONTROL change is pending
-
-- before: `if (wd_expired) begin`
-- after: `if (wd_expired && !en_pending) begin`
-- AI judgement (step 36): **plausible**, high confidence - The watchdog release at lines 1005-1006 is skipped while en_pending is set. spi_enable and wd_restored then differ on that clock.
-- designer's decision (step 40): **gap** - the bus-silence watchdog is tested only by a plain expiry with forced time: expiry on the clock of a valid write, an abort or a host disable, with a change pending or a key armed, and proof-of-life from rejected or aborted writes are untested
-
-### `reg_file.1003.AIM.307` - The watchdog release of the veto is skipped on the clock a bad-CRC write aborts
-
-- before: `if (wd_expired) begin`
-- after: `if (wd_expired && !txn_abort) begin`
-- AI judgement (step 36): **plausible**, high confidence - The watchdog release is skipped on a txn_abort clock. wd_expired depends only on elapsed time and !spi_enable, so it can coincide, and spi_enable and wd_restored then differ.
-- designer's decision (step 40): **gap** - the bus-silence watchdog is tested only by a plain expiry with forced time: expiry on the clock of a valid write, an abort or a host disable, with a change pending or a key armed, and proof-of-life from rejected or aborted writes are untested
-
-### `reg_file.1003.AIM.33` - A committing CONTROL write takes priority over the watchdog release on the same clock
-
-- before: `if (wd_expired) begin`
-- after: `if (wd_expired && !(integrity_OK && en_pending)) begin`
-- AI judgement (step 36): **plausible**, high confidence - A committing CONTROL write now suppresses the watchdog release on the same clock. wd_expired can be true on the integrity_OK clock because wd_mark is only updated afterwards, so spi_enable differs.
-- designer's decision (step 40): **gap** - the bus-silence watchdog is tested only by a plain expiry with forced time: expiry on the clock of a valid write, an abort or a host disable, with a change pending or a key armed, and proof-of-life from rejected or aborted writes are untested
-
 ### `reg_file.1006.AIM.137` - A watchdog release also discards a pending CONTROL enable/disable intent
 
 - before: `wd_restored <= 1'b1;`
@@ -1722,6 +1687,10 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 83 | 2026-12-04 01:52 | 0918553 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-04_014256_close_gaps: killed reg_file.324.AIM.124, reg_file.324.AIM.170, reg_file.324.AIM.58, reg_file.342.AIM.161, reg_file.342.AIM.198; still alive reg_file.570.AIM.269, reg_file.571.CID.1, reg_file.571.SDL.1, reg_file.571.STK.1, reg_file.571.CCS.1 |
 | 84 | 2026-12-04 01:52 | 0918553 + | designer promoted the new checkers | scratch run 2026-12-04_014256_close_gaps: sva/telemetry/reg_file_sva.sv, tb/telemetry/host_if/test_host_if.py |
 | 85 | 2026-12-04 01:55 | 0918553 + | mutation run - ids reg_file.324.AIM.124,reg_file.324.AIM.170,reg_file.324.AIM.58,reg_file.342.AIM.161,reg_file.342.AIM.198 | 5 mutants: 5 killed; score 100.0% |
+| 86 | 2026-12-04 01:59 | 3219400 | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-04_015517_close_gaps: 2 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-04_close_gaps_6` |
+| 87 | 2026-12-04 02:02 | 3219400 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-04_015517_close_gaps: killed reg_file.342.AIM.227, reg_file.342.AIM.242, reg_file.1003.AIM.136, reg_file.1003.AIM.307, reg_file.1003.AIM.33; still alive reg_file.570.AIM.269, reg_file.571.CID.1, reg_file.571.SDL.1, reg_file.571.STK.1, reg_file.571.CCS.1 |
+| 88 | 2026-12-04 02:02 | 3219400 + | designer promoted the new checkers | scratch run 2026-12-04_015517_close_gaps: sva/telemetry/reg_file_sva.sv, tb/telemetry/host_if/test_host_if.py |
+| 89 | 2026-12-04 02:05 | 3219400 + | mutation run - ids reg_file.342.AIM.227,reg_file.342.AIM.242,reg_file.1003.AIM.136,reg_file.1003.AIM.307,reg_file.1003.AIM.33 | 5 mutants: 5 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -1761,7 +1730,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 30 | 2 | missing_case | S_OFF-only registers are also treated as changeable in S_HICCUP | killed | a_off_only_registers, a_write_rejected_matches_decision, random_walk +1 |
 | 31 | 2 | missing_case | The write-access key is only enforced outside S_OFF | killed | a_write_rejected_matches_decision, a_no_key_no_change, threshold_writes_through_model, control_writes_through_model +2 |
 | 32 | 2 | priority | A host disable committing on the same clock beats the physical enable-switch rise | survived |  |
-| 33 | 2 | priority | A committing CONTROL write takes priority over the watchdog release on the same clock | survived |  |
+| 33 | 2 | priority | A committing CONTROL write takes priority over the watchdog release on the same clock | killed | a_watchdog_restores_on_enable_commit, watchdog_expires_on_enable_commit_clock |
 | 34 | 2 | wrong_event | wd_restored is also cleared by the physical enable-switch rise | killed | a_wd_restored_falls_only_on_host_disable, random_walk |
 | 35 | 2 | wrong_event | A SCRATCH write is committed on txn_abort as well as on integrity_OK | killed | a_live_regs_move_only_on_commit, bad_crc_write_rejected, scratch_through_model +3 |
 | 36 | 2 | field | trip_run is committed through the soft-start clamp (WINDOW_SS) instead of the run-window clamp | killed | a_thresholds_in_safe_range, threshold_writes_through_model, random_walk |
@@ -1864,7 +1833,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 133 | 7 | field | CONTROL bits 3 and 1 carry disable_armed and wd_restored in swapped positions | killed | watchdog_through_model, random_walk |
 | 134 | 7 | missing_case | Arm-expiry timeout disarms only the host disable, leaving the threshold unlock armed | killed | a_arm_timer_lapses_keys, arm_key_lapses |
 | 135 | 7 | missing_case | Arm-expiry timeout drops only the threshold unlock, leaving the host disable armed | survived |  |
-| 136 | 7 | sequencing | Watchdog release of the veto is deferred while a CONTROL change is pending | survived |  |
+| 136 | 7 | sequencing | Watchdog release of the veto is deferred while a CONTROL change is pending | killed | a_watchdog_restores, a_watchdog_restores_on_enable_commit, watchdog_expires_with_enable_pending, watchdog_expires_with_disable_pending +1 |
 | 137 | 7 | other | A watchdog release also discards a pending CONTROL enable/disable intent | survived |  |
 | 138 | 8 | missing_case | S_OFF-only registers (hiccup_base, cycles_per_step, clean_run_target) are also changeable in S_RUN | killed | a_off_only_registers, a_write_rejected_matches_decision, threshold_writes_through_model, bank_writeback_while_running +2 |
 | 139 | 8 | reset_init | The threshold unlock key is consumed only by a transaction that staged a threshold, so a key-only transaction leaves it armed | survived |  |
@@ -1955,7 +1924,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 224 | 18 | reset_init | The HICCUP dirty bits are not cleared at a transaction boundary, so a staged hiccup_base byte survives into later transactions | killed | a_no_state_survives_transaction, threshold_writes_through_model, bank_writeback_while_running +1 |
 | 225 | 18 | reset_init | The live-threshold dirty bits (TRIP_RUN, TRIP_SS, MAX_STRIKES, MAX_ON) are not cleared at a transaction boundary, so a staged threshold survives into later transactions | killed | a_no_state_survives_transaction, threshold_writes_through_model, bank_writeback_while_running +2 |
 | 226 | 18 | priority | The end-of-transaction dirty-bit clear loses to a write strobe on the same clock, so the staging path wins over the clear | survived |  |
-| 227 | 18 | missing_case | The bus-silence watchdog cannot expire while a host disable key is armed | survived |  |
+| 227 | 18 | missing_case | The bus-silence watchdog cannot expire while a host disable key is armed | killed | a_watchdog_restores, a_watchdog_restores_key_armed, watchdog_expires_with_key_armed |
 | 228 | 18 | field | Watchdog elapsed time is computed as mark minus now instead of now minus mark | killed | a_wd_restored_rises_only_on_expiry, a_enable_moves_known_ways, watchdog_through_model, random_walk |
 | 229 | 18 | field | TRIP_RUN and MAX_STRIKES readbacks return each other's committed value (non-adjacent pair) | killed | thresholds_reset_defaults, scratch_through_model +6 |
 | 230 | 18 | field | MAX_ON and CYC_PER_STEP readbacks return each other's committed value (non-adjacent pair) | killed | thresholds_reset_defaults, scratch_through_model +6 |
@@ -1970,7 +1939,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 239 | 19 | other | A write to WRITE_KEY also cancels a pending CONTROL enable/disable intent | killed | control_writes_through_model |
 | 240 | 19 | missing_case | A host disable through CONTROL is honoured only if the threshold unlock is also armed, not just the disable key | killed | control_writes_through_model, watchdog_through_model +1 |
 | 241 | 19 | other | A watchdog release of the veto also discards a pending SCRATCH write | survived |  |
-| 242 | 19 | other | The bus-silence watchdog cannot expire while the threshold unlock key is armed | survived |  |
+| 242 | 19 | other | The bus-silence watchdog cannot expire while the threshold unlock key is armed | killed | a_watchdog_restores, a_watchdog_restores_key_armed, watchdog_expires_with_key_armed |
 | 243 | 19 | field | TIME_0 first-byte bypass returns the live middle byte of the millisecond counter instead of the low byte | killed | a_time0_first_byte_live, time_first_byte_live_counter |
 | 244 | 19 | field | DUTY_COUNT and FCOUNT_RUN telemetry sources swapped at their addresses (non-adjacent pair) | killed | telemetry_through_model, random_walk |
 | 245 | 19 | field | PREV_PERIOD and FCOUNT_SS telemetry sources swapped at their addresses (non-adjacent pair) | killed | telemetry_through_model, random_walk |
@@ -2035,7 +2004,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 304 | 26 | field | A HICCUP_0 write marks the CLEAN_RUN byte-0 dirty bit instead of the HICCUP byte-0 dirty bit | killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | 305 | 26 | field | A CLEAN_RUN_1 write marks the HICCUP byte-1 dirty bit instead of the CLEAN_RUN byte-1 dirty bit | killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | 306 | 26 | wrong_event | Writing DISABLE_KEY clears wd_restored, as if arming a disable were the host re-commanding the veto | killed | a_wd_restored_falls_only_on_host_disable, watchdog_through_model, random_walk |
-| 307 | 26 | sequencing | The watchdog release of the veto is skipped on the clock a bad-CRC write aborts | survived |  |
+| 307 | 26 | sequencing | The watchdog release of the veto is skipped on the clock a bad-CRC write aborts | killed | a_watchdog_restores_on_abort_clock, a_watchdog_restores, watchdog_expires_on_abort_clock |
 | 308 | 27 | missing_case | A write to WRITE_KEY also cancels a pending SCRATCH write staged earlier in the transaction | survived |  |
 | 309 | 27 | other | Any CONTROL write cancels a pending SCRATCH write staged earlier in the same transaction | survived |  |
 | 310 | 27 | field | STATUS bit 6 (disable armed) is also set when only the threshold unlock is armed | killed | a_status_flag_bits, status_flags_in_long_writes |
@@ -2318,8 +2287,8 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.324.VNG.1` | wd_mark inverted (was 'timestamp_ms') | 35:killed | watchdog_through_model, random_walk |
 | `reg_file.342.AIM.161` | The watchdog expiry is suppressed on the clock a CRC-valid write completes | 35:survived 85:killed | a_watchdog_restores_on_write_clock, watchdog_expires_on_write_clock |
 | `reg_file.342.AIM.198` | Watchdog expiry is suppressed while a host enable is pending, though the veto is still held | 35:survived 85:killed | a_watchdog_restores, watchdog_expires_with_enable_pending |
-| `reg_file.342.AIM.227` | The bus-silence watchdog cannot expire while a host disable key is armed | 35:survived |  |
-| `reg_file.342.AIM.242` | The bus-silence watchdog cannot expire while the threshold unlock key is armed | 35:survived |  |
+| `reg_file.342.AIM.227` | The bus-silence watchdog cannot expire while a host disable key is armed | 35:survived 89:killed | a_watchdog_restores, a_watchdog_restores_key_armed, watchdog_expires_with_key_armed |
+| `reg_file.342.AIM.242` | The bus-silence watchdog cannot expire while the threshold unlock key is armed | 35:survived 89:killed | a_watchdog_restores, a_watchdog_restores_key_armed, watchdog_expires_with_key_armed |
 | `reg_file.342.AIM.314` | The bus-silence watchdog can only expire while the physical enable switch is high | 35:killed | a_watchdog_restores, watchdog_through_model, random_walk |
 | `reg_file.342.AIM.318` | The bus-silence watchdog cannot release the veto while the physical enable switch is high, though that is the situation it exists for | 35:killed | a_watchdog_restores, random_walk |
 | `reg_file.342.AIM.352` | The bus-silence watchdog is gated on the physical enable switch being low instead of on the host veto (spi_enable low) | 35:killed | a_wd_restored_rises_only_on_expiry, a_watchdog_restores, telemetry_through_model, timestamp_coherent_across_carry +1 |
@@ -3673,9 +3642,9 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.994.CST.1` | 1'b0 -> 1'b1 | 35:killed | a_no_state_survives_transaction, write_scratch_read_back, bad_crc_write_rejected +6 |
 | `reg_file.994.SDL.1` | delete 'scratch_pending <= 1'b0;' | 35:killed | a_no_state_survives_transaction, write_scratch_read_back, bad_crc_write_rejected +6 |
 | `reg_file.994.SIB.1` | assigns to en_pending instead of scratch_pending | 35:killed | a_no_state_survives_transaction, write_scratch_read_back, bad_crc_write_rejected +6 |
-| `reg_file.1003.AIM.136` | Watchdog release of the veto is deferred while a CONTROL change is pending | 35:survived |  |
-| `reg_file.1003.AIM.307` | The watchdog release of the veto is skipped on the clock a bad-CRC write aborts | 35:survived |  |
-| `reg_file.1003.AIM.33` | A committing CONTROL write takes priority over the watchdog release on the same clock | 35:survived |  |
+| `reg_file.1003.AIM.136` | Watchdog release of the veto is deferred while a CONTROL change is pending | 35:survived 89:killed | a_watchdog_restores, a_watchdog_restores_on_enable_commit, watchdog_expires_with_enable_pending, watchdog_expires_with_disable_pending +1 |
+| `reg_file.1003.AIM.307` | The watchdog release of the veto is skipped on the clock a bad-CRC write aborts | 35:survived 89:killed | a_watchdog_restores_on_abort_clock, a_watchdog_restores, watchdog_expires_on_abort_clock |
+| `reg_file.1003.AIM.33` | A committing CONTROL write takes priority over the watchdog release on the same clock | 35:survived 89:killed | a_watchdog_restores_on_enable_commit, watchdog_expires_on_enable_commit_clock |
 | `reg_file.1003.BDL.1` | empty the 2-statement body of the if at line 1003 | 35:killed | a_watchdog_restores, watchdog_through_model, random_walk |
 | `reg_file.1003.CND.1` | if (wd_expired) -> if (!(...)) | 35:killed | a_wd_restored_rises_only_on_expiry, idle_bus_after_reset, read_identity_register +6 |
 | `reg_file.1003.CSK.1` | if (wd_expired) -> if (1'b1): always taken | 35:lint | make lint: UNUSEDSIGNAL |
