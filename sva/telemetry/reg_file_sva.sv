@@ -1349,6 +1349,126 @@ c_reset_mid_transaction:     cover property (@(posedge clk)
 ////////////////////////////////////////////////////////////////////////////////
 */
 
+// Gap closure: groups 2 of the reg_file gap decisions (watchdog: expiry on a write clock, expiry with an enable pending, proof of life)
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 2b (gap group 2, expiry on the
+         clock of a valid write):
+         a_watchdog_restores leaves out the clock on which integrity_OK is
+         high. The silence rule has no exception for it: a write that
+         completes on the very clock the veto runs out was not proof of life in
+         time, because the expiry is decided on the mark the veto had before
+         that write. With no CONTROL change pending (a pending one commits on
+         the same clock and may move spi_enable itself), the next clock has
+         spi_enable high and wd_restored set. The cover needs exactly that
+         clock, driven by moving timestamp_ms on the clock integrity_OK is up.
+*/
+
+property p_watchdog_restores_on_write_clock;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && chk_wd_expired && integrity_OK && !dut_en_pending)
+        |=> (spi_enable && dut_wd_restored);
+
+endproperty
+
+a_watchdog_restores_on_write_clock: assert property (p_watchdog_restores_on_write_clock)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_watchdog_restores_on_write_clock: veto expired on the clock of a valid write but en=%0b restored=%0b",
+      spi_enable, dut_wd_restored));
+
+  end
+
+c_wd_expired_on_write_clock: cover property (@(posedge clk) disable iff (!rst_n)
+                               chk_wd_expired && integrity_OK && !dut_en_pending);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 2c (gap group 2, expiry with a
+         CONTROL change pending):
+         a_watchdog_restores already holds on every clock where the veto has
+         expired and no commit lands, whatever is pending; no new property is
+         needed. This group is the cover that shows the case was driven: a
+         host enable recorded (en_pending, enable value) and not yet
+         committed, while the veto runs out. A watchdog that waits for the
+         pending enable to commit fails a_watchdog_restores on that clock.
+         No assertion, so this group has no PAC cover of its own to pair.
+*/
+
+c_wd_expired_enable_pending: cover property (@(posedge clk) disable iff (!rst_n)
+                               chk_wd_expired && !integrity_OK && dut_en_pending && dut_en_pending_val);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 2d (gap group 2, proof of life):
+         While the veto is held every valid write re-marks the watchdog: on
+         the clock after integrity_OK the mark is the timestamp the write
+         completed at. Nothing else about the write matters - not a threshold
+         rejection still flagged in write_rejected from an earlier write, and
+         not a rejection of the threshold bytes of this very transaction. An
+         expiring write is left out (its clock is group 2b's). The old rule
+         only said the mark must not move without a write; this one says it
+         must move with one. The covers need the mark to be stale (different
+         from the live counter), or a mark that was not moved could not be
+         told from one that was.
+*/
+
+property p_veto_write_remarks;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && !spi_enable && integrity_OK && !chk_wd_expired)
+        |=> (dut_wd_mark == $past(timestamp_ms));
+
+endproperty
+
+a_veto_write_remarks: assert property (p_veto_write_remarks)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_veto_write_remarks: valid write under the veto, wd_mark=%0d, counter was %0d",
+      dut_wd_mark, $past(timestamp_ms)));
+
+  end
+
+c_veto_write_stale_mark:     cover property (@(posedge clk) disable iff (!rst_n)
+                               !spi_enable && integrity_OK && !chk_wd_expired
+                               && (dut_wd_mark != timestamp_ms));
+c_veto_write_after_rejected: cover property (@(posedge clk) disable iff (!rst_n)
+                               !spi_enable && integrity_OK && !chk_wd_expired
+                               && (dut_wd_mark != timestamp_ms) && dut_write_rejected && !(|dut_temp_dirty));
+c_veto_write_rejecting:      cover property (@(posedge clk) disable iff (!rst_n)
+                               !spi_enable && integrity_OK && !chk_wd_expired
+                               && (dut_wd_mark != timestamp_ms) && (|dut_temp_dirty) && chk_reject);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 2e (gap group 2, aborts are not
+         proof of life):
+         a_veto_mark_moves_only_on_write already holds the mark still on every
+         clock without integrity_OK; no new property is needed. This group is
+         the cover that shows an abort was driven while the mark was stale, so
+         that a mark taken from the aborted write would show as a move. No
+         assertion, so no PAC cover to pair.
+*/
+
+c_veto_abort_stale_mark: cover property (@(posedge clk) disable iff (!rst_n)
+                           !spi_enable && txn_abort && (dut_wd_mark != timestamp_ms));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
 endmodule
 
 `default_nettype wire

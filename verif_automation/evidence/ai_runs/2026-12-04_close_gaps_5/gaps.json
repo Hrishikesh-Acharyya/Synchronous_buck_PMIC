@@ -1,0 +1,66 @@
+[
+ {
+  "group": 1,
+  "missing": "readbacks not checked bit by bit where the flags differ: STATUS, CONTROL and the key registers with one key armed and not the other or a change pending, first-byte TIME reads while the counter moves, BUS_ERR_H above 255, and a one-byte read of 0x20",
+  "decision_run": 37,
+  "mutants": [
+   {
+    "id": "reg_file.570.AIM.269",
+    "operator": "AIM",
+    "description": "WRITE_KEY readback also reports set when only the host disable is armed"
+   },
+   {
+    "id": "reg_file.571.CID.1",
+    "operator": "CID",
+    "description": "delete the case item 'ADDR_DISABLE_KEY': it takes the default branch"
+   },
+   {
+    "id": "reg_file.571.SDL.1",
+    "operator": "SDL",
+    "description": "delete 'rdata = {7'b0, disable_armed};'"
+   },
+   {
+    "id": "reg_file.571.STK.1",
+    "operator": "STK",
+    "description": "rdata stuck at all-zeros (was '{7'b0, disable_armed}')"
+   },
+   {
+    "id": "reg_file.571.CCS.1",
+    "operator": "CCS",
+    "description": "swap '7'b0' and 'disable_armed'"
+   }
+  ]
+ },
+ {
+  "group": 2,
+  "missing": "the bus-silence watchdog is tested only by a plain expiry with forced time: expiry on the clock of a valid write, an abort or a host disable, with a change pending or a key armed, and proof-of-life from rejected or aborted writes are untested",
+  "decision_run": 40,
+  "mutants": [
+   {
+    "id": "reg_file.324.AIM.124",
+    "operator": "AIM",
+    "description": "Watchdog proof-of-life is withheld from a CRC-valid write while the previous threshold rejection is still flagged in write_rejected"
+   },
+   {
+    "id": "reg_file.324.AIM.170",
+    "operator": "AIM",
+    "description": "Watchdog proof-of-life is withheld from a CRC-valid transaction whose threshold writes are being rejected (threshold_reject)"
+   },
+   {
+    "id": "reg_file.324.AIM.58",
+    "operator": "AIM",
+    "description": "Watchdog proof-of-life also accepted from an aborted (bad-CRC) write"
+   },
+   {
+    "id": "reg_file.342.AIM.161",
+    "operator": "AIM",
+    "description": "The watchdog expiry is suppressed on the clock a CRC-valid write completes"
+   },
+   {
+    "id": "reg_file.342.AIM.198",
+    "operator": "AIM",
+    "description": "Watchdog expiry is suppressed while a host enable is pending, though the veto is still held"
+   }
+  ]
+ }
+]
