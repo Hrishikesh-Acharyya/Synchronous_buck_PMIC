@@ -6,13 +6,13 @@
 
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| mechanical | 1174 | 838 | 229 | 11 | 0 | 96 | 0 | 0 | 91.8% |
-| AI-written | 368 | 277 | 0 | 0 | 0 | 91 | 0 | 0 | 75.3% |
-| all | 1542 | 1115 | 229 | 11 | 0 | 187 | 0 | 0 | 87.9% |
+| mechanical | 1174 | 840 | 229 | 11 | 0 | 94 | 0 | 0 | 92.0% |
+| AI-written | 368 | 281 | 0 | 0 | 0 | 87 | 0 | 0 | 76.4% |
+| all | 1542 | 1121 | 229 | 11 | 0 | 181 | 0 | 0 | 88.3% |
 
-Survivors: 187 - 77 decided equivalent, 0 accepted, 110 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 92.5%.
+Survivors: 181 - 77 decided equivalent, 0 accepted, 104 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 92.9%.
 
-## Survivors (187)
+## Survivors (181)
 
 ### `reg_file.260.AIM.316` - The fault record is not cleared when 0x20 is the first byte of its read transaction, so a one-byte read of 0x20 alone no longer clears it
 
@@ -546,54 +546,12 @@ Survivors: 187 - 77 decided equivalent, 0 accepted, 110 a gap still to close, **
 - AI judgement (step 36): **plausible**, high confidence - A lone CLEAN_RUN_2 write no longer counts as clean_any, so the partial-write rejection at 805 is bypassed.
 - designer's decision (step 46): **gap** - threshold staging and commit not checked per register: a transaction writing one threshold alone, bytes 1 or 2 of a multi-byte register alone, keyless or unchanged write-backs, a value that clamps to the live one, a change in the top byte only outside S_OFF, and a write strobe on the end-of-transaction clock
 
-### `reg_file.781.AIM.29` - off_change compares only the low two bytes of hiccup_base, ignoring the top byte
-
-- before: `|| (hiccup_any    && (temp_hiccup_full != 24'(hiccup_base)))`
-- after: `|| (hiccup_any    && (temp_hiccup_full[15:0] != 16'(hiccup_base)))`
-- AI judgement (step 36): **plausible**, medium confidence - Comparing only 16 bits can miss a change confined to the top byte of hiccup_base (HICCUP_BASE_W is likely above 16), so an S_OFF-only change outside S_OFF would be accepted at 803.
-- designer's decision (step 46): **gap** - threshold staging and commit not checked per register: a transaction writing one threshold alone, bytes 1 or 2 of a multi-byte register alone, keyless or unchanged write-backs, a value that clamps to the live one, a change in the top byte only outside S_OFF, and a write strobe on the end-of-transaction clock
-
-### `reg_file.781.AIM.90` - off_change compares the clamped hiccup_base with the live value instead of the raw staged bytes
-
-- before: `|| (hiccup_any    && (temp_hiccup_full != 24'(hiccup_base)))`
-- after: `|| (hiccup_any    && (24'(clamp_hiccup(temp_hiccup_full)) != 24'(hiccup_base)))`
-- AI judgement (step 36): **plausible**, high confidence - Comparing the clamped staged value rather than the raw one changes off_change when a raw out-of-range value clamps to the live value, altering the rejection at 803.
-- designer's decision (step 46): **gap** - threshold staging and commit not checked per register: a transaction writing one threshold alone, bytes 1 or 2 of a multi-byte register alone, keyless or unchanged write-backs, a value that clamps to the live one, a change in the top byte only outside S_OFF, and a write strobe on the end-of-transaction clock
-
-### `reg_file.781.CTD.3` - drop the term '(clean_any && (temp_clean_full != 24'(cl'
-
-- before: `|| (hiccup_any    && (temp_hiccup_full != 24'(hiccup_base)))`
-- after: `|| (hiccup_any    && (temp_hiccup_full != 24'(hiccup_base)));`
-- AI judgement (step 36): **plausible**, high confidence - The edit ends the expression at 781 and drops the clean_run_target change term (782), so a changed CLEAN_RUN outside S_OFF is no longer rejected.
-- designer's decision (step 46): **gap** - threshold staging and commit not checked per register: a transaction writing one threshold alone, bytes 1 or 2 of a multi-byte register alone, keyless or unchanged write-backs, a value that clamps to the live one, a change in the top byte only outside S_OFF, and a write strobe on the end-of-transaction clock
-
-### `reg_file.781.SIB.1` - hiccup_any -> clean_any
-
-- before: `|| (hiccup_any    && (temp_hiccup_full != 24'(hiccup_base)))`
-- after: `|| (clean_any    && (temp_hiccup_full != 24'(hiccup_base)))`
-- AI judgement (step 36): **plausible**, high confidence - Gating the hiccup compare on clean_any instead of hiccup_any changes off_change whenever only one of the two registers is written, altering the rejection at 803.
-- designer's decision (step 46): **gap** - threshold staging and commit not checked per register: a transaction writing one threshold alone, bytes 1 or 2 of a multi-byte register alone, keyless or unchanged write-backs, a value that clamps to the live one, a change in the top byte only outside S_OFF, and a write strobe on the end-of-transaction clock
-
 ### `reg_file.781.SIB.2` - hiccup_any -> hiccup_all
 
 - before: `|| (hiccup_any    && (temp_hiccup_full != 24'(hiccup_base)))`
 - after: `|| (hiccup_all    && (temp_hiccup_full != 24'(hiccup_base)))`
 - AI judgement (step 36): **equivalent**, high confidence - off_change is used only at line 803. When hiccup_all is true it equals hiccup_any. When hiccup_any && !hiccup_all, line 804 already forces threshold_reject to 1, so off_change cannot matter.
 - designer's decision (step 47): **equivalent** - a write that stages only part of hiccup_base or clean_run_target is rejected at 804/805, so where the term is read the any and all conditions are equal
-
-### `reg_file.782.AIM.57` - off_change compares only the low two bytes of clean_run_target
-
-- before: `|| (clean_any     && (temp_clean_full  != 24'(clean_run_target)));`
-- after: `|| (clean_any     && (temp_clean_full[15:0] != 16'(clean_run_target)));`
-- AI judgement (step 36): **plausible**, medium confidence - Comparing only the low 16 bits can miss a change in the top byte of clean_run_target (CLEAN_RUN_W is likely above 16), so the rejection at 803 can be skipped.
-- designer's decision (step 46): **gap** - threshold staging and commit not checked per register: a transaction writing one threshold alone, bytes 1 or 2 of a multi-byte register alone, keyless or unchanged write-backs, a value that clamps to the live one, a change in the top byte only outside S_OFF, and a write strobe on the end-of-transaction clock
-
-### `reg_file.782.AIM.91` - off_change compares the clamped clean_run_target with the live value instead of the raw staged bytes
-
-- before: `|| (clean_any     && (temp_clean_full  != 24'(clean_run_target)));`
-- after: `|| (clean_any     && (24'(clamp_clean_run(temp_clean_full)) != 24'(clean_run_target)));`
-- AI judgement (step 36): **plausible**, high confidence - Comparing the clamped staged value to the live value changes off_change when a raw value clamps to the live one, altering rejection outside S_OFF.
-- designer's decision (step 46): **gap** - threshold staging and commit not checked per register: a transaction writing one threshold alone, bytes 1 or 2 of a multi-byte register alone, keyless or unchanged write-backs, a value that clamps to the live one, a change in the top byte only outside S_OFF, and a write strobe on the end-of-transaction clock
 
 ### `reg_file.782.SIB.1` - clean_any -> clean_all
 
@@ -1452,6 +1410,10 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 107 | 2026-12-04 08:52 | 1ebf172 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-04_083704_close_gaps: killed reg_file.506.AIM.280, reg_file.506.CSK.1, reg_file.506.CST.2, reg_file.506.AOR.1, reg_file.506.CST.3, reg_file.656.AIM.295, reg_file.670.AIM.296, reg_file.684.AIM.298, reg_file.698.AIM.297; still alive reg_file.636.AIM.226 |
 | 108 | 2026-12-04 08:52 | 1ebf172 + | designer promoted the new checkers | scratch run 2026-12-04_083704_close_gaps: sva/telemetry/reg_file_sva.sv, tb/telemetry/host_if/test_host_if.py |
 | 109 | 2026-12-04 09:01 | 1ebf172 + | mutation run - ids reg_file.506.AIM.280,reg_file.506.CSK.1,reg_file.506.CST.2,reg_file.506.AOR.1,reg_file.506.CST.3,reg_file.656.AIM.295,reg_file.670.AIM.296,reg_file.684.AIM.298,reg_file.698.AIM.297 | 9 mutants: 9 killed; score 100.0% |
+| 110 | 2026-12-04 09:05 | 05b43ae | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-04_090131_close_gaps: 1 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-04_close_gaps_12` |
+| 111 | 2026-12-04 09:12 | 05b43ae | gap mutants run against the new checkers (scratch) | scratch run 2026-12-04_090131_close_gaps: killed reg_file.781.AIM.29, reg_file.781.AIM.90, reg_file.781.SIB.1, reg_file.781.CTD.3, reg_file.782.AIM.57, reg_file.782.AIM.91; still alive reg_file.742.AIM.76, reg_file.743.AIM.112, reg_file.744.AIM.46, reg_file.745.AIM.113 |
+| 112 | 2026-12-04 09:12 | 05b43ae + | designer promoted the new checkers | scratch run 2026-12-04_090131_close_gaps: tb/telemetry/host_if/test_host_if.py |
+| 113 | 2026-12-04 09:19 | 05b43ae + | mutation run - ids reg_file.781.AIM.29,reg_file.781.AIM.90,reg_file.781.SIB.1,reg_file.781.CTD.3,reg_file.782.AIM.57,reg_file.782.AIM.91 | 6 mutants: 6 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -1487,7 +1449,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 26 | 1 | missing_case | Commit and write_rejected update ignore the CLEAN_RUN dirty bits | killed | a_write_rejected_matches_decision, random_walk |
 | 27 | 1 | priority | A CONTROL write clearing bit 0 without an armed disable is treated as an enable request | killed | random_walk |
 | 28 | 2 | field | MAX_ON readback returns the staged temp register instead of the committed, clamped max_on_limit | killed | thresholds_reset_defaults, scratch_through_model +6 |
-| 29 | 2 | missing_case | off_change compares only the low two bytes of hiccup_base, ignoring the top byte | survived |  |
+| 29 | 2 | missing_case | off_change compares only the low two bytes of hiccup_base, ignoring the top byte | killed | a_off_only_registers, a_write_rejected_matches_decision, off_only_change_per_register +1 |
 | 30 | 2 | missing_case | S_OFF-only registers are also treated as changeable in S_HICCUP | killed | a_off_only_registers, a_write_rejected_matches_decision, random_walk +1 |
 | 31 | 2 | missing_case | The write-access key is only enforced outside S_OFF | killed | a_write_rejected_matches_decision, a_no_key_no_change, threshold_writes_through_model, control_writes_through_model +2 |
 | 32 | 2 | priority | A host disable committing on the same clock beats the physical enable-switch rise | survived |  |
@@ -1515,7 +1477,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 54 | 3 | boundary | An under-range hiccup base saturates to the default cool-down instead of the minimum | killed | status_flags_in_long_writes, key_and_control_flags_third_pass +3 |
 | 55 | 3 | boundary | An under-range clean-run target saturates to the default instead of the minimum | killed | status_flags_in_long_writes, key_and_control_flags_third_pass +3 |
 | 56 | 3 | boundary | A too-small MAX_ON write saturates to the maximum duty ceiling instead of the minimum | killed | threshold_writes_through_model, random_walk |
-| 57 | 3 | field | off_change compares only the low two bytes of clean_run_target | survived |  |
+| 57 | 3 | field | off_change compares only the low two bytes of clean_run_target | killed | a_off_only_registers, a_write_rejected_matches_decision, off_only_change_per_register +1 |
 | 58 | 3 | wrong_event | Watchdog proof-of-life also accepted from an aborted (bad-CRC) write | killed | a_veto_mark_moves_only_on_write, watchdog_aborts_are_not_proof_of_life |
 | 59 | 3 | field | FCOUNT_RUN and FCOUNT_SS read each other's fault counter | killed | telemetry_through_model, random_walk |
 | 60 | 3 | field | Fault record timestamp middle and high bytes returned from each other's addresses | killed | telemetry_through_model, random_walk |
@@ -1548,8 +1510,8 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 87 | 4 | boundary | An over-range TRIP_RUN write saturates to the default run threshold instead of the window depth | killed | threshold_writes_through_model, random_walk |
 | 88 | 4 | missing_case | The 'a threshold was written' test ignores the MAX_ON dirty bit, so a MAX_ON-only transaction is neither committed nor flagged | survived |  |
 | 89 | 5 | boundary | off_change compares the clamped CYC_PER_STEP value with the live register instead of the raw staged value | killed | a_write_rejected_matches_decision, bank_writeback_while_running |
-| 90 | 5 | boundary | off_change compares the clamped hiccup_base with the live value instead of the raw staged bytes | survived |  |
-| 91 | 5 | boundary | off_change compares the clamped clean_run_target with the live value instead of the raw staged bytes | survived |  |
+| 90 | 5 | boundary | off_change compares the clamped hiccup_base with the live value instead of the raw staged bytes | killed | a_write_rejected_matches_decision, off_only_change_per_register |
+| 91 | 5 | boundary | off_change compares the clamped clean_run_target with the live value instead of the raw staged bytes | killed | a_write_rejected_matches_decision, off_only_change_per_register |
 | 92 | 5 | wrong_event | write_rejected is cleared by any validated transaction, including one that wrote no threshold | killed | a_write_rejected_only_at_threshold_commit, threshold_writes_through_model, control_writes_through_model +1 |
 | 93 | 5 | field | CONTROL bit 2 reports the pending enable value instead of the en_pending flag | killed | a_control_flag_bits, a_control_bits_by_source, key_and_control_flags_third_pass |
 | 94 | 5 | boundary | A zero TRIP_RUN write saturates to the default run threshold instead of 1 | killed | random_walk |
@@ -2911,24 +2873,24 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.780.VNG.1` | off_change inverted (was '(temp_dirty[7] && (temp_cyc_step != 8'(c') | 35:killed | a_write_rejected_matches_decision, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.781.AIM.185` | The hiccup_base change test compares the staged value with the reset default instead of the live register | 35:killed | a_write_rejected_matches_decision, random_walk |
 | `reg_file.781.AIM.222` | off_change compares staged hiccup_base against the live clean_run_target instead of the live hiccup_base | 35:killed | a_write_rejected_matches_decision, bank_writeback_while_running, random_walk |
-| `reg_file.781.AIM.29` | off_change compares only the low two bytes of hiccup_base, ignoring the top byte | 35:survived |  |
-| `reg_file.781.AIM.90` | off_change compares the clamped hiccup_base with the live value instead of the raw staged bytes | 35:survived |  |
+| `reg_file.781.AIM.29` | off_change compares only the low two bytes of hiccup_base, ignoring the top byte | 35:survived 113:killed | a_off_only_registers, a_write_rejected_matches_decision, off_only_change_per_register +1 |
+| `reg_file.781.AIM.90` | off_change compares the clamped hiccup_base with the live value instead of the raw staged bytes | 35:survived 113:killed | a_write_rejected_matches_decision, off_only_change_per_register |
 | `reg_file.781.CTD.1` | drop the term 'hiccup_any' | 35:killed | a_write_rejected_matches_decision, threshold_writes_through_model, random_walk |
 | `reg_file.781.CTD.2` | drop the term '(temp_hiccup_full != 24'(hiccup_base))' | 35:killed | a_write_rejected_matches_decision, bank_writeback_while_running, random_walk |
-| `reg_file.781.CTD.3` | drop the term '(clean_any && (temp_clean_full != 24'(cl' | 35:survived |  |
+| `reg_file.781.CTD.3` | drop the term '(clean_any && (temp_clean_full != 24'(cl' | 35:survived 113:killed | a_off_only_registers, a_write_rejected_matches_decision, off_only_change_per_register +1 |
 | `reg_file.781.CTN.1` | negate the term '(hiccup_any && (temp_hiccup_full != 24'(' | 35:killed | a_write_rejected_matches_decision, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.781.CTN.2` | negate the term 'hiccup_any' | 35:killed | a_write_rejected_matches_decision, a_off_only_registers, threshold_writes_through_model, bank_writeback_while_running +2 |
 | `reg_file.781.CTN.3` | negate the term '(temp_hiccup_full != 24'(hiccup_base))' | 35:killed | a_write_rejected_matches_decision, bank_writeback_while_running, random_walk |
 | `reg_file.781.LCR.1` | \|\| -> && | 35:killed | a_off_only_registers, a_write_rejected_matches_decision, threshold_writes_through_model, bank_writeback_while_running +2 |
 | `reg_file.781.LCR.2` | && -> \|\| | 35:killed | a_write_rejected_matches_decision, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.781.ROR.1` | != -> == | 35:killed | a_write_rejected_matches_decision, bank_writeback_while_running, random_walk |
-| `reg_file.781.SIB.1` | hiccup_any -> clean_any | 35:survived |  |
+| `reg_file.781.SIB.1` | hiccup_any -> clean_any | 35:survived 113:killed | a_off_only_registers, a_write_rejected_matches_decision, off_only_change_per_register +1 |
 | `reg_file.781.SIB.2` | hiccup_any -> hiccup_all | 35:survived |  |
 | `reg_file.781.SIB.3` | temp_hiccup_full -> temp_clean_full | 35:killed | a_write_rejected_matches_decision, bank_writeback_while_running, random_walk |
 | `reg_file.782.AIM.186` | The clean_run_target change test compares the staged value with the reset default instead of the live register | 35:killed | a_write_rejected_matches_decision, random_walk |
 | `reg_file.782.AIM.223` | off_change compares staged clean_run_target against the live hiccup_base instead of the live clean_run_target | 35:killed | a_write_rejected_matches_decision, bank_writeback_while_running, random_walk |
-| `reg_file.782.AIM.57` | off_change compares only the low two bytes of clean_run_target | 35:survived |  |
-| `reg_file.782.AIM.91` | off_change compares the clamped clean_run_target with the live value instead of the raw staged bytes | 35:survived |  |
+| `reg_file.782.AIM.57` | off_change compares only the low two bytes of clean_run_target | 35:survived 113:killed | a_off_only_registers, a_write_rejected_matches_decision, off_only_change_per_register +1 |
+| `reg_file.782.AIM.91` | off_change compares the clamped clean_run_target with the live value instead of the raw staged bytes | 35:survived 113:killed | a_write_rejected_matches_decision, off_only_change_per_register |
 | `reg_file.782.CTD.1` | drop the term 'clean_any' | 35:killed | a_write_rejected_matches_decision, threshold_writes_through_model, random_walk |
 | `reg_file.782.CTD.2` | drop the term '(temp_clean_full != 24'(clean_run_target' | 35:killed | a_write_rejected_matches_decision, bank_writeback_while_running, random_walk |
 | `reg_file.782.CTN.1` | negate the term '(clean_any && (temp_clean_full != 24'(cl' | 35:killed | a_write_rejected_matches_decision, threshold_writes_through_model, bank_writeback_while_running +1 |
