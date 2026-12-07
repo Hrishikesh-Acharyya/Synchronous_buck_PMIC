@@ -1,0 +1,119 @@
+[
+ {
+  "proposal": {
+   "line": 868,
+   "before": [
+    "          if (temp_dirty[0]) trip_run         <= clamp_trip_run   (temp_trip_run);"
+   ],
+   "after": [
+    "          if (temp_dirty[0]) trip_run         <= TRIP_W'(temp_trip_run);"
+   ],
+   "category": "other",
+   "description": "TRIP_RUN is committed straight from the staged byte, without going through the run-window clamp",
+   "reason": "A validated TRIP_RUN write of 0 commits 0 (reads back 0x00 and disables S_RUN overcurrent tripping), and a write above WINDOW_RUN commits an unreachable, truncated threshold, where the clamp would have given 1 or 16."
+  },
+  "accepted": false,
+  "why": "make lint already catches it: make lint: UNUSEDSIGNAL"
+ },
+ {
+  "proposal": {
+   "line": 869,
+   "before": [
+    "          if (temp_dirty[1]) trip_ss          <= clamp_trip_ss    (temp_trip_ss);"
+   ],
+   "after": [
+    "          if (temp_dirty[1]) trip_ss          <= TRIP_W'(temp_trip_ss);"
+   ],
+   "category": "other",
+   "description": "TRIP_SS is committed straight from the staged byte, without going through the soft-start clamp",
+   "reason": "A validated TRIP_SS write of 0 or above WINDOW_SS (such as 0x30) shows up on trip_ss and in the TRIP_SS readback unsaturated, as 0 or truncated, instead of 1 or 32."
+  },
+  "accepted": false,
+  "why": "make lint already catches it: make lint: UNUSEDSIGNAL"
+ },
+ {
+  "proposal": {
+   "line": 871,
+   "before": [
+    "          if (temp_dirty[3]) max_on_limit     <= clamp_max_on     (temp_max_on);"
+   ],
+   "after": [
+    "          if (temp_dirty[3]) max_on_limit     <= ON_TIME_W'(temp_max_on);"
+   ],
+   "category": "other",
+   "description": "MAX_ON is committed straight from the staged byte, so the bootstrap-safe duty ceiling clamp is never applied",
+   "reason": "A validated MAX_ON write below MIN_ON_COUNTS or above MAX_ON_COUNTS_DEFAULT reaches max_on_limit and the MAX_ON readback unclamped (truncated to ON_TIME_W), instead of saturating to the safe minimum or maximum."
+  },
+  "accepted": false,
+  "why": "make lint already catches it: make lint: UNUSEDSIGNAL"
+ },
+ {
+  "proposal": {
+   "line": 872,
+   "before": [
+    "          if (temp_dirty[7]) cycles_per_step  <= clamp_cyc_step   (temp_cyc_step);"
+   ],
+   "after": [
+    "          if (temp_dirty[7]) cycles_per_step  <= CYC_STEP_W'(temp_cyc_step);"
+   ],
+   "category": "other",
+   "description": "CYC_PER_STEP is committed straight from the staged byte, without the ramp-step clamp",
+   "reason": "In S_OFF with the key armed, a CYC_PER_STEP write of 0 commits cycles_per_step = 0, so the ramp never steps, where the clamp gives 1. A write above 64 commits a truncated value instead of 64."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.872.AIM.381"
+ },
+ {
+  "proposal": {
+   "line": 873,
+   "before": [
+    "          if (hiccup_any)    hiccup_base      <= clamp_hiccup     (temp_hiccup_full);"
+   ],
+   "after": [
+    "          if (hiccup_any)    hiccup_base      <= HICCUP_BASE_W'(temp_hiccup_full);"
+   ],
+   "category": "other",
+   "description": "hiccup_base is committed straight from the three staged bytes, without the cool-down clamp",
+   "reason": "In S_OFF with the key armed, a full three-byte HICCUP write below HICCUP_BASE_MIN_CLKS (such as 0) commits as written instead of saturating to the minimum. hiccup_base and the HICCUP readback differ from the clamped value."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.873.AIM.382"
+ },
+ {
+  "proposal": {
+   "line": 874,
+   "before": [
+    "          if (clean_any)     clean_run_target <= clamp_clean_run  (temp_clean_full);"
+   ],
+   "after": [
+    "          if (clean_any)     clean_run_target <= CLEAN_RUN_W'(temp_clean_full);"
+   ],
+   "category": "other",
+   "description": "clean_run_target is committed straight from the three staged bytes, without the clean-run clamp",
+   "reason": "In S_OFF with the key armed, a full CLEAN_RUN write below CLEAN_RUN_MIN_CYCLES, or above the counter range, commits raw or truncated instead of saturating, so clean_run_target and its readback differ."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.874.AIM.383"
+ },
+ {
+  "proposal": {
+   "line": 952,
+   "before": [
+    "        ADDR_WRITE_KEY : unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID);"
+   ],
+   "after": [
+    "        ADDR_WRITE_KEY : unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID);",
+    "        ADDR_TRIP_RUN : unlock_armed <= 1'b0;"
+   ],
+   "category": "wrong_event",
+   "description": "The threshold unlock is treated as a one-shot key consumed by the TRIP_RUN write, instead of lasting until the transaction's commit",
+   "reason": "Take a validated transaction WRITE_KEY=0xA7 followed by TRIP_RUN and later thresholds. At commit unlock_armed is low, so every threshold is rejected: write_rejected sets and trip_run is unchanged. Without the fault the transaction commits."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.952.AIM.384"
+ }
+]

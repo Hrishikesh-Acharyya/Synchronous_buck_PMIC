@@ -1,0 +1,87 @@
+[
+ {
+  "proposal": {
+   "line": 490,
+   "before": [
+    "    else if (input_hiccup > 24'(HICCUP_BASE_MAX_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MAX_CLKS);"
+   ],
+   "after": [
+    "    else if (input_hiccup[HICCUP_BASE_W-1:0] > HICCUP_BASE_W'(HICCUP_BASE_MAX_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MAX_CLKS);"
+   ],
+   "category": "boundary",
+   "description": "The hiccup upper clamp tests only the bits that fit in hiccup_base, so a staged value with bits above HICCUP_BASE_W set wraps instead of saturating to the maximum cool-down",
+   "reason": "A full, keyed HICCUP_0..2 write of 0xF00000 in S_OFF commits hiccup_base = 0 (the truncated value) instead of HICCUP_BASE_MAX_CLKS. This is visible on the hiccup_base port and in the HICCUP readback."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.490.AIM.376"
+ },
+ {
+  "proposal": {
+   "line": 457,
+   "before": [
+    "    if     (input_max_on > 8'(MAX_ON_COUNTS_DEFAULT)) clamp_max_on = ON_TIME_W'(MAX_ON_COUNTS_DEFAULT);"
+   ],
+   "after": [
+    "    if     (input_max_on[ON_TIME_W-1:0] > ON_TIME_W'(MAX_ON_COUNTS_DEFAULT)) clamp_max_on = ON_TIME_W'(MAX_ON_COUNTS_DEFAULT);"
+   ],
+   "category": "boundary",
+   "description": "The MAX_ON upper clamp tests the byte truncated to the ON_TIME_W register width, so a write with bit 7 set wraps instead of saturating to the safe duty ceiling",
+   "reason": "A keyed MAX_ON write of 0x90 commits max_on_limit = 16 instead of MAX_ON_COUNTS_DEFAULT. This shows on the max_on_limit port and in the MAX_ON readback."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.457.AIM.377"
+ },
+ {
+  "proposal": {
+   "line": 473,
+   "before": [
+    "    else if (input_cyc_step > 8'(CYCLES_PER_STEP_MAX))    clamp_cyc_step = CYC_STEP_W'(CYCLES_PER_STEP_MAX);"
+   ],
+   "after": [
+    "    else if (input_cyc_step[CYC_STEP_W-1:0] > CYC_STEP_W'(CYCLES_PER_STEP_MAX))    clamp_cyc_step = CYC_STEP_W'(CYCLES_PER_STEP_MAX);"
+   ],
+   "category": "boundary",
+   "description": "The CYC_PER_STEP upper clamp tests the byte truncated to the register width, so a write with bit 7 set wraps instead of saturating to the maximum step length",
+   "reason": "A keyed CYC_PER_STEP write of 0x81 in S_OFF commits cycles_per_step = 1 instead of CYCLES_PER_STEP_MAX (64). This is visible on the cycles_per_step port and in its readback."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.473.AIM.378"
+ },
+ {
+  "proposal": {
+   "line": 781,
+   "before": [
+    "              || (hiccup_any    && (temp_hiccup_full != 24'(hiccup_base)))"
+   ],
+   "after": [
+    "              || (hiccup_any    && (temp_hiccup_full[HICCUP_BASE_W-1:0] != hiccup_base))"
+   ],
+   "category": "field",
+   "description": "The hiccup_base write-back test compares only the staged bits that fit in the register, so a staged value that differs from the live one only above bit HICCUP_BASE_W-1 counts as a write-back",
+   "reason": "In S_RUN with the key armed, a full HICCUP write of the live value with 0xF0 OR-ed into its top byte is accepted instead of rejected. It commits the clamp result (HICCUP_BASE_MAX_CLKS) to hiccup_base while the converter is running, and write_rejected stays clear."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.781.AIM.379"
+ },
+ {
+  "proposal": {
+   "line": 780,
+   "before": [
+    "    off_change = (temp_dirty[7] && (temp_cyc_step    != 8'(cycles_per_step)))"
+   ],
+   "after": [
+    "    off_change = (temp_dirty[7] && (temp_cyc_step[CYC_STEP_W-1:0] != cycles_per_step))"
+   ],
+   "category": "field",
+   "description": "The cycles_per_step write-back test ignores bit 7 of the staged byte, so a value that differs from the live one only in bit 7 counts as a write-back",
+   "reason": "In S_RUN with the key armed and cycles_per_step = 16, a CYC_PER_STEP write of 0x90 is accepted instead of rejected. It commits the clamped value 64 to cycles_per_step outside S_OFF, and write_rejected is not set."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.780.AIM.380"
+ }
+]

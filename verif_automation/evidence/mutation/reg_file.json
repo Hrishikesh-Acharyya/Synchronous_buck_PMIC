@@ -3297,6 +3297,35 @@
    "baseline": {
     "tb_host_if": 226.18070769309998
    }
+  },
+  {
+   "n": 169,
+   "kind": "write_mutants",
+   "date": "2026-12-07",
+   "time": "20:25",
+   "commit": "ef83b81",
+   "uncommitted": false,
+   "asked": 40,
+   "proposed": 12,
+   "accepted": 9,
+   "rejected": [
+    {
+     "description": "TRIP_RUN is committed straight from the staged byte, without going through the run-window clamp",
+     "why": "make lint already catches it: make lint: UNUSEDSIGNAL"
+    },
+    {
+     "description": "TRIP_SS is committed straight from the staged byte, without going through the soft-start clamp",
+     "why": "make lint already catches it: make lint: UNUSEDSIGNAL"
+    },
+    {
+     "description": "MAX_ON is committed straight from the staged byte, so the bootstrap-safe duty ceiling clamp is never applied",
+     "why": "make lint already catches it: make lint: UNUSEDSIGNAL"
+    }
+   ],
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "run_record": "ai_runs/2026-12-07_write_mutants_3"
   }
  ],
  "mutants": {
@@ -49148,6 +49177,132 @@
    "category": "missing_case",
    "reason": "A CONTROL write of 0x03 or 0x09 (bit 0 set plus readback bits written back) no longer enables the converter; if a disable is armed, the write is taken as the armed disable and spi_enable drops on integrity_OK.",
    "written_in": 167
+  },
+  "AIM.376": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.490.AIM.376",
+   "operator": "AIM",
+   "line": 490,
+   "description": "The hiccup upper clamp tests only the bits that fit in hiccup_base, so a staged value with bits above HICCUP_BASE_W set wraps instead of saturating to the maximum cool-down",
+   "before": "else if (input_hiccup > 24'(HICCUP_BASE_MAX_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MAX_CLKS);",
+   "after": "else if (input_hiccup[HICCUP_BASE_W-1:0] > HICCUP_BASE_W'(HICCUP_BASE_MAX_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MAX_CLKS);",
+   "category": "boundary",
+   "reason": "A full, keyed HICCUP_0..2 write of 0xF00000 in S_OFF commits hiccup_base = 0 (the truncated value) instead of HICCUP_BASE_MAX_CLKS. This is visible on the hiccup_base port and in the HICCUP readback.",
+   "written_in": 169
+  },
+  "AIM.377": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.457.AIM.377",
+   "operator": "AIM",
+   "line": 457,
+   "description": "The MAX_ON upper clamp tests the byte truncated to the ON_TIME_W register width, so a write with bit 7 set wraps instead of saturating to the safe duty ceiling",
+   "before": "if     (input_max_on > 8'(MAX_ON_COUNTS_DEFAULT)) clamp_max_on = ON_TIME_W'(MAX_ON_COUNTS_DEFAULT);",
+   "after": "if     (input_max_on[ON_TIME_W-1:0] > ON_TIME_W'(MAX_ON_COUNTS_DEFAULT)) clamp_max_on = ON_TIME_W'(MAX_ON_COUNTS_DEFAULT);",
+   "category": "boundary",
+   "reason": "A keyed MAX_ON write of 0x90 commits max_on_limit = 16 instead of MAX_ON_COUNTS_DEFAULT. This shows on the max_on_limit port and in the MAX_ON readback.",
+   "written_in": 169
+  },
+  "AIM.378": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.473.AIM.378",
+   "operator": "AIM",
+   "line": 473,
+   "description": "The CYC_PER_STEP upper clamp tests the byte truncated to the register width, so a write with bit 7 set wraps instead of saturating to the maximum step length",
+   "before": "else if (input_cyc_step > 8'(CYCLES_PER_STEP_MAX))    clamp_cyc_step = CYC_STEP_W'(CYCLES_PER_STEP_MAX);",
+   "after": "else if (input_cyc_step[CYC_STEP_W-1:0] > CYC_STEP_W'(CYCLES_PER_STEP_MAX))    clamp_cyc_step = CYC_STEP_W'(CYCLES_PER_STEP_MAX);",
+   "category": "boundary",
+   "reason": "A keyed CYC_PER_STEP write of 0x81 in S_OFF commits cycles_per_step = 1 instead of CYCLES_PER_STEP_MAX (64). This is visible on the cycles_per_step port and in its readback.",
+   "written_in": 169
+  },
+  "AIM.379": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.781.AIM.379",
+   "operator": "AIM",
+   "line": 781,
+   "description": "The hiccup_base write-back test compares only the staged bits that fit in the register, so a staged value that differs from the live one only above bit HICCUP_BASE_W-1 counts as a write-back",
+   "before": "|| (hiccup_any    && (temp_hiccup_full != 24'(hiccup_base)))",
+   "after": "|| (hiccup_any    && (temp_hiccup_full[HICCUP_BASE_W-1:0] != hiccup_base))",
+   "category": "field",
+   "reason": "In S_RUN with the key armed, a full HICCUP write of the live value with 0xF0 OR-ed into its top byte is accepted instead of rejected. It commits the clamp result (HICCUP_BASE_MAX_CLKS) to hiccup_base while the converter is running, and write_rejected stays clear.",
+   "written_in": 169
+  },
+  "AIM.380": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.780.AIM.380",
+   "operator": "AIM",
+   "line": 780,
+   "description": "The cycles_per_step write-back test ignores bit 7 of the staged byte, so a value that differs from the live one only in bit 7 counts as a write-back",
+   "before": "off_change = (temp_dirty[7] && (temp_cyc_step    != 8'(cycles_per_step)))",
+   "after": "off_change = (temp_dirty[7] && (temp_cyc_step[CYC_STEP_W-1:0] != cycles_per_step))",
+   "category": "field",
+   "reason": "In S_RUN with the key armed and cycles_per_step = 16, a CYC_PER_STEP write of 0x90 is accepted instead of rejected. It commits the clamped value 64 to cycles_per_step outside S_OFF, and write_rejected is not set.",
+   "written_in": 169
+  },
+  "AIM.381": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.872.AIM.381",
+   "operator": "AIM",
+   "line": 872,
+   "description": "CYC_PER_STEP is committed straight from the staged byte, without the ramp-step clamp",
+   "before": "if (temp_dirty[7]) cycles_per_step  <= clamp_cyc_step   (temp_cyc_step);",
+   "after": "if (temp_dirty[7]) cycles_per_step  <= CYC_STEP_W'(temp_cyc_step);",
+   "category": "other",
+   "reason": "In S_OFF with the key armed, a CYC_PER_STEP write of 0 commits cycles_per_step = 0, so the ramp never steps, where the clamp gives 1. A write above 64 commits a truncated value instead of 64.",
+   "written_in": 169
+  },
+  "AIM.382": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.873.AIM.382",
+   "operator": "AIM",
+   "line": 873,
+   "description": "hiccup_base is committed straight from the three staged bytes, without the cool-down clamp",
+   "before": "if (hiccup_any)    hiccup_base      <= clamp_hiccup     (temp_hiccup_full);",
+   "after": "if (hiccup_any)    hiccup_base      <= HICCUP_BASE_W'(temp_hiccup_full);",
+   "category": "other",
+   "reason": "In S_OFF with the key armed, a full three-byte HICCUP write below HICCUP_BASE_MIN_CLKS (such as 0) commits as written instead of saturating to the minimum. hiccup_base and the HICCUP readback differ from the clamped value.",
+   "written_in": 169
+  },
+  "AIM.383": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.874.AIM.383",
+   "operator": "AIM",
+   "line": 874,
+   "description": "clean_run_target is committed straight from the three staged bytes, without the clean-run clamp",
+   "before": "if (clean_any)     clean_run_target <= clamp_clean_run  (temp_clean_full);",
+   "after": "if (clean_any)     clean_run_target <= CLEAN_RUN_W'(temp_clean_full);",
+   "category": "other",
+   "reason": "In S_OFF with the key armed, a full CLEAN_RUN write below CLEAN_RUN_MIN_CYCLES, or above the counter range, commits raw or truncated instead of saturating, so clean_run_target and its readback differ.",
+   "written_in": 169
+  },
+  "AIM.384": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.952.AIM.384",
+   "operator": "AIM",
+   "line": 952,
+   "description": "The threshold unlock is treated as a one-shot key consumed by the TRIP_RUN write, instead of lasting until the transaction's commit",
+   "before": "ADDR_WRITE_KEY : unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID);",
+   "after": "ADDR_WRITE_KEY : unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID); / ADDR_TRIP_RUN : unlock_armed <= 1'b0;",
+   "category": "wrong_event",
+   "reason": "Take a validated transaction WRITE_KEY=0xA7 followed by TRIP_RUN and later thresholds. At commit unlock_armed is low, so every threshold is rejected: write_rejected sets and trip_run is unchanged. Without the fault the transaction commits.",
+   "written_in": 169
   }
  }
 }

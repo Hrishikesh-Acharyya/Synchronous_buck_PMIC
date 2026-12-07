@@ -7,8 +7,8 @@
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | mechanical | 1174 | 854 | 229 | 11 | 0 | 80 | 0 | 0 | 93.2% |
-| AI-written | 375 | 363 | 0 | 0 | 0 | 12 | 0 | 0 | 96.8% |
-| all | 1549 | 1217 | 229 | 11 | 0 | 92 | 0 | 0 | 94.1% |
+| AI-written | 384 | 363 | 0 | 0 | 0 | 12 | 0 | 9 | 96.8% |
+| all | 1558 | 1217 | 229 | 11 | 0 | 92 | 0 | 9 | 94.1% |
 
 Survivors: 92 - 87 decided equivalent, 5 accepted, 0 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 100.0%.
 
@@ -861,10 +861,11 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 166 | 2026-12-07 18:56 | 9dc5716 | designer's decision: accepted | reg_file.636.AIM.226, reg_file.990.AIM.303, reg_file.991.AIM.292, reg_file.992.AIM.324, reg_file.994.AIM.323 - Each needs a write strobe (wr_en) on the same clock as integrity_OK or txn_abort. spi_slave ends a frame at least one filtered SCK half-period after its last strobe, so the only coincidence is an SCK edge landing on the SCK-timeout clock (stall of 70-80 clocks). There spi_slave's own a_dead_entered_at_boundary already disagrees with the RTL, so a test would fail on the unmodified design. Left for the designer to settle the spi_slave boundary behaviour or for a reg_file-level bench; the existing assertions (a_dirty_is_what_was_written, a_no_state_survives_transaction) would catch all five if the clock were driven. |
 | 167 | 2026-12-07 19:58 | 8bd4917 | AI wrote mutants (claude-opus-5-5) | asked 40, proposed 7, accepted 7, rejected 0; `ai_runs/2026-12-07_write_mutants_2` |
 | 168 | 2026-12-07 20:20 | fd8d545 | mutation run - ids reg_file.951.AIM.369,reg_file.1013.AIM.370,reg_file.260.AIM.371,reg_file.860.AIM.372,reg_file.860.AIM.373,reg_file.751.AIM.374,reg_file.956.AIM.375 | 7 mutants: 7 killed; score 100.0% |
+| 169 | 2026-12-07 20:25 | ef83b81 | AI wrote mutants (claude-opus-5-5) | asked 40, proposed 12, accepted 9, rejected 3; `ai_runs/2026-12-07_write_mutants_3` |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
-## AI-written mutants (375)
+## AI-written mutants (384)
 
 | Key | Step | Category | The fault | Now | Killed by |
 |---:|---:|---|---|---|---|
@@ -1243,6 +1244,15 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 373 | 167 | missing_case | A rejected transaction still commits a fully written hiccup_base, bypassing both the key and the S_OFF-only rule | killed | a_off_only_registers, a_rejected_commit_changes_nothing, bank_writeback_while_running, random_walk +7 |
 | 374 | 167 | missing_case | S_OFF-only registers are changeable only in S_OFF while the host veto is held, not in S_OFF whatever spi_enable is | killed | a_write_rejected_matches_decision, a_clean_run_clamped, threshold_writes_through_model, bank_writeback_while_running +6 |
 | 375 | 167 | missing_case | A CONTROL write counts as an enable only when the byte is exactly 0x01, not whenever bit 0 is set | killed | a_control_enable_write_pends, random_walk, control_value_bits +1 |
+| 376 | 169 | boundary | The hiccup upper clamp tests only the bits that fit in hiccup_base, so a staged value with bits above HICCUP_BASE_W set wraps instead of saturating to the maximum cool-down | not run |  |
+| 377 | 169 | boundary | The MAX_ON upper clamp tests the byte truncated to the ON_TIME_W register width, so a write with bit 7 set wraps instead of saturating to the safe duty ceiling | not run |  |
+| 378 | 169 | boundary | The CYC_PER_STEP upper clamp tests the byte truncated to the register width, so a write with bit 7 set wraps instead of saturating to the maximum step length | not run |  |
+| 379 | 169 | field | The hiccup_base write-back test compares only the staged bits that fit in the register, so a staged value that differs from the live one only above bit HICCUP_BASE_W-1 counts as a write-back | not run |  |
+| 380 | 169 | field | The cycles_per_step write-back test ignores bit 7 of the staged byte, so a value that differs from the live one only in bit 7 counts as a write-back | not run |  |
+| 381 | 169 | other | CYC_PER_STEP is committed straight from the staged byte, without the ramp-step clamp | not run |  |
+| 382 | 169 | other | hiccup_base is committed straight from the three staged bytes, without the cool-down clamp | not run |  |
+| 383 | 169 | other | clean_run_target is committed straight from the three staged bytes, without the clean-run clamp | not run |  |
+| 384 | 169 | wrong_event | The threshold unlock is treated as a one-shot key consumed by the TRIP_RUN write, instead of lasting until the transaction's commit | not run |  |
 
 Rejected by the gate in step 1 (3):
 
@@ -1321,6 +1331,12 @@ Rejected by the gate in step 26 (2):
 Rejected by the gate in step 27 (1):
 
 - A write to DISABLE_KEY also cancels a pending SCRATCH write staged earlier in the transaction - **the lines it replaces are not in the file**
+
+Rejected by the gate in step 169 (3):
+
+- TRIP_RUN is committed straight from the staged byte, without going through the run-window clamp - **make lint already catches it: make lint: UNUSEDSIGNAL**
+- TRIP_SS is committed straight from the staged byte, without going through the soft-start clamp - **make lint already catches it: make lint: UNUSEDSIGNAL**
+- MAX_ON is committed straight from the staged byte, so the bootstrap-safe duty ceiling clamp is never applied - **make lint already catches it: make lint: UNUSEDSIGNAL**
 
 ## Every mutant
 
@@ -1583,6 +1599,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.430.SDL.1` | delete 'clamp_max_strikes = STRIKE_W'(MAX_STRIKES_DEFAULT);' | 35:killed | a_thresholds_in_safe_range, threshold_writes_through_model, random_walk |
 | `reg_file.431.SDL.1` | delete 'clamp_max_strikes = input_max_strikes[STRIKE_W-1:0];' | 35:killed | a_thresholds_in_safe_range, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.457.AIM.334` | An over-range MAX_ON write saturates one count below the safe maximum duty ceiling | 35:killed | random_walk |
+| `reg_file.457.AIM.377` | The MAX_ON upper clamp tests the byte truncated to the ON_TIME_W register width, so a write with bit 7 set wraps instead of saturating to the safe duty ceiling | not run |  |
 | `reg_file.457.AIM.95` | An over-range MAX_ON write saturates to the minimum on-time instead of the safe maximum | 35:killed | random_walk |
 | `reg_file.457.CND.1` | if (input_max_on > 8'(MAX_ON_COUNTS_DEFAULT)) -> if (!(...)) | 35:killed | threshold_writes_through_model, random_walk |
 | `reg_file.457.CSK.1` | if (input_max_on > 8'(MAX_ON_COUNTS_DEFAULT)) -> if (1'b0): never taken | 35:killed | a_thresholds_in_safe_range, random_walk |
@@ -1617,6 +1634,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.473.AIM.148` | An over-range CYC_PER_STEP write saturates to 1 (fastest ramp) instead of the maximum step length | 35:killed | threshold_writes_through_model, random_walk |
 | `reg_file.473.AIM.250` | The ramp step upper clamp tests against the default step length instead of the maximum, jumping to the maximum for anything above the default | 35:killed | threshold_writes_through_model |
 | `reg_file.473.AIM.335` | An over-range CYC_PER_STEP write saturates one below the maximum ramp step length | 35:killed | threshold_writes_through_model, random_walk |
+| `reg_file.473.AIM.378` | The CYC_PER_STEP upper clamp tests the byte truncated to the register width, so a write with bit 7 set wraps instead of saturating to the maximum step length | not run |  |
 | `reg_file.473.AIM.9` | cycles_per_step upper clamp uses the default instead of the maximum | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.473.CND.1` | if (input_cyc_step > 8'(CYCLES_PER_STEP_MAX)) -> if (!(...)) | 35:killed | a_off_only_registers, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.473.CSK.1` | if (input_cyc_step > 8'(CYCLES_PER_STEP_MAX)) -> if (1'b0): never taken | 35:killed | a_thresholds_in_safe_range, threshold_writes_through_model, random_walk |
@@ -1639,6 +1657,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.490.AIM.153` | An over-range hiccup base saturates to the default cool-down instead of the maximum | 35:killed | threshold_writes_through_model, random_walk |
 | `reg_file.490.AIM.279` | The hiccup upper clamp tests against the default cool-down instead of the maximum, so any base above the default is forced up to the maximum | 35:survived 105:killed | threshold_clamp_regions, threshold_clamp_mid_regions |
 | `reg_file.490.AIM.336` | An over-range hiccup base saturates one clock below the maximum cool-down | 35:killed | threshold_writes_through_model, random_walk |
+| `reg_file.490.AIM.376` | The hiccup upper clamp tests only the bits that fit in hiccup_base, so a staged value with bits above HICCUP_BASE_W set wraps instead of saturating to the maximum cool-down | not run |  |
 | `reg_file.490.AIM.47` | An over-range hiccup base saturates to the minimum cool-down instead of the maximum | 35:killed | threshold_writes_through_model, random_walk |
 | `reg_file.490.CND.1` | if (input_hiccup > 24'(HICCUP_BASE_MAX_CLKS)) -> if (!(...)) | 35:killed | a_off_only_registers, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.490.CSK.1` | if (input_hiccup > 24'(HICCUP_BASE_MAX_CLKS)) -> if (1'b0): never taken | 35:killed | a_thresholds_in_safe_range, threshold_writes_through_model, random_walk |
@@ -2310,6 +2329,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.780.AIM.105` | The cycles_per_step change test also runs whenever a hiccup_base byte is written, comparing a stale cyc_step temp | 35:killed | a_write_rejected_matches_decision, random_walk |
 | `reg_file.780.AIM.232` | The cycles_per_step change test is qualified by the MAX_ON dirty bit instead of the CYC_PER_STEP dirty bit | 35:killed | a_write_rejected_matches_decision, threshold_writes_through_model, random_walk |
 | `reg_file.780.AIM.267` | Write-back of an S_OFF-only register's present value is treated as a change, so any write to CYC_PER_STEP, HICCUP or CLEAN_RUN is refused outside S_OFF | 35:killed | a_write_rejected_matches_decision, bank_writeback_while_running, random_walk |
+| `reg_file.780.AIM.380` | The cycles_per_step write-back test ignores bit 7 of the staged byte, so a value that differs from the live one only in bit 7 counts as a write-back | not run |  |
 | `reg_file.780.AIM.65` | cycles_per_step write-back test compares against the default instead of the live register | 35:killed | a_write_rejected_matches_decision, bank_writeback_while_running, random_walk |
 | `reg_file.780.AIM.89` | off_change compares the clamped CYC_PER_STEP value with the live register instead of the raw staged value | 35:killed | a_write_rejected_matches_decision, bank_writeback_while_running |
 | `reg_file.780.BSL.1` | temp_dirty[7] -> [6] | 35:killed | a_write_rejected_matches_decision, random_walk |
@@ -2330,6 +2350,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.781.AIM.185` | The hiccup_base change test compares the staged value with the reset default instead of the live register | 35:killed | a_write_rejected_matches_decision, random_walk |
 | `reg_file.781.AIM.222` | off_change compares staged hiccup_base against the live clean_run_target instead of the live hiccup_base | 35:killed | a_write_rejected_matches_decision, bank_writeback_while_running, random_walk |
 | `reg_file.781.AIM.29` | off_change compares only the low two bytes of hiccup_base, ignoring the top byte | 35:survived 113:killed | a_off_only_registers, a_write_rejected_matches_decision, off_only_change_per_register +1 |
+| `reg_file.781.AIM.379` | The hiccup_base write-back test compares only the staged bits that fit in the register, so a staged value that differs from the live one only above bit HICCUP_BASE_W-1 counts as a write-back | not run |  |
 | `reg_file.781.AIM.90` | off_change compares the clamped hiccup_base with the live value instead of the raw staged bytes | 35:survived 113:killed | a_write_rejected_matches_decision, off_only_change_per_register |
 | `reg_file.781.CTD.1` | drop the term 'hiccup_any' | 35:killed | a_write_rejected_matches_decision, threshold_writes_through_model, random_walk |
 | `reg_file.781.CTD.2` | drop the term '(temp_hiccup_full != 24'(hiccup_base))' | 35:killed | a_write_rejected_matches_decision, bank_writeback_while_running, random_walk |
@@ -2549,6 +2570,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.871.VNG.1` | max_on_limit inverted (was 'clamp_max_on (temp_max_on)') | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.872.AIM.197` | cycles_per_step is committed on the MAX_ON dirty bit instead of its own CYC_PER_STEP dirty bit | 35:killed | a_off_only_registers, a_only_written_thresholds_change, threshold_writes_through_model, random_walk |
 | `reg_file.872.AIM.360` | cycles_per_step is also committed whenever a hiccup_base write is accepted, from a stale CYC_PER_STEP temp | 35:killed | a_only_written_thresholds_change, random_walk |
+| `reg_file.872.AIM.381` | CYC_PER_STEP is committed straight from the staged byte, without the ramp-step clamp | not run |  |
 | `reg_file.872.BSL.1` | temp_dirty[7] -> [6] | 35:killed | a_only_written_thresholds_change, random_walk |
 | `reg_file.872.BSL.2` | temp_dirty[7] -> [8] | 35:killed | threshold_writes_through_model |
 | `reg_file.872.CND.1` | if (temp_dirty[7]) -> if (!(...)) | 35:killed | a_only_written_thresholds_change, threshold_writes_through_model, bank_writeback_while_running +1 |
@@ -2558,6 +2580,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.872.STK.2` | cycles_per_step stuck at all-ones (was 'clamp_cyc_step (temp_cyc_step)') | 35:killed | a_thresholds_in_safe_range, a_off_only_registers, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.872.VNG.1` | cycles_per_step inverted (was 'clamp_cyc_step (temp_cyc_step)') | 35:killed | a_thresholds_in_safe_range, a_off_only_registers, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.873.AIM.361` | hiccup_base is also committed whenever a clean_run_target write is accepted, from stale hiccup temps | 35:survived 121:killed | a_off_only_registers, a_multibyte_whole_or_nothing, clean_run_alone_and_cut_frames, stale_temps_not_committed +1 |
+| `reg_file.873.AIM.382` | hiccup_base is committed straight from the three staged bytes, without the cool-down clamp | not run |  |
 | `reg_file.873.CND.1` | if (hiccup_any) -> if (!(...)) | 35:killed | a_multibyte_whole_or_nothing, a_only_written_thresholds_change, threshold_writes_through_model, random_walk |
 | `reg_file.873.CSK.1` | if (hiccup_any) -> if (1'b1): always taken | 35:killed | a_multibyte_whole_or_nothing, a_only_written_thresholds_change, threshold_writes_through_model, random_walk |
 | `reg_file.873.SDL.1` | delete 'hiccup_base <= clamp_hiccup (temp_hiccup_full);' | 35:killed | threshold_writes_through_model, random_walk |
@@ -2568,6 +2591,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.873.STK.2` | hiccup_base stuck at all-ones (was 'clamp_hiccup (temp_hiccup_full)') | 35:killed | a_thresholds_in_safe_range, a_off_only_registers, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.873.VNG.1` | hiccup_base inverted (was 'clamp_hiccup (temp_hiccup_full)') | 35:killed | a_off_only_registers, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.874.AIM.362` | clean_run_target is also committed whenever a hiccup_base write is accepted, from stale clean-run temps | 35:killed | a_multibyte_whole_or_nothing, a_only_written_thresholds_change, threshold_writes_through_model, random_walk |
+| `reg_file.874.AIM.383` | clean_run_target is committed straight from the three staged bytes, without the clean-run clamp | not run |  |
 | `reg_file.874.CND.1` | if (clean_any) -> if (!(...)) | 35:killed | a_multibyte_whole_or_nothing, a_only_written_thresholds_change, threshold_writes_through_model, random_walk |
 | `reg_file.874.CSK.1` | if (clean_any) -> if (1'b1): always taken | 35:killed | a_multibyte_whole_or_nothing, a_only_written_thresholds_change, threshold_writes_through_model, random_walk |
 | `reg_file.874.SDL.1` | delete 'clean_run_target <= clamp_clean_run (temp_clean_full);' | 35:killed | threshold_writes_through_model, random_walk |
@@ -2704,6 +2728,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.952.AIM.302` | The threshold unlock key cannot be armed once a CONTROL enable/disable change is already pending in the same transaction | 35:survived 137:killed | a_write_key_arms, reset_with_enable_pending_and_write_key, arm_lapse_keeps_pending_writes +1 |
 | `reg_file.952.AIM.308` | A write to WRITE_KEY also cancels a pending SCRATCH write staged earlier in the transaction | 35:survived 137:killed | a_scratch_survives_key_and_control_writes, a_scratch_commits_latest, key_and_control_flags_third_pass, key_registers_read_with_write_key_armed +6 |
 | `reg_file.952.AIM.315` | The threshold unlock key can only be armed while the host has the converter enabled (spi_enable high) | 35:killed | random_walk |
+| `reg_file.952.AIM.384` | The threshold unlock is treated as a one-shot key consumed by the TRIP_RUN write, instead of lasting until the transaction's commit | not run |  |
 | `reg_file.952.AIM.8` | WRITE_ACCESS_KEY is checked against the disable key magic byte | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.952.AIM.83` | Writing WRITE_KEY also drops an armed host disable | 35:survived |  |
 | `reg_file.952.CID.1` | delete the case item 'ADDR_WRITE_KEY': it takes the default branch | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
