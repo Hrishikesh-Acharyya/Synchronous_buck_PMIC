@@ -1,0 +1,70 @@
+[
+ {
+  "proposal": {
+   "line": 324,
+   "before": [
+    "    else if (integrity_OK) wd_mark <= timestamp_ms;"
+   ],
+   "after": [
+    "    else if (integrity_OK && scratch_pending) wd_mark <= timestamp_ms;"
+   ],
+   "category": "missing_case",
+   "description": "While the veto is held, only a CRC-validated SCRATCH heartbeat counts as watchdog proof of life; any other validated write (threshold, key, CONTROL) is ignored",
+   "reason": "With spi_enable low, a host that keeps writing valid threshold or key transactions but not SCRATCH no longer refreshes wd_mark, so after WD_TIMEOUT_MS the watchdog releases the veto (spi_enable rises, CONTROL bit 3 sets) when the header says any valid write proves the host is alive."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.324.AIM.420"
+ },
+ {
+  "proposal": {
+   "line": 869,
+   "before": [
+    "          if (temp_dirty[1]) trip_ss          <= clamp_trip_ss    (temp_trip_ss);"
+   ],
+   "after": [
+    "          if (temp_dirty[1] && (sup_state != S_SS)) trip_ss          <= clamp_trip_ss    (temp_trip_ss);"
+   ],
+   "category": "missing_case",
+   "description": "An accepted TRIP_SS write is silently dropped while the supervisor is in soft start, as if the soft-start threshold could not change during the ramp",
+   "reason": "A keyed, CRC-valid TRIP_SS write committed while sup_state is S_SS leaves trip_ss and its readback unchanged, yet write_rejected is cleared as if the write had been accepted; the header says the live thresholds can change in any state."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.869.AIM.421"
+ },
+ {
+  "proposal": {
+   "line": 868,
+   "before": [
+    "          if (temp_dirty[0]) trip_run         <= clamp_trip_run   (temp_trip_run);"
+   ],
+   "after": [
+    "          if (temp_dirty[0] && (sup_state != S_RUN)) trip_run         <= clamp_trip_run   (temp_trip_run);"
+   ],
+   "category": "missing_case",
+   "description": "An accepted TRIP_RUN write is silently dropped while the converter is in S_RUN, as if the run threshold could not change under regulation",
+   "reason": "A keyed, CRC-valid TRIP_RUN write committed in S_RUN leaves trip_run and the 0x50 readback at the old value while write_rejected reads 0, though the run threshold is safe to change live."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.868.AIM.422"
+ },
+ {
+  "proposal": {
+   "line": 870,
+   "before": [
+    "          if (temp_dirty[2]) max_strikes      <= clamp_max_strikes(temp_max_strk);"
+   ],
+   "after": [
+    "          if (temp_dirty[2] && (sup_state != S_HICCUP)) max_strikes      <= clamp_max_strikes(temp_max_strk);"
+   ],
+   "category": "missing_case",
+   "description": "An accepted MAX_STRIKES write is silently dropped during a hiccup cool-down, as if the strike limit were frozen while strikes are being counted",
+   "reason": "A keyed, CRC-valid MAX_STRIKES write committed while sup_state is S_HICCUP does not change max_strikes or its readback, and write_rejected is still cleared, so the host sees an accepted write that did nothing."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.870.AIM.423"
+ }
+]

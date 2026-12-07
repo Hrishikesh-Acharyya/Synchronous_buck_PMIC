@@ -1,0 +1,14 @@
+[
+ {
+  "group": 1,
+  "missing": "Real behavioural difference judged plausible, high confidence: a read starting at the fault-record timestamp low byte would return the live millisecond counter instead of the frozen episode time. A test and checker are still to be written.",
+  "decision_run": 188,
+  "mutants": [
+   {
+    "id": "reg_file.560.AIM.417",
+    "operator": "AIM",
+    "description": "The fault-record timestamp low byte gets the live-timestamp first-byte bypass copied from TIME_0, so a read starting at 0x1E returns the live millisecond counter"
+   }
+  ]
+ }
+]

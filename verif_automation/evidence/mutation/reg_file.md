@@ -7,8 +7,8 @@
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | mechanical | 1174 | 854 | 229 | 11 | 0 | 80 | 0 | 0 | 93.2% |
-| AI-written | 419 | 405 | 0 | 0 | 0 | 14 | 0 | 0 | 96.7% |
-| all | 1593 | 1259 | 229 | 11 | 0 | 94 | 0 | 0 | 94.1% |
+| AI-written | 426 | 405 | 0 | 0 | 0 | 14 | 0 | 7 | 96.7% |
+| all | 1600 | 1259 | 229 | 11 | 0 | 94 | 0 | 7 | 94.1% |
 
 Survivors: 94 - 88 decided equivalent, 5 accepted, 1 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 99.9%.
 
@@ -895,10 +895,13 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 186 | 2026-12-07 23:29 | d0bb6d9 | mutation run - ids reg_file.922.AIM.414,reg_file.541.AIM.415,reg_file.804.AIM.416,reg_file.560.AIM.417,reg_file.369.AIM.418,reg_file.642.AIM.419 | 6 mutants: 5 killed, 1 survived; score 83.3% |
 | 187 | 2026-12-07 23:33 | c31e881 | AI judged survivors (claude-sonnet-5-5) | 1 judged, 0 called equivalent with high confidence; `ai_runs/2026-12-07_judge_survivors_3` |
 | 188 | 2026-12-07 23:33 | c31e881 | designer's decision: gap | reg_file.560.AIM.417 - Real behavioural difference judged plausible, high confidence: a read starting at the fault-record timestamp low byte would return the live millisecond counter instead of the frozen episode time. A test and checker are still to be written. |
+| 189 | 2026-12-07 23:37 | b86843a | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-07_233326_close_gaps: 1 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-07_close_gaps_13` |
+| 190 | 2026-12-07 23:41 | b86843a | gap mutants run against the new checkers (scratch) | scratch run 2026-12-07_233326_close_gaps: killed none; still alive reg_file.560.AIM.417 |
+| 191 | 2026-12-07 23:58 | b86843a | AI wrote mutants (claude-opus-5-5) | asked 40, proposed 7, accepted 7, rejected 0; `ai_runs/2026-12-07_write_mutants_8` |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
-## AI-written mutants (419)
+## AI-written mutants (426)
 
 | Key | Step | Category | The fault | Now | Killed by |
 |---:|---:|---|---|---|---|
@@ -1321,6 +1324,13 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 417 | 185 | field | The fault-record timestamp low byte gets the live-timestamp first-byte bypass copied from TIME_0, so a read starting at 0x1E returns the live millisecond counter | survived |  |
 | 418 | 185 | boundary | bus_err_count saturates one count early, freezing at 0xFFFE instead of 0xFFFF | killed | a_bus_err_counts_one, bus_error_counter_saturates, bus_error_counter_full_range |
 | 419 | 185 | missing_case | Threshold writes are staged only while the supervisor is in S_OFF, applying the S_OFF-only rule to the whole bank at staging time | killed | a_dirty_is_what_was_written, threshold_writes_through_model, bank_writeback_while_running +6 |
+| 420 | 191 | missing_case | While the veto is held, only a CRC-validated SCRATCH heartbeat counts as watchdog proof of life; any other validated write (threshold, key, CONTROL) is ignored | not run |  |
+| 421 | 191 | missing_case | An accepted TRIP_SS write is silently dropped while the supervisor is in soft start, as if the soft-start threshold could not change during the ramp | not run |  |
+| 422 | 191 | missing_case | An accepted TRIP_RUN write is silently dropped while the converter is in S_RUN, as if the run threshold could not change under regulation | not run |  |
+| 423 | 191 | missing_case | An accepted MAX_STRIKES write is silently dropped during a hiccup cool-down, as if the strike limit were frozen while strikes are being counted | not run |  |
+| 424 | 191 | field | FAULT_FLAGS packs cp/otp/uvlo into bits [7:5] instead of bits [2:0], with the zero padding at the bottom | not run |  |
+| 425 | 191 | field | CONTROL readback places its four status bits in the upper nibble instead of bits [3:0] | not run |  |
+| 426 | 191 | wrong_event | The millisecond snapshot is taken when a write transaction validates instead of when a read transaction starts | not run |  |
 
 Rejected by the gate in step 1 (3):
 
@@ -1507,6 +1517,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.292.SDL.1` | delete 'timestamp_snap <= '0;' | 35:survived 73:killed | a_snapshot_reset, telemetry_through_model, timestamp_coherent_across_carry +6 |
 | `reg_file.292.UOD.1` | drop the '!' before rst_n | 35:killed | a_snapshot_takes_live_time, watchdog_through_model, telemetry_through_model +2 |
 | `reg_file.293.AIM.1` | timestamp_snap is refreshed at the end of every read byte instead of once at the start of the read transaction | 35:killed | a_snapshot_takes_live_time, a_snapshot_moves_only_on_rd_first, watchdog_through_model, telemetry_through_model +2 |
+| `reg_file.293.AIM.426` | The millisecond snapshot is taken when a write transaction validates instead of when a read transaction starts | not run |  |
 | `reg_file.293.AIM.85` | The timestamp snapshot is taken only when a read transaction starts at TIME_0, not at the start of any read | 35:killed | a_snapshot_takes_live_time, watchdog_through_model, telemetry_through_model +2 |
 | `reg_file.293.CND.1` | if (rd_first) -> if (!(...)) | 35:killed | a_snapshot_moves_only_on_rd_first, watchdog_through_model, telemetry_through_model +2 |
 | `reg_file.293.CSK.1` | if (rd_first) -> if (1'b1): always taken | 35:killed | a_snapshot_moves_only_on_rd_first, watchdog_through_model, telemetry_through_model +2 |
@@ -1538,6 +1549,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.324.AIM.170` | Watchdog proof-of-life is withheld from a CRC-valid transaction whose threshold writes are being rejected (threshold_reject) | 35:survived 85:killed | a_veto_write_remarks, random_walk, watchdog_proof_of_life_rejected_writes |
 | `reg_file.324.AIM.2` | Watchdog proof-of-life is taken from any write strobe instead of a CRC-validated write (integrity_OK) | 35:killed | a_veto_mark_moves_only_on_write, watchdog_through_model, random_walk |
 | `reg_file.324.AIM.268` | Watchdog proof-of-life counts only validated writes that staged a threshold or a CONTROL change, not a key-only or SCRATCH-only write | 35:killed | watchdog_through_model |
+| `reg_file.324.AIM.420` | While the veto is held, only a CRC-validated SCRATCH heartbeat counts as watchdog proof of life; any other validated write (threshold, key, CONTROL) is ignored | not run |  |
 | `reg_file.324.AIM.58` | Watchdog proof-of-life also accepted from an aborted (bad-CRC) write | 35:survived 85:killed | a_veto_mark_moves_only_on_write, watchdog_aborts_are_not_proof_of_life |
 | `reg_file.324.CND.1` | if (integrity_OK) -> if (!(...)) | 35:killed | a_veto_mark_moves_only_on_write, watchdog_through_model, random_walk |
 | `reg_file.324.CSK.1` | if (integrity_OK) -> if (1'b1): always taken | 35:killed | a_veto_mark_moves_only_on_write, watchdog_through_model, random_walk |
@@ -1839,6 +1851,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.546.AIM.143` | STATUS reports the two sup_state bits in reversed order | 35:killed | threshold_writes_through_model, bank_writeback_while_running +2 |
 | `reg_file.548.AIM.13` | FAULT_FLAGS bits 1 and 0 carry uvlo_state and otp_state in swapped positions | 35:killed | telemetry_through_model, random_walk |
 | `reg_file.548.AIM.319` | FAULT_FLAGS and FAULT_CAUSE addresses return each other's source: the packed uvlo/otp/cp state byte and the logged fault cause | 35:killed | telemetry_through_model, random_walk |
+| `reg_file.548.AIM.424` | FAULT_FLAGS packs cp/otp/uvlo into bits [7:5] instead of bits [2:0], with the zero padding at the bottom | not run |  |
 | `reg_file.548.AIM.64` | FAULT_FLAGS bits 2 and 1 carry otp_state and cp_state in swapped positions | 35:killed | telemetry_through_model, random_walk |
 | `reg_file.548.AIM.99` | FAULT_FLAGS bits 2 and 0 carry uvlo_state and cp_state in swapped positions | 35:killed | random_walk |
 | `reg_file.548.CCS.1` | swap '5'b0' and 'cp_state' | 35:killed | telemetry_through_model |
@@ -1993,6 +2006,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.569.AIM.270` | CONTROL bit 1 (disable armed) is also set when only the threshold unlock is armed | 35:survived 63:killed | a_control_flag_bits, a_control_bits_by_source, key_and_control_flags_third_pass |
 | `reg_file.569.AIM.350` | CONTROL bit 0 reports the enable state ANDed with the physical enable switch instead of the register's own spi_enable | 35:killed | scratch_through_model, threshold_writes_through_model +6 |
 | `reg_file.569.AIM.38` | CONTROL bit 0 reports the pending enable intent instead of the live spi_enable when a change is pending | 35:survived 63:killed | a_control_flag_bits, a_control_bits_by_source, key_and_control_flags_third_pass |
+| `reg_file.569.AIM.425` | CONTROL readback places its four status bits in the upper nibble instead of bits [3:0] | not run |  |
 | `reg_file.569.AIM.5` | CONTROL readback bits 3 and 2 swapped: wd_restored and en_pending | 35:killed | watchdog_through_model, random_walk |
 | `reg_file.569.AIM.69` | CONTROL bits 1 and 0 carry disable_armed and spi_enable in swapped positions | 35:killed | scratch_through_model, threshold_writes_through_model +6 |
 | `reg_file.569.AIM.93` | CONTROL bit 2 reports the pending enable value instead of the en_pending flag | 35:survived 63:killed | a_control_flag_bits, a_control_bits_by_source, key_and_control_flags_third_pass |
@@ -2625,6 +2639,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.868.AIM.275` | TRIP_RUN is committed only in S_OFF, as if it were an S_OFF-only register, though it is safe to change live | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.868.AIM.36` | trip_run is committed through the soft-start clamp (WINDOW_SS) instead of the run-window clamp | 35:killed | a_thresholds_in_safe_range, threshold_writes_through_model, random_walk |
 | `reg_file.868.AIM.364` | trip_run is also committed when only TRIP_SS was written, from a stale TRIP_RUN temp | 35:survived 162:killed | a_only_written_thresholds_change, keyed_commit_without_trip_run |
+| `reg_file.868.AIM.422` | An accepted TRIP_RUN write is silently dropped while the converter is in S_RUN, as if the run threshold could not change under regulation | not run |  |
 | `reg_file.868.BSL.1` | temp_dirty[0] -> [1] | 35:killed | threshold_writes_through_model, random_walk |
 | `reg_file.868.CND.1` | if (temp_dirty[0]) -> if (!(...)) | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.868.CSK.1` | if (temp_dirty[0]) -> if (1'b1): always taken | 35:survived 162:killed | a_only_written_thresholds_change, keyed_commit_without_trip_run, off_only_acceptance_clears_refusal |
@@ -2636,6 +2651,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.868.VNG.1` | trip_run inverted (was 'clamp_trip_run (temp_trip_run)') | 35:killed | a_thresholds_in_safe_range, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.869.AIM.21` | trip_ss is committed through the run-window clamp (WINDOW_RUN) instead of the soft-start clamp (WINDOW_SS) | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.869.AIM.321` | TRIP_SS is committed only in S_OFF, treated like an S_OFF-only register though it is safe to change live | 35:killed | threshold_writes_through_model, random_walk |
+| `reg_file.869.AIM.421` | An accepted TRIP_SS write is silently dropped while the supervisor is in soft start, as if the soft-start threshold could not change during the ramp | not run |  |
 | `reg_file.869.BSL.1` | temp_dirty[1] -> [0] | 35:killed | a_only_written_thresholds_change, threshold_writes_through_model, random_walk |
 | `reg_file.869.BSL.2` | temp_dirty[1] -> [2] | 35:killed | random_walk |
 | `reg_file.869.CND.1` | if (temp_dirty[1]) -> if (!(...)) | 35:killed | a_only_written_thresholds_change, threshold_writes_through_model, random_walk |
@@ -2648,6 +2664,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.869.VNG.1` | trip_ss inverted (was 'clamp_trip_ss (temp_trip_ss)') | 35:killed | a_thresholds_in_safe_range, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.870.AIM.276` | MAX_STRIKES is committed only in S_OFF, though the live thresholds may change in any state | 35:killed | threshold_writes_through_model, random_walk |
 | `reg_file.870.AIM.363` | max_strikes is also committed when only MAX_ON was written, from a stale MAX_STRIKES temp | 35:survived 121:killed | a_only_written_thresholds_change, stale_temps_not_committed |
+| `reg_file.870.AIM.423` | An accepted MAX_STRIKES write is silently dropped during a hiccup cool-down, as if the strike limit were frozen while strikes are being counted | not run |  |
 | `reg_file.870.BSL.1` | temp_dirty[2] -> [1] | 35:killed | a_only_written_thresholds_change, random_walk |
 | `reg_file.870.BSL.2` | temp_dirty[2] -> [3] | 35:killed | random_walk |
 | `reg_file.870.CND.1` | if (temp_dirty[2]) -> if (!(...)) | 35:killed | a_only_written_thresholds_change, threshold_writes_through_model, random_walk |

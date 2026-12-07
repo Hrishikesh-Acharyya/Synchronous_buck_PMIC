@@ -1,0 +1,53 @@
+[
+ {
+  "proposal": {
+   "line": 548,
+   "before": [
+    "    ADDR_FAULT_FLAGS  :  rdata   = {5'b0, cp_state, otp_state, uvlo_state};"
+   ],
+   "after": [
+    "    ADDR_FAULT_FLAGS  :  rdata   = {cp_state, otp_state, uvlo_state, 5'b0};"
+   ],
+   "category": "field",
+   "description": "FAULT_FLAGS packs cp/otp/uvlo into bits [7:5] instead of bits [2:0], with the zero padding at the bottom",
+   "reason": "A read of 0x11 while any of cp_state, otp_state or uvlo_state is high returns the flag in bit 7, 6 or 5 instead of bit 2, 1 or 0. A host that tests the low bits then never sees an active fault."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.548.AIM.424"
+ },
+ {
+  "proposal": {
+   "line": 569,
+   "before": [
+    "    ADDR_CONTROL : rdata = {4'b0, wd_restored, en_pending, disable_armed, spi_enable};"
+   ],
+   "after": [
+    "    ADDR_CONTROL : rdata = {wd_restored, en_pending, disable_armed, spi_enable, 4'b0};"
+   ],
+   "category": "field",
+   "description": "CONTROL readback places its four status bits in the upper nibble instead of bits [3:0]",
+   "reason": "Any read of 0x41 returns spi_enable in bit 4 instead of bit 0, and the other three bits move up the same way. So the normal enabled state reads 0x10 instead of 0x01, and the host sees bit 0 as disabled."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.569.AIM.425"
+ },
+ {
+  "proposal": {
+   "line": 293,
+   "before": [
+    "    else if (rd_first) timestamp_snap <= timestamp_ms;"
+   ],
+   "after": [
+    "    else if (integrity_OK) timestamp_snap <= timestamp_ms;"
+   ],
+   "category": "wrong_event",
+   "description": "The millisecond snapshot is taken when a write transaction validates instead of when a read transaction starts",
+   "reason": "A read sweep of 0x18-0x1A returns the live counter only for its first byte. The later bytes come from the time of the last CRC-valid write, which can be any age, so the returned timestamp is stale and mixes bytes from two different times."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.293.AIM.426"
+ }
+]

@@ -6490,9 +6490,107 @@
     "  else if (wr_en && (sup_state == S_OFF)) begin"
    ],
    "run": "2026-12-07_write_mutants_7"
+  },
+  {
+   "key": 420,
+   "line": 324,
+   "category": "missing_case",
+   "description": "While the veto is held, only a CRC-validated SCRATCH heartbeat counts as watchdog proof of life; any other validated write (threshold, key, CONTROL) is ignored",
+   "reason": "With spi_enable low, a host that keeps writing valid threshold or key transactions but not SCRATCH no longer refreshes wd_mark, so after WD_TIMEOUT_MS the watchdog releases the veto (spi_enable rises, CONTROL bit 3 sets) when the header says any valid write proves the host is alive.",
+   "before": [
+    "    else if (integrity_OK) wd_mark <= timestamp_ms;"
+   ],
+   "after": [
+    "    else if (integrity_OK && scratch_pending) wd_mark <= timestamp_ms;"
+   ],
+   "run": "2026-12-07_write_mutants_8"
+  },
+  {
+   "key": 421,
+   "line": 869,
+   "category": "missing_case",
+   "description": "An accepted TRIP_SS write is silently dropped while the supervisor is in soft start, as if the soft-start threshold could not change during the ramp",
+   "reason": "A keyed, CRC-valid TRIP_SS write committed while sup_state is S_SS leaves trip_ss and its readback unchanged, yet write_rejected is cleared as if the write had been accepted; the header says the live thresholds can change in any state.",
+   "before": [
+    "          if (temp_dirty[1]) trip_ss          <= clamp_trip_ss    (temp_trip_ss);"
+   ],
+   "after": [
+    "          if (temp_dirty[1] && (sup_state != S_SS)) trip_ss          <= clamp_trip_ss    (temp_trip_ss);"
+   ],
+   "run": "2026-12-07_write_mutants_8"
+  },
+  {
+   "key": 422,
+   "line": 868,
+   "category": "missing_case",
+   "description": "An accepted TRIP_RUN write is silently dropped while the converter is in S_RUN, as if the run threshold could not change under regulation",
+   "reason": "A keyed, CRC-valid TRIP_RUN write committed in S_RUN leaves trip_run and the 0x50 readback at the old value while write_rejected reads 0, though the run threshold is safe to change live.",
+   "before": [
+    "          if (temp_dirty[0]) trip_run         <= clamp_trip_run   (temp_trip_run);"
+   ],
+   "after": [
+    "          if (temp_dirty[0] && (sup_state != S_RUN)) trip_run         <= clamp_trip_run   (temp_trip_run);"
+   ],
+   "run": "2026-12-07_write_mutants_8"
+  },
+  {
+   "key": 423,
+   "line": 870,
+   "category": "missing_case",
+   "description": "An accepted MAX_STRIKES write is silently dropped during a hiccup cool-down, as if the strike limit were frozen while strikes are being counted",
+   "reason": "A keyed, CRC-valid MAX_STRIKES write committed while sup_state is S_HICCUP does not change max_strikes or its readback, and write_rejected is still cleared, so the host sees an accepted write that did nothing.",
+   "before": [
+    "          if (temp_dirty[2]) max_strikes      <= clamp_max_strikes(temp_max_strk);"
+   ],
+   "after": [
+    "          if (temp_dirty[2] && (sup_state != S_HICCUP)) max_strikes      <= clamp_max_strikes(temp_max_strk);"
+   ],
+   "run": "2026-12-07_write_mutants_8"
+  },
+  {
+   "key": 424,
+   "line": 548,
+   "category": "field",
+   "description": "FAULT_FLAGS packs cp/otp/uvlo into bits [7:5] instead of bits [2:0], with the zero padding at the bottom",
+   "reason": "A read of 0x11 while any of cp_state, otp_state or uvlo_state is high returns the flag in bit 7, 6 or 5 instead of bit 2, 1 or 0. A host that tests the low bits then never sees an active fault.",
+   "before": [
+    "    ADDR_FAULT_FLAGS  :  rdata   = {5'b0, cp_state, otp_state, uvlo_state};"
+   ],
+   "after": [
+    "    ADDR_FAULT_FLAGS  :  rdata   = {cp_state, otp_state, uvlo_state, 5'b0};"
+   ],
+   "run": "2026-12-07_write_mutants_8"
+  },
+  {
+   "key": 425,
+   "line": 569,
+   "category": "field",
+   "description": "CONTROL readback places its four status bits in the upper nibble instead of bits [3:0]",
+   "reason": "Any read of 0x41 returns spi_enable in bit 4 instead of bit 0, and the other three bits move up the same way. So the normal enabled state reads 0x10 instead of 0x01, and the host sees bit 0 as disabled.",
+   "before": [
+    "    ADDR_CONTROL : rdata = {4'b0, wd_restored, en_pending, disable_armed, spi_enable};"
+   ],
+   "after": [
+    "    ADDR_CONTROL : rdata = {wd_restored, en_pending, disable_armed, spi_enable, 4'b0};"
+   ],
+   "run": "2026-12-07_write_mutants_8"
+  },
+  {
+   "key": 426,
+   "line": 293,
+   "category": "wrong_event",
+   "description": "The millisecond snapshot is taken when a write transaction validates instead of when a read transaction starts",
+   "reason": "A read sweep of 0x18-0x1A returns the live counter only for its first byte. The later bytes come from the time of the last CRC-valid write, which can be any age, so the returned timestamp is stale and mixes bytes from two different times.",
+   "before": [
+    "    else if (rd_first) timestamp_snap <= timestamp_ms;"
+   ],
+   "after": [
+    "    else if (integrity_OK) timestamp_snap <= timestamp_ms;"
+   ],
+   "run": "2026-12-07_write_mutants_8"
   }
  ],
  "unit": "reg_file",
  "file": "rtl-systemverilog/telemetry/reg_file.sv",
- "last_key": 419
+ "last_key": 426
 }
