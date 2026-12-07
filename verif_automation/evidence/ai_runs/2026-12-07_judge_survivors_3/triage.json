@@ -1,0 +1,26 @@
+{
+ "header": {
+  "date": "2026-12-07",
+  "commit": "c31e881",
+  "task": "judge_survivors",
+  "survivors_of": "the module records",
+  "agent": "Claude Code (claude -p), read-only",
+  "models": [
+   "claude-sonnet-5-5"
+  ],
+  "mutants_listed": 1,
+  "sent_to_triage": 1,
+  "judged": 1,
+  "equivalent_high_confidence": 0,
+  "untriaged": 0,
+  "complete": true
+ },
+ "verdicts": {
+  "reg_file.560.AIM.417": {
+   "verdict": "plausible",
+   "confidence": "high",
+   "reason": "rdata is a port. At line 560, when rd_first is high with addr 0x1E, the mutant returns the live timestamp_ms[7:0] instead of the frozen fault_time[7:0]. The two differ whenever the counter has moved on since the fault, and rd_first can start a read at any address (lines 282-286).",
+   "chunk": "001_reg_file"
+  }
+ }
+}
