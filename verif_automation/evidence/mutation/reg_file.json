@@ -2315,6 +2315,78 @@
    "baseline": {
     "tb_host_if": 106.15577816963196
    }
+  },
+  {
+   "n": 114,
+   "kind": "closure",
+   "date": "2026-12-04",
+   "time": "09:27",
+   "commit": "5f1305b",
+   "uncommitted": false,
+   "scratch_run": "2026-12-04_091949_close_gaps",
+   "groups": 1,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "written": 1,
+   "needs_stimulus": 0,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-04_close_gaps_13"
+  },
+  {
+   "n": 115,
+   "kind": "closure_mutate",
+   "date": "2026-12-04",
+   "time": "09:35",
+   "commit": "5f1305b",
+   "uncommitted": false,
+   "scratch_run": "2026-12-04_091949_close_gaps",
+   "killed": [
+    "reg_file.782.SIB.2",
+    "reg_file.802.AIM.104",
+    "reg_file.802.AIM.144",
+    "reg_file.802.AIM.157",
+    "reg_file.802.AIM.325",
+    "reg_file.802.AIM.354",
+    "reg_file.802.AIM.358",
+    "reg_file.802.AIM.359",
+    "reg_file.804.AIM.172",
+    "reg_file.805.AIM.173"
+   ],
+   "alive": []
+  },
+  {
+   "n": 116,
+   "kind": "closure_promote",
+   "date": "2026-12-04",
+   "time": "09:35",
+   "commit": "5f1305b",
+   "uncommitted": true,
+   "scratch_run": "2026-12-04_091949_close_gaps",
+   "files": [
+    "sva/telemetry/reg_file_sva.sv",
+    "tb/telemetry/host_if/test_host_if.py"
+   ]
+  },
+  {
+   "n": 117,
+   "kind": "mutation",
+   "date": "2026-12-07",
+   "time": "10:53",
+   "commit": "5f1305b",
+   "uncommitted": true,
+   "scope": "ids reg_file.782.SIB.2,reg_file.802.AIM.104,reg_file.802.AIM.144,reg_file.802.AIM.157,reg_file.802.AIM.325,reg_file.802.AIM.354,reg_file.802.AIM.358,reg_file.802.AIM.359,reg_file.804.AIM.172,reg_file.805.AIM.173",
+   "mutants": 10,
+   "counts": {
+    "killed": 10
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_host_if": 94.42716860771179
+   }
   }
  ],
  "mutants": {
@@ -5841,6 +5913,23 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 117,
+     "status": "killed",
+     "detail": "assertion a_write_rejected_matches_decision +2, test single_register_writes +1",
+     "killed_by": {
+      "assertions": [
+       "a_write_rejected_matches_decision",
+       "a_no_key_no_change",
+       "a_rejected_commit_changes_nothing"
+      ],
+      "tests": [
+       "single_register_writes",
+       "keyless_threshold_writes"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -7178,6 +7267,20 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 117,
+     "status": "killed",
+     "detail": "assertion a_write_rejected_matches_decision, test keyless_threshold_writes",
+     "killed_by": {
+      "assertions": [
+       "a_write_rejected_matches_decision"
+      ],
+      "tests": [
+       "keyless_threshold_writes"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -7592,6 +7695,23 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 117,
+     "status": "killed",
+     "detail": "assertion a_no_key_no_change +2, test control_flags_in_long_writes +1",
+     "killed_by": {
+      "assertions": [
+       "a_no_key_no_change",
+       "a_write_rejected_matches_decision",
+       "a_rejected_commit_changes_nothing"
+      ],
+      "tests": [
+       "control_flags_in_long_writes",
+       "threshold_commit_with_disable_key_armed"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -8131,6 +8251,22 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 117,
+     "status": "killed",
+     "detail": "assertion a_multibyte_whole_or_nothing +2, test multibyte_partial_without_byte_0",
+     "killed_by": {
+      "assertions": [
+       "a_multibyte_whole_or_nothing",
+       "a_write_rejected_matches_decision",
+       "a_rejected_commit_changes_nothing"
+      ],
+      "tests": [
+       "multibyte_partial_without_byte_0"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -8164,6 +8300,22 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 117,
+     "status": "killed",
+     "detail": "assertion a_multibyte_whole_or_nothing +2, test multibyte_partial_without_byte_0",
+     "killed_by": {
+      "assertions": [
+       "a_multibyte_whole_or_nothing",
+       "a_write_rejected_matches_decision",
+       "a_rejected_commit_changes_nothing"
+      ],
+      "tests": [
+       "multibyte_partial_without_byte_0"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -13282,6 +13434,23 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 117,
+     "status": "killed",
+     "detail": "assertion a_no_key_no_change +2, test single_register_writes +1",
+     "killed_by": {
+      "assertions": [
+       "a_no_key_no_change",
+       "a_write_rejected_matches_decision",
+       "a_rejected_commit_changes_nothing"
+      ],
+      "tests": [
+       "single_register_writes",
+       "keyless_threshold_writes"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -14150,6 +14319,21 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 117,
+     "status": "killed",
+     "detail": "assertion a_clean_run_clamped +1, test threshold_commit_with_disable_key_armed",
+     "killed_by": {
+      "assertions": [
+       "a_clean_run_clamped",
+       "a_write_rejected_matches_decision"
+      ],
+      "tests": [
+       "threshold_commit_with_disable_key_armed"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -14291,6 +14475,23 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 117,
+     "status": "killed",
+     "detail": "assertion a_no_key_no_change +2, test single_register_writes +1",
+     "killed_by": {
+      "assertions": [
+       "a_no_key_no_change",
+       "a_write_rejected_matches_decision",
+       "a_rejected_commit_changes_nothing"
+      ],
+      "tests": [
+       "single_register_writes",
+       "keyless_threshold_writes"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -14324,6 +14525,23 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 117,
+     "status": "killed",
+     "detail": "assertion a_no_key_no_change +2, test single_register_writes +1",
+     "killed_by": {
+      "assertions": [
+       "a_no_key_no_change",
+       "a_write_rejected_matches_decision",
+       "a_rejected_commit_changes_nothing"
+      ],
+      "tests": [
+       "single_register_writes",
+       "keyless_threshold_writes"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -36614,6 +36832,22 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 117,
+     "status": "killed",
+     "detail": "assertion a_off_only_registers +2, test clean_run_alone_and_cut_frames",
+     "killed_by": {
+      "assertions": [
+       "a_off_only_registers",
+       "a_write_rejected_matches_decision",
+       "a_rejected_commit_changes_nothing"
+      ],
+      "tests": [
+       "clean_run_alone_and_cut_frames"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
