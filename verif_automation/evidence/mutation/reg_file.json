@@ -3278,6 +3278,25 @@
     "claude-opus-5-5"
    ],
    "run_record": "ai_runs/2026-12-07_write_mutants_2"
+  },
+  {
+   "n": 168,
+   "kind": "mutation",
+   "date": "2026-12-07",
+   "time": "20:20",
+   "commit": "fd8d545",
+   "uncommitted": false,
+   "scope": "ids reg_file.951.AIM.369,reg_file.1013.AIM.370,reg_file.260.AIM.371,reg_file.860.AIM.372,reg_file.860.AIM.373,reg_file.751.AIM.374,reg_file.956.AIM.375",
+   "mutants": 7,
+   "counts": {
+    "killed": 7
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_host_if": 226.18070769309998
+   }
   }
  ],
  "mutants": {
@@ -48886,7 +48905,30 @@
    "after": "if(en_switch_rise) ;"
   },
   "AIM.369": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 168,
+     "status": "killed",
+     "detail": "assertion a_disable_key_arms +1, test control_writes_through_model +44",
+     "killed_by": {
+      "assertions": [
+       "a_disable_key_arms",
+       "a_disable_key_wins_at_saturation"
+      ],
+      "tests": [
+       "control_writes_through_model",
+       "watchdog_through_model",
+       "random_walk",
+       "status_flags_in_long_writes",
+       "control_flags_in_long_writes",
+       "key_and_control_flags_third_pass",
+       "reset_mid_transaction_reg_file",
+       "time_before_first_snapshot_after_reset"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.951.AIM.369",
@@ -48900,7 +48942,22 @@
    "written_in": 167
   },
   "AIM.370": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 168,
+     "status": "killed",
+     "detail": "assertion a_enable_moves_known_ways, test random_walk",
+     "killed_by": {
+      "assertions": [
+       "a_enable_moves_known_ways"
+      ],
+      "tests": [
+       "random_walk"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.1013.AIM.370",
@@ -48914,7 +48971,29 @@
    "written_in": 167
   },
   "AIM.371": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 168,
+     "status": "killed",
+     "detail": "assertion a_fault_clear_exact, test thresholds_reset_defaults +79",
+     "killed_by": {
+      "assertions": [
+       "a_fault_clear_exact"
+      ],
+      "tests": [
+       "thresholds_reset_defaults",
+       "scratch_through_model",
+       "threshold_writes_through_model",
+       "bank_writeback_while_running",
+       "control_writes_through_model",
+       "watchdog_through_model",
+       "telemetry_through_model",
+       "timestamp_coherent_across_carry"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.260.AIM.371",
@@ -48928,7 +49007,30 @@
    "written_in": 167
   },
   "AIM.372": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 168,
+     "status": "killed",
+     "detail": "assertion a_rejected_commit_changes_nothing +1, test threshold_writes_through_model +17",
+     "killed_by": {
+      "assertions": [
+       "a_rejected_commit_changes_nothing",
+       "a_no_key_no_change"
+      ],
+      "tests": [
+       "threshold_writes_through_model",
+       "random_walk",
+       "control_flags_in_long_writes",
+       "single_register_writes",
+       "keyless_threshold_writes",
+       "threshold_commit_with_disable_key_armed",
+       "keyless_refusal_raises_flag",
+       "stale_temps_not_committed"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.860.AIM.372",
@@ -48942,7 +49044,31 @@
    "written_in": 167
   },
   "AIM.373": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 168,
+     "status": "killed",
+     "detail": "assertion a_off_only_registers +2, test bank_writeback_while_running +14",
+     "killed_by": {
+      "assertions": [
+       "a_off_only_registers",
+       "a_rejected_commit_changes_nothing",
+       "a_no_key_no_change"
+      ],
+      "tests": [
+       "bank_writeback_while_running",
+       "random_walk",
+       "control_flags_in_long_writes",
+       "off_only_change_per_register",
+       "keyless_threshold_writes",
+       "threshold_commit_with_disable_key_armed",
+       "keyless_refusal_raises_flag",
+       "stale_temps_not_committed"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.860.AIM.373",
@@ -48956,7 +49082,30 @@
    "written_in": 167
   },
   "AIM.374": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 168,
+     "status": "killed",
+     "detail": "assertion a_write_rejected_matches_decision +1, test threshold_writes_through_model +15",
+     "killed_by": {
+      "assertions": [
+       "a_write_rejected_matches_decision",
+       "a_clean_run_clamped"
+      ],
+      "tests": [
+       "threshold_writes_through_model",
+       "bank_writeback_while_running",
+       "random_walk",
+       "status_flags_in_long_writes",
+       "key_and_control_flags_third_pass",
+       "key_registers_read_with_write_key_armed",
+       "threshold_clamp_regions",
+       "threshold_clamp_mid_regions"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.751.AIM.374",
@@ -48970,7 +49119,24 @@
    "written_in": 167
   },
   "AIM.375": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 168,
+     "status": "killed",
+     "detail": "assertion a_control_enable_write_pends, test random_walk +2",
+     "killed_by": {
+      "assertions": [
+       "a_control_enable_write_pends"
+      ],
+      "tests": [
+       "random_walk",
+       "control_value_bits",
+       "control_disable_apart_from_commit"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.956.AIM.375",
