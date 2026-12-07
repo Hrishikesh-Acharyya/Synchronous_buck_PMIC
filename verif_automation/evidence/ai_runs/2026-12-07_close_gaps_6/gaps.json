@@ -1,0 +1,59 @@
+[
+ {
+  "group": 1,
+  "missing": "key arming and CONTROL/SCRATCH sequencing within one transaction untested: wrong keys close to the right value, a key combined with other writes, expiry on the same clock as a key or CONTROL write, aborted transactions, and several CONTROL or SCRATCH writes in one transaction",
+  "decision_run": 50,
+  "mutants": [
+   {
+    "id": "reg_file.960.SIB.1",
+    "operator": "SIB",
+    "description": "assigns to unlock_armed instead of disable_armed"
+   },
+   {
+    "id": "reg_file.964.AIM.126",
+    "operator": "AIM",
+    "description": "An armed disable is honoured only when the CONTROL write value is exactly zero, not whenever bit 0 is clear"
+   },
+   {
+    "id": "reg_file.964.AIM.167",
+    "operator": "AIM",
+    "description": "An armed CONTROL disable is ignored when an enable is already pending in the same transaction, so the earlier enable wins"
+   },
+   {
+    "id": "reg_file.964.AIM.190",
+    "operator": "AIM",
+    "description": "An armed CONTROL disable is honoured only while spi_enable is already high"
+   },
+   {
+    "id": "reg_file.964.AIM.260",
+    "operator": "AIM",
+    "description": "A CONTROL disable is honoured when either the disable key or the threshold unlock key is armed"
+   },
+   {
+    "id": "reg_file.964.AIM.289",
+    "operator": "AIM",
+    "description": "A CONTROL disable written on the very clock the arm-expiry timer saturates is not honoured, though the arming was still valid when the write was seen"
+   },
+   {
+    "id": "reg_file.968.AIM.237",
+    "operator": "AIM",
+    "description": "A CONTROL write that honours the armed disable does not consume the arming at the write, so it stays armed until the transaction ends"
+   },
+   {
+    "id": "reg_file.968.AIM.141",
+    "operator": "AIM",
+    "description": "A CONTROL disable that consumes the disable arming also drops the threshold unlock"
+   },
+   {
+    "id": "reg_file.968.AIM.253",
+    "operator": "AIM",
+    "description": "Honouring an armed CONTROL disable also restarts the arm-expiry timer shared with the threshold unlock"
+   },
+   {
+    "id": "reg_file.967.SDL.1",
+    "operator": "SDL",
+    "description": "delete 'en_pending_val <= 1'b0;'"
+   }
+  ]
+ }
+]
