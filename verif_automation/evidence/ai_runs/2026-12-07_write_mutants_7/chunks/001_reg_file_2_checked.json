@@ -1,0 +1,36 @@
+[
+ {
+  "proposal": {
+   "line": 369,
+   "before": [
+    "    else if (txn_abort && !(&bus_err_count)) bus_err_count <= bus_err_count + 1'b1;"
+   ],
+   "after": [
+    "    else if (txn_abort && (bus_err_count < 16'hFFFE)) bus_err_count <= bus_err_count + 1'b1;"
+   ],
+   "category": "boundary",
+   "description": "bus_err_count saturates one count early, freezing at 0xFFFE instead of 0xFFFF",
+   "reason": "After 65535 failed write transactions, BUS_ERR_H/BUS_ERR_L read 0xFFFE instead of the saturated 0xFFFF. A host that tests for saturation by looking for all ones never sees it."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.369.AIM.418"
+ },
+ {
+  "proposal": {
+   "line": 642,
+   "before": [
+    "  else if (wr_en) begin"
+   ],
+   "after": [
+    "  else if (wr_en && (sup_state == S_OFF)) begin"
+   ],
+   "category": "missing_case",
+   "description": "Threshold writes are staged only while the supervisor is in S_OFF, applying the S_OFF-only rule to the whole bank at staging time",
+   "reason": "In S_RUN or S_SS, a keyed, CRC-valid write to TRIP_RUN/TRIP_SS/MAX_STRIKES/MAX_ON is dropped without a trace. The readback keeps the old value and STATUS bit 7 (write_rejected) is not set, although the header says these live thresholds may change in any state."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.642.AIM.419"
+ }
+]
