@@ -3052,6 +3052,79 @@
    "baseline": {
     "tb_host_if": 156.33619785308838
    }
+  },
+  {
+   "n": 155,
+   "kind": "closure",
+   "date": "2026-12-07",
+   "time": "16:13",
+   "commit": "7628810",
+   "uncommitted": false,
+   "scratch_run": "2026-12-07_160410_close_gaps",
+   "groups": 2,
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "written": 1,
+   "needs_stimulus": 0,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-07_close_gaps_10"
+  },
+  {
+   "n": 156,
+   "kind": "closure_mutate",
+   "date": "2026-12-07",
+   "time": "16:30",
+   "commit": "7628810",
+   "uncommitted": false,
+   "scratch_run": "2026-12-07_160410_close_gaps",
+   "killed": [
+    "reg_file.742.AIM.76",
+    "reg_file.743.AIM.112",
+    "reg_file.744.AIM.46",
+    "reg_file.745.AIM.113"
+   ],
+   "alive": [
+    "reg_file.260.AIM.316",
+    "reg_file.570.AIM.269",
+    "reg_file.571.CID.1",
+    "reg_file.571.SDL.1",
+    "reg_file.571.STK.1",
+    "reg_file.571.CCS.1",
+    "reg_file.636.AIM.226"
+   ]
+  },
+  {
+   "n": 157,
+   "kind": "closure_promote",
+   "date": "2026-12-07",
+   "time": "16:30",
+   "commit": "7628810",
+   "uncommitted": true,
+   "scratch_run": "2026-12-07_160410_close_gaps",
+   "files": [
+    "tb/telemetry/host_if/test_host_if.py"
+   ]
+  },
+  {
+   "n": 158,
+   "kind": "mutation",
+   "date": "2026-12-07",
+   "time": "16:38",
+   "commit": "7628810",
+   "uncommitted": true,
+   "scope": "ids reg_file.742.AIM.76,reg_file.743.AIM.112,reg_file.744.AIM.46,reg_file.745.AIM.113",
+   "mutants": 4,
+   "counts": {
+    "killed": 4
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_host_if": 161.67187404632568
+   }
   }
  ],
  "mutants": {
@@ -4631,6 +4704,22 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 158,
+     "status": "killed",
+     "detail": "assertion a_multibyte_whole_or_nothing +2, test multibyte_partial_without_byte_0",
+     "killed_by": {
+      "assertions": [
+       "a_multibyte_whole_or_nothing",
+       "a_write_rejected_matches_decision",
+       "a_rejected_commit_changes_nothing"
+      ],
+      "tests": [
+       "multibyte_partial_without_byte_0"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -5746,6 +5835,22 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 158,
+     "status": "killed",
+     "detail": "assertion a_multibyte_whole_or_nothing +2, test multibyte_partial_without_byte_0",
+     "killed_by": {
+      "assertions": [
+       "a_multibyte_whole_or_nothing",
+       "a_write_rejected_matches_decision",
+       "a_rejected_commit_changes_nothing"
+      ],
+      "tests": [
+       "multibyte_partial_without_byte_0"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -7041,6 +7146,21 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 158,
+     "status": "killed",
+     "detail": "assertion a_write_rejected_matches_decision +1, test multibyte_partial_without_byte_0",
+     "killed_by": {
+      "assertions": [
+       "a_write_rejected_matches_decision",
+       "a_rejected_commit_changes_nothing"
+      ],
+      "tests": [
+       "multibyte_partial_without_byte_0"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -7074,6 +7194,21 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 158,
+     "status": "killed",
+     "detail": "assertion a_write_rejected_matches_decision +1, test multibyte_partial_without_byte_0",
+     "killed_by": {
+      "assertions": [
+       "a_write_rejected_matches_decision",
+       "a_rejected_commit_changes_nothing"
+      ],
+      "tests": [
+       "multibyte_partial_without_byte_0"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [

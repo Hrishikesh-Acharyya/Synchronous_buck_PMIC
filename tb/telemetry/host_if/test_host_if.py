@@ -5574,3 +5574,100 @@ async def switch_press_with_veto_beside_pending_state(dut):
     assert read_back[0] == 0xC3, f"SCRATCH read {read_back[0]:#04x} after the commit, expected 0xc3"
 
     await check_sva(dut, failures_before)
+
+
+# ------------------------------------------------------------------------------
+# AI-written tests, group 1 of the reg_file gap decisions (a one-byte read of
+# 0x20 as the first read after each other way a transaction can end). The
+# earlier fault-clear tests read 0x20 alone after reset and after complete
+# reads; here the transaction just before it is a committed write, an aborted
+# write, a read cut inside its first data byte, a read cut straight after its
+# turnaround, and a read stalled into S_DEAD, each at two SCK speeds. Added
+# below the earlier switch tests.
+# ------------------------------------------------------------------------------
+
+@cocotb.test()
+async def fault_clear_alone_after_each_transaction_end(dut):
+
+    """
+    Purpose: Closes gap group 1 (a one-byte read of 0x20 alone must clear the
+             fault record), fourth attempt. Whatever the slave and reg_file
+             remember from the transaction before - a commit, an abort, a read
+             that started its first byte (rd_first) and never finished it, a
+             read that reached its turnaround only, a read that went dead -
+             0x20 read as the FIRST and only data byte of the next read must
+             give exactly one fault_reg_read_done pulse and return the top byte
+             of fault_time. Each case runs at the fastest and the slowest SCK
+             speed of the random walk. a_fault_clear_exact and
+             a_fault_clear_on_first_byte see a missing pulse at the port; the
+             pulse count and the byte read are checked here, and the scoreboard
+             compares every register with the model at the end.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    pulse_count = [0]      # a one-item list, so the watcher below can update it
+
+    async def count_clear_pulses():
+        while True:
+            await RisingEdge(dut.fault_reg_read_done)
+            pulse_count[0] = pulse_count[0] + 1
+
+    cocotb.start_soon(count_clear_pulses())
+
+    # a fault record whose three bytes all differ, so the byte read is checked too
+    set_status_input(dut, model, "fault_time", 0xA55A3C)
+
+    # read_0x1f: a one-byte read of 0x1F, the byte below the clearing one
+    read_0x1f = [READ_FLAG | (ADDR_FTIME_2 - 1), 0x00, 0x00]
+
+    async def committed_write(half_period_ns):
+        await spi_write(dut, ADDR_SCRATCH, [0x6C], half_period_ns=half_period_ns)
+        model.apply_write(ADDR_SCRATCH, [0x6C])
+
+    async def aborted_write(half_period_ns):
+        await spi_write(dut, ADDR_SCRATCH, [0x93], corrupt_crc=True, half_period_ns=half_period_ns)
+        model.apply_write(ADDR_SCRATCH, [0x93], crc_ok=False)
+
+    async def read_cut_in_first_byte(half_period_ns):
+        await spi_transfer(dut, read_0x1f, half_period_ns=half_period_ns, stop_after_bits=19)
+        model.apply_frame(read_0x1f, bits_sent=19)
+
+    async def read_cut_after_turnaround(half_period_ns):
+        await spi_transfer(dut, read_0x1f, half_period_ns=half_period_ns, stop_after_bits=16)
+        model.apply_frame(read_0x1f, bits_sent=16)
+
+    async def read_stalled_dead(half_period_ns):
+        await spi_transfer(dut, read_0x1f, half_period_ns=half_period_ns,
+                           pause_after_bits=20, pause_ns=SCK_PAUSE_NS)
+        model.apply_frame(read_0x1f, dead_after_bits=20)
+
+    # (description, the transaction before the read of 0x20)
+    preambles = [
+        ("after a committed write",          committed_write),
+        ("after an aborted write",           aborted_write),
+        ("after a read cut in its byte",     read_cut_in_first_byte),
+        ("after a read cut at turnaround",   read_cut_after_turnaround),
+        ("after a read stalled into S_DEAD", read_stalled_dead),
+    ]
+
+    expected_byte = model.predict_read(ADDR_FTIME_2)
+
+    for half_period_ns in (SCK_HALF_PERIODS[0], SCK_HALF_PERIODS[-1]):
+        for description, preamble in preambles:
+            dut._log.info(f"0x20 alone {description}, SCK half period {half_period_ns} ns")
+            await preamble(half_period_ns)
+            await ClockCycles(dut.clk, IDLE_CLKS)
+
+            before = pulse_count[0]
+            read_data = await spi_read(dut, ADDR_FTIME_2, 1, half_period_ns=half_period_ns)
+            await ClockCycles(dut.clk, IDLE_CLKS)
+            seen = pulse_count[0] - before
+
+            assert seen == 1, \
+                f"0x20 alone {description} ({half_period_ns} ns): {seen} clear pulse(s), expected 1"
+            assert read_data[0] == expected_byte, \
+                f"0x20 alone {description} ({half_period_ns} ns): read {read_data[0]:#04x}, expected {expected_byte:#04x}"
+
+    await scoreboard_check(dut, model)
+    await check_sva(dut, failures_before)
