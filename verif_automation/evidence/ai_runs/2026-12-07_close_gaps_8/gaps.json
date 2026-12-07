@@ -1,0 +1,66 @@
+[
+ {
+  "group": 1,
+  "missing": "key arming and CONTROL/SCRATCH sequencing within one transaction untested: wrong keys close to the right value, a key combined with other writes, expiry on the same clock as a key or CONTROL write, aborted transactions, and several CONTROL or SCRATCH writes in one transaction",
+  "decision_run": 50,
+  "mutants": [
+   {
+    "id": "reg_file.991.AIM.139",
+    "operator": "AIM",
+    "description": "The threshold unlock key is consumed only by a transaction that staged a threshold, so a key-only transaction leaves it armed"
+   },
+   {
+    "id": "reg_file.991.AIM.292",
+    "operator": "AIM",
+    "description": "A WRITE_KEY write landing on the same clock as the end-of-transaction clear wins over the clear, so the unlock survives the transaction that should consume it"
+   },
+   {
+    "id": "reg_file.992.AIM.324",
+    "operator": "AIM",
+    "description": "A CONTROL write landing on the same clock as the end-of-transaction clear no longer loses to the clear, so a stale pending enable/disable intent survives"
+   },
+   {
+    "id": "reg_file.990.SDL.1",
+    "operator": "SDL",
+    "description": "delete 'disable_armed <= 1'b0;'"
+   },
+   {
+    "id": "reg_file.990.SIB.1",
+    "operator": "SIB",
+    "description": "assigns to unlock_armed instead of disable_armed"
+   },
+   {
+    "id": "reg_file.994.AIM.323",
+    "operator": "AIM",
+    "description": "A SCRATCH write landing on the same clock as the end-of-transaction clear keeps scratch_pending set instead of losing to the clear"
+   }
+  ]
+ },
+ {
+  "group": 2,
+  "missing": "the switch press restoring spi_enable is not combined with a pending CONTROL change, an armed key, a pending SCRATCH write or a host disable committing on the same clock",
+  "decision_run": 51,
+  "mutants": [
+   {
+    "id": "reg_file.1013.AIM.182",
+    "operator": "AIM",
+    "description": "A physical enable-switch rise also drops an armed host disable"
+   },
+   {
+    "id": "reg_file.1013.AIM.183",
+    "operator": "AIM",
+    "description": "A physical enable-switch rise also drops an armed threshold unlock"
+   },
+   {
+    "id": "reg_file.1013.AIM.20",
+    "operator": "AIM",
+    "description": "Physical enable-switch rise is ignored while a CONTROL write is pending"
+   },
+   {
+    "id": "reg_file.1013.AIM.32",
+    "operator": "AIM",
+    "description": "A host disable committing on the same clock beats the physical enable-switch rise"
+   }
+  ]
+ }
+]

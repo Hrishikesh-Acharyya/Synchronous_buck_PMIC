@@ -2977,6 +2977,98 @@ c_commit_threshold_no_scratch: cover property (@(posedge clk) disable iff (!rst_
 ////////////////////////////////////////////////////////////////////////////////
 */
 
+// Gap closure: groups 2 of the reg_file gap decisions (the physical enable switch beside an armed key, a pending CONTROL change and a host disable commit)
+
+// chk_switch_quiet: the switch rises on a clock where nothing else the checker
+//                   knows could move a key: no end pulse, no write strobe, no
+//                   arm-timer lapse and no watchdog release
+logic chk_switch_quiet;
+
+assign chk_switch_quiet = en_switch_rise && !integrity_OK && !txn_abort && !wr_en
+                        && !(&dut_arm_timer) && !chk_wd_expired;
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 2a (gap group 2, the switch press
+         beside other transaction state):
+         The physical enable switch restores spi_enable and nothing else of the
+         transaction in flight.
+           - Pressed while a key is armed (the host disable key, the write key)
+             it leaves both keys as they were on the next clock: the host that
+             armed them still has them until the transaction ends.
+           - Pressed while a CONTROL change is pending and the host veto is
+             held, spi_enable is high on the next clock - the pending change
+             does not hold it back.
+           - Pressed on the clock a pending host disable commits, it beats the
+             disable: spi_enable is high on the next clock.
+         The second and third are cases of a_switch_wins, stated apart so the
+         covers can name the situation. The covers need the press on each of
+         these clocks: with the disable key armed, with the write key armed,
+         with the veto held and a CONTROL change pending (an enable and a
+         disable), and on the commit clock of a disable.
+*/
+
+property p_switch_rise_keeps_keys;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && chk_switch_quiet)
+        |=> $stable({dut_disable_armed, dut_unlock_armed});
+
+endproperty
+
+a_switch_rise_keeps_keys: assert property (p_switch_rise_keeps_keys)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_switch_rise_keeps_keys: a switch press moved the keys, disable_armed %0b->%0b unlock_armed %0b->%0b",
+      $past(dut_disable_armed), dut_disable_armed, $past(dut_unlock_armed), dut_unlock_armed));
+
+  end
+
+property p_switch_beats_pending_control;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && en_switch_rise && dut_en_pending && !spi_enable)
+        |=> spi_enable;
+
+endproperty
+
+a_switch_beats_pending_control: assert property (p_switch_beats_pending_control)
+  else begin
+
+    sva_pkg::note_failure("a_switch_beats_pending_control: spi_enable low after a switch press with a CONTROL change pending");
+
+  end
+
+property p_switch_beats_disable_commit;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && en_switch_rise && integrity_OK && dut_en_pending && !dut_en_pending_val)
+        |=> spi_enable;
+
+endproperty
+
+a_switch_beats_disable_commit: assert property (p_switch_beats_disable_commit)
+  else begin
+
+    sva_pkg::note_failure("a_switch_beats_disable_commit: a host disable that committed on the clock of a switch press won");
+
+  end
+
+c_switch_with_disable_key:      cover property (@(posedge clk) disable iff (!rst_n)
+                                  chk_switch_quiet && dut_disable_armed);
+c_switch_with_write_key:        cover property (@(posedge clk) disable iff (!rst_n)
+                                  chk_switch_quiet && dut_unlock_armed);
+c_switch_pending_enable_veto:   cover property (@(posedge clk) disable iff (!rst_n)
+                                  en_switch_rise && dut_en_pending && dut_en_pending_val && !spi_enable);
+c_switch_pending_disable_veto:  cover property (@(posedge clk) disable iff (!rst_n)
+                                  en_switch_rise && dut_en_pending && !dut_en_pending_val && !spi_enable);
+c_switch_on_disable_commit:     cover property (@(posedge clk) disable iff (!rst_n)
+                                  en_switch_rise && integrity_OK && dut_en_pending && !dut_en_pending_val);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
 endmodule
 
 `default_nettype wire

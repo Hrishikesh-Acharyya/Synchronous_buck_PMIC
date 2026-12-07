@@ -2914,6 +2914,79 @@
    "baseline": {
     "tb_host_if": 157.3611888885498
    }
+  },
+  {
+   "n": 147,
+   "kind": "closure",
+   "date": "2026-12-07",
+   "time": "13:42",
+   "commit": "1ad1958",
+   "uncommitted": false,
+   "scratch_run": "2026-12-07_133434_close_gaps",
+   "groups": 2,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "written": 2,
+   "needs_stimulus": 0,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-07_close_gaps_8"
+  },
+  {
+   "n": 148,
+   "kind": "closure_mutate",
+   "date": "2026-12-07",
+   "time": "13:50",
+   "commit": "1ad1958",
+   "uncommitted": false,
+   "scratch_run": "2026-12-07_133434_close_gaps",
+   "killed": [
+    "reg_file.991.AIM.139",
+    "reg_file.990.SDL.1",
+    "reg_file.990.SIB.1",
+    "reg_file.1013.AIM.182",
+    "reg_file.1013.AIM.183",
+    "reg_file.1013.AIM.20",
+    "reg_file.1013.AIM.32"
+   ],
+   "alive": [
+    "reg_file.991.AIM.292",
+    "reg_file.992.AIM.324",
+    "reg_file.994.AIM.323"
+   ]
+  },
+  {
+   "n": 149,
+   "kind": "closure_promote",
+   "date": "2026-12-07",
+   "time": "13:50",
+   "commit": "1ad1958",
+   "uncommitted": true,
+   "scratch_run": "2026-12-07_133434_close_gaps",
+   "files": [
+    "sva/telemetry/reg_file_sva.sv",
+    "tb/telemetry/host_if/test_host_if.py"
+   ]
+  },
+  {
+   "n": 150,
+   "kind": "mutation",
+   "date": "2026-12-07",
+   "time": "13:58",
+   "commit": "1ad1958",
+   "uncommitted": true,
+   "scope": "ids reg_file.991.AIM.139,reg_file.990.SDL.1,reg_file.990.SIB.1,reg_file.1013.AIM.182,reg_file.1013.AIM.183,reg_file.1013.AIM.20,reg_file.1013.AIM.32",
+   "mutants": 7,
+   "counts": {
+    "killed": 7
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_host_if": 161.78866577148438
+   }
   }
  ],
  "mutants": {
@@ -3564,6 +3637,23 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 150,
+     "status": "killed",
+     "detail": "assertion a_switch_wins +2, test switch_press_beside_pending_control +1",
+     "killed_by": {
+      "assertions": [
+       "a_switch_wins",
+       "a_switch_beats_pending_control",
+       "a_switch_beats_disable_commit"
+      ],
+      "tests": [
+       "switch_press_beside_pending_control",
+       "switch_press_on_disable_commit_clock"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -3987,6 +4077,21 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 150,
+     "status": "killed",
+     "detail": "assertion a_switch_wins +1, test switch_press_on_disable_commit_clock",
+     "killed_by": {
+      "assertions": [
+       "a_switch_wins",
+       "a_switch_beats_disable_commit"
+      ],
+      "tests": [
+       "switch_press_on_disable_commit_clock"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -7876,6 +7981,21 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 150,
+     "status": "killed",
+     "detail": "assertion a_no_state_survives_transaction, test key_registers_read_in_short_key_frames +1",
+     "killed_by": {
+      "assertions": [
+       "a_no_state_survives_transaction"
+      ],
+      "tests": [
+       "key_registers_read_in_short_key_frames",
+       "key_only_commits_release_keys"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -9594,6 +9714,21 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 150,
+     "status": "killed",
+     "detail": "assertion a_switch_rise_keeps_keys +1, test switch_press_beside_armed_keys",
+     "killed_by": {
+      "assertions": [
+       "a_switch_rise_keeps_keys",
+       "a_disable_key_falls_known_ways"
+      ],
+      "tests": [
+       "switch_press_beside_armed_keys"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -9627,6 +9762,21 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 150,
+     "status": "killed",
+     "detail": "assertion a_switch_rise_keeps_keys +1, test switch_press_beside_armed_keys",
+     "killed_by": {
+      "assertions": [
+       "a_switch_rise_keeps_keys",
+       "a_unlock_key_falls_known_ways"
+      ],
+      "tests": [
+       "switch_press_beside_armed_keys"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -47098,6 +47248,25 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 150,
+     "status": "killed",
+     "detail": "assertion a_no_state_survives_transaction, test control_flags_in_long_writes +5",
+     "killed_by": {
+      "assertions": [
+       "a_no_state_survives_transaction"
+      ],
+      "tests": [
+       "control_flags_in_long_writes",
+       "key_registers_read_in_short_key_frames",
+       "threshold_commit_with_disable_key_armed",
+       "keys_armed_then_aborted",
+       "disable_key_at_stall_boundary",
+       "key_only_commits_release_keys"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -47128,6 +47297,25 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 150,
+     "status": "killed",
+     "detail": "assertion a_no_state_survives_transaction, test control_flags_in_long_writes +5",
+     "killed_by": {
+      "assertions": [
+       "a_no_state_survives_transaction"
+      ],
+      "tests": [
+       "control_flags_in_long_writes",
+       "key_registers_read_in_short_key_frames",
+       "threshold_commit_with_disable_key_armed",
+       "keys_armed_then_aborted",
+       "disable_key_at_stall_boundary",
+       "key_only_commits_release_keys"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
