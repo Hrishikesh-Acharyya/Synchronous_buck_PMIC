@@ -1,0 +1,36 @@
+[
+ {
+  "proposal": {
+   "line": 489,
+   "before": [
+    "    if      (input_hiccup < 24'(HICCUP_BASE_MIN_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MIN_CLKS);"
+   ],
+   "after": [
+    "    if      (input_hiccup[15:0] < 16'(HICCUP_BASE_MIN_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MIN_CLKS);"
+   ],
+   "category": "boundary",
+   "description": "The hiccup lower clamp compares only the low two bytes of the staged base with the minimum cool-down, ignoring HICCUP_2",
+   "reason": "In S_OFF, with the key armed, a full three-byte hiccup_base write of a legal value at or above 0x010000 whose low 16 bits are below HICCUP_BASE_MIN_CLKS (e.g. 0x010000) commits as the minimum cool-down. HICCUP_0..2 then read back as the minimum, not the value written, and the hiccup_base output changes."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.489.AIM.405"
+ },
+ {
+  "proposal": {
+   "line": 505,
+   "before": [
+    "    if      (raw < 24'(CLEAN_RUN_MIN_CYCLES))  clamp_clean_run = CLEAN_RUN_W'(CLEAN_RUN_MIN_CYCLES);"
+   ],
+   "after": [
+    "    if      (raw[15:0] < 16'(CLEAN_RUN_MIN_CYCLES))  clamp_clean_run = CLEAN_RUN_W'(CLEAN_RUN_MIN_CYCLES);"
+   ],
+   "category": "boundary",
+   "description": "The clean-run lower clamp compares only the low two bytes of the staged target with the minimum, ignoring CLEAN_RUN_2",
+   "reason": "In S_OFF, with the key armed, a full three-byte clean_run_target write of a legal value at or above 0x010000 whose low 16 bits are below CLEAN_RUN_MIN_CYCLES commits as the minimum clean-run length. CLEAN_RUN_0..2 then read back the minimum, and the clean_run_target output changes."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.505.AIM.406"
+ }
+]
