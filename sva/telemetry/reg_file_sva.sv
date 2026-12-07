@@ -2787,6 +2787,151 @@ c_scratch_kept_disable_key: cover property (@(posedge clk) disable iff (!rst_n)
 ////////////////////////////////////////////////////////////////////////////////
 */
 
+// Gap closure: groups 1 of the reg_file gap decisions (the armed CONTROL disable: both keys armed, the saturating clock, a pending enable, each way a disable could be refused)
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 1af (gap group 1, an honoured
+         CONTROL disable spends the host disable key and leaves the write key and
+         the shared arm timer alone):
+         A write strobe to CONTROL with bit 0 clear, with BOTH keys armed, the
+         timer past 2 and short of saturation and no end pulse, leaves on the
+         next clock: a CONTROL disable pending, the host disable key spent, the
+         write key still armed, and the arm timer not lower than it was (a
+         restart to zero shows as a drop). The cover needs the write on a
+         clock where both keys are armed, away from the end of the transaction.
+*/
+
+property p_honoured_disable_keeps_write_key_and_timer;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && wr_en && (addr == ADDR_CONTROL) && !wdata[0]
+                  && dut_disable_armed && dut_unlock_armed
+                  && (dut_arm_timer > ARM_TIMEOUT_W'(2)) && !(&dut_arm_timer)
+                  && !integrity_OK && !txn_abort)
+        |=> (dut_en_pending && !dut_en_pending_val
+             && !dut_disable_armed && dut_unlock_armed
+             && (dut_arm_timer >= $past(dut_arm_timer)));
+
+endproperty
+
+a_honoured_disable_keeps_write_key_and_timer: assert property (p_honoured_disable_keeps_write_key_and_timer)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_honoured_disable_keeps_write_key_and_timer: after a keyed CONTROL disable armed=%0b/%0b pending=%0b/%0b timer %0d -> %0d",
+      dut_disable_armed, dut_unlock_armed, dut_en_pending, dut_en_pending_val,
+      $past(dut_arm_timer), dut_arm_timer));
+
+  end
+
+c_honoured_disable_both_keys: cover property (@(posedge clk) disable iff (!rst_n)
+                                wr_en && (addr == ADDR_CONTROL) && !wdata[0]
+                                && dut_disable_armed && dut_unlock_armed
+                                && (dut_arm_timer > ARM_TIMEOUT_W'(2)) && !(&dut_arm_timer)
+                                && !integrity_OK && !txn_abort);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 1ag (gap group 1, an armed CONTROL
+         disable written on the clock the arm timer saturates is honoured):
+         A write strobe to CONTROL with bit 0 clear, the host disable key armed
+         and the timer saturated on that clock, with no end pulse, leaves a
+         CONTROL disable pending on the next clock, and the key spent: the arming
+         was valid when the write was seen, so the expiry must not take the
+         write with it. The cover needs the strobe on exactly that clock, which
+         the test reaches by pacing SCK.
+*/
+
+property p_disable_honoured_at_saturation;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && wr_en && (addr == ADDR_CONTROL) && !wdata[0]
+                  && dut_disable_armed && (&dut_arm_timer)
+                  && !integrity_OK && !txn_abort)
+        |=> (dut_en_pending && !dut_en_pending_val && !dut_disable_armed);
+
+endproperty
+
+a_disable_honoured_at_saturation: assert property (p_disable_honoured_at_saturation)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_disable_honoured_at_saturation: keyed CONTROL disable on the saturating clock left en_pending=%0b/%0b armed=%0b",
+      dut_en_pending, dut_en_pending_val, dut_disable_armed));
+
+  end
+
+c_disable_honoured_at_saturation: cover property (@(posedge clk) disable iff (!rst_n)
+                                    wr_en && (addr == ADDR_CONTROL) && !wdata[0]
+                                    && dut_disable_armed && (&dut_arm_timer)
+                                    && !integrity_OK && !txn_abort);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 1ah (gap group 1, an armed CONTROL
+         disable replaces a pending enable):
+         A write strobe to CONTROL with bit 0 clear under the host disable key,
+         with an ENABLE already pending in the transaction and no end pulse,
+         leaves a DISABLE pending on the next clock: the later intent wins, the
+         pending value is rewritten and not left at "enable". The covers name
+         each situation in which a disable might wrongly be refused or half
+         applied - an enable already pending, the converter held off, a value
+         other than 0x00 with bit 0 clear, and a write key armed WITHOUT the
+         host disable key (which must not be honoured) - and the clean-of-end
+         case, where the CONTROL write is followed by one more clock of the
+         transaction, so the spent key is seen apart from the commit.
+*/
+
+property p_honoured_disable_replaces_enable;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && wr_en && (addr == ADDR_CONTROL) && !wdata[0]
+                  && dut_disable_armed && dut_en_pending && dut_en_pending_val
+                  && !integrity_OK && !txn_abort)
+        |=> (dut_en_pending && !dut_en_pending_val);
+
+endproperty
+
+a_honoured_disable_replaces_enable: assert property (p_honoured_disable_replaces_enable)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_honoured_disable_replaces_enable: a pending enable stayed after a keyed CONTROL disable (en_pending=%0b/%0b)",
+      dut_en_pending, dut_en_pending_val));
+
+  end
+
+c_honoured_disable_over_enable:    cover property (@(posedge clk) disable iff (!rst_n)
+                                     wr_en && (addr == ADDR_CONTROL) && !wdata[0]
+                                     && dut_disable_armed && dut_en_pending && dut_en_pending_val
+                                     && !integrity_OK && !txn_abort);
+c_honoured_disable_under_veto:     cover property (@(posedge clk) disable iff (!rst_n)
+                                     wr_en && (addr == ADDR_CONTROL) && !wdata[0]
+                                     && dut_disable_armed && !spi_enable
+                                     && !integrity_OK && !txn_abort);
+c_honoured_disable_nonzero_value:  cover property (@(posedge clk) disable iff (!rst_n)
+                                     wr_en && (addr == ADDR_CONTROL) && !wdata[0] && (wdata != 8'h00)
+                                     && dut_disable_armed && spi_enable
+                                     && !integrity_OK && !txn_abort);
+c_clear_write_write_key_only:      cover property (@(posedge clk) disable iff (!rst_n)
+                                     wr_en && (addr == ADDR_CONTROL) && !wdata[0]
+                                     && dut_unlock_armed && !dut_disable_armed
+                                     && !integrity_OK && !txn_abort);
+c_honoured_disable_apart_from_end: cover property (@(posedge clk) disable iff (!rst_n)
+                                     (wr_en && (addr == ADDR_CONTROL) && !wdata[0]
+                                      && dut_disable_armed && !integrity_OK && !txn_abort)
+                                     ##1 (!integrity_OK && !txn_abort));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
 endmodule
 
 `default_nettype wire
