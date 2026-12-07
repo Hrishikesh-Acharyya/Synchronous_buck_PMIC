@@ -5671,3 +5671,155 @@ async def fault_clear_alone_after_each_transaction_end(dut):
 
     await scoreboard_check(dut, model)
     await check_sva(dut, failures_before)
+
+
+# ------------------------------------------------------------------------------
+# AI-written tests, group 1 of the reg_file gap decisions (keyed commits that do
+# not write trip_run). Every keyed frame above starts at the write key 0x4F and
+# runs upward, so it always writes trip_run (0x50), a live threshold. Here the
+# frame starts ABOVE trip_run, at the first byte of a register, and lets the
+# 7-bit address wrap round so the write key at 0x4F is its last data byte:
+# trip_run is never written, and neither is anything below the start. Added
+# below the earlier fault-clear tests.
+# ------------------------------------------------------------------------------
+
+def ai_wrapped_key_last_frame(model, start, **changes):
+
+    """
+    Purpose: The data bytes of a keyed write that starts at address start (the
+             first byte of a bank register) and wraps round to end on the write
+             key at 0x4F. Every bank register from start upward is written in
+             full, with the live value from the model unless changes names it;
+             nothing below start is written. Every other address in the span
+             gets 0x00, which no register takes as a key or a change.
+    """
+    bank = dict(model.thresholds)
+    bank.update(changes)
+    values = {ADDR_WRITE_KEY: WRITE_KEY}
+    for name, info in THRESHOLD_BIODATA.items():
+        if info["address"] >= start:
+            for index, byte in enumerate(ai_le_bytes(bank[name], info["bytes"])):
+                values[info["address"] + index] = byte
+    return ai_span_frame(start, ADDR_WRITE_KEY, values)
+
+
+def ai_other_value(model, name):
+
+    """
+    Purpose: An in-range value of threshold name that differs from its live
+             value in the model: the middle of its clamp range, or one above
+             it when the live value is already the middle.
+    """
+    info   = THRESHOLD_BIODATA[name]
+    middle = (info["min"] + info["max"]) // 2
+    return middle if model.thresholds[name] != middle else middle + 1
+
+
+async def ai_stale_trip_run(dut, model, label):
+
+    """
+    Purpose: A refused, keyless write of trip_run alone with a value that
+             differs from the live one: the staging temp of trip_run now holds
+             a stale value, and write_rejected is set.
+    """
+    live  = model.thresholds["trip_run"]
+    stale = THRESHOLD_BIODATA["trip_run"]["min"] if live != THRESHOLD_BIODATA["trip_run"]["min"] \
+            else THRESHOLD_BIODATA["trip_run"]["max"]
+    await ai_threshold_row(dut, model, f"{label}: stale trip_run {stale}, no key", SUP_S_OFF,
+                           ADDR_TRIP_RUN, [stale], "no_key")
+    assert model.write_rejected == 1, f"{label}: the keyless write did not set write_rejected in the model"
+
+
+@cocotb.test()
+async def keyed_commit_without_trip_run(dut):
+
+    """
+    Purpose: Closes gap group 1 (a commit of trip_run happens only when trip_run
+             was written). Each row first puts a stale trip_run value in its
+             staging temp with a refused keyless write, then sends a keyed frame
+             in S_OFF that starts at trip_ss, max_strikes, max_on_limit,
+             hiccup_base, cycles_per_step or clean_run_target and wraps round to
+             the write key: every register from the start up is changed, and
+             trip_run is not written at all. The model says "accepted" and keeps
+             trip_run. A trip_run commit that is not gated by its own dirty bit,
+             or that also follows the trip_ss write, takes the stale temp:
+             a_only_written_thresholds_change fails at the clock after the
+             commit, and the scoreboard (and the trip_run port check here)
+             disagree with the model. Covered by c_keyed_commit_trip_run_unwritten
+             and, for the trip_ss row, c_keyed_commit_trip_ss_no_trip_run.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    set_sup_state(dut, model, SUP_S_OFF)
+
+    for start in (0x51, 0x52, 0x53, 0x54, 0x57, 0x58):
+        label = f"keyed frame from {start:#04x}"
+        await ai_stale_trip_run(dut, model, label)
+
+        trip_run_before = model.thresholds["trip_run"]
+        changes = {name: ai_other_value(model, name)
+                   for name, info in THRESHOLD_BIODATA.items() if info["address"] >= start}
+        data = ai_wrapped_key_last_frame(model, start, **changes)
+        await ai_threshold_row(dut, model, f"{label}, trip_run unwritten", SUP_S_OFF,
+                               start, data, "accepted")
+
+        assert model.thresholds["trip_run"] == trip_run_before, \
+            f"{label}: the model moved trip_run, the situation was not built"
+        trip_run_level = int(dut.trip_run.value)
+        assert trip_run_level == trip_run_before, \
+            f"{label}: trip_run = {trip_run_level} after a commit that did not write it, expected {trip_run_before}"
+
+    await check_sva(dut, failures_before)
+
+
+@cocotb.test()
+async def off_only_acceptance_clears_refusal(dut):
+
+    """
+    Purpose: Closes gap group 1 (write_rejected is cleared by EVERY accepted
+             threshold commit, also one that wrote only S_OFF-only registers).
+             Each row first sets write_rejected with a refused keyless write of
+             trip_run, then sends a keyed frame that starts at hiccup_base,
+             cycles_per_step or clean_run_target and wraps round to the write
+             key, so no live threshold (trip_run .. max_on_limit) is written:
+               - in S_OFF with the registers changed: "accepted"
+               - in S_RUN with the registers written back as they are:
+                 "writeback", also accepted
+             The model clears write_rejected. A flag that only an accepted
+             write of a live threshold clears stays high:
+             a_write_rejected_matches_decision fails at the clock after the
+             commit, and the scoreboard (STATUS bit 7) disagrees with the
+             model. Covered by c_off_only_accepted_after_refusal and
+             c_off_only_writeback_after_refusal.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    set_sup_state(dut, model, SUP_S_OFF)
+
+    def changed_from(start):
+        return {name: ai_other_value(model, name)
+                for name, info in THRESHOLD_BIODATA.items() if info["address"] >= start}
+
+    # (description, state, start address, changes builder, verdict)
+    rows = [
+        ("off, hiccup_base onward changed",         SUP_S_OFF, 0x54, lambda: changed_from(0x54), "accepted"),
+        ("off, cycles_per_step onward changed",     SUP_S_OFF, 0x57, lambda: changed_from(0x57), "accepted"),
+        ("off, clean_run_target changed",           SUP_S_OFF, 0x58, lambda: changed_from(0x58), "accepted"),
+        ("running, hiccup_base onward written back", SUP_S_RUN, 0x54, lambda: {},                "writeback"),
+        ("running, clean_run_target written back",  SUP_S_RUN, 0x58, lambda: {},                "writeback"),
+    ]
+
+    for description, state, start, changes, wanted in rows:
+        await ai_stale_trip_run(dut, model, description)
+
+        data = ai_wrapped_key_last_frame(model, start, **changes())
+        await ai_threshold_row(dut, model, description, state, start, data, wanted)
+        assert model.write_rejected == 0, f"{description}: the model did not clear write_rejected"
+
+        rejected_level = int(dut.u_reg_file.write_rejected.value)
+        assert rejected_level == 0, \
+            f"{description}: write_rejected = {rejected_level} after an accepted commit, expected 0"
+
+    await check_sva(dut, failures_before)
