@@ -1,0 +1,59 @@
+[
+ {
+  "group": 1,
+  "missing": "threshold staging and commit not checked per register: a transaction writing one threshold alone, bytes 1 or 2 of a multi-byte register alone, keyless or unchanged write-backs, a value that clamps to the live one, a change in the top byte only outside S_OFF, and a write strobe on the end-of-transaction clock",
+  "decision_run": 46,
+  "mutants": [
+   {
+    "id": "reg_file.854.AIM.117",
+    "operator": "AIM",
+    "description": "The 'a threshold was written' test ignores the HICCUP dirty bits, so a hiccup_base-only transaction is neither committed nor flagged"
+   },
+   {
+    "id": "reg_file.854.AIM.118",
+    "operator": "AIM",
+    "description": "The 'a threshold was written' test ignores the CYC_PER_STEP dirty bit, so a CYC_PER_STEP-only transaction is neither committed nor flagged"
+   },
+   {
+    "id": "reg_file.854.AIM.119",
+    "operator": "AIM",
+    "description": "The 'a threshold was written' test ignores the MAX_STRIKES dirty bit, so a MAX_STRIKES-only transaction is neither committed nor flagged"
+   },
+   {
+    "id": "reg_file.854.AIM.145",
+    "operator": "AIM",
+    "description": "The 'a threshold was written' test ignores the TRIP_SS dirty bit, so a TRIP_SS-only transaction is neither committed nor flagged"
+   },
+   {
+    "id": "reg_file.854.AIM.88",
+    "operator": "AIM",
+    "description": "The 'a threshold was written' test ignores the MAX_ON dirty bit, so a MAX_ON-only transaction is neither committed nor flagged"
+   },
+   {
+    "id": "reg_file.866.AIM.200",
+    "operator": "AIM",
+    "description": "write_rejected is cleared only by an accepted transaction that wrote a live threshold (TRIP/MAX), not by an accepted S_OFF-only write"
+   },
+   {
+    "id": "reg_file.868.AIM.364",
+    "operator": "AIM",
+    "description": "trip_run is also committed when only TRIP_SS was written, from a stale TRIP_RUN temp"
+   },
+   {
+    "id": "reg_file.868.CSK.1",
+    "operator": "CSK",
+    "description": "if (temp_dirty[0]) -> if (1'b1): always taken"
+   },
+   {
+    "id": "reg_file.870.AIM.363",
+    "operator": "AIM",
+    "description": "max_strikes is also committed when only MAX_ON was written, from a stale MAX_STRIKES temp"
+   },
+   {
+    "id": "reg_file.873.AIM.361",
+    "operator": "AIM",
+    "description": "hiccup_base is also committed whenever a clean_run_target write is accepted, from stale hiccup temps"
+   }
+  ]
+ }
+]

@@ -3720,3 +3720,120 @@ async def clean_run_alone_and_cut_frames(dut):
         await ai_threshold_row(dut, model, description, state, start, frame(), wanted)
 
     await check_sva(dut, failures_before)
+
+
+# ------------------------------------------------------------------------------
+# AI-written tests, group 1 of the reg_file gap decisions ("a threshold was
+# written" register by register, and stale staged values): a refusal is only
+# seen when write_rejected has to RISE, and a stale temp is only seen when a
+# keyed commit leaves its register unwritten. Added below the earlier group 1
+# tests.
+# ------------------------------------------------------------------------------
+
+@cocotb.test()
+async def keyless_refusal_raises_flag(dut):
+
+    """
+    Purpose: Closes gap group 1 (every threshold byte counts as "a threshold
+             was written"). In keyless_threshold_writes every row is refused,
+             so write_rejected is already high from the first row and a
+             register whose write is not counted as a write cannot be told
+             from one that is. Here each row is PRECEDED by an accepted keyed
+             write-back of trip_run in S_OFF, which clears write_rejected, and
+             then one register (or some bytes of it) is written alone, with no
+             key: the model says "no_key" and write_rejected must rise. A
+             write test that ignores the dirty bit of trip_ss, max_strikes,
+             max_on, hiccup_base or cycles_per_step leaves it low:
+             a_write_rejected_matches_decision fails at the commit, and the
+             scoreboard (STATUS bit 7) disagrees with the model.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    # (description, start address, data bytes): one register or part of one,
+    # values arbitrary - the key is missing, nothing can commit
+    alone_cases = [
+        ("trip_ss alone",                 0x51, [0x05]),
+        ("max_strikes alone",             0x52, [0x01]),
+        ("max_on_limit alone",            0x53, [0x20]),
+        ("hiccup_base alone",             0x54, ai_le_bytes(100000, 3)),
+        ("hiccup_base byte 1 alone",      0x55, [0x11]),
+        ("hiccup_base byte 2 alone",      0x56, [0x01]),
+        ("cycles_per_step alone",         0x57, [0x07]),
+        ("clean_run_target alone",        0x58, ai_le_bytes(100000, 3)),
+        ("clean_run_target byte 1 alone", 0x59, [0x22]),
+        ("clean_run_target byte 2 alone", 0x5A, [0x01]),
+    ]
+
+    for description, address, data in alone_cases:
+        await ai_threshold_row(dut, model, f"clear write_rejected before: {description}", SUP_S_OFF,
+                               ADDR_WRITE_KEY, [WRITE_KEY, model.thresholds["trip_run"]], "accepted")
+        assert model.write_rejected == 0, "the keyed write-back did not clear write_rejected in the model"
+
+        await ai_threshold_row(dut, model, description, SUP_S_OFF, address, data, "no_key")
+        assert model.write_rejected == 1, f"{description}: write_rejected not raised in the model"
+
+    assert model.thresholds == THRESHOLD_DEFAULTS, \
+        f"model thresholds {model.thresholds} moved from the defaults"
+
+    await check_sva(dut, failures_before)
+
+
+@cocotb.test()
+async def stale_temps_not_committed(dut):
+
+    """
+    Purpose: Closes gap group 1 (a commit uses only what this transaction
+             wrote). A keyless frame writes the whole bank with values that
+             differ from the live ones, so every staged temp holds a stale,
+             refused value (write_rejected rises). Then a keyed frame, in
+             S_OFF, writes only the registers from one address upward - the
+             frame starts there, wraps round the 7-bit address to the write
+             key at 0x4F and ends with trip_run - so the registers below the
+             start are not written and their temps are still the stale ones:
+               - from max_on: max_strikes unwritten (a commit of max_strikes
+                 triggered by max_on alone takes the stale temp)
+               - from clean_run_target: hiccup_base, cycles_per_step and the
+                 live thresholds up to max_on unwritten (a hiccup_base commit
+                 triggered by an accepted clean_run_target write takes the
+                 stale temp)
+               - from trip_ss, max_strikes, hiccup_base and cycles_per_step:
+                 the same, one register further along each time
+             The model says "accepted" and commits only what was written. A
+             stale temp that reaches a live register fails
+             a_only_written_thresholds_change at the commit, and the
+             scoreboard disagrees with the model.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    def stale_bank_bytes():
+        # every register at the end of its range that is NOT its live value, so
+        # a stale temp always differs from the live register
+        data = []
+        for name, info in THRESHOLD_BIODATA.items():
+            value = info["min"] if model.thresholds[name] != info["min"] else info["max"]
+            data += ai_le_bytes(value, info["bytes"])
+        return data
+
+    def keyed_values(start):
+        # the registers from start upward at the middle of their range, then the
+        # write key and trip_run (also mid-range)
+        values = {ADDR_WRITE_KEY: WRITE_KEY}
+        for name, info in THRESHOLD_BIODATA.items():
+            if info["address"] == ADDR_TRIP_RUN or info["address"] >= start:
+                middle = (info["min"] + info["max"]) // 2
+                for index, byte in enumerate(ai_le_bytes(middle, info["bytes"])):
+                    values[info["address"] + index] = byte
+        return values
+
+    # starts: max_on first, then clean_run_target, then the others
+    for start in (0x53, 0x58, 0x51, 0x52, 0x54, 0x57):
+        await ai_threshold_row(dut, model, f"stale temps for a frame from {start:#04x}", SUP_S_OFF,
+                               ADDR_TRIP_RUN, stale_bank_bytes(), "no_key")
+
+        data = ai_span_frame(start, ADDR_TRIP_RUN, keyed_values(start))
+        await ai_threshold_row(dut, model, f"keyed frame from {start:#04x}", SUP_S_OFF,
+                               start, data, "accepted")
+
+    await check_sva(dut, failures_before)

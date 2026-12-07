@@ -1943,6 +1943,52 @@ c_hiccup_last_accepted:      cover property (@(posedge clk) disable iff (!rst_n)
 ////////////////////////////////////////////////////////////////////////////////
 */
 
+// Gap closure: groups 1 of the reg_file gap decisions (a refusal flagged from a clear flag, a keyed commit that leaves a stale temp alone)
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 1k (gap group 1, "a threshold was
+         written" per register): no new assertion. a_write_rejected_matches_decision
+         already demands write_rejected == the contract's decision at every
+         commit that has a dirty bit, and a_only_written_thresholds_change
+         already demands that an unwritten threshold stays put. What was
+         missing was a refusal that has to RAISE write_rejected (it was already
+         high from the previous refusal, so a register whose write is not
+         counted as a write looked right), and a keyed commit that leaves a
+         register unwritten while its staged temp holds an old, different
+         value. These covers state that each is now driven:
+           - write_rejected low, then a keyless transaction that wrote only
+             trip_ss, only max_strikes, only max_on, only hiccup_base or only
+             cycles_per_step
+           - a keyed commit that wrote max_on without max_strikes, and one
+             that wrote clean_run_target without hiccup_base
+*/
+
+c_refused_from_clear_trip_ss:     cover property (@(posedge clk) disable iff (!rst_n)
+                                    integrity_OK && !dut_write_rejected && !dut_unlock_armed
+                                    && (dut_temp_dirty == 11'b000_0000_0010));
+c_refused_from_clear_max_strikes: cover property (@(posedge clk) disable iff (!rst_n)
+                                    integrity_OK && !dut_write_rejected && !dut_unlock_armed
+                                    && (dut_temp_dirty == 11'b000_0000_0100));
+c_refused_from_clear_max_on:      cover property (@(posedge clk) disable iff (!rst_n)
+                                    integrity_OK && !dut_write_rejected && !dut_unlock_armed
+                                    && (dut_temp_dirty == 11'b000_0000_1000));
+c_refused_from_clear_hiccup:      cover property (@(posedge clk) disable iff (!rst_n)
+                                    integrity_OK && !dut_write_rejected && !dut_unlock_armed
+                                    && (dut_temp_dirty == 11'b000_0111_0000));
+c_refused_from_clear_cyc_step:    cover property (@(posedge clk) disable iff (!rst_n)
+                                    integrity_OK && !dut_write_rejected && !dut_unlock_armed
+                                    && (dut_temp_dirty == 11'b000_1000_0000));
+c_keyed_max_on_without_strikes:   cover property (@(posedge clk) disable iff (!rst_n)
+                                    integrity_OK && dut_unlock_armed && !chk_reject
+                                    && dut_temp_dirty[3] && !dut_temp_dirty[2]);
+c_keyed_clean_without_hiccup:     cover property (@(posedge clk) disable iff (!rst_n)
+                                    integrity_OK && dut_unlock_armed && !chk_reject
+                                    && chk_clean_all && !chk_hiccup_any);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
 endmodule
 
 `default_nettype wire
