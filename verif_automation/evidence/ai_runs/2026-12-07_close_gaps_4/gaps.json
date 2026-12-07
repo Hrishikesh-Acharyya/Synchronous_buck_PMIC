@@ -1,0 +1,59 @@
+[
+ {
+  "group": 1,
+  "missing": "key arming and CONTROL/SCRATCH sequencing within one transaction untested: wrong keys close to the right value, a key combined with other writes, expiry on the same clock as a key or CONTROL write, aborted transactions, and several CONTROL or SCRATCH writes in one transaction",
+  "decision_run": 50,
+  "mutants": [
+   {
+    "id": "reg_file.951.AIM.238",
+    "operator": "AIM",
+    "description": "A write to DISABLE_KEY also cancels a pending CONTROL enable/disable intent"
+   },
+   {
+    "id": "reg_file.951.AIM.258",
+    "operator": "AIM",
+    "description": "The disable key is matched on its lower nibble only"
+   },
+   {
+    "id": "reg_file.951.AIM.278",
+    "operator": "AIM",
+    "description": "A disable key written on the same clock the arm-expiry timer saturates loses to the expiry instead of winning"
+   },
+   {
+    "id": "reg_file.951.AIM.290",
+    "operator": "AIM",
+    "description": "The disable key match ignores bit 7 of the written byte, so the key and its top-bit-flipped twin both arm the host disable"
+   },
+   {
+    "id": "reg_file.951.AIM.293",
+    "operator": "AIM",
+    "description": "The host-disable key cannot be armed while the threshold unlock is already armed in the same transaction"
+   },
+   {
+    "id": "reg_file.952.AIM.111",
+    "operator": "AIM",
+    "description": "The threshold unlock key is matched on its upper nibble only"
+   },
+   {
+    "id": "reg_file.952.AIM.115",
+    "operator": "AIM",
+    "description": "Writing WRITE_KEY restarts the shared arm-expiry timer"
+   },
+   {
+    "id": "reg_file.952.AIM.18",
+    "operator": "AIM",
+    "description": "A wrong value written to WRITE_KEY no longer relocks the threshold bank"
+   },
+   {
+    "id": "reg_file.952.AIM.288",
+    "operator": "AIM",
+    "description": "A WRITE_KEY write on the same clock the arm-expiry timer saturates is dropped instead of winning over the expiry"
+   },
+   {
+    "id": "reg_file.952.AIM.291",
+    "operator": "AIM",
+    "description": "The threshold unlock key match ignores bit 7 of the written byte, so the key and its top-bit-flipped twin both unlock the bank"
+   }
+  ]
+ }
+]
