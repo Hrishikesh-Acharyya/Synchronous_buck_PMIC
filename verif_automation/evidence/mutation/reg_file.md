@@ -7,8 +7,8 @@
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | mechanical | 1174 | 854 | 229 | 11 | 0 | 80 | 0 | 0 | 93.2% |
-| AI-written | 368 | 356 | 0 | 0 | 0 | 12 | 0 | 0 | 96.7% |
-| all | 1542 | 1210 | 229 | 11 | 0 | 92 | 0 | 0 | 94.0% |
+| AI-written | 375 | 356 | 0 | 0 | 0 | 12 | 0 | 7 | 96.7% |
+| all | 1549 | 1210 | 229 | 11 | 0 | 92 | 0 | 7 | 94.0% |
 
 Survivors: 92 - 87 decided equivalent, 5 accepted, 0 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 100.0%.
 
@@ -859,10 +859,11 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 164 | 2026-12-07 18:55 | 9dc5716 | designer's decision: equivalent | reg_file.570.AIM.269, reg_file.571.CCS.1, reg_file.571.CID.1, reg_file.571.SDL.1, reg_file.571.STK.1 - The DISABLE_KEY (0x40) and WRITE_KEY (0x4F) readbacks differ only while disable_armed is set. disable_armed rises one clock after the 0x40 write strobe, spi_slave has already stepped the address to 0x41 on that strobe, and the key is spent by the CONTROL write at 0x41 or cleared when the frame ends (integrity_OK, txn_abort), arm-expiry or reset. A read starts a new frame, so addr is never 0x40 or 0x4F while disable_armed is high in the integrated design. Only a reg_file-level bench driving its host port could see the difference. |
 | 165 | 2026-12-07 18:55 | 9dc5716 | designer's decision: equivalent | reg_file.948.AIM.285, reg_file.951.AIM.17, reg_file.952.AIM.294, reg_file.952.AIM.83 - Each needs a second write to SCRATCH (0x03), WRITE_KEY (0x4F) or DISABLE_KEY (0x40) while disable_armed is set, before any CONTROL write. spi_slave writes one byte per address, rising by one, so the write after the 0x40 key is always CONTROL at 0x41, and a CONTROL write spends the disable key (a_control_write_spends_disable_key). A frame that stops at 0x40 clears the key at its end. No frame can therefore reach the write the mutant changes in the integrated design. |
 | 166 | 2026-12-07 18:56 | 9dc5716 | designer's decision: accepted | reg_file.636.AIM.226, reg_file.990.AIM.303, reg_file.991.AIM.292, reg_file.992.AIM.324, reg_file.994.AIM.323 - Each needs a write strobe (wr_en) on the same clock as integrity_OK or txn_abort. spi_slave ends a frame at least one filtered SCK half-period after its last strobe, so the only coincidence is an SCK edge landing on the SCK-timeout clock (stall of 70-80 clocks). There spi_slave's own a_dead_entered_at_boundary already disagrees with the RTL, so a test would fail on the unmodified design. Left for the designer to settle the spi_slave boundary behaviour or for a reg_file-level bench; the existing assertions (a_dirty_is_what_was_written, a_no_state_survives_transaction) would catch all five if the clock were driven. |
+| 167 | 2026-12-07 19:58 | 8bd4917 | AI wrote mutants (claude-opus-5-5) | asked 40, proposed 7, accepted 7, rejected 0; `ai_runs/2026-12-07_write_mutants_2` |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
-## AI-written mutants (368)
+## AI-written mutants (375)
 
 | Key | Step | Category | The fault | Now | Killed by |
 |---:|---:|---|---|---|---|
@@ -1234,6 +1235,13 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 366 | 34 | field | STATUS bits 7 and 5 carry write_rejected and spi_enable in swapped positions (non-adjacent pair) | killed | scratch_through_model, threshold_writes_through_model +6 |
 | 367 | 34 | field | STATUS bits 5 and 2 carry spi_enable and pgood in swapped positions (non-adjacent pair) | killed | scratch_through_model, threshold_writes_through_model +6 |
 | 368 | 34 | field | MAX_STRIKES and CYC_PER_STEP readbacks return each other's committed value (non-adjacent pair) | killed | thresholds_reset_defaults, scratch_through_model +6 |
+| 369 | 167 | field | The DISABLE_KEY address is matched against the threshold write-access magic byte (0xA7) instead of the disable key (0xD1) | not run |  |
+| 370 | 167 | wrong_event | The physical enable switch forces spi_enable high on its level for as long as it is held, not only on its rising edge | not run |  |
+| 371 | 167 | missing_case | The fault-record clear fires on a read byte at any address from 0x20 upward, not only on the top byte of the record | not run |  |
+| 372 | 167 | missing_case | A rejected threshold transaction still commits TRIP_SS, so all-or-nothing has a hole for the soft-start trip threshold | not run |  |
+| 373 | 167 | missing_case | A rejected transaction still commits a fully written hiccup_base, bypassing both the key and the S_OFF-only rule | not run |  |
+| 374 | 167 | missing_case | S_OFF-only registers are changeable only in S_OFF while the host veto is held, not in S_OFF whatever spi_enable is | not run |  |
+| 375 | 167 | missing_case | A CONTROL write counts as an enable only when the byte is exactly 0x01, not whenever bit 0 is set | not run |  |
 
 Rejected by the gate in step 1 (3):
 
@@ -1393,6 +1401,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.260.AIM.10` | Fault record clear also fires on a write strobe at 0x20, not only on a read byte leaving 0x20 | 35:killed | a_fault_clear_exact, fault_record_clear_pulse, random_walk |
 | `reg_file.260.AIM.209` | The fault record is also cleared at the start of a read transaction that begins at 0x20, not only after the 0x20 byte is delivered | 35:killed | a_fault_clear_exact, fault_record_clear_pulse |
 | `reg_file.260.AIM.316` | The fault record is not cleared when 0x20 is the first byte of its read transaction, so a one-byte read of 0x20 alone no longer clears it | 35:survived |  |
+| `reg_file.260.AIM.371` | The fault-record clear fires on a read byte at any address from 0x20 upward, not only on the top byte of the record | not run |  |
 | `reg_file.260.AIM.81` | The fault record is cleared when its first byte (cause) leaves, not when the top timestamp byte leaves | 35:killed | a_fault_clear_exact, scratch_through_model, threshold_writes_through_model +6 |
 | `reg_file.260.CTD.1` | drop the term 'rd_byte_done' | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.260.CTD.2` | drop the term '(addr == ADDR_FTIME_2)' | 35:killed | a_fault_clear_exact, read_identity_register, write_scratch_read_back +6 |
@@ -2290,6 +2299,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.751.AIM.138` | S_OFF-only registers (hiccup_base, cycles_per_step, clean_run_target) are also changeable in S_RUN | 35:killed | a_off_only_registers, a_write_rejected_matches_decision, threshold_writes_through_model, bank_writeback_while_running +2 |
 | `reg_file.751.AIM.277` | S_OFF-only registers are treated as changeable when the host has disabled the converter (spi_enable low) instead of when the supervisor is in S_OFF | 35:killed | a_write_rejected_matches_decision, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.751.AIM.30` | S_OFF-only registers are also treated as changeable in S_HICCUP | 35:killed | a_off_only_registers, a_write_rejected_matches_decision, random_walk +1 |
+| `reg_file.751.AIM.374` | S_OFF-only registers are changeable only in S_OFF while the host veto is held, not in S_OFF whatever spi_enable is | not run |  |
 | `reg_file.751.ENM.1` | S_OFF -> S_SS | 35:killed | a_write_rejected_matches_decision, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.751.ROR.1` | == -> != | 35:killed | a_off_only_registers, a_write_rejected_matches_decision, threshold_writes_through_model, bank_writeback_while_running +2 |
 | `reg_file.751.SDL.1` | delete 'off_ok = (sup_state == S_OFF);' | 35:lint | make lint: UNDRIVEN |
@@ -2481,6 +2491,8 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.860.AIM.264` | A rejected threshold transaction still commits MAX_ON, so the all-or-nothing rule has a hole for the duty ceiling | 35:killed | a_rejected_commit_changes_nothing, threshold_writes_through_model, random_walk |
 | `reg_file.860.AIM.265` | A rejected threshold transaction still commits MAX_STRIKES, breaking all-or-nothing for the strike limit | 35:killed | a_rejected_commit_changes_nothing, threshold_writes_through_model, random_walk |
 | `reg_file.860.AIM.266` | A rejected threshold transaction still commits CYC_PER_STEP, even outside S_OFF or without the unlock key | 35:killed | a_off_only_registers, a_rejected_commit_changes_nothing, threshold_writes_through_model, random_walk |
+| `reg_file.860.AIM.372` | A rejected threshold transaction still commits TRIP_SS, so all-or-nothing has a hole for the soft-start trip threshold | not run |  |
+| `reg_file.860.AIM.373` | A rejected transaction still commits a fully written hiccup_base, bypassing both the key and the S_OFF-only rule | not run |  |
 | `reg_file.860.AIM.42` | A rejected transaction still commits TRIP_RUN when the key is armed, breaking all-or-nothing | 35:killed | a_rejected_commit_changes_nothing, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.860.AIM.84` | A rejection caused by a missing unlock key is not reported in write_rejected | 35:killed | a_write_rejected_matches_decision, threshold_writes_through_model, control_writes_through_model +1 |
 | `reg_file.860.CST.1` | 1'b1 -> 1'b0 | 35:killed | a_write_rejected_matches_decision, threshold_writes_through_model, bank_writeback_while_running +2 |
@@ -2670,6 +2682,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.951.AIM.290` | The disable key match ignores bit 7 of the written byte, so the key and its top-bit-flipped twin both arm the host disable | 35:survived 133:killed | a_disable_key_rises_only_on_key, a_wrong_disable_key_disarms, near_miss_disable_keys |
 | `reg_file.951.AIM.293` | The host-disable key cannot be armed while the threshold unlock is already armed in the same transaction | 35:survived 133:killed | a_disable_key_arms, a_disable_key_wins_at_saturation, threshold_commit_with_disable_key_armed, arm_lapse_with_disable_key_armed +3 |
 | `reg_file.951.AIM.306` | Writing DISABLE_KEY clears wd_restored, as if arming a disable were the host re-commanding the veto | 35:killed | a_wd_restored_falls_only_on_host_disable, watchdog_through_model, random_walk |
+| `reg_file.951.AIM.369` | The DISABLE_KEY address is matched against the threshold write-access magic byte (0xA7) instead of the disable key (0xD1) | not run |  |
 | `reg_file.951.CID.1` | delete the case item 'ADDR_DISABLE_KEY': it takes the default branch | 35:killed | control_writes_through_model, watchdog_through_model +1 |
 | `reg_file.951.CIS.1` | case labels ADDR_DISABLE_KEY and ADDR_WRITE_KEY swapped | 35:killed | threshold_writes_through_model, bank_writeback_while_running +3 |
 | `reg_file.951.ROR.1` | == -> != | 35:killed | a_disable_key_rises_only_on_key, control_writes_through_model, watchdog_through_model +1 |
@@ -2705,6 +2718,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.956.AIM.151` | With a disable armed, a CONTROL write that has bit 0 set is treated as the armed disable instead of as an enable request | 35:killed | a_pending_disable_needs_key, control_writes_through_model, random_walk |
 | `reg_file.956.AIM.202` | A CONTROL enable write is ignored as an enable request when a CONTROL change is already pending in the same transaction, so the first intent stands | 35:survived 137:killed | a_control_enable_write_pends, control_writes_order_in_one_transaction |
 | `reg_file.956.AIM.27` | A CONTROL write clearing bit 0 without an armed disable is treated as an enable request | 35:killed | random_walk |
+| `reg_file.956.AIM.375` | A CONTROL write counts as an enable only when the byte is exactly 0x01, not whenever bit 0 is set | not run |  |
 | `reg_file.956.AIM.82` | A CONTROL write is treated as an enable request for any non-zero value, not only when bit 0 is set | 35:survived 137:killed | a_control_clear_bit_ignored_without_key, a_control_disable_write_keyed, random_walk, control_value_bits |
 | `reg_file.956.BDL.1` | empty the 3-statement body of the if at line 956 | 35:killed | control_writes_through_model, random_walk |
 | `reg_file.956.BSL.1` | wdata[0] -> [1] | 35:killed | a_pending_disable_needs_key, control_writes_through_model, random_walk |
@@ -2856,6 +2870,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.1013.AIM.327` | A physical enable-switch rise is ignored while a host disable is armed | 35:survived 154:killed | a_switch_wins, a_switch_beats_armed_disable_key, switch_press_with_veto_beside_pending_state |
 | `reg_file.1013.AIM.34` | wd_restored is also cleared by the physical enable-switch rise | 35:killed | a_wd_restored_falls_only_on_host_disable, random_walk |
 | `reg_file.1013.AIM.342` | A physical enable-switch rise also discards a pending SCRATCH write, which it should not touch | 35:survived 154:killed | a_switch_keeps_pending_scratch, a_scratch_commits_latest, switch_press_beside_pending_control, switch_press_with_veto_beside_pending_state |
+| `reg_file.1013.AIM.370` | The physical enable switch forces spi_enable high on its level for as long as it is held, not only on its rising edge | not run |  |
 | `reg_file.1013.AIM.73` | A physical enable-switch rise also cancels a pending host CONTROL change instead of leaving it to commit | 35:survived 154:killed | a_switch_keeps_pending_control, switch_press_beside_pending_control, switch_press_with_veto_beside_pending_state |
 | `reg_file.1013.CND.1` | if (en_switch_rise) -> if (!(...)) | 35:killed | control_writes_through_model, watchdog_through_model +1 |
 | `reg_file.1013.CSK.1` | if (en_switch_rise) -> if (1'b1): always taken | 35:lint | make lint: UNUSEDSIGNAL |
