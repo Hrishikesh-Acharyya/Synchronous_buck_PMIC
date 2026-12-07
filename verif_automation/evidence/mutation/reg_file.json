@@ -3326,6 +3326,54 @@
     "claude-opus-5-5"
    ],
    "run_record": "ai_runs/2026-12-07_write_mutants_3"
+  },
+  {
+   "n": 170,
+   "kind": "mutation",
+   "date": "2026-12-07",
+   "time": "20:53",
+   "commit": "96f6a7d",
+   "uncommitted": false,
+   "scope": "ids reg_file.490.AIM.376,reg_file.457.AIM.377,reg_file.473.AIM.378,reg_file.781.AIM.379,reg_file.780.AIM.380,reg_file.872.AIM.381,reg_file.873.AIM.382,reg_file.874.AIM.383,reg_file.952.AIM.384",
+   "mutants": 9,
+   "counts": {
+    "killed": 7,
+    "survived": 2
+   },
+   "score": "77.8%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_host_if": 217.86672377586365
+   }
+  },
+  {
+   "n": 171,
+   "kind": "judge",
+   "date": "2026-12-07",
+   "time": "20:53",
+   "commit": "96f6a7d",
+   "uncommitted": false,
+   "judged": 2,
+   "equivalent_high_confidence": 0,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "run_record": "ai_runs/2026-12-07_judge_survivors"
+  },
+  {
+   "n": 172,
+   "kind": "decision",
+   "date": "2026-12-07",
+   "time": "20:53",
+   "commit": "96f6a7d",
+   "uncommitted": false,
+   "decision": "gap",
+   "reason": "Real behavioural differences judged plausible, high confidence: a staged write-back value that differs from the live one only in the bits the mutant ignores is wrongly treated as a write-back. A test and checker are still to be written.",
+   "mutants": [
+    "reg_file.780.AIM.380",
+    "reg_file.781.AIM.379"
+   ]
   }
  ],
  "mutants": {
@@ -49179,7 +49227,20 @@
    "written_in": 167
   },
   "AIM.376": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 170,
+     "status": "killed",
+     "detail": "test random_walk",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "random_walk"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.490.AIM.376",
@@ -49193,7 +49254,20 @@
    "written_in": 169
   },
   "AIM.377": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 170,
+     "status": "killed",
+     "detail": "test random_walk",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "random_walk"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.457.AIM.377",
@@ -49207,7 +49281,20 @@
    "written_in": 169
   },
   "AIM.378": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 170,
+     "status": "killed",
+     "detail": "test random_walk",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "random_walk"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.473.AIM.378",
@@ -49221,9 +49308,28 @@
    "written_in": 169
   },
   "AIM.379": {
-   "outcomes": [],
-   "judgements": [],
-   "decisions": [],
+   "outcomes": [
+    {
+     "run": 170,
+     "status": "survived"
+    }
+   ],
+   "judgements": [
+    {
+     "run": 171,
+     "verdict": "plausible",
+     "confidence": "high",
+     "reason": "HICCUP_BASE_W is clog2(1,000,001)=20, so the mutant at line 781 ignores temp_hiccup_full[23:20]. A staged value differing only in those bits counts as a write-back and is committed (clamped, line 873) outside S_OFF, where the original would reject it."
+    }
+   ],
+   "decisions": [
+    {
+     "run": 172,
+     "date": "2026-12-07",
+     "decision": "gap",
+     "reason": "Real behavioural differences judged plausible, high confidence: a staged write-back value that differs from the live one only in the bits the mutant ignores is wrongly treated as a write-back. A test and checker are still to be written."
+    }
+   ],
    "id": "reg_file.781.AIM.379",
    "operator": "AIM",
    "line": 781,
@@ -49235,9 +49341,28 @@
    "written_in": 169
   },
   "AIM.380": {
-   "outcomes": [],
-   "judgements": [],
-   "decisions": [],
+   "outcomes": [
+    {
+     "run": 170,
+     "status": "survived"
+    }
+   ],
+   "judgements": [
+    {
+     "run": 171,
+     "verdict": "plausible",
+     "confidence": "high",
+     "reason": "CYC_STEP_W is clog2(65)=7, so the mutant at line 780 drops bit 7 of temp_cyc_step. A raw value like 0x90 with live 16 is now seen as a write-back and accepted outside S_OFF (committed at line 872 as clamp 64), whereas the original rejects it."
+    }
+   ],
+   "decisions": [
+    {
+     "run": 172,
+     "date": "2026-12-07",
+     "decision": "gap",
+     "reason": "Real behavioural differences judged plausible, high confidence: a staged write-back value that differs from the live one only in the bits the mutant ignores is wrongly treated as a write-back. A test and checker are still to be written."
+    }
+   ],
    "id": "reg_file.780.AIM.380",
    "operator": "AIM",
    "line": 780,
@@ -49249,7 +49374,28 @@
    "written_in": 169
   },
   "AIM.381": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 170,
+     "status": "killed",
+     "detail": "assertion a_thresholds_in_safe_range, test threshold_writes_through_model +6",
+     "killed_by": {
+      "assertions": [
+       "a_thresholds_in_safe_range"
+      ],
+      "tests": [
+       "threshold_writes_through_model",
+       "random_walk",
+       "status_flags_in_long_writes",
+       "key_and_control_flags_third_pass",
+       "key_registers_read_with_write_key_armed",
+       "threshold_clamp_regions",
+       "write_key_survives_control_write"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.872.AIM.381",
@@ -49263,7 +49409,29 @@
    "written_in": 169
   },
   "AIM.382": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 170,
+     "status": "killed",
+     "detail": "assertion a_thresholds_in_safe_range, test threshold_writes_through_model +8",
+     "killed_by": {
+      "assertions": [
+       "a_thresholds_in_safe_range"
+      ],
+      "tests": [
+       "threshold_writes_through_model",
+       "random_walk",
+       "status_flags_in_long_writes",
+       "key_and_control_flags_third_pass",
+       "key_registers_read_with_write_key_armed",
+       "threshold_clamp_regions",
+       "threshold_clamp_mid_regions",
+       "off_only_change_per_register"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.873.AIM.382",
@@ -49277,7 +49445,30 @@
    "written_in": 169
   },
   "AIM.383": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 170,
+     "status": "killed",
+     "detail": "assertion a_clean_run_clamped +1, test random_walk +7",
+     "killed_by": {
+      "assertions": [
+       "a_clean_run_clamped",
+       "a_thresholds_in_safe_range"
+      ],
+      "tests": [
+       "random_walk",
+       "status_flags_in_long_writes",
+       "key_and_control_flags_third_pass",
+       "key_registers_read_with_write_key_armed",
+       "threshold_clamp_regions",
+       "threshold_clamp_mid_regions",
+       "off_only_change_per_register",
+       "write_key_survives_control_write"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.874.AIM.383",
@@ -49291,7 +49482,29 @@
    "written_in": 169
   },
   "AIM.384": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 170,
+     "status": "killed",
+     "detail": "assertion a_unlock_key_falls_known_ways, test threshold_writes_through_model +39",
+     "killed_by": {
+      "assertions": [
+       "a_unlock_key_falls_known_ways"
+      ],
+      "tests": [
+       "threshold_writes_through_model",
+       "bank_writeback_while_running",
+       "random_walk",
+       "status_flags_in_long_writes",
+       "key_and_control_flags_third_pass",
+       "key_registers_read_with_write_key_armed",
+       "reset_mid_transaction_reg_file",
+       "time_before_first_snapshot_after_reset"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.952.AIM.384",
