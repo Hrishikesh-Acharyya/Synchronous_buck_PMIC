@@ -2932,6 +2932,51 @@ c_honoured_disable_apart_from_end: cover property (@(posedge clk) disable iff (!
 ////////////////////////////////////////////////////////////////////////////////
 */
 
+// Gap closure: groups 1 of the reg_file gap decisions (SCRATCH is moved only by a SCRATCH write: a commit with no SCRATCH write in the transaction leaves it alone)
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 1ai (gap group 1, a commit takes
+         SCRATCH only when SCRATCH was written):
+         On a commit with no SCRATCH write strobe in the transaction (none
+         before it, none on the commit clock itself), SCRATCH is the same on the
+         next clock - whatever else the transaction commits (a CONTROL change,
+         thresholds, or nothing). The register that stages a SCRATCH write keeps
+         its last value after the transaction, including one that was aborted,
+         so a commit that loads it without a pending write puts a stale value
+         into SCRATCH. The covers need a commit with a CONTROL change and one
+         with an accepted threshold set, each with no SCRATCH write in the
+         transaction; the test puts an aborted SCRATCH value of a different
+         value in the staging register before them.
+*/
+
+property p_scratch_holds_without_write;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && integrity_OK && !chk_scr_seen && !(wr_en && (addr == ADDR_SCRATCH)))
+        |=> $stable(dut_scratch_r);
+
+endproperty
+
+a_scratch_holds_without_write: assert property (p_scratch_holds_without_write)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_scratch_holds_without_write: SCRATCH moved %0h -> %0h at a commit with no SCRATCH write (en_pending=%0b dirty=%0h)",
+      $past(dut_scratch_r), dut_scratch_r, $past(dut_en_pending), $past(dut_temp_dirty)));
+
+  end
+
+c_commit_control_no_scratch:   cover property (@(posedge clk) disable iff (!rst_n)
+                                 integrity_OK && !chk_scr_seen && !(wr_en && (addr == ADDR_SCRATCH))
+                                 && dut_en_pending);
+c_commit_threshold_no_scratch: cover property (@(posedge clk) disable iff (!rst_n)
+                                 integrity_OK && !chk_scr_seen && !(wr_en && (addr == ADDR_SCRATCH))
+                                 && (|dut_temp_dirty) && !chk_reject);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
 endmodule
 
 `default_nettype wire

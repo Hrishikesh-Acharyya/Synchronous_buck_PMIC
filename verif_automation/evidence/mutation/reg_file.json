@@ -2822,6 +2822,98 @@
    "baseline": {
     "tb_host_if": 157.02349019050598
    }
+  },
+  {
+   "n": 142,
+   "kind": "closure",
+   "date": "2026-12-07",
+   "time": "13:03",
+   "commit": "caaab81",
+   "uncommitted": false,
+   "scratch_run": "2026-12-07_125749_close_gaps",
+   "groups": 1,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "written": 1,
+   "needs_stimulus": 0,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-07_close_gaps_7"
+  },
+  {
+   "n": 143,
+   "kind": "closure_mutate",
+   "date": "2026-12-07",
+   "time": "13:11",
+   "commit": "caaab81",
+   "uncommitted": false,
+   "scratch_run": "2026-12-07_125749_close_gaps",
+   "killed": [
+    "reg_file.968.SDL.1",
+    "reg_file.968.SIB.1",
+    "reg_file.968.CST.1",
+    "reg_file.971.AIM.164",
+    "reg_file.971.AIM.287",
+    "reg_file.985.AIM.160",
+    "reg_file.985.AIM.178",
+    "reg_file.985.AIM.201",
+    "reg_file.990.AIM.71"
+   ],
+   "alive": [
+    "reg_file.990.AIM.303"
+   ]
+  },
+  {
+   "n": 144,
+   "kind": "closure_promote",
+   "date": "2026-12-07",
+   "time": "13:11",
+   "commit": "caaab81",
+   "uncommitted": true,
+   "scratch_run": "2026-12-07_125749_close_gaps",
+   "files": [
+    "sva/telemetry/reg_file_sva.sv",
+    "tb/telemetry/host_if/test_host_if.py"
+   ]
+  },
+  {
+   "n": 145,
+   "kind": "mutation",
+   "date": "2026-12-07",
+   "time": "13:21",
+   "commit": "caaab81",
+   "uncommitted": true,
+   "scope": "ids reg_file.968.SDL.1,reg_file.968.SIB.1,reg_file.968.CST.1,reg_file.971.AIM.164,reg_file.971.AIM.287,reg_file.985.AIM.160,reg_file.985.AIM.178,reg_file.985.AIM.201,reg_file.990.AIM.71",
+   "mutants": 9,
+   "counts": {
+    "killed": 9
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_host_if": 143.70391011238098
+   }
+  },
+  {
+   "n": 146,
+   "kind": "mutation",
+   "date": "2026-12-07",
+   "time": "13:34",
+   "commit": "caaab81",
+   "uncommitted": true,
+   "scope": "ids reg_file.968.SDL.1,reg_file.968.SIB.1,reg_file.968.CST.1,reg_file.971.AIM.164,reg_file.971.AIM.287,reg_file.985.AIM.160,reg_file.985.AIM.178,reg_file.985.AIM.201,reg_file.990.AIM.71",
+   "mutants": 9,
+   "counts": {
+    "killed": 9
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_host_if": 157.3611888885498
+   }
   }
  ],
  "mutants": {
@@ -5283,6 +5375,34 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 145,
+     "status": "killed",
+     "detail": "assertion a_no_state_survives_transaction, test keys_armed_then_aborted",
+     "killed_by": {
+      "assertions": [
+       "a_no_state_survives_transaction"
+      ],
+      "tests": [
+       "keys_armed_then_aborted"
+      ],
+      "checks": 0
+     }
+    },
+    {
+     "run": 146,
+     "status": "killed",
+     "detail": "assertion a_no_state_survives_transaction, test keys_armed_then_aborted",
+     "killed_by": {
+      "assertions": [
+       "a_no_state_survives_transaction"
+      ],
+      "tests": [
+       "keys_armed_then_aborted"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -8567,6 +8687,38 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 145,
+     "status": "killed",
+     "detail": "assertion a_scratch_holds_without_write, test watchdog_through_model +2",
+     "killed_by": {
+      "assertions": [
+       "a_scratch_holds_without_write"
+      ],
+      "tests": [
+       "watchdog_through_model",
+       "random_walk",
+       "commit_without_scratch_write"
+      ],
+      "checks": 0
+     }
+    },
+    {
+     "run": 146,
+     "status": "killed",
+     "detail": "assertion a_scratch_holds_without_write, test watchdog_through_model +2",
+     "killed_by": {
+      "assertions": [
+       "a_scratch_holds_without_write"
+      ],
+      "tests": [
+       "watchdog_through_model",
+       "random_walk",
+       "commit_without_scratch_write"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -8710,6 +8862,38 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 145,
+     "status": "killed",
+     "detail": "assertion a_control_clear_bit_ignored_without_key, test key_and_control_flags_third_pass +2",
+     "killed_by": {
+      "assertions": [
+       "a_control_clear_bit_ignored_without_key"
+      ],
+      "tests": [
+       "key_and_control_flags_third_pass",
+       "control_writes_order_in_one_transaction",
+       "control_disable_apart_from_commit"
+      ],
+      "checks": 0
+     }
+    },
+    {
+     "run": 146,
+     "status": "killed",
+     "detail": "assertion a_control_clear_bit_ignored_without_key, test key_and_control_flags_third_pass +2",
+     "killed_by": {
+      "assertions": [
+       "a_control_clear_bit_ignored_without_key"
+      ],
+      "tests": [
+       "key_and_control_flags_third_pass",
+       "control_writes_order_in_one_transaction",
+       "control_disable_apart_from_commit"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -9228,6 +9412,42 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 145,
+     "status": "killed",
+     "detail": "assertion a_scratch_commits_latest, test key_and_control_flags_third_pass +4",
+     "killed_by": {
+      "assertions": [
+       "a_scratch_commits_latest"
+      ],
+      "tests": [
+       "key_and_control_flags_third_pass",
+       "arm_lapse_keeps_pending_writes",
+       "scratch_control_sequencing",
+       "scratch_staged_before_key_and_control",
+       "scratch_beside_other_commits"
+      ],
+      "checks": 0
+     }
+    },
+    {
+     "run": 146,
+     "status": "killed",
+     "detail": "assertion a_scratch_commits_latest, test key_and_control_flags_third_pass +4",
+     "killed_by": {
+      "assertions": [
+       "a_scratch_commits_latest"
+      ],
+      "tests": [
+       "key_and_control_flags_third_pass",
+       "arm_lapse_keeps_pending_writes",
+       "scratch_control_sequencing",
+       "scratch_staged_before_key_and_control",
+       "scratch_beside_other_commits"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -10038,6 +10258,40 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 145,
+     "status": "killed",
+     "detail": "assertion a_scratch_commits_latest, test key_and_control_flags_third_pass +3",
+     "killed_by": {
+      "assertions": [
+       "a_scratch_commits_latest"
+      ],
+      "tests": [
+       "key_and_control_flags_third_pass",
+       "arm_lapse_keeps_pending_writes",
+       "scratch_control_sequencing",
+       "scratch_beside_other_commits"
+      ],
+      "checks": 0
+     }
+    },
+    {
+     "run": 146,
+     "status": "killed",
+     "detail": "assertion a_scratch_commits_latest, test key_and_control_flags_third_pass +3",
+     "killed_by": {
+      "assertions": [
+       "a_scratch_commits_latest"
+      ],
+      "tests": [
+       "key_and_control_flags_third_pass",
+       "arm_lapse_keeps_pending_writes",
+       "scratch_control_sequencing",
+       "scratch_beside_other_commits"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -13140,6 +13394,46 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 145,
+     "status": "killed",
+     "detail": "assertion a_unlock_key_falls_known_ways +1, test key_and_control_flags_third_pass +5",
+     "killed_by": {
+      "assertions": [
+       "a_unlock_key_falls_known_ways",
+       "a_control_write_keeps_write_key"
+      ],
+      "tests": [
+       "key_and_control_flags_third_pass",
+       "key_registers_read_with_write_key_armed",
+       "wrong_write_key_relocks",
+       "write_key_rewritten_keeps_timer",
+       "write_key_on_saturating_clock",
+       "write_key_survives_control_write"
+      ],
+      "checks": 0
+     }
+    },
+    {
+     "run": 146,
+     "status": "killed",
+     "detail": "assertion a_unlock_key_falls_known_ways +1, test key_and_control_flags_third_pass +5",
+     "killed_by": {
+      "assertions": [
+       "a_unlock_key_falls_known_ways",
+       "a_control_write_keeps_write_key"
+      ],
+      "tests": [
+       "key_and_control_flags_third_pass",
+       "key_registers_read_with_write_key_armed",
+       "wrong_write_key_relocks",
+       "write_key_rewritten_keeps_timer",
+       "write_key_on_saturating_clock",
+       "write_key_survives_control_write"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -45832,6 +46126,52 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 145,
+     "status": "killed",
+     "detail": "assertion a_control_write_spends_disable_key +2, test control_writes_through_model +32",
+     "killed_by": {
+      "assertions": [
+       "a_control_write_spends_disable_key",
+       "a_honoured_disable_keeps_write_key_and_timer",
+       "a_disable_honoured_at_saturation"
+      ],
+      "tests": [
+       "control_writes_through_model",
+       "watchdog_through_model",
+       "random_walk",
+       "status_flags_in_long_writes",
+       "key_and_control_flags_third_pass",
+       "reset_mid_transaction_reg_file",
+       "time_before_first_snapshot_after_reset",
+       "reset_with_disable_key_armed"
+      ],
+      "checks": 0
+     }
+    },
+    {
+     "run": 146,
+     "status": "killed",
+     "detail": "assertion a_control_write_spends_disable_key +2, test control_writes_through_model +32",
+     "killed_by": {
+      "assertions": [
+       "a_control_write_spends_disable_key",
+       "a_honoured_disable_keeps_write_key_and_timer",
+       "a_disable_honoured_at_saturation"
+      ],
+      "tests": [
+       "control_writes_through_model",
+       "watchdog_through_model",
+       "random_walk",
+       "status_flags_in_long_writes",
+       "key_and_control_flags_third_pass",
+       "reset_mid_transaction_reg_file",
+       "time_before_first_snapshot_after_reset",
+       "reset_with_disable_key_armed"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -45862,6 +46202,50 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 145,
+     "status": "killed",
+     "detail": "assertion a_control_write_spends_disable_key +1, test control_writes_through_model +32",
+     "killed_by": {
+      "assertions": [
+       "a_control_write_spends_disable_key",
+       "a_honoured_disable_keeps_write_key_and_timer"
+      ],
+      "tests": [
+       "control_writes_through_model",
+       "watchdog_through_model",
+       "random_walk",
+       "status_flags_in_long_writes",
+       "key_and_control_flags_third_pass",
+       "reset_mid_transaction_reg_file",
+       "time_before_first_snapshot_after_reset",
+       "reset_with_disable_key_armed"
+      ],
+      "checks": 0
+     }
+    },
+    {
+     "run": 146,
+     "status": "killed",
+     "detail": "assertion a_control_write_spends_disable_key +1, test control_writes_through_model +32",
+     "killed_by": {
+      "assertions": [
+       "a_control_write_spends_disable_key",
+       "a_honoured_disable_keeps_write_key_and_timer"
+      ],
+      "tests": [
+       "control_writes_through_model",
+       "watchdog_through_model",
+       "random_walk",
+       "status_flags_in_long_writes",
+       "key_and_control_flags_third_pass",
+       "reset_mid_transaction_reg_file",
+       "time_before_first_snapshot_after_reset",
+       "reset_with_disable_key_armed"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -45892,6 +46276,54 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 145,
+     "status": "killed",
+     "detail": "assertion a_control_write_spends_disable_key +3, test control_writes_through_model +32",
+     "killed_by": {
+      "assertions": [
+       "a_control_write_spends_disable_key",
+       "a_unlock_key_falls_known_ways",
+       "a_control_write_keeps_write_key",
+       "a_honoured_disable_keeps_write_key_and_timer"
+      ],
+      "tests": [
+       "control_writes_through_model",
+       "watchdog_through_model",
+       "random_walk",
+       "status_flags_in_long_writes",
+       "key_and_control_flags_third_pass",
+       "reset_mid_transaction_reg_file",
+       "time_before_first_snapshot_after_reset",
+       "reset_with_disable_key_armed"
+      ],
+      "checks": 0
+     }
+    },
+    {
+     "run": 146,
+     "status": "killed",
+     "detail": "assertion a_control_write_spends_disable_key +3, test control_writes_through_model +32",
+     "killed_by": {
+      "assertions": [
+       "a_control_write_spends_disable_key",
+       "a_unlock_key_falls_known_ways",
+       "a_control_write_keeps_write_key",
+       "a_honoured_disable_keeps_write_key_and_timer"
+      ],
+      "tests": [
+       "control_writes_through_model",
+       "watchdog_through_model",
+       "random_walk",
+       "status_flags_in_long_writes",
+       "key_and_control_flags_third_pass",
+       "reset_mid_transaction_reg_file",
+       "time_before_first_snapshot_after_reset",
+       "reset_with_disable_key_armed"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [

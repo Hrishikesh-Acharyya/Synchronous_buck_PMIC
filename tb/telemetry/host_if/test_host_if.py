@@ -5039,3 +5039,193 @@ async def keys_armed_then_aborted(dut):
                                SUP_S_OFF, ADDR_TRIP_RUN, [11], "no_key")
 
     await check_sva(dut, failures_before)
+
+
+# ------------------------------------------------------------------------------
+# AI-written tests, group 1 of the reg_file gap decisions (SCRATCH beside the
+# other things a transaction commits, and the host disable key meeting the end
+# of a transaction). The staging register of SCRATCH keeps the value of the last
+# SCRATCH write even when that transaction was aborted, so a stale value is
+# put there on purpose before a commit that has no SCRATCH write. A burst runs
+# upward, so a write that must come AFTER a higher address is reached by
+# letting the 7-bit address wrap. Added below the earlier group 1 tests.
+# ------------------------------------------------------------------------------
+
+@cocotb.test()
+async def commit_without_scratch_write(dut):
+
+    """
+    Purpose: Closes gap group 1 (a validated commit that carries no SCRATCH
+             write must leave SCRATCH alone). SCRATCH is set to 0x5A. Before
+             each commit below, a SCRATCH write of another value is sent with a
+             corrupted CRC: it is discarded, but the value stays in the staging
+             register. The commits that follow write no SCRATCH:
+               - CONTROL = enable alone
+               - the host disable key and CONTROL = disable
+               - the write key and one threshold
+               - CONTROL = enable again
+             SCRATCH must still read 0x5A after each. The scoreboard compares
+             every register with the model; a_scratch_holds_without_write sees
+             the stale value land at the clock after the commit.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    set_sup_state(dut, model, SUP_S_OFF)
+
+    async def stale_scratch(value):
+        await spi_write(dut, ADDR_SCRATCH, [value], corrupt_crc=True)
+        model.apply_write(ADDR_SCRATCH, [value], crc_ok=False)
+
+    await ai_sequence_row(dut, model, "SCRATCH committed", ADDR_SCRATCH, [0x5A])
+
+    await stale_scratch(0xA5)
+    await ai_sequence_row(dut, model, "CONTROL = enable alone", ADDR_CONTROL, [0x01])
+    assert model.scratch == 0x5A, "the model lost SCRATCH, the situation was not built"
+
+    await stale_scratch(0x3C)
+    await ai_sequence_row(dut, model, "keyed disable alone", ADDR_DISABLE_KEY, [DISABLE_KEY, 0x00])
+
+    await stale_scratch(0xC3)
+    await ai_threshold_row(dut, model, "write key and one threshold alone", SUP_S_OFF,
+                           ADDR_WRITE_KEY, [WRITE_KEY, 9], "accepted")
+
+    await stale_scratch(0x81)
+    await ai_sequence_row(dut, model, "CONTROL = enable, again", ADDR_CONTROL, [0x01])
+    assert model.scratch == 0x5A, "the model lost SCRATCH, the situation was not built"
+
+    await check_sva(dut, failures_before)
+
+
+@cocotb.test()
+async def scratch_beside_other_commits(dut):
+
+    """
+    Purpose: Closes gap group 1 (a validated SCRATCH write is committed whatever
+             else the same transaction holds). Rows, each a burst whose
+             SCRATCH value differs from the one before:
+               - SCRATCH, then trip_run with a wrong value at the write key
+                 (0x4F): the threshold is refused for want of a key
+               - SCRATCH, the write key and a bank with hiccup_base one count
+                 higher in S_RUN: refused outside S_OFF
+               - SCRATCH, the write key and two bytes of hiccup_base: refused as
+                 partial
+               - the write key and the same S_RUN bank first, then after the
+                 wrap SCRATCH: SCRATCH comes after the refused set
+               - SCRATCH, the host disable key and CONTROL = disable: the
+                 pending disable and SCRATCH are committed together
+               - SCRATCH and CONTROL = enable: the same with an enable
+             The scoreboard reads SCRATCH back after each row and the converter
+             level is checked for the last two; a_scratch_commits_latest sees a
+             SCRATCH write that is dropped, at the clock after the commit.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    set_sup_state(dut, model, SUP_S_OFF)
+
+    # SCRATCH first, then no key and trip_run: the byte at 0x4F is 0x00
+    no_key_frame = ai_span_frame(ADDR_SCRATCH, ADDR_TRIP_RUN, {ADDR_SCRATCH: 0x6B, ADDR_TRIP_RUN: 9})
+    await ai_threshold_row(dut, model, "SCRATCH, then a threshold with no key", SUP_S_OFF,
+                           ADDR_SCRATCH, no_key_frame, "no_key")
+    assert model.scratch == 0x6B, "the model did not take SCRATCH"
+
+    # SCRATCH first, then the key and a bank that moves hiccup_base while running
+    running_values = {ADDR_SCRATCH: 0x7C, ADDR_WRITE_KEY: WRITE_KEY}
+    for index, byte in enumerate(ai_bank_bytes(model, hiccup_base=model.thresholds["hiccup_base"] + 1)):
+        running_values[ADDR_TRIP_RUN + index] = byte
+    not_off_frame = ai_span_frame(ADDR_SCRATCH, ADDR_TRIP_RUN + 10, running_values)
+    await ai_threshold_row(dut, model, "SCRATCH, then a refused bank in S_RUN", SUP_S_RUN,
+                           ADDR_SCRATCH, not_off_frame, "not_off")
+    assert model.scratch == 0x7C, "the model did not take SCRATCH"
+
+    # SCRATCH first, then the key and two of the three hiccup_base bytes
+    partial_frame = ai_span_frame(ADDR_SCRATCH, ADDR_TRIP_RUN + 5,
+                                  {ADDR_SCRATCH: 0x8D, ADDR_WRITE_KEY: WRITE_KEY,
+                                   ADDR_TRIP_RUN + 4: 0x11, ADDR_TRIP_RUN + 5: 0x22})
+    await ai_threshold_row(dut, model, "SCRATCH, then a partial hiccup_base", SUP_S_OFF,
+                           ADDR_SCRATCH, partial_frame, "partial")
+    assert model.scratch == 0x8D, "the model did not take SCRATCH"
+
+    # the refused bank first, SCRATCH after the wrap
+    late_values = dict(running_values)
+    late_values[ADDR_SCRATCH] = 0xE1
+    late_frame = ai_span_frame(ADDR_WRITE_KEY, ADDR_SCRATCH, late_values)
+    await ai_threshold_row(dut, model, "a refused bank, then SCRATCH", SUP_S_RUN,
+                           ADDR_WRITE_KEY, late_frame, "not_off")
+    assert model.scratch == 0xE1, "the model did not take SCRATCH"
+
+    # SCRATCH with a pending CONTROL change, up to 0x41
+    disable_frame = ai_span_frame(ADDR_SCRATCH, ADDR_CONTROL,
+                                  {ADDR_SCRATCH: 0x2D, ADDR_DISABLE_KEY: DISABLE_KEY, ADDR_CONTROL: 0x00})
+    await ai_sequence_row(dut, model, "SCRATCH with a pending keyed disable", ADDR_SCRATCH, disable_frame)
+    assert model.scratch == 0x2D, "the model did not take SCRATCH"
+    spi_enable_level = int(dut.spi_enable.value)
+    assert spi_enable_level == 0, "the pending disable was not committed with SCRATCH"
+
+    enable_frame = ai_span_frame(ADDR_SCRATCH, ADDR_CONTROL, {ADDR_SCRATCH: 0xD2, ADDR_CONTROL: 0x01})
+    await ai_sequence_row(dut, model, "SCRATCH with a pending enable", ADDR_SCRATCH, enable_frame)
+    assert model.scratch == 0xD2, "the model did not take SCRATCH"
+    spi_enable_level = int(dut.spi_enable.value)
+    assert spi_enable_level == 1, "the pending enable was not committed with SCRATCH"
+
+    await check_sva(dut, failures_before)
+
+
+@cocotb.test()
+async def disable_key_at_stall_boundary(dut):
+
+    """
+    Purpose: Closes gap group 1 (the host disable key meets the end of the
+             transaction: no key outlives it). spi_slave strobes a data byte
+             when the byte after it completes, so a write [command 0x40][disable
+             key][CRC] strobes the key on the last SCK edge of the CRC. That
+             edge is delayed by stalls of 60 to 90 clocks, which straddle the
+             SCK timeout, so the strobe of the key has the chance to meet the
+             end of the transaction (an abort) as near as the bus can bring it.
+             What each row did is read from the pulses of txn_abort and the
+             model is told that. After each row the test reads that the key is
+             not armed, then writes a plain CONTROL = 0x00 that a leaked key
+             would honour (the converter would go off), and the scoreboard
+             compares every register. a_no_state_survives_transaction sees a
+             key that wins over the end of the transaction, at the next clock.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    abort_pulses = [0]      # a one-item list, so the watcher below can update it
+
+    async def count_abort_pulses():
+        while True:
+            await RisingEdge(dut.spi_abort)
+            abort_pulses[0] = abort_pulses[0] + 1
+
+    cocotb.start_soon(count_abort_pulses())
+
+    frame = build_write_frame(ADDR_DISABLE_KEY, [DISABLE_KEY])      # 24 bits
+    last_bit = 8 * len(frame) - 1
+
+    for stall_clks in AI_STALL_CLKS:
+        dut._log.info(f"disable key stall boundary row: {stall_clks} clocks before the last bit")
+        pulses_before = abort_pulses[0]
+
+        await spi_transfer(dut, frame, pause_after_bits=last_bit,
+                           pause_ns=stall_clks * CLK_PERIOD_NS)
+        await ClockCycles(dut.clk, IDLE_CLKS)
+
+        pulses = abort_pulses[0] - pulses_before
+        assert pulses in (0, 1), f"{stall_clks} clocks: {pulses} txn_abort pulses for one frame"
+        if pulses == 1:
+            model.apply_abort()
+        else:
+            model.apply_write(ADDR_DISABLE_KEY, [DISABLE_KEY])
+
+        armed_level = int(dut.u_reg_file.disable_armed.value)
+        assert armed_level == 0, f"{stall_clks} clocks: the disable key is still armed after the transaction"
+
+        await ai_sequence_row(dut, model, f"{stall_clks} clocks: plain CONTROL = 0x00 afterwards",
+                              ADDR_CONTROL, [0x00])
+        spi_enable_level = int(dut.spi_enable.value)
+        assert spi_enable_level == 1, f"{stall_clks} clocks: a key outlived the transaction, the plain disable was honoured"
+
+    await check_sva(dut, failures_before)

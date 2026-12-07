@@ -6,13 +6,13 @@
 
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| mechanical | 1174 | 848 | 229 | 11 | 0 | 86 | 0 | 0 | 92.7% |
-| AI-written | 368 | 336 | 0 | 0 | 0 | 32 | 0 | 0 | 91.3% |
-| all | 1542 | 1184 | 229 | 11 | 0 | 118 | 0 | 0 | 92.3% |
+| mechanical | 1174 | 851 | 229 | 11 | 0 | 83 | 0 | 0 | 92.9% |
+| AI-written | 368 | 342 | 0 | 0 | 0 | 26 | 0 | 0 | 92.9% |
+| all | 1542 | 1193 | 229 | 11 | 0 | 109 | 0 | 0 | 92.9% |
 
-Survivors: 118 - 77 decided equivalent, 0 accepted, 41 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 97.2%.
+Survivors: 109 - 77 decided equivalent, 0 accepted, 32 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 97.8%.
 
-## Survivors (118)
+## Survivors (109)
 
 ### `reg_file.260.AIM.316` - The fault record is not cleared when 0x20 is the first byte of its read transaction, so a one-byte read of 0x20 alone no longer clears it
 
@@ -679,74 +679,11 @@ Survivors: 118 - 77 decided equivalent, 0 accepted, 41 a gap still to close, **0
 - AI judgement (step 36): **plausible**, high confidence - A WRITE_KEY write would clear disable_armed, so a later CONTROL disable is ignored.
 - designer's decision (step 50): **gap** - key arming and CONTROL/SCRATCH sequencing within one transaction untested: wrong keys close to the right value, a key combined with other writes, expiry on the same clock as a key or CONTROL write, aborted transactions, and several CONTROL or SCRATCH writes in one transaction
 
-### `reg_file.968.CST.1` - 1'b0 -> 1'b1
-
-- before: `disable_armed <= 1'b0;`
-- after: `disable_armed <= 1'b1;`
-- AI judgement (step 36): **plausible**, high confidence - disable_armed is set to 1 instead of cleared. CONTROL bit1 reads high, and a later disable write in the same transaction is still honoured.
-- designer's decision (step 50): **gap** - key arming and CONTROL/SCRATCH sequencing within one transaction untested: wrong keys close to the right value, a key combined with other writes, expiry on the same clock as a key or CONTROL write, aborted transactions, and several CONTROL or SCRATCH writes in one transaction
-
-### `reg_file.968.SDL.1` - delete 'disable_armed <= 1'b0;'
-
-- before: `disable_armed <= 1'b0;`
-- after: `;`
-- AI judgement (step 36): **plausible**, medium confidence - disable_armed is no longer consumed at the CONTROL write, so it stays visible in CONTROL bit1 and keeps the shared arm_timer running until line 990. The effect is subtle but observable.
-- designer's decision (step 50): **gap** - key arming and CONTROL/SCRATCH sequencing within one transaction untested: wrong keys close to the right value, a key combined with other writes, expiry on the same clock as a key or CONTROL write, aborted transactions, and several CONTROL or SCRATCH writes in one transaction
-
-### `reg_file.968.SIB.1` - assigns to unlock_armed instead of disable_armed
-
-- before: `disable_armed <= 1'b0;`
-- after: `unlock_armed <= 1'b0;`
-- AI judgement (step 36): **plausible**, high confidence - This clears unlock_armed instead of disable_armed. The threshold unlock is lost, which changes threshold rejection, and disable_armed stays set.
-- designer's decision (step 50): **gap** - key arming and CONTROL/SCRATCH sequencing within one transaction untested: wrong keys close to the right value, a key combined with other writes, expiry on the same clock as a key or CONTROL write, aborted transactions, and several CONTROL or SCRATCH writes in one transaction
-
-### `reg_file.971.AIM.164` - A CONTROL write with bit 0 clear and no disable armed cancels a pending enable instead of being silently ignored
-
-- before: `// A disable attempt with no arm is silently ignored here;`
-- after: `else begin / en_pending <= 1'b0; / end / // A disable attempt with no arm is silently ignored here;`
-- AI judgement (step 36): **plausible**, high confidence - An ignored disable write now clears en_pending. An earlier pending enable in the same transaction is dropped and spi_enable at commit differs.
-- designer's decision (step 50): **gap** - key arming and CONTROL/SCRATCH sequencing within one transaction untested: wrong keys close to the right value, a key combined with other writes, expiry on the same clock as a key or CONTROL write, aborted transactions, and several CONTROL or SCRATCH writes in one transaction
-
-### `reg_file.971.AIM.287` - A CONTROL write that is ignored (bit 0 clear, no disable armed) also drops the threshold unlock
-
-- before: `// A disable attempt with no arm is silently ignored here;`
-- after: `else begin / unlock_armed <= 1'b0; / end / // A disable attempt with no arm is silently ignored here;`
-- AI judgement (step 36): **plausible**, high confidence - An ignored CONTROL write now clears unlock_armed, so a following threshold write in the same transaction is rejected where the original accepts it.
-- designer's decision (step 50): **gap** - key arming and CONTROL/SCRATCH sequencing within one transaction untested: wrong keys close to the right value, a key combined with other writes, expiry on the same clock as a key or CONTROL write, aborted transactions, and several CONTROL or SCRATCH writes in one transaction
-
-### `reg_file.985.AIM.160` - A validated CONTROL change also commits scratch_temp into SCRATCH even when no SCRATCH write is pending
-
-- before: `if (scratch_pending) scratch_r  <= scratch_temp;`
-- after: `if (scratch_pending || en_pending) scratch_r  <= scratch_temp;`
-- AI judgement (step 36): **plausible**, medium confidence - A CONTROL commit now also copies scratch_temp into scratch_r. scratch_temp can hold a value from an aborted SCRATCH write, so SCRATCH readback can change.
-- designer's decision (step 50): **gap** - key arming and CONTROL/SCRATCH sequencing within one transaction untested: wrong keys close to the right value, a key combined with other writes, expiry on the same clock as a key or CONTROL write, aborted transactions, and several CONTROL or SCRATCH writes in one transaction
-
-### `reg_file.985.AIM.178` - A validated SCRATCH write is not committed when a CONTROL enable/disable change is pending in the same transaction
-
-- before: `if (scratch_pending) scratch_r  <= scratch_temp;`
-- after: `if (scratch_pending && !en_pending) scratch_r  <= scratch_temp;`
-- AI judgement (step 36): **plausible**, high confidence - A SCRATCH write combined with a CONTROL write in one transaction is no longer committed, so the SCRATCH readback at line 533 differs.
-- designer's decision (step 50): **gap** - key arming and CONTROL/SCRATCH sequencing within one transaction untested: wrong keys close to the right value, a key combined with other writes, expiry on the same clock as a key or CONTROL write, aborted transactions, and several CONTROL or SCRATCH writes in one transaction
-
-### `reg_file.985.AIM.201` - A validated SCRATCH write is dropped when threshold writes in the same transaction are rejected, as if the rejection covered SCRATCH
-
-- before: `if (scratch_pending) scratch_r  <= scratch_temp;`
-- after: `if (scratch_pending && !(|temp_dirty && threshold_reject)) scratch_r  <= scratch_temp;`
-- AI judgement (step 36): **plausible**, high confidence - A SCRATCH write in a transaction whose threshold writes are rejected is dropped by the mutant. The original commits it.
-- designer's decision (step 50): **gap** - key arming and CONTROL/SCRATCH sequencing within one transaction untested: wrong keys close to the right value, a key combined with other writes, expiry on the same clock as a key or CONTROL write, aborted transactions, and several CONTROL or SCRATCH writes in one transaction
-
 ### `reg_file.990.AIM.303` - A DISABLE_KEY write on the same clock as the end-of-transaction clear wins over the clear, so the disable arming survives the transaction that should consume it
 
 - before: `disable_armed  <= 1'b0;`
 - after: `if (!(wr_en && addr == ADDR_DISABLE_KEY)) begin / disable_armed <= 1'b0; / end`
 - AI judgement (step 36): **plausible**, medium confidence - If a DISABLE_KEY write lands on the clock of integrity_OK or txn_abort, the arm survives past the transaction. A later CONTROL disable then succeeds without a new key.
-- designer's decision (step 50): **gap** - key arming and CONTROL/SCRATCH sequencing within one transaction untested: wrong keys close to the right value, a key combined with other writes, expiry on the same clock as a key or CONTROL write, aborted transactions, and several CONTROL or SCRATCH writes in one transaction
-
-### `reg_file.990.AIM.71` - The disable arming is consumed only by a validated transaction; an aborted transaction leaves the disable key armed
-
-- before: `disable_armed  <= 1'b0;`
-- after: `if (integrity_OK) disable_armed <= 1'b0;`
-- AI judgement (step 36): **plausible**, high confidence - After txn_abort the disable arm is not cleared, so a later CONTROL disable is honoured where the original ignores it.
 - designer's decision (step 50): **gap** - key arming and CONTROL/SCRATCH sequencing within one transaction untested: wrong keys close to the right value, a key combined with other writes, expiry on the same clock as a key or CONTROL write, aborted transactions, and several CONTROL or SCRATCH writes in one transaction
 
 ### `reg_file.990.SDL.1` - delete 'disable_armed <= 1'b0;'
@@ -1001,6 +938,11 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 139 | 2026-12-07 12:47 | 30c4a7b | gap mutants run against the new checkers (scratch) | scratch run 2026-12-07_123319_close_gaps: killed reg_file.960.SIB.1, reg_file.964.AIM.126, reg_file.964.AIM.167, reg_file.964.AIM.190, reg_file.964.AIM.260, reg_file.964.AIM.289, reg_file.968.AIM.237, reg_file.968.AIM.141, reg_file.968.AIM.253, reg_file.967.SDL.1; still alive none |
 | 140 | 2026-12-07 12:47 | 30c4a7b + | designer promoted the new checkers | scratch run 2026-12-07_123319_close_gaps: sva/telemetry/reg_file_sva.sv, tb/telemetry/host_if/test_host_if.py |
 | 141 | 2026-12-07 12:57 | 30c4a7b + | mutation run - ids reg_file.960.SIB.1,reg_file.964.AIM.126,reg_file.964.AIM.167,reg_file.964.AIM.190,reg_file.964.AIM.260,reg_file.964.AIM.289,reg_file.968.AIM.237,reg_file.968.AIM.141,reg_file.968.AIM.253,reg_file.967.SDL.1 | 10 mutants: 10 killed; score 100.0% |
+| 142 | 2026-12-07 13:03 | caaab81 | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-07_125749_close_gaps: 1 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-07_close_gaps_7` |
+| 143 | 2026-12-07 13:11 | caaab81 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-07_125749_close_gaps: killed reg_file.968.SDL.1, reg_file.968.SIB.1, reg_file.968.CST.1, reg_file.971.AIM.164, reg_file.971.AIM.287, reg_file.985.AIM.160, reg_file.985.AIM.178, reg_file.985.AIM.201, reg_file.990.AIM.71; still alive reg_file.990.AIM.303 |
+| 144 | 2026-12-07 13:11 | caaab81 + | designer promoted the new checkers | scratch run 2026-12-07_125749_close_gaps: sva/telemetry/reg_file_sva.sv, tb/telemetry/host_if/test_host_if.py |
+| 145 | 2026-12-07 13:21 | caaab81 + | mutation run - ids reg_file.968.SDL.1,reg_file.968.SIB.1,reg_file.968.CST.1,reg_file.971.AIM.164,reg_file.971.AIM.287,reg_file.985.AIM.160,reg_file.985.AIM.178,reg_file.985.AIM.201,reg_file.990.AIM.71 | 9 mutants: 9 killed; score 100.0% |
+| 146 | 2026-12-07 13:34 | caaab81 + | mutation run - ids reg_file.968.SDL.1,reg_file.968.SIB.1,reg_file.968.CST.1,reg_file.971.AIM.164,reg_file.971.AIM.287,reg_file.985.AIM.160,reg_file.985.AIM.178,reg_file.985.AIM.201,reg_file.990.AIM.71 | 9 mutants: 9 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -1078,7 +1020,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 68 | 3 | reset_init | max_on_limit resets to the minimum on-time instead of the default ceiling | killed | a_reset_values, idle_bus_after_reset, read_identity_register +6 |
 | 69 | 3 | field | CONTROL bits 1 and 0 carry disable_armed and spi_enable in swapped positions | killed | scratch_through_model, threshold_writes_through_model +6 |
 | 70 | 3 | reset_init | The threshold unlock key is consumed only by a validated transaction; an aborted (bad-CRC) transaction leaves it armed | killed | a_no_state_survives_transaction, threshold_writes_through_model, random_walk |
-| 71 | 3 | reset_init | The disable arming is consumed only by a validated transaction; an aborted transaction leaves the disable key armed | survived |  |
+| 71 | 3 | reset_init | The disable arming is consumed only by a validated transaction; an aborted transaction leaves the disable key armed | killed | a_no_state_survives_transaction, keys_armed_then_aborted |
 | 72 | 3 | field | MAX_STRIKES readback returns the live strike counter instead of the committed, clamped strike limit | killed | thresholds_reset_defaults, scratch_through_model +6 |
 | 73 | 3 | priority | A physical enable-switch rise also cancels a pending host CONTROL change instead of leaving it to commit | survived |  |
 | 74 | 4 | boundary | An over-range TRIP_SS saturates to the run-window depth (WINDOW_RUN) instead of the soft-start depth (WINDOW_SS) | killed | threshold_writes_through_model, random_walk |
@@ -1167,11 +1109,11 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 157 | 10 | wrong_event | An armed host-disable key is accepted as the threshold write-access key | killed | a_no_key_no_change, a_write_rejected_matches_decision, control_flags_in_long_writes, threshold_commit_with_disable_key_armed +1 |
 | 158 | 10 | reset_init | A watchdog release of the veto also drops an armed host disable | killed | a_disable_key_falls_known_ways, a_wd_release_keeps_pending_state, watchdog_expires_with_key_armed |
 | 159 | 10 | reset_init | A watchdog release of the veto also drops an armed threshold unlock | killed | a_unlock_key_falls_known_ways, a_wd_release_keeps_pending_state, watchdog_expires_with_key_armed |
-| 160 | 10 | wrong_event | A validated CONTROL change also commits scratch_temp into SCRATCH even when no SCRATCH write is pending | survived |  |
+| 160 | 10 | wrong_event | A validated CONTROL change also commits scratch_temp into SCRATCH even when no SCRATCH write is pending | killed | a_scratch_holds_without_write, watchdog_through_model, random_walk +1 |
 | 161 | 10 | sequencing | The watchdog expiry is suppressed on the clock a CRC-valid write completes | killed | a_watchdog_restores_on_write_clock, watchdog_expires_on_write_clock |
 | 162 | 10 | wrong_event | The threshold unlock key survives a transaction whose threshold writes were rejected, and is consumed only by accepted or non-threshold transactions | killed | a_no_state_survives_transaction, threshold_writes_through_model, bank_writeback_while_running +1 |
 | 163 | 11 | wrong_event | bus_err_count also counts a CRC-valid transaction whose threshold writes were rejected, not only aborted transactions | killed | a_bus_err_moves_only_on_abort, threshold_writes_through_model, bank_writeback_while_running +2 |
-| 164 | 11 | missing_case | A CONTROL write with bit 0 clear and no disable armed cancels a pending enable instead of being silently ignored | survived |  |
+| 164 | 11 | missing_case | A CONTROL write with bit 0 clear and no disable armed cancels a pending enable instead of being silently ignored | killed | a_control_clear_bit_ignored_without_key, key_and_control_flags_third_pass, control_writes_order_in_one_transaction +1 |
 | 165 | 11 | wrong_event | The arm-expiry timer restarts on any write strobe, so bus activity keeps an armed key alive | killed | a_arm_timer_counts_while_armed, threshold_writes_through_model, bank_writeback_while_running +6 |
 | 166 | 11 | field | STATUS bit 2 carries sup_state[1] and bit 1 carries pgood, swapped | killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | 167 | 11 | priority | An armed CONTROL disable is ignored when an enable is already pending in the same transaction, so the earlier enable wins | killed | a_control_write_spends_disable_key, a_control_disable_write_keyed, keyed_disable_after_pending_control, control_disable_apart_from_commit +1 |
@@ -1185,7 +1127,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 175 | 12 | field | MAX_STRIKES and MAX_ON writes are staged into each other's temp register while their dirty bits stay put | killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | 176 | 12 | field | HICCUP_0 and HICCUP_1 writes are staged into each other's byte of the hiccup temp, so the committed hiccup_base has its low two bytes swapped | killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | 177 | 12 | field | CLEAN_RUN_1 and CLEAN_RUN_2 writes are staged into each other's byte of the clean-run temp, so the committed clean_run_target has its upper two bytes swapped | killed | bank_writeback_while_running, random_walk |
-| 178 | 12 | priority | A validated SCRATCH write is not committed when a CONTROL enable/disable change is pending in the same transaction | survived |  |
+| 178 | 12 | priority | A validated SCRATCH write is not committed when a CONTROL enable/disable change is pending in the same transaction | killed | a_scratch_commits_latest, key_and_control_flags_third_pass, arm_lapse_keeps_pending_writes +3 |
 | 179 | 12 | wrong_event | Arm-expiry timeout also discards a pending CONTROL enable/disable intent, which the expiry should not touch | killed | a_arm_lapse_takes_only_keys, arm_lapse_keeps_pending_writes |
 | 180 | 12 | field | PMIC_ID address returns the capability value; the capability address returns the PMIC ID | killed | a_identity_bytes, idle_bus_after_reset, read_identity_register +6 |
 | 181 | 12 | field | CAPABILITY address returns the PMIC ID byte instead of the capability value | killed | a_identity_bytes, read_identity_register, random_walk |
@@ -1208,7 +1150,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 198 | 15 | missing_case | Watchdog expiry is suppressed while a host enable is pending, though the veto is still held | killed | a_watchdog_restores, watchdog_expires_with_enable_pending |
 | 199 | 15 | wrong_event | Arm-expiry timeout also discards a pending SCRATCH write, which the expiry should not touch | killed | a_arm_lapse_takes_only_keys, arm_lapse_keeps_pending_writes, arm_lapse_with_disable_key_armed |
 | 200 | 15 | missing_case | write_rejected is cleared only by an accepted transaction that wrote a live threshold (TRIP/MAX), not by an accepted S_OFF-only write | survived |  |
-| 201 | 15 | other | A validated SCRATCH write is dropped when threshold writes in the same transaction are rejected, as if the rejection covered SCRATCH | survived |  |
+| 201 | 15 | other | A validated SCRATCH write is dropped when threshold writes in the same transaction are rejected, as if the rejection covered SCRATCH | killed | a_scratch_commits_latest, key_and_control_flags_third_pass, arm_lapse_keeps_pending_writes +2 |
 | 202 | 15 | priority | A CONTROL enable write is ignored as an enable request when a CONTROL change is already pending in the same transaction, so the first intent stands | killed | a_control_enable_write_pends, control_writes_order_in_one_transaction |
 | 203 | 15 | field | STRIKE_LEVEL and FCOUNT_RUN telemetry sources swapped at their addresses | killed | telemetry_through_model, random_walk |
 | 204 | 15 | reset_init | The CLEAN_RUN dirty bits are not cleared at a transaction boundary, so a staged clean-run byte survives into later transactions | killed | a_no_state_survives_transaction, threshold_writes_through_model, bank_writeback_while_running +1 |
@@ -1294,7 +1236,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 284 | 24 | field | TRIP_RUN and MAX_ON readbacks return each other's committed value (non-adjacent pair) | killed | thresholds_reset_defaults, scratch_through_model +6 |
 | 285 | 24 | wrong_event | A SCRATCH write also drops an armed host disable, so the key is consumed by an unrelated write | survived |  |
 | 286 | 24 | wrong_event | A SCRATCH write also drops the armed threshold unlock, so the write-access key is consumed by an unrelated write | killed | a_unlock_key_falls_known_ways, a_unlock_survives_other_writes, status_flags_in_long_writes, key_and_control_flags_third_pass +6 |
-| 287 | 24 | missing_case | A CONTROL write that is ignored (bit 0 clear, no disable armed) also drops the threshold unlock | survived |  |
+| 287 | 24 | missing_case | A CONTROL write that is ignored (bit 0 clear, no disable armed) also drops the threshold unlock | killed | a_unlock_key_falls_known_ways, a_control_write_keeps_write_key, key_and_control_flags_third_pass, key_registers_read_with_write_key_armed +4 |
 | 288 | 24 | priority | A WRITE_KEY write on the same clock the arm-expiry timer saturates is dropped instead of winning over the expiry | killed | a_write_key_wins_at_saturation, write_key_on_saturating_clock |
 | 289 | 24 | boundary | A CONTROL disable written on the very clock the arm-expiry timer saturates is not honoured, though the arming was still valid when the write was seen | killed | a_control_disable_write_keyed, a_disable_honoured_at_saturation, control_disable_on_saturating_clock |
 | 290 | 25 | missing_case | The disable key match ignores bit 7 of the written byte, so the key and its top-bit-flipped twin both arm the host disable | killed | a_disable_key_rises_only_on_key, a_wrong_disable_key_disarms, near_miss_disable_keys |
@@ -2885,11 +2827,11 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.968.AIM.168` | An armed CONTROL disable drops spi_enable at the write itself instead of waiting for integrity_OK | 35:killed | a_enable_falls_only_on_keyed_disable, a_enable_moves_known_ways, control_writes_through_model, watchdog_through_model +1 |
 | `reg_file.968.AIM.237` | A CONTROL write that honours the armed disable does not consume the arming at the write, so it stays armed until the transaction ends | 35:survived 141:killed | a_control_write_spends_disable_key, a_honoured_disable_keeps_write_key_and_timer, control_writes_through_model, watchdog_through_model +7 |
 | `reg_file.968.AIM.253` | Honouring an armed CONTROL disable also restarts the arm-expiry timer shared with the threshold unlock | 35:survived 141:killed | a_honoured_disable_keeps_write_key_and_timer, disable_key_with_write_key_armed, control_disable_on_saturating_clock +2 |
-| `reg_file.968.CST.1` | 1'b0 -> 1'b1 | 35:survived |  |
-| `reg_file.968.SDL.1` | delete 'disable_armed <= 1'b0;' | 35:survived |  |
-| `reg_file.968.SIB.1` | assigns to unlock_armed instead of disable_armed | 35:survived |  |
-| `reg_file.971.AIM.164` | A CONTROL write with bit 0 clear and no disable armed cancels a pending enable instead of being silently ignored | 35:survived |  |
-| `reg_file.971.AIM.287` | A CONTROL write that is ignored (bit 0 clear, no disable armed) also drops the threshold unlock | 35:survived |  |
+| `reg_file.968.CST.1` | 1'b0 -> 1'b1 | 35:survived 145:killed 146:killed | a_control_write_spends_disable_key, a_honoured_disable_keeps_write_key_and_timer, control_writes_through_model, watchdog_through_model +7 |
+| `reg_file.968.SDL.1` | delete 'disable_armed <= 1'b0;' | 35:survived 145:killed 146:killed | a_control_write_spends_disable_key, a_honoured_disable_keeps_write_key_and_timer, control_writes_through_model, watchdog_through_model +6 |
+| `reg_file.968.SIB.1` | assigns to unlock_armed instead of disable_armed | 35:survived 145:killed 146:killed | a_control_write_spends_disable_key, a_unlock_key_falls_known_ways, control_writes_through_model, watchdog_through_model +8 |
+| `reg_file.971.AIM.164` | A CONTROL write with bit 0 clear and no disable armed cancels a pending enable instead of being silently ignored | 35:survived 145:killed 146:killed | a_control_clear_bit_ignored_without_key, key_and_control_flags_third_pass, control_writes_order_in_one_transaction +1 |
+| `reg_file.971.AIM.287` | A CONTROL write that is ignored (bit 0 clear, no disable armed) also drops the threshold unlock | 35:survived 145:killed 146:killed | a_unlock_key_falls_known_ways, a_control_write_keeps_write_key, key_and_control_flags_third_pass, key_registers_read_with_write_key_armed +4 |
 | `reg_file.982.AIM.114` | A pending CONTROL enable/disable is applied on txn_abort as well as on integrity_OK | 35:killed | a_enable_falls_only_on_keyed_disable, a_enable_moves_known_ways, control_writes_through_model |
 | `reg_file.982.BDL.1` | empty the 2-statement body of the if at line 982 | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.982.CND.1` | if (integrity_OK) -> if (!(...)) | 35:killed | a_live_regs_move_only_on_commit, a_enable_falls_only_on_keyed_disable, write_scratch_read_back, bad_crc_write_rejected +7 |
@@ -2907,9 +2849,9 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.984.STK.1` | spi_enable stuck at all-zeros (was 'en_pending_val') | 35:killed | a_enable_falls_only_on_keyed_disable, control_writes_through_model, random_walk |
 | `reg_file.984.STK.2` | spi_enable stuck at all-ones (was 'en_pending_val') | 35:killed | control_writes_through_model, watchdog_through_model +1 |
 | `reg_file.984.VNG.1` | spi_enable inverted (was 'en_pending_val') | 35:killed | a_enable_falls_only_on_keyed_disable, control_writes_through_model, watchdog_through_model +1 |
-| `reg_file.985.AIM.160` | A validated CONTROL change also commits scratch_temp into SCRATCH even when no SCRATCH write is pending | 35:survived |  |
-| `reg_file.985.AIM.178` | A validated SCRATCH write is not committed when a CONTROL enable/disable change is pending in the same transaction | 35:survived |  |
-| `reg_file.985.AIM.201` | A validated SCRATCH write is dropped when threshold writes in the same transaction are rejected, as if the rejection covered SCRATCH | 35:survived |  |
+| `reg_file.985.AIM.160` | A validated CONTROL change also commits scratch_temp into SCRATCH even when no SCRATCH write is pending | 35:survived 145:killed 146:killed | a_scratch_holds_without_write, watchdog_through_model, random_walk +1 |
+| `reg_file.985.AIM.178` | A validated SCRATCH write is not committed when a CONTROL enable/disable change is pending in the same transaction | 35:survived 145:killed 146:killed | a_scratch_commits_latest, key_and_control_flags_third_pass, arm_lapse_keeps_pending_writes +3 |
+| `reg_file.985.AIM.201` | A validated SCRATCH write is dropped when threshold writes in the same transaction are rejected, as if the rejection covered SCRATCH | 35:survived 145:killed 146:killed | a_scratch_commits_latest, key_and_control_flags_third_pass, arm_lapse_keeps_pending_writes +2 |
 | `reg_file.985.AIM.345` | A validated SCRATCH write is not committed while write_rejected is still flagged from an earlier transaction | 35:killed | random_walk |
 | `reg_file.985.CND.1` | if (scratch_pending) -> if (!(...)) | 35:killed | write_scratch_read_back, bad_crc_write_rejected |
 | `reg_file.985.CSK.1` | if (scratch_pending) -> if (1'b1): always taken | 35:lint | make lint: UNUSEDSIGNAL |
@@ -2928,7 +2870,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.988.CTN.2` | negate the term 'integrity_OK' | 35:killed | write_scratch_read_back, bad_crc_write_rejected +5 |
 | `reg_file.988.LCR.1` | \|\| -> && | 35:killed | a_no_state_survives_transaction, write_scratch_read_back, bad_crc_write_rejected +6 |
 | `reg_file.990.AIM.303` | A DISABLE_KEY write on the same clock as the end-of-transaction clear wins over the clear, so the disable arming survives the transaction that should consume it | 35:survived |  |
-| `reg_file.990.AIM.71` | The disable arming is consumed only by a validated transaction; an aborted transaction leaves the disable key armed | 35:survived |  |
+| `reg_file.990.AIM.71` | The disable arming is consumed only by a validated transaction; an aborted transaction leaves the disable key armed | 35:survived 145:killed 146:killed | a_no_state_survives_transaction, keys_armed_then_aborted |
 | `reg_file.990.CST.1` | 1'b0 -> 1'b1 | 35:killed | a_disable_key_rises_only_on_key, a_no_state_survives_transaction, write_scratch_read_back, bad_crc_write_rejected +6 |
 | `reg_file.990.SDL.1` | delete 'disable_armed <= 1'b0;' | 35:survived |  |
 | `reg_file.990.SIB.1` | assigns to unlock_armed instead of disable_armed | 35:survived |  |
