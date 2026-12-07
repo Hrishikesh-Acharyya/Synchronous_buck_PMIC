@@ -10,7 +10,7 @@
 | AI-written | 368 | 356 | 0 | 0 | 0 | 12 | 0 | 0 | 96.7% |
 | all | 1542 | 1210 | 229 | 11 | 0 | 92 | 0 | 0 | 94.0% |
 
-Survivors: 92 - 77 decided equivalent, 0 accepted, 15 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 99.0%.
+Survivors: 92 - 87 decided equivalent, 5 accepted, 0 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 100.0%.
 
 ## Survivors (92)
 
@@ -20,6 +20,7 @@ Survivors: 92 - 77 decided equivalent, 0 accepted, 15 a gap still to close, **0 
 - after: `fault_reg_read_done = rd_byte_done && (addr == ADDR_FTIME_2) && !rd_first;`
 - AI judgement (step 36): **plausible**, high confidence - Line 260: rd_first can coincide with rd_byte_done on a one-byte read of 0x20, and the mutant would then not pulse fault_reg_read_done, which is a port output.
 - designer's decision (step 37): **gap** - readbacks not checked bit by bit where the flags differ: STATUS, CONTROL and the key registers with one key armed and not the other or a change pending, first-byte TIME reads while the counter moves, BUS_ERR_H above 255, and a one-byte read of 0x20
+- designer's decision (step 163): **equivalent** - rd_first is decoded in spi_slave state S_TURN and rd_byte_done in S_READ, so the two never pulse on the same clock and the added '&& !rd_first' never changes fault_reg_read_done. A one-byte read of 0x20 still clears the record; four directed tests including a new one at two SCK speeds confirm the clear.
 
 ### `reg_file.322.CSK.1` - if (!rst_n) -> if (1'b0): never taken
 
@@ -209,6 +210,7 @@ Survivors: 92 - 77 decided equivalent, 0 accepted, 15 a gap still to close, **0 
 - after: `ADDR_WRITE_KEY    : rdata = {7'b0, unlock_armed || disable_armed};`
 - AI judgement (step 36): **plausible**, high confidence - WRITE_KEY readback at line 570 would be 1 when only disable_armed is set, which is reachable via line 951.
 - designer's decision (step 37): **gap** - readbacks not checked bit by bit where the flags differ: STATUS, CONTROL and the key registers with one key armed and not the other or a change pending, first-byte TIME reads while the counter moves, BUS_ERR_H above 255, and a one-byte read of 0x20
+- designer's decision (step 164): **equivalent** - The DISABLE_KEY (0x40) and WRITE_KEY (0x4F) readbacks differ only while disable_armed is set. disable_armed rises one clock after the 0x40 write strobe, spi_slave has already stepped the address to 0x41 on that strobe, and the key is spent by the CONTROL write at 0x41 or cleared when the frame ends (integrity_OK, txn_abort), arm-expiry or reset. A read starts a new frame, so addr is never 0x40 or 0x4F while disable_armed is high in the integrated design. Only a reg_file-level bench driving its host port could see the difference.
 
 ### `reg_file.571.CCS.1` - swap '7'b0' and 'disable_armed'
 
@@ -216,6 +218,7 @@ Survivors: 92 - 77 decided equivalent, 0 accepted, 15 a gap still to close, **0 
 - after: `ADDR_DISABLE_KEY :  rdata = {disable_armed, 7'b0};`
 - AI judgement (step 36): **plausible**, high confidence - The flag moves to bit 7, so the armed readback is 0x80 instead of 0x01.
 - designer's decision (step 37): **gap** - readbacks not checked bit by bit where the flags differ: STATUS, CONTROL and the key registers with one key armed and not the other or a change pending, first-byte TIME reads while the counter moves, BUS_ERR_H above 255, and a one-byte read of 0x20
+- designer's decision (step 164): **equivalent** - The DISABLE_KEY (0x40) and WRITE_KEY (0x4F) readbacks differ only while disable_armed is set. disable_armed rises one clock after the 0x40 write strobe, spi_slave has already stepped the address to 0x41 on that strobe, and the key is spent by the CONTROL write at 0x41 or cleared when the frame ends (integrity_OK, txn_abort), arm-expiry or reset. A read starts a new frame, so addr is never 0x40 or 0x4F while disable_armed is high in the integrated design. Only a reg_file-level bench driving its host port could see the difference.
 
 ### `reg_file.571.CID.1` - delete the case item 'ADDR_DISABLE_KEY': it takes the default branch
 
@@ -223,6 +226,7 @@ Survivors: 92 - 77 decided equivalent, 0 accepted, 15 a gap still to close, **0 
 - after: ``
 - AI judgement (step 36): **plausible**, high confidence - 0x40 would fall to default 0 (line 590) even when disable_armed=1.
 - designer's decision (step 37): **gap** - readbacks not checked bit by bit where the flags differ: STATUS, CONTROL and the key registers with one key armed and not the other or a change pending, first-byte TIME reads while the counter moves, BUS_ERR_H above 255, and a one-byte read of 0x20
+- designer's decision (step 164): **equivalent** - The DISABLE_KEY (0x40) and WRITE_KEY (0x4F) readbacks differ only while disable_armed is set. disable_armed rises one clock after the 0x40 write strobe, spi_slave has already stepped the address to 0x41 on that strobe, and the key is spent by the CONTROL write at 0x41 or cleared when the frame ends (integrity_OK, txn_abort), arm-expiry or reset. A read starts a new frame, so addr is never 0x40 or 0x4F while disable_armed is high in the integrated design. Only a reg_file-level bench driving its host port could see the difference.
 
 ### `reg_file.571.SDL.1` - delete 'rdata = {7'b0, disable_armed};'
 
@@ -230,6 +234,7 @@ Survivors: 92 - 77 decided equivalent, 0 accepted, 15 a gap still to close, **0 
 - after: `ADDR_DISABLE_KEY :  ;`
 - AI judgement (step 36): **plausible**, high confidence - rdata remains 0x00, so a read of 0x40 with disable_armed=1 returns 0 instead of 1.
 - designer's decision (step 37): **gap** - readbacks not checked bit by bit where the flags differ: STATUS, CONTROL and the key registers with one key armed and not the other or a change pending, first-byte TIME reads while the counter moves, BUS_ERR_H above 255, and a one-byte read of 0x20
+- designer's decision (step 164): **equivalent** - The DISABLE_KEY (0x40) and WRITE_KEY (0x4F) readbacks differ only while disable_armed is set. disable_armed rises one clock after the 0x40 write strobe, spi_slave has already stepped the address to 0x41 on that strobe, and the key is spent by the CONTROL write at 0x41 or cleared when the frame ends (integrity_OK, txn_abort), arm-expiry or reset. A read starts a new frame, so addr is never 0x40 or 0x4F while disable_armed is high in the integrated design. Only a reg_file-level bench driving its host port could see the difference.
 
 ### `reg_file.571.STK.1` - rdata stuck at all-zeros (was '{7'b0, disable_armed}')
 
@@ -237,6 +242,7 @@ Survivors: 92 - 77 decided equivalent, 0 accepted, 15 a gap still to close, **0 
 - after: `ADDR_DISABLE_KEY :  rdata = '0;`
 - AI judgement (step 36): **plausible**, high confidence - 0x40 always reads 0 though disable_armed can be 1 (line 951).
 - designer's decision (step 37): **gap** - readbacks not checked bit by bit where the flags differ: STATUS, CONTROL and the key registers with one key armed and not the other or a change pending, first-byte TIME reads while the counter moves, BUS_ERR_H above 255, and a one-byte read of 0x20
+- designer's decision (step 164): **equivalent** - The DISABLE_KEY (0x40) and WRITE_KEY (0x4F) readbacks differ only while disable_armed is set. disable_armed rises one clock after the 0x40 write strobe, spi_slave has already stepped the address to 0x41 on that strobe, and the key is spent by the CONTROL write at 0x41 or cleared when the frame ends (integrity_OK, txn_abort), arm-expiry or reset. A read starts a new frame, so addr is never 0x40 or 0x4F while disable_armed is high in the integrated design. Only a reg_file-level bench driving its host port could see the difference.
 
 ### `reg_file.590.SDL.1` - delete 'rdata = 8'h00;'
 
@@ -517,6 +523,7 @@ Survivors: 92 - 77 decided equivalent, 0 accepted, 15 a gap still to close, **0 
 - after: `else if ((txn_abort || integrity_OK) && !wr_en) begin`
 - AI judgement (step 36): **plausible**, medium confidence - If wr_en coincides with txn_abort/integrity_OK, the dirty clear at 638 is skipped and the write at 642 proceeds, so stale dirty bits survive into the next transaction.
 - designer's decision (step 46): **gap** - threshold staging and commit not checked per register: a transaction writing one threshold alone, bytes 1 or 2 of a multi-byte register alone, keyless or unchanged write-backs, a value that clamps to the live one, a change in the top byte only outside S_OFF, and a write strobe on the end-of-transaction clock
+- designer's decision (step 166): **accepted** - Each needs a write strobe (wr_en) on the same clock as integrity_OK or txn_abort. spi_slave ends a frame at least one filtered SCK half-period after its last strobe, so the only coincidence is an SCK edge landing on the SCK-timeout clock (stall of 70-80 clocks). There spi_slave's own a_dead_entered_at_boundary already disagrees with the RTL, so a test would fail on the unmodified design. Left for the designer to settle the spi_slave boundary behaviour or for a reg_file-level bench; the existing assertions (a_dirty_is_what_was_written, a_no_state_survives_transaction) would catch all five if the clock were driven.
 
 ### `reg_file.781.SIB.2` - hiccup_any -> hiccup_all
 
@@ -608,6 +615,7 @@ Survivors: 92 - 77 decided equivalent, 0 accepted, 15 a gap still to close, **0 
 - after: `scratch_pending <= 1'b1;     // committed on integrity_OK, dropped on txn_abort / disable_armed   <= 1'b0;`
 - AI judgement (step 36): **plausible**, high confidence - A SCRATCH write would clear disable_armed, so a following CONTROL disable would be ignored at line 964.
 - designer's decision (step 50): **gap** - key arming and CONTROL/SCRATCH sequencing within one transaction untested: wrong keys close to the right value, a key combined with other writes, expiry on the same clock as a key or CONTROL write, aborted transactions, and several CONTROL or SCRATCH writes in one transaction
+- designer's decision (step 165): **equivalent** - Each needs a second write to SCRATCH (0x03), WRITE_KEY (0x4F) or DISABLE_KEY (0x40) while disable_armed is set, before any CONTROL write. spi_slave writes one byte per address, rising by one, so the write after the 0x40 key is always CONTROL at 0x41, and a CONTROL write spends the disable key (a_control_write_spends_disable_key). A frame that stops at 0x40 clears the key at its end. No frame can therefore reach the write the mutant changes in the integrated design.
 
 ### `reg_file.951.AIM.17` - A wrong key written to DISABLE_KEY no longer disarms an already armed disable
 
@@ -615,6 +623,7 @@ Survivors: 92 - 77 decided equivalent, 0 accepted, 15 a gap still to close, **0 
 - after: `ADDR_DISABLE_KEY : if (wdata == DISABLE_KEY_ID) disable_armed <= 1'b1;`
 - AI judgement (step 36): **plausible**, high confidence - A wrong key no longer clears an armed disable, so a later CONTROL disable is wrongly honoured.
 - designer's decision (step 50): **gap** - key arming and CONTROL/SCRATCH sequencing within one transaction untested: wrong keys close to the right value, a key combined with other writes, expiry on the same clock as a key or CONTROL write, aborted transactions, and several CONTROL or SCRATCH writes in one transaction
+- designer's decision (step 165): **equivalent** - Each needs a second write to SCRATCH (0x03), WRITE_KEY (0x4F) or DISABLE_KEY (0x40) while disable_armed is set, before any CONTROL write. spi_slave writes one byte per address, rising by one, so the write after the 0x40 key is always CONTROL at 0x41, and a CONTROL write spends the disable key (a_control_write_spends_disable_key). A frame that stops at 0x40 clears the key at its end. No frame can therefore reach the write the mutant changes in the integrated design.
 
 ### `reg_file.952.AIM.294` - The threshold unlock key cannot be armed while the host-disable key is already armed in the same transaction
 
@@ -622,6 +631,7 @@ Survivors: 92 - 77 decided equivalent, 0 accepted, 15 a gap still to close, **0 
 - after: `ADDR_WRITE_KEY : unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID) && !disable_armed;`
 - AI judgement (step 36): **plausible**, high confidence - Unlock arming is blocked when disable_armed is set, which changes the combined key sequences.
 - designer's decision (step 50): **gap** - key arming and CONTROL/SCRATCH sequencing within one transaction untested: wrong keys close to the right value, a key combined with other writes, expiry on the same clock as a key or CONTROL write, aborted transactions, and several CONTROL or SCRATCH writes in one transaction
+- designer's decision (step 165): **equivalent** - Each needs a second write to SCRATCH (0x03), WRITE_KEY (0x4F) or DISABLE_KEY (0x40) while disable_armed is set, before any CONTROL write. spi_slave writes one byte per address, rising by one, so the write after the 0x40 key is always CONTROL at 0x41, and a CONTROL write spends the disable key (a_control_write_spends_disable_key). A frame that stops at 0x40 clears the key at its end. No frame can therefore reach the write the mutant changes in the integrated design.
 
 ### `reg_file.952.AIM.83` - Writing WRITE_KEY also drops an armed host disable
 
@@ -629,6 +639,7 @@ Survivors: 92 - 77 decided equivalent, 0 accepted, 15 a gap still to close, **0 
 - after: `ADDR_WRITE_KEY : begin / unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID); / disable_armed <= 1'b0; / end`
 - AI judgement (step 36): **plausible**, high confidence - A WRITE_KEY write would clear disable_armed, so a later CONTROL disable is ignored.
 - designer's decision (step 50): **gap** - key arming and CONTROL/SCRATCH sequencing within one transaction untested: wrong keys close to the right value, a key combined with other writes, expiry on the same clock as a key or CONTROL write, aborted transactions, and several CONTROL or SCRATCH writes in one transaction
+- designer's decision (step 165): **equivalent** - Each needs a second write to SCRATCH (0x03), WRITE_KEY (0x4F) or DISABLE_KEY (0x40) while disable_armed is set, before any CONTROL write. spi_slave writes one byte per address, rising by one, so the write after the 0x40 key is always CONTROL at 0x41, and a CONTROL write spends the disable key (a_control_write_spends_disable_key). A frame that stops at 0x40 clears the key at its end. No frame can therefore reach the write the mutant changes in the integrated design.
 
 ### `reg_file.990.AIM.303` - A DISABLE_KEY write on the same clock as the end-of-transaction clear wins over the clear, so the disable arming survives the transaction that should consume it
 
@@ -636,6 +647,7 @@ Survivors: 92 - 77 decided equivalent, 0 accepted, 15 a gap still to close, **0 
 - after: `if (!(wr_en && addr == ADDR_DISABLE_KEY)) begin / disable_armed <= 1'b0; / end`
 - AI judgement (step 36): **plausible**, medium confidence - If a DISABLE_KEY write lands on the clock of integrity_OK or txn_abort, the arm survives past the transaction. A later CONTROL disable then succeeds without a new key.
 - designer's decision (step 50): **gap** - key arming and CONTROL/SCRATCH sequencing within one transaction untested: wrong keys close to the right value, a key combined with other writes, expiry on the same clock as a key or CONTROL write, aborted transactions, and several CONTROL or SCRATCH writes in one transaction
+- designer's decision (step 166): **accepted** - Each needs a write strobe (wr_en) on the same clock as integrity_OK or txn_abort. spi_slave ends a frame at least one filtered SCK half-period after its last strobe, so the only coincidence is an SCK edge landing on the SCK-timeout clock (stall of 70-80 clocks). There spi_slave's own a_dead_entered_at_boundary already disagrees with the RTL, so a test would fail on the unmodified design. Left for the designer to settle the spi_slave boundary behaviour or for a reg_file-level bench; the existing assertions (a_dirty_is_what_was_written, a_no_state_survives_transaction) would catch all five if the clock were driven.
 
 ### `reg_file.991.AIM.292` - A WRITE_KEY write landing on the same clock as the end-of-transaction clear wins over the clear, so the unlock survives the transaction that should consume it
 
@@ -643,6 +655,7 @@ Survivors: 92 - 77 decided equivalent, 0 accepted, 15 a gap still to close, **0 
 - after: `if (!(wr_en && addr == ADDR_WRITE_KEY)) begin / unlock_armed   <= 1'b0; / end`
 - AI judgement (step 36): **plausible**, medium confidence - A WRITE_KEY write on the clock of the end-of-transaction clear keeps unlock_armed set. If those can coincide, the unlock carries into the next transaction and thresholds are accepted.
 - designer's decision (step 50): **gap** - key arming and CONTROL/SCRATCH sequencing within one transaction untested: wrong keys close to the right value, a key combined with other writes, expiry on the same clock as a key or CONTROL write, aborted transactions, and several CONTROL or SCRATCH writes in one transaction
+- designer's decision (step 166): **accepted** - Each needs a write strobe (wr_en) on the same clock as integrity_OK or txn_abort. spi_slave ends a frame at least one filtered SCK half-period after its last strobe, so the only coincidence is an SCK edge landing on the SCK-timeout clock (stall of 70-80 clocks). There spi_slave's own a_dead_entered_at_boundary already disagrees with the RTL, so a test would fail on the unmodified design. Left for the designer to settle the spi_slave boundary behaviour or for a reg_file-level bench; the existing assertions (a_dirty_is_what_was_written, a_no_state_survives_transaction) would catch all five if the clock were driven.
 
 ### `reg_file.992.AIM.324` - A CONTROL write landing on the same clock as the end-of-transaction clear no longer loses to the clear, so a stale pending enable/disable intent survives
 
@@ -650,6 +663,7 @@ Survivors: 92 - 77 decided equivalent, 0 accepted, 15 a gap still to close, **0 
 - after: `if (!(wr_en && (addr == ADDR_CONTROL))) begin / en_pending     <= 1'b0; / en_pending_val <= 1'b0; / end`
 - AI judgement (step 36): **plausible**, medium confidence - A CONTROL write on the end-of-transaction clock keeps en_pending. If this can happen, the stale intent commits in a later transaction and changes spi_enable.
 - designer's decision (step 50): **gap** - key arming and CONTROL/SCRATCH sequencing within one transaction untested: wrong keys close to the right value, a key combined with other writes, expiry on the same clock as a key or CONTROL write, aborted transactions, and several CONTROL or SCRATCH writes in one transaction
+- designer's decision (step 166): **accepted** - Each needs a write strobe (wr_en) on the same clock as integrity_OK or txn_abort. spi_slave ends a frame at least one filtered SCK half-period after its last strobe, so the only coincidence is an SCK edge landing on the SCK-timeout clock (stall of 70-80 clocks). There spi_slave's own a_dead_entered_at_boundary already disagrees with the RTL, so a test would fail on the unmodified design. Left for the designer to settle the spi_slave boundary behaviour or for a reg_file-level bench; the existing assertions (a_dirty_is_what_was_written, a_no_state_survives_transaction) would catch all five if the clock were driven.
 
 ### `reg_file.994.AIM.323` - A SCRATCH write landing on the same clock as the end-of-transaction clear keeps scratch_pending set instead of losing to the clear
 
@@ -657,6 +671,7 @@ Survivors: 92 - 77 decided equivalent, 0 accepted, 15 a gap still to close, **0 
 - after: `if (!(wr_en && (addr == ADDR_SCRATCH))) scratch_pending <= 1'b0;`
 - AI judgement (step 36): **plausible**, medium confidence - A SCRATCH write on the end-of-transaction clock keeps scratch_pending set. If these can coincide, a later integrity_OK commits a stale scratch_temp.
 - designer's decision (step 50): **gap** - key arming and CONTROL/SCRATCH sequencing within one transaction untested: wrong keys close to the right value, a key combined with other writes, expiry on the same clock as a key or CONTROL write, aborted transactions, and several CONTROL or SCRATCH writes in one transaction
+- designer's decision (step 166): **accepted** - Each needs a write strobe (wr_en) on the same clock as integrity_OK or txn_abort. spi_slave ends a frame at least one filtered SCK half-period after its last strobe, so the only coincidence is an SCK edge landing on the SCK-timeout clock (stall of 70-80 clocks). There spi_slave's own a_dead_entered_at_boundary already disagrees with the RTL, so a test would fail on the unmodified design. Left for the designer to settle the spi_slave boundary behaviour or for a reg_file-level bench; the existing assertions (a_dirty_is_what_was_written, a_no_state_survives_transaction) would catch all five if the clock were driven.
 
 ## Caught only by a lost cover (11)
 
@@ -840,6 +855,10 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 160 | 2026-12-07 17:14 | 19305c2 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-07_163900_close_gaps: killed reg_file.866.AIM.200, reg_file.868.AIM.364, reg_file.868.CSK.1; still alive reg_file.948.AIM.285, reg_file.951.AIM.17, reg_file.952.AIM.294, reg_file.952.AIM.83, reg_file.990.AIM.303, reg_file.991.AIM.292, reg_file.992.AIM.324, reg_file.994.AIM.323 |
 | 161 | 2026-12-07 17:14 | 19305c2 + | designer promoted the new checkers | scratch run 2026-12-07_163900_close_gaps: sva/telemetry/reg_file_sva.sv, tb/telemetry/host_if/test_host_if.py |
 | 162 | 2026-12-07 17:26 | 19305c2 + | mutation run - ids reg_file.866.AIM.200,reg_file.868.AIM.364,reg_file.868.CSK.1 | 3 mutants: 3 killed; score 100.0% |
+| 163 | 2026-12-07 18:55 | 9dc5716 | designer's decision: equivalent | reg_file.260.AIM.316 - rd_first is decoded in spi_slave state S_TURN and rd_byte_done in S_READ, so the two never pulse on the same clock and the added '&& !rd_first' never changes fault_reg_read_done. A one-byte read of 0x20 still clears the record; four directed tests including a new one at two SCK speeds confirm the clear. |
+| 164 | 2026-12-07 18:55 | 9dc5716 | designer's decision: equivalent | reg_file.570.AIM.269, reg_file.571.CCS.1, reg_file.571.CID.1, reg_file.571.SDL.1, reg_file.571.STK.1 - The DISABLE_KEY (0x40) and WRITE_KEY (0x4F) readbacks differ only while disable_armed is set. disable_armed rises one clock after the 0x40 write strobe, spi_slave has already stepped the address to 0x41 on that strobe, and the key is spent by the CONTROL write at 0x41 or cleared when the frame ends (integrity_OK, txn_abort), arm-expiry or reset. A read starts a new frame, so addr is never 0x40 or 0x4F while disable_armed is high in the integrated design. Only a reg_file-level bench driving its host port could see the difference. |
+| 165 | 2026-12-07 18:55 | 9dc5716 | designer's decision: equivalent | reg_file.948.AIM.285, reg_file.951.AIM.17, reg_file.952.AIM.294, reg_file.952.AIM.83 - Each needs a second write to SCRATCH (0x03), WRITE_KEY (0x4F) or DISABLE_KEY (0x40) while disable_armed is set, before any CONTROL write. spi_slave writes one byte per address, rising by one, so the write after the 0x40 key is always CONTROL at 0x41, and a CONTROL write spends the disable key (a_control_write_spends_disable_key). A frame that stops at 0x40 clears the key at its end. No frame can therefore reach the write the mutant changes in the integrated design. |
+| 166 | 2026-12-07 18:56 | 9dc5716 | designer's decision: accepted | reg_file.636.AIM.226, reg_file.990.AIM.303, reg_file.991.AIM.292, reg_file.992.AIM.324, reg_file.994.AIM.323 - Each needs a write strobe (wr_en) on the same clock as integrity_OK or txn_abort. spi_slave ends a frame at least one filtered SCK half-period after its last strobe, so the only coincidence is an SCK edge landing on the SCK-timeout clock (stall of 70-80 clocks). There spi_slave's own a_dead_entered_at_boundary already disagrees with the RTL, so a test would fail on the unmodified design. Left for the designer to settle the spi_slave boundary behaviour or for a reg_file-level bench; the existing assertions (a_dirty_is_what_was_written, a_no_state_survives_transaction) would catch all five if the clock were driven. |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
