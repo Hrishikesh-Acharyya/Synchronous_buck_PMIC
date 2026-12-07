@@ -10,7 +10,7 @@
 | AI-written | 413 | 400 | 0 | 0 | 0 | 13 | 0 | 0 | 96.9% |
 | all | 1587 | 1254 | 229 | 11 | 0 | 93 | 0 | 0 | 94.1% |
 
-Survivors: 93 - 87 decided equivalent, 5 accepted, 0 a gap still to close, **1 not yet decided**. Score with the equivalent and accepted ones taken out: 99.9%.
+Survivors: 93 - 88 decided equivalent, 5 accepted, 0 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 100.0%.
 
 ## Survivors (93)
 
@@ -216,7 +216,8 @@ Survivors: 93 - 87 decided equivalent, 5 accepted, 0 a gap still to close, **1 n
 
 - before: `ADDR_DISABLE_KEY :  rdata = {7'b0, disable_armed};`
 - after: `ADDR_DISABLE_KEY :  rdata = disable_armed ? DISABLE_KEY_ID : 8'h00;`
-- designer's decision: none yet
+- AI judgement (step 183): **plausible**, high confidence - When disable_armed is set (line 951 arms it on a write of 8'hD1), a read of ADDR_DISABLE_KEY returns 8'hD1 instead of 8'h01 (line 571). That changes the read data seen at the port, so the mutant is observable.
+- designer's decision (step 184): **equivalent** - The DISABLE_KEY (0x40) readback differs only while disable_armed is set. disable_armed rises one clock after the 0x40 write strobe, by which time spi_slave has already stepped the address to 0x41, and the key is spent by the CONTROL write at 0x41 or cleared when the frame ends (integrity_OK, txn_abort), arm-expiry or reset. A read starts a new frame, so addr is never 0x40 while disable_armed is high in the integrated design; with disable_armed low the readback is 0x00 either way. Same reasoning as the earlier reg_file.571 decisions.
 
 ### `reg_file.571.CCS.1` - swap '7'b0' and 'disable_armed'
 
@@ -881,6 +882,8 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 180 | 2026-12-07 22:16 | 8f287ba | mutation run - ids reg_file.473.AIM.389,reg_file.457.AIM.390,reg_file.458.AIM.391,reg_file.429.AIM.392,reg_file.472.AIM.393,reg_file.397.AIM.394,reg_file.412.AIM.395,reg_file.555.AIM.396,reg_file.559.AIM.397,reg_file.578.AIM.398,reg_file.551.AIM.399,reg_file.735.AIM.400,reg_file.854.AIM.401,reg_file.743.AIM.402,reg_file.745.AIM.403,reg_file.556.AIM.404 | 16 mutants: 16 killed; score 100.0% |
 | 181 | 2026-12-07 22:21 | daace29 | AI wrote mutants (claude-opus-5-5) | asked 40, proposed 9, accepted 9, rejected 0; `ai_runs/2026-12-07_write_mutants_6` |
 | 182 | 2026-12-07 22:48 | 7389784 | mutation run - ids reg_file.489.AIM.405,reg_file.505.AIM.406,reg_file.343.AIM.407,reg_file.924.AIM.408,reg_file.742.AIM.409,reg_file.745.AIM.410,reg_file.984.AIM.411,reg_file.984.AIM.412,reg_file.571.AIM.413 | 9 mutants: 8 killed, 1 survived; score 88.9% |
+| 183 | 2026-12-07 23:02 | 71123fb | AI judged survivors (claude-sonnet-5-5) | 1 judged, 0 called equivalent with high confidence; `ai_runs/2026-12-07_judge_survivors_2` |
+| 184 | 2026-12-07 23:02 | 71123fb | designer's decision: equivalent | reg_file.571.AIM.413 - The DISABLE_KEY (0x40) readback differs only while disable_armed is set. disable_armed rises one clock after the 0x40 write strobe, by which time spi_slave has already stepped the address to 0x41, and the key is spent by the CONTROL write at 0x41 or cleared when the frame ends (integrity_OK, txn_abort), arm-expiry or reset. A read starts a new frame, so addr is never 0x40 while disable_armed is high in the integrated design; with disable_armed low the readback is 0x00 either way. Same reasoning as the earlier reg_file.571 decisions. |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
