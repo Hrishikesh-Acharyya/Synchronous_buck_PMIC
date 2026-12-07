@@ -3570,6 +3570,22 @@
    "mutants": [
     "reg_file.571.AIM.413"
    ]
+  },
+  {
+   "n": 185,
+   "kind": "write_mutants",
+   "date": "2026-12-07",
+   "time": "23:07",
+   "commit": "902c062",
+   "uncommitted": false,
+   "asked": 40,
+   "proposed": 6,
+   "accepted": 6,
+   "rejected": [],
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "run_record": "ai_runs/2026-12-07_write_mutants_7"
   }
  ],
  "mutants": {
@@ -50699,6 +50715,90 @@
    "category": "field",
    "reason": "A read of 0x40 while a disable is armed returns 0xD1 instead of 0x01, so firmware that tests the byte as a flag reads the wrong value.",
    "written_in": 181
+  },
+  "AIM.414": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.922.AIM.414",
+   "operator": "AIM",
+   "line": 922,
+   "description": "The arm-expiry timer advances on write strobes instead of on every clock, so an armed key lapses only after 65536 bus writes rather than 65536 clocks",
+   "before": "arm_timer <= arm_timer + 1;",
+   "after": "arm_timer <= arm_timer + ARM_TIMEOUT_W'(wr_en);",
+   "category": "wrong_event",
+   "reason": "If the host arms DISABLE_KEY or WRITE_KEY and then goes idle without ending the transaction, the key never expires. DISABLE_KEY/WRITE_KEY readback (and STATUS bit 6) stay 1 long after the ~1.3 ms timeout, and a later CONTROL disable is still honoured.",
+   "written_in": 185
+  },
+  "AIM.415": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.541.AIM.415",
+   "operator": "AIM",
+   "line": 541,
+   "description": "STATUS bit 6 reports the watchdog-restored flag instead of the armed host-disable flag",
+   "before": "disable_armed,    // [6]",
+   "after": "wd_restored,      // [6]",
+   "category": "field",
+   "reason": "After DISABLE_KEY is written, STATUS bit 6 stays 0 when it should be 1. After the bus-silence watchdog releases the veto, STATUS bit 6 reads 1 with nothing armed.",
+   "written_in": 185
+  },
+  "AIM.416": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.804.AIM.416",
+   "operator": "AIM",
+   "line": 804,
+   "description": "The partial hiccup_base rule only fires when the stale-plus-new staged bytes differ from the live value, so a partial write that happens to reassemble to the live value is accepted",
+   "before": "|| (hiccup_any && !hiccup_all)",
+   "after": "|| (hiccup_any && !hiccup_all && (temp_hiccup_full != 24'(hiccup_base)))",
+   "category": "missing_case",
+   "reason": "Write a full hiccup_base with the key armed, then in a later keyed transaction write only HICCUP_0 with the same byte. The original rejects it and sets STATUS bit 7 (write_rejected); the mutant accepts it and clears write_rejected, so any other thresholds in that transaction commit.",
+   "written_in": 185
+  },
+  "AIM.417": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.560.AIM.417",
+   "operator": "AIM",
+   "line": 560,
+   "description": "The fault-record timestamp low byte gets the live-timestamp first-byte bypass copied from TIME_0, so a read starting at 0x1E returns the live millisecond counter",
+   "before": "ADDR_FTIME_0      :  rdata   = fault_time[7:0];",
+   "after": "ADDR_FTIME_0      :  rdata   = rd_first ? timestamp_ms[7:0] : fault_time[7:0];",
+   "category": "field",
+   "reason": "A read transaction whose first byte is FTIME_0 (0x1E) returns timestamp_ms[7:0] instead of the frozen fault_time[7:0]. Reads that start at 0x1D and sweep through 0x1E are not affected.",
+   "written_in": 185
+  },
+  "AIM.418": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.369.AIM.418",
+   "operator": "AIM",
+   "line": 369,
+   "description": "bus_err_count saturates one count early, freezing at 0xFFFE instead of 0xFFFF",
+   "before": "else if (txn_abort && !(&bus_err_count)) bus_err_count <= bus_err_count + 1'b1;",
+   "after": "else if (txn_abort && (bus_err_count < 16'hFFFE)) bus_err_count <= bus_err_count + 1'b1;",
+   "category": "boundary",
+   "reason": "After 65535 failed write transactions, BUS_ERR_H/BUS_ERR_L read 0xFFFE instead of the saturated 0xFFFF. A host that tests for saturation by looking for all ones never sees it.",
+   "written_in": 185
+  },
+  "AIM.419": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.642.AIM.419",
+   "operator": "AIM",
+   "line": 642,
+   "description": "Threshold writes are staged only while the supervisor is in S_OFF, applying the S_OFF-only rule to the whole bank at staging time",
+   "before": "else if (wr_en) begin",
+   "after": "else if (wr_en && (sup_state == S_OFF)) begin",
+   "category": "missing_case",
+   "reason": "In S_RUN or S_SS, a keyed, CRC-valid write to TRIP_RUN/TRIP_SS/MAX_STRIKES/MAX_ON is dropped without a trace. The readback keeps the old value and STATUS bit 7 (write_rejected) is not set, although the header says these live thresholds may change in any state.",
+   "written_in": 185
   }
  }
 }

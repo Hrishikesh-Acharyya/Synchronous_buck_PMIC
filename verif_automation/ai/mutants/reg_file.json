@@ -6406,9 +6406,93 @@
     "    ADDR_DISABLE_KEY :  rdata = disable_armed ? DISABLE_KEY_ID : 8'h00;"
    ],
    "run": "2026-12-07_write_mutants_6"
+  },
+  {
+   "key": 414,
+   "line": 922,
+   "category": "wrong_event",
+   "description": "The arm-expiry timer advances on write strobes instead of on every clock, so an armed key lapses only after 65536 bus writes rather than 65536 clocks",
+   "reason": "If the host arms DISABLE_KEY or WRITE_KEY and then goes idle without ending the transaction, the key never expires. DISABLE_KEY/WRITE_KEY readback (and STATUS bit 6) stay 1 long after the ~1.3 ms timeout, and a later CONTROL disable is still honoured.",
+   "before": [
+    "        arm_timer <= arm_timer + 1;"
+   ],
+   "after": [
+    "        arm_timer <= arm_timer + ARM_TIMEOUT_W'(wr_en);"
+   ],
+   "run": "2026-12-07_write_mutants_7"
+  },
+  {
+   "key": 415,
+   "line": 541,
+   "category": "field",
+   "description": "STATUS bit 6 reports the watchdog-restored flag instead of the armed host-disable flag",
+   "reason": "After DISABLE_KEY is written, STATUS bit 6 stays 0 when it should be 1. After the bus-silence watchdog releases the veto, STATUS bit 6 reads 1 with nothing armed.",
+   "before": [
+    "                                       disable_armed,    // [6]"
+   ],
+   "after": [
+    "                                       wd_restored,      // [6]"
+   ],
+   "run": "2026-12-07_write_mutants_7"
+  },
+  {
+   "key": 416,
+   "line": 804,
+   "category": "missing_case",
+   "description": "The partial hiccup_base rule only fires when the stale-plus-new staged bytes differ from the live value, so a partial write that happens to reassemble to the live value is accepted",
+   "reason": "Write a full hiccup_base with the key armed, then in a later keyed transaction write only HICCUP_0 with the same byte. The original rejects it and sets STATUS bit 7 (write_rejected); the mutant accepts it and clears write_rejected, so any other thresholds in that transaction commit.",
+   "before": [
+    "                     || (hiccup_any && !hiccup_all)"
+   ],
+   "after": [
+    "                     || (hiccup_any && !hiccup_all && (temp_hiccup_full != 24'(hiccup_base)))"
+   ],
+   "run": "2026-12-07_write_mutants_7"
+  },
+  {
+   "key": 417,
+   "line": 560,
+   "category": "field",
+   "description": "The fault-record timestamp low byte gets the live-timestamp first-byte bypass copied from TIME_0, so a read starting at 0x1E returns the live millisecond counter",
+   "reason": "A read transaction whose first byte is FTIME_0 (0x1E) returns timestamp_ms[7:0] instead of the frozen fault_time[7:0]. Reads that start at 0x1D and sweep through 0x1E are not affected.",
+   "before": [
+    "    ADDR_FTIME_0      :  rdata   = fault_time[7:0];"
+   ],
+   "after": [
+    "    ADDR_FTIME_0      :  rdata   = rd_first ? timestamp_ms[7:0] : fault_time[7:0];"
+   ],
+   "run": "2026-12-07_write_mutants_7"
+  },
+  {
+   "key": 418,
+   "line": 369,
+   "category": "boundary",
+   "description": "bus_err_count saturates one count early, freezing at 0xFFFE instead of 0xFFFF",
+   "reason": "After 65535 failed write transactions, BUS_ERR_H/BUS_ERR_L read 0xFFFE instead of the saturated 0xFFFF. A host that tests for saturation by looking for all ones never sees it.",
+   "before": [
+    "    else if (txn_abort && !(&bus_err_count)) bus_err_count <= bus_err_count + 1'b1;"
+   ],
+   "after": [
+    "    else if (txn_abort && (bus_err_count < 16'hFFFE)) bus_err_count <= bus_err_count + 1'b1;"
+   ],
+   "run": "2026-12-07_write_mutants_7"
+  },
+  {
+   "key": 419,
+   "line": 642,
+   "category": "missing_case",
+   "description": "Threshold writes are staged only while the supervisor is in S_OFF, applying the S_OFF-only rule to the whole bank at staging time",
+   "reason": "In S_RUN or S_SS, a keyed, CRC-valid write to TRIP_RUN/TRIP_SS/MAX_STRIKES/MAX_ON is dropped without a trace. The readback keeps the old value and STATUS bit 7 (write_rejected) is not set, although the header says these live thresholds may change in any state.",
+   "before": [
+    "  else if (wr_en) begin"
+   ],
+   "after": [
+    "  else if (wr_en && (sup_state == S_OFF)) begin"
+   ],
+   "run": "2026-12-07_write_mutants_7"
   }
  ],
  "unit": "reg_file",
  "file": "rtl-systemverilog/telemetry/reg_file.sv",
- "last_key": 413
+ "last_key": 419
 }

@@ -1,0 +1,70 @@
+[
+ {
+  "proposal": {
+   "line": 922,
+   "before": [
+    "        arm_timer <= arm_timer + 1;"
+   ],
+   "after": [
+    "        arm_timer <= arm_timer + ARM_TIMEOUT_W'(wr_en);"
+   ],
+   "category": "wrong_event",
+   "description": "The arm-expiry timer advances on write strobes instead of on every clock, so an armed key lapses only after 65536 bus writes rather than 65536 clocks",
+   "reason": "If the host arms DISABLE_KEY or WRITE_KEY and then goes idle without ending the transaction, the key never expires. DISABLE_KEY/WRITE_KEY readback (and STATUS bit 6) stay 1 long after the ~1.3 ms timeout, and a later CONTROL disable is still honoured."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.922.AIM.414"
+ },
+ {
+  "proposal": {
+   "line": 541,
+   "before": [
+    "                                       disable_armed,    // [6]"
+   ],
+   "after": [
+    "                                       wd_restored,      // [6]"
+   ],
+   "category": "field",
+   "description": "STATUS bit 6 reports the watchdog-restored flag instead of the armed host-disable flag",
+   "reason": "After DISABLE_KEY is written, STATUS bit 6 stays 0 when it should be 1. After the bus-silence watchdog releases the veto, STATUS bit 6 reads 1 with nothing armed."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.541.AIM.415"
+ },
+ {
+  "proposal": {
+   "line": 804,
+   "before": [
+    "                     || (hiccup_any && !hiccup_all)"
+   ],
+   "after": [
+    "                     || (hiccup_any && !hiccup_all && (temp_hiccup_full != 24'(hiccup_base)))"
+   ],
+   "category": "missing_case",
+   "description": "The partial hiccup_base rule only fires when the stale-plus-new staged bytes differ from the live value, so a partial write that happens to reassemble to the live value is accepted",
+   "reason": "Write a full hiccup_base with the key armed, then in a later keyed transaction write only HICCUP_0 with the same byte. The original rejects it and sets STATUS bit 7 (write_rejected); the mutant accepts it and clears write_rejected, so any other thresholds in that transaction commit."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.804.AIM.416"
+ },
+ {
+  "proposal": {
+   "line": 560,
+   "before": [
+    "    ADDR_FTIME_0      :  rdata   = fault_time[7:0];"
+   ],
+   "after": [
+    "    ADDR_FTIME_0      :  rdata   = rd_first ? timestamp_ms[7:0] : fault_time[7:0];"
+   ],
+   "category": "field",
+   "description": "The fault-record timestamp low byte gets the live-timestamp first-byte bypass copied from TIME_0, so a read starting at 0x1E returns the live millisecond counter",
+   "reason": "A read transaction whose first byte is FTIME_0 (0x1E) returns timestamp_ms[7:0] instead of the frozen fault_time[7:0]. Reads that start at 0x1D and sweep through 0x1E are not affected."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.560.AIM.417"
+ }
+]
