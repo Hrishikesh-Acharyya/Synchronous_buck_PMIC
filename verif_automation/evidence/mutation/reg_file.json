@@ -3262,6 +3262,22 @@
     "reg_file.992.AIM.324",
     "reg_file.994.AIM.323"
    ]
+  },
+  {
+   "n": 167,
+   "kind": "write_mutants",
+   "date": "2026-12-07",
+   "time": "19:58",
+   "commit": "8bd4917",
+   "uncommitted": false,
+   "asked": 40,
+   "proposed": 7,
+   "accepted": 7,
+   "rejected": [],
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "run_record": "ai_runs/2026-12-07_write_mutants_2"
   }
  ],
  "mutants": {
@@ -48868,6 +48884,104 @@
    "description": "delete 'spi_enable <= 1'b1;'",
    "before": "if(en_switch_rise) spi_enable <= 1'b1;",
    "after": "if(en_switch_rise) ;"
+  },
+  "AIM.369": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.951.AIM.369",
+   "operator": "AIM",
+   "line": 951,
+   "description": "The DISABLE_KEY address is matched against the threshold write-access magic byte (0xA7) instead of the disable key (0xD1)",
+   "before": "ADDR_DISABLE_KEY : disable_armed <= (wdata == DISABLE_KEY_ID);",
+   "after": "ADDR_DISABLE_KEY : disable_armed <= (wdata == WRITE_ACCESS_KEY_ID);",
+   "category": "field",
+   "reason": "Writing the correct 0xD1 to DISABLE_KEY no longer arms the disable, so the CONTROL write that follows it is ignored and spi_enable stays high. Writing 0xA7 to DISABLE_KEY does arm it, and DISABLE_KEY/STATUS[6] read back as set.",
+   "written_in": 167
+  },
+  "AIM.370": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.1013.AIM.370",
+   "operator": "AIM",
+   "line": 1013,
+   "description": "The physical enable switch forces spi_enable high on its level for as long as it is held, not only on its rising edge",
+   "before": "if(en_switch_rise) spi_enable <= 1'b1;",
+   "after": "if(en_switch_rise || en_switch) spi_enable <= 1'b1;",
+   "category": "wrong_event",
+   "reason": "While en_switch is held high, which is the normal running condition, a validated host disable (DISABLE_KEY then CONTROL=0) is overwritten on the same clock. CONTROL[0] and STATUS[5] stay 1 and the host veto never takes effect until the switch is lowered.",
+   "written_in": 167
+  },
+  "AIM.371": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.260.AIM.371",
+   "operator": "AIM",
+   "line": 260,
+   "description": "The fault-record clear fires on a read byte at any address from 0x20 upward, not only on the top byte of the record",
+   "before": "fault_reg_read_done = rd_byte_done && (addr == ADDR_FTIME_2);",
+   "after": "fault_reg_read_done = rd_byte_done && (addr >= ADDR_FTIME_2);",
+   "category": "missing_case",
+   "reason": "If the host reads CONTROL, a key readback or the threshold bank (0x40-0x5A) without reading the record, fault_reg_read_done still pulses and the logged fault cause and timestamp are destroyed unseen.",
+   "written_in": 167
+  },
+  "AIM.372": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.860.AIM.372",
+   "operator": "AIM",
+   "line": 860,
+   "description": "A rejected threshold transaction still commits TRIP_SS, so all-or-nothing has a hole for the soft-start trip threshold",
+   "before": "write_rejected <= 1'b1;",
+   "after": "write_rejected <= 1'b1; / if (temp_dirty[1]) trip_ss <= clamp_trip_ss(temp_trip_ss);",
+   "category": "missing_case",
+   "reason": "A CRC-valid write to TRIP_SS with no WRITE_KEY (or with another write rejected in the same transaction) sets write_rejected but still changes trip_ss, and the TRIP_SS readback shows the new value.",
+   "written_in": 167
+  },
+  "AIM.373": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.860.AIM.373",
+   "operator": "AIM",
+   "line": 860,
+   "description": "A rejected transaction still commits a fully written hiccup_base, bypassing both the key and the S_OFF-only rule",
+   "before": "write_rejected <= 1'b1;",
+   "after": "write_rejected <= 1'b1; / if (hiccup_all) hiccup_base <= clamp_hiccup(temp_hiccup_full);",
+   "category": "missing_case",
+   "reason": "A validated write of all three HICCUP bytes with a new value, made without the unlock key or while in S_RUN, flags write_rejected but still changes the hiccup_base output and its readback.",
+   "written_in": 167
+  },
+  "AIM.374": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.751.AIM.374",
+   "operator": "AIM",
+   "line": 751,
+   "description": "S_OFF-only registers are changeable only in S_OFF while the host veto is held, not in S_OFF whatever spi_enable is",
+   "before": "always_comb off_ok = (sup_state == S_OFF);",
+   "after": "always_comb off_ok = (sup_state == S_OFF) && !spi_enable;",
+   "category": "missing_case",
+   "reason": "In S_OFF with spi_enable high (for example the enable switch is low after reset), a keyed write that changes hiccup_base, cycles_per_step or clean_run_target is rejected and write_rejected is set, where the design accepts it.",
+   "written_in": 167
+  },
+  "AIM.375": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.956.AIM.375",
+   "operator": "AIM",
+   "line": 956,
+   "description": "A CONTROL write counts as an enable only when the byte is exactly 0x01, not whenever bit 0 is set",
+   "before": "if(wdata[0]) begin",
+   "after": "if(wdata == 8'h01) begin",
+   "category": "missing_case",
+   "reason": "A CONTROL write of 0x03 or 0x09 (bit 0 set plus readback bits written back) no longer enables the converter; if a disable is armed, the write is taken as the armed disable and spi_enable drops on integrity_OK.",
+   "written_in": 167
   }
  }
 }

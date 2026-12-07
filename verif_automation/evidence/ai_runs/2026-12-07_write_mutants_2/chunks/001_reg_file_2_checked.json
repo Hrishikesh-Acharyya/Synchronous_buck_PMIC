@@ -1,0 +1,89 @@
+[
+ {
+  "proposal": {
+   "line": 260,
+   "before": [
+    "  fault_reg_read_done = rd_byte_done && (addr == ADDR_FTIME_2);"
+   ],
+   "after": [
+    "  fault_reg_read_done = rd_byte_done && (addr >= ADDR_FTIME_2);"
+   ],
+   "category": "missing_case",
+   "description": "The fault-record clear fires on a read byte at any address from 0x20 upward, not only on the top byte of the record",
+   "reason": "If the host reads CONTROL, a key readback or the threshold bank (0x40-0x5A) without reading the record, fault_reg_read_done still pulses and the logged fault cause and timestamp are destroyed unseen."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.260.AIM.371"
+ },
+ {
+  "proposal": {
+   "line": 860,
+   "before": [
+    "          write_rejected <= 1'b1;"
+   ],
+   "after": [
+    "          write_rejected <= 1'b1;",
+    "          if (temp_dirty[1]) trip_ss <= clamp_trip_ss(temp_trip_ss);"
+   ],
+   "category": "missing_case",
+   "description": "A rejected threshold transaction still commits TRIP_SS, so all-or-nothing has a hole for the soft-start trip threshold",
+   "reason": "A CRC-valid write to TRIP_SS with no WRITE_KEY (or with another write rejected in the same transaction) sets write_rejected but still changes trip_ss, and the TRIP_SS readback shows the new value."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.860.AIM.372"
+ },
+ {
+  "proposal": {
+   "line": 860,
+   "before": [
+    "          write_rejected <= 1'b1;"
+   ],
+   "after": [
+    "          write_rejected <= 1'b1;",
+    "          if (hiccup_all) hiccup_base <= clamp_hiccup(temp_hiccup_full);"
+   ],
+   "category": "missing_case",
+   "description": "A rejected transaction still commits a fully written hiccup_base, bypassing both the key and the S_OFF-only rule",
+   "reason": "A validated write of all three HICCUP bytes with a new value, made without the unlock key or while in S_RUN, flags write_rejected but still changes the hiccup_base output and its readback."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.860.AIM.373"
+ },
+ {
+  "proposal": {
+   "line": 751,
+   "before": [
+    "always_comb off_ok = (sup_state == S_OFF);"
+   ],
+   "after": [
+    "always_comb off_ok = (sup_state == S_OFF) && !spi_enable;"
+   ],
+   "category": "missing_case",
+   "description": "S_OFF-only registers are changeable only in S_OFF while the host veto is held, not in S_OFF whatever spi_enable is",
+   "reason": "In S_OFF with spi_enable high (for example the enable switch is low after reset), a keyed write that changes hiccup_base, cycles_per_step or clean_run_target is rejected and write_rejected is set, where the design accepts it."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.751.AIM.374"
+ },
+ {
+  "proposal": {
+   "line": 956,
+   "before": [
+    "          if(wdata[0]) begin"
+   ],
+   "after": [
+    "          if(wdata == 8'h01) begin"
+   ],
+   "category": "missing_case",
+   "description": "A CONTROL write counts as an enable only when the byte is exactly 0x01, not whenever bit 0 is set",
+   "reason": "A CONTROL write of 0x03 or 0x09 (bit 0 set plus readback bits written back) no longer enables the converter; if a disable is armed, the write is taken as the armed disable and spi_enable drops on integrity_OK."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.956.AIM.375"
+ }
+]
