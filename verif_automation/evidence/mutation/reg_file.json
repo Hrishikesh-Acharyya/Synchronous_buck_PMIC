@@ -3453,6 +3453,25 @@
     "claude-opus-5-5"
    ],
    "run_record": "ai_runs/2026-12-07_write_mutants_4"
+  },
+  {
+   "n": 178,
+   "kind": "mutation",
+   "date": "2026-12-07",
+   "time": "21:31",
+   "commit": "91efc7c",
+   "uncommitted": false,
+   "scope": "ids reg_file.369.AIM.385,reg_file.369.AIM.386,reg_file.804.AIM.387,reg_file.542.AIM.388",
+   "mutants": 4,
+   "counts": {
+    "killed": 4
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_host_if": 215.50574111938477
+   }
   }
  ],
  "mutants": {
@@ -49629,21 +49648,65 @@
    "written_in": 169
   },
   "AIM.385": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 178,
+     "status": "killed",
+     "detail": "assertion a_bus_err_moves_only_on_abort, test control_writes_through_model +11",
+     "killed_by": {
+      "assertions": [
+       "a_bus_err_moves_only_on_abort"
+      ],
+      "tests": [
+       "control_writes_through_model",
+       "watchdog_through_model",
+       "random_walk",
+       "broken_frames_through_model",
+       "framing_corners",
+       "crc_remainder_top_bit",
+       "single_register_writes",
+       "keys_armed_then_aborted"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.369.AIM.385",
    "operator": "AIM",
-   "line": 368,
+   "line": 369,
    "description": "bus_err_count is treated as a consecutive-failure count and cleared by every CRC-valid write, though only rst_n may clear it",
-   "before": "if(!rst_n)                   bus_err_count <= '0; / else if (txn_abort && !(&bus_err_count)) bus_err_count <= bus_err_count + 1'b1;",
-   "after": "if(!rst_n)                   bus_err_count <= '0; / else if (integrity_OK)       bus_err_count <= '0; / else if (txn_abort && !(&bus_err_count)) bus_err_count <= bus_err_count + 1'b1;",
+   "before": "else if (txn_abort && !(&bus_err_count)) bus_err_count <= bus_err_count + 1'b1;",
+   "after": "else if (integrity_OK)       bus_err_count <= '0; / else if (txn_abort && !(&bus_err_count)) bus_err_count <= bus_err_count + 1'b1;",
    "category": "reset_init",
    "reason": "After one or more aborted (bad-CRC) write transactions followed by a valid write, BUS_ERR_L/BUS_ERR_H (0x1B/0x1C) read back 0 instead of the number of failures seen.",
    "written_in": 177
   },
   "AIM.386": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 178,
+     "status": "killed",
+     "detail": "assertion a_bus_err_counts_one, test random_walk +16",
+     "killed_by": {
+      "assertions": [
+       "a_bus_err_counts_one"
+      ],
+      "tests": [
+       "random_walk",
+       "broken_frames_through_model",
+       "arm_key_lapses",
+       "reset_mid_transaction",
+       "framing_corners",
+       "reset_restarts_idle_timeout",
+       "reset_with_sck_high",
+       "bus_err_high_byte"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.369.AIM.386",
@@ -49657,7 +49720,28 @@
    "written_in": 177
   },
   "AIM.387": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 178,
+     "status": "killed",
+     "detail": "assertion a_write_rejected_matches_decision +1, test threshold_writes_through_model +5",
+     "killed_by": {
+      "assertions": [
+       "a_write_rejected_matches_decision",
+       "a_clean_run_clamped"
+      ],
+      "tests": [
+       "threshold_writes_through_model",
+       "random_walk",
+       "clean_run_alone_and_cut_frames",
+       "stale_temps_not_committed",
+       "keyed_commit_without_trip_run",
+       "off_only_acceptance_clears_refusal"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.804.AIM.387",
@@ -49671,7 +49755,29 @@
    "written_in": 177
   },
   "AIM.388": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 178,
+     "status": "killed",
+     "detail": "assertion a_status_flag_bits, test scratch_through_model +82",
+     "killed_by": {
+      "assertions": [
+       "a_status_flag_bits"
+      ],
+      "tests": [
+       "scratch_through_model",
+       "threshold_writes_through_model",
+       "bank_writeback_while_running",
+       "control_writes_through_model",
+       "watchdog_through_model",
+       "telemetry_through_model",
+       "timestamp_coherent_across_carry",
+       "fault_record_clear_pulse"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.542.AIM.388",
