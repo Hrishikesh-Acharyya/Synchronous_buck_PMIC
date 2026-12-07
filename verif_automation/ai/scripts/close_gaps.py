@@ -173,8 +173,9 @@ def module_files(module):
     if not sva:
         sys.exit(f"{module}: no checker sva/*/{module}_sva.sv")
     _, top = R.target_of(module)
-    folder = [p for p in (REPO / "tb").rglob("*") if p.is_dir() and p.name == top[:-3]]
-    files = [p for p in (REPO / "tb").rglob(f"{top}.*") if p.is_file()]
+    cocotb_dir = R.COCOTB_DIRS.get(top)
+    folder = [p for p in (REPO / "tb").rglob("*") if p.is_dir() and p.name == (cocotb_dir or top[:-3])]
+    files = [] if cocotb_dir else [p for p in (REPO / "tb").rglob(f"{top}.*") if p.is_file()]
     # the testbench file the module's sim target runs wins over a folder that merely
     # shares its name (pmic_top: tb/pmic_top_tb.v is run, tb/top/pmic_top is a separate cocotb suite)
     tb = files[0] if files else (folder[0] if folder else None)
