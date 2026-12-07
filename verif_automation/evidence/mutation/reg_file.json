@@ -3586,6 +3586,26 @@
     "claude-opus-5-5"
    ],
    "run_record": "ai_runs/2026-12-07_write_mutants_7"
+  },
+  {
+   "n": 186,
+   "kind": "mutation",
+   "date": "2026-12-07",
+   "time": "23:29",
+   "commit": "d0bb6d9",
+   "uncommitted": false,
+   "scope": "ids reg_file.922.AIM.414,reg_file.541.AIM.415,reg_file.804.AIM.416,reg_file.560.AIM.417,reg_file.369.AIM.418,reg_file.642.AIM.419",
+   "mutants": 6,
+   "counts": {
+    "killed": 5,
+    "survived": 1
+   },
+   "score": "83.3%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_host_if": 206.18245887756348
+   }
   }
  ],
  "mutants": {
@@ -50717,7 +50737,29 @@
    "written_in": 181
   },
   "AIM.414": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 186,
+     "status": "killed",
+     "detail": "assertion a_arm_timer_counts_while_armed, test threshold_writes_through_model +64",
+     "killed_by": {
+      "assertions": [
+       "a_arm_timer_counts_while_armed"
+      ],
+      "tests": [
+       "threshold_writes_through_model",
+       "bank_writeback_while_running",
+       "control_writes_through_model",
+       "watchdog_through_model",
+       "random_walk",
+       "arm_key_lapses",
+       "status_flags_in_long_writes",
+       "control_flags_in_long_writes"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.922.AIM.414",
@@ -50731,7 +50773,29 @@
    "written_in": 185
   },
   "AIM.415": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 186,
+     "status": "killed",
+     "detail": "assertion a_status_flag_bits, test watchdog_through_model +11",
+     "killed_by": {
+      "assertions": [
+       "a_status_flag_bits"
+      ],
+      "tests": [
+       "watchdog_through_model",
+       "random_walk",
+       "reset_mid_transaction_reg_file",
+       "reset_with_enable_pending_and_write_key",
+       "watchdog_proof_of_life_rejected_writes",
+       "watchdog_aborts_are_not_proof_of_life",
+       "watchdog_expires_on_write_clock",
+       "watchdog_expires_with_enable_pending"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.541.AIM.415",
@@ -50745,7 +50809,24 @@
    "written_in": 185
   },
   "AIM.416": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 186,
+     "status": "killed",
+     "detail": "assertion a_write_rejected_matches_decision +1, test bank_writeback_while_running +1",
+     "killed_by": {
+      "assertions": [
+       "a_write_rejected_matches_decision",
+       "a_rejected_commit_changes_nothing"
+      ],
+      "tests": [
+       "bank_writeback_while_running",
+       "random_walk"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.804.AIM.416",
@@ -50759,7 +50840,12 @@
    "written_in": 185
   },
   "AIM.417": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 186,
+     "status": "survived"
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.560.AIM.417",
@@ -50773,7 +50859,23 @@
    "written_in": 185
   },
   "AIM.418": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 186,
+     "status": "killed",
+     "detail": "assertion a_bus_err_counts_one, test bus_error_counter_saturates +1",
+     "killed_by": {
+      "assertions": [
+       "a_bus_err_counts_one"
+      ],
+      "tests": [
+       "bus_error_counter_saturates",
+       "bus_error_counter_full_range"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.369.AIM.418",
@@ -50787,7 +50889,29 @@
    "written_in": 185
   },
   "AIM.419": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 186,
+     "status": "killed",
+     "detail": "assertion a_dirty_is_what_was_written, test threshold_writes_through_model +8",
+     "killed_by": {
+      "assertions": [
+       "a_dirty_is_what_was_written"
+      ],
+      "tests": [
+       "threshold_writes_through_model",
+       "bank_writeback_while_running",
+       "random_walk",
+       "off_only_change_per_register",
+       "keyless_threshold_writes",
+       "clean_run_alone_and_cut_frames",
+       "scratch_beside_other_commits",
+       "off_only_acceptance_clears_refusal"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.642.AIM.419",
