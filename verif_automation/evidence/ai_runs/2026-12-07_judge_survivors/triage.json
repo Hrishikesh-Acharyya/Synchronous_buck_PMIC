@@ -1,0 +1,32 @@
+{
+ "header": {
+  "date": "2026-12-07",
+  "commit": "96f6a7d",
+  "task": "judge_survivors",
+  "survivors_of": "the module records",
+  "agent": "Claude Code (claude -p), read-only",
+  "models": [
+   "claude-sonnet-5-5"
+  ],
+  "mutants_listed": 2,
+  "sent_to_triage": 2,
+  "judged": 2,
+  "equivalent_high_confidence": 0,
+  "untriaged": 0,
+  "complete": true
+ },
+ "verdicts": {
+  "reg_file.780.AIM.380": {
+   "verdict": "plausible",
+   "confidence": "high",
+   "reason": "CYC_STEP_W is clog2(65)=7, so the mutant at line 780 drops bit 7 of temp_cyc_step. A raw value like 0x90 with live 16 is now seen as a write-back and accepted outside S_OFF (committed at line 872 as clamp 64), whereas the original rejects it.",
+   "chunk": "001_reg_file"
+  },
+  "reg_file.781.AIM.379": {
+   "verdict": "plausible",
+   "confidence": "high",
+   "reason": "HICCUP_BASE_W is clog2(1,000,001)=20, so the mutant at line 781 ignores temp_hiccup_full[23:20]. A staged value differing only in those bits counts as a write-back and is committed (clamped, line 873) outside S_OFF, where the original would reject it.",
+   "chunk": "001_reg_file"
+  }
+ }
+}
