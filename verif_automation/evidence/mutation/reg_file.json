@@ -2387,6 +2387,79 @@
    "baseline": {
     "tb_host_if": 94.42716860771179
    }
+  },
+  {
+   "n": 118,
+   "kind": "closure",
+   "date": "2026-12-07",
+   "time": "10:57",
+   "commit": "f9a8a0c",
+   "uncommitted": false,
+   "scratch_run": "2026-12-07_105315_close_gaps",
+   "groups": 1,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "written": 1,
+   "needs_stimulus": 0,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-07_close_gaps"
+  },
+  {
+   "n": 119,
+   "kind": "closure_mutate",
+   "date": "2026-12-07",
+   "time": "11:03",
+   "commit": "f9a8a0c",
+   "uncommitted": false,
+   "scratch_run": "2026-12-07_105315_close_gaps",
+   "killed": [
+    "reg_file.854.AIM.117",
+    "reg_file.854.AIM.118",
+    "reg_file.854.AIM.119",
+    "reg_file.854.AIM.145",
+    "reg_file.854.AIM.88",
+    "reg_file.870.AIM.363",
+    "reg_file.873.AIM.361"
+   ],
+   "alive": [
+    "reg_file.866.AIM.200",
+    "reg_file.868.AIM.364",
+    "reg_file.868.CSK.1"
+   ]
+  },
+  {
+   "n": 120,
+   "kind": "closure_promote",
+   "date": "2026-12-07",
+   "time": "11:03",
+   "commit": "f9a8a0c",
+   "uncommitted": true,
+   "scratch_run": "2026-12-07_105315_close_gaps",
+   "files": [
+    "sva/telemetry/reg_file_sva.sv",
+    "tb/telemetry/host_if/test_host_if.py"
+   ]
+  },
+  {
+   "n": 121,
+   "kind": "mutation",
+   "date": "2026-12-07",
+   "time": "11:08",
+   "commit": "f9a8a0c",
+   "uncommitted": true,
+   "scope": "ids reg_file.854.AIM.117,reg_file.854.AIM.118,reg_file.854.AIM.119,reg_file.854.AIM.145,reg_file.854.AIM.88,reg_file.870.AIM.363,reg_file.873.AIM.361",
+   "mutants": 7,
+   "counts": {
+    "killed": 7
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_host_if": 107.510986328125
+   }
   }
  ],
  "mutants": {
@@ -5358,6 +5431,20 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 121,
+     "status": "killed",
+     "detail": "assertion a_write_rejected_matches_decision, test keyless_refusal_raises_flag",
+     "killed_by": {
+      "assertions": [
+       "a_write_rejected_matches_decision"
+      ],
+      "tests": [
+       "keyless_refusal_raises_flag"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -6346,6 +6433,20 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 121,
+     "status": "killed",
+     "detail": "assertion a_write_rejected_matches_decision, test keyless_refusal_raises_flag",
+     "killed_by": {
+      "assertions": [
+       "a_write_rejected_matches_decision"
+      ],
+      "tests": [
+       "keyless_refusal_raises_flag"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -6379,6 +6480,20 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 121,
+     "status": "killed",
+     "detail": "assertion a_write_rejected_matches_decision, test keyless_refusal_raises_flag",
+     "killed_by": {
+      "assertions": [
+       "a_write_rejected_matches_decision"
+      ],
+      "tests": [
+       "keyless_refusal_raises_flag"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -6412,6 +6527,20 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 121,
+     "status": "killed",
+     "detail": "assertion a_write_rejected_matches_decision, test keyless_refusal_raises_flag",
+     "killed_by": {
+      "assertions": [
+       "a_write_rejected_matches_decision"
+      ],
+      "tests": [
+       "keyless_refusal_raises_flag"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -7314,6 +7443,20 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 121,
+     "status": "killed",
+     "detail": "assertion a_write_rejected_matches_decision, test keyless_refusal_raises_flag",
+     "killed_by": {
+      "assertions": [
+       "a_write_rejected_matches_decision"
+      ],
+      "tests": [
+       "keyless_refusal_raises_flag"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -14604,6 +14747,23 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 121,
+     "status": "killed",
+     "detail": "assertion a_off_only_registers +2, test clean_run_alone_and_cut_frames +1",
+     "killed_by": {
+      "assertions": [
+       "a_off_only_registers",
+       "a_multibyte_whole_or_nothing",
+       "a_only_written_thresholds_change"
+      ],
+      "tests": [
+       "clean_run_alone_and_cut_frames",
+       "stale_temps_not_committed"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -14668,6 +14828,20 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 121,
+     "status": "killed",
+     "detail": "assertion a_only_written_thresholds_change, test stale_temps_not_committed",
+     "killed_by": {
+      "assertions": [
+       "a_only_written_thresholds_change"
+      ],
+      "tests": [
+       "stale_temps_not_committed"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
