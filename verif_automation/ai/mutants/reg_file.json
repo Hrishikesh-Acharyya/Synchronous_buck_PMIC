@@ -6280,9 +6280,135 @@
     "    ADDR_FTIME_2      :  rdata   = rd_first ? 8'(timestamp_ms[TIMESTAMP_W-1:16])                                 : 8'(timestamp_snap[TIMESTAMP_W-1:16]);"
    ],
    "run": "2026-12-07_write_mutants_5"
+  },
+  {
+   "key": 405,
+   "line": 489,
+   "category": "boundary",
+   "description": "The hiccup lower clamp compares only the low two bytes of the staged base with the minimum cool-down, ignoring HICCUP_2",
+   "reason": "In S_OFF, with the key armed, a full three-byte hiccup_base write of a legal value at or above 0x010000 whose low 16 bits are below HICCUP_BASE_MIN_CLKS (e.g. 0x010000) commits as the minimum cool-down. HICCUP_0..2 then read back as the minimum, not the value written, and the hiccup_base output changes.",
+   "before": [
+    "    if      (input_hiccup < 24'(HICCUP_BASE_MIN_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MIN_CLKS);"
+   ],
+   "after": [
+    "    if      (input_hiccup[15:0] < 16'(HICCUP_BASE_MIN_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MIN_CLKS);"
+   ],
+   "run": "2026-12-07_write_mutants_6"
+  },
+  {
+   "key": 406,
+   "line": 505,
+   "category": "boundary",
+   "description": "The clean-run lower clamp compares only the low two bytes of the staged target with the minimum, ignoring CLEAN_RUN_2",
+   "reason": "In S_OFF, with the key armed, a full three-byte clean_run_target write of a legal value at or above 0x010000 whose low 16 bits are below CLEAN_RUN_MIN_CYCLES commits as the minimum clean-run length. CLEAN_RUN_0..2 then read back the minimum, and the clean_run_target output changes.",
+   "before": [
+    "    if      (raw < 24'(CLEAN_RUN_MIN_CYCLES))  clamp_clean_run = CLEAN_RUN_W'(CLEAN_RUN_MIN_CYCLES);"
+   ],
+   "after": [
+    "    if      (raw[15:0] < 16'(CLEAN_RUN_MIN_CYCLES))  clamp_clean_run = CLEAN_RUN_W'(CLEAN_RUN_MIN_CYCLES);"
+   ],
+   "run": "2026-12-07_write_mutants_6"
+  },
+  {
+   "key": 407,
+   "line": 343,
+   "category": "boundary",
+   "description": "The bus-silence timeout is converted as if timestamp_ms counted seconds, so the watchdog limit becomes 5 ticks instead of 5000 ms",
+   "reason": "After a host disable, 5 ms with no valid write is enough for the watchdog to release the veto: spi_enable goes back high and wd_restored is set about 5 s too early, even though the host's heartbeat is well inside WD_TIMEOUT_MS.",
+   "before": [
+    "               && ((timestamp_ms - wd_mark) >= TIMESTAMP_W'(WD_TIMEOUT_MS));"
+   ],
+   "after": [
+    "               && ((timestamp_ms - wd_mark) >= TIMESTAMP_W'(WD_TIMEOUT_MS / 1000));"
+   ],
+   "run": "2026-12-07_write_mutants_6"
+  },
+  {
+   "key": 408,
+   "line": 924,
+   "category": "boundary",
+   "description": "The arm-expiry timer is compared against the watchdog's millisecond timeout constant (5000 clocks) instead of its own full count",
+   "reason": "An armed DISABLE_KEY or WRITE_KEY lapses after 5001 clocks (~100 us) instead of 65536. A transaction that takes longer than that between the key byte and the CONTROL write or commit loses its arming, so the disable is ignored or the threshold commit is rejected (write_rejected set).",
+   "before": [
+    "        if(&arm_timer) begin"
+   ],
+   "after": [
+    "        if(arm_timer == ARM_TIMEOUT_W'(WD_TIMEOUT_MS)) begin"
+   ],
+   "run": "2026-12-07_write_mutants_6"
+  },
+  {
+   "key": 409,
+   "line": 742,
+   "category": "missing_case",
+   "description": "The hiccup_base completeness check also requires the neighbouring CYC_PER_STEP byte (0x57), as if it were a fourth hiccup byte",
+   "reason": "A validated, keyed transaction in S_OFF that writes HICCUP_0..2 but stops before CYC_PER_STEP is treated as a partial write. It is rejected: hiccup_base is not updated and STATUS bit 7 (write_rejected) is set.",
+   "before": [
+    "always_comb hiccup_all = &temp_dirty[6:4];"
+   ],
+   "after": [
+    "always_comb hiccup_all = &temp_dirty[7:4];"
+   ],
+   "run": "2026-12-07_write_mutants_6"
+  },
+  {
+   "key": 410,
+   "line": 745,
+   "category": "missing_case",
+   "description": "clean_any also counts the CYC_PER_STEP dirty bit, as if 0x57 belonged to the clean-run group",
+   "reason": "A keyed, CRC-valid write of CYC_PER_STEP alone (in S_OFF) looks like a partial clean_run_target write and is rejected. cycles_per_step keeps its old value and write_rejected is set.",
+   "before": [
+    "always_comb clean_any  = |temp_dirty[10:8];"
+   ],
+   "after": [
+    "always_comb clean_any  = |temp_dirty[10:7];"
+   ],
+   "run": "2026-12-07_write_mutants_6"
+  },
+  {
+   "key": 411,
+   "line": 984,
+   "category": "field",
+   "description": "A validated CONTROL change commits bit 0 of the live wdata bus at integrity_OK instead of the staged intent en_pending_val",
+   "reason": "At integrity_OK, wdata holds the frame's last byte (CRC or later data), not the CONTROL byte. A host enable or keyed disable therefore sets spi_enable to an unrelated bit, and a disable can turn into an enable or the other way round.",
+   "before": [
+    "        if (en_pending)      spi_enable <= en_pending_val;"
+   ],
+   "after": [
+    "        if (en_pending)      spi_enable <= wdata[0];"
+   ],
+   "run": "2026-12-07_write_mutants_6"
+  },
+  {
+   "key": 412,
+   "line": 984,
+   "category": "priority",
+   "description": "The physical enable switch is taken to beat a host disable by its level, so a keyed disable is dropped while en_switch is held high",
+   "reason": "In normal operation, with en_switch high, a correctly keyed, CRC-valid CONTROL disable never clears spi_enable. Only a rising edge of the switch should override the host, not its level.",
+   "before": [
+    "        if (en_pending)      spi_enable <= en_pending_val;"
+   ],
+   "after": [
+    "        if (en_pending && (en_pending_val || !en_switch)) spi_enable <= en_pending_val;"
+   ],
+   "run": "2026-12-07_write_mutants_6"
+  },
+  {
+   "key": 413,
+   "line": 571,
+   "category": "field",
+   "description": "The DISABLE_KEY readback echoes the magic key byte when armed instead of reporting the armed flag in bit 0",
+   "reason": "A read of 0x40 while a disable is armed returns 0xD1 instead of 0x01, so firmware that tests the byte as a flag reads the wrong value.",
+   "before": [
+    "    ADDR_DISABLE_KEY :  rdata = {7'b0, disable_armed};"
+   ],
+   "after": [
+    "    ADDR_DISABLE_KEY :  rdata = disable_armed ? DISABLE_KEY_ID : 8'h00;"
+   ],
+   "run": "2026-12-07_write_mutants_6"
   }
  ],
  "unit": "reg_file",
  "file": "rtl-systemverilog/telemetry/reg_file.sv",
- "last_key": 404
+ "last_key": 413
 }
