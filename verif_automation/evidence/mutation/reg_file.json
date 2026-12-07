@@ -2987,6 +2987,71 @@
    "baseline": {
     "tb_host_if": 161.78866577148438
    }
+  },
+  {
+   "n": 151,
+   "kind": "closure",
+   "date": "2026-12-07",
+   "time": "14:03",
+   "commit": "622b489",
+   "uncommitted": false,
+   "scratch_run": "2026-12-07_135858_close_gaps",
+   "groups": 1,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "written": 1,
+   "needs_stimulus": 0,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-07_close_gaps_9"
+  },
+  {
+   "n": 152,
+   "kind": "closure_mutate",
+   "date": "2026-12-07",
+   "time": "14:06",
+   "commit": "622b489",
+   "uncommitted": false,
+   "scratch_run": "2026-12-07_135858_close_gaps",
+   "killed": [
+    "reg_file.1013.AIM.327",
+    "reg_file.1013.AIM.342",
+    "reg_file.1013.AIM.73"
+   ],
+   "alive": []
+  },
+  {
+   "n": 153,
+   "kind": "closure_promote",
+   "date": "2026-12-07",
+   "time": "14:06",
+   "commit": "622b489",
+   "uncommitted": true,
+   "scratch_run": "2026-12-07_135858_close_gaps",
+   "files": [
+    "sva/telemetry/reg_file_sva.sv",
+    "tb/telemetry/host_if/test_host_if.py"
+   ]
+  },
+  {
+   "n": 154,
+   "kind": "mutation",
+   "date": "2026-12-07",
+   "time": "14:11",
+   "commit": "622b489",
+   "uncommitted": true,
+   "scope": "ids reg_file.1013.AIM.327,reg_file.1013.AIM.342,reg_file.1013.AIM.73",
+   "mutants": 3,
+   "counts": {
+    "killed": 3
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_host_if": 156.33619785308838
+   }
   }
  ],
  "mutants": {
@@ -5575,6 +5640,21 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 154,
+     "status": "killed",
+     "detail": "assertion a_switch_keeps_pending_control, test switch_press_beside_pending_control +1",
+     "killed_by": {
+      "assertions": [
+       "a_switch_keeps_pending_control"
+      ],
+      "tests": [
+       "switch_press_beside_pending_control",
+       "switch_press_with_veto_beside_pending_state"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -15107,6 +15187,21 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 154,
+     "status": "killed",
+     "detail": "assertion a_switch_wins +1, test switch_press_with_veto_beside_pending_state",
+     "killed_by": {
+      "assertions": [
+       "a_switch_wins",
+       "a_switch_beats_armed_disable_key"
+      ],
+      "tests": [
+       "switch_press_with_veto_beside_pending_state"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -15561,6 +15656,22 @@
     {
      "run": 35,
      "status": "survived"
+    },
+    {
+     "run": 154,
+     "status": "killed",
+     "detail": "assertion a_switch_keeps_pending_scratch +1, test switch_press_beside_pending_control +1",
+     "killed_by": {
+      "assertions": [
+       "a_switch_keeps_pending_scratch",
+       "a_scratch_commits_latest"
+      ],
+      "tests": [
+       "switch_press_beside_pending_control",
+       "switch_press_with_veto_beside_pending_state"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [

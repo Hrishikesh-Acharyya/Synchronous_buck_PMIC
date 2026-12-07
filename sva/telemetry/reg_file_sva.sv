@@ -3069,6 +3069,83 @@ c_switch_on_disable_commit:     cover property (@(posedge clk) disable iff (!rst
 ////////////////////////////////////////////////////////////////////////////////
 */
 
+// Gap closure: groups 1 of the reg_file gap decisions (the switch press restoring spi_enable beside a pending CONTROL change, a pending SCRATCH write, an armed host disable key and a committing host disable)
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 1g (gap group 1, the switch press
+         beside pending transaction state):
+         The press restores spi_enable and touches nothing else.
+           - While the host holds the veto and the host disable key is armed,
+             the press still has spi_enable high on the next clock.
+           - On a press clock with nothing else moving (chk_switch_quiet), a
+             pending CONTROL change is still pending on the next clock: it is
+             left to commit, not cancelled.
+           - On the same kind of clock, a pending SCRATCH write is still
+             pending on the next clock: the press does not discard it.
+         The covers need each situation, and the pending CONTROL change and the
+         pending SCRATCH write together with the veto held.
+*/
+
+property p_switch_beats_armed_disable_key;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && en_switch_rise && dut_disable_armed && !spi_enable)
+        |=> spi_enable;
+
+endproperty
+
+a_switch_beats_armed_disable_key: assert property (p_switch_beats_armed_disable_key)
+  else begin
+
+    sva_pkg::note_failure("a_switch_beats_armed_disable_key: spi_enable low after a switch press with the host disable key armed");
+
+  end
+
+property p_switch_keeps_pending_control;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && chk_switch_quiet && dut_en_pending)
+        |=> dut_en_pending;
+
+endproperty
+
+a_switch_keeps_pending_control: assert property (p_switch_keeps_pending_control)
+  else begin
+
+    sva_pkg::note_failure("a_switch_keeps_pending_control: a switch press cancelled a pending CONTROL change");
+
+  end
+
+property p_switch_keeps_pending_scratch;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && chk_switch_quiet && dut_scratch_pending)
+        |=> dut_scratch_pending;
+
+endproperty
+
+a_switch_keeps_pending_scratch: assert property (p_switch_keeps_pending_scratch)
+  else begin
+
+    sva_pkg::note_failure("a_switch_keeps_pending_scratch: a switch press discarded a pending SCRATCH write");
+
+  end
+
+c_switch_veto_disable_armed:    cover property (@(posedge clk) disable iff (!rst_n)
+                                  en_switch_rise && dut_disable_armed && !spi_enable);
+c_switch_quiet_pending_control: cover property (@(posedge clk) disable iff (!rst_n)
+                                  chk_switch_quiet && dut_en_pending);
+c_switch_quiet_pending_disable: cover property (@(posedge clk) disable iff (!rst_n)
+                                  chk_switch_quiet && dut_en_pending && !dut_en_pending_val && !spi_enable);
+c_switch_quiet_pending_scratch: cover property (@(posedge clk) disable iff (!rst_n)
+                                  chk_switch_quiet && dut_scratch_pending);
+c_switch_scratch_and_control:   cover property (@(posedge clk) disable iff (!rst_n)
+                                  chk_switch_quiet && dut_scratch_pending && dut_en_pending && !spi_enable);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
 endmodule
 
 `default_nettype wire
