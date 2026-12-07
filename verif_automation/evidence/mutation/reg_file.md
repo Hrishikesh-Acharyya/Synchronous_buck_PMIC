@@ -7,8 +7,8 @@
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | mechanical | 1174 | 854 | 229 | 11 | 0 | 80 | 0 | 0 | 93.2% |
-| AI-written | 388 | 372 | 0 | 0 | 0 | 12 | 0 | 4 | 96.9% |
-| all | 1562 | 1226 | 229 | 11 | 0 | 92 | 0 | 4 | 94.1% |
+| AI-written | 388 | 376 | 0 | 0 | 0 | 12 | 0 | 0 | 96.9% |
+| all | 1562 | 1230 | 229 | 11 | 0 | 92 | 0 | 0 | 94.1% |
 
 Survivors: 92 - 87 decided equivalent, 5 accepted, 0 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 100.0%.
 
@@ -870,6 +870,7 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 175 | 2026-12-07 21:02 | 7fdd22e + | designer promoted the new checkers | scratch run 2026-12-07_205356_close_gaps: tb/telemetry/host_if/test_host_if.py |
 | 176 | 2026-12-07 21:10 | 7fdd22e + | mutation run - ids reg_file.780.AIM.380,reg_file.781.AIM.379 | 2 mutants: 2 killed; score 100.0% |
 | 177 | 2026-12-07 21:15 | 0df8b09 | AI wrote mutants (claude-opus-5-5) | asked 40, proposed 4, accepted 4, rejected 0; `ai_runs/2026-12-07_write_mutants_4` |
+| 178 | 2026-12-07 21:31 | 91efc7c | mutation run - ids reg_file.369.AIM.385,reg_file.369.AIM.386,reg_file.804.AIM.387,reg_file.542.AIM.388 | 4 mutants: 4 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -1261,10 +1262,10 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 382 | 169 | other | hiccup_base is committed straight from the three staged bytes, without the cool-down clamp | killed | a_thresholds_in_safe_range, threshold_writes_through_model, random_walk +6 |
 | 383 | 169 | other | clean_run_target is committed straight from the three staged bytes, without the clean-run clamp | killed | a_clean_run_clamped, a_thresholds_in_safe_range, random_walk, status_flags_in_long_writes +6 |
 | 384 | 169 | wrong_event | The threshold unlock is treated as a one-shot key consumed by the TRIP_RUN write, instead of lasting until the transaction's commit | killed | a_unlock_key_falls_known_ways, threshold_writes_through_model, bank_writeback_while_running +6 |
-| 385 | 177 | reset_init | bus_err_count is treated as a consecutive-failure count and cleared by every CRC-valid write, though only rst_n may clear it | not run |  |
-| 386 | 177 | missing_case | bus_err_count counts only aborted transactions that had staged a register change, so a failed frame that wrote only a key, or nothing, is not counted | not run |  |
-| 387 | 177 | missing_case | The strict multi-byte rule treats hiccup_base and clean_run_target as one six-byte group, so touching either register requires all bytes of both to be written | not run |  |
-| 388 | 177 | field | STATUS bit 5 reports the host enable ANDed with the physical enable switch instead of the register's own spi_enable state | not run |  |
+| 385 | 177 | reset_init | bus_err_count is treated as a consecutive-failure count and cleared by every CRC-valid write, though only rst_n may clear it | killed | a_bus_err_moves_only_on_abort, control_writes_through_model, watchdog_through_model +6 |
+| 386 | 177 | missing_case | bus_err_count counts only aborted transactions that had staged a register change, so a failed frame that wrote only a key, or nothing, is not counted | killed | a_bus_err_counts_one, random_walk, broken_frames_through_model +6 |
+| 387 | 177 | missing_case | The strict multi-byte rule treats hiccup_base and clean_run_target as one six-byte group, so touching either register requires all bytes of both to be written | killed | a_write_rejected_matches_decision, a_clean_run_clamped, threshold_writes_through_model, random_walk +4 |
+| 388 | 177 | field | STATUS bit 5 reports the host enable ANDed with the physical enable switch instead of the register's own spi_enable state | killed | a_status_flag_bits, scratch_through_model, threshold_writes_through_model +6 |
 
 Rejected by the gate in step 1 (3):
 
@@ -1519,13 +1520,13 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.368.CST.1` | '0 -> '1 | 35:killed | a_reset_values, idle_bus_after_reset, read_identity_register +6 |
 | `reg_file.368.SDL.1` | delete 'bus_err_count <= '0;' | 35:killed | a_reset_values, thresholds_reset_defaults, scratch_through_model +6 |
 | `reg_file.368.UOD.1` | drop the '!' before rst_n | 35:killed | a_bus_err_counts_one, bad_crc_write_rejected, scratch_through_model +6 |
-| `reg_file.369.AIM.385` | bus_err_count is treated as a consecutive-failure count and cleared by every CRC-valid write, though only rst_n may clear it | not run |  |
 | `reg_file.369.AIM.163` | bus_err_count also counts a CRC-valid transaction whose threshold writes were rejected, not only aborted transactions | 35:killed | a_bus_err_moves_only_on_abort, threshold_writes_through_model, bank_writeback_while_running +2 |
 | `reg_file.369.AIM.218` | bus_err_count saturation tested on the low 15 bits, so it freezes at 0x7FFF | 35:survived 101:killed | a_bus_err_counts_one, bus_error_counter_full_range |
 | `reg_file.369.AIM.271` | bus_err_count is cleared when its high byte is read, though only rst_n may clear it | 35:killed | a_bus_err_moves_only_on_abort, bad_crc_write_rejected, scratch_through_model +6 |
 | `reg_file.369.AIM.3` | bus_err_count saturation tested on the low byte only, so it freezes at 0x00FF | 35:survived 101:killed | a_bus_err_counts_one, bus_err_high_byte, bus_error_counter_full_range |
 | `reg_file.369.AIM.328` | Failed transactions are counted only while the host has the converter enabled | 35:killed | a_bus_err_counts_one, watchdog_through_model, random_walk |
-| `reg_file.369.AIM.386` | bus_err_count counts only aborted transactions that had staged a register change, so a failed frame that wrote only a key, or nothing, is not counted | not run |  |
+| `reg_file.369.AIM.385` | bus_err_count is treated as a consecutive-failure count and cleared by every CRC-valid write, though only rst_n may clear it | 178:killed | a_bus_err_moves_only_on_abort, control_writes_through_model, watchdog_through_model +6 |
+| `reg_file.369.AIM.386` | bus_err_count counts only aborted transactions that had staged a register change, so a failed frame that wrote only a key, or nothing, is not counted | 178:killed | a_bus_err_counts_one, random_walk, broken_frames_through_model +6 |
 | `reg_file.369.AIM.51` | bus_err_count counts validated writes (integrity_OK) instead of failed transactions (txn_abort) | 35:killed | a_bus_err_moves_only_on_abort, a_bus_err_counts_one, write_scratch_read_back, bad_crc_write_rejected +6 |
 | `reg_file.369.AOR.1` | + -> - | 35:killed | a_bus_err_counts_one, bad_crc_write_rejected, scratch_through_model +6 |
 | `reg_file.369.CND.1` | if (txn_abort && !(&bus_err_count)) -> if (!(...)) | 35:killed | a_bus_err_moves_only_on_abort, a_bus_err_counts_one, idle_bus_after_reset, read_identity_register +6 |
@@ -1761,7 +1762,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.542.AIM.256` | STATUS bits 5 and 3 carry spi_enable and latch_state in swapped positions (non-adjacent pair) | 35:killed | scratch_through_model, threshold_writes_through_model +6 |
 | `reg_file.542.AIM.312` | STATUS bit 5 reports a pending enable intent as if it were the live enable state | 35:survived 55:killed | a_status_flag_bits, status_flags_in_long_writes |
 | `reg_file.542.AIM.367` | STATUS bits 5 and 2 carry spi_enable and pgood in swapped positions (non-adjacent pair) | 35:killed | scratch_through_model, threshold_writes_through_model +6 |
-| `reg_file.542.AIM.388` | STATUS bit 5 reports the host enable ANDed with the physical enable switch instead of the register's own spi_enable state | not run |  |
+| `reg_file.542.AIM.388` | STATUS bit 5 reports the host enable ANDed with the physical enable switch instead of the register's own spi_enable state | 178:killed | a_status_flag_bits, scratch_through_model, threshold_writes_through_model +6 |
 | `reg_file.543.AIM.128` | STATUS bits 4 and 3 carry latch_state and en_switch in swapped positions | 35:killed | telemetry_through_model, random_walk |
 | `reg_file.543.SIB.1` | en_switch -> en_pending | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.544.AIM.4` | STATUS bits 3 and 2 carry pgood and latch_state in swapped positions | 35:killed | telemetry_through_model, random_walk |
@@ -2426,7 +2427,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.804.AIM.172` | The partial hiccup_base rule fires only when byte 0 was written, so a transaction writing only HICCUP_1 or HICCUP_2 is not seen as partial | 35:survived 117:killed | a_multibyte_whole_or_nothing, a_write_rejected_matches_decision, multibyte_partial_without_byte_0 +1 |
 | `reg_file.804.AIM.329` | The partial hiccup_base rule is applied only when the transaction also changes an S_OFF-only value | 35:killed | a_write_rejected_matches_decision, a_rejected_commit_changes_nothing, bank_writeback_while_running, random_walk |
 | `reg_file.804.AIM.339` | The partial multi-byte hiccup_base/clean_run_target rule is enforced only in S_OFF, though the header says it holds in every state | 35:killed | a_write_rejected_matches_decision, bank_writeback_while_running, random_walk |
-| `reg_file.804.AIM.387` | The strict multi-byte rule treats hiccup_base and clean_run_target as one six-byte group, so touching either register requires all bytes of both to be written | not run |  |
+| `reg_file.804.AIM.387` | The strict multi-byte rule treats hiccup_base and clean_run_target as one six-byte group, so touching either register requires all bytes of both to be written | 178:killed | a_write_rejected_matches_decision, a_clean_run_clamped, threshold_writes_through_model, random_walk +4 |
 | `reg_file.804.AIM.41` | The partial multi-byte hiccup_base rule is only enforced outside S_OFF | 35:killed | a_multibyte_whole_or_nothing, a_write_rejected_matches_decision, threshold_writes_through_model, random_walk +1 |
 | `reg_file.804.CTD.1` | drop the term 'hiccup_any' | 35:killed | a_write_rejected_matches_decision, threshold_writes_through_model, random_walk |
 | `reg_file.804.CTD.2` | drop the term '!hiccup_all' | 35:lint | make lint: UNUSEDSIGNAL |
