@@ -3543,6 +3543,33 @@
    "baseline": {
     "tb_host_if": 192.10032153129578
    }
+  },
+  {
+   "n": 183,
+   "kind": "judge",
+   "date": "2026-12-07",
+   "time": "23:02",
+   "commit": "71123fb",
+   "uncommitted": false,
+   "judged": 1,
+   "equivalent_high_confidence": 0,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "run_record": "ai_runs/2026-12-07_judge_survivors_2"
+  },
+  {
+   "n": 184,
+   "kind": "decision",
+   "date": "2026-12-07",
+   "time": "23:02",
+   "commit": "71123fb",
+   "uncommitted": false,
+   "decision": "equivalent",
+   "reason": "The DISABLE_KEY (0x40) readback differs only while disable_armed is set. disable_armed rises one clock after the 0x40 write strobe, by which time spi_slave has already stepped the address to 0x41, and the key is spent by the CONTROL write at 0x41 or cleared when the frame ends (integrity_OK, txn_abort), arm-expiry or reset. A read starts a new frame, so addr is never 0x40 while disable_armed is high in the integrated design; with disable_armed low the readback is 0x00 either way. Same reasoning as the earlier reg_file.571 decisions.",
+   "mutants": [
+    "reg_file.571.AIM.413"
+   ]
   }
  ],
  "mutants": {
@@ -50647,8 +50674,22 @@
      "status": "survived"
     }
    ],
-   "judgements": [],
-   "decisions": [],
+   "judgements": [
+    {
+     "run": 183,
+     "verdict": "plausible",
+     "confidence": "high",
+     "reason": "When disable_armed is set (line 951 arms it on a write of 8'hD1), a read of ADDR_DISABLE_KEY returns 8'hD1 instead of 8'h01 (line 571). That changes the read data seen at the port, so the mutant is observable."
+    }
+   ],
+   "decisions": [
+    {
+     "run": 184,
+     "date": "2026-12-07",
+     "decision": "equivalent",
+     "reason": "The DISABLE_KEY (0x40) readback differs only while disable_armed is set. disable_armed rises one clock after the 0x40 write strobe, by which time spi_slave has already stepped the address to 0x41, and the key is spent by the CONTROL write at 0x41 or cleared when the frame ends (integrity_OK, txn_abort), arm-expiry or reset. A read starts a new frame, so addr is never 0x40 while disable_armed is high in the integrated design; with disable_armed low the readback is 0x00 either way. Same reasoning as the earlier reg_file.571 decisions."
+    }
+   ],
    "id": "reg_file.571.AIM.413",
    "operator": "AIM",
    "line": 571,
