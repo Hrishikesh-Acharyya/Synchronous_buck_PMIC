@@ -3146,6 +3146,46 @@ c_switch_scratch_and_control:   cover property (@(posedge clk) disable iff (!rst
 ////////////////////////////////////////////////////////////////////////////////
 */
 
+// Gap closure: groups 1 of the reg_file gap decisions (keyed commits that leave trip_run unwritten, and an S_OFF-only acceptance after a refusal)
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 1aj (gap group 1, a keyed commit
+         that does not write trip_run, and an accepted commit of S_OFF-only
+         registers alone): no new assertion. a_only_written_thresholds_change
+         already demands that trip_run stays put at a commit whose trip_run
+         temp is not dirty, and a_write_rejected_matches_decision already
+         demands that write_rejected falls at every accepted commit with a
+         dirty bit. What was missing was a transaction that reaches them:
+         every keyed frame so far ran upward from the write key at 0x4F and
+         so always wrote trip_run (0x50), a live threshold. The closure tests
+         start the frame above trip_run and let the 7-bit address wrap round
+         to the write key, so the key is the last byte. These covers state
+         that each situation is now driven:
+           - an accepted keyed commit with trip_run unwritten, and one that
+             wrote trip_ss without trip_run (the test puts a stale, different
+             trip_run value in the staging temp first, with a refused write)
+           - write_rejected high from a refusal, then an accepted commit that
+             wrote only S_OFF-only registers, in S_OFF (a change) and outside
+             S_OFF (a write-back of the live values)
+*/
+
+c_keyed_commit_trip_run_unwritten:   cover property (@(posedge clk) disable iff (!rst_n)
+                                       integrity_OK && dut_unlock_armed && !chk_reject
+                                       && !dut_temp_dirty[0] && (|dut_temp_dirty));
+c_keyed_commit_trip_ss_no_trip_run:  cover property (@(posedge clk) disable iff (!rst_n)
+                                       integrity_OK && dut_unlock_armed && !chk_reject
+                                       && dut_temp_dirty[1] && !dut_temp_dirty[0]);
+c_off_only_accepted_after_refusal:   cover property (@(posedge clk) disable iff (!rst_n)
+                                       integrity_OK && dut_write_rejected && !chk_reject && chk_off_ok
+                                       && chk_off_written && (dut_temp_dirty[3:0] == 4'b0000));
+c_off_only_writeback_after_refusal:  cover property (@(posedge clk) disable iff (!rst_n)
+                                       integrity_OK && dut_write_rejected && !chk_reject && !chk_off_ok
+                                       && chk_off_written && (dut_temp_dirty[3:0] == 4'b0000));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
 endmodule
 
 `default_nettype wire

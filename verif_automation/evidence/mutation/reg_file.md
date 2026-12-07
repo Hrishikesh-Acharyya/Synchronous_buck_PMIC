@@ -6,13 +6,13 @@
 
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| mechanical | 1174 | 853 | 229 | 11 | 0 | 81 | 0 | 0 | 93.1% |
-| AI-written | 368 | 354 | 0 | 0 | 0 | 14 | 0 | 0 | 96.2% |
-| all | 1542 | 1207 | 229 | 11 | 0 | 95 | 0 | 0 | 93.8% |
+| mechanical | 1174 | 854 | 229 | 11 | 0 | 80 | 0 | 0 | 93.2% |
+| AI-written | 368 | 356 | 0 | 0 | 0 | 12 | 0 | 0 | 96.7% |
+| all | 1542 | 1210 | 229 | 11 | 0 | 92 | 0 | 0 | 94.0% |
 
-Survivors: 95 - 77 decided equivalent, 0 accepted, 18 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 98.8%.
+Survivors: 92 - 77 decided equivalent, 0 accepted, 15 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 99.0%.
 
-## Survivors (95)
+## Survivors (92)
 
 ### `reg_file.260.AIM.316` - The fault record is not cleared when 0x20 is the first byte of its read transaction, so a one-byte read of 0x20 alone no longer clears it
 
@@ -539,27 +539,6 @@ Survivors: 95 - 77 decided equivalent, 0 accepted, 18 a gap still to close, **0 
 - AI judgement (step 36): **equivalent**, high confidence - STRIKE_W = clog2(MAX_STRIKES_DEFAULT+1) = clog2(4) = 2 (pkg line 171) and MAX_STRIKES_DEFAULT = 3 (line 168), so '1 is 2'b11 = 3, the same reset value.
 - designer's decision (step 48): **equivalent** - STRIKE_W is 2 and MAX_STRIKES_DEFAULT is 3, so all-ones is the same reset value
 
-### `reg_file.866.AIM.200` - write_rejected is cleared only by an accepted transaction that wrote a live threshold (TRIP/MAX), not by an accepted S_OFF-only write
-
-- before: `write_rejected <= 1'b0;`
-- after: `if (|temp_dirty[3:0]) write_rejected <= 1'b0;`
-- AI judgement (step 36): **plausible**, high confidence - An accepted S_OFF-only write-back no longer clears write_rejected, so the STATUS bit stays set where the original clears it.
-- designer's decision (step 46): **gap** - threshold staging and commit not checked per register: a transaction writing one threshold alone, bytes 1 or 2 of a multi-byte register alone, keyless or unchanged write-backs, a value that clamps to the live one, a change in the top byte only outside S_OFF, and a write strobe on the end-of-transaction clock
-
-### `reg_file.868.AIM.364` - trip_run is also committed when only TRIP_SS was written, from a stale TRIP_RUN temp
-
-- before: `if (temp_dirty[0]) trip_run         <= clamp_trip_run   (temp_trip_run);`
-- after: `if (temp_dirty[0] || temp_dirty[1]) trip_run         <= clamp_trip_run   (temp_trip_run);`
-- AI judgement (step 36): **plausible**, high confidence - A TRIP_SS-only accepted transaction would also overwrite trip_run from a stale temp_trip_run (reset 0 or an earlier value), changing TRIP_RUN readback.
-- designer's decision (step 46): **gap** - threshold staging and commit not checked per register: a transaction writing one threshold alone, bytes 1 or 2 of a multi-byte register alone, keyless or unchanged write-backs, a value that clamps to the live one, a change in the top byte only outside S_OFF, and a write strobe on the end-of-transaction clock
-
-### `reg_file.868.CSK.1` - if (temp_dirty[0]) -> if (1'b1): always taken
-
-- before: `if (temp_dirty[0]) trip_run         <= clamp_trip_run   (temp_trip_run);`
-- after: `if (1'b1) trip_run         <= clamp_trip_run   (temp_trip_run);`
-- AI judgement (step 36): **plausible**, high confidence - trip_run is overwritten on every accepted transaction from a stale temp_trip_run, even when TRIP_RUN was not written.
-- designer's decision (step 46): **gap** - threshold staging and commit not checked per register: a transaction writing one threshold alone, bytes 1 or 2 of a multi-byte register alone, keyless or unchanged write-backs, a value that clamps to the live one, a change in the top byte only outside S_OFF, and a write strobe on the end-of-transaction clock
-
 ### `reg_file.873.SIB.2` - hiccup_any -> hiccup_all
 
 - before: `if (hiccup_any)    hiccup_base      <= clamp_hiccup     (temp_hiccup_full);`
@@ -857,6 +836,10 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 156 | 2026-12-07 16:30 | 7628810 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-07_160410_close_gaps: killed reg_file.742.AIM.76, reg_file.743.AIM.112, reg_file.744.AIM.46, reg_file.745.AIM.113; still alive reg_file.260.AIM.316, reg_file.570.AIM.269, reg_file.571.CID.1, reg_file.571.SDL.1, reg_file.571.STK.1, reg_file.571.CCS.1, reg_file.636.AIM.226 |
 | 157 | 2026-12-07 16:30 | 7628810 + | designer promoted the new checkers | scratch run 2026-12-07_160410_close_gaps: tb/telemetry/host_if/test_host_if.py |
 | 158 | 2026-12-07 16:38 | 7628810 + | mutation run - ids reg_file.742.AIM.76,reg_file.743.AIM.112,reg_file.744.AIM.46,reg_file.745.AIM.113 | 4 mutants: 4 killed; score 100.0% |
+| 159 | 2026-12-07 16:47 | 19305c2 | AI wrote checkers for the gaps (claude-opus-5-5) | scratch run 2026-12-07_163900_close_gaps: 2 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-07_close_gaps_11` |
+| 160 | 2026-12-07 17:14 | 19305c2 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-07_163900_close_gaps: killed reg_file.866.AIM.200, reg_file.868.AIM.364, reg_file.868.CSK.1; still alive reg_file.948.AIM.285, reg_file.951.AIM.17, reg_file.952.AIM.294, reg_file.952.AIM.83, reg_file.990.AIM.303, reg_file.991.AIM.292, reg_file.992.AIM.324, reg_file.994.AIM.323 |
+| 161 | 2026-12-07 17:14 | 19305c2 + | designer promoted the new checkers | scratch run 2026-12-07_163900_close_gaps: sva/telemetry/reg_file_sva.sv, tb/telemetry/host_if/test_host_if.py |
+| 162 | 2026-12-07 17:26 | 19305c2 + | mutation run - ids reg_file.866.AIM.200,reg_file.868.AIM.364,reg_file.868.CSK.1 | 3 mutants: 3 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -1063,7 +1046,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 197 | 14 | field | cycles_per_step is committed on the MAX_ON dirty bit instead of its own CYC_PER_STEP dirty bit | killed | a_off_only_registers, a_only_written_thresholds_change, threshold_writes_through_model, random_walk |
 | 198 | 15 | missing_case | Watchdog expiry is suppressed while a host enable is pending, though the veto is still held | killed | a_watchdog_restores, watchdog_expires_with_enable_pending |
 | 199 | 15 | wrong_event | Arm-expiry timeout also discards a pending SCRATCH write, which the expiry should not touch | killed | a_arm_lapse_takes_only_keys, arm_lapse_keeps_pending_writes, arm_lapse_with_disable_key_armed |
-| 200 | 15 | missing_case | write_rejected is cleared only by an accepted transaction that wrote a live threshold (TRIP/MAX), not by an accepted S_OFF-only write | survived |  |
+| 200 | 15 | missing_case | write_rejected is cleared only by an accepted transaction that wrote a live threshold (TRIP/MAX), not by an accepted S_OFF-only write | killed | a_write_rejected_matches_decision, keyed_commit_without_trip_run, off_only_acceptance_clears_refusal |
 | 201 | 15 | other | A validated SCRATCH write is dropped when threshold writes in the same transaction are rejected, as if the rejection covered SCRATCH | killed | a_scratch_commits_latest, key_and_control_flags_third_pass, arm_lapse_keeps_pending_writes +2 |
 | 202 | 15 | priority | A CONTROL enable write is ignored as an enable request when a CONTROL change is already pending in the same transaction, so the first intent stands | killed | a_control_enable_write_pends, control_writes_order_in_one_transaction |
 | 203 | 15 | field | STRIKE_LEVEL and FCOUNT_RUN telemetry sources swapped at their addresses | killed | telemetry_through_model, random_walk |
@@ -1227,7 +1210,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 361 | 34 | wrong_event | hiccup_base is also committed whenever a clean_run_target write is accepted, from stale hiccup temps | killed | a_off_only_registers, a_multibyte_whole_or_nothing, clean_run_alone_and_cut_frames, stale_temps_not_committed +1 |
 | 362 | 34 | wrong_event | clean_run_target is also committed whenever a hiccup_base write is accepted, from stale clean-run temps | killed | a_multibyte_whole_or_nothing, a_only_written_thresholds_change, threshold_writes_through_model, random_walk |
 | 363 | 34 | wrong_event | max_strikes is also committed when only MAX_ON was written, from a stale MAX_STRIKES temp | killed | a_only_written_thresholds_change, stale_temps_not_committed |
-| 364 | 34 | wrong_event | trip_run is also committed when only TRIP_SS was written, from a stale TRIP_RUN temp | survived |  |
+| 364 | 34 | wrong_event | trip_run is also committed when only TRIP_SS was written, from a stale TRIP_RUN temp | killed | a_only_written_thresholds_change, keyed_commit_without_trip_run |
 | 365 | 34 | field | Millisecond timestamp low and top bytes are returned from each other's addresses (non-adjacent pair) | killed | watchdog_through_model, telemetry_through_model +2 |
 | 366 | 34 | field | STATUS bits 7 and 5 carry write_rejected and spi_enable in swapped positions (non-adjacent pair) | killed | scratch_through_model, threshold_writes_through_model +6 |
 | 367 | 34 | field | STATUS bits 5 and 2 carry spi_enable and pgood in swapped positions (non-adjacent pair) | killed | scratch_through_model, threshold_writes_through_model +6 |
@@ -2484,15 +2467,15 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.860.CST.1` | 1'b1 -> 1'b0 | 35:killed | a_write_rejected_matches_decision, threshold_writes_through_model, bank_writeback_while_running +2 |
 | `reg_file.860.SDL.1` | delete 'write_rejected <= 1'b1;' | 35:killed | a_write_rejected_matches_decision, threshold_writes_through_model, bank_writeback_while_running +2 |
 | `reg_file.864.EDL.1` | delete the else branch at line 864 | 35:lint | make lint: UNUSEDSIGNAL |
-| `reg_file.866.AIM.200` | write_rejected is cleared only by an accepted transaction that wrote a live threshold (TRIP/MAX), not by an accepted S_OFF-only write | 35:survived |  |
+| `reg_file.866.AIM.200` | write_rejected is cleared only by an accepted transaction that wrote a live threshold (TRIP/MAX), not by an accepted S_OFF-only write | 35:survived 162:killed | a_write_rejected_matches_decision, keyed_commit_without_trip_run, off_only_acceptance_clears_refusal |
 | `reg_file.866.CST.1` | 1'b0 -> 1'b1 | 35:killed | a_write_rejected_matches_decision, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.866.SDL.1` | delete 'write_rejected <= 1'b0;' | 35:killed | a_write_rejected_matches_decision, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.868.AIM.275` | TRIP_RUN is committed only in S_OFF, as if it were an S_OFF-only register, though it is safe to change live | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.868.AIM.36` | trip_run is committed through the soft-start clamp (WINDOW_SS) instead of the run-window clamp | 35:killed | a_thresholds_in_safe_range, threshold_writes_through_model, random_walk |
-| `reg_file.868.AIM.364` | trip_run is also committed when only TRIP_SS was written, from a stale TRIP_RUN temp | 35:survived |  |
+| `reg_file.868.AIM.364` | trip_run is also committed when only TRIP_SS was written, from a stale TRIP_RUN temp | 35:survived 162:killed | a_only_written_thresholds_change, keyed_commit_without_trip_run |
 | `reg_file.868.BSL.1` | temp_dirty[0] -> [1] | 35:killed | threshold_writes_through_model, random_walk |
 | `reg_file.868.CND.1` | if (temp_dirty[0]) -> if (!(...)) | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
-| `reg_file.868.CSK.1` | if (temp_dirty[0]) -> if (1'b1): always taken | 35:survived |  |
+| `reg_file.868.CSK.1` | if (temp_dirty[0]) -> if (1'b1): always taken | 35:survived 162:killed | a_only_written_thresholds_change, keyed_commit_without_trip_run, off_only_acceptance_clears_refusal |
 | `reg_file.868.SDL.1` | delete 'trip_run <= clamp_trip_run (temp_trip_run);' | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.868.SIB.1` | assigns to trip_ss instead of trip_run | 35:killed | a_only_written_thresholds_change, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.868.SIB.2` | temp_trip_run -> temp_trip_ss | 35:lint | make lint: UNUSEDSIGNAL |
