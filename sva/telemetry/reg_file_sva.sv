@@ -2321,6 +2321,217 @@ c_scratch_rewritten: cover property (@(posedge clk) disable iff (!rst_n)
 ////////////////////////////////////////////////////////////////////////////////
 */
 
+// Gap closure: groups 1 of the reg_file gap decisions (key writes seen at the clock after them: the disable key beside a pending CONTROL change, wrong key values, the arm timer under a key write, a key written on the clock the timer saturates)
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 1t (gap group 1, a write to the
+         host disable key leaves a pending CONTROL change alone):
+         With a CONTROL change pending, a write strobe to 0x40 with no end pulse
+         leaves the change pending, with the same value, on the next clock. The
+         address 0x40 is reached after a CONTROL write only by a burst that
+         wraps past 0x7F. The cover needs a write to 0x40 with a change pending.
+*/
+
+property p_disable_key_write_keeps_control_pending;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && wr_en && (addr == ADDR_DISABLE_KEY) && dut_en_pending
+                  && !integrity_OK && !txn_abort)
+        |=> (dut_en_pending && (dut_en_pending_val == $past(dut_en_pending_val)));
+
+endproperty
+
+a_disable_key_write_keeps_control_pending: assert property (p_disable_key_write_keeps_control_pending)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_disable_key_write_keeps_control_pending: after a write to 0x40 en_pending=%0b/%0b, was %0b",
+      dut_en_pending, dut_en_pending_val, $past(dut_en_pending_val)));
+
+  end
+
+c_disable_key_write_with_control_pending: cover property (@(posedge clk) disable iff (!rst_n)
+                                            wr_en && (addr == ADDR_DISABLE_KEY) && dut_en_pending
+                                            && !integrity_OK && !txn_abort);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 1u (gap group 1, any value but
+         the disable key leaves it disarmed):
+         A write strobe to 0x40 of any value other than DISABLE_KEY_ID, with no
+         end pulse, has disable_armed low on the next clock. Seen on the very
+         next clock, so a key matched on one nibble, or without bit 7, shows
+         at once (the near misses 0xD0..0xDF, 0x01, 0x51 and so on), whatever
+         the burst does afterwards. The cover needs a wrong value written.
+*/
+
+property p_wrong_disable_key_disarms;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && wr_en && (addr == ADDR_DISABLE_KEY) && (wdata != DISABLE_KEY_ID)
+                  && !integrity_OK && !txn_abort)
+        |=> !dut_disable_armed;
+
+endproperty
+
+a_wrong_disable_key_disarms: assert property (p_wrong_disable_key_disarms)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_wrong_disable_key_disarms: disable_armed=%0b after a write of %0h to 0x40", dut_disable_armed, $past(wdata)));
+
+  end
+
+c_wrong_disable_key_written: cover property (@(posedge clk) disable iff (!rst_n)
+                               wr_en && (addr == ADDR_DISABLE_KEY) && (wdata != DISABLE_KEY_ID)
+                               && !integrity_OK && !txn_abort);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 1v (gap group 1, any value but
+         the write key relocks the threshold bank):
+         A write strobe to 0x4F of any value other than WRITE_ACCESS_KEY_ID,
+         with no end pulse, has unlock_armed low on the next clock - also when
+         the key was armed before, which is the relock. The covers need a wrong
+         value written, and one written with the key armed.
+*/
+
+property p_wrong_write_key_relocks;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && wr_en && (addr == ADDR_WRITE_KEY) && (wdata != WRITE_ACCESS_KEY_ID)
+                  && !integrity_OK && !txn_abort)
+        |=> !dut_unlock_armed;
+
+endproperty
+
+a_wrong_write_key_relocks: assert property (p_wrong_write_key_relocks)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_wrong_write_key_relocks: unlock_armed=%0b after a write of %0h to 0x4F", dut_unlock_armed, $past(wdata)));
+
+  end
+
+c_wrong_write_key_written: cover property (@(posedge clk) disable iff (!rst_n)
+                             wr_en && (addr == ADDR_WRITE_KEY) && (wdata != WRITE_ACCESS_KEY_ID)
+                             && !integrity_OK && !txn_abort);
+c_wrong_write_key_relock:  cover property (@(posedge clk) disable iff (!rst_n)
+                             wr_en && (addr == ADDR_WRITE_KEY) && (wdata != WRITE_ACCESS_KEY_ID)
+                             && dut_unlock_armed && !integrity_OK && !txn_abort);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 1w (gap group 1, a write of the
+         write key does not restart the shared arm timer):
+         With a key already armed, a write strobe of WRITE_ACCESS_KEY_ID to
+         0x4F, the timer past 2 and short of saturation and no end pulse, the
+         timer is not lower on the next clock (it is only ever counting up
+         while a key is armed). A restart to zero shows as a drop. The cover
+         needs the key written a second time well into a transaction, which a
+         burst reaches by wrapping the address.
+*/
+
+property p_write_key_keeps_arm_timer;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && wr_en && (addr == ADDR_WRITE_KEY) && (wdata == WRITE_ACCESS_KEY_ID)
+                  && chk_arm_armed && (dut_arm_timer > ARM_TIMEOUT_W'(2)) && !(&dut_arm_timer)
+                  && !integrity_OK && !txn_abort)
+        |=> (dut_arm_timer >= $past(dut_arm_timer));
+
+endproperty
+
+a_write_key_keeps_arm_timer: assert property (p_write_key_keeps_arm_timer)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_write_key_keeps_arm_timer: arm timer fell %0d -> %0d on a write of the write key", $past(dut_arm_timer), dut_arm_timer));
+
+  end
+
+c_write_key_rewritten_late: cover property (@(posedge clk) disable iff (!rst_n)
+                              wr_en && (addr == ADDR_WRITE_KEY) && (wdata == WRITE_ACCESS_KEY_ID)
+                              && chk_arm_armed && (dut_arm_timer > ARM_TIMEOUT_W'(2)) && !(&dut_arm_timer)
+                              && !integrity_OK && !txn_abort);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 1x (gap group 1, the host disable
+         key written on the clock the arm timer saturates):
+         A write strobe of DISABLE_KEY_ID to 0x40 on a clock with a key armed
+         and the timer saturated, with no end pulse, has disable_armed set on
+         the next clock: the write wins over the expiry. The cover needs the
+         strobe on exactly that clock, which the test reaches by pacing SCK.
+*/
+
+property p_disable_key_wins_at_saturation;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && wr_en && (addr == ADDR_DISABLE_KEY) && (wdata == DISABLE_KEY_ID)
+                  && chk_arm_armed && (&dut_arm_timer) && !integrity_OK && !txn_abort)
+        |=> dut_disable_armed;
+
+endproperty
+
+a_disable_key_wins_at_saturation: assert property (p_disable_key_wins_at_saturation)
+  else begin
+
+    sva_pkg::note_failure("a_disable_key_wins_at_saturation: the disable key written on the saturating clock was lost to the expiry");
+
+  end
+
+c_disable_key_at_saturation: cover property (@(posedge clk) disable iff (!rst_n)
+                               wr_en && (addr == ADDR_DISABLE_KEY) && (wdata == DISABLE_KEY_ID)
+                               && chk_arm_armed && (&dut_arm_timer) && !integrity_OK && !txn_abort);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 1y (gap group 1, the write key
+         written on the clock the arm timer saturates):
+         The same for WRITE_ACCESS_KEY_ID written to 0x4F: unlock_armed is set
+         on the next clock, the write wins over the expiry.
+*/
+
+property p_write_key_wins_at_saturation;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && wr_en && (addr == ADDR_WRITE_KEY) && (wdata == WRITE_ACCESS_KEY_ID)
+                  && chk_arm_armed && (&dut_arm_timer) && !integrity_OK && !txn_abort)
+        |=> dut_unlock_armed;
+
+endproperty
+
+a_write_key_wins_at_saturation: assert property (p_write_key_wins_at_saturation)
+  else begin
+
+    sva_pkg::note_failure("a_write_key_wins_at_saturation: the write key written on the saturating clock was lost to the expiry");
+
+  end
+
+c_write_key_at_saturation: cover property (@(posedge clk) disable iff (!rst_n)
+                             wr_en && (addr == ADDR_WRITE_KEY) && (wdata == WRITE_ACCESS_KEY_ID)
+                             && chk_arm_armed && (&dut_arm_timer) && !integrity_OK && !txn_abort);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
 endmodule
 
 `default_nettype wire
