@@ -3606,6 +3606,33 @@
    "baseline": {
     "tb_host_if": 206.18245887756348
    }
+  },
+  {
+   "n": 187,
+   "kind": "judge",
+   "date": "2026-12-07",
+   "time": "23:33",
+   "commit": "c31e881",
+   "uncommitted": false,
+   "judged": 1,
+   "equivalent_high_confidence": 0,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "run_record": "ai_runs/2026-12-07_judge_survivors_3"
+  },
+  {
+   "n": 188,
+   "kind": "decision",
+   "date": "2026-12-07",
+   "time": "23:33",
+   "commit": "c31e881",
+   "uncommitted": false,
+   "decision": "gap",
+   "reason": "Real behavioural difference judged plausible, high confidence: a read starting at the fault-record timestamp low byte would return the live millisecond counter instead of the frozen episode time. A test and checker are still to be written.",
+   "mutants": [
+    "reg_file.560.AIM.417"
+   ]
   }
  ],
  "mutants": {
@@ -50846,8 +50873,22 @@
      "status": "survived"
     }
    ],
-   "judgements": [],
-   "decisions": [],
+   "judgements": [
+    {
+     "run": 187,
+     "verdict": "plausible",
+     "confidence": "high",
+     "reason": "rdata is a port. At line 560, when rd_first is high with addr 0x1E, the mutant returns the live timestamp_ms[7:0] instead of the frozen fault_time[7:0]. The two differ whenever the counter has moved on since the fault, and rd_first can start a read at any address (lines 282-286)."
+    }
+   ],
+   "decisions": [
+    {
+     "run": 188,
+     "date": "2026-12-07",
+     "decision": "gap",
+     "reason": "Real behavioural difference judged plausible, high confidence: a read starting at the fault-record timestamp low byte would return the live millisecond counter instead of the frozen episode time. A test and checker are still to be written."
+    }
+   ],
    "id": "reg_file.560.AIM.417",
    "operator": "AIM",
    "line": 560,

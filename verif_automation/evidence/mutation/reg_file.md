@@ -10,7 +10,7 @@
 | AI-written | 419 | 405 | 0 | 0 | 0 | 14 | 0 | 0 | 96.7% |
 | all | 1593 | 1259 | 229 | 11 | 0 | 94 | 0 | 0 | 94.1% |
 
-Survivors: 94 - 88 decided equivalent, 5 accepted, 0 a gap still to close, **1 not yet decided**. Score with the equivalent and accepted ones taken out: 99.9%.
+Survivors: 94 - 88 decided equivalent, 5 accepted, 1 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 99.9%.
 
 ## Survivors (94)
 
@@ -208,7 +208,8 @@ Survivors: 94 - 88 decided equivalent, 5 accepted, 0 a gap still to close, **1 n
 
 - before: `ADDR_FTIME_0      :  rdata   = fault_time[7:0];`
 - after: `ADDR_FTIME_0      :  rdata   = rd_first ? timestamp_ms[7:0] : fault_time[7:0];`
-- designer's decision: none yet
+- AI judgement (step 187): **plausible**, high confidence - rdata is a port. At line 560, when rd_first is high with addr 0x1E, the mutant returns the live timestamp_ms[7:0] instead of the frozen fault_time[7:0]. The two differ whenever the counter has moved on since the fault, and rd_first can start a read at any address (lines 282-286).
+- designer's decision (step 188): **gap** - Real behavioural difference judged plausible, high confidence: a read starting at the fault-record timestamp low byte would return the live millisecond counter instead of the frozen episode time. A test and checker are still to be written.
 
 ### `reg_file.570.AIM.269` - WRITE_KEY readback also reports set when only the host disable is armed
 
@@ -892,6 +893,8 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 184 | 2026-12-07 23:02 | 71123fb | designer's decision: equivalent | reg_file.571.AIM.413 - The DISABLE_KEY (0x40) readback differs only while disable_armed is set. disable_armed rises one clock after the 0x40 write strobe, by which time spi_slave has already stepped the address to 0x41, and the key is spent by the CONTROL write at 0x41 or cleared when the frame ends (integrity_OK, txn_abort), arm-expiry or reset. A read starts a new frame, so addr is never 0x40 while disable_armed is high in the integrated design; with disable_armed low the readback is 0x00 either way. Same reasoning as the earlier reg_file.571 decisions. |
 | 185 | 2026-12-07 23:07 | 902c062 | AI wrote mutants (claude-opus-5-5) | asked 40, proposed 6, accepted 6, rejected 0; `ai_runs/2026-12-07_write_mutants_7` |
 | 186 | 2026-12-07 23:29 | d0bb6d9 | mutation run - ids reg_file.922.AIM.414,reg_file.541.AIM.415,reg_file.804.AIM.416,reg_file.560.AIM.417,reg_file.369.AIM.418,reg_file.642.AIM.419 | 6 mutants: 5 killed, 1 survived; score 83.3% |
+| 187 | 2026-12-07 23:33 | c31e881 | AI judged survivors (claude-sonnet-5-5) | 1 judged, 0 called equivalent with high confidence; `ai_runs/2026-12-07_judge_survivors_3` |
+| 188 | 2026-12-07 23:33 | c31e881 | designer's decision: gap | reg_file.560.AIM.417 - Real behavioural difference judged plausible, high confidence: a read starting at the fault-record timestamp low byte would return the live millisecond counter instead of the frozen episode time. A test and checker are still to be written. |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
