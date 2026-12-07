@@ -1,0 +1,59 @@
+[
+ {
+  "group": 1,
+  "missing": "key arming and CONTROL/SCRATCH sequencing within one transaction untested: wrong keys close to the right value, a key combined with other writes, expiry on the same clock as a key or CONTROL write, aborted transactions, and several CONTROL or SCRATCH writes in one transaction",
+  "decision_run": 50,
+  "mutants": [
+   {
+    "id": "reg_file.947.AIM.338",
+    "operator": "AIM",
+    "description": "A second SCRATCH write in the same transaction is ignored, so the first staged value is committed instead of the last"
+   },
+   {
+    "id": "reg_file.948.AIM.285",
+    "operator": "AIM",
+    "description": "A SCRATCH write also drops an armed host disable, so the key is consumed by an unrelated write"
+   },
+   {
+    "id": "reg_file.948.AIM.286",
+    "operator": "AIM",
+    "description": "A SCRATCH write also drops the armed threshold unlock, so the write-access key is consumed by an unrelated write"
+   },
+   {
+    "id": "reg_file.948.AIM.252",
+    "operator": "AIM",
+    "description": "A SCRATCH write also cancels a pending CONTROL enable/disable intent staged earlier in the same transaction"
+   },
+   {
+    "id": "reg_file.951.AIM.107",
+    "operator": "AIM",
+    "description": "Writing DISABLE_KEY also drops an armed threshold unlock"
+   },
+   {
+    "id": "reg_file.951.AIM.110",
+    "operator": "AIM",
+    "description": "The disable key is matched on its upper nibble only"
+   },
+   {
+    "id": "reg_file.951.AIM.120",
+    "operator": "AIM",
+    "description": "Writing DISABLE_KEY restarts the shared arm-expiry timer"
+   },
+   {
+    "id": "reg_file.951.AIM.140",
+    "operator": "AIM",
+    "description": "The disable key can only be armed while the converter is enabled"
+   },
+   {
+    "id": "reg_file.951.AIM.17",
+    "operator": "AIM",
+    "description": "A wrong key written to DISABLE_KEY no longer disarms an already armed disable"
+   },
+   {
+    "id": "reg_file.951.AIM.196",
+    "operator": "AIM",
+    "description": "The disable key cannot be armed while a CONTROL enable/disable change is already pending in the same transaction"
+   }
+  ]
+ }
+]
