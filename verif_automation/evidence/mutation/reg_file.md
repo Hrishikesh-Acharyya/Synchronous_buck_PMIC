@@ -7,12 +7,12 @@
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | mechanical | 1174 | 853 | 229 | 11 | 0 | 81 | 0 | 0 | 93.1% |
-| AI-written | 368 | 350 | 0 | 0 | 0 | 18 | 0 | 0 | 95.1% |
-| all | 1542 | 1203 | 229 | 11 | 0 | 99 | 0 | 0 | 93.6% |
+| AI-written | 368 | 354 | 0 | 0 | 0 | 14 | 0 | 0 | 96.2% |
+| all | 1542 | 1207 | 229 | 11 | 0 | 95 | 0 | 0 | 93.8% |
 
-Survivors: 99 - 77 decided equivalent, 0 accepted, 22 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 98.5%.
+Survivors: 95 - 77 decided equivalent, 0 accepted, 18 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 98.8%.
 
-## Survivors (99)
+## Survivors (95)
 
 ### `reg_file.260.AIM.316` - The fault record is not cleared when 0x20 is the first byte of its read transaction, so a one-byte read of 0x20 alone no longer clears it
 
@@ -518,34 +518,6 @@ Survivors: 99 - 77 decided equivalent, 0 accepted, 22 a gap still to close, **0 
 - AI judgement (step 36): **plausible**, medium confidence - If wr_en coincides with txn_abort/integrity_OK, the dirty clear at 638 is skipped and the write at 642 proceeds, so stale dirty bits survive into the next transaction.
 - designer's decision (step 46): **gap** - threshold staging and commit not checked per register: a transaction writing one threshold alone, bytes 1 or 2 of a multi-byte register alone, keyless or unchanged write-backs, a value that clamps to the live one, a change in the top byte only outside S_OFF, and a write strobe on the end-of-transaction clock
 
-### `reg_file.742.AIM.76` - The hiccup_base completeness check ignores byte 0 (HICCUP_0), so only the upper two bytes need to be written
-
-- before: `always_comb hiccup_all = &temp_dirty[6:4];`
-- after: `always_comb hiccup_all = &temp_dirty[6:5];`
-- AI judgement (step 36): **plausible**, high confidence - hiccup_all ignoring dirty[4] lets a write of only bytes 1 and 2 commit hiccup_base instead of being rejected at 804.
-- designer's decision (step 46): **gap** - threshold staging and commit not checked per register: a transaction writing one threshold alone, bytes 1 or 2 of a multi-byte register alone, keyless or unchanged write-backs, a value that clamps to the live one, a change in the top byte only outside S_OFF, and a write strobe on the end-of-transaction clock
-
-### `reg_file.743.AIM.112` - hiccup_any does not see a write to HICCUP_2 on its own
-
-- before: `always_comb hiccup_any = |temp_dirty[6:4];`
-- after: `always_comb hiccup_any = |temp_dirty[5:4];`
-- AI judgement (step 36): **plausible**, high confidence - A lone HICCUP_2 write no longer sets hiccup_any, so it is not rejected as partial (804) and write_rejected/commit behaviour changes.
-- designer's decision (step 46): **gap** - threshold staging and commit not checked per register: a transaction writing one threshold alone, bytes 1 or 2 of a multi-byte register alone, keyless or unchanged write-backs, a value that clamps to the live one, a change in the top byte only outside S_OFF, and a write strobe on the end-of-transaction clock
-
-### `reg_file.744.AIM.46` - CLEAN_RUN completeness check ignores byte 0, so only the upper two bytes need to be written
-
-- before: `always_comb clean_all  = &temp_dirty[10:8];`
-- after: `always_comb clean_all  = &temp_dirty[10:9];`
-- AI judgement (step 36): **plausible**, high confidence - clean_all ignoring dirty[8] lets a two-byte clean_run write commit rather than be rejected at 805.
-- designer's decision (step 46): **gap** - threshold staging and commit not checked per register: a transaction writing one threshold alone, bytes 1 or 2 of a multi-byte register alone, keyless or unchanged write-backs, a value that clamps to the live one, a change in the top byte only outside S_OFF, and a write strobe on the end-of-transaction clock
-
-### `reg_file.745.AIM.113` - clean_any does not see a write to CLEAN_RUN_2 on its own
-
-- before: `always_comb clean_any  = |temp_dirty[10:8];`
-- after: `always_comb clean_any  = |temp_dirty[9:8];`
-- AI judgement (step 36): **plausible**, high confidence - A lone CLEAN_RUN_2 write no longer counts as clean_any, so the partial-write rejection at 805 is bypassed.
-- designer's decision (step 46): **gap** - threshold staging and commit not checked per register: a transaction writing one threshold alone, bytes 1 or 2 of a multi-byte register alone, keyless or unchanged write-backs, a value that clamps to the live one, a change in the top byte only outside S_OFF, and a write strobe on the end-of-transaction clock
-
 ### `reg_file.781.SIB.2` - hiccup_any -> hiccup_all
 
 - before: `|| (hiccup_any    && (temp_hiccup_full != 24'(hiccup_base)))`
@@ -881,6 +853,10 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 152 | 2026-12-07 14:06 | 622b489 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-07_135858_close_gaps: killed reg_file.1013.AIM.327, reg_file.1013.AIM.342, reg_file.1013.AIM.73; still alive none |
 | 153 | 2026-12-07 14:06 | 622b489 + | designer promoted the new checkers | scratch run 2026-12-07_135858_close_gaps: sva/telemetry/reg_file_sva.sv, tb/telemetry/host_if/test_host_if.py |
 | 154 | 2026-12-07 14:11 | 622b489 + | mutation run - ids reg_file.1013.AIM.327,reg_file.1013.AIM.342,reg_file.1013.AIM.73 | 3 mutants: 3 killed; score 100.0% |
+| 155 | 2026-12-07 16:13 | 7628810 | AI wrote checkers for the gaps (claude-opus-5-5) | scratch run 2026-12-07_160410_close_gaps: 2 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-07_close_gaps_10` |
+| 156 | 2026-12-07 16:30 | 7628810 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-07_160410_close_gaps: killed reg_file.742.AIM.76, reg_file.743.AIM.112, reg_file.744.AIM.46, reg_file.745.AIM.113; still alive reg_file.260.AIM.316, reg_file.570.AIM.269, reg_file.571.CID.1, reg_file.571.SDL.1, reg_file.571.STK.1, reg_file.571.CCS.1, reg_file.636.AIM.226 |
+| 157 | 2026-12-07 16:30 | 7628810 + | designer promoted the new checkers | scratch run 2026-12-07_160410_close_gaps: tb/telemetry/host_if/test_host_if.py |
+| 158 | 2026-12-07 16:38 | 7628810 + | mutation run - ids reg_file.742.AIM.76,reg_file.743.AIM.112,reg_file.744.AIM.46,reg_file.745.AIM.113 | 4 mutants: 4 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -933,7 +909,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 43 | 2 | field | DUTY_COUNT and PREV_PERIOD telemetry sources swapped at their addresses | killed | telemetry_through_model, random_walk |
 | 44 | 2 | field | CYC_PER_STEP readback returns the staged temp register instead of the committed, clamped cycles_per_step | killed | thresholds_reset_defaults, scratch_through_model +6 |
 | 45 | 2 | missing_case | The 'a threshold was written' test ignores the TRIP_RUN dirty bit, so a TRIP_RUN-only transaction is neither committed nor flagged | killed | a_write_rejected_matches_decision, threshold_writes_through_model, control_writes_through_model +1 |
-| 46 | 2 | missing_case | CLEAN_RUN completeness check ignores byte 0, so only the upper two bytes need to be written | survived |  |
+| 46 | 2 | missing_case | CLEAN_RUN completeness check ignores byte 0, so only the upper two bytes need to be written | killed | a_multibyte_whole_or_nothing, a_write_rejected_matches_decision, multibyte_partial_without_byte_0 +1 |
 | 47 | 2 | boundary | An over-range hiccup base saturates to the minimum cool-down instead of the maximum | killed | threshold_writes_through_model, random_walk |
 | 48 | 2 | boundary | A MAX_STRIKES write of zero saturates to the default strike limit instead of 1 | killed | status_flags_in_long_writes, key_and_control_flags_third_pass +2 |
 | 49 | 2 | reset_init | cycles_per_step resets to the maximum ramp step length instead of the default | killed | a_reset_values, idle_bus_after_reset, read_identity_register +6 |
@@ -963,7 +939,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 73 | 3 | priority | A physical enable-switch rise also cancels a pending host CONTROL change instead of leaving it to commit | killed | a_switch_keeps_pending_control, switch_press_beside_pending_control, switch_press_with_veto_beside_pending_state |
 | 74 | 4 | boundary | An over-range TRIP_SS saturates to the run-window depth (WINDOW_RUN) instead of the soft-start depth (WINDOW_SS) | killed | threshold_writes_through_model, random_walk |
 | 75 | 4 | boundary | The TRIP_RUN clamp uses the deeper soft-start window as its limit instead of the run window | killed | a_thresholds_in_safe_range, threshold_writes_through_model, random_walk |
-| 76 | 4 | missing_case | The hiccup_base completeness check ignores byte 0 (HICCUP_0), so only the upper two bytes need to be written | survived |  |
+| 76 | 4 | missing_case | The hiccup_base completeness check ignores byte 0 (HICCUP_0), so only the upper two bytes need to be written | killed | a_multibyte_whole_or_nothing, a_write_rejected_matches_decision, multibyte_partial_without_byte_0 +1 |
 | 77 | 4 | missing_case | The clean_run_target completeness check ignores the top byte (CLEAN_RUN_2), so only two of three bytes need to be written | killed | a_multibyte_whole_or_nothing, a_write_rejected_matches_decision, random_walk +1 |
 | 78 | 4 | boundary | A zero CYC_PER_STEP write saturates to the default ramp step length instead of the minimum of 1 | killed | status_flags_in_long_writes, key_and_control_flags_third_pass +2 |
 | 79 | 4 | boundary | An over-range clean-run target saturates to the default length instead of the counter maximum | killed | threshold_writes_through_model |
@@ -999,8 +975,8 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 109 | 6 | missing_case | S_OFF-only registers (hiccup_base, cycles_per_step, clean_run_target) are also changeable during soft start | killed | a_off_only_registers, a_write_rejected_matches_decision, random_walk +1 |
 | 110 | 6 | boundary | The disable key is matched on its upper nibble only | killed | a_disable_key_rises_only_on_key, disable_key_value_nibbles |
 | 111 | 6 | boundary | The threshold unlock key is matched on its upper nibble only | killed | a_unlock_key_rises_only_on_key, a_wrong_write_key_relocks, near_miss_write_keys, wrong_write_key_relocks |
-| 112 | 6 | missing_case | hiccup_any does not see a write to HICCUP_2 on its own | survived |  |
-| 113 | 6 | missing_case | clean_any does not see a write to CLEAN_RUN_2 on its own | survived |  |
+| 112 | 6 | missing_case | hiccup_any does not see a write to HICCUP_2 on its own | killed | a_write_rejected_matches_decision, a_rejected_commit_changes_nothing, multibyte_partial_without_byte_0 |
+| 113 | 6 | missing_case | clean_any does not see a write to CLEAN_RUN_2 on its own | killed | a_write_rejected_matches_decision, a_rejected_commit_changes_nothing, multibyte_partial_without_byte_0 |
 | 114 | 6 | wrong_event | A pending CONTROL enable/disable is applied on txn_abort as well as on integrity_OK | killed | a_enable_falls_only_on_keyed_disable, a_enable_moves_known_ways, control_writes_through_model |
 | 115 | 6 | sequencing | Writing WRITE_KEY restarts the shared arm-expiry timer | killed | a_write_key_keeps_arm_timer, key_and_control_flags_third_pass, key_registers_read_with_write_key_armed +2 |
 | 116 | 6 | wrong_event | Watchdog proof-of-life is also taken from the start of a read transaction, not only from a CRC-validated write | killed | a_veto_mark_moves_only_on_write, watchdog_through_model, random_walk |
@@ -2274,7 +2250,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.735.VNG.1` | temp_clean_full inverted (was '{temp_clean_2, temp_clean_1, temp_clean_') | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.742.AIM.220` | hiccup_base completeness check looks at the CLEAN_RUN dirty bits instead of the HICCUP dirty bits | 35:killed | a_write_rejected_matches_decision, threshold_writes_through_model, random_walk |
 | `reg_file.742.AIM.37` | hiccup_base completeness check ignores the top byte (HICCUP_2), so only two of the three bytes need to be written | 35:killed | a_multibyte_whole_or_nothing, a_write_rejected_matches_decision, threshold_writes_through_model, random_walk +1 |
-| `reg_file.742.AIM.76` | The hiccup_base completeness check ignores byte 0 (HICCUP_0), so only the upper two bytes need to be written | 35:survived |  |
+| `reg_file.742.AIM.76` | The hiccup_base completeness check ignores byte 0 (HICCUP_0), so only the upper two bytes need to be written | 35:survived 158:killed | a_multibyte_whole_or_nothing, a_write_rejected_matches_decision, multibyte_partial_without_byte_0 +1 |
 | `reg_file.742.BSL.1` | temp_dirty[6:4] -> [5:3] | 35:killed | a_multibyte_whole_or_nothing, a_write_rejected_matches_decision, threshold_writes_through_model, random_walk +1 |
 | `reg_file.742.BSL.2` | temp_dirty[6:4] -> [7:5] | 35:killed | a_write_rejected_matches_decision, random_walk |
 | `reg_file.742.RDX.1` | reduction &temp_dirty -> \|temp_dirty | 35:killed | a_multibyte_whole_or_nothing, a_write_rejected_matches_decision, threshold_writes_through_model, bank_writeback_while_running +2 |
@@ -2282,7 +2258,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.742.STK.1` | hiccup_all stuck at all-zeros (was '&temp_dirty[6:4]') | 35:killed | a_write_rejected_matches_decision, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.742.STK.2` | hiccup_all stuck at all-ones (was '&temp_dirty[6:4]') | 35:killed | a_multibyte_whole_or_nothing, a_write_rejected_matches_decision, threshold_writes_through_model, bank_writeback_while_running +2 |
 | `reg_file.742.VNG.1` | hiccup_all inverted (was '&temp_dirty[6:4]') | 35:killed | a_write_rejected_matches_decision, threshold_writes_through_model, bank_writeback_while_running +1 |
-| `reg_file.743.AIM.112` | hiccup_any does not see a write to HICCUP_2 on its own | 35:survived |  |
+| `reg_file.743.AIM.112` | hiccup_any does not see a write to HICCUP_2 on its own | 35:survived 158:killed | a_write_rejected_matches_decision, a_rejected_commit_changes_nothing, multibyte_partial_without_byte_0 |
 | `reg_file.743.BSL.1` | temp_dirty[6:4] -> [5:3] | 35:killed | a_write_rejected_matches_decision, threshold_writes_through_model, random_walk |
 | `reg_file.743.BSL.2` | temp_dirty[6:4] -> [7:5] | 35:killed | a_write_rejected_matches_decision, a_rejected_commit_changes_nothing, bank_writeback_while_running, random_walk |
 | `reg_file.743.RDX.1` | reduction \|temp_dirty -> &temp_dirty | 35:killed | a_write_rejected_matches_decision, a_rejected_commit_changes_nothing, threshold_writes_through_model, bank_writeback_while_running +1 |
@@ -2291,7 +2267,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.743.STK.2` | hiccup_any stuck at all-ones (was '\|temp_dirty[6:4]') | 35:killed | a_write_rejected_matches_decision, threshold_writes_through_model, random_walk |
 | `reg_file.743.VNG.1` | hiccup_any inverted (was '\|temp_dirty[6:4]') | 35:killed | a_write_rejected_matches_decision, a_rejected_commit_changes_nothing, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.744.AIM.221` | clean_run_target completeness check looks at the HICCUP dirty bits instead of the CLEAN_RUN dirty bits | 35:killed | a_write_rejected_matches_decision, a_rejected_commit_changes_nothing, random_walk +1 |
-| `reg_file.744.AIM.46` | CLEAN_RUN completeness check ignores byte 0, so only the upper two bytes need to be written | 35:survived |  |
+| `reg_file.744.AIM.46` | CLEAN_RUN completeness check ignores byte 0, so only the upper two bytes need to be written | 35:survived 158:killed | a_multibyte_whole_or_nothing, a_write_rejected_matches_decision, multibyte_partial_without_byte_0 +1 |
 | `reg_file.744.AIM.77` | The clean_run_target completeness check ignores the top byte (CLEAN_RUN_2), so only two of three bytes need to be written | 35:killed | a_multibyte_whole_or_nothing, a_write_rejected_matches_decision, random_walk +1 |
 | `reg_file.744.BSL.1` | temp_dirty[10:8] -> [11:9] | 35:lint | make lint: SELRANGE |
 | `reg_file.744.BSL.2` | temp_dirty[10:8] -> [9:7] | 35:killed | a_multibyte_whole_or_nothing, a_write_rejected_matches_decision, random_walk +1 |
@@ -2300,7 +2276,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.744.STK.1` | clean_all stuck at all-zeros (was '&temp_dirty[10:8]') | 35:killed | a_write_rejected_matches_decision, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.744.STK.2` | clean_all stuck at all-ones (was '&temp_dirty[10:8]') | 35:killed | a_write_rejected_matches_decision, a_rejected_commit_changes_nothing, random_walk +1 |
 | `reg_file.744.VNG.1` | clean_all inverted (was '&temp_dirty[10:8]') | 35:killed | a_write_rejected_matches_decision, a_rejected_commit_changes_nothing, threshold_writes_through_model, bank_writeback_while_running +2 |
-| `reg_file.745.AIM.113` | clean_any does not see a write to CLEAN_RUN_2 on its own | 35:survived |  |
+| `reg_file.745.AIM.113` | clean_any does not see a write to CLEAN_RUN_2 on its own | 35:survived 158:killed | a_write_rejected_matches_decision, a_rejected_commit_changes_nothing, multibyte_partial_without_byte_0 |
 | `reg_file.745.BSL.1` | temp_dirty[10:8] -> [11:9] | 35:lint | make lint: SELRANGE |
 | `reg_file.745.BSL.2` | temp_dirty[10:8] -> [9:7] | 35:killed | a_write_rejected_matches_decision, threshold_writes_through_model, random_walk |
 | `reg_file.745.RDX.1` | reduction \|temp_dirty -> &temp_dirty | 35:killed | a_write_rejected_matches_decision, a_rejected_commit_changes_nothing, random_walk |
