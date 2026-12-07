@@ -4549,3 +4549,208 @@ async def disable_key_on_saturating_clock(dut):
     await ai_key_on_saturating_clock(dut, data, 113)
 
     await check_sva(dut, failures_before)
+
+
+# ------------------------------------------------------------------------------
+# AI-written tests, group 1 of the reg_file gap decisions (CONTROL values, the
+# order of CONTROL writes inside one transaction, the write key beside a pending
+# change, and a staged SCRATCH write meeting a key or CONTROL write). A burst
+# runs upward, so a write that must come AFTER a higher address is reached by
+# letting the 7-bit address wrap. Added below the earlier group 1 tests.
+# ------------------------------------------------------------------------------
+
+def ai_control_wrap_frame(first_value, second_value, first_key):
+
+    """
+    Purpose: The 130 data bytes of one write that starts at 0x40 and wraps: the
+             byte at 0x40 is the disable key (or 0x00 when first_key is False),
+             CONTROL gets first_value at once and second_value after the wrap
+             (byte 129 is 0x41 again). Everything between is 0x00.
+    """
+    data = [0x00] * 130
+    data[0]   = DISABLE_KEY if first_key else 0x00
+    data[1]   = first_value
+    data[129] = second_value
+    return data
+
+
+@cocotb.test()
+async def control_value_bits(dut):
+
+    """
+    Purpose: Closes gap group 1 (a CONTROL write is an enable request when bit
+             0 is set and a disable request, under the disable key, when it is
+             clear - whatever the other bits are). Rows, each checked by the
+             scoreboard and, for the converter, by hand:
+               - enabled, CONTROL = 0x02 and 0xFE with no key: ignored
+               - enabled, key + 0x02: a disable, the converter goes off
+               - held off, 0x02 and 0xFE with no key: still off
+               - held off, key + 0x02 and key + 0xFE: still off
+               - held off, 0x03: on; off again by key + 0x00; 0xFF: on
+             a_control_enable_write_pends, a_control_disable_write_keyed and
+             a_control_clear_bit_ignored_without_key see the same faults on
+             the clock after the write.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    async def row(description, address, data, expected_enable):
+        await ai_sequence_row(dut, model, description, address, data)
+        spi_enable_level = int(dut.spi_enable.value)
+        assert spi_enable_level == expected_enable, \
+            f"{description}: spi_enable = {spi_enable_level}, expected {expected_enable}"
+
+    await row("enabled, 0x02 no key",       ADDR_CONTROL,     [0x02],              1)
+    await row("enabled, 0xFE no key",       ADDR_CONTROL,     [0xFE],              1)
+    await row("enabled, key + 0x02",        ADDR_DISABLE_KEY, [DISABLE_KEY, 0x02], 0)
+    await row("off, 0x02 no key",           ADDR_CONTROL,     [0x02],              0)
+    await row("off, 0xFE no key",           ADDR_CONTROL,     [0xFE],              0)
+    await row("off, key + 0x02",            ADDR_DISABLE_KEY, [DISABLE_KEY, 0x02], 0)
+    await row("off, key + 0xFE",            ADDR_DISABLE_KEY, [DISABLE_KEY, 0xFE], 0)
+    await row("off, 0x03 enables",          ADDR_CONTROL,     [0x03],              1)
+    await row("on, key + 0x00 disables",    ADDR_DISABLE_KEY, [DISABLE_KEY, 0x00], 0)
+    await row("off, 0xFF enables",          ADDR_CONTROL,     [0xFF],              1)
+
+    await check_sva(dut, failures_before)
+
+
+@cocotb.test()
+async def control_writes_order_in_one_transaction(dut):
+
+    """
+    Purpose: Closes gap group 1 (several CONTROL writes in one transaction: the
+             LATER one stands, and an enable spends the disable key). Each burst
+             starts at the disable key 0x40 and writes CONTROL again after a
+             full wrap:
+               - key, disable, then enable: the enable wins, the converter ends
+                 on (a first intent that stands switches it off)
+               - the same from the held-off state
+               - key, enable, then a plain disable: the enable spent the key,
+                 so the later disable is ignored and the converter stays on
+                 (a key kept by the enable switches it off)
+             The scoreboard compares every register after each row.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    async def row(description, data, expected_enable):
+        await ai_sequence_row(dut, model, description, ADDR_DISABLE_KEY, data)
+        spi_enable_level = int(dut.spi_enable.value)
+        assert spi_enable_level == expected_enable, \
+            f"{description}: spi_enable = {spi_enable_level}, expected {expected_enable}"
+
+    await row("on: key, disable, then enable",   ai_control_wrap_frame(0x00, 0x01, True), 1)
+    await row("hold off",                        [DISABLE_KEY, 0x00],                     0)
+    await row("off: key, disable, then enable",  ai_control_wrap_frame(0x00, 0x01, True), 1)
+    await row("on: key, enable, then plain disable",
+                                                 ai_control_wrap_frame(0x01, 0x00, True), 1)
+    await row("hold off",                        [DISABLE_KEY, 0x00],                     0)
+    await row("off: key, enable, then plain disable",
+                                                 ai_control_wrap_frame(0x01, 0x00, True), 1)
+
+    await check_sva(dut, failures_before)
+
+
+@cocotb.test()
+async def write_key_beside_pending_control(dut):
+
+    """
+    Purpose: Closes gap group 1 (the write key is taken when a CONTROL change is
+             already pending in the same transaction). Two bursts, each with
+             CONTROL first, the write key at 0x4F after it and a changed
+             trip_run and trip_ss:
+               - CONTROL = enable at 0x41
+               - the disable key at 0x40 and CONTROL = disable at 0x41
+             Both banks must be accepted, and the CONTROL change commits with
+             them. a_write_key_arms sees the key refused at the next clock.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    set_sup_state(dut, model, SUP_S_OFF)
+
+    enable_frame = ai_span_frame(ADDR_CONTROL, ADDR_TRIP_RUN + 1,
+                                 {ADDR_CONTROL: 0x01, ADDR_WRITE_KEY: WRITE_KEY,
+                                  ADDR_TRIP_RUN: 9, ADDR_TRIP_RUN + 1: 20})
+    await ai_threshold_row(dut, model, "enable pending, then the write key", SUP_S_OFF,
+                           ADDR_CONTROL, enable_frame, "accepted")
+
+    disable_frame = ai_span_frame(ADDR_DISABLE_KEY, ADDR_TRIP_RUN + 1,
+                                  {ADDR_DISABLE_KEY: DISABLE_KEY, ADDR_CONTROL: 0x00,
+                                   ADDR_WRITE_KEY: WRITE_KEY,
+                                   ADDR_TRIP_RUN: 7, ADDR_TRIP_RUN + 1: 22})
+    await ai_threshold_row(dut, model, "disable pending, then the write key", SUP_S_OFF,
+                           ADDR_DISABLE_KEY, disable_frame, "accepted")
+    spi_enable_level = int(dut.spi_enable.value)
+    assert spi_enable_level == 0, "the pending disable was not committed with the bank"
+
+    await ai_sequence_row(dut, model, "enable", ADDR_CONTROL, [0x01])
+
+    await check_sva(dut, failures_before)
+
+
+@cocotb.test()
+async def write_key_survives_control_write(dut):
+
+    """
+    Purpose: Closes gap group 1 (a CONTROL write leaves the write key armed).
+             Bursts from the write key at 0x4F: the key, a changed trip_run and
+             trip_ss, then after the wrap CONTROL at 0x41 and one more byte, so
+             the CONTROL write is strobed with the key still to be used at the
+             commit. CONTROL = enable (0x01), then a plain 0x00 (ignored). The
+             bank must be accepted both times; a key dropped by the CONTROL
+             write refuses it. a_control_write_keeps_write_key sees the drop.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    for control_value, trip_run in [(0x01, 9), (0x00, 10)]:
+        values = {ADDR_WRITE_KEY: WRITE_KEY, ADDR_CONTROL: control_value,
+                  ADDR_TRIP_RUN: trip_run, ADDR_TRIP_RUN + 1: 20}
+        data = ai_span_frame(ADDR_WRITE_KEY, ADDR_CONTROL + 1, values)
+        await ai_threshold_row(dut, model, f"write key, bank, CONTROL = {control_value:#04x}", SUP_S_OFF,
+                               ADDR_WRITE_KEY, data, "accepted")
+        assert model.thresholds["trip_run"] == trip_run, "the model did not accept the bank"
+
+    await check_sva(dut, failures_before)
+
+
+@cocotb.test()
+async def scratch_staged_before_key_and_control(dut):
+
+    """
+    Purpose: Closes gap group 1 (a SCRATCH write staged earlier in the
+             transaction survives a later write to the write key, to CONTROL
+             or to the host disable key). Four bursts from SCRATCH at 0x03,
+             each with its own value:
+               - on to the write key at 0x4F and a changed trip_run: SCRATCH
+                 and the bank are both committed
+               - on to CONTROL at 0x41 = enable
+               - on to CONTROL at 0x41 = 0x00, ignored
+               - on to the host disable key at 0x40, a wrong value
+             The scoreboard reads SCRATCH back after each row;
+             a_scratch_survives_key_and_control_writes sees the staged write
+             dropped on the clock after the later write.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    set_sup_state(dut, model, SUP_S_OFF)
+
+    to_key = ai_span_frame(ADDR_SCRATCH, ADDR_TRIP_RUN,
+                           {ADDR_SCRATCH: 0x5A, ADDR_WRITE_KEY: WRITE_KEY, ADDR_TRIP_RUN: 9})
+    await ai_threshold_row(dut, model, "SCRATCH, then the write key", SUP_S_OFF,
+                           ADDR_SCRATCH, to_key, "accepted")
+    assert model.scratch == 0x5A, "the model did not take SCRATCH"
+
+    to_enable = ai_span_frame(ADDR_SCRATCH, ADDR_CONTROL, {ADDR_SCRATCH: 0xA5, ADDR_CONTROL: 0x01})
+    await ai_sequence_row(dut, model, "SCRATCH, then CONTROL = enable", ADDR_SCRATCH, to_enable)
+
+    to_clear = ai_span_frame(ADDR_SCRATCH, ADDR_CONTROL, {ADDR_SCRATCH: 0x3C, ADDR_CONTROL: 0x00})
+    await ai_sequence_row(dut, model, "SCRATCH, then CONTROL = 0x00", ADDR_SCRATCH, to_clear)
+
+    to_disable_key = ai_span_frame(ADDR_SCRATCH, ADDR_DISABLE_KEY, {ADDR_SCRATCH: 0xC3, ADDR_DISABLE_KEY: 0x12})
+    await ai_sequence_row(dut, model, "SCRATCH, then a wrong disable key", ADDR_SCRATCH, to_disable_key)
+    assert model.scratch == 0xC3, "the model did not take SCRATCH"
+
+    await check_sva(dut, failures_before)
