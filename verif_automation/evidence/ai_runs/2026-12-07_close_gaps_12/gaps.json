@@ -1,0 +1,19 @@
+[
+ {
+  "group": 1,
+  "missing": "Real behavioural differences judged plausible, high confidence: a staged write-back value that differs from the live one only in the bits the mutant ignores is wrongly treated as a write-back. A test and checker are still to be written.",
+  "decision_run": 172,
+  "mutants": [
+   {
+    "id": "reg_file.780.AIM.380",
+    "operator": "AIM",
+    "description": "The cycles_per_step write-back test ignores bit 7 of the staged byte, so a value that differs from the live one only in bit 7 counts as a write-back"
+   },
+   {
+    "id": "reg_file.781.AIM.379",
+    "operator": "AIM",
+    "description": "The hiccup_base write-back test compares only the staged bits that fit in the register, so a staged value that differs from the live one only above bit HICCUP_BASE_W-1 counts as a write-back"
+   }
+  ]
+ }
+]

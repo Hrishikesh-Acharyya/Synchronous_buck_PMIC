@@ -7,12 +7,12 @@
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | mechanical | 1174 | 854 | 229 | 11 | 0 | 80 | 0 | 0 | 93.2% |
-| AI-written | 384 | 370 | 0 | 0 | 0 | 14 | 0 | 0 | 96.4% |
-| all | 1558 | 1224 | 229 | 11 | 0 | 94 | 0 | 0 | 94.0% |
+| AI-written | 384 | 372 | 0 | 0 | 0 | 12 | 0 | 0 | 96.9% |
+| all | 1558 | 1226 | 229 | 11 | 0 | 92 | 0 | 0 | 94.1% |
 
-Survivors: 94 - 87 decided equivalent, 5 accepted, 2 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 99.9%.
+Survivors: 92 - 87 decided equivalent, 5 accepted, 0 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 100.0%.
 
-## Survivors (94)
+## Survivors (92)
 
 ### `reg_file.260.AIM.316` - The fault record is not cleared when 0x20 is the first byte of its read transaction, so a one-byte read of 0x20 alone no longer clears it
 
@@ -525,20 +525,6 @@ Survivors: 94 - 87 decided equivalent, 5 accepted, 2 a gap still to close, **0 n
 - designer's decision (step 46): **gap** - threshold staging and commit not checked per register: a transaction writing one threshold alone, bytes 1 or 2 of a multi-byte register alone, keyless or unchanged write-backs, a value that clamps to the live one, a change in the top byte only outside S_OFF, and a write strobe on the end-of-transaction clock
 - designer's decision (step 166): **accepted** - Each needs a write strobe (wr_en) on the same clock as integrity_OK or txn_abort. spi_slave ends a frame at least one filtered SCK half-period after its last strobe, so the only coincidence is an SCK edge landing on the SCK-timeout clock (stall of 70-80 clocks). There spi_slave's own a_dead_entered_at_boundary already disagrees with the RTL, so a test would fail on the unmodified design. Left for the designer to settle the spi_slave boundary behaviour or for a reg_file-level bench; the existing assertions (a_dirty_is_what_was_written, a_no_state_survives_transaction) would catch all five if the clock were driven.
 
-### `reg_file.780.AIM.380` - The cycles_per_step write-back test ignores bit 7 of the staged byte, so a value that differs from the live one only in bit 7 counts as a write-back
-
-- before: `off_change = (temp_dirty[7] && (temp_cyc_step    != 8'(cycles_per_step)))`
-- after: `off_change = (temp_dirty[7] && (temp_cyc_step[CYC_STEP_W-1:0] != cycles_per_step))`
-- AI judgement (step 171): **plausible**, high confidence - CYC_STEP_W is clog2(65)=7, so the mutant at line 780 drops bit 7 of temp_cyc_step. A raw value like 0x90 with live 16 is now seen as a write-back and accepted outside S_OFF (committed at line 872 as clamp 64), whereas the original rejects it.
-- designer's decision (step 172): **gap** - Real behavioural differences judged plausible, high confidence: a staged write-back value that differs from the live one only in the bits the mutant ignores is wrongly treated as a write-back. A test and checker are still to be written.
-
-### `reg_file.781.AIM.379` - The hiccup_base write-back test compares only the staged bits that fit in the register, so a staged value that differs from the live one only above bit HICCUP_BASE_W-1 counts as a write-back
-
-- before: `|| (hiccup_any    && (temp_hiccup_full != 24'(hiccup_base)))`
-- after: `|| (hiccup_any    && (temp_hiccup_full[HICCUP_BASE_W-1:0] != hiccup_base))`
-- AI judgement (step 171): **plausible**, high confidence - HICCUP_BASE_W is clog2(1,000,001)=20, so the mutant at line 781 ignores temp_hiccup_full[23:20]. A staged value differing only in those bits counts as a write-back and is committed (clamped, line 873) outside S_OFF, where the original would reject it.
-- designer's decision (step 172): **gap** - Real behavioural differences judged plausible, high confidence: a staged write-back value that differs from the live one only in the bits the mutant ignores is wrongly treated as a write-back. A test and checker are still to be written.
-
 ### `reg_file.781.SIB.2` - hiccup_any -> hiccup_all
 
 - before: `|| (hiccup_any    && (temp_hiccup_full != 24'(hiccup_base)))`
@@ -879,6 +865,10 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 170 | 2026-12-07 20:53 | 96f6a7d | mutation run - ids reg_file.490.AIM.376,reg_file.457.AIM.377,reg_file.473.AIM.378,reg_file.781.AIM.379,reg_file.780.AIM.380,reg_file.872.AIM.381,reg_file.873.AIM.382,reg_file.874.AIM.383,reg_file.952.AIM.384 | 9 mutants: 7 killed, 2 survived; score 77.8% |
 | 171 | 2026-12-07 20:53 | 96f6a7d | AI judged survivors (claude-sonnet-5-5) | 2 judged, 0 called equivalent with high confidence; `ai_runs/2026-12-07_judge_survivors` |
 | 172 | 2026-12-07 20:53 | 96f6a7d | designer's decision: gap | reg_file.780.AIM.380, reg_file.781.AIM.379 - Real behavioural differences judged plausible, high confidence: a staged write-back value that differs from the live one only in the bits the mutant ignores is wrongly treated as a write-back. A test and checker are still to be written. |
+| 173 | 2026-12-07 20:58 | 7fdd22e | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-07_205356_close_gaps: 1 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-07_close_gaps_12` |
+| 174 | 2026-12-07 21:02 | 7fdd22e | gap mutants run against the new checkers (scratch) | scratch run 2026-12-07_205356_close_gaps: killed reg_file.780.AIM.380, reg_file.781.AIM.379; still alive none |
+| 175 | 2026-12-07 21:02 | 7fdd22e + | designer promoted the new checkers | scratch run 2026-12-07_205356_close_gaps: tb/telemetry/host_if/test_host_if.py |
+| 176 | 2026-12-07 21:10 | 7fdd22e + | mutation run - ids reg_file.780.AIM.380,reg_file.781.AIM.379 | 2 mutants: 2 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -1264,8 +1254,8 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 376 | 169 | boundary | The hiccup upper clamp tests only the bits that fit in hiccup_base, so a staged value with bits above HICCUP_BASE_W set wraps instead of saturating to the maximum cool-down | killed | random_walk |
 | 377 | 169 | boundary | The MAX_ON upper clamp tests the byte truncated to the ON_TIME_W register width, so a write with bit 7 set wraps instead of saturating to the safe duty ceiling | killed | random_walk |
 | 378 | 169 | boundary | The CYC_PER_STEP upper clamp tests the byte truncated to the register width, so a write with bit 7 set wraps instead of saturating to the maximum step length | killed | random_walk |
-| 379 | 169 | field | The hiccup_base write-back test compares only the staged bits that fit in the register, so a staged value that differs from the live one only above bit HICCUP_BASE_W-1 counts as a write-back | survived |  |
-| 380 | 169 | field | The cycles_per_step write-back test ignores bit 7 of the staged byte, so a value that differs from the live one only in bit 7 counts as a write-back | survived |  |
+| 379 | 169 | field | The hiccup_base write-back test compares only the staged bits that fit in the register, so a staged value that differs from the live one only above bit HICCUP_BASE_W-1 counts as a write-back | killed | a_off_only_registers, a_write_rejected_matches_decision, writeback_differs_in_unheld_bits +1 |
+| 380 | 169 | field | The cycles_per_step write-back test ignores bit 7 of the staged byte, so a value that differs from the live one only in bit 7 counts as a write-back | killed | a_off_only_registers, a_write_rejected_matches_decision, writeback_differs_in_unheld_bits +1 |
 | 381 | 169 | other | CYC_PER_STEP is committed straight from the staged byte, without the ramp-step clamp | killed | a_thresholds_in_safe_range, threshold_writes_through_model, random_walk +5 |
 | 382 | 169 | other | hiccup_base is committed straight from the three staged bytes, without the cool-down clamp | killed | a_thresholds_in_safe_range, threshold_writes_through_model, random_walk +6 |
 | 383 | 169 | other | clean_run_target is committed straight from the three staged bytes, without the clean-run clamp | killed | a_clean_run_clamped, a_thresholds_in_safe_range, random_walk, status_flags_in_long_writes +6 |
@@ -2346,7 +2336,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.780.AIM.105` | The cycles_per_step change test also runs whenever a hiccup_base byte is written, comparing a stale cyc_step temp | 35:killed | a_write_rejected_matches_decision, random_walk |
 | `reg_file.780.AIM.232` | The cycles_per_step change test is qualified by the MAX_ON dirty bit instead of the CYC_PER_STEP dirty bit | 35:killed | a_write_rejected_matches_decision, threshold_writes_through_model, random_walk |
 | `reg_file.780.AIM.267` | Write-back of an S_OFF-only register's present value is treated as a change, so any write to CYC_PER_STEP, HICCUP or CLEAN_RUN is refused outside S_OFF | 35:killed | a_write_rejected_matches_decision, bank_writeback_while_running, random_walk |
-| `reg_file.780.AIM.380` | The cycles_per_step write-back test ignores bit 7 of the staged byte, so a value that differs from the live one only in bit 7 counts as a write-back | 170:survived |  |
+| `reg_file.780.AIM.380` | The cycles_per_step write-back test ignores bit 7 of the staged byte, so a value that differs from the live one only in bit 7 counts as a write-back | 170:survived 176:killed | a_off_only_registers, a_write_rejected_matches_decision, writeback_differs_in_unheld_bits +1 |
 | `reg_file.780.AIM.65` | cycles_per_step write-back test compares against the default instead of the live register | 35:killed | a_write_rejected_matches_decision, bank_writeback_while_running, random_walk |
 | `reg_file.780.AIM.89` | off_change compares the clamped CYC_PER_STEP value with the live register instead of the raw staged value | 35:killed | a_write_rejected_matches_decision, bank_writeback_while_running |
 | `reg_file.780.BSL.1` | temp_dirty[7] -> [6] | 35:killed | a_write_rejected_matches_decision, random_walk |
@@ -2367,7 +2357,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.781.AIM.185` | The hiccup_base change test compares the staged value with the reset default instead of the live register | 35:killed | a_write_rejected_matches_decision, random_walk |
 | `reg_file.781.AIM.222` | off_change compares staged hiccup_base against the live clean_run_target instead of the live hiccup_base | 35:killed | a_write_rejected_matches_decision, bank_writeback_while_running, random_walk |
 | `reg_file.781.AIM.29` | off_change compares only the low two bytes of hiccup_base, ignoring the top byte | 35:survived 113:killed | a_off_only_registers, a_write_rejected_matches_decision, off_only_change_per_register +1 |
-| `reg_file.781.AIM.379` | The hiccup_base write-back test compares only the staged bits that fit in the register, so a staged value that differs from the live one only above bit HICCUP_BASE_W-1 counts as a write-back | 170:survived |  |
+| `reg_file.781.AIM.379` | The hiccup_base write-back test compares only the staged bits that fit in the register, so a staged value that differs from the live one only above bit HICCUP_BASE_W-1 counts as a write-back | 170:survived 176:killed | a_off_only_registers, a_write_rejected_matches_decision, writeback_differs_in_unheld_bits +1 |
 | `reg_file.781.AIM.90` | off_change compares the clamped hiccup_base with the live value instead of the raw staged bytes | 35:survived 113:killed | a_write_rejected_matches_decision, off_only_change_per_register |
 | `reg_file.781.CTD.1` | drop the term 'hiccup_any' | 35:killed | a_write_rejected_matches_decision, threshold_writes_through_model, random_walk |
 | `reg_file.781.CTD.2` | drop the term '(temp_hiccup_full != 24'(hiccup_base))' | 35:killed | a_write_rejected_matches_decision, bank_writeback_while_running, random_walk |

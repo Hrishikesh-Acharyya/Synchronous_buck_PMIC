@@ -5823,3 +5823,70 @@ async def off_only_acceptance_clears_refusal(dut):
             f"{description}: write_rejected = {rejected_level} after an accepted commit, expected 0"
 
     await check_sva(dut, failures_before)
+
+
+# ------------------------------------------------------------------------------
+# AI-written tests, group 1 of the reg_file gap decisions (write-back test over
+# the whole raw byte): outside S_OFF a keyed write of cycles_per_step or
+# hiccup_base is a write-back only when its raw staged bytes equal the live
+# register. A raw value that differs from the live one ONLY in bits the live
+# register cannot hold - bit 7 of the cycles_per_step byte, the bits above the
+# hiccup_base width - is still a change and is refused. Added below the earlier
+# group 1 tests.
+# ------------------------------------------------------------------------------
+
+@cocotb.test()
+async def writeback_differs_in_unheld_bits(dut):
+
+    """
+    Purpose: Closes gap group 1 (reg_file.780.AIM.380, reg_file.781.AIM.379:
+             a staged value that differs from the live one only in the bits a
+             write-back test ignores is treated as a write-back). Every row is
+             a keyed write from 0x4F outside S_OFF, built from the live bank
+             with ONE register changed in its upper bits only:
+               - cycles_per_step raw = live | 0x80 (the live value is below
+                 128, so only bit 7 differs)
+               - hiccup_base raw = live | 0x800000 and live | 0x100000 (only
+                 bits above the register width differ)
+               - the same three with the live value at the top of its range
+                 (written in S_OFF first), so the raw value clamps back to the
+                 live one: the change is still refused, and a gate that
+                 accepts it moves no register but clears write_rejected
+               - the bank written back unchanged, accepted
+             The model says "not_off" for each changed row. A gate that
+             accepts one commits the clamped raw value outside S_OFF (fails
+             a_off_only_registers; the scoreboard also disagrees), or, in the
+             clamp rows, fails a_write_rejected_matches_decision. The frame
+             is a full bank, so every byte of both registers is written.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    def frame(**changes):
+        return [WRITE_KEY] + ai_bank_bytes(model, **changes)
+
+    # (description, state, changes builder, verdict)
+    rows = [
+        ("running, cycles_per_step bit 7 only",
+         SUP_S_RUN, lambda: dict(cycles_per_step=model.thresholds["cycles_per_step"] | 0x80),   "not_off"),
+        ("running, hiccup_base bit 23 only",
+         SUP_S_RUN, lambda: dict(hiccup_base=model.thresholds["hiccup_base"] | 0x800000),       "not_off"),
+        ("running, hiccup_base bit 20 only",
+         SUP_S_RUN, lambda: dict(hiccup_base=model.thresholds["hiccup_base"] | 0x100000),       "not_off"),
+        ("off, both raised to the top of their range",
+         SUP_S_OFF, lambda: dict(hiccup_base=1000000, cycles_per_step=64),                      "accepted"),
+        ("running, cycles_per_step bit 7 only, live at the top",
+         SUP_S_RUN, lambda: dict(cycles_per_step=model.thresholds["cycles_per_step"] | 0x80),   "not_off"),
+        ("running, hiccup_base bit 23 only, live at the top",
+         SUP_S_RUN, lambda: dict(hiccup_base=model.thresholds["hiccup_base"] | 0x800000),       "not_off"),
+        ("running, hiccup_base bit 20 only, live at the top",
+         SUP_S_RUN, lambda: dict(hiccup_base=model.thresholds["hiccup_base"] | 0x100000),       "not_off"),
+        ("running, bank written back as read",
+         SUP_S_RUN, lambda: {},                                                                 "writeback"),
+    ]
+
+    for description, state, changes, wanted in rows:
+        await ai_threshold_row(dut, model, description, state, ADDR_WRITE_KEY,
+                               frame(**changes()), wanted)
+
+    await check_sva(dut, failures_before)
