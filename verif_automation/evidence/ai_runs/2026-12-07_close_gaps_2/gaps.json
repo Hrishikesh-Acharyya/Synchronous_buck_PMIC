@@ -1,0 +1,59 @@
+[
+ {
+  "group": 1,
+  "missing": "key arming and CONTROL/SCRATCH sequencing within one transaction untested: wrong keys close to the right value, a key combined with other writes, expiry on the same clock as a key or CONTROL write, aborted transactions, and several CONTROL or SCRATCH writes in one transaction",
+  "decision_run": 50,
+  "mutants": [
+   {
+    "id": "reg_file.920.AIM.346",
+    "operator": "AIM",
+    "description": "The arm-expiry timer counts only while the converter is enabled, so a key armed while spi_enable is low never times out"
+   },
+   {
+    "id": "reg_file.920.AIM.50",
+    "operator": "AIM",
+    "description": "The arm-expiry timer also runs while a CONTROL change is pending, though nothing is armed"
+   },
+   {
+    "id": "reg_file.920.CTD.1",
+    "operator": "CTD",
+    "description": "drop the term 'disable_armed'"
+   },
+   {
+    "id": "reg_file.920.SIB.1",
+    "operator": "SIB",
+    "description": "disable_armed -> unlock_armed"
+   },
+   {
+    "id": "reg_file.922.AIM.165",
+    "operator": "AIM",
+    "description": "The arm-expiry timer restarts on any write strobe, so bus activity keeps an armed key alive"
+   },
+   {
+    "id": "reg_file.926.AIM.135",
+    "operator": "AIM",
+    "description": "Arm-expiry timeout drops only the threshold unlock, leaving the host disable armed"
+   },
+   {
+    "id": "reg_file.927.AIM.179",
+    "operator": "AIM",
+    "description": "Arm-expiry timeout also discards a pending CONTROL enable/disable intent, which the expiry should not touch"
+   },
+   {
+    "id": "reg_file.927.AIM.199",
+    "operator": "AIM",
+    "description": "Arm-expiry timeout also discards a pending SCRATCH write, which the expiry should not touch"
+   },
+   {
+    "id": "reg_file.926.SDL.1",
+    "operator": "SDL",
+    "description": "delete 'disable_armed <= 0;'"
+   },
+   {
+    "id": "reg_file.926.SIB.1",
+    "operator": "SIB",
+    "description": "assigns to unlock_armed instead of disable_armed"
+   }
+  ]
+ }
+]
