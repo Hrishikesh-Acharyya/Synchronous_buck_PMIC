@@ -1989,6 +1989,145 @@ c_keyed_clean_without_hiccup:     cover property (@(posedge clk) disable iff (!r
 ////////////////////////////////////////////////////////////////////////////////
 */
 
+// Gap closure: groups 1 of the reg_file gap decisions (arm timer: counts while a key is armed, only then, and its lapse touches only the keys)
+
+// chk_arm_armed: either key is armed - the timer's only reason to run
+logic chk_arm_armed;
+
+// chk_arm_key_write: a write strobe to one of the three addresses that may
+//                    arm, re-arm or consume a key. The timer may legally
+//                    restart there; on any other write it must not.
+logic chk_arm_key_write;
+
+assign chk_arm_armed     = dut_disable_armed || dut_unlock_armed;
+assign chk_arm_key_write = wr_en && ((addr == ADDR_DISABLE_KEY) || (addr == ADDR_CONTROL)
+                                  || (addr == ADDR_WRITE_KEY));
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 1m (gap group 1, the timer runs
+         while a key is armed):
+         With either key armed on two clocks running, no end pulse, no write
+         strobe to a key address and the timer short of saturation, the timer
+         is exactly one higher on the next clock. So it counts whatever the
+         state of spi_enable (a key armed under the bus-silence veto must still
+         lapse), counts with the host disable key armed alone, and is not
+         restarted by a write strobe to any other address (bus activity must
+         not keep a key alive). Each cover needs one of those situations.
+*/
+
+property p_arm_timer_counts_while_armed;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && chk_arm_armed && $past(chk_arm_armed) && !(&dut_arm_timer)
+                  && !chk_arm_key_write && !integrity_OK && !txn_abort)
+        |=> (dut_arm_timer == ($past(dut_arm_timer) + ARM_TIMEOUT_W'(1)));
+
+endproperty
+
+a_arm_timer_counts_while_armed: assert property (p_arm_timer_counts_while_armed)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_arm_timer_counts_while_armed: arm timer went %0d -> %0d with a key armed (disable=%0b unlock=%0b spi_enable=%0b wr_en=%0b)",
+      $past(dut_arm_timer), dut_arm_timer, dut_disable_armed, dut_unlock_armed, spi_enable, wr_en));
+
+  end
+
+c_arm_counts_veto:         cover property (@(posedge clk) disable iff (!rst_n)
+                             chk_arm_armed && $past(chk_arm_armed) && !(&dut_arm_timer)
+                             && !chk_arm_key_write && !integrity_OK && !txn_abort && !spi_enable);
+c_arm_counts_disable_only: cover property (@(posedge clk) disable iff (!rst_n)
+                             dut_disable_armed && !dut_unlock_armed && $past(chk_arm_armed)
+                             && !(&dut_arm_timer) && !chk_arm_key_write && !integrity_OK && !txn_abort);
+c_arm_counts_other_write:  cover property (@(posedge clk) disable iff (!rst_n)
+                             dut_unlock_armed && $past(chk_arm_armed) && !(&dut_arm_timer)
+                             && wr_en && !chk_arm_key_write && !integrity_OK && !txn_abort);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 1n (gap group 1, the timer is
+         idle with nothing armed):
+         With no key armed on two clocks running, no end pulse and no write
+         strobe to a key address, the timer does not go up on the next clock.
+         A pending CONTROL change or SCRATCH write is not a key, and must not
+         start it. The cover needs a CONTROL change pending with nothing armed.
+*/
+
+property p_arm_timer_idle_without_key;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && !chk_arm_armed && !$past(chk_arm_armed)
+                  && !chk_arm_key_write && !integrity_OK && !txn_abort)
+        |=> (dut_arm_timer <= $past(dut_arm_timer));
+
+endproperty
+
+a_arm_timer_idle_without_key: assert property (p_arm_timer_idle_without_key)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_arm_timer_idle_without_key: arm timer went %0d -> %0d with no key armed (en_pending=%0b scratch_pending=%0b)",
+      $past(dut_arm_timer), dut_arm_timer, dut_en_pending, dut_scratch_pending));
+
+  end
+
+c_arm_idle_en_pending: cover property (@(posedge clk) disable iff (!rst_n)
+                         !chk_arm_armed && $past(!chk_arm_armed) && dut_en_pending
+                         && !chk_arm_key_write && !integrity_OK && !txn_abort);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 1o (gap group 1, a lapse takes
+         the keys and nothing else):
+         On a clock with a key armed, the timer saturated, no write strobe and
+         no end pulse, the next clock has BOTH keys disarmed (the host disable
+         key as well as the threshold key), and a pending CONTROL change (with
+         its value) and a pending SCRATCH write are exactly as they were: the
+         expiry of a key is no reason to drop the write the host is in the
+         middle of. The covers need a lapse with the host disable key armed,
+         with a CONTROL change pending and with a SCRATCH write pending.
+*/
+
+property p_arm_lapse_takes_only_keys;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && chk_arm_armed && (&dut_arm_timer) && !wr_en && !integrity_OK && !txn_abort)
+        |=> (!dut_disable_armed && !dut_unlock_armed
+             && (dut_en_pending == $past(dut_en_pending))
+             && (!$past(dut_en_pending) || (dut_en_pending_val == $past(dut_en_pending_val)))
+             && (dut_scratch_pending == $past(dut_scratch_pending)));
+
+endproperty
+
+a_arm_lapse_takes_only_keys: assert property (p_arm_lapse_takes_only_keys)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_arm_lapse_takes_only_keys: after a lapse armed=%0b/%0b (was %0b/%0b) en_pending %0b->%0b scratch_pending %0b->%0b",
+      dut_disable_armed, dut_unlock_armed, $past(dut_disable_armed), $past(dut_unlock_armed),
+      $past(dut_en_pending), dut_en_pending, $past(dut_scratch_pending), dut_scratch_pending));
+
+  end
+
+c_arm_lapse_disable_armed:   cover property (@(posedge clk) disable iff (!rst_n)
+                               dut_disable_armed && (&dut_arm_timer) && !wr_en && !integrity_OK && !txn_abort);
+c_arm_lapse_en_pending:      cover property (@(posedge clk) disable iff (!rst_n)
+                               chk_arm_armed && (&dut_arm_timer) && !wr_en && !integrity_OK && !txn_abort
+                               && dut_en_pending);
+c_arm_lapse_scratch_pending: cover property (@(posedge clk) disable iff (!rst_n)
+                               chk_arm_armed && (&dut_arm_timer) && !wr_en && !integrity_OK && !txn_abort
+                               && dut_scratch_pending);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
 endmodule
 
 `default_nettype wire

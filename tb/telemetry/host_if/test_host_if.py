@@ -3837,3 +3837,219 @@ async def stale_temps_not_committed(dut):
                                start, data, "accepted")
 
     await check_sva(dut, failures_before)
+
+
+# ------------------------------------------------------------------------------
+# AI-written tests, group 1 of the reg_file gap decisions (the key arm timer):
+# the timer must run while a key is armed whatever spi_enable says, run for the
+# host disable key as well as the write key, ignore ordinary write strobes, sit
+# still with nothing armed, and its lapse must drop both keys and nothing else.
+# The slave's SCK timeout (100 clocks) ends any stall, so a lapse (2^16 clocks)
+# is reached only by a long frame that keeps SCK moving. Added below the
+# earlier group 1 tests.
+# ------------------------------------------------------------------------------
+
+async def ai_watch_arm_lapse(dut, seen):
+
+    """
+    Purpose: Watch, on every falling clk edge, for the arm timer at its top
+             value with a key armed. At the first such edge store the keys
+             and the pending flags in seen["before"]; one falling edge later
+             (the lapse has been taken) store them again in seen["after"].
+             Then return.
+    """
+    timer_top = (1 << len(dut.u_reg_file.arm_timer)) - 1
+
+    def snapshot():
+        return {"disable_armed":    int(dut.u_reg_file.disable_armed.value),
+                "unlock_armed":     int(dut.u_reg_file.unlock_armed.value),
+                "en_pending":       int(dut.u_reg_file.en_pending.value),
+                "scratch_pending":  int(dut.u_reg_file.scratch_pending.value)}
+
+    while True:
+        await FallingEdge(dut.clk)
+        timer_level = int(dut.u_reg_file.arm_timer.value)
+        armed_level = int(dut.u_reg_file.disable_armed.value) | int(dut.u_reg_file.unlock_armed.value)
+        if timer_level == timer_top and armed_level == 1:
+            seen["before"] = snapshot()
+            await FallingEdge(dut.clk)
+            seen["after"] = snapshot()
+            return
+
+
+@cocotb.test()
+async def arm_timer_under_veto_and_other_writes(dut):
+
+    """
+    Purpose: Closes gap group 1 (the arm timer counts while a key is armed,
+             in every state, and only then). Under a keyed-disable veto
+             (spi_enable low) a second keyed disable is sent, so the host
+             disable key is armed alone for a whole byte, then a threshold
+             frame [write key, trip_run, trip_ss, max_strikes, max_on] with
+             several ordinary write strobes while the key is armed, then a
+             CONTROL = enable frame with one more byte, so a CONTROL change is
+             pending with no key armed. The scoreboard compares every
+             register with the model. a_arm_timer_counts_while_armed sees a
+             timer that stops under the veto, ignores the disable key or is
+             restarted by the ordinary writes; a_arm_timer_idle_without_key
+             sees a timer that runs for a pending CONTROL change.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    keyed_disable = [DISABLE_KEY, 0x00]
+
+    await spi_write(dut, ADDR_DISABLE_KEY, keyed_disable)
+    model.apply_write(ADDR_DISABLE_KEY, keyed_disable)
+    spi_enable_level = int(dut.spi_enable.value)
+    assert spi_enable_level == 0, "the veto is not held, the situation was not reached"
+
+    await spi_write(dut, ADDR_DISABLE_KEY, keyed_disable)
+    model.apply_write(ADDR_DISABLE_KEY, keyed_disable)
+    await scoreboard_check(dut, model)
+
+    threshold_frame = [WRITE_KEY, 9, 20, 2, 60]
+    await spi_write(dut, ADDR_WRITE_KEY, threshold_frame)
+    model.apply_write(ADDR_WRITE_KEY, threshold_frame)
+    await scoreboard_check(dut, model)
+
+    enable_frame = [0x01, 0x00]
+    await spi_write(dut, ADDR_CONTROL, enable_frame)
+    model.apply_write(ADDR_CONTROL, enable_frame)
+    await scoreboard_check(dut, model)
+
+    await check_sva(dut, failures_before)
+
+
+@cocotb.test()
+async def arm_lapse_keeps_pending_writes(dut):
+
+    """
+    Purpose: Closes gap group 1 (a lapse drops the keys and nothing else, and
+             the timer runs under the veto). Under a keyed-disable veto, one
+             long write frame is sent at 1 MHz / 2 (SCK keeps moving, so the
+             slave never times out), starting at SCRATCH:
+               byte   0 (0x03) SCRATCH = 0x5A                -> scratch_pending
+               byte  62 (0x41) CONTROL = enable              -> en_pending
+               byte  76 (0x4F) the write key                 -> unlock_armed
+             then zeros through the threshold bank and on, the key's timer
+             running out about 82 bytes later, with both writes still pending.
+             SCRATCH is written again at byte 128 with the same value, so the
+             wrap of the address cannot disturb the result. At the lapse the
+             write key must go, the SCRATCH write and the CONTROL change must
+             stay; the frame then ends with a good CRC, so the enable commits
+             (spi_enable high again) and SCRATCH reads 0x5A. A timer that
+             does not run under the veto never lapses (the test reports that
+             it was not reached); a lapse that drops a pending write loses the
+             enable or the SCRATCH value. a_arm_lapse_takes_only_keys sees the
+             clock after the lapse.
+    """
+    failures_before = await start_test(dut)
+
+    keyed_disable = [DISABLE_KEY, 0x00]
+    await spi_write(dut, ADDR_DISABLE_KEY, keyed_disable)
+    spi_enable_level = int(dut.spi_enable.value)
+    assert spi_enable_level == 0, "the veto is not held, the situation was not reached"
+
+    # data[k] goes to address (0x03 + k) & 0x7F
+    data = [0x00] * 170
+    data[0]   = 0x5A
+    data[62]  = 0x01
+    data[76]  = WRITE_KEY
+    data[128] = 0x5A
+
+    seen = {"before": None, "after": None}
+    cocotb.start_soon(ai_watch_arm_lapse(dut, seen))
+
+    await spi_transfer(dut, build_write_frame(ADDR_SCRATCH, data), half_period_ns=1000)
+    await ClockCycles(dut.clk, IDLE_CLKS)
+
+    assert seen["before"] is not None, "the arm timer never ran out with a key armed under the veto"
+    before, after = seen["before"], seen["after"]
+    assert before["unlock_armed"] == 1, f"unlock_armed was not set when the timer ran out: {before}"
+    assert before["en_pending"] == 1 and before["scratch_pending"] == 1, \
+        f"the CONTROL change and the SCRATCH write were not both pending at the lapse: {before}"
+    assert after["unlock_armed"] == 0 and after["disable_armed"] == 0, \
+        f"a key is still armed one clock after the timer ran out: {after}"
+    assert after["en_pending"] == 1, "the lapse dropped the pending CONTROL change"
+    assert after["scratch_pending"] == 1, "the lapse dropped the pending SCRATCH write"
+
+    spi_enable_level = int(dut.spi_enable.value)
+    assert spi_enable_level == 1, "the pending enable was lost: spi_enable still low after the frame"
+    scratch_read = await spi_read(dut, ADDR_SCRATCH, 1)
+    assert scratch_read[0] == 0x5A, f"SCRATCH reads {scratch_read[0]:#04x}, expected 0x5A"
+    await ClockCycles(dut.clk, IDLE_CLKS)
+
+    await check_sva(dut, failures_before)
+
+
+@cocotb.test()
+async def arm_lapse_with_disable_key_armed(dut):
+
+    """
+    Purpose: Closes gap group 1 (the host disable key lapses with the timer).
+             The disable key can only be armed for the one byte that follows
+             it (a CONTROL write consumes it), so the write key is armed first
+             and the frame is paced so the shared timer runs out inside that
+             byte: one write from the write key at 0x4F, zeros up to the
+             disable key at 0x40 (byte 113, the address wrapping), then
+             CONTROL = 0 (byte 114) and one more byte (byte 115). Bytes 0-114
+             go out at 720 ns per half period; the timer is then read and the
+             half period of byte 115 chosen so the timer tops out in the
+             middle of it, with the disable key armed. After the lapse the
+             CONTROL write finds no key and is ignored, so spi_enable must
+             stay high; a lapse that leaves the disable key armed lets the
+             write turn the converter off. If the window is missed (the timer
+             was not where this test needs it) nothing is asserted, and the
+             test says so in the log. a_arm_lapse_takes_only_keys sees the
+             clock after the lapse.
+    """
+    failures_before = await start_test(dut)
+
+    # data[k] goes to address (0x4F + k) & 0x7F
+    data = [0x00] * 116
+    data[0]   = WRITE_KEY
+    data[113] = DISABLE_KEY
+    frame = ai_bits(build_write_frame(ADDR_WRITE_KEY, data))
+
+    # head: the command and data bytes 0-114; byte 115 follows, then the CRC
+    head_bits = 8 * (1 + 115)
+
+    seen = {"before": None, "after": None}
+    cocotb.start_soon(ai_watch_arm_lapse(dut, seen))
+
+    timer_top = (1 << len(dut.u_reg_file.arm_timer)) - 1
+    base_half_ns = 720
+
+    await ai_open_frame(dut)
+    await ai_send_bits(dut, frame[:head_bits], half_period_ns=base_half_ns)
+
+    disable_level = int(dut.u_reg_file.disable_armed.value)
+    timer_level   = int(dut.u_reg_file.arm_timer.value)
+    remaining     = timer_top - timer_level
+    window_open   = (disable_level == 1) and (160 <= remaining <= 720)
+    if window_open:
+        # the byte's 8 bits take 16 half periods; lapse in the middle of it
+        half_clks = remaining // 8
+    else:
+        dut._log.warning(f"arm lapse window missed: disable_armed={disable_level}, "
+                         f"timer={timer_level}, remaining={remaining} clocks")
+        half_clks = base_half_ns // CLK_PERIOD_NS
+
+    await ai_send_bits(dut, frame[head_bits:head_bits + 8], half_period_ns=half_clks * CLK_PERIOD_NS)
+    await ai_send_bits(dut, frame[head_bits + 8:], half_period_ns=base_half_ns)
+    # CS_n may rise only after SCK has been low for a half-period
+    await Timer(SCK_HALF_PERIOD_NS, units="ns")
+    dut.CS_n.value = 1
+    await ClockCycles(dut.clk, IDLE_CLKS)
+
+    if window_open and seen["before"] is not None and seen["before"]["disable_armed"] == 1:
+        after = seen["after"]
+        assert after["disable_armed"] == 0 and after["unlock_armed"] == 0, \
+            f"a key is still armed one clock after the timer ran out: {after}"
+        spi_enable_level = int(dut.spi_enable.value)
+        assert spi_enable_level == 1, "the disable took effect after the lapse: the disable key outlived its timer"
+    else:
+        dut._log.warning("arm lapse with the disable key armed was not reached; nothing asserted")
+
+    await check_sva(dut, failures_before)
