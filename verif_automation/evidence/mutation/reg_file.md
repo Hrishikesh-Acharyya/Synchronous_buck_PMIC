@@ -7,12 +7,12 @@
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | mechanical | 1174 | 853 | 229 | 11 | 0 | 81 | 0 | 0 | 93.1% |
-| AI-written | 368 | 347 | 0 | 0 | 0 | 21 | 0 | 0 | 94.3% |
-| all | 1542 | 1200 | 229 | 11 | 0 | 102 | 0 | 0 | 93.4% |
+| AI-written | 368 | 350 | 0 | 0 | 0 | 18 | 0 | 0 | 95.1% |
+| all | 1542 | 1203 | 229 | 11 | 0 | 99 | 0 | 0 | 93.6% |
 
-Survivors: 102 - 77 decided equivalent, 0 accepted, 25 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 98.3%.
+Survivors: 99 - 77 decided equivalent, 0 accepted, 22 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 98.5%.
 
-## Survivors (102)
+## Survivors (99)
 
 ### `reg_file.260.AIM.316` - The fault record is not cleared when 0x20 is the first byte of its read transaction, so a one-byte read of 0x20 alone no longer clears it
 
@@ -707,27 +707,6 @@ Survivors: 102 - 77 decided equivalent, 0 accepted, 25 a gap still to close, **0
 - AI judgement (step 36): **plausible**, medium confidence - A SCRATCH write on the end-of-transaction clock keeps scratch_pending set. If these can coincide, a later integrity_OK commits a stale scratch_temp.
 - designer's decision (step 50): **gap** - key arming and CONTROL/SCRATCH sequencing within one transaction untested: wrong keys close to the right value, a key combined with other writes, expiry on the same clock as a key or CONTROL write, aborted transactions, and several CONTROL or SCRATCH writes in one transaction
 
-### `reg_file.1013.AIM.327` - A physical enable-switch rise is ignored while a host disable is armed
-
-- before: `if(en_switch_rise) spi_enable <= 1'b1;`
-- after: `if(en_switch_rise && !disable_armed) spi_enable <= 1'b1;`
-- AI judgement (step 36): **plausible**, high confidence - The switch rise is ignored while disable_armed is set, so spi_enable differs.
-- designer's decision (step 51): **gap** - the switch press restoring spi_enable is not combined with a pending CONTROL change, an armed key, a pending SCRATCH write or a host disable committing on the same clock
-
-### `reg_file.1013.AIM.342` - A physical enable-switch rise also discards a pending SCRATCH write, which it should not touch
-
-- before: `if(en_switch_rise) spi_enable <= 1'b1;`
-- after: `if(en_switch_rise) begin / spi_enable      <= 1'b1; / scratch_pending <= 1'b0; / end`
-- AI judgement (step 36): **plausible**, high confidence - A switch rise also drops scratch_pending, so a pending SCRATCH write fails to commit.
-- designer's decision (step 51): **gap** - the switch press restoring spi_enable is not combined with a pending CONTROL change, an armed key, a pending SCRATCH write or a host disable committing on the same clock
-
-### `reg_file.1013.AIM.73` - A physical enable-switch rise also cancels a pending host CONTROL change instead of leaving it to commit
-
-- before: `if(en_switch_rise) spi_enable <= 1'b1;`
-- after: `if(en_switch_rise) begin / spi_enable <= 1'b1; / en_pending <= 1'b0; / end`
-- AI judgement (step 36): **plausible**, high confidence - A switch rise cancels en_pending, so a pending disable or enable is not committed, and CONTROL bit2 and spi_enable differ.
-- designer's decision (step 51): **gap** - the switch press restoring spi_enable is not combined with a pending CONTROL change, an armed key, a pending SCRATCH write or a host disable committing on the same clock
-
 ## Caught only by a lost cover (11)
 
 Counted as caught, but no check failed: the behaviour is observed, not checked.
@@ -898,6 +877,10 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 148 | 2026-12-07 13:50 | 1ad1958 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-07_133434_close_gaps: killed reg_file.991.AIM.139, reg_file.990.SDL.1, reg_file.990.SIB.1, reg_file.1013.AIM.182, reg_file.1013.AIM.183, reg_file.1013.AIM.20, reg_file.1013.AIM.32; still alive reg_file.991.AIM.292, reg_file.992.AIM.324, reg_file.994.AIM.323 |
 | 149 | 2026-12-07 13:50 | 1ad1958 + | designer promoted the new checkers | scratch run 2026-12-07_133434_close_gaps: sva/telemetry/reg_file_sva.sv, tb/telemetry/host_if/test_host_if.py |
 | 150 | 2026-12-07 13:58 | 1ad1958 + | mutation run - ids reg_file.991.AIM.139,reg_file.990.SDL.1,reg_file.990.SIB.1,reg_file.1013.AIM.182,reg_file.1013.AIM.183,reg_file.1013.AIM.20,reg_file.1013.AIM.32 | 7 mutants: 7 killed; score 100.0% |
+| 151 | 2026-12-07 14:03 | 622b489 | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-07_135858_close_gaps: 1 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-07_close_gaps_9` |
+| 152 | 2026-12-07 14:06 | 622b489 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-07_135858_close_gaps: killed reg_file.1013.AIM.327, reg_file.1013.AIM.342, reg_file.1013.AIM.73; still alive none |
+| 153 | 2026-12-07 14:06 | 622b489 + | designer promoted the new checkers | scratch run 2026-12-07_135858_close_gaps: sva/telemetry/reg_file_sva.sv, tb/telemetry/host_if/test_host_if.py |
+| 154 | 2026-12-07 14:11 | 622b489 + | mutation run - ids reg_file.1013.AIM.327,reg_file.1013.AIM.342,reg_file.1013.AIM.73 | 3 mutants: 3 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -977,7 +960,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 70 | 3 | reset_init | The threshold unlock key is consumed only by a validated transaction; an aborted (bad-CRC) transaction leaves it armed | killed | a_no_state_survives_transaction, threshold_writes_through_model, random_walk |
 | 71 | 3 | reset_init | The disable arming is consumed only by a validated transaction; an aborted transaction leaves the disable key armed | killed | a_no_state_survives_transaction, keys_armed_then_aborted |
 | 72 | 3 | field | MAX_STRIKES readback returns the live strike counter instead of the committed, clamped strike limit | killed | thresholds_reset_defaults, scratch_through_model +6 |
-| 73 | 3 | priority | A physical enable-switch rise also cancels a pending host CONTROL change instead of leaving it to commit | survived |  |
+| 73 | 3 | priority | A physical enable-switch rise also cancels a pending host CONTROL change instead of leaving it to commit | killed | a_switch_keeps_pending_control, switch_press_beside_pending_control, switch_press_with_veto_beside_pending_state |
 | 74 | 4 | boundary | An over-range TRIP_SS saturates to the run-window depth (WINDOW_RUN) instead of the soft-start depth (WINDOW_SS) | killed | threshold_writes_through_model, random_walk |
 | 75 | 4 | boundary | The TRIP_RUN clamp uses the deeper soft-start window as its limit instead of the run window | killed | a_thresholds_in_safe_range, threshold_writes_through_model, random_walk |
 | 76 | 4 | missing_case | The hiccup_base completeness check ignores byte 0 (HICCUP_0), so only the upper two bytes need to be written | survived |  |
@@ -1231,7 +1214,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 324 | 28 | priority | A CONTROL write landing on the same clock as the end-of-transaction clear no longer loses to the clear, so a stale pending enable/disable intent survives | survived |  |
 | 325 | 29 | missing_case | The write-access key is not required when MAX_ON is the only threshold written in the transaction | killed | a_no_key_no_change, a_write_rejected_matches_decision, single_register_writes, keyless_threshold_writes +1 |
 | 326 | 29 | missing_case | The write-access key is not required when TRIP_RUN is the only threshold written in the transaction | killed | a_write_rejected_matches_decision, a_no_key_no_change, threshold_writes_through_model, control_writes_through_model +2 |
-| 327 | 29 | priority | A physical enable-switch rise is ignored while a host disable is armed | survived |  |
+| 327 | 29 | priority | A physical enable-switch rise is ignored while a host disable is armed | killed | a_switch_wins, a_switch_beats_armed_disable_key, switch_press_with_veto_beside_pending_state |
 | 328 | 29 | missing_case | Failed transactions are counted only while the host has the converter enabled | killed | a_bus_err_counts_one, watchdog_through_model, random_walk |
 | 329 | 29 | missing_case | The partial hiccup_base rule is applied only when the transaction also changes an S_OFF-only value | killed | a_write_rejected_matches_decision, a_rejected_commit_changes_nothing, bank_writeback_while_running, random_walk |
 | 330 | 29 | wrong_event | wd_restored is cleared by a commit that still sees disable_armed, instead of by a committing host disable (en_pending with en_pending_val low) | killed | watchdog_through_model, random_walk |
@@ -1246,7 +1229,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 339 | 30 | missing_case | The partial multi-byte hiccup_base/clean_run_target rule is enforced only in S_OFF, though the header says it holds in every state | killed | a_write_rejected_matches_decision, bank_writeback_while_running, random_walk |
 | 340 | 30 | missing_case | The write-access key is required only in S_OFF; outside S_OFF threshold writes commit without it | killed | a_write_rejected_matches_decision, a_no_key_no_change, random_walk +1 |
 | 341 | 31 | wrong_event | The watchdog mark is re-stamped continuously while the physical enable switch is high, instead of while spi_enable (no veto) is high | killed | a_veto_mark_moves_only_on_write, random_walk |
-| 342 | 31 | missing_case | A physical enable-switch rise also discards a pending SCRATCH write, which it should not touch | survived |  |
+| 342 | 31 | missing_case | A physical enable-switch rise also discards a pending SCRATCH write, which it should not touch | killed | a_switch_keeps_pending_scratch, a_scratch_commits_latest, switch_press_beside_pending_control, switch_press_with_veto_beside_pending_state |
 | 343 | 32 | sequencing | A host-commanded CONTROL change is not committed while wd_restored is still set, so the first disable after a watchdog release is dropped | killed | watchdog_through_model, random_walk |
 | 344 | 32 | sequencing | A validated CONTROL enable/disable is not committed while write_rejected is still flagged from an earlier transaction | killed | control_writes_through_model, random_walk |
 | 345 | 32 | sequencing | A validated SCRATCH write is not committed while write_rejected is still flagged from an earlier transaction | killed | random_walk |
@@ -2892,10 +2875,10 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.1013.AIM.183` | A physical enable-switch rise also drops an armed threshold unlock | 35:survived 150:killed | a_switch_rise_keeps_keys, a_unlock_key_falls_known_ways, switch_press_beside_armed_keys |
 | `reg_file.1013.AIM.20` | Physical enable-switch rise is ignored while a CONTROL write is pending | 35:survived 150:killed | a_switch_wins, a_switch_beats_pending_control, switch_press_beside_pending_control, switch_press_on_disable_commit_clock +1 |
 | `reg_file.1013.AIM.32` | A host disable committing on the same clock beats the physical enable-switch rise | 35:survived 150:killed | a_switch_wins, a_switch_beats_disable_commit, switch_press_on_disable_commit_clock |
-| `reg_file.1013.AIM.327` | A physical enable-switch rise is ignored while a host disable is armed | 35:survived |  |
+| `reg_file.1013.AIM.327` | A physical enable-switch rise is ignored while a host disable is armed | 35:survived 154:killed | a_switch_wins, a_switch_beats_armed_disable_key, switch_press_with_veto_beside_pending_state |
 | `reg_file.1013.AIM.34` | wd_restored is also cleared by the physical enable-switch rise | 35:killed | a_wd_restored_falls_only_on_host_disable, random_walk |
-| `reg_file.1013.AIM.342` | A physical enable-switch rise also discards a pending SCRATCH write, which it should not touch | 35:survived |  |
-| `reg_file.1013.AIM.73` | A physical enable-switch rise also cancels a pending host CONTROL change instead of leaving it to commit | 35:survived |  |
+| `reg_file.1013.AIM.342` | A physical enable-switch rise also discards a pending SCRATCH write, which it should not touch | 35:survived 154:killed | a_switch_keeps_pending_scratch, a_scratch_commits_latest, switch_press_beside_pending_control, switch_press_with_veto_beside_pending_state |
+| `reg_file.1013.AIM.73` | A physical enable-switch rise also cancels a pending host CONTROL change instead of leaving it to commit | 35:survived 154:killed | a_switch_keeps_pending_control, switch_press_beside_pending_control, switch_press_with_veto_beside_pending_state |
 | `reg_file.1013.CND.1` | if (en_switch_rise) -> if (!(...)) | 35:killed | control_writes_through_model, watchdog_through_model +1 |
 | `reg_file.1013.CSK.1` | if (en_switch_rise) -> if (1'b1): always taken | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.1013.CST.1` | 1'b1 -> 1'b0 | 35:killed | a_switch_wins, a_enable_falls_only_on_keyed_disable, control_writes_through_model, random_walk |
