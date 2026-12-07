@@ -1887,6 +1887,62 @@ c_staged_cyc_step_alone:    cover property (@(posedge clk) disable iff (!rst_n)
 ////////////////////////////////////////////////////////////////////////////////
 */
 
+// Gap closure: groups 1 of the reg_file gap decisions (threshold key and partial rule, register by register)
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 1j (gap group 1, key and partial
+         rule per register): no new assertion. The rules that see these faults
+         are already above - a_no_key_no_change and
+         a_write_rejected_matches_decision for the key (a write key waived for
+         one register, a write-back, or the disable key taken for it; a
+         rejection forced by the disable key), a_rejected_commit_changes_nothing
+         and a_write_rejected_matches_decision for the partial rule when byte 0
+         was not written, and a_off_only_registers for the S_OFF gate seen on
+         clean_run_target alone. What was missing was a transaction that
+         reaches them, and these covers state that each one is now driven:
+           - one threshold alone, keyless, at every register that can be
+             written alone, and the S_OFF-only registers written back keyless
+           - the host-disable key armed at a threshold commit, without and
+             with the write key
+           - hiccup_base or clean_run_target partly written without byte 0
+           - clean_run_target written without hiccup_base, changed outside
+             S_OFF, and hiccup_base last in a frame, accepted
+*/
+
+c_keyless_trip_run_alone:    cover property (@(posedge clk) disable iff (!rst_n)
+                               integrity_OK && (dut_temp_dirty == 11'b000_0000_0001));
+c_keyless_max_strikes_alone: cover property (@(posedge clk) disable iff (!rst_n)
+                               integrity_OK && (dut_temp_dirty == 11'b000_0000_0100));
+c_keyless_hiccup_alone:      cover property (@(posedge clk) disable iff (!rst_n)
+                               integrity_OK && (dut_temp_dirty == 11'b000_0111_0000));
+c_keyless_clean_alone:       cover property (@(posedge clk) disable iff (!rst_n)
+                               integrity_OK && (dut_temp_dirty == 11'b111_0000_0000));
+c_keyless_writeback:         cover property (@(posedge clk) disable iff (!rst_n)
+                               integrity_OK && !dut_unlock_armed && chk_off_written
+                               && !chk_off_change && (dut_temp_dirty[3:0] == 4'b0000));
+c_commit_disable_key_only:   cover property (@(posedge clk) disable iff (!rst_n)
+                               integrity_OK && dut_disable_armed && !dut_unlock_armed
+                               && (|dut_temp_dirty));
+c_commit_both_keys:          cover property (@(posedge clk) disable iff (!rst_n)
+                               integrity_OK && dut_disable_armed && dut_unlock_armed
+                               && (|dut_temp_dirty) && !chk_reject);
+c_partial_hiccup_no_byte_0:  cover property (@(posedge clk) disable iff (!rst_n)
+                               integrity_OK && dut_unlock_armed && chk_off_ok
+                               && !dut_temp_dirty[4] && (dut_temp_dirty[5] || dut_temp_dirty[6]));
+c_partial_clean_no_byte_0:   cover property (@(posedge clk) disable iff (!rst_n)
+                               integrity_OK && dut_unlock_armed && chk_off_ok
+                               && !dut_temp_dirty[8] && (dut_temp_dirty[9] || dut_temp_dirty[10]));
+c_clean_alone_not_off:       cover property (@(posedge clk) disable iff (!rst_n)
+                               integrity_OK && dut_unlock_armed && !chk_off_ok && chk_clean_all
+                               && !chk_hiccup_any && !dut_temp_dirty[7] && chk_off_change);
+c_hiccup_last_accepted:      cover property (@(posedge clk) disable iff (!rst_n)
+                               integrity_OK && dut_unlock_armed && chk_hiccup_all
+                               && !chk_clean_any && !dut_temp_dirty[7] && !chk_reject);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
 endmodule
 
 `default_nettype wire

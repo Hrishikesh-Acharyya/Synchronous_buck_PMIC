@@ -6,13 +6,13 @@
 
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| mechanical | 1174 | 840 | 229 | 11 | 0 | 94 | 0 | 0 | 92.0% |
-| AI-written | 368 | 281 | 0 | 0 | 0 | 87 | 0 | 0 | 76.4% |
-| all | 1542 | 1121 | 229 | 11 | 0 | 181 | 0 | 0 | 88.3% |
+| mechanical | 1174 | 841 | 229 | 11 | 0 | 93 | 0 | 0 | 92.1% |
+| AI-written | 368 | 290 | 0 | 0 | 0 | 78 | 0 | 0 | 78.8% |
+| all | 1542 | 1131 | 229 | 11 | 0 | 171 | 0 | 0 | 88.9% |
 
-Survivors: 181 - 77 decided equivalent, 0 accepted, 104 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 92.9%.
+Survivors: 171 - 77 decided equivalent, 0 accepted, 94 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 93.6%.
 
-## Survivors (181)
+## Survivors (171)
 
 ### `reg_file.260.AIM.316` - The fault record is not cleared when 0x20 is the first byte of its read transaction, so a one-byte read of 0x20 alone no longer clears it
 
@@ -559,76 +559,6 @@ Survivors: 181 - 77 decided equivalent, 0 accepted, 104 a gap still to close, **
 - after: `|| (clean_all     && (temp_clean_full  != 24'(clean_run_target)));`
 - AI judgement (step 36): **equivalent**, high confidence - off_change is used only at line 803. When clean_all is true it equals clean_any. When clean_any && !clean_all, line 805 already forces threshold_reject to 1, so the difference is masked.
 - designer's decision (step 47): **equivalent** - a write that stages only part of hiccup_base or clean_run_target is rejected at 804/805, so where the term is read the any and all conditions are equal
-
-### `reg_file.782.SIB.2` - clean_any -> hiccup_any
-
-- before: `|| (clean_any     && (temp_clean_full  != 24'(clean_run_target)));`
-- after: `|| (hiccup_any     && (temp_clean_full  != 24'(clean_run_target)));`
-- AI judgement (step 36): **plausible**, high confidence - Gating the clean compare on hiccup_any instead of clean_any changes off_change when only one of the two registers is written, altering the rejection at 803.
-- designer's decision (step 46): **gap** - threshold staging and commit not checked per register: a transaction writing one threshold alone, bytes 1 or 2 of a multi-byte register alone, keyless or unchanged write-backs, a value that clamps to the live one, a change in the top byte only outside S_OFF, and a write strobe on the end-of-transaction clock
-
-### `reg_file.802.AIM.104` - The write-access key is not required when MAX_STRIKES is the only threshold written in the transaction
-
-- before: `threshold_reject = !unlock_armed`
-- after: `threshold_reject = (!unlock_armed && !(temp_dirty[2] && temp_dirty[10:3] == 8'h00 && temp_dirty[1:0] == 2'b00))`
-- AI judgement (step 36): **plausible**, high confidence - A transaction writing only MAX_STRIKES without the unlock key is no longer rejected at 802 and commits (870), changing max_strikes and write_rejected.
-- designer's decision (step 46): **gap** - threshold staging and commit not checked per register: a transaction writing one threshold alone, bytes 1 or 2 of a multi-byte register alone, keyless or unchanged write-backs, a value that clamps to the live one, a change in the top byte only outside S_OFF, and a write strobe on the end-of-transaction clock
-
-### `reg_file.802.AIM.144` - The threshold unlock key is not required when the transaction only writes back the present values of S_OFF-only registers
-
-- before: `threshold_reject = !unlock_armed`
-- after: `threshold_reject = (!unlock_armed && (off_change || (|temp_dirty[3:0])))`
-- AI judgement (step 36): **plausible**, high confidence - Line 802 would accept keyless transactions that write back unchanged S_OFF-only registers, changing write_rejected (866/860) and commits.
-- designer's decision (step 46): **gap** - threshold staging and commit not checked per register: a transaction writing one threshold alone, bytes 1 or 2 of a multi-byte register alone, keyless or unchanged write-backs, a value that clamps to the live one, a change in the top byte only outside S_OFF, and a write strobe on the end-of-transaction clock
-
-### `reg_file.802.AIM.157` - An armed host-disable key is accepted as the threshold write-access key
-
-- before: `threshold_reject = !unlock_armed`
-- after: `threshold_reject = !(unlock_armed || disable_armed)`
-- AI judgement (step 36): **plausible**, high confidence - An armed disable key alone would unlock threshold writes, and unlock_armed alone would no longer be enough only when disable_armed is also set; both change commit/write_rejected.
-- designer's decision (step 46): **gap** - threshold staging and commit not checked per register: a transaction writing one threshold alone, bytes 1 or 2 of a multi-byte register alone, keyless or unchanged write-backs, a value that clamps to the live one, a change in the top byte only outside S_OFF, and a write strobe on the end-of-transaction clock
-
-### `reg_file.802.AIM.325` - The write-access key is not required when MAX_ON is the only threshold written in the transaction
-
-- before: `threshold_reject = !unlock_armed`
-- after: `threshold_reject = (!unlock_armed && (temp_dirty[10:0] != 11'h008))`
-- AI judgement (step 36): **plausible**, high confidence - A MAX_ON-only transaction without the key would commit (871) instead of being rejected.
-- designer's decision (step 46): **gap** - threshold staging and commit not checked per register: a transaction writing one threshold alone, bytes 1 or 2 of a multi-byte register alone, keyless or unchanged write-backs, a value that clamps to the live one, a change in the top byte only outside S_OFF, and a write strobe on the end-of-transaction clock
-
-### `reg_file.802.AIM.354` - A threshold transaction is rejected whenever a host-disable arming is still outstanding, even with the unlock key armed
-
-- before: `threshold_reject = !unlock_armed`
-- after: `threshold_reject = !unlock_armed || disable_armed`
-- AI judgement (step 36): **plausible**, high confidence - With unlock_armed and disable_armed both set, the threshold write is now rejected (858-860); both flags can be set together via lines 951-952.
-- designer's decision (step 46): **gap** - threshold staging and commit not checked per register: a transaction writing one threshold alone, bytes 1 or 2 of a multi-byte register alone, keyless or unchanged write-backs, a value that clamps to the live one, a change in the top byte only outside S_OFF, and a write strobe on the end-of-transaction clock
-
-### `reg_file.802.AIM.358` - The write-access key is not required when CYC_PER_STEP is the only register written in the transaction
-
-- before: `threshold_reject = !unlock_armed`
-- after: `threshold_reject = (!unlock_armed && (temp_dirty != 11'h080))`
-- AI judgement (step 36): **plausible**, high confidence - A CYC_PER_STEP-only write (dirty 0x080) without the key would commit at 872 instead of being rejected.
-- designer's decision (step 46): **gap** - threshold staging and commit not checked per register: a transaction writing one threshold alone, bytes 1 or 2 of a multi-byte register alone, keyless or unchanged write-backs, a value that clamps to the live one, a change in the top byte only outside S_OFF, and a write strobe on the end-of-transaction clock
-
-### `reg_file.802.AIM.359` - The write-access key is not required when TRIP_SS is the only register written in the transaction
-
-- before: `threshold_reject = !unlock_armed`
-- after: `threshold_reject = (!unlock_armed && (temp_dirty != 11'h002))`
-- AI judgement (step 36): **plausible**, high confidence - A TRIP_SS-only write (dirty 0x002) without the key would commit at 869 instead of being rejected.
-- designer's decision (step 46): **gap** - threshold staging and commit not checked per register: a transaction writing one threshold alone, bytes 1 or 2 of a multi-byte register alone, keyless or unchanged write-backs, a value that clamps to the live one, a change in the top byte only outside S_OFF, and a write strobe on the end-of-transaction clock
-
-### `reg_file.804.AIM.172` - The partial hiccup_base rule fires only when byte 0 was written, so a transaction writing only HICCUP_1 or HICCUP_2 is not seen as partial
-
-- before: `|| (hiccup_any && !hiccup_all)`
-- after: `|| (temp_dirty[4] && !hiccup_all)`
-- AI judgement (step 36): **plausible**, high confidence - A HICCUP_1- or HICCUP_2-only write is no longer rejected as partial and would commit hiccup_base from stale bytes at 873.
-- designer's decision (step 46): **gap** - threshold staging and commit not checked per register: a transaction writing one threshold alone, bytes 1 or 2 of a multi-byte register alone, keyless or unchanged write-backs, a value that clamps to the live one, a change in the top byte only outside S_OFF, and a write strobe on the end-of-transaction clock
-
-### `reg_file.805.AIM.173` - The partial clean_run_target rule fires only when byte 0 was written, so a transaction writing only CLEAN_RUN_1 or CLEAN_RUN_2 is not seen as partial
-
-- before: `|| (clean_any  && !clean_all);`
-- after: `|| (temp_dirty[8] && !clean_all);`
-- AI judgement (step 36): **plausible**, high confidence - A CLEAN_RUN_1- or CLEAN_RUN_2-only write is no longer rejected as partial and would commit clean_run_target from stale bytes at 874.
-- designer's decision (step 46): **gap** - threshold staging and commit not checked per register: a transaction writing one threshold alone, bytes 1 or 2 of a multi-byte register alone, keyless or unchanged write-backs, a value that clamps to the live one, a change in the top byte only outside S_OFF, and a write strobe on the end-of-transaction clock
 
 ### `reg_file.842.STK.2` - max_strikes stuck at all-ones (was 'STRIKE_W'(MAX_STRIKES_DEFAULT)')
 
@@ -1414,6 +1344,10 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 111 | 2026-12-04 09:12 | 05b43ae | gap mutants run against the new checkers (scratch) | scratch run 2026-12-04_090131_close_gaps: killed reg_file.781.AIM.29, reg_file.781.AIM.90, reg_file.781.SIB.1, reg_file.781.CTD.3, reg_file.782.AIM.57, reg_file.782.AIM.91; still alive reg_file.742.AIM.76, reg_file.743.AIM.112, reg_file.744.AIM.46, reg_file.745.AIM.113 |
 | 112 | 2026-12-04 09:12 | 05b43ae + | designer promoted the new checkers | scratch run 2026-12-04_090131_close_gaps: tb/telemetry/host_if/test_host_if.py |
 | 113 | 2026-12-04 09:19 | 05b43ae + | mutation run - ids reg_file.781.AIM.29,reg_file.781.AIM.90,reg_file.781.SIB.1,reg_file.781.CTD.3,reg_file.782.AIM.57,reg_file.782.AIM.91 | 6 mutants: 6 killed; score 100.0% |
+| 114 | 2026-12-04 09:27 | 5f1305b | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-04_091949_close_gaps: 1 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-04_close_gaps_13` |
+| 115 | 2026-12-04 09:35 | 5f1305b | gap mutants run against the new checkers (scratch) | scratch run 2026-12-04_091949_close_gaps: killed reg_file.782.SIB.2, reg_file.802.AIM.104, reg_file.802.AIM.144, reg_file.802.AIM.157, reg_file.802.AIM.325, reg_file.802.AIM.354, reg_file.802.AIM.358, reg_file.802.AIM.359, reg_file.804.AIM.172, reg_file.805.AIM.173; still alive none |
+| 116 | 2026-12-04 09:35 | 5f1305b + | designer promoted the new checkers | scratch run 2026-12-04_091949_close_gaps: sva/telemetry/reg_file_sva.sv, tb/telemetry/host_if/test_host_if.py |
+| 117 | 2026-12-07 10:53 | 5f1305b + | mutation run - ids reg_file.782.SIB.2,reg_file.802.AIM.104,reg_file.802.AIM.144,reg_file.802.AIM.157,reg_file.802.AIM.325,reg_file.802.AIM.354,reg_file.802.AIM.358,reg_file.802.AIM.359,reg_file.804.AIM.172,reg_file.805.AIM.173 | 10 mutants: 10 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -1524,7 +1458,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 101 | 5 | field | MAX_STRIKES and MAX_ON readbacks return each other's committed value | killed | thresholds_reset_defaults, scratch_through_model +6 |
 | 102 | 5 | wrong_event | Threshold commit/reject also runs on an aborted (bad-CRC) transaction | killed | a_live_regs_move_only_on_commit, a_write_rejected_only_at_threshold_commit, threshold_writes_through_model, random_walk |
 | 103 | 5 | wrong_event | wd_restored is cleared by any validated write, not only by a host-commanded disable | killed | a_wd_restored_falls_only_on_host_disable, random_walk |
-| 104 | 5 | missing_case | The write-access key is not required when MAX_STRIKES is the only threshold written in the transaction | survived |  |
+| 104 | 5 | missing_case | The write-access key is not required when MAX_STRIKES is the only threshold written in the transaction | killed | a_write_rejected_matches_decision, a_no_key_no_change, single_register_writes, keyless_threshold_writes +1 |
 | 105 | 5 | wrong_event | The cycles_per_step change test also runs whenever a hiccup_base byte is written, comparing a stale cyc_step temp | killed | a_write_rejected_matches_decision, random_walk |
 | 106 | 6 | wrong_event | write_rejected is also cleared by an aborted (bad-CRC) transaction, not only by an accepted threshold commit | killed | a_write_rejected_only_at_threshold_commit, random_walk |
 | 107 | 6 | missing_case | Writing DISABLE_KEY also drops an armed threshold unlock | survived |  |
@@ -1564,7 +1498,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 141 | 8 | other | A CONTROL disable that consumes the disable arming also drops the threshold unlock | survived |  |
 | 142 | 8 | missing_case | An enable write only becomes pending when the converter is currently disabled | survived |  |
 | 143 | 8 | field | STATUS reports the two sup_state bits in reversed order | killed | threshold_writes_through_model, bank_writeback_while_running +2 |
-| 144 | 8 | missing_case | The threshold unlock key is not required when the transaction only writes back the present values of S_OFF-only registers | survived |  |
+| 144 | 8 | missing_case | The threshold unlock key is not required when the transaction only writes back the present values of S_OFF-only registers | killed | a_write_rejected_matches_decision, keyless_threshold_writes |
 | 145 | 8 | missing_case | The 'a threshold was written' test ignores the TRIP_SS dirty bit, so a TRIP_SS-only transaction is neither committed nor flagged | survived |  |
 | 146 | 8 | boundary | A zero TRIP_RUN write saturates to the window depth instead of 1 | killed | random_walk |
 | 147 | 8 | boundary | A zero TRIP_SS write saturates to the soft-start window depth instead of 1 | killed | random_walk |
@@ -1577,7 +1511,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 154 | 9 | boundary | The hiccup lower clamp only catches a zero write, so values between 1 and the minimum pass through unclamped | killed | a_thresholds_in_safe_range, random_walk |
 | 155 | 9 | wrong_event | A physical enable-switch rise is recorded in wd_restored as if the watchdog had released the veto | killed | a_wd_restored_rises_only_on_expiry, control_writes_through_model, random_walk |
 | 156 | 10 | missing_case | The write-access key is required only for the S_OFF-only registers, so the four live thresholds (TRIP_RUN, TRIP_SS, MAX_STRIKES, MAX_ON) commit without it | killed | a_write_rejected_matches_decision, a_no_key_no_change, threshold_writes_through_model, control_writes_through_model +2 |
-| 157 | 10 | wrong_event | An armed host-disable key is accepted as the threshold write-access key | survived |  |
+| 157 | 10 | wrong_event | An armed host-disable key is accepted as the threshold write-access key | killed | a_no_key_no_change, a_write_rejected_matches_decision, control_flags_in_long_writes, threshold_commit_with_disable_key_armed +1 |
 | 158 | 10 | reset_init | A watchdog release of the veto also drops an armed host disable | killed | a_disable_key_falls_known_ways, a_wd_release_keeps_pending_state, watchdog_expires_with_key_armed |
 | 159 | 10 | reset_init | A watchdog release of the veto also drops an armed threshold unlock | killed | a_unlock_key_falls_known_ways, a_wd_release_keeps_pending_state, watchdog_expires_with_key_armed |
 | 160 | 10 | wrong_event | A validated CONTROL change also commits scratch_temp into SCRATCH even when no SCRATCH write is pending | survived |  |
@@ -1592,8 +1526,8 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 169 | 11 | wrong_event | wd_restored is cleared when the armed disable is written to CONTROL, not when the disable commits on integrity_OK | killed | a_wd_restored_falls_only_on_host_disable, watchdog_through_model, random_walk |
 | 170 | 12 | missing_case | Watchdog proof-of-life is withheld from a CRC-valid transaction whose threshold writes are being rejected (threshold_reject) | killed | a_veto_write_remarks, random_walk, watchdog_proof_of_life_rejected_writes |
 | 171 | 12 | missing_case | The validated commit applies only a pending enable; a pending armed disable is never committed to spi_enable | killed | control_writes_through_model, watchdog_through_model +1 |
-| 172 | 12 | missing_case | The partial hiccup_base rule fires only when byte 0 was written, so a transaction writing only HICCUP_1 or HICCUP_2 is not seen as partial | survived |  |
-| 173 | 12 | missing_case | The partial clean_run_target rule fires only when byte 0 was written, so a transaction writing only CLEAN_RUN_1 or CLEAN_RUN_2 is not seen as partial | survived |  |
+| 172 | 12 | missing_case | The partial hiccup_base rule fires only when byte 0 was written, so a transaction writing only HICCUP_1 or HICCUP_2 is not seen as partial | killed | a_multibyte_whole_or_nothing, a_write_rejected_matches_decision, multibyte_partial_without_byte_0 +1 |
+| 173 | 12 | missing_case | The partial clean_run_target rule fires only when byte 0 was written, so a transaction writing only CLEAN_RUN_1 or CLEAN_RUN_2 is not seen as partial | killed | a_multibyte_whole_or_nothing, a_write_rejected_matches_decision, multibyte_partial_without_byte_0 +1 |
 | 174 | 12 | field | TRIP_RUN and TRIP_SS writes are staged into each other's temp register while their dirty bits stay put | killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | 175 | 12 | field | MAX_STRIKES and MAX_ON writes are staged into each other's temp register while their dirty bits stay put | killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | 176 | 12 | field | HICCUP_0 and HICCUP_1 writes are staged into each other's byte of the hiccup temp, so the committed hiccup_base has its low two bytes swapped | killed | threshold_writes_through_model, bank_writeback_while_running +1 |
@@ -1745,7 +1679,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 322 | 28 | boundary | A too-small MAX_ON write saturates to a single count instead of the minimum safe on-time MIN_ON_COUNTS | killed | a_thresholds_in_safe_range, threshold_writes_through_model, random_walk |
 | 323 | 28 | priority | A SCRATCH write landing on the same clock as the end-of-transaction clear keeps scratch_pending set instead of losing to the clear | survived |  |
 | 324 | 28 | priority | A CONTROL write landing on the same clock as the end-of-transaction clear no longer loses to the clear, so a stale pending enable/disable intent survives | survived |  |
-| 325 | 29 | missing_case | The write-access key is not required when MAX_ON is the only threshold written in the transaction | survived |  |
+| 325 | 29 | missing_case | The write-access key is not required when MAX_ON is the only threshold written in the transaction | killed | a_no_key_no_change, a_write_rejected_matches_decision, single_register_writes, keyless_threshold_writes +1 |
 | 326 | 29 | missing_case | The write-access key is not required when TRIP_RUN is the only threshold written in the transaction | killed | a_write_rejected_matches_decision, a_no_key_no_change, threshold_writes_through_model, control_writes_through_model +2 |
 | 327 | 29 | priority | A physical enable-switch rise is ignored while a host disable is armed | survived |  |
 | 328 | 29 | missing_case | Failed transactions are counted only while the host has the converter enabled | killed | a_bus_err_counts_one, watchdog_through_model, random_walk |
@@ -1774,12 +1708,12 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 351 | 32 | missing_case | A committed host enable is applied only while the physical enable switch is high | killed | a_enable_falls_only_on_keyed_disable, control_writes_through_model |
 | 352 | 32 | wrong_event | The bus-silence watchdog is gated on the physical enable switch being low instead of on the host veto (spi_enable low) | killed | a_wd_restored_rises_only_on_expiry, a_watchdog_restores, telemetry_through_model, timestamp_coherent_across_carry +1 |
 | 353 | 33 | boundary | Arm-expiry timeout fires one clock early, when the timer is 0xFFFE rather than all ones | killed | a_unlock_key_falls_known_ways, arm_key_lapses |
-| 354 | 33 | other | A threshold transaction is rejected whenever a host-disable arming is still outstanding, even with the unlock key armed | survived |  |
+| 354 | 33 | other | A threshold transaction is rejected whenever a host-disable arming is still outstanding, even with the unlock key armed | killed | a_clean_run_clamped, a_write_rejected_matches_decision, threshold_commit_with_disable_key_armed |
 | 355 | 33 | missing_case | A watchdog release is not recorded in wd_restored when a host enable is already pending, as if the host had re-enabled it | killed | a_watchdog_restores, a_watchdog_restores_on_enable_commit, watchdog_expires_with_enable_pending, watchdog_expires_on_enable_commit_clock |
 | 356 | 33 | wrong_event | wd_restored is cleared by a CONTROL enable write itself, before validation, instead of only by a committed host disable | killed | a_wd_restored_falls_only_on_host_disable, random_walk |
 | 357 | 34 | missing_case | The partial clean_run_target rule fires only when the staged value differs from the live one, so a partial write that happens to match is accepted | killed | a_write_rejected_matches_decision, a_rejected_commit_changes_nothing, random_walk |
-| 358 | 34 | missing_case | The write-access key is not required when CYC_PER_STEP is the only register written in the transaction | survived |  |
-| 359 | 34 | missing_case | The write-access key is not required when TRIP_SS is the only register written in the transaction | survived |  |
+| 358 | 34 | missing_case | The write-access key is not required when CYC_PER_STEP is the only register written in the transaction | killed | a_no_key_no_change, a_write_rejected_matches_decision, single_register_writes, keyless_threshold_writes +1 |
+| 359 | 34 | missing_case | The write-access key is not required when TRIP_SS is the only register written in the transaction | killed | a_no_key_no_change, a_write_rejected_matches_decision, single_register_writes, keyless_threshold_writes +1 |
 | 360 | 34 | wrong_event | cycles_per_step is also committed whenever a hiccup_base write is accepted, from a stale CYC_PER_STEP temp | killed | a_only_written_thresholds_change, random_walk |
 | 361 | 34 | wrong_event | hiccup_base is also committed whenever a clean_run_target write is accepted, from stale hiccup temps | survived |  |
 | 362 | 34 | wrong_event | clean_run_target is also committed whenever a hiccup_base write is accepted, from stale clean-run temps | killed | a_multibyte_whole_or_nothing, a_only_written_thresholds_change, threshold_writes_through_model, random_walk |
@@ -2900,19 +2834,19 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.782.LCR.2` | && -> \|\| | 35:killed | a_write_rejected_matches_decision, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.782.ROR.1` | != -> == | 35:killed | a_write_rejected_matches_decision, bank_writeback_while_running, random_walk |
 | `reg_file.782.SIB.1` | clean_any -> clean_all | 35:survived |  |
-| `reg_file.782.SIB.2` | clean_any -> hiccup_any | 35:survived |  |
+| `reg_file.782.SIB.2` | clean_any -> hiccup_any | 35:survived 117:killed | a_off_only_registers, a_write_rejected_matches_decision, clean_run_alone_and_cut_frames +1 |
 | `reg_file.782.SIB.3` | temp_clean_full -> temp_hiccup_full | 35:killed | a_write_rejected_matches_decision, bank_writeback_while_running, random_walk |
-| `reg_file.802.AIM.104` | The write-access key is not required when MAX_STRIKES is the only threshold written in the transaction | 35:survived |  |
-| `reg_file.802.AIM.144` | The threshold unlock key is not required when the transaction only writes back the present values of S_OFF-only registers | 35:survived |  |
+| `reg_file.802.AIM.104` | The write-access key is not required when MAX_STRIKES is the only threshold written in the transaction | 35:survived 117:killed | a_write_rejected_matches_decision, a_no_key_no_change, single_register_writes, keyless_threshold_writes +1 |
+| `reg_file.802.AIM.144` | The threshold unlock key is not required when the transaction only writes back the present values of S_OFF-only registers | 35:survived 117:killed | a_write_rejected_matches_decision, keyless_threshold_writes |
 | `reg_file.802.AIM.156` | The write-access key is required only for the S_OFF-only registers, so the four live thresholds (TRIP_RUN, TRIP_SS, MAX_STRIKES, MAX_ON) commit without it | 35:killed | a_write_rejected_matches_decision, a_no_key_no_change, threshold_writes_through_model, control_writes_through_model +2 |
-| `reg_file.802.AIM.157` | An armed host-disable key is accepted as the threshold write-access key | 35:survived |  |
+| `reg_file.802.AIM.157` | An armed host-disable key is accepted as the threshold write-access key | 35:survived 117:killed | a_no_key_no_change, a_write_rejected_matches_decision, control_flags_in_long_writes, threshold_commit_with_disable_key_armed +1 |
 | `reg_file.802.AIM.31` | The write-access key is only enforced outside S_OFF | 35:killed | a_write_rejected_matches_decision, a_no_key_no_change, threshold_writes_through_model, control_writes_through_model +2 |
-| `reg_file.802.AIM.325` | The write-access key is not required when MAX_ON is the only threshold written in the transaction | 35:survived |  |
+| `reg_file.802.AIM.325` | The write-access key is not required when MAX_ON is the only threshold written in the transaction | 35:survived 117:killed | a_no_key_no_change, a_write_rejected_matches_decision, single_register_writes, keyless_threshold_writes +1 |
 | `reg_file.802.AIM.326` | The write-access key is not required when TRIP_RUN is the only threshold written in the transaction | 35:killed | a_write_rejected_matches_decision, a_no_key_no_change, threshold_writes_through_model, control_writes_through_model +2 |
 | `reg_file.802.AIM.340` | The write-access key is required only in S_OFF; outside S_OFF threshold writes commit without it | 35:killed | a_write_rejected_matches_decision, a_no_key_no_change, random_walk +1 |
-| `reg_file.802.AIM.354` | A threshold transaction is rejected whenever a host-disable arming is still outstanding, even with the unlock key armed | 35:survived |  |
-| `reg_file.802.AIM.358` | The write-access key is not required when CYC_PER_STEP is the only register written in the transaction | 35:survived |  |
-| `reg_file.802.AIM.359` | The write-access key is not required when TRIP_SS is the only register written in the transaction | 35:survived |  |
+| `reg_file.802.AIM.354` | A threshold transaction is rejected whenever a host-disable arming is still outstanding, even with the unlock key armed | 35:survived 117:killed | a_clean_run_clamped, a_write_rejected_matches_decision, threshold_commit_with_disable_key_armed |
+| `reg_file.802.AIM.358` | The write-access key is not required when CYC_PER_STEP is the only register written in the transaction | 35:survived 117:killed | a_no_key_no_change, a_write_rejected_matches_decision, single_register_writes, keyless_threshold_writes +1 |
+| `reg_file.802.AIM.359` | The write-access key is not required when TRIP_SS is the only register written in the transaction | 35:survived 117:killed | a_no_key_no_change, a_write_rejected_matches_decision, single_register_writes, keyless_threshold_writes +1 |
 | `reg_file.802.CTD.1` | drop the term '!unlock_armed' | 35:killed | a_write_rejected_matches_decision, a_no_key_no_change, threshold_writes_through_model, control_writes_through_model +2 |
 | `reg_file.802.CTD.2` | drop the term '(off_change && !off_ok)' | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.802.SDL.1` | delete 'threshold_reject = !unlock_armed \|\| (off_change && !off_ok) ' | 35:lint | make lint: UNDRIVEN, UNUSEDSIGNAL |
@@ -2931,7 +2865,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.803.SIB.1` | off_change -> off_ok | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.803.SIB.2` | off_ok -> off_change | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.803.UOD.1` | drop the '!' before off_ok | 35:killed | a_off_only_registers, a_write_rejected_matches_decision, threshold_writes_through_model, bank_writeback_while_running +2 |
-| `reg_file.804.AIM.172` | The partial hiccup_base rule fires only when byte 0 was written, so a transaction writing only HICCUP_1 or HICCUP_2 is not seen as partial | 35:survived |  |
+| `reg_file.804.AIM.172` | The partial hiccup_base rule fires only when byte 0 was written, so a transaction writing only HICCUP_1 or HICCUP_2 is not seen as partial | 35:survived 117:killed | a_multibyte_whole_or_nothing, a_write_rejected_matches_decision, multibyte_partial_without_byte_0 +1 |
 | `reg_file.804.AIM.329` | The partial hiccup_base rule is applied only when the transaction also changes an S_OFF-only value | 35:killed | a_write_rejected_matches_decision, a_rejected_commit_changes_nothing, bank_writeback_while_running, random_walk |
 | `reg_file.804.AIM.339` | The partial multi-byte hiccup_base/clean_run_target rule is enforced only in S_OFF, though the header says it holds in every state | 35:killed | a_write_rejected_matches_decision, bank_writeback_while_running, random_walk |
 | `reg_file.804.AIM.41` | The partial multi-byte hiccup_base rule is only enforced outside S_OFF | 35:killed | a_multibyte_whole_or_nothing, a_write_rejected_matches_decision, threshold_writes_through_model, random_walk +1 |
@@ -2948,7 +2882,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.804.SIB.4` | hiccup_all -> hiccup_any | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.804.UOD.1` | drop the '!' before hiccup_all | 35:killed | a_write_rejected_matches_decision, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.805.AIM.150` | The partial multi-byte clean_run_target rule is only enforced outside S_OFF | 35:killed | a_write_rejected_matches_decision, a_rejected_commit_changes_nothing, random_walk +1 |
-| `reg_file.805.AIM.173` | The partial clean_run_target rule fires only when byte 0 was written, so a transaction writing only CLEAN_RUN_1 or CLEAN_RUN_2 is not seen as partial | 35:survived |  |
+| `reg_file.805.AIM.173` | The partial clean_run_target rule fires only when byte 0 was written, so a transaction writing only CLEAN_RUN_1 or CLEAN_RUN_2 is not seen as partial | 35:survived 117:killed | a_multibyte_whole_or_nothing, a_write_rejected_matches_decision, multibyte_partial_without_byte_0 +1 |
 | `reg_file.805.AIM.357` | The partial clean_run_target rule fires only when the staged value differs from the live one, so a partial write that happens to match is accepted | 35:killed | a_write_rejected_matches_decision, a_rejected_commit_changes_nothing, random_walk |
 | `reg_file.805.CTD.1` | drop the term 'clean_any' | 35:killed | a_write_rejected_matches_decision, threshold_writes_through_model, random_walk |
 | `reg_file.805.CTD.2` | drop the term '!clean_all' | 35:lint | make lint: UNUSEDSIGNAL |
