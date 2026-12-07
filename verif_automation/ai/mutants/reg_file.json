@@ -6024,9 +6024,265 @@
     "                                       (spi_enable && en_switch),       // [5]"
    ],
    "run": "2026-12-07_write_mutants_4"
+  },
+  {
+   "key": 389,
+   "line": 473,
+   "category": "boundary",
+   "description": "An over-range CYC_PER_STEP write saturates to the default ramp step length (16) instead of the maximum (64)",
+   "reason": "In S_OFF, a key-unlocked validated write of CYC_PER_STEP above 64 (e.g. 0xFF) commits 16 rather than 64; the CYC_PER_STEP readback and the cycles_per_step output show 16.",
+   "before": [
+    "    else if (input_cyc_step > 8'(CYCLES_PER_STEP_MAX))    clamp_cyc_step = CYC_STEP_W'(CYCLES_PER_STEP_MAX);"
+   ],
+   "after": [
+    "    else if (input_cyc_step > 8'(CYCLES_PER_STEP_MAX))    clamp_cyc_step = CYC_STEP_W'(CYCLES_PER_STEP_DEFAULT);"
+   ],
+   "run": "2026-12-07_write_mutants_5"
+  },
+  {
+   "key": 390,
+   "line": 457,
+   "category": "boundary",
+   "description": "The MAX_ON upper clamp is tested against the minimum on-time instead of the safe maximum, so every legal in-range ceiling is forced up to the default",
+   "reason": "An unlocked validated MAX_ON write of a value between MIN_ON_COUNTS+1 and MAX_ON_COUNTS_DEFAULT-1 commits MAX_ON_COUNTS_DEFAULT instead of the written value, visible on max_on_limit and the MAX_ON readback.",
+   "before": [
+    "    if     (input_max_on > 8'(MAX_ON_COUNTS_DEFAULT)) clamp_max_on = ON_TIME_W'(MAX_ON_COUNTS_DEFAULT);"
+   ],
+   "after": [
+    "    if     (input_max_on > 8'(MIN_ON_COUNTS)) clamp_max_on = ON_TIME_W'(MAX_ON_COUNTS_DEFAULT);"
+   ],
+   "run": "2026-12-07_write_mutants_5"
+  },
+  {
+   "key": 391,
+   "line": 458,
+   "category": "boundary",
+   "description": "The MAX_ON lower clamp is tested against the default duty ceiling instead of the minimum on-time, so every ceiling below the default collapses to the minimum",
+   "reason": "An unlocked validated MAX_ON write of a legal value above MIN_ON_COUNTS but below the default commits MIN_ON_COUNTS instead of the written value, on max_on_limit and the MAX_ON readback.",
+   "before": [
+    "    else if(input_max_on< 8'(MIN_ON_COUNTS))          clamp_max_on = ON_TIME_W'(MIN_ON_COUNTS);"
+   ],
+   "after": [
+    "    else if(input_max_on< 8'(MAX_ON_COUNTS_DEFAULT))          clamp_max_on = ON_TIME_W'(MIN_ON_COUNTS);"
+   ],
+   "run": "2026-12-07_write_mutants_5"
+  },
+  {
+   "key": 392,
+   "line": 429,
+   "category": "boundary",
+   "description": "The MAX_STRIKES lower clamp is tested against the default strike limit instead of 1, so a limit of 2 is forced to a single strike",
+   "reason": "An unlocked validated write of 2 to MAX_STRIKES commits 1 instead of 2; max_strikes and the MAX_STRIKES readback show 1 and the converter latches off one strike early.",
+   "before": [
+    "    if      (input_max_strikes < 8'd1)                    clamp_max_strikes = STRIKE_W'(1);"
+   ],
+   "after": [
+    "    if      (input_max_strikes < 8'(MAX_STRIKES_DEFAULT))                    clamp_max_strikes = STRIKE_W'(1);"
+   ],
+   "run": "2026-12-07_write_mutants_5"
+  },
+  {
+   "key": 393,
+   "line": 472,
+   "category": "boundary",
+   "description": "The CYC_PER_STEP lower clamp is tested against the default step length instead of 1, so every step length below the default collapses to 1",
+   "reason": "In S_OFF an unlocked validated CYC_PER_STEP write of 2..15 commits 1 instead of the written value, visible on cycles_per_step and the CYC_PER_STEP readback.",
+   "before": [
+    "    if      (input_cyc_step < 8'd1)                       clamp_cyc_step = CYC_STEP_W'(1);"
+   ],
+   "after": [
+    "    if      (input_cyc_step < 8'(CYCLES_PER_STEP_DEFAULT))                       clamp_cyc_step = CYC_STEP_W'(1);"
+   ],
+   "run": "2026-12-07_write_mutants_5"
+  },
+  {
+   "key": 394,
+   "line": 397,
+   "category": "boundary",
+   "description": "The TRIP_RUN lower clamp is tested against the default run threshold instead of 1, so any tighter threshold collapses to 1",
+   "reason": "An unlocked validated TRIP_RUN write of 2..11 commits 1 instead of the written value; trip_run and the TRIP_RUN readback show 1.",
+   "before": [
+    "  if(input_trip_run<8'd1)                 clamp_trip_run = TRIP_W'(1);"
+   ],
+   "after": [
+    "  if(input_trip_run<8'(TRIP_RUN_DEFAULT))                 clamp_trip_run = TRIP_W'(1);"
+   ],
+   "run": "2026-12-07_write_mutants_5"
+  },
+  {
+   "key": 395,
+   "line": 412,
+   "category": "boundary",
+   "description": "The TRIP_SS lower clamp is tested against the default soft-start threshold instead of 1, so any tighter threshold collapses to 1",
+   "reason": "An unlocked validated TRIP_SS write of 2..27 commits 1 instead of the written value; trip_ss and the TRIP_SS readback show 1.",
+   "before": [
+    "    if      (input_trip_ss<8'd1)           clamp_trip_ss = TRIP_W'(1);"
+   ],
+   "after": [
+    "    if      (input_trip_ss<8'(TRIP_SS_DEFAULT))           clamp_trip_ss = TRIP_W'(1);"
+   ],
+   "run": "2026-12-07_write_mutants_5"
+  },
+  {
+   "key": 396,
+   "line": 555,
+   "category": "field",
+   "description": "Millisecond timestamp middle and top bytes are returned from each other's addresses",
+   "reason": "A read of 0x19 returns timestamp bits [23:16] and 0x1A returns bits [15:8], whenever the two bytes of the counter differ.",
+   "before": [
+    "    ADDR_TIME_1       :  rdata   = rd_first ? timestamp_ms[15:8] : timestamp_snap[15:8];",
+    "    ADDR_TIME_2       :  rdata   = rd_first ? 8'(timestamp_ms[TIMESTAMP_W-1:16])                                 : 8'(timestamp_snap[TIMESTAMP_W-1:16]);"
+   ],
+   "after": [
+    "    ADDR_TIME_1       :  rdata   = rd_first ? 8'(timestamp_ms[TIMESTAMP_W-1:16])                                 : 8'(timestamp_snap[TIMESTAMP_W-1:16]);",
+    "    ADDR_TIME_2       :  rdata   = rd_first ? timestamp_ms[15:8] : timestamp_snap[15:8];"
+   ],
+   "run": "2026-12-07_write_mutants_5"
+  },
+  {
+   "key": 397,
+   "line": 559,
+   "category": "field",
+   "description": "The fault record's cause byte and its timestamp low byte are returned from each other's addresses",
+   "reason": "After a logged fault, reading 0x1D returns the low byte of the episode timestamp and 0x1E returns the fault cause, whenever the two differ.",
+   "before": [
+    "    ADDR_FAULT_CAUSE  :  rdata   = 8'(fault_reg);",
+    "    ADDR_FTIME_0      :  rdata   = fault_time[7:0];"
+   ],
+   "after": [
+    "    ADDR_FAULT_CAUSE  :  rdata   = fault_time[7:0];",
+    "    ADDR_FTIME_0      :  rdata   = 8'(fault_reg);"
+   ],
+   "run": "2026-12-07_write_mutants_5"
+  },
+  {
+   "key": 398,
+   "line": 578,
+   "category": "field",
+   "description": "TRIP_RUN and CYC_PER_STEP readbacks return each other's committed value (non-adjacent pair)",
+   "reason": "From reset, reading 0x50 returns 16 (cycles_per_step default) instead of 12, and 0x57 returns 12 instead of 16.",
+   "before": [
+    "    ADDR_TRIP_RUN     : rdata = 8'(trip_run);",
+    "    ADDR_TRIP_SS      : rdata = 8'(trip_ss);",
+    "    ADDR_MAX_STRIKES  : rdata = 8'(max_strikes);",
+    "    ADDR_MAX_ON       : rdata = 8'(max_on_limit);",
+    "    ADDR_HICCUP_0     : rdata = hiccup_base[7:0];",
+    "    ADDR_HICCUP_1     : rdata = hiccup_base[15:8];",
+    "    ADDR_HICCUP_2     : rdata = 8'(hiccup_base[HICCUP_BASE_W-1:16]);",
+    "    ADDR_CYC_PER_STEP : rdata = 8'(cycles_per_step);"
+   ],
+   "after": [
+    "    ADDR_TRIP_RUN     : rdata = 8'(cycles_per_step);",
+    "    ADDR_TRIP_SS      : rdata = 8'(trip_ss);",
+    "    ADDR_MAX_STRIKES  : rdata = 8'(max_strikes);",
+    "    ADDR_MAX_ON       : rdata = 8'(max_on_limit);",
+    "    ADDR_HICCUP_0     : rdata = hiccup_base[7:0];",
+    "    ADDR_HICCUP_1     : rdata = hiccup_base[15:8];",
+    "    ADDR_HICCUP_2     : rdata = 8'(hiccup_base[HICCUP_BASE_W-1:16]);",
+    "    ADDR_CYC_PER_STEP : rdata = 8'(trip_run);"
+   ],
+   "run": "2026-12-07_write_mutants_5"
+  },
+  {
+   "key": 399,
+   "line": 551,
+   "category": "field",
+   "description": "PREV_PERIOD and FCOUNT_RUN telemetry sources are returned from each other's addresses",
+   "reason": "While switching, reading 0x14 returns the run fault count and 0x15 returns the previous period measurement, whenever the two differ.",
+   "before": [
+    "    ADDR_PREV_PERIOD  :  rdata   = (prev_period);",
+    "    ADDR_FCOUNT_RUN   :  rdata   = 8'(fault_count_run);"
+   ],
+   "after": [
+    "    ADDR_PREV_PERIOD  :  rdata   = 8'(fault_count_run);",
+    "    ADDR_FCOUNT_RUN   :  rdata   = (prev_period);"
+   ],
+   "run": "2026-12-07_write_mutants_5"
+  },
+  {
+   "key": 400,
+   "line": 735,
+   "category": "field",
+   "description": "clean_run_target is reassembled big-endian from the three CLEAN_RUN temp bytes instead of little-endian",
+   "reason": "In S_OFF, with the key armed, write CLEAN_RUN_0..2 with different bytes. The committed clean_run_target output and its CLEAN_RUN_0/2 readback come out byte-reversed (or clamped differently). Outside S_OFF, writing back the read-back value is also seen as a change and rejected.",
+   "before": [
+    "always_comb temp_clean_full  = {temp_clean_2,  temp_clean_1,  temp_clean_0};"
+   ],
+   "after": [
+    "always_comb temp_clean_full  = {temp_clean_0,  temp_clean_1,  temp_clean_2};"
+   ],
+   "run": "2026-12-07_write_mutants_5"
+  },
+  {
+   "key": 401,
+   "line": 854,
+   "category": "missing_case",
+   "description": "A validated transaction that only writes WRITE_KEY is treated as a threshold commit, so it clears write_rejected",
+   "reason": "After a rejected threshold transaction sets STATUS bit 7, a CRC-valid transaction that writes only the correct WRITE_KEY clears the bit, though it wrote no threshold. In the original the flag stays set until an accepted threshold commit.",
+   "before": [
+    "  else if (integrity_OK && |temp_dirty) begin"
+   ],
+   "after": [
+    "  else if (integrity_OK && (|temp_dirty || unlock_armed)) begin"
+   ],
+   "run": "2026-12-07_write_mutants_5"
+  },
+  {
+   "key": 402,
+   "line": 743,
+   "category": "missing_case",
+   "description": "hiccup_any does not see a write to HICCUP_0 on its own, so a HICCUP_0-only transaction is not treated as a partial hiccup_base write",
+   "reason": "A keyed, CRC-valid transaction that writes only HICCUP_0 should be rejected as partial and set STATUS bit 7. Here it passes as an accepted commit, which clears write_rejected and commits nothing.",
+   "before": [
+    "always_comb hiccup_any = |temp_dirty[6:4];"
+   ],
+   "after": [
+    "always_comb hiccup_any = |temp_dirty[6:5];"
+   ],
+   "run": "2026-12-07_write_mutants_5"
+  },
+  {
+   "key": 403,
+   "line": 745,
+   "category": "missing_case",
+   "description": "clean_any does not see a write to CLEAN_RUN_0 on its own, so a CLEAN_RUN_0-only transaction is not treated as a partial clean_run_target write",
+   "reason": "A keyed, CRC-valid transaction that writes only CLEAN_RUN_0 should be rejected and set STATUS bit 7. Here it is accepted: write_rejected is cleared and clean_run_target stays unchanged.",
+   "before": [
+    "always_comb clean_any  = |temp_dirty[10:8];"
+   ],
+   "after": [
+    "always_comb clean_any  = |temp_dirty[10:9];"
+   ],
+   "run": "2026-12-07_write_mutants_5"
+  },
+  {
+   "key": 404,
+   "line": 556,
+   "category": "field",
+   "description": "The top bytes of the live millisecond timestamp and of the fault record timestamp are returned from each other's addresses (0x1A and 0x20)",
+   "reason": "When the live timestamp's top byte differs from the logged fault time's top byte (for example a fault logged more than 65.5 s ago, or a zero fault_time), reading 0x1A returns the fault time's top byte and reading 0x20 returns the live time's top byte.",
+   "before": [
+    "    ADDR_TIME_2       :  rdata   = rd_first ? 8'(timestamp_ms[TIMESTAMP_W-1:16])                                 : 8'(timestamp_snap[TIMESTAMP_W-1:16]);",
+    "    ADDR_BUS_ERR_L    :  rdata   = (bus_err_count[7:0]);",
+    "    ADDR_BUS_ERR_H    :  rdata   = (bus_err_count[15:8]);",
+    "    ADDR_FAULT_CAUSE  :  rdata   = 8'(fault_reg);",
+    "    ADDR_FTIME_0      :  rdata   = fault_time[7:0];",
+    "    ADDR_FTIME_1      :  rdata   = fault_time[15:8];",
+    "    ADDR_FTIME_2      :  rdata   = 8'(fault_time[TIMESTAMP_W-1:16]);"
+   ],
+   "after": [
+    "    ADDR_TIME_2       :  rdata   = 8'(fault_time[TIMESTAMP_W-1:16]);",
+    "    ADDR_BUS_ERR_L    :  rdata   = (bus_err_count[7:0]);",
+    "    ADDR_BUS_ERR_H    :  rdata   = (bus_err_count[15:8]);",
+    "    ADDR_FAULT_CAUSE  :  rdata   = 8'(fault_reg);",
+    "    ADDR_FTIME_0      :  rdata   = fault_time[7:0];",
+    "    ADDR_FTIME_1      :  rdata   = fault_time[15:8];",
+    "    ADDR_FTIME_2      :  rdata   = rd_first ? 8'(timestamp_ms[TIMESTAMP_W-1:16])                                 : 8'(timestamp_snap[TIMESTAMP_W-1:16]);"
+   ],
+   "run": "2026-12-07_write_mutants_5"
   }
  ],
  "unit": "reg_file",
  "file": "rtl-systemverilog/telemetry/reg_file.sv",
- "last_key": 388
+ "last_key": 404
 }

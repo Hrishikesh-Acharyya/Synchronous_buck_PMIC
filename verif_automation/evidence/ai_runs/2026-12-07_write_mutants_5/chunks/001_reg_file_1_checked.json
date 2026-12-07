@@ -1,0 +1,209 @@
+[
+ {
+  "proposal": {
+   "line": 473,
+   "before": [
+    "    else if (input_cyc_step > 8'(CYCLES_PER_STEP_MAX))    clamp_cyc_step = CYC_STEP_W'(CYCLES_PER_STEP_MAX);"
+   ],
+   "after": [
+    "    else if (input_cyc_step > 8'(CYCLES_PER_STEP_MAX))    clamp_cyc_step = CYC_STEP_W'(CYCLES_PER_STEP_DEFAULT);"
+   ],
+   "category": "boundary",
+   "description": "An over-range CYC_PER_STEP write saturates to the default ramp step length (16) instead of the maximum (64)",
+   "reason": "In S_OFF, a key-unlocked validated write of CYC_PER_STEP above 64 (e.g. 0xFF) commits 16 rather than 64; the CYC_PER_STEP readback and the cycles_per_step output show 16."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.473.AIM.389"
+ },
+ {
+  "proposal": {
+   "line": 457,
+   "before": [
+    "    if     (input_max_on > 8'(MAX_ON_COUNTS_DEFAULT)) clamp_max_on = ON_TIME_W'(MAX_ON_COUNTS_DEFAULT);"
+   ],
+   "after": [
+    "    if     (input_max_on > 8'(MIN_ON_COUNTS)) clamp_max_on = ON_TIME_W'(MAX_ON_COUNTS_DEFAULT);"
+   ],
+   "category": "boundary",
+   "description": "The MAX_ON upper clamp is tested against the minimum on-time instead of the safe maximum, so every legal in-range ceiling is forced up to the default",
+   "reason": "An unlocked validated MAX_ON write of a value between MIN_ON_COUNTS+1 and MAX_ON_COUNTS_DEFAULT-1 commits MAX_ON_COUNTS_DEFAULT instead of the written value, visible on max_on_limit and the MAX_ON readback."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.457.AIM.390"
+ },
+ {
+  "proposal": {
+   "line": 458,
+   "before": [
+    "    else if(input_max_on< 8'(MIN_ON_COUNTS))          clamp_max_on = ON_TIME_W'(MIN_ON_COUNTS);"
+   ],
+   "after": [
+    "    else if(input_max_on< 8'(MAX_ON_COUNTS_DEFAULT))          clamp_max_on = ON_TIME_W'(MIN_ON_COUNTS);"
+   ],
+   "category": "boundary",
+   "description": "The MAX_ON lower clamp is tested against the default duty ceiling instead of the minimum on-time, so every ceiling below the default collapses to the minimum",
+   "reason": "An unlocked validated MAX_ON write of a legal value above MIN_ON_COUNTS but below the default commits MIN_ON_COUNTS instead of the written value, on max_on_limit and the MAX_ON readback."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.458.AIM.391"
+ },
+ {
+  "proposal": {
+   "line": 429,
+   "before": [
+    "    if      (input_max_strikes < 8'd1)                    clamp_max_strikes = STRIKE_W'(1);"
+   ],
+   "after": [
+    "    if      (input_max_strikes < 8'(MAX_STRIKES_DEFAULT))                    clamp_max_strikes = STRIKE_W'(1);"
+   ],
+   "category": "boundary",
+   "description": "The MAX_STRIKES lower clamp is tested against the default strike limit instead of 1, so a limit of 2 is forced to a single strike",
+   "reason": "An unlocked validated write of 2 to MAX_STRIKES commits 1 instead of 2; max_strikes and the MAX_STRIKES readback show 1 and the converter latches off one strike early."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.429.AIM.392"
+ },
+ {
+  "proposal": {
+   "line": 472,
+   "before": [
+    "    if      (input_cyc_step < 8'd1)                       clamp_cyc_step = CYC_STEP_W'(1);"
+   ],
+   "after": [
+    "    if      (input_cyc_step < 8'(CYCLES_PER_STEP_DEFAULT))                       clamp_cyc_step = CYC_STEP_W'(1);"
+   ],
+   "category": "boundary",
+   "description": "The CYC_PER_STEP lower clamp is tested against the default step length instead of 1, so every step length below the default collapses to 1",
+   "reason": "In S_OFF an unlocked validated CYC_PER_STEP write of 2..15 commits 1 instead of the written value, visible on cycles_per_step and the CYC_PER_STEP readback."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.472.AIM.393"
+ },
+ {
+  "proposal": {
+   "line": 397,
+   "before": [
+    "  if(input_trip_run<8'd1)                 clamp_trip_run = TRIP_W'(1);"
+   ],
+   "after": [
+    "  if(input_trip_run<8'(TRIP_RUN_DEFAULT))                 clamp_trip_run = TRIP_W'(1);"
+   ],
+   "category": "boundary",
+   "description": "The TRIP_RUN lower clamp is tested against the default run threshold instead of 1, so any tighter threshold collapses to 1",
+   "reason": "An unlocked validated TRIP_RUN write of 2..11 commits 1 instead of the written value; trip_run and the TRIP_RUN readback show 1."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.397.AIM.394"
+ },
+ {
+  "proposal": {
+   "line": 412,
+   "before": [
+    "    if      (input_trip_ss<8'd1)           clamp_trip_ss = TRIP_W'(1);"
+   ],
+   "after": [
+    "    if      (input_trip_ss<8'(TRIP_SS_DEFAULT))           clamp_trip_ss = TRIP_W'(1);"
+   ],
+   "category": "boundary",
+   "description": "The TRIP_SS lower clamp is tested against the default soft-start threshold instead of 1, so any tighter threshold collapses to 1",
+   "reason": "An unlocked validated TRIP_SS write of 2..27 commits 1 instead of the written value; trip_ss and the TRIP_SS readback show 1."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.412.AIM.395"
+ },
+ {
+  "proposal": {
+   "line": 555,
+   "before": [
+    "    ADDR_TIME_1       :  rdata   = rd_first ? timestamp_ms[15:8] : timestamp_snap[15:8];",
+    "    ADDR_TIME_2       :  rdata   = rd_first ? 8'(timestamp_ms[TIMESTAMP_W-1:16])                                 : 8'(timestamp_snap[TIMESTAMP_W-1:16]);"
+   ],
+   "after": [
+    "    ADDR_TIME_1       :  rdata   = rd_first ? 8'(timestamp_ms[TIMESTAMP_W-1:16])                                 : 8'(timestamp_snap[TIMESTAMP_W-1:16]);",
+    "    ADDR_TIME_2       :  rdata   = rd_first ? timestamp_ms[15:8] : timestamp_snap[15:8];"
+   ],
+   "category": "field",
+   "description": "Millisecond timestamp middle and top bytes are returned from each other's addresses",
+   "reason": "A read of 0x19 returns timestamp bits [23:16] and 0x1A returns bits [15:8], whenever the two bytes of the counter differ."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.555.AIM.396"
+ },
+ {
+  "proposal": {
+   "line": 559,
+   "before": [
+    "    ADDR_FAULT_CAUSE  :  rdata   = 8'(fault_reg);",
+    "    ADDR_FTIME_0      :  rdata   = fault_time[7:0];"
+   ],
+   "after": [
+    "    ADDR_FAULT_CAUSE  :  rdata   = fault_time[7:0];",
+    "    ADDR_FTIME_0      :  rdata   = 8'(fault_reg);"
+   ],
+   "category": "field",
+   "description": "The fault record's cause byte and its timestamp low byte are returned from each other's addresses",
+   "reason": "After a logged fault, reading 0x1D returns the low byte of the episode timestamp and 0x1E returns the fault cause, whenever the two differ."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.559.AIM.397"
+ },
+ {
+  "proposal": {
+   "line": 578,
+   "before": [
+    "    ADDR_TRIP_RUN     : rdata = 8'(trip_run);",
+    "    ADDR_TRIP_SS      : rdata = 8'(trip_ss);",
+    "    ADDR_MAX_STRIKES  : rdata = 8'(max_strikes);",
+    "    ADDR_MAX_ON       : rdata = 8'(max_on_limit);",
+    "    ADDR_HICCUP_0     : rdata = hiccup_base[7:0];",
+    "    ADDR_HICCUP_1     : rdata = hiccup_base[15:8];",
+    "    ADDR_HICCUP_2     : rdata = 8'(hiccup_base[HICCUP_BASE_W-1:16]);",
+    "    ADDR_CYC_PER_STEP : rdata = 8'(cycles_per_step);"
+   ],
+   "after": [
+    "    ADDR_TRIP_RUN     : rdata = 8'(cycles_per_step);",
+    "    ADDR_TRIP_SS      : rdata = 8'(trip_ss);",
+    "    ADDR_MAX_STRIKES  : rdata = 8'(max_strikes);",
+    "    ADDR_MAX_ON       : rdata = 8'(max_on_limit);",
+    "    ADDR_HICCUP_0     : rdata = hiccup_base[7:0];",
+    "    ADDR_HICCUP_1     : rdata = hiccup_base[15:8];",
+    "    ADDR_HICCUP_2     : rdata = 8'(hiccup_base[HICCUP_BASE_W-1:16]);",
+    "    ADDR_CYC_PER_STEP : rdata = 8'(trip_run);"
+   ],
+   "category": "field",
+   "description": "TRIP_RUN and CYC_PER_STEP readbacks return each other's committed value (non-adjacent pair)",
+   "reason": "From reset, reading 0x50 returns 16 (cycles_per_step default) instead of 12, and 0x57 returns 12 instead of 16."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.578.AIM.398"
+ },
+ {
+  "proposal": {
+   "line": 551,
+   "before": [
+    "    ADDR_PREV_PERIOD  :  rdata   = (prev_period);",
+    "    ADDR_FCOUNT_RUN   :  rdata   = 8'(fault_count_run);"
+   ],
+   "after": [
+    "    ADDR_PREV_PERIOD  :  rdata   = 8'(fault_count_run);",
+    "    ADDR_FCOUNT_RUN   :  rdata   = (prev_period);"
+   ],
+   "category": "field",
+   "description": "PREV_PERIOD and FCOUNT_RUN telemetry sources are returned from each other's addresses",
+   "reason": "While switching, reading 0x14 returns the run fault count and 0x15 returns the previous period measurement, whenever the two differ."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.551.AIM.399"
+ }
+]
