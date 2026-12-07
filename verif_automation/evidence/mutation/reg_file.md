@@ -7,12 +7,12 @@
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | mechanical | 1174 | 854 | 229 | 11 | 0 | 80 | 0 | 0 | 93.2% |
-| AI-written | 413 | 392 | 0 | 0 | 0 | 12 | 0 | 9 | 97.0% |
-| all | 1587 | 1246 | 229 | 11 | 0 | 92 | 0 | 9 | 94.2% |
+| AI-written | 413 | 400 | 0 | 0 | 0 | 13 | 0 | 0 | 96.9% |
+| all | 1587 | 1254 | 229 | 11 | 0 | 93 | 0 | 0 | 94.1% |
 
-Survivors: 92 - 87 decided equivalent, 5 accepted, 0 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 100.0%.
+Survivors: 93 - 87 decided equivalent, 5 accepted, 0 a gap still to close, **1 not yet decided**. Score with the equivalent and accepted ones taken out: 99.9%.
 
-## Survivors (92)
+## Survivors (93)
 
 ### `reg_file.260.AIM.316` - The fault record is not cleared when 0x20 is the first byte of its read transaction, so a one-byte read of 0x20 alone no longer clears it
 
@@ -211,6 +211,12 @@ Survivors: 92 - 87 decided equivalent, 5 accepted, 0 a gap still to close, **0 n
 - AI judgement (step 36): **plausible**, high confidence - WRITE_KEY readback at line 570 would be 1 when only disable_armed is set, which is reachable via line 951.
 - designer's decision (step 37): **gap** - readbacks not checked bit by bit where the flags differ: STATUS, CONTROL and the key registers with one key armed and not the other or a change pending, first-byte TIME reads while the counter moves, BUS_ERR_H above 255, and a one-byte read of 0x20
 - designer's decision (step 164): **equivalent** - The DISABLE_KEY (0x40) and WRITE_KEY (0x4F) readbacks differ only while disable_armed is set. disable_armed rises one clock after the 0x40 write strobe, spi_slave has already stepped the address to 0x41 on that strobe, and the key is spent by the CONTROL write at 0x41 or cleared when the frame ends (integrity_OK, txn_abort), arm-expiry or reset. A read starts a new frame, so addr is never 0x40 or 0x4F while disable_armed is high in the integrated design. Only a reg_file-level bench driving its host port could see the difference.
+
+### `reg_file.571.AIM.413` - The DISABLE_KEY readback echoes the magic key byte when armed instead of reporting the armed flag in bit 0
+
+- before: `ADDR_DISABLE_KEY :  rdata = {7'b0, disable_armed};`
+- after: `ADDR_DISABLE_KEY :  rdata = disable_armed ? DISABLE_KEY_ID : 8'h00;`
+- designer's decision: none yet
 
 ### `reg_file.571.CCS.1` - swap '7'b0' and 'disable_armed'
 
@@ -874,6 +880,7 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 179 | 2026-12-07 21:36 | 29b0164 | AI wrote mutants (claude-opus-5-5) | asked 40, proposed 16, accepted 16, rejected 0; `ai_runs/2026-12-07_write_mutants_5` |
 | 180 | 2026-12-07 22:16 | 8f287ba | mutation run - ids reg_file.473.AIM.389,reg_file.457.AIM.390,reg_file.458.AIM.391,reg_file.429.AIM.392,reg_file.472.AIM.393,reg_file.397.AIM.394,reg_file.412.AIM.395,reg_file.555.AIM.396,reg_file.559.AIM.397,reg_file.578.AIM.398,reg_file.551.AIM.399,reg_file.735.AIM.400,reg_file.854.AIM.401,reg_file.743.AIM.402,reg_file.745.AIM.403,reg_file.556.AIM.404 | 16 mutants: 16 killed; score 100.0% |
 | 181 | 2026-12-07 22:21 | daace29 | AI wrote mutants (claude-opus-5-5) | asked 40, proposed 9, accepted 9, rejected 0; `ai_runs/2026-12-07_write_mutants_6` |
+| 182 | 2026-12-07 22:48 | 7389784 | mutation run - ids reg_file.489.AIM.405,reg_file.505.AIM.406,reg_file.343.AIM.407,reg_file.924.AIM.408,reg_file.742.AIM.409,reg_file.745.AIM.410,reg_file.984.AIM.411,reg_file.984.AIM.412,reg_file.571.AIM.413 | 9 mutants: 8 killed, 1 survived; score 88.9% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -1285,15 +1292,15 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 402 | 179 | missing_case | hiccup_any does not see a write to HICCUP_0 on its own, so a HICCUP_0-only transaction is not treated as a partial hiccup_base write | killed | a_write_rejected_matches_decision, a_rejected_commit_changes_nothing, bank_writeback_while_running, random_walk |
 | 403 | 179 | missing_case | clean_any does not see a write to CLEAN_RUN_0 on its own, so a CLEAN_RUN_0-only transaction is not treated as a partial clean_run_target write | killed | a_write_rejected_matches_decision, a_rejected_commit_changes_nothing, random_walk |
 | 404 | 179 | field | The top bytes of the live millisecond timestamp and of the fault record timestamp are returned from each other's addresses (0x1A and 0x20) | killed | a_time2_first_byte_live, watchdog_through_model, telemetry_through_model +6 |
-| 405 | 181 | boundary | The hiccup lower clamp compares only the low two bytes of the staged base with the minimum cool-down, ignoring HICCUP_2 | not run |  |
-| 406 | 181 | boundary | The clean-run lower clamp compares only the low two bytes of the staged target with the minimum, ignoring CLEAN_RUN_2 | not run |  |
-| 407 | 181 | boundary | The bus-silence timeout is converted as if timestamp_ms counted seconds, so the watchdog limit becomes 5 ticks instead of 5000 ms | not run |  |
-| 408 | 181 | boundary | The arm-expiry timer is compared against the watchdog's millisecond timeout constant (5000 clocks) instead of its own full count | not run |  |
-| 409 | 181 | missing_case | The hiccup_base completeness check also requires the neighbouring CYC_PER_STEP byte (0x57), as if it were a fourth hiccup byte | not run |  |
-| 410 | 181 | missing_case | clean_any also counts the CYC_PER_STEP dirty bit, as if 0x57 belonged to the clean-run group | not run |  |
-| 411 | 181 | field | A validated CONTROL change commits bit 0 of the live wdata bus at integrity_OK instead of the staged intent en_pending_val | not run |  |
-| 412 | 181 | priority | The physical enable switch is taken to beat a host disable by its level, so a keyed disable is dropped while en_switch is held high | not run |  |
-| 413 | 181 | field | The DISABLE_KEY readback echoes the magic key byte when armed instead of reporting the armed flag in bit 0 | not run |  |
+| 405 | 181 | boundary | The hiccup lower clamp compares only the low two bytes of the staged base with the minimum cool-down, ignoring HICCUP_2 | killed | a_off_only_registers, random_walk, threshold_clamp_regions +6 |
+| 406 | 181 | boundary | The clean-run lower clamp compares only the low two bytes of the staged target with the minimum, ignoring CLEAN_RUN_2 | killed | a_clean_run_clamped, random_walk, threshold_clamp_regions +6 |
+| 407 | 181 | boundary | The bus-silence timeout is converted as if timestamp_ms counted seconds, so the watchdog limit becomes 5 ticks instead of 5000 ms | killed | a_wd_restored_rises_only_on_expiry, a_enable_moves_known_ways, watchdog_through_model, random_walk +6 |
+| 408 | 181 | boundary | The arm-expiry timer is compared against the watchdog's millisecond timeout constant (5000 clocks) instead of its own full count | killed | a_unlock_key_falls_known_ways, random_walk, arm_key_lapses +6 |
+| 409 | 181 | missing_case | The hiccup_base completeness check also requires the neighbouring CYC_PER_STEP byte (0x57), as if it were a fourth hiccup byte | killed | a_write_rejected_matches_decision, random_walk, clean_run_alone_and_cut_frames |
+| 410 | 181 | missing_case | clean_any also counts the CYC_PER_STEP dirty bit, as if 0x57 belonged to the clean-run group | killed | a_write_rejected_matches_decision, threshold_writes_through_model, random_walk +1 |
+| 411 | 181 | field | A validated CONTROL change commits bit 0 of the live wdata bus at integrity_OK instead of the staged intent en_pending_val | killed | a_enable_falls_only_on_keyed_disable, control_writes_through_model, status_flags_in_long_writes +6 |
+| 412 | 181 | priority | The physical enable switch is taken to beat a host disable by its level, so a keyed disable is dropped while en_switch is held high | killed | random_walk |
+| 413 | 181 | field | The DISABLE_KEY readback echoes the magic key byte when armed instead of reporting the armed flag in bit 0 | survived |  |
 
 Rejected by the gate in step 1 (3):
 
@@ -1535,7 +1542,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.342.UOD.1` | drop the '!' before spi_enable | 35:killed | a_watchdog_restores, a_wd_restored_rises_only_on_expiry, watchdog_through_model, telemetry_through_model +2 |
 | `reg_file.342.VNG.1` | wd_expired inverted (was '!spi_enable && ((timestamp_ms - wd_mark)') | 35:killed | a_wd_restored_rises_only_on_expiry, idle_bus_after_reset, read_identity_register +6 |
 | `reg_file.343.AIM.228` | Watchdog elapsed time is computed as mark minus now instead of now minus mark | 35:killed | a_wd_restored_rises_only_on_expiry, a_enable_moves_known_ways, watchdog_through_model, random_walk |
-| `reg_file.343.AIM.407` | The bus-silence timeout is converted as if timestamp_ms counted seconds, so the watchdog limit becomes 5 ticks instead of 5000 ms | not run |  |
+| `reg_file.343.AIM.407` | The bus-silence timeout is converted as if timestamp_ms counted seconds, so the watchdog limit becomes 5 ticks instead of 5000 ms | 182:killed | a_wd_restored_rises_only_on_expiry, a_enable_moves_known_ways, watchdog_through_model, random_walk +6 |
 | `reg_file.343.AIM.96` | Watchdog expiry compares the absolute time against mark plus timeout instead of using wrap-safe elapsed subtraction | 35:killed | a_wd_restored_rises_only_on_expiry, a_enable_moves_known_ways, watchdog_through_model |
 | `reg_file.343.AOR.1` | - -> + | 35:killed | a_wd_restored_rises_only_on_expiry, a_enable_moves_known_ways, watchdog_through_model, random_walk |
 | `reg_file.343.CTN.1` | negate the term '((timestamp_ms - wd_mark) >= TIMESTAMP_W' | 35:killed | a_wd_restored_rises_only_on_expiry, a_enable_moves_known_ways, control_writes_through_model, watchdog_through_model +1 |
@@ -1698,7 +1705,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.489.AIM.154` | The hiccup lower clamp only catches a zero write, so values between 1 and the minimum pass through unclamped | 35:killed | a_thresholds_in_safe_range, random_walk |
 | `reg_file.489.AIM.216` | An under-range hiccup base saturates to the maximum cool-down instead of the minimum | 35:survived 105:killed | status_flags_in_long_writes, key_and_control_flags_third_pass +3 |
 | `reg_file.489.AIM.249` | The hiccup lower clamp tests against the default cool-down instead of the minimum, so every base below the default collapses to the minimum | 35:survived 105:killed | threshold_clamp_regions, threshold_clamp_mid_regions |
-| `reg_file.489.AIM.405` | The hiccup lower clamp compares only the low two bytes of the staged base with the minimum cool-down, ignoring HICCUP_2 | not run |  |
+| `reg_file.489.AIM.405` | The hiccup lower clamp compares only the low two bytes of the staged base with the minimum cool-down, ignoring HICCUP_2 | 182:killed | a_off_only_registers, random_walk, threshold_clamp_regions +6 |
 | `reg_file.489.AIM.54` | An under-range hiccup base saturates to the default cool-down instead of the minimum | 35:survived 105:killed | status_flags_in_long_writes, key_and_control_flags_third_pass +3 |
 | `reg_file.489.CND.1` | if (input_hiccup < 24'(HICCUP_BASE_MIN_CLKS)) -> if (!(...)) | 35:killed | a_off_only_registers, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.489.CSK.1` | if (input_hiccup < 24'(HICCUP_BASE_MIN_CLKS)) -> if (1'b0): never taken | 35:killed | a_thresholds_in_safe_range, random_walk |
@@ -1722,7 +1729,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.505.AIM.149` | The clean-run lower clamp only catches a zero write, so values between 1 and the minimum pass through | 35:survived 105:killed | a_thresholds_in_safe_range, threshold_clamp_regions, threshold_clamp_mid_regions |
 | `reg_file.505.AIM.217` | An under-range clean-run target saturates to the counter maximum instead of the minimum | 35:survived 105:killed | status_flags_in_long_writes, key_and_control_flags_third_pass +3 |
 | `reg_file.505.AIM.248` | The clean-run lower clamp tests against the default length instead of the minimum, so any target below the default is forced to the minimum | 35:survived 105:killed | threshold_clamp_regions, threshold_clamp_mid_regions |
-| `reg_file.505.AIM.406` | The clean-run lower clamp compares only the low two bytes of the staged target with the minimum, ignoring CLEAN_RUN_2 | not run |  |
+| `reg_file.505.AIM.406` | The clean-run lower clamp compares only the low two bytes of the staged target with the minimum, ignoring CLEAN_RUN_2 | 182:killed | a_clean_run_clamped, random_walk, threshold_clamp_regions +6 |
 | `reg_file.505.AIM.55` | An under-range clean-run target saturates to the default instead of the minimum | 35:survived 105:killed | status_flags_in_long_writes, key_and_control_flags_third_pass +3 |
 | `reg_file.505.CND.1` | if (raw < 24'(CLEAN_RUN_MIN_CYCLES)) -> if (!(...)) | 35:killed | a_off_only_registers, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.505.CSK.1` | if (raw < 24'(CLEAN_RUN_MIN_CYCLES)) -> if (1'b0): never taken | 35:survived 105:killed | a_thresholds_in_safe_range, status_flags_in_long_writes, key_and_control_flags_third_pass +3 |
@@ -1990,7 +1997,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.570.STK.2` | rdata stuck at all-ones (was '{7'b0, unlock_armed}') | 35:killed | random_walk |
 | `reg_file.570.VNG.1` | rdata inverted (was '{7'b0, unlock_armed}') | 35:killed | random_walk |
 | `reg_file.571.AIM.311` | DISABLE_KEY readback also reports set when only the threshold unlock is armed | 35:survived 69:killed | a_key_readbacks, key_and_control_flags_third_pass, key_registers_read_with_write_key_armed |
-| `reg_file.571.AIM.413` | The DISABLE_KEY readback echoes the magic key byte when armed instead of reporting the armed flag in bit 0 | not run |  |
+| `reg_file.571.AIM.413` | The DISABLE_KEY readback echoes the magic key byte when armed instead of reporting the armed flag in bit 0 | 182:survived |  |
 | `reg_file.571.CCS.1` | swap '7'b0' and 'disable_armed' | 35:survived |  |
 | `reg_file.571.CID.1` | delete the case item 'ADDR_DISABLE_KEY': it takes the default branch | 35:survived |  |
 | `reg_file.571.CIS.1` | case labels ADDR_DISABLE_KEY and ADDR_TRIP_RUN swapped | 35:killed | thresholds_reset_defaults, scratch_through_model +6 |
@@ -2342,7 +2349,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.735.VNG.1` | temp_clean_full inverted (was '{temp_clean_2, temp_clean_1, temp_clean_') | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.742.AIM.220` | hiccup_base completeness check looks at the CLEAN_RUN dirty bits instead of the HICCUP dirty bits | 35:killed | a_write_rejected_matches_decision, threshold_writes_through_model, random_walk |
 | `reg_file.742.AIM.37` | hiccup_base completeness check ignores the top byte (HICCUP_2), so only two of the three bytes need to be written | 35:killed | a_multibyte_whole_or_nothing, a_write_rejected_matches_decision, threshold_writes_through_model, random_walk +1 |
-| `reg_file.742.AIM.409` | The hiccup_base completeness check also requires the neighbouring CYC_PER_STEP byte (0x57), as if it were a fourth hiccup byte | not run |  |
+| `reg_file.742.AIM.409` | The hiccup_base completeness check also requires the neighbouring CYC_PER_STEP byte (0x57), as if it were a fourth hiccup byte | 182:killed | a_write_rejected_matches_decision, random_walk, clean_run_alone_and_cut_frames |
 | `reg_file.742.AIM.76` | The hiccup_base completeness check ignores byte 0 (HICCUP_0), so only the upper two bytes need to be written | 35:survived 158:killed | a_multibyte_whole_or_nothing, a_write_rejected_matches_decision, multibyte_partial_without_byte_0 +1 |
 | `reg_file.742.BSL.1` | temp_dirty[6:4] -> [5:3] | 35:killed | a_multibyte_whole_or_nothing, a_write_rejected_matches_decision, threshold_writes_through_model, random_walk +1 |
 | `reg_file.742.BSL.2` | temp_dirty[6:4] -> [7:5] | 35:killed | a_write_rejected_matches_decision, random_walk |
@@ -2372,7 +2379,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.744.VNG.1` | clean_all inverted (was '&temp_dirty[10:8]') | 35:killed | a_write_rejected_matches_decision, a_rejected_commit_changes_nothing, threshold_writes_through_model, bank_writeback_while_running +2 |
 | `reg_file.745.AIM.113` | clean_any does not see a write to CLEAN_RUN_2 on its own | 35:survived 158:killed | a_write_rejected_matches_decision, a_rejected_commit_changes_nothing, multibyte_partial_without_byte_0 |
 | `reg_file.745.AIM.403` | clean_any does not see a write to CLEAN_RUN_0 on its own, so a CLEAN_RUN_0-only transaction is not treated as a partial clean_run_target write | 180:killed | a_write_rejected_matches_decision, a_rejected_commit_changes_nothing, random_walk |
-| `reg_file.745.AIM.410` | clean_any also counts the CYC_PER_STEP dirty bit, as if 0x57 belonged to the clean-run group | not run |  |
+| `reg_file.745.AIM.410` | clean_any also counts the CYC_PER_STEP dirty bit, as if 0x57 belonged to the clean-run group | 182:killed | a_write_rejected_matches_decision, threshold_writes_through_model, random_walk +1 |
 | `reg_file.745.BSL.1` | temp_dirty[10:8] -> [11:9] | 35:lint | make lint: SELRANGE |
 | `reg_file.745.BSL.2` | temp_dirty[10:8] -> [9:7] | 35:killed | a_write_rejected_matches_decision, threshold_writes_through_model, random_walk |
 | `reg_file.745.RDX.1` | reduction \|temp_dirty -> &temp_dirty | 35:killed | a_write_rejected_matches_decision, a_rejected_commit_changes_nothing, random_walk |
@@ -2725,7 +2732,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.922.VNG.1` | arm_timer inverted (was 'arm_timer + 1') | 35:covers | hit 65 SVA covers, the unmutated run 66 |
 | `reg_file.924.AIM.205` | The arm-expiry timeout fires when the timer's top bit sets (half the full count) instead of when it is all ones | 35:killed | a_unlock_key_falls_known_ways, arm_key_lapses |
 | `reg_file.924.AIM.353` | Arm-expiry timeout fires one clock early, when the timer is 0xFFFE rather than all ones | 35:killed | a_unlock_key_falls_known_ways, arm_key_lapses |
-| `reg_file.924.AIM.408` | The arm-expiry timer is compared against the watchdog's millisecond timeout constant (5000 clocks) instead of its own full count | not run |  |
+| `reg_file.924.AIM.408` | The arm-expiry timer is compared against the watchdog's millisecond timeout constant (5000 clocks) instead of its own full count | 182:killed | a_unlock_key_falls_known_ways, random_walk, arm_key_lapses +6 |
 | `reg_file.924.BDL.1` | empty the 2-statement body of the if at line 924 | 35:killed | a_arm_timer_lapses_keys, arm_key_lapses |
 | `reg_file.924.CND.1` | if (&arm_timer) -> if (!(...)) | 35:killed | a_unlock_key_falls_known_ways, a_disable_key_falls_known_ways, threshold_writes_through_model, bank_writeback_while_running +4 |
 | `reg_file.924.CSK.1` | if (&arm_timer) -> if (1'b1): always taken | 35:killed | a_unlock_key_falls_known_ways, a_disable_key_falls_known_ways, threshold_writes_through_model, bank_writeback_while_running +4 |
@@ -2865,8 +2872,8 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.984.AIM.343` | A host-commanded CONTROL change is not committed while wd_restored is still set, so the first disable after a watchdog release is dropped | 35:killed | watchdog_through_model, random_walk |
 | `reg_file.984.AIM.344` | A validated CONTROL enable/disable is not committed while write_rejected is still flagged from an earlier transaction | 35:killed | control_writes_through_model, random_walk |
 | `reg_file.984.AIM.351` | A committed host enable is applied only while the physical enable switch is high | 35:killed | a_enable_falls_only_on_keyed_disable, control_writes_through_model |
-| `reg_file.984.AIM.411` | A validated CONTROL change commits bit 0 of the live wdata bus at integrity_OK instead of the staged intent en_pending_val | not run |  |
-| `reg_file.984.AIM.412` | The physical enable switch is taken to beat a host disable by its level, so a keyed disable is dropped while en_switch is held high | not run |  |
+| `reg_file.984.AIM.411` | A validated CONTROL change commits bit 0 of the live wdata bus at integrity_OK instead of the staged intent en_pending_val | 182:killed | a_enable_falls_only_on_keyed_disable, control_writes_through_model, status_flags_in_long_writes +6 |
+| `reg_file.984.AIM.412` | The physical enable switch is taken to beat a host disable by its level, so a keyed disable is dropped while en_switch is held high | 182:killed | random_walk |
 | `reg_file.984.CND.1` | if (en_pending) -> if (!(...)) | 35:killed | a_enable_falls_only_on_keyed_disable, a_enable_moves_known_ways, write_scratch_read_back, bad_crc_write_rejected +6 |
 | `reg_file.984.CSK.1` | if (en_pending) -> if (1'b1): always taken | 35:killed | a_enable_falls_only_on_keyed_disable, a_enable_moves_known_ways, write_scratch_read_back, bad_crc_write_rejected +6 |
 | `reg_file.984.SDL.1` | delete 'spi_enable <= en_pending_val;' | 35:killed | control_writes_through_model, watchdog_through_model +1 |
