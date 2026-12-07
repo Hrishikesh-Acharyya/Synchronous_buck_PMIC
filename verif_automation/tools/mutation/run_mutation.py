@@ -167,6 +167,11 @@ def target_of(module, mutant=None):
 OVERRIDE = {}
 # EXTRA_TARGETS: the testbenches --target accepts, with the testbench top whose build folder holds the result
 EXTRA_TARGETS = {"tb_top_cocotb": "pmic_top_cocotb"}
+# COCOTB_DIRS: the folder under tb/ of each cocotb testbench top above
+COCOTB_DIRS = {"pmic_top_cocotb": "pmic_top"}
+# env CLOSE_TARGET: the same override for the gap-closure step (make close_gaps ... TARGET=tb_top_cocotb)
+if os.environ.get("CLOSE_TARGET") in EXTRA_TARGETS:
+    OVERRIDE["pmic_top"] = (os.environ["CLOSE_TARGET"], EXTRA_TARGETS[os.environ["CLOSE_TARGET"]])
 # FLOWS: the sim/ build folder a target writes to, where it is not "sv"
 FLOWS = {"tb_top_notel": "sv_notel"}
 # NOTEL_LINES: pmic_top.sv lines of the g_no_telemetry generate branch, read once

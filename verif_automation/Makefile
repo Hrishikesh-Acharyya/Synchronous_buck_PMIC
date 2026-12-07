@@ -204,7 +204,7 @@ drop:  ## withdraw AI-written mutants: IDS=<id>,<id> WHY="the reason"
 #     make close_promote copy the result into sva/ - the designer's call
 #     make mutate MODULE=<m> IDS=<ids>   verify on the real tree, as always
 #   Every step is logged to evidence/ai_runs/ and the module's record.
-close_gaps:  ## AI writes checkers for a module's gap survivors, in scratch (MODULE=, IDS=, MODEL=, EFFORT=, DRY=1)
+close_gaps:  ## AI writes checkers for a module's gap survivors, in scratch (MODULE=, IDS=, MODEL=, EFFORT=, DRY=1; CLOSE_TARGET=tb_top_cocotb in the environment for pmic_top's cocotb suite)
 	@test -n "$(MODULE)" || { echo "MODULE=<module> is required"; exit 1; }
 	@$(PYTHON) ai/scripts/close_gaps.py run --modules $(MODULE) $(if $(IDS),--ids $(IDS)) $(AGENT_ARGS) \
 	  $(if $(DRY),--dry-run) $(NO_RECORD)
