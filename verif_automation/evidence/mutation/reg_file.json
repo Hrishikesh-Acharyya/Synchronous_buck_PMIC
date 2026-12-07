@@ -3437,6 +3437,22 @@
    "baseline": {
     "tb_host_if": 212.3815155029297
    }
+  },
+  {
+   "n": 177,
+   "kind": "write_mutants",
+   "date": "2026-12-07",
+   "time": "21:15",
+   "commit": "0df8b09",
+   "uncommitted": false,
+   "asked": 40,
+   "proposed": 4,
+   "accepted": 4,
+   "rejected": [],
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "run_record": "ai_runs/2026-12-07_write_mutants_4"
   }
  ],
  "mutants": {
@@ -49611,6 +49627,62 @@
    "category": "wrong_event",
    "reason": "Take a validated transaction WRITE_KEY=0xA7 followed by TRIP_RUN and later thresholds. At commit unlock_armed is low, so every threshold is rejected: write_rejected sets and trip_run is unchanged. Without the fault the transaction commits.",
    "written_in": 169
+  },
+  "AIM.385": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.369.AIM.385",
+   "operator": "AIM",
+   "line": 368,
+   "description": "bus_err_count is treated as a consecutive-failure count and cleared by every CRC-valid write, though only rst_n may clear it",
+   "before": "if(!rst_n)                   bus_err_count <= '0; / else if (txn_abort && !(&bus_err_count)) bus_err_count <= bus_err_count + 1'b1;",
+   "after": "if(!rst_n)                   bus_err_count <= '0; / else if (integrity_OK)       bus_err_count <= '0; / else if (txn_abort && !(&bus_err_count)) bus_err_count <= bus_err_count + 1'b1;",
+   "category": "reset_init",
+   "reason": "After one or more aborted (bad-CRC) write transactions followed by a valid write, BUS_ERR_L/BUS_ERR_H (0x1B/0x1C) read back 0 instead of the number of failures seen.",
+   "written_in": 177
+  },
+  "AIM.386": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.369.AIM.386",
+   "operator": "AIM",
+   "line": 369,
+   "description": "bus_err_count counts only aborted transactions that had staged a register change, so a failed frame that wrote only a key, or nothing, is not counted",
+   "before": "else if (txn_abort && !(&bus_err_count)) bus_err_count <= bus_err_count + 1'b1;",
+   "after": "else if (txn_abort && (|temp_dirty || scratch_pending || en_pending) && !(&bus_err_count)) bus_err_count <= bus_err_count + 1'b1;",
+   "category": "missing_case",
+   "reason": "A write transaction that aborts (bad CRC, illegal length or SCK timeout) after writing only DISABLE_KEY/WRITE_KEY, or no data byte, leaves BUS_ERR_L/H unchanged, though the header says every failed transaction is counted.",
+   "written_in": 177
+  },
+  "AIM.387": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.804.AIM.387",
+   "operator": "AIM",
+   "line": 804,
+   "description": "The strict multi-byte rule treats hiccup_base and clean_run_target as one six-byte group, so touching either register requires all bytes of both to be written",
+   "before": "|| (hiccup_any && !hiccup_all) / || (clean_any  && !clean_all);",
+   "after": "|| ((hiccup_any || clean_any) && !(hiccup_all && clean_all));",
+   "category": "missing_case",
+   "reason": "A keyed transaction in S_OFF that writes only HICCUP_0..2 (all three bytes) is rejected: hiccup_base keeps its old value and STATUS bit 7 (write_rejected) sets, though the header only requires each register to be written whole.",
+   "written_in": 177
+  },
+  "AIM.388": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.542.AIM.388",
+   "operator": "AIM",
+   "line": 542,
+   "description": "STATUS bit 5 reports the host enable ANDed with the physical enable switch instead of the register's own spi_enable state",
+   "before": "spi_enable,       // [5]",
+   "after": "(spi_enable && en_switch),       // [5]",
+   "category": "field",
+   "reason": "With the host enable set (spi_enable=1, e.g. after reset) and the physical switch low, a STATUS read shows bit 5 clear although the SPI enable veto is not applied; CONTROL bit 0 still reads 1, so the two readbacks disagree.",
+   "written_in": 177
   }
  }
 }

@@ -5964,9 +5964,69 @@
     "        ADDR_TRIP_RUN : unlock_armed <= 1'b0;"
    ],
    "run": "2026-12-07_write_mutants_3"
+  },
+  {
+   "key": 385,
+   "line": 368,
+   "category": "reset_init",
+   "description": "bus_err_count is treated as a consecutive-failure count and cleared by every CRC-valid write, though only rst_n may clear it",
+   "reason": "After one or more aborted (bad-CRC) write transactions followed by a valid write, BUS_ERR_L/BUS_ERR_H (0x1B/0x1C) read back 0 instead of the number of failures seen.",
+   "before": [
+    "    if(!rst_n)                   bus_err_count <= '0;",
+    "    else if (txn_abort && !(&bus_err_count)) bus_err_count <= bus_err_count + 1'b1;"
+   ],
+   "after": [
+    "    if(!rst_n)                   bus_err_count <= '0;",
+    "    else if (integrity_OK)       bus_err_count <= '0;",
+    "    else if (txn_abort && !(&bus_err_count)) bus_err_count <= bus_err_count + 1'b1;"
+   ],
+   "run": "2026-12-07_write_mutants_4"
+  },
+  {
+   "key": 386,
+   "line": 369,
+   "category": "missing_case",
+   "description": "bus_err_count counts only aborted transactions that had staged a register change, so a failed frame that wrote only a key, or nothing, is not counted",
+   "reason": "A write transaction that aborts (bad CRC, illegal length or SCK timeout) after writing only DISABLE_KEY/WRITE_KEY, or no data byte, leaves BUS_ERR_L/H unchanged, though the header says every failed transaction is counted.",
+   "before": [
+    "    else if (txn_abort && !(&bus_err_count)) bus_err_count <= bus_err_count + 1'b1;"
+   ],
+   "after": [
+    "    else if (txn_abort && (|temp_dirty || scratch_pending || en_pending) && !(&bus_err_count)) bus_err_count <= bus_err_count + 1'b1;"
+   ],
+   "run": "2026-12-07_write_mutants_4"
+  },
+  {
+   "key": 387,
+   "line": 804,
+   "category": "missing_case",
+   "description": "The strict multi-byte rule treats hiccup_base and clean_run_target as one six-byte group, so touching either register requires all bytes of both to be written",
+   "reason": "A keyed transaction in S_OFF that writes only HICCUP_0..2 (all three bytes) is rejected: hiccup_base keeps its old value and STATUS bit 7 (write_rejected) sets, though the header only requires each register to be written whole.",
+   "before": [
+    "                     || (hiccup_any && !hiccup_all)",
+    "                     || (clean_any  && !clean_all);"
+   ],
+   "after": [
+    "                     || ((hiccup_any || clean_any) && !(hiccup_all && clean_all));"
+   ],
+   "run": "2026-12-07_write_mutants_4"
+  },
+  {
+   "key": 388,
+   "line": 542,
+   "category": "field",
+   "description": "STATUS bit 5 reports the host enable ANDed with the physical enable switch instead of the register's own spi_enable state",
+   "reason": "With the host enable set (spi_enable=1, e.g. after reset) and the physical switch low, a STATUS read shows bit 5 clear although the SPI enable veto is not applied; CONTROL bit 0 still reads 1, so the two readbacks disagree.",
+   "before": [
+    "                                       spi_enable,       // [5]"
+   ],
+   "after": [
+    "                                       (spi_enable && en_switch),       // [5]"
+   ],
+   "run": "2026-12-07_write_mutants_4"
   }
  ],
  "unit": "reg_file",
  "file": "rtl-systemverilog/telemetry/reg_file.sv",
- "last_key": 384
+ "last_key": 388
 }

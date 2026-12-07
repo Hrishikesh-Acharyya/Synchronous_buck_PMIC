@@ -1,0 +1,37 @@
+[
+ {
+  "proposal": {
+   "line": 804,
+   "before": [
+    "                     || (hiccup_any && !hiccup_all)",
+    "                     || (clean_any  && !clean_all);"
+   ],
+   "after": [
+    "                     || ((hiccup_any || clean_any) && !(hiccup_all && clean_all));"
+   ],
+   "category": "missing_case",
+   "description": "The strict multi-byte rule treats hiccup_base and clean_run_target as one six-byte group, so touching either register requires all bytes of both to be written",
+   "reason": "A keyed transaction in S_OFF that writes only HICCUP_0..2 (all three bytes) is rejected: hiccup_base keeps its old value and STATUS bit 7 (write_rejected) sets, though the header only requires each register to be written whole."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.804.AIM.387"
+ },
+ {
+  "proposal": {
+   "line": 542,
+   "before": [
+    "                                       spi_enable,       // [5]"
+   ],
+   "after": [
+    "                                       (spi_enable && en_switch),       // [5]"
+   ],
+   "category": "field",
+   "description": "STATUS bit 5 reports the host enable ANDed with the physical enable switch instead of the register's own spi_enable state",
+   "reason": "With the host enable set (spi_enable=1, e.g. after reset) and the physical switch low, a STATUS read shows bit 5 clear although the SPI enable veto is not applied; CONTROL bit 0 still reads 1, so the two readbacks disagree."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.542.AIM.388"
+ }
+]
