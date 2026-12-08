@@ -7,8 +7,8 @@
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | mechanical | 1174 | 854 | 229 | 11 | 0 | 80 | 0 | 0 | 93.2% |
-| AI-written | 499 | 484 | 0 | 0 | 0 | 15 | 0 | 0 | 97.0% |
-| all | 1673 | 1338 | 229 | 11 | 0 | 95 | 0 | 0 | 94.3% |
+| AI-written | 504 | 484 | 0 | 0 | 0 | 15 | 0 | 5 | 97.0% |
+| all | 1678 | 1338 | 229 | 11 | 0 | 95 | 0 | 5 | 94.3% |
 
 Survivors: 95 - 89 decided equivalent, 5 accepted, 1 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 99.9%.
 
@@ -944,10 +944,11 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 228 | 2026-12-08 05:42 | 9f8e10f | gap mutants run against the new checkers (scratch) | scratch run 2026-12-08_052953_close_gaps: killed reg_file.397.AIM.494, reg_file.412.AIM.495, reg_file.472.AIM.497, reg_file.489.AIM.498; still alive none |
 | 229 | 2026-12-08 05:42 | 9f8e10f + | designer promoted the new checkers | scratch run 2026-12-08_052953_close_gaps: sva/telemetry/reg_file_sva.sv, tb/telemetry/host_if/test_host_if.py |
 | 230 | 2026-12-08 05:53 | 9f8e10f + | mutation run - ids reg_file.397.AIM.494,reg_file.412.AIM.495,reg_file.472.AIM.497,reg_file.489.AIM.498 | 4 mutants: 4 killed; score 100.0% |
+| 231 | 2026-12-08 05:58 | e46246d | AI wrote mutants (claude-opus-5-5) | asked 40, proposed 5, accepted 5, rejected 0; `ai_runs/2026-12-08_write_mutants_10` |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
-## AI-written mutants (499)
+## AI-written mutants (504)
 
 | Key | Step | Category | The fault | Now | Killed by |
 |---:|---:|---|---|---|---|
@@ -1450,6 +1451,11 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 497 | 223 | boundary | The CYC_PER_STEP zero test looks only at the register-width bits, so a write of 0x80 is taken as zero and gives the fastest ramp instead of the maximum step length | killed | a_cyc_step_clamped_full_width, clamp_over_range_low_bits_small |
 | 498 | 223 | boundary | The hiccup lower clamp tests only the bits that fit in hiccup_base, so an over-range base whose low bits are small collapses to the minimum cool-down instead of saturating to the maximum | killed | a_hiccup_clamped_full_width, clamp_over_range_low_bits_small |
 | 499 | 223 | boundary | The clean-run lower clamp tests only the bits that fit in clean_run_target, so an over-range target whose low bits are small collapses to the minimum instead of saturating to the counter maximum | killed | a_clean_run_clamped, threshold_clamp_regions, threshold_clamp_mid_regions |
+| 500 | 231 | protocol | An aborted (bad-CRC) transaction clears the committed SCRATCH byte instead of only discarding the staged scratch_temp | not run |  |
+| 501 | 231 | reset_init | The bus error counter is cleared when the bus-silence watchdog releases the veto, as if the release were a recovery reset, though only rst_n may clear it | not run |  |
+| 502 | 231 | reset_init | write_rejected is cleared when the bus-silence watchdog releases the veto, though only an accepted threshold commit may clear it | not run |  |
+| 503 | 231 | missing_case | hiccup_any leaves out the middle byte (HICCUP_1), so a transaction that writes only HICCUP_1 is not seen as touching hiccup_base | not run |  |
+| 504 | 231 | missing_case | clean_any leaves out the middle byte (CLEAN_RUN_1), so a transaction that writes only CLEAN_RUN_1 is not seen as touching clean_run_target | not run |  |
 
 Rejected by the gate in step 1 (3):
 
@@ -1722,6 +1728,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.368.CST.1` | '0 -> '1 | 35:killed | a_reset_values, idle_bus_after_reset, read_identity_register +6 |
 | `reg_file.368.SDL.1` | delete 'bus_err_count <= '0;' | 35:killed | a_reset_values, thresholds_reset_defaults, scratch_through_model +6 |
 | `reg_file.368.UOD.1` | drop the '!' before rst_n | 35:killed | a_bus_err_counts_one, bad_crc_write_rejected, scratch_through_model +6 |
+| `reg_file.369.AIM.501` | The bus error counter is cleared when the bus-silence watchdog releases the veto, as if the release were a recovery reset, though only rst_n may clear it | not run |  |
 | `reg_file.369.AIM.163` | bus_err_count also counts a CRC-valid transaction whose threshold writes were rejected, not only aborted transactions | 35:killed | a_bus_err_moves_only_on_abort, threshold_writes_through_model, bank_writeback_while_running +2 |
 | `reg_file.369.AIM.218` | bus_err_count saturation tested on the low 15 bits, so it freezes at 0x7FFF | 35:survived 101:killed | a_bus_err_counts_one, bus_error_counter_full_range |
 | `reg_file.369.AIM.271` | bus_err_count is cleared when its high byte is read, though only rst_n may clear it | 35:killed | a_bus_err_moves_only_on_abort, bad_crc_write_rejected, scratch_through_model +6 |
@@ -2570,6 +2577,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.742.VNG.1` | hiccup_all inverted (was '&temp_dirty[6:4]') | 35:killed | a_write_rejected_matches_decision, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.743.AIM.112` | hiccup_any does not see a write to HICCUP_2 on its own | 35:survived 158:killed | a_write_rejected_matches_decision, a_rejected_commit_changes_nothing, multibyte_partial_without_byte_0 |
 | `reg_file.743.AIM.402` | hiccup_any does not see a write to HICCUP_0 on its own, so a HICCUP_0-only transaction is not treated as a partial hiccup_base write | 180:killed | a_write_rejected_matches_decision, a_rejected_commit_changes_nothing, bank_writeback_while_running, random_walk |
+| `reg_file.743.AIM.503` | hiccup_any leaves out the middle byte (HICCUP_1), so a transaction that writes only HICCUP_1 is not seen as touching hiccup_base | not run |  |
 | `reg_file.743.BSL.1` | temp_dirty[6:4] -> [5:3] | 35:killed | a_write_rejected_matches_decision, threshold_writes_through_model, random_walk |
 | `reg_file.743.BSL.2` | temp_dirty[6:4] -> [7:5] | 35:killed | a_write_rejected_matches_decision, a_rejected_commit_changes_nothing, bank_writeback_while_running, random_walk |
 | `reg_file.743.RDX.1` | reduction \|temp_dirty -> &temp_dirty | 35:killed | a_write_rejected_matches_decision, a_rejected_commit_changes_nothing, threshold_writes_through_model, bank_writeback_while_running +1 |
@@ -2590,6 +2598,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.745.AIM.113` | clean_any does not see a write to CLEAN_RUN_2 on its own | 35:survived 158:killed | a_write_rejected_matches_decision, a_rejected_commit_changes_nothing, multibyte_partial_without_byte_0 |
 | `reg_file.745.AIM.403` | clean_any does not see a write to CLEAN_RUN_0 on its own, so a CLEAN_RUN_0-only transaction is not treated as a partial clean_run_target write | 180:killed | a_write_rejected_matches_decision, a_rejected_commit_changes_nothing, random_walk |
 | `reg_file.745.AIM.410` | clean_any also counts the CYC_PER_STEP dirty bit, as if 0x57 belonged to the clean-run group | 182:killed | a_write_rejected_matches_decision, threshold_writes_through_model, random_walk +1 |
+| `reg_file.745.AIM.504` | clean_any leaves out the middle byte (CLEAN_RUN_1), so a transaction that writes only CLEAN_RUN_1 is not seen as touching clean_run_target | not run |  |
 | `reg_file.745.BSL.1` | temp_dirty[10:8] -> [11:9] | 35:lint | make lint: SELRANGE |
 | `reg_file.745.BSL.2` | temp_dirty[10:8] -> [9:7] | 35:killed | a_write_rejected_matches_decision, threshold_writes_through_model, random_walk |
 | `reg_file.745.RDX.1` | reduction \|temp_dirty -> &temp_dirty | 35:killed | a_write_rejected_matches_decision, a_rejected_commit_changes_nothing, random_walk |
@@ -2901,6 +2910,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.874.STK.1` | clean_run_target stuck at all-zeros (was 'clamp_clean_run (temp_clean_full)') | 35:killed | a_thresholds_in_safe_range, a_off_only_registers, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.874.STK.2` | clean_run_target stuck at all-ones (was 'clamp_clean_run (temp_clean_full)') | 35:killed | a_off_only_registers, bank_writeback_while_running, random_walk |
 | `reg_file.874.VNG.1` | clean_run_target inverted (was 'clamp_clean_run (temp_clean_full)') | 35:killed | a_thresholds_in_safe_range, a_off_only_registers, threshold_writes_through_model, bank_writeback_while_running +1 |
+| `reg_file.878.AIM.502` | write_rejected is cleared when the bus-silence watchdog releases the veto, though only an accepted threshold commit may clear it | not run |  |
 | `reg_file.878.AIM.106` | write_rejected is also cleared by an aborted (bad-CRC) transaction, not only by an accepted threshold commit | 35:killed | a_write_rejected_only_at_threshold_commit, random_walk |
 | `reg_file.878.AIM.457` | STATUS bit 7 (write_rejected) is treated as write-1-to-clear: any write strobe to STATUS clears it, though only an accepted threshold commit may | 208:killed | a_write_rejected_only_at_threshold_commit, random_walk, status_flags_in_long_writes +6 |
 | `reg_file.878.AIM.477` | write_rejected is also cleared by a rise of the physical enable switch, though only an accepted threshold commit may clear it | 212:killed | a_write_rejected_only_at_threshold_commit, random_walk |
@@ -3132,6 +3142,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.985.STK.2` | scratch_r stuck at all-ones (was 'scratch_temp') | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.985.VNG.1` | scratch_r inverted (was 'scratch_temp') | 35:killed | write_scratch_read_back, bad_crc_write_rejected +1 |
 | `reg_file.987.AIM.35` | A SCRATCH write is committed on txn_abort as well as on integrity_OK | 35:killed | a_live_regs_move_only_on_commit, bad_crc_write_rejected, scratch_through_model +3 |
+| `reg_file.988.AIM.500` | An aborted (bad-CRC) transaction clears the committed SCRATCH byte instead of only discarding the staged scratch_temp | not run |  |
 | `reg_file.988.BDL.1` | empty the 5-statement body of the if at line 988 | 35:killed | a_no_state_survives_transaction, write_scratch_read_back, bad_crc_write_rejected +6 |
 | `reg_file.988.CND.1` | if (txn_abort \|\| integrity_OK) -> if (!(...)) | 35:killed | write_scratch_read_back, bad_crc_write_rejected +5 |
 | `reg_file.988.CSK.1` | if (txn_abort \|\| integrity_OK) -> if (1'b1): always taken | 35:killed | write_scratch_read_back, bad_crc_write_rejected +5 |
