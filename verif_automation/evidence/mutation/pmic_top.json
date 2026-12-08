@@ -1293,6 +1293,27 @@
    "baseline": {
     "tb_top": 90.20241808891296
    }
+  },
+  {
+   "n": 69,
+   "kind": "mutation",
+   "date": "2026-12-08",
+   "time": "03:48",
+   "commit": "790746b",
+   "uncommitted": false,
+   "scope": "ids pmic_top.97.CST.1,pmic_top.165.CST.1,pmic_top.350.AIM.107,pmic_top.352.AIM.129,pmic_top.362.AIM.298,pmic_top.374.AIM.299,pmic_top.369.AIM.225,pmic_top.377.AIM.214,pmic_top.378.AIM.327,pmic_top.384.AIM.183,pmic_top.385.AIM.139,pmic_top.385.AIM.21,pmic_top.386.AIM.140,pmic_top.386.AIM.77,pmic_top.386.ICS.1,pmic_top.387.AIM.112,pmic_top.387.AIM.36,pmic_top.387.AIM.64,pmic_top.387.AIM.78,pmic_top.389.AIM.104,pmic_top.389.AIM.198,pmic_top.389.AIM.27,pmic_top.390.AIM.22,pmic_top.390.AIM.227,pmic_top.391.AIM.367,pmic_top.391.AIM.63,pmic_top.393.AIM.368,pmic_top.394.AIM.362,pmic_top.396.AIM.193,pmic_top.399.AIM.216,pmic_top.399.AIM.234,pmic_top.420.AIM.247,pmic_top.420.AIM.282,pmic_top.420.AIM.306,pmic_top.420.AIM.341,pmic_top.421.AIM.108,pmic_top.421.AIM.261,pmic_top.421.AIM.339,pmic_top.421.AIM.8,pmic_top.421.AIM.93,pmic_top.428.AIM.358,pmic_top.429.AIM.293,pmic_top.429.AIM.65,pmic_top.430.AIM.366,pmic_top.430.AIM.49,pmic_top.431.AIM.74,pmic_top.433.AIM.51,pmic_top.434.AIM.47,pmic_top.437.AIM.115,pmic_top.437.AIM.160,pmic_top.437.AIM.228,pmic_top.483.AIM.210,pmic_top.485.AIM.165,pmic_top.485.AIM.248,pmic_top.485.AIM.280,pmic_top.485.AIM.364,pmic_top.491.AIM.135,pmic_top.496.AIM.68,pmic_top.497.AIM.164,pmic_top.499.AIM.361,pmic_top.500.AIM.6,pmic_top.136.AIM.131,pmic_top.227.EDG.1,pmic_top.242.AIM.28,pmic_top.242.AIM.304,pmic_top.242.STK.2,pmic_top.248.AIM.161,pmic_top.254.AIM.15,pmic_top.254.AIM.176,pmic_top.254.AIM.187,pmic_top.254.AIM.4,pmic_top.254.AIM.42,pmic_top.254.CTD.2,pmic_top.254.CTN.1,pmic_top.254.DLY.2,pmic_top.267.AIM.182,pmic_top.388.AIM.194,pmic_top.388.AIM.342,pmic_top.388.AIM.369,pmic_top.388.ICS.1,pmic_top.263.AIM.223,pmic_top.263.AIM.224,pmic_top.264.AIM.178,pmic_top.270.AIM.222,pmic_top.270.AIM.312,pmic_top.140.AIM.105,pmic_top.287.AIM.170,pmic_top.288.AIM.356,pmic_top.289.AIM.354,pmic_top.290.AIM.181,pmic_top.293.AIM.89,pmic_top.293.AIM.94,pmic_top.294.AIM.60,pmic_top.295.AIM.177,pmic_top.295.AIM.297,pmic_top.295.AIM.45,pmic_top.300.AIM.190,pmic_top.300.AIM.221,pmic_top.302.AIM.155,pmic_top.302.AIM.267,pmic_top.302.AIM.352,pmic_top.303.AIM.132,pmic_top.307.AIM.211,pmic_top.309.AIM.159,pmic_top.309.AIM.246,pmic_top.309.AIM.359,pmic_top.311.AIM.142,pmic_top.311.AIM.263,pmic_top.312.AIM.258,pmic_top.312.AIM.96,pmic_top.312.AIM.250,pmic_top.313.AIM.206,pmic_top.313.AIM.277,pmic_top.313.AIM.328,pmic_top.315.AIM.200,pmic_top.315.AIM.268,pmic_top.315.AIM.325,pmic_top.315.AIM.52,pmic_top.321.AIM.260,pmic_top.321.AIM.95,pmic_top.322.AIM.44,pmic_top.325.AIM.350,pmic_top.326.AIM.355,pmic_top.329.AIM.212,pmic_top.331.AIM.310,pmic_top.332.AIM.162,pmic_top.332.AIM.326,pmic_top.332.AIM.336,pmic_top.332.AIM.357,pmic_top.333.AIM.103,pmic_top.471.AIM.205,pmic_top.471.AIM.262,pmic_top.471.AIM.90,pmic_top.472.AIM.201,pmic_top.472.AIM.301,pmic_top.473.AIM.141,pmic_top.473.AIM.18,pmic_top.473.AIM.202,pmic_top.473.AIM.294,pmic_top.473.AIM.188,pmic_top.526.AIM.302",
+   "mutants": 141,
+   "counts": {
+    "killed": 33,
+    "covers": 2,
+    "survived": 106
+   },
+   "score": "24.8%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_top_cocotb": 778.1275880336761
+   }
   }
  ],
  "mutants": {
@@ -1376,6 +1397,19 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "killed",
+     "detail": "test host_disable_and_enable +1",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "host_disable_and_enable",
+       "random_walk"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1434,6 +1468,25 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "killed",
+     "detail": "test reset_is_safe +21",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "reset_is_safe",
+       "power_up_to_run_and_pgood",
+       "pwm_passed_and_capped",
+       "overcurrent_hiccup_and_retry",
+       "persistent_overcurrent_latches",
+       "otp_and_uvlo_stop_and_recover",
+       "host_disable_and_enable",
+       "analog_ovp_trip"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1491,6 +1544,10 @@
    "outcomes": [
     {
      "run": 30,
+     "status": "survived"
+    },
+    {
+     "run": 69,
      "status": "survived"
     }
    ],
@@ -1693,6 +1750,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -1776,6 +1837,11 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "covers",
+     "detail": "hit 13 SVA covers, the unmutated run 14"
     }
    ],
    "judgements": [
@@ -1859,6 +1925,25 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "killed",
+     "detail": "test reset_is_safe +21",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "reset_is_safe",
+       "power_up_to_run_and_pgood",
+       "pwm_passed_and_capped",
+       "overcurrent_hiccup_and_retry",
+       "persistent_overcurrent_latches",
+       "otp_and_uvlo_stop_and_recover",
+       "host_disable_and_enable",
+       "analog_ovp_trip"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1891,6 +1976,10 @@
    "outcomes": [
     {
      "run": 30,
+     "status": "survived"
+    },
+    {
+     "run": 69,
      "status": "survived"
     }
    ],
@@ -2025,6 +2114,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -2058,6 +2151,19 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "killed",
+     "detail": "test host_disable_and_enable +1",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "host_disable_and_enable",
+       "random_walk"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -2266,6 +2372,25 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "killed",
+     "detail": "test persistent_overcurrent_latches +10",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "persistent_overcurrent_latches",
+       "otp_and_uvlo_stop_and_recover",
+       "host_disable_and_enable",
+       "analog_ovp_trip",
+       "hiccup_backoff_doubles",
+       "strikes_survive_stops",
+       "max_strikes_lowered_live",
+       "fault_during_hiccup"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -2424,6 +2549,19 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "killed",
+     "detail": "test host_disable_and_enable +1",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "host_disable_and_enable",
+       "random_walk"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -2482,6 +2620,28 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "killed",
+     "detail": "assertion a_contract_states_exclusive +1, test power_up_to_run_and_pgood +20",
+     "killed_by": {
+      "assertions": [
+       "a_contract_states_exclusive",
+       "a_hold_in_run"
+      ],
+      "tests": [
+       "power_up_to_run_and_pgood",
+       "pwm_passed_and_capped",
+       "overcurrent_hiccup_and_retry",
+       "persistent_overcurrent_latches",
+       "otp_and_uvlo_stop_and_recover",
+       "host_disable_and_enable",
+       "analog_ovp_trip",
+       "switch_off_and_on"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -2515,6 +2675,27 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "killed",
+     "detail": "assertion a_active_signals_mutually_exclusive, test power_up_to_run_and_pgood +20",
+     "killed_by": {
+      "assertions": [
+       "a_active_signals_mutually_exclusive"
+      ],
+      "tests": [
+       "power_up_to_run_and_pgood",
+       "pwm_passed_and_capped",
+       "overcurrent_hiccup_and_retry",
+       "persistent_overcurrent_latches",
+       "otp_and_uvlo_stop_and_recover",
+       "host_disable_and_enable",
+       "analog_ovp_trip",
+       "switch_off_and_on"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -2572,6 +2753,10 @@
    "outcomes": [
     {
      "run": 30,
+     "status": "survived"
+    },
+    {
+     "run": 69,
      "status": "survived"
     }
    ],
@@ -2631,6 +2816,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -2689,6 +2878,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -2721,6 +2914,10 @@
    "outcomes": [
     {
      "run": 30,
+     "status": "survived"
+    },
+    {
+     "run": 69,
      "status": "survived"
     }
    ],
@@ -2930,6 +3127,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -3013,6 +3214,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -3046,6 +3251,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -3078,6 +3287,10 @@
    "outcomes": [
     {
      "run": 30,
+     "status": "survived"
+    },
+    {
+     "run": 69,
      "status": "survived"
     }
    ],
@@ -3161,6 +3374,10 @@
    "outcomes": [
     {
      "run": 30,
+     "status": "survived"
+    },
+    {
+     "run": 69,
      "status": "survived"
     }
    ],
@@ -3320,6 +3537,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -3403,6 +3624,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -3436,6 +3661,25 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "killed",
+     "detail": "test power_up_to_run_and_pgood +20",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "power_up_to_run_and_pgood",
+       "pwm_passed_and_capped",
+       "overcurrent_hiccup_and_retry",
+       "persistent_overcurrent_latches",
+       "otp_and_uvlo_stop_and_recover",
+       "host_disable_and_enable",
+       "analog_ovp_trip",
+       "switch_off_and_on"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -3737,6 +3981,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -3769,6 +4017,10 @@
    "outcomes": [
     {
      "run": 30,
+     "status": "survived"
+    },
+    {
+     "run": 69,
      "status": "survived"
     }
    ],
@@ -3853,6 +4105,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -3886,6 +4142,25 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "killed",
+     "detail": "test overcurrent_hiccup_and_retry +9",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "overcurrent_hiccup_and_retry",
+       "persistent_overcurrent_latches",
+       "strikes_clear_after_clean_run",
+       "window_thresholds_exact",
+       "hiccup_backoff_doubles",
+       "strikes_survive_stops",
+       "max_strikes_lowered_live",
+       "fault_during_hiccup"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -3919,6 +4194,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -3951,6 +4230,10 @@
    "outcomes": [
     {
      "run": 30,
+     "status": "survived"
+    },
+    {
+     "run": 69,
      "status": "survived"
     }
    ],
@@ -4135,6 +4418,18 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "killed",
+     "detail": "test max_on_lowered_while_running",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "max_on_lowered_while_running"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -4168,6 +4463,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -4200,6 +4499,10 @@
    "outcomes": [
     {
      "run": 30,
+     "status": "survived"
+    },
+    {
+     "run": 69,
      "status": "survived"
     }
    ],
@@ -4259,6 +4562,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -4291,6 +4598,10 @@
    "outcomes": [
     {
      "run": 30,
+     "status": "survived"
+    },
+    {
+     "run": 69,
      "status": "survived"
     }
    ],
@@ -4400,6 +4711,21 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "killed",
+     "detail": "test host_disable_and_enable +3",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "host_disable_and_enable",
+       "strikes_survive_stops",
+       "fault_during_hiccup",
+       "random_walk"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -4482,6 +4808,10 @@
    "outcomes": [
     {
      "run": 30,
+     "status": "survived"
+    },
+    {
+     "run": 69,
      "status": "survived"
     }
    ],
@@ -4841,6 +5171,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -4899,6 +5233,18 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "killed",
+     "detail": "test host_disable_and_enable",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "host_disable_and_enable"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -4932,6 +5278,22 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "killed",
+     "detail": "assertion a_contract_strike_settles, test persistent_overcurrent_latches +2",
+     "killed_by": {
+      "assertions": [
+       "a_contract_strike_settles"
+      ],
+      "tests": [
+       "persistent_overcurrent_latches",
+       "window_thresholds_exact",
+       "hiccup_backoff_doubles"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -5014,6 +5376,10 @@
    "outcomes": [
     {
      "run": 30,
+     "status": "survived"
+    },
+    {
+     "run": 69,
      "status": "survived"
     }
    ],
@@ -5159,6 +5525,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -5191,6 +5561,10 @@
    "outcomes": [
     {
      "run": 30,
+     "status": "survived"
+    },
+    {
+     "run": 69,
      "status": "survived"
     }
    ],
@@ -5225,6 +5599,11 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "covers",
+     "detail": "hit 13 SVA covers, the unmutated run 14"
     }
    ],
    "judgements": [
@@ -5257,6 +5636,10 @@
    "outcomes": [
     {
      "run": 30,
+     "status": "survived"
+    },
+    {
+     "run": 69,
      "status": "survived"
     }
    ],
@@ -5591,6 +5974,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -5699,6 +6086,19 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "killed",
+     "detail": "test persistent_overcurrent_latches +1",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "persistent_overcurrent_latches",
+       "random_walk"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -5731,6 +6131,10 @@
    "outcomes": [
     {
      "run": 30,
+     "status": "survived"
+    },
+    {
+     "run": 69,
      "status": "survived"
     }
    ],
@@ -5765,6 +6169,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -5797,6 +6205,10 @@
    "outcomes": [
     {
      "run": 30,
+     "status": "survived"
+    },
+    {
+     "run": 69,
      "status": "survived"
     }
    ],
@@ -5856,6 +6268,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -5888,6 +6304,10 @@
    "outcomes": [
     {
      "run": 30,
+     "status": "survived"
+    },
+    {
+     "run": 69,
      "status": "survived"
     }
    ],
@@ -6021,6 +6441,10 @@
    "outcomes": [
     {
      "run": 30,
+     "status": "survived"
+    },
+    {
+     "run": 69,
      "status": "survived"
     }
    ],
@@ -6180,6 +6604,18 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "killed",
+     "detail": "test host_disable_and_enable",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "host_disable_and_enable"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -6213,6 +6649,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -6245,6 +6685,10 @@
    "outcomes": [
     {
      "run": 30,
+     "status": "survived"
+    },
+    {
+     "run": 69,
      "status": "survived"
     }
    ],
@@ -6329,6 +6773,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -6361,6 +6809,10 @@
    "outcomes": [
     {
      "run": 30,
+     "status": "survived"
+    },
+    {
+     "run": 69,
      "status": "survived"
     }
    ],
@@ -6420,6 +6872,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -6452,6 +6908,10 @@
    "outcomes": [
     {
      "run": 30,
+     "status": "survived"
+    },
+    {
+     "run": 69,
      "status": "survived"
     }
    ],
@@ -6510,6 +6970,10 @@
    "outcomes": [
     {
      "run": 30,
+     "status": "survived"
+    },
+    {
+     "run": 69,
      "status": "survived"
     }
    ],
@@ -6594,6 +7058,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -6626,6 +7094,10 @@
    "outcomes": [
     {
      "run": 30,
+     "status": "survived"
+    },
+    {
+     "run": 69,
      "status": "survived"
     }
    ],
@@ -6735,6 +7207,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -6793,6 +7269,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -6825,6 +7305,10 @@
    "outcomes": [
     {
      "run": 30,
+     "status": "survived"
+    },
+    {
+     "run": 69,
      "status": "survived"
     }
    ],
@@ -6859,6 +7343,18 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "killed",
+     "detail": "test strikes_clear_after_clean_run",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "strikes_clear_after_clean_run"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -6942,6 +7438,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -6975,6 +7475,28 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "killed",
+     "detail": "assertion a_contract_states_exclusive +1, test overcurrent_hiccup_and_retry +10",
+     "killed_by": {
+      "assertions": [
+       "a_contract_states_exclusive",
+       "a_contract_strike_settles"
+      ],
+      "tests": [
+       "overcurrent_hiccup_and_retry",
+       "persistent_overcurrent_latches",
+       "strikes_clear_after_clean_run",
+       "window_thresholds_exact",
+       "overcurrent_seen_above_ceiling",
+       "hiccup_backoff_doubles",
+       "strikes_survive_stops",
+       "max_strikes_lowered_live"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -7083,6 +7605,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -7115,6 +7641,10 @@
    "outcomes": [
     {
      "run": 30,
+     "status": "survived"
+    },
+    {
+     "run": 69,
      "status": "survived"
     }
    ],
@@ -7149,6 +7679,27 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "killed",
+     "detail": "assertion a_pwm_only_when_modulator, test power_up_to_run_and_pgood +20",
+     "killed_by": {
+      "assertions": [
+       "a_pwm_only_when_modulator"
+      ],
+      "tests": [
+       "power_up_to_run_and_pgood",
+       "pwm_passed_and_capped",
+       "overcurrent_hiccup_and_retry",
+       "persistent_overcurrent_latches",
+       "otp_and_uvlo_stop_and_recover",
+       "host_disable_and_enable",
+       "analog_ovp_trip",
+       "switch_off_and_on"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -7225,6 +7776,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -7282,6 +7837,10 @@
    "outcomes": [
     {
      "run": 30,
+     "status": "survived"
+    },
+    {
+     "run": 69,
      "status": "survived"
     }
    ],
@@ -7416,6 +7975,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -7448,6 +8011,10 @@
    "outcomes": [
     {
      "run": 30,
+     "status": "survived"
+    },
+    {
+     "run": 69,
      "status": "survived"
     }
    ],
@@ -7482,6 +8049,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -7515,6 +8086,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -7547,6 +8122,10 @@
    "outcomes": [
     {
      "run": 30,
+     "status": "survived"
+    },
+    {
+     "run": 69,
      "status": "survived"
     }
    ],
@@ -7606,6 +8185,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -7638,6 +8221,10 @@
    "outcomes": [
     {
      "run": 30,
+     "status": "survived"
+    },
+    {
+     "run": 69,
      "status": "survived"
     }
    ],
@@ -7796,6 +8383,10 @@
    "outcomes": [
     {
      "run": 30,
+     "status": "survived"
+    },
+    {
+     "run": 69,
      "status": "survived"
     }
    ],
@@ -8131,6 +8722,23 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "killed",
+     "detail": "assertion a_contract_strike_settles, test window_thresholds_exact +3",
+     "killed_by": {
+      "assertions": [
+       "a_contract_strike_settles"
+      ],
+      "tests": [
+       "window_thresholds_exact",
+       "strikes_survive_stops",
+       "fault_during_hiccup",
+       "random_walk"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -8164,6 +8772,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -8196,6 +8808,10 @@
    "outcomes": [
     {
      "run": 30,
+     "status": "survived"
+    },
+    {
+     "run": 69,
      "status": "survived"
     }
    ],
@@ -8254,6 +8870,10 @@
    "outcomes": [
     {
      "run": 30,
+     "status": "survived"
+    },
+    {
+     "run": 69,
      "status": "survived"
     }
    ],
@@ -8463,6 +9083,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -8521,6 +9145,27 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "killed",
+     "detail": "assertion a_short_pulses_pass, test power_up_to_run_and_pgood +20",
+     "killed_by": {
+      "assertions": [
+       "a_short_pulses_pass"
+      ],
+      "tests": [
+       "power_up_to_run_and_pgood",
+       "pwm_passed_and_capped",
+       "overcurrent_hiccup_and_retry",
+       "persistent_overcurrent_latches",
+       "otp_and_uvlo_stop_and_recover",
+       "host_disable_and_enable",
+       "analog_ovp_trip",
+       "switch_off_and_on"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -8553,6 +9198,10 @@
    "outcomes": [
     {
      "run": 30,
+     "status": "survived"
+    },
+    {
+     "run": 69,
      "status": "survived"
     }
    ],
@@ -8587,6 +9236,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -8619,6 +9272,10 @@
    "outcomes": [
     {
      "run": 30,
+     "status": "survived"
+    },
+    {
+     "run": 69,
      "status": "survived"
     }
    ],
@@ -8728,6 +9385,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -8760,6 +9421,10 @@
    "outcomes": [
     {
      "run": 30,
+     "status": "survived"
+    },
+    {
+     "run": 69,
      "status": "survived"
     }
    ],
@@ -9002,6 +9667,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -9085,6 +9754,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -9142,6 +9815,10 @@
    "outcomes": [
     {
      "run": 30,
+     "status": "survived"
+    },
+    {
+     "run": 69,
      "status": "survived"
     }
    ],
@@ -9462,6 +10139,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -9494,6 +10175,10 @@
    "outcomes": [
     {
      "run": 30,
+     "status": "survived"
+    },
+    {
+     "run": 69,
      "status": "survived"
     }
    ],
@@ -9578,6 +10263,18 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "killed",
+     "detail": "test window_thresholds_exact",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "window_thresholds_exact"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -9611,6 +10308,21 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "killed",
+     "detail": "test host_disable_and_enable +3",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "host_disable_and_enable",
+       "strikes_survive_stops",
+       "fault_during_hiccup",
+       "random_walk"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -9643,6 +10355,10 @@
    "outcomes": [
     {
      "run": 30,
+     "status": "survived"
+    },
+    {
+     "run": 69,
      "status": "survived"
     }
    ],
@@ -9702,6 +10418,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -9760,6 +10480,18 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "killed",
+     "detail": "test window_thresholds_exact",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "window_thresholds_exact"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -10117,6 +10849,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -10149,6 +10885,10 @@
    "outcomes": [
     {
      "run": 30,
+     "status": "survived"
+    },
+    {
+     "run": 69,
      "status": "survived"
     }
    ],
@@ -10183,6 +10923,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -10215,6 +10959,10 @@
    "outcomes": [
     {
      "run": 30,
+     "status": "survived"
+    },
+    {
+     "run": 69,
      "status": "survived"
     }
    ],
@@ -10456,6 +11204,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -10539,6 +11291,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -10597,6 +11353,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -10629,6 +11389,10 @@
    "outcomes": [
     {
      "run": 30,
+     "status": "survived"
+    },
+    {
+     "run": 69,
      "status": "survived"
     }
    ],
@@ -10898,6 +11662,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -10956,6 +11724,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -11009,6 +11781,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -11041,6 +11817,10 @@
    "outcomes": [
     {
      "run": 30,
+     "status": "survived"
+    },
+    {
+     "run": 69,
      "status": "survived"
     }
    ],
@@ -11075,6 +11855,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -11107,6 +11891,10 @@
    "outcomes": [
     {
      "run": 30,
+     "status": "survived"
+    },
+    {
+     "run": 69,
      "status": "survived"
     }
    ],
@@ -11141,6 +11929,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -11174,6 +11966,18 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "killed",
+     "detail": "test persistent_overcurrent_latches",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "persistent_overcurrent_latches"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -11232,6 +12036,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -11264,6 +12072,10 @@
    "outcomes": [
     {
      "run": 30,
+     "status": "survived"
+    },
+    {
+     "run": 69,
      "status": "survived"
     }
    ],
@@ -11323,6 +12135,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -11381,6 +12197,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -11413,6 +12233,10 @@
    "outcomes": [
     {
      "run": 30,
+     "status": "survived"
+    },
+    {
+     "run": 69,
      "status": "survived"
     }
    ],
@@ -11447,6 +12271,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -11479,6 +12307,10 @@
    "outcomes": [
     {
      "run": 30,
+     "status": "survived"
+    },
+    {
+     "run": 69,
      "status": "survived"
     }
    ],
@@ -11534,6 +12366,10 @@
    "outcomes": [
     {
      "run": 30,
+     "status": "survived"
+    },
+    {
+     "run": 69,
      "status": "survived"
     }
    ],
@@ -12223,6 +13059,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -12253,6 +13093,18 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "killed",
+     "detail": "test host_disable_and_enable",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "host_disable_and_enable"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -12439,6 +13291,18 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "killed",
+     "detail": "test host_disable_and_enable",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "host_disable_and_enable"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -12513,6 +13377,18 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "killed",
+     "detail": "test host_disable_and_enable",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "host_disable_and_enable"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -12582,6 +13458,19 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "killed",
+     "detail": "test host_disable_and_enable +1",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "host_disable_and_enable",
+       "random_walk"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -12612,6 +13501,19 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "killed",
+     "detail": "test host_disable_and_enable +1",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "host_disable_and_enable",
+       "random_walk"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -12659,6 +13561,18 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "killed",
+     "detail": "test host_disable_and_enable",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "host_disable_and_enable"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -13350,6 +14264,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -13903,6 +14821,10 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -13955,6 +14877,25 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "killed",
+     "detail": "test power_up_to_run_and_pgood +20",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "power_up_to_run_and_pgood",
+       "pwm_passed_and_capped",
+       "overcurrent_hiccup_and_retry",
+       "persistent_overcurrent_latches",
+       "otp_and_uvlo_stop_and_recover",
+       "host_disable_and_enable",
+       "analog_ovp_trip",
+       "switch_off_and_on"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -14007,6 +14948,18 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 69,
+     "status": "killed",
+     "detail": "test host_disable_and_enable",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "host_disable_and_enable"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -14168,6 +15121,10 @@
    "outcomes": [
     {
      "run": 30,
+     "status": "survived"
+    },
+    {
+     "run": 69,
      "status": "survived"
     }
    ],
@@ -15702,6 +16659,10 @@
    "outcomes": [
     {
      "run": 30,
+     "status": "survived"
+    },
+    {
+     "run": 69,
      "status": "survived"
     }
    ],
