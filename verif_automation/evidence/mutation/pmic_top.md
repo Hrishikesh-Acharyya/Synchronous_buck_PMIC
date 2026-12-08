@@ -7,12 +7,12 @@
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | mechanical | 153 | 128 | 12 | 0 | 0 | 13 | 0 | 0 | 91.5% |
-| AI-written | 369 | 249 | 1 | 2 | 0 | 117 | 0 | 0 | 68.3% |
-| all | 522 | 377 | 13 | 2 | 0 | 130 | 0 | 0 | 75.1% |
+| AI-written | 369 | 253 | 1 | 2 | 0 | 113 | 0 | 0 | 69.4% |
+| all | 522 | 381 | 13 | 2 | 0 | 126 | 0 | 0 | 75.9% |
 
-Survivors: 130 - 22 decided equivalent, 1 accepted, 107 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 78.6%.
+Survivors: 126 - 22 decided equivalent, 1 accepted, 103 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 79.4%.
 
-## Survivors (130)
+## Survivors (126)
 
 ### `pmic_top.97.CST.1` - u_cp_sync parameter RESET_VALUE: 1'b1 -> 1'b0
 
@@ -427,13 +427,6 @@ Survivors: 130 - 22 decided equivalent, 1 accepted, 107 a gap still to close, **
 - AI judgement (step 31): **plausible**, high confidence - The mutant drives MISO to high-impedance z outside S_READ (line 350), where the original drives 0, a different value at the port.
 - designer's decision (step 41): **gap** - MISO driven z outside S_READ shows only in a 4-state simulator: the mutation run is Verilator (2-state), where z reads as 0; the Icarus flow's miso_xz monitor would see it, so the mutation target needs the iv_top flow too
 
-### `pmic_top.352.AIM.129` - spi_slave's 2 ms dead-master SCK idle timeout is converted with ms_to_sw_cycles instead of ms_to_clks, so the slave, which counts clk ticks, times out after 900 clocks (18 us)
-
-- before: `spi_slave u_spi_slave ( .clk(clk),`
-- after: `spi_slave #(.SCK_IDLE_TIMEOUT_CLKS(ms_to_sw_cycles(2))) u_spi_slave ( .clk(clk),`
-- AI judgement (step 31): **plausible**, high confidence - Shortening the SCK idle timeout to 900 clocks changes when the slave aborts a stalled transaction, which is visible at MISO and in register behaviour.
-- designer's decision (step 42): **gap** - SCK idle timeout checked only by a pause longer than 2 ms; no transaction pauses SCK between a few microseconds and 2 ms and checks it is not aborted
-
 ### `pmic_top.357.ICS.1` - u_spi_slave: .sdio_out and .sdio_oe swapped
 
 - before: `.sdio_out(sdio_out),`
@@ -448,33 +441,12 @@ Survivors: 130 - 22 decided equivalent, 1 accepted, 107 a gap still to close, **
 - AI judgement (step 31): **plausible**, high confidence - Delaying rd_first by a clock moves reg_file's read snapshot after the first byte is loaded, which can change the returned timestamp or counter bytes.
 - designer's decision (step 44): **gap** - multi-byte read snapshot untested: no burst read checks that every byte, at addresses outside the TIME bank too, comes from the snapshot taken at the first data byte, with the source changing during the read
 
-### `pmic_top.374.AIM.299` - Host register writes are ignored once the CPLD's strike latch has tripped, as if a latched-off board were locked against configuration
-
-- before: `.wr_en(spi_wr_en),`
-- after: `.wr_en(spi_wr_en & ~latch_out),`
-- AI judgement (step 31): **plausible**, high confidence - Blocking writes while latch_out is set (line 374) stops host configuration and CONTROL writes from taking effect.
-- designer's decision (step 43): **gap** - host access is untested while CONTROL.enable is clear or the strike latch is set: no register write or read-back in those states
-
-### `pmic_top.377.AIM.214` - reg_file's timestamp snapshot is only taken for reads that begin inside the TIME bank (0x18-0x1A), though rd_first must freeze it at the start of any read
-
-- before: `.rd_first(spi_rd_first),`
-- after: `.rd_first(spi_rd_first && (spi_addr >= 7'h18) && (spi_addr <= 7'h1A)),`
-- AI judgement (step 31): **plausible**, high confidence - Limiting rd_first to reads that start in 0x18-0x1A means snapshots are not taken for other addresses, so multi-byte reads from other addresses can return different data.
-- designer's decision (step 44): **gap** - multi-byte read snapshot untested: no burst read checks that every byte, at addresses outside the TIME bank too, comes from the snapshot taken at the first data byte, with the source changing during the read
-
 ### `pmic_top.378.AIM.327` - reg_file is told a read data byte has been transferred at the first-byte strobe as well as after each byte is clocked out, so the transfer is counted one byte early
 
 - before: `.rd_byte_done(spi_rd_byte_done),`
 - after: `.rd_byte_done(spi_rd_byte_done | spi_rd_first),`
 - AI judgement (step 31): **plausible**, high confidence - Pulsing rd_byte_done at rd_first as well advances reg_file's byte counter one byte early, so the data returned changes.
 - designer's decision (step 44): **gap** - multi-byte read snapshot untested: no burst read checks that every byte, at addresses outside the TIME bank too, comes from the snapshot taken at the first data byte, with the source changing during the read
-
-### `pmic_top.384.AIM.183` - reg_file is told the supervisor is in S_OFF whenever the gate driver is disabled, as if 'off' meant 'not switching', so S_HICCUP is reported and treated as S_OFF
-
-- before: `.sup_state(sup_state),`
-- after: `.sup_state(En ? sup_state : S_OFF),`
-- AI judgement (step 31): **plausible**, high confidence - Reporting S_OFF whenever En is low changes the STATUS state field during S_HICCUP, if En is low there, and in other disabled states.
-- designer's decision (step 45): **gap** - STATUS and FAULT_FLAGS bits are not compared with their sources over SPI: no read during a debounce window, in S_HICCUP, after a host disable, with the switch on but En low, with CP high while stopped, or with OTP and UVLO together
 
 ### `pmic_top.385.AIM.139` - reg_file's STATUS power-good bit is fed fault_LED's registered pgood_LED copy instead of PGOOD itself, so telemetry lags the changeover by a clock
 
@@ -1005,6 +977,10 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 68 | 2026-12-03 22:04 | 6acf53d + | mutation run - ids pmic_top.159.AIM.289,pmic_top.162.AIM.238,pmic_top.162.AIM.347,pmic_top.162.AIM.348,pmic_top.165.AIM.290,pmic_top.350.AIM.138,pmic_top.354.AIM.213,pmic_top.355.AIM.137 | 8 mutants: 8 killed; score 100.0% |
 | 69 | 2026-12-08 03:48 | 790746b | mutation run - ids pmic_top.97.CST.1,pmic_top.165.CST.1,pmic_top.350.AIM.107,pmic_top.352.AIM.129,pmic_top.362.AIM.298,pmic_top.374.AIM.299,pmic_top.369.AIM.225,pmic_top.377.AIM.214,pmic_top.378.AIM.327,pmic_top.384.AIM.183,pmic_top.385.AIM.139,pmic_top.385.AIM.21,pmic_top.386.AIM.140,pmic_top.386.AIM.77,pmic_top.386.ICS.1,pmic_top.387.AIM.112,pmic_top.387.AIM.36,pmic_top.387.AIM.64,pmic_top.387.AIM.78,pmic_top.389.AIM.104,pmic_top.389.AIM.198,pmic_top.389.AIM.27,pmic_top.390.AIM.22,pmic_top.390.AIM.227,pmic_top.391.AIM.367,pmic_top.391.AIM.63,pmic_top.393.AIM.368,pmic_top.394.AIM.362,pmic_top.396.AIM.193,pmic_top.399.AIM.216,pmic_top.399.AIM.234,pmic_top.420.AIM.247,pmic_top.420.AIM.282,pmic_top.420.AIM.306,pmic_top.420.AIM.341,pmic_top.421.AIM.108,pmic_top.421.AIM.261,pmic_top.421.AIM.339,pmic_top.421.AIM.8,pmic_top.421.AIM.93,pmic_top.428.AIM.358,pmic_top.429.AIM.293,pmic_top.429.AIM.65,pmic_top.430.AIM.366,pmic_top.430.AIM.49,pmic_top.431.AIM.74,pmic_top.433.AIM.51,pmic_top.434.AIM.47,pmic_top.437.AIM.115,pmic_top.437.AIM.160,pmic_top.437.AIM.228,pmic_top.483.AIM.210,pmic_top.485.AIM.165,pmic_top.485.AIM.248,pmic_top.485.AIM.280,pmic_top.485.AIM.364,pmic_top.491.AIM.135,pmic_top.496.AIM.68,pmic_top.497.AIM.164,pmic_top.499.AIM.361,pmic_top.500.AIM.6,pmic_top.136.AIM.131,pmic_top.227.EDG.1,pmic_top.242.AIM.28,pmic_top.242.AIM.304,pmic_top.242.STK.2,pmic_top.248.AIM.161,pmic_top.254.AIM.15,pmic_top.254.AIM.176,pmic_top.254.AIM.187,pmic_top.254.AIM.4,pmic_top.254.AIM.42,pmic_top.254.CTD.2,pmic_top.254.CTN.1,pmic_top.254.DLY.2,pmic_top.267.AIM.182,pmic_top.388.AIM.194,pmic_top.388.AIM.342,pmic_top.388.AIM.369,pmic_top.388.ICS.1,pmic_top.263.AIM.223,pmic_top.263.AIM.224,pmic_top.264.AIM.178,pmic_top.270.AIM.222,pmic_top.270.AIM.312,pmic_top.140.AIM.105,pmic_top.287.AIM.170,pmic_top.288.AIM.356,pmic_top.289.AIM.354,pmic_top.290.AIM.181,pmic_top.293.AIM.89,pmic_top.293.AIM.94,pmic_top.294.AIM.60,pmic_top.295.AIM.177,pmic_top.295.AIM.297,pmic_top.295.AIM.45,pmic_top.300.AIM.190,pmic_top.300.AIM.221,pmic_top.302.AIM.155,pmic_top.302.AIM.267,pmic_top.302.AIM.352,pmic_top.303.AIM.132,pmic_top.307.AIM.211,pmic_top.309.AIM.159,pmic_top.309.AIM.246,pmic_top.309.AIM.359,pmic_top.311.AIM.142,pmic_top.311.AIM.263,pmic_top.312.AIM.258,pmic_top.312.AIM.96,pmic_top.312.AIM.250,pmic_top.313.AIM.206,pmic_top.313.AIM.277,pmic_top.313.AIM.328,pmic_top.315.AIM.200,pmic_top.315.AIM.268,pmic_top.315.AIM.325,pmic_top.315.AIM.52,pmic_top.321.AIM.260,pmic_top.321.AIM.95,pmic_top.322.AIM.44,pmic_top.325.AIM.350,pmic_top.326.AIM.355,pmic_top.329.AIM.212,pmic_top.331.AIM.310,pmic_top.332.AIM.162,pmic_top.332.AIM.326,pmic_top.332.AIM.336,pmic_top.332.AIM.357,pmic_top.333.AIM.103,pmic_top.471.AIM.205,pmic_top.471.AIM.262,pmic_top.471.AIM.90,pmic_top.472.AIM.201,pmic_top.472.AIM.301,pmic_top.473.AIM.141,pmic_top.473.AIM.18,pmic_top.473.AIM.202,pmic_top.473.AIM.294,pmic_top.473.AIM.188,pmic_top.526.AIM.302 | 141 mutants: 33 killed, 2 covers, 106 survived; score 24.8% |
 | 70 | 2026-12-08 07:06 | 8ad04a7 | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-08_070236_close_gaps: 6 gap groups, 4 with a checker, 2 needing stimulus; gate FAILED; `ai_runs/2026-12-08_close_gaps_5` |
+| 71 | 2026-12-08 08:02 | 9f2eec1 | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-08_073418_close_gaps: 6 gap groups, 4 with a checker, 1 needing stimulus; gate passed; `ai_runs/2026-12-08_close_gaps_6p` |
+| 72 | 2026-12-08 09:27 | 9f2eec1 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-08_073418_close_gaps: killed pmic_top.352.AIM.129, pmic_top.374.AIM.299, pmic_top.377.AIM.214, pmic_top.384.AIM.183; still alive pmic_top.97.CST.1, pmic_top.165.CST.1, pmic_top.350.AIM.107, pmic_top.369.AIM.225, pmic_top.378.AIM.327, pmic_top.385.AIM.139 |
+| 73 | 2026-12-08 09:27 | 9f2eec1 + | designer promoted the new checkers | scratch run 2026-12-08_073418_close_gaps: tb/top/pmic_top/test_pmic_top.py |
+| 74 | 2026-12-08 10:28 | 9f2eec1 + | mutation run - ids pmic_top.352.AIM.129,pmic_top.374.AIM.299,pmic_top.377.AIM.214,pmic_top.384.AIM.183 | 4 mutants: 4 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -1140,7 +1116,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 126 | 9 | boundary | soft_start's ramp floor is set from the wanted gate on-time MIN_GATE_ON_NS alone, without the LM5106 turn-on shrinkage, so the floor is 6 clocks instead of 12 | killed | 8 testbench checks |
 | 127 | 9 | boundary | soft_start is handed cycles_per_step minus one, an off-by-one fix applied a second time on top of soft_start's own compare against cycles_per_step-1 | killed | 2 testbench checks |
 | 128 | 9 | protocol | spi_slave's SCK rising edge is taken straight from the unfiltered synchronised SCK, so only the falling edge goes through the glitch filter, as if the filter were needed only on release | killed | 1 testbench checks |
-| 129 | 9 | sequencing | spi_slave's 2 ms dead-master SCK idle timeout is converted with ms_to_sw_cycles instead of ms_to_clks, so the slave, which counts clk ticks, times out after 900 clocks (18 us) | survived |  |
+| 129 | 9 | sequencing | spi_slave's 2 ms dead-master SCK idle timeout is converted with ms_to_sw_cycles instead of ms_to_clks, so the slave, which counts clk ticks, times out after 900 clocks (18 us) | killed | spi_pause_shorter_than_timeout |
 | 130 | 9 | boundary | pgood_gen's qualifying count is set to 2**PGOOD_DELAY_W, following the package's out-of-date note that the counter saturates at all-ones, instead of PGOOD_DELAY_CYCLES | killed | 1 testbench checks |
 | 131 | 9 | other | The 20 ms enable debouncer is fed the combined enable (switch AND host CONTROL enable) instead of the physical switch alone, as if 'the enable' to be debounced were the supervisor's g_en | killed | host_disable_and_enable |
 | 132 | 9 | reset_init | hiccup_timer is kept armed through the soft-start retry as well as S_HICCUP, as if cool-down plus re-ramp were one episode, so hiccup_done is not cleared on leaving S_HICCUP for S_SS | killed | a_contract_strike_settles, persistent_overcurrent_latches, window_thresholds_exact +1 |
@@ -1194,7 +1170,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 180 | 14 | boundary | soft_start's ramp target is floored at the 75% default ceiling, from the package rule that the digital mask must stay above the analog clamp and never be the primary limiter, so a host-lowered MAX_ON limit is overridden | killed | 2 testbench checks |
 | 181 | 14 | boundary | fault_arbiter's soft-start trip threshold is floored at the RUN threshold, enforcing the package note that S_SS is 'more tolerant', so a legal host write of trip_ss below trip_run is overridden | survived |  |
 | 182 | 14 | sequencing | The supervisor's host enable is ORed with the switch-press pulse at the top level, so a fresh press overrides a host disable on the press clock itself. reg_file already restores spi_enable on the next clock, so the override lands a clock early. | survived |  |
-| 183 |  |  | reg_file is told the supervisor is in S_OFF whenever the gate driver is disabled, as if 'off' meant 'not switching', so S_HICCUP is reported and treated as S_OFF | survived |  |
+| 183 |  |  | reg_file is told the supervisor is in S_OFF whenever the gate driver is disabled, as if 'off' meant 'not switching', so S_HICCUP is reported and treated as S_OFF | killed | status_in_hiccup |
 | 184 |  |  | reg_file's 'change only in S_OFF' rule, meant for three threshold registers, is applied at the top level to the whole host write strobe, so no host write lands outside S_OFF | killed | 9 testbench checks |
 | 185 |  |  | soft_start is handed the host on-time limit minus the ramp floor, as if MAX_ON were the span the ramp climbs above MIN_ON_COUNTS rather than the final ceiling itself | killed | 16 testbench checks |
 | 186 | 15 | missing_case | fault_LED's UVLO indication is masked unless the converter is in S_SS or S_RUN. This borrows fault_cause's 'a routine power-down asserts UVLO' capture rule, but the LEDs must show what is wrong now, in every state. | killed | 4 testbench checks |
@@ -1225,7 +1201,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 211 | 17 | sequencing | latch_out is retimed through an extra output flop 'because it drives the SCR gate', though the header says it is driven straight from strike_counter's latch_assert | survived |  |
 | 212 | 17 | sequencing | The gate PWM gets a second pin register at the top level for glitch-free output, although pwm_mask's output is already a flop | killed | a_pwm_only_when_modulator, power_up_to_run_and_pgood, pwm_passed_and_capped +6 |
 | 213 | 17 | protocol | spi_slave's SCK falling edge is taken straight from the unfiltered synchronised SCK, so only the rising (sampling) edge goes through the glitch filter, as if only the sample edge needed filtering | killed | 2 testbench checks |
-| 214 | 17 | missing_case | reg_file's timestamp snapshot is only taken for reads that begin inside the TIME bank (0x18-0x1A), though rd_first must freeze it at the start of any read | survived |  |
+| 214 | 17 | missing_case | reg_file's timestamp snapshot is only taken for reads that begin inside the TIME bank (0x18-0x1A), though rd_first must freeze it at the start of any read | killed | timestamp_burst_snapshot |
 | 215 | 17 | boundary | The dead-master SCK idle timeout is given the 5 s host-silence watchdog interval (WD_TIMEOUT_MS) instead of its own 2 ms | killed | 2 testbench checks |
 | 216 | 17 | field | reg_file's FAULT_TIME registers are given the age of the episode (timestamp_ms minus the episode-start snapshot) instead of the episode-start time itself, reading 'timestamp of the fault' as 'time since the fault' | survived |  |
 | 217 | 17 | field | fault_LED's 'strikes outstanding' is taken to mean strikes remaining before the latch (max_strikes - strike_level) instead of strikes accumulated | killed | 1 testbench checks |
@@ -1310,7 +1286,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 296 | 24 | missing_case | Supervisor ignores the SCR latch read-back while in S_RUN, so an external latch (OVP) does not move the FSM out of S_RUN | killed | 2 testbench checks |
 | 297 | 24 | missing_case | fault_arbiter's soft-start window is only armed on the first start (no strikes outstanding), forgetting the retry ramps after a hiccup | killed | window_thresholds_exact |
 | 298 | 24 | missing_case | Register read data reaches spi_slave only while the host CONTROL enable is set, so reads return zero once the host has disabled the converter | killed | host_disable_and_enable, strikes_survive_stops +2 |
-| 299 | 24 | missing_case | Host register writes are ignored once the CPLD's strike latch has tripped, as if a latched-off board were locked against configuration | survived |  |
+| 299 | 24 | missing_case | Host register writes are ignored once the CPLD's strike latch has tripped, as if a latched-off board were locked against configuration | killed | host_access_while_latched |
 | 300 | 24 | priority | The host CONTROL disable is ignored while the supervisor is in S_RUN and only honoured in the other states, as if a running converter should not be stopped by the host. | killed | 3 testbench checks |
 | 301 | 24 | missing_case | pgood_gen's rail-in-window input is also masked by the debounced input UVLO, as if an input-rail collapse had to drop power-good itself. | survived |  |
 | 302 |  |  | The housekeeping changeover drive is dropped whenever the CPLD's strike latch is set, as if a latched board should hand back the supply regardless of PGOOD | survived |  |
@@ -1716,7 +1692,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `pmic_top.350.STK.1` | MISO stuck at all-zeros (was 'sdio_oe & sdio_out') | 30:lint | make lint: UNUSEDSIGNAL |
 | `pmic_top.350.STK.2` | MISO stuck at all-ones (was 'sdio_oe & sdio_out') | 30:lint | make lint: UNUSEDSIGNAL |
 | `pmic_top.350.VNG.1` | MISO inverted (was 'sdio_oe & sdio_out') | 30:killed | 89 testbench checks |
-| `pmic_top.352.AIM.129` | spi_slave's 2 ms dead-master SCK idle timeout is converted with ms_to_sw_cycles instead of ms_to_clks, so the slave, which counts clk ticks, times out after 900 clocks (18 us) | 30:survived 69:survived |  |
+| `pmic_top.352.AIM.129` | spi_slave's 2 ms dead-master SCK idle timeout is converted with ms_to_sw_cycles instead of ms_to_clks, so the slave, which counts clk ticks, times out after 900 clocks (18 us) | 30:survived 69:survived 74:killed | spi_pause_shorter_than_timeout |
 | `pmic_top.352.AIM.215` | The dead-master SCK idle timeout is given the 5 s host-silence watchdog interval (WD_TIMEOUT_MS) instead of its own 2 ms | 30:killed | 2 testbench checks |
 | `pmic_top.353.AIM.158` | spi_slave is held in reset whenever the filtered chip select is high, meant to stop noise on a deselected bus from disturbing it, so a transaction's end at CS rise is erased before the slave can judge it | 30:killed | 53 testbench checks |
 | `pmic_top.353.AIM.287` | spi_slave is held in reset while the CPLD's strike latch is set, as if a latched-off board needed no host link | 30:killed | 6 testbench checks |
@@ -1749,12 +1725,12 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `pmic_top.374.AIM.120` | reg_file's write strobe is qualified by spi_integrity_ok, as if only validated bytes should reach the register file, though reg_file stages every data byte and validates later at commit | 30:killed | 49 testbench checks |
 | `pmic_top.374.AIM.184` | reg_file's 'change only in S_OFF' rule, meant for three threshold registers, is applied at the top level to the whole host write strobe, so no host write lands outside S_OFF | 30:killed | 9 testbench checks |
 | `pmic_top.374.AIM.256` | Host register writes are only accepted while the host CONTROL enable is set, so a host that disabled the converter cannot write any register. | 30:killed | 4 testbench checks |
-| `pmic_top.374.AIM.299` | Host register writes are ignored once the CPLD's strike latch has tripped, as if a latched-off board were locked against configuration | 30:survived 69:survived |  |
+| `pmic_top.374.AIM.299` | Host register writes are ignored once the CPLD's strike latch has tripped, as if a latched-off board were locked against configuration | 30:survived 69:survived 74:killed | host_access_while_latched |
 | `pmic_top.374.ICS.1` | u_reg_file: .wr_en and .rd_first swapped | 30:killed | 49 testbench checks |
 | `pmic_top.375.AIM.220` | Host write data is bit-reversed before reg_file, as if spi_slave assembled bytes LSB-first, though the bus is MSB-first | 30:killed | 45 testbench checks |
 | `pmic_top.375.AIM.272` | Host write data reaches reg_file with its nibbles swapped | 30:killed | 48 testbench checks |
 | `pmic_top.377.AIM.116` | reg_file's read snapshot of the timestamp is retaken after every read data byte clocked out instead of only on the first data byte of the read | 30:killed | 2 testbench checks |
-| `pmic_top.377.AIM.214` | reg_file's timestamp snapshot is only taken for reads that begin inside the TIME bank (0x18-0x1A), though rd_first must freeze it at the start of any read | 30:survived 69:survived |  |
+| `pmic_top.377.AIM.214` | reg_file's timestamp snapshot is only taken for reads that begin inside the TIME bank (0x18-0x1A), though rd_first must freeze it at the start of any read | 30:survived 69:survived 74:killed | timestamp_burst_snapshot |
 | `pmic_top.377.ICS.1` | u_reg_file: .rd_first and .rd_byte_done swapped | 30:killed | 8 testbench checks |
 | `pmic_top.378.AIM.125` | reg_file's 'data byte transferred' strobe also counts write data bytes, so a write that releases a byte at 0x20 counts as the host having read the fault record | 30:killed | 2 testbench checks |
 | `pmic_top.378.AIM.327` | reg_file is told a read data byte has been transferred at the first-byte strobe as well as after each byte is clocked out, so the transfer is counted one byte early | 30:survived 69:survived |  |
@@ -1765,7 +1741,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `pmic_top.379.ICS.1` | u_reg_file: .integrity_OK and .txn_abort swapped | 30:killed | 55 testbench checks |
 | `pmic_top.380.AIM.122` | reg_file's txn_abort is driven on every write-transaction end, valid or not, as if it only meant 'discard the temporaries now', so the bus-error tally also counts good transactions | 30:killed | 2 testbench checks |
 | `pmic_top.380.ICS.1` | u_reg_file: .txn_abort and .pgood swapped | 30:killed | 7 testbench checks |
-| `pmic_top.384.AIM.183` | reg_file is told the supervisor is in S_OFF whenever the gate driver is disabled, as if 'off' meant 'not switching', so S_HICCUP is reported and treated as S_OFF | 30:survived 69:survived |  |
+| `pmic_top.384.AIM.183` | reg_file is told the supervisor is in S_OFF whenever the gate driver is disabled, as if 'off' meant 'not switching', so S_HICCUP is reported and treated as S_OFF | 30:survived 69:survived 74:killed | status_in_hiccup |
 | `pmic_top.385.AIM.139` | reg_file's STATUS power-good bit is fed fault_LED's registered pgood_LED copy instead of PGOOD itself, so telemetry lags the changeover by a clock | 30:survived 69:survived |  |
 | `pmic_top.385.AIM.21` | reg_file's status PGOOD bit reports the synchronised output comparator instead of the qualified PGOOD | 30:survived 69:killed | reset_is_safe, power_up_to_run_and_pgood +6 |
 | `pmic_top.385.ICS.1` | u_reg_file: .pgood and .latch_state swapped | 30:killed | 3 testbench checks |

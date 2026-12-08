@@ -1341,6 +1341,78 @@
     "3. out/tb_additions/test_pmic_top.py line 1302: test `status_in_hiccup_and_stopped` must be an async test that begins with `failures_before = await start_test(dut)` and ends with `await check_sva(dut, failures_before)`, like the existing tests"
    ],
    "run_record": "ai_runs/2026-12-08_close_gaps_5"
+  },
+  {
+   "n": 71,
+   "kind": "closure",
+   "date": "2026-12-08",
+   "time": "08:02",
+   "commit": "9f2eec1",
+   "uncommitted": false,
+   "scratch_run": "2026-12-08_073418_close_gaps",
+   "groups": 6,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "written": 4,
+   "needs_stimulus": 1,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-08_close_gaps_6p"
+  },
+  {
+   "n": 72,
+   "kind": "closure_mutate",
+   "date": "2026-12-08",
+   "time": "09:27",
+   "commit": "9f2eec1",
+   "uncommitted": false,
+   "scratch_run": "2026-12-08_073418_close_gaps",
+   "killed": [
+    "pmic_top.352.AIM.129",
+    "pmic_top.374.AIM.299",
+    "pmic_top.377.AIM.214",
+    "pmic_top.384.AIM.183"
+   ],
+   "alive": [
+    "pmic_top.97.CST.1",
+    "pmic_top.165.CST.1",
+    "pmic_top.350.AIM.107",
+    "pmic_top.369.AIM.225",
+    "pmic_top.378.AIM.327",
+    "pmic_top.385.AIM.139"
+   ]
+  },
+  {
+   "n": 73,
+   "kind": "closure_promote",
+   "date": "2026-12-08",
+   "time": "09:27",
+   "commit": "9f2eec1",
+   "uncommitted": true,
+   "scratch_run": "2026-12-08_073418_close_gaps",
+   "files": [
+    "tb/top/pmic_top/test_pmic_top.py"
+   ]
+  },
+  {
+   "n": 74,
+   "kind": "mutation",
+   "date": "2026-12-08",
+   "time": "10:28",
+   "commit": "9f2eec1",
+   "uncommitted": true,
+   "scope": "ids pmic_top.352.AIM.129,pmic_top.374.AIM.299,pmic_top.377.AIM.214,pmic_top.384.AIM.183",
+   "mutants": 4,
+   "counts": {
+    "killed": 4
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_top_cocotb": 1194.9904985427856
+   }
   }
  ],
  "mutants": {
@@ -5202,6 +5274,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 74,
+     "status": "killed",
+     "detail": "test spi_pause_shorter_than_timeout",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "spi_pause_shorter_than_timeout"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -7807,6 +7891,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 74,
+     "status": "killed",
+     "detail": "test timestamp_burst_snapshot",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "timestamp_burst_snapshot"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -10387,6 +10483,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 74,
+     "status": "killed",
+     "detail": "test host_access_while_latched",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "host_access_while_latched"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -14852,6 +14960,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 74,
+     "status": "killed",
+     "detail": "test status_in_hiccup",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "status_in_hiccup"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
