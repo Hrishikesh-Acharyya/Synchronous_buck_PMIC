@@ -7,8 +7,8 @@
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | mechanical | 1174 | 854 | 229 | 11 | 0 | 80 | 0 | 0 | 93.2% |
-| AI-written | 517 | 494 | 0 | 0 | 0 | 18 | 0 | 5 | 96.5% |
-| all | 1691 | 1348 | 229 | 11 | 0 | 98 | 0 | 5 | 94.2% |
+| AI-written | 517 | 499 | 0 | 0 | 0 | 18 | 0 | 0 | 96.5% |
+| all | 1691 | 1353 | 229 | 11 | 0 | 98 | 0 | 0 | 94.2% |
 
 Survivors: 98 - 90 decided equivalent, 5 accepted, 3 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 99.8%.
 
@@ -978,6 +978,7 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 241 | 2026-12-08 07:09 | 68fd95e | AI wrote mutants (claude-opus-5-5) | asked 40, proposed 3, accepted 3, rejected 0; `ai_runs/2026-12-08_write_mutants_12` |
 | 242 | 2026-12-08 07:21 | ac603d2 | mutation run - ids reg_file.780.AIM.510,reg_file.260.AIM.511,reg_file.850.AIM.512 | 3 mutants: 3 killed; score 100.0% |
 | 243 | 2026-12-08 07:27 | 0686afc | AI wrote mutants (claude-opus-5-5) | asked 40, proposed 5, accepted 5, rejected 0; `ai_runs/2026-12-08_write_mutants_13` |
+| 244 | 2026-12-08 07:39 | 474a8d1 | mutation run - ids reg_file.293.AIM.513,reg_file.542.AIM.514,reg_file.540.AIM.515,reg_file.878.AIM.516,reg_file.649.AIM.517 | 5 mutants: 5 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -1497,11 +1498,11 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 510 | 241 | other | The CYC_PER_STEP write-back test compares the staged ramp step with the neighbouring live duty ceiling (max_on_limit) instead of the live cycles_per_step | killed | a_trip_run_clamped_full_width, a_write_rejected_matches_decision, bank_writeback_while_running, random_walk +4 |
 | 511 | 241 | protocol | The fault-record clear is keyed on the address after the record's top byte (0x21), as if addr had already advanced past the byte when rd_byte_done fires | killed | a_fault_clear_exact, a_fault_clear_on_first_byte, scratch_through_model, threshold_writes_through_model +6 |
 | 512 | 241 | wrong_event | write_rejected is cleared by the WRITE_KEY write strobe, as if arming the unlock key started a fresh attempt, instead of only by an accepted threshold commit | killed | a_write_rejected_only_at_threshold_commit, threshold_writes_through_model, bank_writeback_while_running +6 |
-| 513 | 243 | field | The read-start snapshot freezes the fault-record timestamp (fault_time) instead of the free-running millisecond counter | not run |  |
-| 514 | 243 | field | STATUS bit 5 reports the host veto (spi_enable low) instead of the live host enable state | not run |  |
-| 515 | 243 | field | STATUS bit 7 is reported as 'last threshold commit accepted' (inverted write_rejected) instead of the rejection flag | not run |  |
-| 516 | 243 | wrong_event | write_rejected is also set by an aborted (bad-CRC) transaction that had staged threshold writes, mixing up a failed frame with a refused threshold write | not run |  |
-| 517 | 243 | missing_case | A TRIP_RUN write is marked dirty only when it differs from the committed trip_run, so writing back the present value is not counted as a threshold write | not run |  |
+| 513 | 243 | field | The read-start snapshot freezes the fault-record timestamp (fault_time) instead of the free-running millisecond counter | killed | a_snapshot_takes_live_time, watchdog_through_model, telemetry_through_model +6 |
+| 514 | 243 | field | STATUS bit 5 reports the host veto (spi_enable low) instead of the live host enable state | killed | a_status_flag_bits, scratch_through_model, threshold_writes_through_model +6 |
+| 515 | 243 | field | STATUS bit 7 is reported as 'last threshold commit accepted' (inverted write_rejected) instead of the rejection flag | killed | a_status_flag_bits, scratch_through_model, threshold_writes_through_model +6 |
+| 516 | 243 | wrong_event | write_rejected is also set by an aborted (bad-CRC) transaction that had staged threshold writes, mixing up a failed frame with a refused threshold write | killed | a_write_rejected_only_at_threshold_commit, threshold_writes_through_model, random_walk |
+| 517 | 243 | missing_case | A TRIP_RUN write is marked dirty only when it differs from the committed trip_run, so writing back the present value is not counted as a threshold write | killed | a_dirty_is_what_was_written, threshold_writes_through_model, bank_writeback_while_running +6 |
 
 Rejected by the gate in step 1 (3):
 
@@ -1705,7 +1706,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.293.AIM.451` | The millisecond snapshot is taken only when a read transaction starts inside the timestamp range 0x18-0x1A, not at the start of any read | 206:killed | a_snapshot_takes_live_time, watchdog_through_model, telemetry_through_model +6 |
 | `reg_file.293.AIM.463` | The millisecond snapshot is skipped when a read starts at TIME_0, on the belief that TIME_0's live-counter bypass covers that case | 208:killed | a_snapshot_takes_live_time, timestamp_coherent_across_carry, time_first_byte_live_counter +4 |
 | `reg_file.293.AIM.479` | The read-start snapshot refreshes only the low two bytes of the millisecond counter, so the snapshot's top byte (TIME_2) is never updated after reset | 214:killed | a_snapshot_takes_live_time, watchdog_through_model, telemetry_through_model +6 |
-| `reg_file.293.AIM.513` | The read-start snapshot freezes the fault-record timestamp (fault_time) instead of the free-running millisecond counter | not run |  |
+| `reg_file.293.AIM.513` | The read-start snapshot freezes the fault-record timestamp (fault_time) instead of the free-running millisecond counter | 244:killed | a_snapshot_takes_live_time, watchdog_through_model, telemetry_through_model +6 |
 | `reg_file.293.AIM.85` | The timestamp snapshot is taken only when a read transaction starts at TIME_0, not at the start of any read | 35:killed | a_snapshot_takes_live_time, watchdog_through_model, telemetry_through_model +2 |
 | `reg_file.293.CND.1` | if (rd_first) -> if (!(...)) | 35:killed | a_snapshot_moves_only_on_rd_first, watchdog_through_model, telemetry_through_model +2 |
 | `reg_file.293.CSK.1` | if (rd_first) -> if (1'b1): always taken | 35:killed | a_snapshot_moves_only_on_rd_first, watchdog_through_model, telemetry_through_model +2 |
@@ -2029,7 +2030,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.540.AIM.233` | STATUS bits 7 and 4 carry en_switch and write_rejected in swapped positions (non-adjacent pair) | 35:killed | threshold_writes_through_model, bank_writeback_while_running +3 |
 | `reg_file.540.AIM.366` | STATUS bits 7 and 5 carry write_rejected and spi_enable in swapped positions (non-adjacent pair) | 35:killed | scratch_through_model, threshold_writes_through_model +6 |
 | `reg_file.540.AIM.488` | STATUS bit 7 ORs in the live threshold_reject verdict instead of reporting only the flag latched at the last threshold commit | 222:killed | a_status_flag_bits, scratch_through_model, threshold_writes_through_model +6 |
-| `reg_file.540.AIM.515` | STATUS bit 7 is reported as 'last threshold commit accepted' (inverted write_rejected) instead of the rejection flag | not run |  |
+| `reg_file.540.AIM.515` | STATUS bit 7 is reported as 'last threshold commit accepted' (inverted write_rejected) instead of the rejection flag | 244:killed | a_status_flag_bits, scratch_through_model, threshold_writes_through_model +6 |
 | `reg_file.540.CCS.1` | swap 'write_rejected' and 'disable_armed' | 35:killed | threshold_writes_through_model, bank_writeback_while_running +2 |
 | `reg_file.540.CID.1` | delete the case item 'ADDR_STATUS': it takes the default branch | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.540.CIS.1` | case labels ADDR_STATUS and ADDR_FAULT_FLAGS swapped | 35:killed | scratch_through_model, threshold_writes_through_model +6 |
@@ -2047,7 +2048,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.542.AIM.312` | STATUS bit 5 reports a pending enable intent as if it were the live enable state | 35:survived 55:killed | a_status_flag_bits, status_flags_in_long_writes |
 | `reg_file.542.AIM.367` | STATUS bits 5 and 2 carry spi_enable and pgood in swapped positions (non-adjacent pair) | 35:killed | scratch_through_model, threshold_writes_through_model +6 |
 | `reg_file.542.AIM.388` | STATUS bit 5 reports the host enable ANDed with the physical enable switch instead of the register's own spi_enable state | 178:killed | a_status_flag_bits, scratch_through_model, threshold_writes_through_model +6 |
-| `reg_file.542.AIM.514` | STATUS bit 5 reports the host veto (spi_enable low) instead of the live host enable state | not run |  |
+| `reg_file.542.AIM.514` | STATUS bit 5 reports the host veto (spi_enable low) instead of the live host enable state | 244:killed | a_status_flag_bits, scratch_through_model, threshold_writes_through_model +6 |
 | `reg_file.543.AIM.128` | STATUS bits 4 and 3 carry latch_state and en_switch in swapped positions | 35:killed | telemetry_through_model, random_walk |
 | `reg_file.543.AIM.491` | STATUS bit 4 reports the physical enable switch inverted, as if en_switch were an active-low EN_N pin | 224:killed | scratch_through_model, threshold_writes_through_model +6 |
 | `reg_file.543.SIB.1` | en_switch -> en_pending | 35:lint | make lint: UNUSEDSIGNAL |
@@ -2446,7 +2447,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.648.STK.2` | temp_trip_run stuck at all-ones (was 'wdata') | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.648.VNG.1` | temp_trip_run inverted (was 'wdata') | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.649.AIM.188` | TRIP_RUN and TRIP_SS writes set each other's dirty bit while their values go to the right temp registers | 35:killed | threshold_writes_through_model, random_walk |
-| `reg_file.649.AIM.517` | A TRIP_RUN write is marked dirty only when it differs from the committed trip_run, so writing back the present value is not counted as a threshold write | not run |  |
+| `reg_file.649.AIM.517` | A TRIP_RUN write is marked dirty only when it differs from the committed trip_run, so writing back the present value is not counted as a threshold write | 244:killed | a_dirty_is_what_was_written, threshold_writes_through_model, bank_writeback_while_running +6 |
 | `reg_file.649.BSL.1` | temp_dirty[0] -> [1] | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.649.CST.1` | 1'b1 -> 1'b0 | 35:killed | threshold_writes_through_model, bank_writeback_while_running +2 |
 | `reg_file.649.SDL.1` | delete 'temp_dirty[0] <= 1'b1;' | 35:killed | threshold_writes_through_model, bank_writeback_while_running +2 |
@@ -2967,11 +2968,11 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.874.STK.1` | clean_run_target stuck at all-zeros (was 'clamp_clean_run (temp_clean_full)') | 35:killed | a_thresholds_in_safe_range, a_off_only_registers, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.874.STK.2` | clean_run_target stuck at all-ones (was 'clamp_clean_run (temp_clean_full)') | 35:killed | a_off_only_registers, bank_writeback_while_running, random_walk |
 | `reg_file.874.VNG.1` | clean_run_target inverted (was 'clamp_clean_run (temp_clean_full)') | 35:killed | a_thresholds_in_safe_range, a_off_only_registers, threshold_writes_through_model, bank_writeback_while_running +1 |
-| `reg_file.878.AIM.516` | write_rejected is also set by an aborted (bad-CRC) transaction that had staged threshold writes, mixing up a failed frame with a refused threshold write | not run |  |
 | `reg_file.878.AIM.106` | write_rejected is also cleared by an aborted (bad-CRC) transaction, not only by an accepted threshold commit | 35:killed | a_write_rejected_only_at_threshold_commit, random_walk |
 | `reg_file.878.AIM.457` | STATUS bit 7 (write_rejected) is treated as write-1-to-clear: any write strobe to STATUS clears it, though only an accepted threshold commit may | 208:killed | a_write_rejected_only_at_threshold_commit, random_walk, status_flags_in_long_writes +6 |
 | `reg_file.878.AIM.477` | write_rejected is also cleared by a rise of the physical enable switch, though only an accepted threshold commit may clear it | 212:killed | a_write_rejected_only_at_threshold_commit, random_walk |
 | `reg_file.878.AIM.502` | write_rejected is cleared when the bus-silence watchdog releases the veto, though only an accepted threshold commit may clear it | 232:killed | a_write_rejected_only_at_threshold_commit, random_walk, reset_mid_transaction_reg_file +2 |
+| `reg_file.878.AIM.516` | write_rejected is also set by an aborted (bad-CRC) transaction that had staged threshold writes, mixing up a failed frame with a refused threshold write | 244:killed | a_write_rejected_only_at_threshold_commit, threshold_writes_through_model, random_walk |
 | `reg_file.878.AIM.92` | write_rejected is cleared by any validated transaction, including one that wrote no threshold | 35:killed | a_write_rejected_only_at_threshold_commit, threshold_writes_through_model, control_writes_through_model +1 |
 | `reg_file.889.EDG.1` | posedge clk -> negedge clk | 35:killed | a_live_regs_move_only_on_commit, a_unlock_key_rises_only_on_key, write_scratch_read_back, bad_crc_write_rejected +12 |
 | `reg_file.903.BDL.1` | empty the 10-statement body of the if at line 903 | 35:killed | a_reset_values, idle_bus_after_reset, read_identity_register +6 |

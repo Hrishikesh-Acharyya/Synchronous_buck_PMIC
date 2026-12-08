@@ -4541,6 +4541,25 @@
     "claude-opus-5-5"
    ],
    "run_record": "ai_runs/2026-12-08_write_mutants_13"
+  },
+  {
+   "n": 244,
+   "kind": "mutation",
+   "date": "2026-12-08",
+   "time": "07:39",
+   "commit": "474a8d1",
+   "uncommitted": false,
+   "scope": "ids reg_file.293.AIM.513,reg_file.542.AIM.514,reg_file.540.AIM.515,reg_file.878.AIM.516,reg_file.649.AIM.517",
+   "mutants": 5,
+   "counts": {
+    "killed": 5
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_host_if": 223.34130430221558
+   }
   }
  ],
  "mutants": {
@@ -55059,7 +55078,29 @@
    "written_in": 241
   },
   "AIM.513": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 244,
+     "status": "killed",
+     "detail": "assertion a_snapshot_takes_live_time, test watchdog_through_model +20",
+     "killed_by": {
+      "assertions": [
+       "a_snapshot_takes_live_time"
+      ],
+      "tests": [
+       "watchdog_through_model",
+       "telemetry_through_model",
+       "timestamp_coherent_across_carry",
+       "random_walk",
+       "time_first_byte_live_counter",
+       "time_2_first_byte_live_counter",
+       "reset_mid_transaction_reg_file",
+       "time_before_first_snapshot_after_reset"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.293.AIM.513",
@@ -55073,7 +55114,29 @@
    "written_in": 243
   },
   "AIM.514": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 244,
+     "status": "killed",
+     "detail": "assertion a_status_flag_bits, test scratch_through_model +89",
+     "killed_by": {
+      "assertions": [
+       "a_status_flag_bits"
+      ],
+      "tests": [
+       "scratch_through_model",
+       "threshold_writes_through_model",
+       "bank_writeback_while_running",
+       "control_writes_through_model",
+       "watchdog_through_model",
+       "telemetry_through_model",
+       "timestamp_coherent_across_carry",
+       "fault_record_clear_pulse"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.542.AIM.514",
@@ -55087,7 +55150,29 @@
    "written_in": 243
   },
   "AIM.515": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 244,
+     "status": "killed",
+     "detail": "assertion a_status_flag_bits, test scratch_through_model +89",
+     "killed_by": {
+      "assertions": [
+       "a_status_flag_bits"
+      ],
+      "tests": [
+       "scratch_through_model",
+       "threshold_writes_through_model",
+       "bank_writeback_while_running",
+       "control_writes_through_model",
+       "watchdog_through_model",
+       "telemetry_through_model",
+       "timestamp_coherent_across_carry",
+       "fault_record_clear_pulse"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.540.AIM.515",
@@ -55101,21 +55186,59 @@
    "written_in": 243
   },
   "AIM.516": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 244,
+     "status": "killed",
+     "detail": "assertion a_write_rejected_only_at_threshold_commit, test threshold_writes_through_model +1",
+     "killed_by": {
+      "assertions": [
+       "a_write_rejected_only_at_threshold_commit"
+      ],
+      "tests": [
+       "threshold_writes_through_model",
+       "random_walk"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.878.AIM.516",
    "operator": "AIM",
-   "line": 874,
+   "line": 878,
    "description": "write_rejected is also set by an aborted (bad-CRC) transaction that had staged threshold writes, mixing up a failed frame with a refused threshold write",
-   "before": "if (clean_any)     clean_run_target <= clamp_clean_run  (temp_clean_full); /  / end /  / end",
-   "after": "if (clean_any)     clean_run_target <= clamp_clean_run  (temp_clean_full); /  / end /  / end / else if (txn_abort && (|temp_dirty)) begin /  / write_rejected <= 1'b1; /  / end",
+   "before": "end",
+   "after": "end / else if (txn_abort && (|temp_dirty)) begin /  / write_rejected <= 1'b1; /  / end",
    "category": "wrong_event",
    "reason": "A write frame that reaches the threshold bank (0x50-0x5A) and then fails CRC or length now sets STATUS bit 7. The original leaves the flag alone, because an aborted frame is only counted in bus_err_count. Firmware would then report a key or S_OFF rejection that never happened.",
    "written_in": 243
   },
   "AIM.517": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 244,
+     "status": "killed",
+     "detail": "assertion a_dirty_is_what_was_written, test threshold_writes_through_model +15",
+     "killed_by": {
+      "assertions": [
+       "a_dirty_is_what_was_written"
+      ],
+      "tests": [
+       "threshold_writes_through_model",
+       "bank_writeback_while_running",
+       "random_walk",
+       "threshold_clamp_regions",
+       "threshold_clamp_mid_regions",
+       "off_only_change_per_register",
+       "keyless_threshold_writes",
+       "clean_run_alone_and_cut_frames"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.649.AIM.517",
