@@ -4506,6 +4506,25 @@
     "claude-opus-5-5"
    ],
    "run_record": "ai_runs/2026-12-08_write_mutants_12"
+  },
+  {
+   "n": 242,
+   "kind": "mutation",
+   "date": "2026-12-08",
+   "time": "07:21",
+   "commit": "ac603d2",
+   "uncommitted": false,
+   "scope": "ids reg_file.780.AIM.510,reg_file.260.AIM.511,reg_file.850.AIM.512",
+   "mutants": 3,
+   "counts": {
+    "killed": 3
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_host_if": 219.54924941062927
+   }
   }
  ],
  "mutants": {
@@ -54916,7 +54935,28 @@
    "written_in": 237
   },
   "AIM.510": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 242,
+     "status": "killed",
+     "detail": "assertion a_trip_run_clamped_full_width +1, test bank_writeback_while_running +5",
+     "killed_by": {
+      "assertions": [
+       "a_trip_run_clamped_full_width",
+       "a_write_rejected_matches_decision"
+      ],
+      "tests": [
+       "bank_writeback_while_running",
+       "random_walk",
+       "off_only_change_per_register",
+       "clean_run_alone_and_cut_frames",
+       "off_only_acceptance_clears_refusal",
+       "writeback_differs_in_unheld_bits"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.780.AIM.510",
@@ -54930,7 +54970,30 @@
    "written_in": 241
   },
   "AIM.511": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 242,
+     "status": "killed",
+     "detail": "assertion a_fault_clear_exact +1, test scratch_through_model +83",
+     "killed_by": {
+      "assertions": [
+       "a_fault_clear_exact",
+       "a_fault_clear_on_first_byte"
+      ],
+      "tests": [
+       "scratch_through_model",
+       "threshold_writes_through_model",
+       "bank_writeback_while_running",
+       "control_writes_through_model",
+       "watchdog_through_model",
+       "telemetry_through_model",
+       "timestamp_coherent_across_carry",
+       "fault_record_clear_pulse"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.260.AIM.511",
@@ -54944,15 +55007,37 @@
    "written_in": 241
   },
   "AIM.512": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 242,
+     "status": "killed",
+     "detail": "assertion a_write_rejected_only_at_threshold_commit, test threshold_writes_through_model +28",
+     "killed_by": {
+      "assertions": [
+       "a_write_rejected_only_at_threshold_commit"
+      ],
+      "tests": [
+       "threshold_writes_through_model",
+       "bank_writeback_while_running",
+       "random_walk",
+       "status_flags_in_long_writes",
+       "control_flags_in_long_writes",
+       "key_and_control_flags_third_pass",
+       "reset_mid_transaction_reg_file",
+       "reset_with_enable_pending_and_write_key"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.850.AIM.512",
    "operator": "AIM",
-   "line": 847,
+   "line": 850,
    "description": "write_rejected is cleared by the WRITE_KEY write strobe, as if arming the unlock key started a fresh attempt, instead of only by an accepted threshold commit",
-   "before": "write_rejected   <= 1'b0; /  / end / ",
-   "after": "write_rejected   <= 1'b0; /  / end /  / else if (wr_en && (addr == ADDR_WRITE_KEY)) begin /  / write_rejected <= 1'b0; /  / end / ",
+   "before": "",
+   "after": " / else if (wr_en && (addr == ADDR_WRITE_KEY)) begin /  / write_rejected <= 1'b0; /  / end / ",
    "category": "wrong_event",
    "reason": "Once a rejection has set STATUS bit 7, any transaction that writes WRITE_KEY clears it, even if its CRC later fails or it writes no threshold. The host then loses a rejection it has not yet read.",
    "written_in": 241
