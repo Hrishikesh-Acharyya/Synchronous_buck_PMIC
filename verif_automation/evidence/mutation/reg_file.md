@@ -991,6 +991,8 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 254 | 2026-12-08 08:55 | b2aedfa | mutation run - ids reg_file.742.AIM.521,reg_file.744.AIM.522,reg_file.549.AIM.523,reg_file.552.AIM.524,reg_file.951.AIM.525,reg_file.553.AIM.526,reg_file.578.AIM.527 | 7 mutants: 7 killed; score 100.0% |
 | 255 | 2026-12-08 08:59 | c633b97 | AI wrote mutants (claude-opus-5-5) | asked 40, proposed 4, accepted 4, rejected 0; `ai_runs/2026-12-08_write_mutants_16` |
 | 256 | 2026-12-08 09:14 | f9b2ba0 | mutation run - ids reg_file.967.AIM.528,reg_file.1005.AIM.529,reg_file.648.AIM.530,reg_file.655.AIM.531 | 4 mutants: 4 killed; score 100.0% |
+| 257 | 2026-12-08 10:29 | 02d1cba | AI wrote checkers for the gaps (claude-opus-5-5) | scratch run 2026-12-08_102145_close_gaps: 2 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-08_close_gaps_7` |
+| 258 | 2026-12-08 10:37 | 02d1cba | gap mutants run against the new checkers (scratch) | scratch run 2026-12-08_102145_close_gaps: killed none; still alive reg_file.560.AIM.417, reg_file.743.AIM.503, reg_file.745.AIM.504 |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
