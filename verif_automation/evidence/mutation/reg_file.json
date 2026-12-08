@@ -4463,6 +4463,33 @@
    "baseline": {
     "tb_host_if": 206.6797399520874
    }
+  },
+  {
+   "n": 239,
+   "kind": "judge",
+   "date": "2026-12-08",
+   "time": "07:03",
+   "commit": "8ad04a7",
+   "uncommitted": false,
+   "judged": 1,
+   "equivalent_high_confidence": 0,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "run_record": "ai_runs/2026-12-08_judge_survivors_6"
+  },
+  {
+   "n": 240,
+   "kind": "decision",
+   "date": "2026-12-08",
+   "time": "07:03",
+   "commit": "8ad04a7",
+   "uncommitted": false,
+   "decision": "equivalent",
+   "reason": "The DISABLE_KEY (0x40) readback differs from the original only while disable_armed is set, and disable_armed is never high while the address is 0x40 in the integrated design (it rises a clock after the 0x40 write strobe, when spi_slave has already stepped the address to 0x41; the key is spent by the CONTROL write at 0x41 or cleared at the end of the frame). With disable_armed low both read 0x00. Same reasoning as the other reg_file.571 decisions.",
+   "mutants": [
+    "reg_file.571.AIM.506"
+   ]
   }
  ],
  "mutants": {
@@ -54754,8 +54781,22 @@
      "status": "survived"
     }
    ],
-   "judgements": [],
-   "decisions": [],
+   "judgements": [
+    {
+     "run": 239,
+     "verdict": "plausible",
+     "confidence": "high",
+     "reason": "Line 571 drives rdata for a read of ADDR_DISABLE_KEY. After a valid key write sets disable_armed (line 951), the read returns 0x01 originally and 0x40 in the mutant, so the read data differs at the port."
+    }
+   ],
+   "decisions": [
+    {
+     "run": 240,
+     "date": "2026-12-08",
+     "decision": "equivalent",
+     "reason": "The DISABLE_KEY (0x40) readback differs from the original only while disable_armed is set, and disable_armed is never high while the address is 0x40 in the integrated design (it rises a clock after the 0x40 write strobe, when spi_slave has already stepped the address to 0x41; the key is spent by the CONTROL write at 0x41 or cleared at the end of the frame). With disable_armed low both read 0x00. Same reasoning as the other reg_file.571 decisions."
+    }
+   ],
    "id": "reg_file.571.AIM.506",
    "operator": "AIM",
    "line": 571,

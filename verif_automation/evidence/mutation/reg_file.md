@@ -10,7 +10,7 @@
 | AI-written | 509 | 491 | 0 | 0 | 0 | 18 | 0 | 0 | 96.5% |
 | all | 1683 | 1345 | 229 | 11 | 0 | 98 | 0 | 0 | 94.2% |
 
-Survivors: 98 - 89 decided equivalent, 5 accepted, 3 a gap still to close, **1 not yet decided**. Score with the equivalent and accepted ones taken out: 99.7%.
+Survivors: 98 - 90 decided equivalent, 5 accepted, 3 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 99.8%.
 
 ## Survivors (98)
 
@@ -230,7 +230,8 @@ Survivors: 98 - 89 decided equivalent, 5 accepted, 3 a gap still to close, **1 n
 
 - before: `ADDR_DISABLE_KEY :  rdata = {7'b0, disable_armed};`
 - after: `ADDR_DISABLE_KEY :  rdata = {1'b0, disable_armed, 6'b0};`
-- designer's decision: none yet
+- AI judgement (step 239): **plausible**, high confidence - Line 571 drives rdata for a read of ADDR_DISABLE_KEY. After a valid key write sets disable_armed (line 951), the read returns 0x01 originally and 0x40 in the mutant, so the read data differs at the port.
+- designer's decision (step 240): **equivalent** - The DISABLE_KEY (0x40) readback differs from the original only while disable_armed is set, and disable_armed is never high while the address is 0x40 in the integrated design (it rises a clock after the 0x40 write strobe, when spi_slave has already stepped the address to 0x41; the key is spent by the CONTROL write at 0x41 or cleared at the end of the frame). With disable_armed low both read 0x00. Same reasoning as the other reg_file.571 decisions.
 
 ### `reg_file.571.CCS.1` - swap '7'b0' and 'disable_armed'
 
@@ -972,6 +973,8 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 236 | 2026-12-08 06:33 | 413a233 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-08_062432_close_gaps: killed none; still alive reg_file.743.AIM.503, reg_file.745.AIM.504 |
 | 237 | 2026-12-08 06:39 | ba46eb6 | AI wrote mutants (claude-opus-5-5) | asked 40, proposed 5, accepted 5, rejected 0; `ai_runs/2026-12-08_write_mutants_11` |
 | 238 | 2026-12-08 06:54 | 3494351 | mutation run - ids reg_file.956.AIM.505,reg_file.571.AIM.506,reg_file.662.AIM.507,reg_file.260.AIM.508,reg_file.369.AIM.509 | 5 mutants: 4 killed, 1 survived; score 80.0% |
+| 239 | 2026-12-08 07:03 | 8ad04a7 | AI judged survivors (claude-sonnet-5-5) | 1 judged, 0 called equivalent with high confidence; `ai_runs/2026-12-08_judge_survivors_6` |
+| 240 | 2026-12-08 07:03 | 8ad04a7 | designer's decision: equivalent | reg_file.571.AIM.506 - The DISABLE_KEY (0x40) readback differs from the original only while disable_armed is set, and disable_armed is never high while the address is 0x40 in the integrated design (it rises a clock after the 0x40 write strobe, when spi_slave has already stepped the address to 0x41; the key is spent by the CONTROL write at 0x41 or cleared at the end of the frame). With disable_armed low both read 0x00. Same reasoning as the other reg_file.571 decisions. |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 

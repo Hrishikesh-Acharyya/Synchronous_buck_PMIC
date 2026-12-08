@@ -1,0 +1,26 @@
+{
+ "header": {
+  "date": "2026-12-08",
+  "commit": "8ad04a7",
+  "task": "judge_survivors",
+  "survivors_of": "the module records",
+  "agent": "Claude Code (claude -p), read-only",
+  "models": [
+   "claude-sonnet-5-5"
+  ],
+  "mutants_listed": 1,
+  "sent_to_triage": 1,
+  "judged": 1,
+  "equivalent_high_confidence": 0,
+  "untriaged": 0,
+  "complete": true
+ },
+ "verdicts": {
+  "reg_file.571.AIM.506": {
+   "verdict": "plausible",
+   "confidence": "high",
+   "reason": "Line 571 drives rdata for a read of ADDR_DISABLE_KEY. After a valid key write sets disable_armed (line 951), the read returns 0x01 originally and 0x40 in the mutant, so the read data differs at the port.",
+   "chunk": "001_reg_file"
+  }
+ }
+}
