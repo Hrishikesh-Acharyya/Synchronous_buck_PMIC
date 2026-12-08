@@ -4576,6 +4576,26 @@
     "claude-opus-5-5"
    ],
    "run_record": "ai_runs/2026-12-08_write_mutants_14"
+  },
+  {
+   "n": 246,
+   "kind": "mutation",
+   "date": "2026-12-08",
+   "time": "07:54",
+   "commit": "a818623",
+   "uncommitted": false,
+   "scope": "ids reg_file.569.AIM.518,reg_file.644.AIM.519,reg_file.922.AIM.520",
+   "mutants": 3,
+   "counts": {
+    "killed": 2,
+    "survived": 1
+   },
+   "score": "66.7%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_host_if": 226.65755128860474
+   }
   }
  ],
  "mutants": {
@@ -55268,7 +55288,30 @@
    "written_in": 243
   },
   "AIM.518": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 246,
+     "status": "killed",
+     "detail": "assertion a_control_flag_bits +1, test scratch_through_model +92",
+     "killed_by": {
+      "assertions": [
+       "a_control_flag_bits",
+       "a_control_bits_by_source"
+      ],
+      "tests": [
+       "scratch_through_model",
+       "threshold_writes_through_model",
+       "bank_writeback_while_running",
+       "control_writes_through_model",
+       "watchdog_through_model",
+       "telemetry_through_model",
+       "timestamp_coherent_across_carry",
+       "fault_record_clear_pulse"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.569.AIM.518",
@@ -55282,21 +55325,50 @@
    "written_in": 245
   },
   "AIM.519": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 246,
+     "status": "killed",
+     "detail": "assertion a_dirty_is_what_was_written +2, test write_scratch_read_back +68",
+     "killed_by": {
+      "assertions": [
+       "a_dirty_is_what_was_written",
+       "a_trip_ss_clamped_full_width",
+       "a_trip_run_clamped_full_width"
+      ],
+      "tests": [
+       "write_scratch_read_back",
+       "bad_crc_write_rejected",
+       "scratch_through_model",
+       "threshold_writes_through_model",
+       "control_writes_through_model",
+       "watchdog_through_model",
+       "fault_record_clear_pulse",
+       "random_walk"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.644.AIM.519",
    "operator": "AIM",
-   "line": 642,
+   "line": 644,
    "description": "The threshold staging decoder looks only at the offset within a bank (addr[3:0]), so writes to SCRATCH, STATUS, DISABLE_KEY, CONTROL and other low addresses alias onto the threshold temp registers",
-   "before": "else if (wr_en) begin /  / case(addr)",
-   "after": "else if (wr_en) begin /  / case({3'b101, addr[3:0]})",
+   "before": "case(addr)",
+   "after": "case({3'b101, addr[3:0]})",
    "category": "missing_case",
    "reason": "A validated write to CONTROL (0x41) or DISABLE_KEY (0x40) also stages TRIP_SS or TRIP_RUN and marks it dirty. Without the unlock key the commit is rejected, so a control-only or SCRATCH-only transaction sets STATUS bit 7 (write_rejected). With the key armed, it overwrites a live threshold with the control byte.",
    "written_in": 245
   },
   "AIM.520": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 246,
+     "status": "survived"
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.922.AIM.520",
