@@ -3699,6 +3699,22 @@
    "baseline": {
     "tb_host_if": 212.48942875862122
    }
+  },
+  {
+   "n": 193,
+   "kind": "write_mutants",
+   "date": "2026-12-08",
+   "time": "00:25",
+   "commit": "91954fe",
+   "uncommitted": false,
+   "asked": 40,
+   "proposed": 10,
+   "accepted": 10,
+   "rejected": [],
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "run_record": "ai_runs/2026-12-08_write_mutants"
   }
  ],
  "mutants": {
@@ -51246,6 +51262,146 @@
    "category": "wrong_event",
    "reason": "A read sweep of 0x18-0x1A returns the live counter only for its first byte. The later bytes come from the time of the last CRC-valid write, which can be any age, so the returned timestamp is stale and mixes bytes from two different times.",
    "written_in": 191
+  },
+  "AIM.427": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.990.AIM.427",
+   "operator": "AIM",
+   "line": 988,
+   "description": "The host-disable arming is consumed at the end of a transaction only if that transaction also staged a CONTROL change, so a transaction that writes only DISABLE_KEY leaves the disable armed",
+   "before": "if (txn_abort || integrity_OK) begin /  / disable_armed  <= 1'b0;",
+   "after": "if (txn_abort || integrity_OK) begin /  / if (en_pending) disable_armed  <= 1'b0;",
+   "category": "reset_init",
+   "reason": "After a validated or aborted transaction that writes only DISABLE_KEY, STATUS bit 6 and the DISABLE_KEY readback stay 1. A CONTROL write clearing bit 0 in a later transaction is then honoured and turns spi_enable off, though the key should have lasted only one transaction. It stays armed until the arm timer expires.",
+   "written_in": 193
+  },
+  "AIM.428": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.951.AIM.428",
+   "operator": "AIM",
+   "line": 951,
+   "description": "Writing the correct disable key while a disable is already armed toggles the arming off, as if DISABLE_KEY were a toggle rather than a level arm",
+   "before": "ADDR_DISABLE_KEY : disable_armed <= (wdata == DISABLE_KEY_ID);",
+   "after": "ADDR_DISABLE_KEY : disable_armed <= (wdata == DISABLE_KEY_ID) && !disable_armed;",
+   "category": "other",
+   "reason": "If the host writes the correct DISABLE_KEY twice before CONTROL (for example a retried byte in one transaction), the second write disarms. STATUS bit 6 then reads 0, and the CONTROL write clearing bit 0 is ignored, so spi_enable stays high.",
+   "written_in": 193
+  },
+  "AIM.429": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.554.AIM.429",
+   "operator": "AIM",
+   "line": 554,
+   "description": "The live-counter bypass of the timestamp snapshot is keyed on the end of a read byte (rd_byte_done) instead of the first byte of the read (rd_first)",
+   "before": "ADDR_TIME_0       :  rdata   = rd_first ? timestamp_ms[7:0]  : timestamp_snap[7:0]; / ADDR_TIME_1       :  rdata   = rd_first ? timestamp_ms[15:8] : timestamp_snap[15:8]; / ADDR_TIME_2       :  rdata   = rd_first ? 8'(timestamp_ms[TIMESTAMP_W-1:16])                                 : 8'(timestamp_snap[TIMESTAMP_W-1:16]);",
+   "after": "ADDR_TIME_0       :  rdata   = rd_byte_done ? timestamp_ms[7:0]  : timestamp_snap[7:0]; / ADDR_TIME_1       :  rdata   = rd_byte_done ? timestamp_ms[15:8] : timestamp_snap[15:8]; / ADDR_TIME_2       :  rdata   = rd_byte_done ? 8'(timestamp_ms[TIMESTAMP_W-1:16])                                 : 8'(timestamp_snap[TIMESTAMP_W-1:16]);",
+   "category": "wrong_event",
+   "reason": "A read that starts at TIME_0/1/2 loads its first byte from the snapshot of the previous read transaction instead of the current millisecond count, so after the counter has advanced the first timestamp byte returned is stale and inconsistent with the following bytes.",
+   "written_in": 193
+  },
+  "AIM.430": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.398.AIM.430",
+   "operator": "AIM",
+   "line": 398,
+   "description": "The TRIP_RUN upper clamp saturates at the register width (63) instead of the run-window depth WINDOW_RUN",
+   "before": "else if (input_trip_run>8'(WINDOW_RUN)) clamp_trip_run = TRIP_W'(WINDOW_RUN);",
+   "after": "else if (input_trip_run>8'((2**TRIP_W)-1)) clamp_trip_run = TRIP_W'((2**TRIP_W)-1);",
+   "category": "boundary",
+   "reason": "An accepted TRIP_RUN write between 17 and 63 is committed unchanged (and 64+ becomes 63), so trip_run and its readback exceed the 16-cycle window and S_RUN overcurrent protection can never trip.",
+   "written_in": 193
+  },
+  "AIM.431": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.413.AIM.431",
+   "operator": "AIM",
+   "line": 413,
+   "description": "The TRIP_SS upper clamp saturates at the register width (63) instead of the soft-start window depth WINDOW_SS",
+   "before": "else if (input_trip_ss>8'(WINDOW_SS)) clamp_trip_ss = TRIP_W'(WINDOW_SS);",
+   "after": "else if (input_trip_ss>8'((2**TRIP_W)-1)) clamp_trip_ss = TRIP_W'((2**TRIP_W)-1);",
+   "category": "boundary",
+   "reason": "An accepted TRIP_SS write between 33 and 63 is committed unchanged instead of saturating to 32, so trip_ss and its readback hold an unreachable soft-start threshold.",
+   "written_in": 193
+  },
+  "AIM.432": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.457.AIM.432",
+   "operator": "AIM",
+   "line": 457,
+   "description": "The MAX_ON clamp saturates at the on-time bus width (127) instead of the bootstrap-safe default ceiling, so it no longer clamps downward only",
+   "before": "if     (input_max_on > 8'(MAX_ON_COUNTS_DEFAULT)) clamp_max_on = ON_TIME_W'(MAX_ON_COUNTS_DEFAULT);",
+   "after": "if     (input_max_on > 8'((2**ON_TIME_W)-1)) clamp_max_on = ON_TIME_W'((2**ON_TIME_W)-1);",
+   "category": "boundary",
+   "reason": "An accepted MAX_ON write of 84 to 127 commits above the 83-count safe ceiling (and 128+ becomes 127), visible on max_on_limit and its readback, which the header forbids.",
+   "written_in": 193
+  },
+  "AIM.433": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.473.AIM.433",
+   "operator": "AIM",
+   "line": 473,
+   "description": "The CYC_PER_STEP upper clamp saturates at the register width (127) instead of CYCLES_PER_STEP_MAX (64)",
+   "before": "else if (input_cyc_step > 8'(CYCLES_PER_STEP_MAX))    clamp_cyc_step = CYC_STEP_W'(CYCLES_PER_STEP_MAX);",
+   "after": "else if (input_cyc_step > 8'((2**CYC_STEP_W)-1))    clamp_cyc_step = CYC_STEP_W'((2**CYC_STEP_W)-1);",
+   "category": "boundary",
+   "reason": "In S_OFF with the key, a CYC_PER_STEP write of 65 to 127 commits unchanged instead of saturating to 64, so cycles_per_step and its readback go above the ramp-rate limit.",
+   "written_in": 193
+  },
+  "AIM.434": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.490.AIM.434",
+   "operator": "AIM",
+   "line": 490,
+   "description": "The hiccup_base upper clamp saturates at the register width (2^20-1) instead of the 20 ms HICCUP_BASE_MAX_CLKS that the cool-down timer was sized for",
+   "before": "else if (input_hiccup > 24'(HICCUP_BASE_MAX_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MAX_CLKS);",
+   "after": "else if (input_hiccup > 24'((2**HICCUP_BASE_W)-1)) clamp_hiccup = HICCUP_BASE_W'((2**HICCUP_BASE_W)-1);",
+   "category": "boundary",
+   "reason": "A full three-byte hiccup write in S_OFF of a value between 1,000,001 and 1,048,575 commits unchanged instead of saturating to 1,000,000, so hiccup_base and its readback exceed the maximum cool-down.",
+   "written_in": 193
+  },
+  "AIM.435": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.871.AIM.435",
+   "operator": "AIM",
+   "line": 871,
+   "description": "MAX_ON is committed through the ramp-step clamp (1..64) instead of the duty-ceiling clamp (MIN_ON_COUNTS..default), a copy-paste of the neighbouring line",
+   "before": "if (temp_dirty[3]) max_on_limit     <= clamp_max_on     (temp_max_on);",
+   "after": "if (temp_dirty[3]) max_on_limit     <= clamp_cyc_step   (temp_max_on);",
+   "category": "other",
+   "reason": "An accepted MAX_ON write of 65 to 83 is cut to 64, and one of 1 to 11 commits below the minimum safe on-time instead of being raised to 12, as seen on max_on_limit and its readback.",
+   "written_in": 193
+  },
+  "AIM.436": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.872.AIM.436",
+   "operator": "AIM",
+   "line": 872,
+   "description": "CYC_PER_STEP is committed through the duty-ceiling clamp (MIN_ON_COUNTS..default) instead of the ramp-step clamp (1..64)",
+   "before": "if (temp_dirty[7]) cycles_per_step  <= clamp_cyc_step   (temp_cyc_step);",
+   "after": "if (temp_dirty[7]) cycles_per_step  <= clamp_max_on     (temp_cyc_step);",
+   "category": "other",
+   "reason": "In S_OFF with the key, a CYC_PER_STEP write of 1 to 11 commits as 12, and 65 to 83 commits unchanged instead of saturating to 64, as seen on cycles_per_step and its readback.",
+   "written_in": 193
   }
  }
 }
