@@ -10,7 +10,7 @@
 | AI-written | 504 | 487 | 0 | 0 | 0 | 17 | 0 | 0 | 96.6% |
 | all | 1678 | 1341 | 229 | 11 | 0 | 97 | 0 | 0 | 94.2% |
 
-Survivors: 97 - 89 decided equivalent, 5 accepted, 1 a gap still to close, **2 not yet decided**. Score with the equivalent and accepted ones taken out: 99.8%.
+Survivors: 97 - 89 decided equivalent, 5 accepted, 3 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 99.8%.
 
 ## Survivors (97)
 
@@ -543,13 +543,15 @@ Survivors: 97 - 89 decided equivalent, 5 accepted, 1 a gap still to close, **2 n
 
 - before: `always_comb hiccup_any = |temp_dirty[6:4];`
 - after: `always_comb hiccup_any = temp_dirty[6] | temp_dirty[4];`
-- designer's decision: none yet
+- AI judgement (step 233): **plausible**, high confidence - A transaction dirtying only temp_dirty[5] is rejected by line 804 (any && !all) and sets write_rejected; with the mutant hiccup_any is 0, so it is accepted silently and write_rejected is cleared (lines 858-866). This is visible in STATUS bit 7.
+- designer's decision (step 234): **gap** - Real behavioural differences judged plausible, high confidence: a keyed transaction writing only the middle byte of hiccup_base or clean_run_target would not be seen as touching it. A directed test writing each middle byte alone, and a checker, are still to be written.
 
 ### `reg_file.745.AIM.504` - clean_any leaves out the middle byte (CLEAN_RUN_1), so a transaction that writes only CLEAN_RUN_1 is not seen as touching clean_run_target
 
 - before: `always_comb clean_any  = |temp_dirty[10:8];`
 - after: `always_comb clean_any  = temp_dirty[10] | temp_dirty[8];`
-- designer's decision: none yet
+- AI judgement (step 233): **plausible**, high confidence - A transaction dirtying only temp_dirty[9] is rejected by line 805 and sets write_rejected; with the mutant clean_any is 0, so the partial write is accepted and write_rejected is cleared instead. This is visible in STATUS bit 7.
+- designer's decision (step 234): **gap** - Real behavioural differences judged plausible, high confidence: a keyed transaction writing only the middle byte of hiccup_base or clean_run_target would not be seen as touching it. A directed test writing each middle byte alone, and a checker, are still to be written.
 
 ### `reg_file.781.SIB.2` - hiccup_any -> hiccup_all
 
@@ -958,6 +960,8 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 230 | 2026-12-08 05:53 | 9f8e10f + | mutation run - ids reg_file.397.AIM.494,reg_file.412.AIM.495,reg_file.472.AIM.497,reg_file.489.AIM.498 | 4 mutants: 4 killed; score 100.0% |
 | 231 | 2026-12-08 05:58 | e46246d | AI wrote mutants (claude-opus-5-5) | asked 40, proposed 5, accepted 5, rejected 0; `ai_runs/2026-12-08_write_mutants_10` |
 | 232 | 2026-12-08 06:13 | ead8bb8 | mutation run - ids reg_file.988.AIM.500,reg_file.369.AIM.501,reg_file.878.AIM.502,reg_file.743.AIM.503,reg_file.745.AIM.504 | 5 mutants: 3 killed, 2 survived; score 60.0% |
+| 233 | 2026-12-08 06:24 | 8ac3cd8 | AI judged survivors (claude-sonnet-5-5) | 2 judged, 0 called equivalent with high confidence; `ai_runs/2026-12-08_judge_survivors_5` |
+| 234 | 2026-12-08 06:24 | 8ac3cd8 | designer's decision: gap | reg_file.743.AIM.503, reg_file.745.AIM.504 - Real behavioural differences judged plausible, high confidence: a keyed transaction writing only the middle byte of hiccup_base or clean_run_target would not be seen as touching it. A directed test writing each middle byte alone, and a checker, are still to be written. |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
