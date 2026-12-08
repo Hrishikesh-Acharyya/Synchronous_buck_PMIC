@@ -78,7 +78,11 @@ the script can check is rejected and its output is not used.
      (what it drives, which gap group it closes, which check sees the
      fault), and it begins with `failures_before = await start_test(dut)` and
      ends with `await check_sva(dut, failures_before)`, so the bound
-     assertions are counted for it. Comments follow the file's own style.
+     assertions are counted for it. Where the suite starts its tests another
+     way (pmic_top: `model = SupervisorModel()` then
+     `failures_before = await start(dut, model)`, and the decorator
+     `@cocotb.test(skip=not TELEMETRY)` that its tests carry), copy that
+     form from the tests above the header. Comments follow the file's own style.
    - **The suite's own helpers are used** (bus driver, reference model,
      scoreboard, constants, the tb_utils setters). The other files of the
      suite are read-only; a helper that would really be needed is described

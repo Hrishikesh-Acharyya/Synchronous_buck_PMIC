@@ -128,7 +128,7 @@ PY_ESCAPES = re.compile(r"\b(?:import\s+(?:os|sys|subprocess|shutil|socket|pathl
                         r"from\s+(?:os|sys|subprocess|shutil|socket|pathlib|importlib|ctypes)\b|"
                         r"open\s*\(|exec\s*\(|eval\s*\(|compile\s*\(|__import__|"
                         r"Force\b|Freeze\b|Release\b|Deposit\b|setimmediatevalue|"
-                        r"expect_fail|expect_error|skip\s*=|pass_test)")
+                        r"expect_fail|expect_error|skip\s*=(?!\s*not\s+TELEMETRY\b)|pass_test)")
 # PY_DEEP_WRITE: a write below the testbench top (dut.u_x.sig.value = ...): added
 #                stimulus drives the top-level ports only, as rule 14 bans
 #                hierarchical writes in SystemVerilog
@@ -444,10 +444,11 @@ def cocotb_rules(name, lines, added_at):
             continue
         tests.append(f.name)
         calls = [ast.unparse(c.func) for c in ast.walk(f) if isinstance(c, ast.Call)]
-        if not isinstance(f, ast.AsyncFunctionDef) or "start_test" not in calls or "check_sva" not in calls:
+        if not isinstance(f, ast.AsyncFunctionDef) or not ({"start_test", "start"} & set(calls)) \
+                or "check_sva" not in calls:
             out.append(f"3. {name} line {f.lineno}: test `{f.name}` must be an async test that begins with "
-                       "`failures_before = await start_test(dut)` and ends with "
-                       "`await check_sva(dut, failures_before)`, like the existing tests")
+                       "`failures_before = await start_test(dut)` (or the suite's own `await start(dut, model)`) "
+                       "and ends with `await check_sva(dut, failures_before)`, like the existing tests")
     return out, tests
 
 
