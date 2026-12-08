@@ -1,0 +1,32 @@
+{
+ "header": {
+  "date": "2026-12-08",
+  "commit": "3cfdea2",
+  "task": "judge_survivors",
+  "survivors_of": "the module records",
+  "agent": "Claude Code (claude -p), read-only",
+  "models": [
+   "claude-sonnet-5-5"
+  ],
+  "mutants_listed": 2,
+  "sent_to_triage": 2,
+  "judged": 2,
+  "equivalent_high_confidence": 0,
+  "untriaged": 0,
+  "complete": true
+ },
+ "verdicts": {
+  "reg_file.951.AIM.480": {
+   "verdict": "plausible",
+   "confidence": "high",
+   "reason": "Writing 0xA7 to DISABLE_KEY (line 951) now sets disable_armed. That is visible on the rdata read at line 571 and in the CONTROL-write disable path at lines 964-968.",
+   "chunk": "001_reg_file"
+  },
+  "reg_file.952.AIM.481": {
+   "verdict": "plausible",
+   "confidence": "high",
+   "reason": "Writing 0xD1 to WRITE_KEY (line 952) now sets unlock_armed. That is visible on the rdata read at line 570 and in threshold_reject at line 802.",
+   "chunk": "001_reg_file"
+  }
+ }
+}

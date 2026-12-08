@@ -4073,6 +4073,34 @@
    "baseline": {
     "tb_host_if": 185.65918636322021
    }
+  },
+  {
+   "n": 215,
+   "kind": "judge",
+   "date": "2026-12-08",
+   "time": "04:15",
+   "commit": "3cfdea2",
+   "uncommitted": false,
+   "judged": 2,
+   "equivalent_high_confidence": 0,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "run_record": "ai_runs/2026-12-08_judge_survivors_3"
+  },
+  {
+   "n": 216,
+   "kind": "decision",
+   "date": "2026-12-08",
+   "time": "04:15",
+   "commit": "3cfdea2",
+   "uncommitted": false,
+   "decision": "gap",
+   "reason": "Real behavioural differences judged plausible, high confidence: each key register would accept the other register's magic byte. A directed test writing the wrong key value to each register, and a checker, are still to be written.",
+   "mutants": [
+    "reg_file.951.AIM.480",
+    "reg_file.952.AIM.481"
+   ]
   }
  ],
  "mutants": {
@@ -53411,8 +53439,22 @@
      "status": "survived"
     }
    ],
-   "judgements": [],
-   "decisions": [],
+   "judgements": [
+    {
+     "run": 215,
+     "verdict": "plausible",
+     "confidence": "high",
+     "reason": "Writing 0xA7 to DISABLE_KEY (line 951) now sets disable_armed. That is visible on the rdata read at line 571 and in the CONTROL-write disable path at lines 964-968."
+    }
+   ],
+   "decisions": [
+    {
+     "run": 216,
+     "date": "2026-12-08",
+     "decision": "gap",
+     "reason": "Real behavioural differences judged plausible, high confidence: each key register would accept the other register's magic byte. A directed test writing the wrong key value to each register, and a checker, are still to be written."
+    }
+   ],
    "id": "reg_file.951.AIM.480",
    "operator": "AIM",
    "line": 951,
@@ -53430,8 +53472,22 @@
      "status": "survived"
     }
    ],
-   "judgements": [],
-   "decisions": [],
+   "judgements": [
+    {
+     "run": 215,
+     "verdict": "plausible",
+     "confidence": "high",
+     "reason": "Writing 0xD1 to WRITE_KEY (line 952) now sets unlock_armed. That is visible on the rdata read at line 570 and in threshold_reject at line 802."
+    }
+   ],
+   "decisions": [
+    {
+     "run": 216,
+     "date": "2026-12-08",
+     "decision": "gap",
+     "reason": "Real behavioural differences judged plausible, high confidence: each key register would accept the other register's magic byte. A directed test writing the wrong key value to each register, and a checker, are still to be written."
+    }
+   ],
    "id": "reg_file.952.AIM.481",
    "operator": "AIM",
    "line": 952,
