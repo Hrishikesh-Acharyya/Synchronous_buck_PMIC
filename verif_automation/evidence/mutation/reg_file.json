@@ -3798,6 +3798,33 @@
    "baseline": {
     "tb_host_if": 192.87293148040771
    }
+  },
+  {
+   "n": 199,
+   "kind": "judge",
+   "date": "2026-12-08",
+   "time": "01:23",
+   "commit": "ac3c03f",
+   "uncommitted": false,
+   "judged": 1,
+   "equivalent_high_confidence": 0,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "run_record": "ai_runs/2026-12-08_judge_survivors_2"
+  },
+  {
+   "n": 200,
+   "kind": "decision",
+   "date": "2026-12-08",
+   "time": "01:23",
+   "commit": "ac3c03f",
+   "uncommitted": false,
+   "decision": "gap",
+   "reason": "Real behavioural difference judged plausible (medium confidence): a threshold commit on the clock the arm-expiry timer saturates would be rejected although the unlock was still armed. A test timing the commit to that clock, and a checker, are still to be written.",
+   "mutants": [
+    "reg_file.802.AIM.444"
+   ]
   }
  ],
  "mutants": {
@@ -51921,8 +51948,22 @@
      "status": "survived"
     }
    ],
-   "judgements": [],
-   "decisions": [],
+   "judgements": [
+    {
+     "run": 199,
+     "verdict": "plausible",
+     "confidence": "medium",
+     "reason": "The arm_timer counts while unlock_armed is set (l.920-922) and unlock_armed clears only on the edge after &arm_timer (l.924-927). An integrity_OK commit (l.854) on the clock when &arm_timer is true and the key is still armed is accepted in the original but rejected by the mutant. That changes write_rejected and the threshold registers, so it is not provably unreachable."
+    }
+   ],
+   "decisions": [
+    {
+     "run": 200,
+     "date": "2026-12-08",
+     "decision": "gap",
+     "reason": "Real behavioural difference judged plausible (medium confidence): a threshold commit on the clock the arm-expiry timer saturates would be rejected although the unlock was still armed. A test timing the commit to that clock, and a checker, are still to be written."
+    }
+   ],
    "id": "reg_file.802.AIM.444",
    "operator": "AIM",
    "line": 802,

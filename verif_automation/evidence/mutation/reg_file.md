@@ -10,7 +10,7 @@
 | AI-written | 444 | 428 | 0 | 0 | 0 | 16 | 0 | 0 | 96.4% |
 | all | 1618 | 1282 | 229 | 11 | 0 | 96 | 0 | 0 | 94.1% |
 
-Survivors: 96 - 89 decided equivalent, 5 accepted, 1 a gap still to close, **1 not yet decided**. Score with the equivalent and accepted ones taken out: 99.9%.
+Survivors: 96 - 89 decided equivalent, 5 accepted, 2 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 99.9%.
 
 ## Survivors (96)
 
@@ -557,7 +557,8 @@ Survivors: 96 - 89 decided equivalent, 5 accepted, 1 a gap still to close, **1 n
 
 - before: `threshold_reject = !unlock_armed`
 - after: `threshold_reject = !unlock_armed || (&arm_timer)`
-- designer's decision: none yet
+- AI judgement (step 199): **plausible**, medium confidence - The arm_timer counts while unlock_armed is set (l.920-922) and unlock_armed clears only on the edge after &arm_timer (l.924-927). An integrity_OK commit (l.854) on the clock when &arm_timer is true and the key is still armed is accepted in the original but rejected by the mutant. That changes write_rejected and the threshold registers, so it is not provably unreachable.
+- designer's decision (step 200): **gap** - Real behavioural difference judged plausible (medium confidence): a threshold commit on the clock the arm-expiry timer saturates would be rejected although the unlock was still armed. A test timing the commit to that clock, and a checker, are still to be written.
 
 ### `reg_file.842.STK.2` - max_strikes stuck at all-ones (was 'STRIKE_W'(MAX_STRIKES_DEFAULT)')
 
@@ -918,6 +919,8 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 196 | 2026-12-08 00:53 | 22a99be | designer's decision: equivalent | reg_file.951.AIM.428 - Writing DISABLE_KEY (0x40) again while disable_armed is already set cannot happen in the integrated design: spi_slave writes one byte per address, rising by one, so the byte after the key at 0x40 is CONTROL at 0x41, which spends the key (a_control_write_spends_disable_key), and a frame ending at 0x40 clears it at integrity_OK or txn_abort. A second write to 0x40 needs address wrap within one frame, which the 7-bit address cannot reach before the CRC byte. Same reasoning as reg_file.951.AIM.17. |
 | 197 | 2026-12-08 00:58 | b597e51 | AI wrote mutants (claude-opus-5-5) | asked 40, proposed 8, accepted 8, rejected 0; `ai_runs/2026-12-08_write_mutants_2` |
 | 198 | 2026-12-08 01:21 | 286d12e | mutation run - ids reg_file.165.AIM.437,reg_file.570.AIM.438,reg_file.952.AIM.439,reg_file.260.AIM.440,reg_file.782.AIM.441,reg_file.165.AIM.442,reg_file.578.AIM.443,reg_file.802.AIM.444 | 8 mutants: 7 killed, 1 survived; score 87.5% |
+| 199 | 2026-12-08 01:23 | ac3c03f | AI judged survivors (claude-sonnet-5-5) | 1 judged, 0 called equivalent with high confidence; `ai_runs/2026-12-08_judge_survivors_2` |
+| 200 | 2026-12-08 01:23 | ac3c03f | designer's decision: gap | reg_file.802.AIM.444 - Real behavioural difference judged plausible (medium confidence): a threshold commit on the clock the arm-expiry timer saturates would be rejected although the unlock was still armed. A test timing the commit to that clock, and a checker, are still to be written. |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
