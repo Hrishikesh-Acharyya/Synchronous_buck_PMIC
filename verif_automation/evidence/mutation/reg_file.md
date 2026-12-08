@@ -7,8 +7,8 @@
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | mechanical | 1174 | 854 | 229 | 11 | 0 | 80 | 0 | 0 | 93.2% |
-| AI-written | 490 | 475 | 0 | 0 | 0 | 15 | 0 | 0 | 96.9% |
-| all | 1664 | 1329 | 229 | 11 | 0 | 95 | 0 | 0 | 94.3% |
+| AI-written | 499 | 475 | 0 | 0 | 0 | 15 | 0 | 9 | 96.9% |
+| all | 1673 | 1329 | 229 | 11 | 0 | 95 | 0 | 9 | 94.3% |
 
 Survivors: 95 - 89 decided equivalent, 5 accepted, 1 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 99.9%.
 
@@ -936,10 +936,11 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 220 | 2026-12-08 04:28 | 58ca04f + | mutation run - ids reg_file.951.AIM.480,reg_file.952.AIM.481 | 2 mutants: 2 killed; score 100.0% |
 | 221 | 2026-12-08 04:33 | d5d75e5 | AI wrote mutants (claude-opus-5-5) | asked 40, proposed 5, accepted 5, rejected 0; `ai_runs/2026-12-08_write_mutants_8` |
 | 222 | 2026-12-08 04:44 | 9921b9d | mutation run - ids reg_file.548.AIM.486,reg_file.544.AIM.487,reg_file.540.AIM.488,reg_file.971.AIM.489,reg_file.588.AIM.490 | 5 mutants: 5 killed; score 100.0% |
+| 223 | 2026-12-08 04:49 | 8ade7df | AI wrote mutants (claude-opus-5-5) | asked 40, proposed 9, accepted 9, rejected 0; `ai_runs/2026-12-08_write_mutants_9` |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
-## AI-written mutants (490)
+## AI-written mutants (499)
 
 | Key | Step | Category | The fault | Now | Killed by |
 |---:|---:|---|---|---|---|
@@ -1433,6 +1434,15 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 488 | 221 | field | STATUS bit 7 ORs in the live threshold_reject verdict instead of reporting only the flag latched at the last threshold commit | killed | a_status_flag_bits, scratch_through_model, threshold_writes_through_model +6 |
 | 489 | 221 | missing_case | An unarmed CONTROL write with bit 0 clear is not fully ignored: it overwrites the pending intent value with 'disable', so an enable already pending in the transaction becomes an unkeyed disable | killed | a_pending_disable_needs_key, a_control_clear_bit_ignored_without_key, key_and_control_flags_third_pass, control_writes_order_in_one_transaction +1 |
 | 490 | 221 | field | The CLEAN_RUN_2 readback returns the top bits of clean_run_target left-justified in the byte instead of right-justified, so it no longer matches the little-endian write layout | killed | thresholds_reset_defaults, scratch_through_model +6 |
+| 491 | 223 | field | STATUS bit 4 reports the physical enable switch inverted, as if en_switch were an active-low EN_N pin | not run |  |
+| 492 | 223 | field | FAULT_FLAGS bit 2 reports cp_state inverted, as if the charge-pump input were an active-low 'charge pump OK' signal | not run |  |
+| 493 | 223 | field | CONTROL bit 0 reports the host veto (disabled) instead of the live enable state | not run |  |
+| 494 | 223 | boundary | The TRIP_RUN zero test looks only at the bits that fit in the register, so an over-range byte whose low TRIP_W bits are zero is treated as a zero write | not run |  |
+| 495 | 223 | boundary | The TRIP_SS zero test looks only at the bits that fit in the register, so an over-range byte with zero low bits collapses to 1 instead of saturating to the soft-start window depth | not run |  |
+| 496 | 223 | boundary | The MAX_STRIKES zero test looks at the 2-bit strike width only, so an over-range write that is a multiple of 4 is treated as zero and becomes a single strike | not run |  |
+| 497 | 223 | boundary | The CYC_PER_STEP zero test looks only at the register-width bits, so a write of 0x80 is taken as zero and gives the fastest ramp instead of the maximum step length | not run |  |
+| 498 | 223 | boundary | The hiccup lower clamp tests only the bits that fit in hiccup_base, so an over-range base whose low bits are small collapses to the minimum cool-down instead of saturating to the maximum | not run |  |
+| 499 | 223 | boundary | The clean-run lower clamp tests only the bits that fit in clean_run_target, so an over-range target whose low bits are small collapses to the minimum instead of saturating to the counter maximum | not run |  |
 
 Rejected by the gate in step 1 (3):
 
@@ -1732,6 +1742,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.369.VNG.1` | bus_err_count inverted (was 'bus_err_count + 1'b1') | 35:killed | a_bus_err_counts_one, bad_crc_write_rejected, scratch_through_model +6 |
 | `reg_file.397.AIM.146` | A zero TRIP_RUN write saturates to the window depth instead of 1 | 35:killed | random_walk |
 | `reg_file.397.AIM.394` | The TRIP_RUN lower clamp is tested against the default run threshold instead of 1, so any tighter threshold collapses to 1 | 180:killed | threshold_writes_through_model, bank_writeback_while_running +6 |
+| `reg_file.397.AIM.494` | The TRIP_RUN zero test looks only at the bits that fit in the register, so an over-range byte whose low TRIP_W bits are zero is treated as a zero write | not run |  |
 | `reg_file.397.AIM.94` | A zero TRIP_RUN write saturates to the default run threshold instead of 1 | 35:killed | random_walk |
 | `reg_file.397.CND.1` | if (input_trip_run<8'd1) -> if (!(...)) | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.397.CSK.1` | if (input_trip_run<8'd1) -> if (1'b0): never taken | 35:killed | a_thresholds_in_safe_range, random_walk |
@@ -1758,6 +1769,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.399.SDL.1` | delete 'clamp_trip_run = input_trip_run[TRIP_W-1:0];' | 35:killed | a_thresholds_in_safe_range, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.412.AIM.147` | A zero TRIP_SS write saturates to the soft-start window depth instead of 1 | 35:killed | random_walk |
 | `reg_file.412.AIM.395` | The TRIP_SS lower clamp is tested against the default soft-start threshold instead of 1, so any tighter threshold collapses to 1 | 180:killed | threshold_writes_through_model, random_walk +6 |
+| `reg_file.412.AIM.495` | The TRIP_SS zero test looks only at the bits that fit in the register, so an over-range byte with zero low bits collapses to 1 instead of saturating to the soft-start window depth | not run |  |
 | `reg_file.412.AIM.80` | A zero TRIP_SS write saturates to the default soft-start threshold instead of 1 | 35:killed | random_walk |
 | `reg_file.412.CND.1` | if (input_trip_ss<8'd1) -> if (!(...)) | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.412.CSK.1` | if (input_trip_ss<8'd1) -> if (1'b0): never taken | 35:killed | a_thresholds_in_safe_range, random_walk |
@@ -1785,6 +1797,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.414.SDL.1` | delete 'clamp_trip_ss = input_trip_ss[TRIP_W-1:0];' | 35:killed | a_thresholds_in_safe_range, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.429.AIM.392` | The MAX_STRIKES lower clamp is tested against the default strike limit instead of 1, so a limit of 2 is forced to a single strike | 180:killed | threshold_writes_through_model, threshold_clamp_regions +3 |
 | `reg_file.429.AIM.48` | A MAX_STRIKES write of zero saturates to the default strike limit instead of 1 | 35:survived 101:killed | status_flags_in_long_writes, key_and_control_flags_third_pass +2 |
+| `reg_file.429.AIM.496` | The MAX_STRIKES zero test looks at the 2-bit strike width only, so an over-range write that is a multiple of 4 is treated as zero and becomes a single strike | not run |  |
 | `reg_file.429.CND.1` | if (input_max_strikes < 8'd1) -> if (!(...)) | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.429.CSK.1` | if (input_max_strikes < 8'd1) -> if (1'b0): never taken | 35:killed | a_thresholds_in_safe_range, random_walk |
 | `reg_file.429.CSK.2` | if (input_max_strikes < 8'd1) -> if (1'b1): always taken | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
@@ -1831,6 +1844,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.459.SDL.1` | delete 'clamp_max_on = input_max_on[ON_TIME_W-1:0];' | 35:killed | a_thresholds_in_safe_range, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.472.AIM.212` | A zero CYC_PER_STEP write saturates to the maximum step length instead of 1 | 35:survived 101:killed | status_flags_in_long_writes, key_and_control_flags_third_pass +2 |
 | `reg_file.472.AIM.393` | The CYC_PER_STEP lower clamp is tested against the default step length instead of 1, so every step length below the default collapses to 1 | 180:killed | threshold_clamp_regions |
+| `reg_file.472.AIM.497` | The CYC_PER_STEP zero test looks only at the register-width bits, so a write of 0x80 is taken as zero and gives the fastest ramp instead of the maximum step length | not run |  |
 | `reg_file.472.AIM.78` | A zero CYC_PER_STEP write saturates to the default ramp step length instead of the minimum of 1 | 35:survived 101:killed | status_flags_in_long_writes, key_and_control_flags_third_pass +2 |
 | `reg_file.472.CND.1` | if (input_cyc_step < 8'd1) -> if (!(...)) | 35:killed | a_off_only_registers, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.472.CSK.1` | if (input_cyc_step < 8'd1) -> if (1'b0): never taken | 35:survived 101:killed | a_thresholds_in_safe_range, status_flags_in_long_writes, key_and_control_flags_third_pass +2 |
@@ -1861,6 +1875,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.489.AIM.216` | An under-range hiccup base saturates to the maximum cool-down instead of the minimum | 35:survived 105:killed | status_flags_in_long_writes, key_and_control_flags_third_pass +3 |
 | `reg_file.489.AIM.249` | The hiccup lower clamp tests against the default cool-down instead of the minimum, so every base below the default collapses to the minimum | 35:survived 105:killed | threshold_clamp_regions, threshold_clamp_mid_regions |
 | `reg_file.489.AIM.405` | The hiccup lower clamp compares only the low two bytes of the staged base with the minimum cool-down, ignoring HICCUP_2 | 182:killed | a_off_only_registers, random_walk, threshold_clamp_regions +6 |
+| `reg_file.489.AIM.498` | The hiccup lower clamp tests only the bits that fit in hiccup_base, so an over-range base whose low bits are small collapses to the minimum cool-down instead of saturating to the maximum | not run |  |
 | `reg_file.489.AIM.54` | An under-range hiccup base saturates to the default cool-down instead of the minimum | 35:survived 105:killed | status_flags_in_long_writes, key_and_control_flags_third_pass +3 |
 | `reg_file.489.CND.1` | if (input_hiccup < 24'(HICCUP_BASE_MIN_CLKS)) -> if (!(...)) | 35:killed | a_off_only_registers, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.489.CSK.1` | if (input_hiccup < 24'(HICCUP_BASE_MIN_CLKS)) -> if (1'b0): never taken | 35:killed | a_thresholds_in_safe_range, random_walk |
@@ -1886,6 +1901,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.505.AIM.217` | An under-range clean-run target saturates to the counter maximum instead of the minimum | 35:survived 105:killed | status_flags_in_long_writes, key_and_control_flags_third_pass +3 |
 | `reg_file.505.AIM.248` | The clean-run lower clamp tests against the default length instead of the minimum, so any target below the default is forced to the minimum | 35:survived 105:killed | threshold_clamp_regions, threshold_clamp_mid_regions |
 | `reg_file.505.AIM.406` | The clean-run lower clamp compares only the low two bytes of the staged target with the minimum, ignoring CLEAN_RUN_2 | 182:killed | a_clean_run_clamped, random_walk, threshold_clamp_regions +6 |
+| `reg_file.505.AIM.499` | The clean-run lower clamp tests only the bits that fit in clean_run_target, so an over-range target whose low bits are small collapses to the minimum instead of saturating to the counter maximum | not run |  |
 | `reg_file.505.AIM.55` | An under-range clean-run target saturates to the default instead of the minimum | 35:survived 105:killed | status_flags_in_long_writes, key_and_control_flags_third_pass +3 |
 | `reg_file.505.CND.1` | if (raw < 24'(CLEAN_RUN_MIN_CYCLES)) -> if (!(...)) | 35:killed | a_off_only_registers, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.505.CSK.1` | if (raw < 24'(CLEAN_RUN_MIN_CYCLES)) -> if (1'b0): never taken | 35:survived 105:killed | a_thresholds_in_safe_range, status_flags_in_long_writes, key_and_control_flags_third_pass +3 |
@@ -1967,6 +1983,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.542.AIM.367` | STATUS bits 5 and 2 carry spi_enable and pgood in swapped positions (non-adjacent pair) | 35:killed | scratch_through_model, threshold_writes_through_model +6 |
 | `reg_file.542.AIM.388` | STATUS bit 5 reports the host enable ANDed with the physical enable switch instead of the register's own spi_enable state | 178:killed | a_status_flag_bits, scratch_through_model, threshold_writes_through_model +6 |
 | `reg_file.543.AIM.128` | STATUS bits 4 and 3 carry latch_state and en_switch in swapped positions | 35:killed | telemetry_through_model, random_walk |
+| `reg_file.543.AIM.491` | STATUS bit 4 reports the physical enable switch inverted, as if en_switch were an active-low EN_N pin | not run |  |
 | `reg_file.543.SIB.1` | en_switch -> en_pending | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.544.AIM.4` | STATUS bits 3 and 2 carry pgood and latch_state in swapped positions | 35:killed | telemetry_through_model, random_walk |
 | `reg_file.544.AIM.487` | STATUS bit 3 reports the SCR latch state inverted, as if latch_state were an active-low latch-ok signal | 222:killed | scratch_through_model, threshold_writes_through_model +6 |
@@ -1981,6 +1998,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.548.AIM.445` | FAULT_FLAGS also reports the SCR latch_state in bit 3, as if the latch were one of the fault flag sources, though latch_state belongs in STATUS only | 206:killed | telemetry_through_model, random_walk |
 | `reg_file.548.AIM.461` | FAULT_FLAGS bit 0 reports uvlo_state inverted, as if the input meant 'supply above UVLO' rather than 'undervoltage' | 208:killed | scratch_through_model, threshold_writes_through_model +6 |
 | `reg_file.548.AIM.486` | FAULT_FLAGS bit 1 reports otp_state inverted, as if the over-temperature input were an active-low OT_N pin | 222:killed | scratch_through_model, threshold_writes_through_model +6 |
+| `reg_file.548.AIM.492` | FAULT_FLAGS bit 2 reports cp_state inverted, as if the charge-pump input were an active-low 'charge pump OK' signal | not run |  |
 | `reg_file.548.AIM.64` | FAULT_FLAGS bits 2 and 1 carry otp_state and cp_state in swapped positions | 35:killed | telemetry_through_model, random_walk |
 | `reg_file.548.AIM.99` | FAULT_FLAGS bits 2 and 0 carry uvlo_state and cp_state in swapped positions | 35:killed | random_walk |
 | `reg_file.548.CCS.1` | swap '5'b0' and 'cp_state' | 35:killed | telemetry_through_model |
@@ -2139,6 +2157,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.569.AIM.350` | CONTROL bit 0 reports the enable state ANDed with the physical enable switch instead of the register's own spi_enable | 35:killed | scratch_through_model, threshold_writes_through_model +6 |
 | `reg_file.569.AIM.38` | CONTROL bit 0 reports the pending enable intent instead of the live spi_enable when a change is pending | 35:survived 63:killed | a_control_flag_bits, a_control_bits_by_source, key_and_control_flags_third_pass |
 | `reg_file.569.AIM.425` | CONTROL readback places its four status bits in the upper nibble instead of bits [3:0] | 192:killed | a_control_flag_bits, a_control_bits_by_source, scratch_through_model, threshold_writes_through_model +6 |
+| `reg_file.569.AIM.493` | CONTROL bit 0 reports the host veto (disabled) instead of the live enable state | not run |  |
 | `reg_file.569.AIM.5` | CONTROL readback bits 3 and 2 swapped: wd_restored and en_pending | 35:killed | watchdog_through_model, random_walk |
 | `reg_file.569.AIM.69` | CONTROL bits 1 and 0 carry disable_armed and spi_enable in swapped positions | 35:killed | scratch_through_model, threshold_writes_through_model +6 |
 | `reg_file.569.AIM.93` | CONTROL bit 2 reports the pending enable value instead of the en_pending flag | 35:survived 63:killed | a_control_flag_bits, a_control_bits_by_source, key_and_control_flags_third_pass |

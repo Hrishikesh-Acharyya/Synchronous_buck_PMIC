@@ -1,0 +1,53 @@
+[
+ {
+  "proposal": {
+   "line": 543,
+   "before": [
+    "                                       en_switch,        // [4]"
+   ],
+   "after": [
+    "                                       !en_switch,       // [4]"
+   ],
+   "category": "field",
+   "description": "STATUS bit 4 reports the physical enable switch inverted, as if en_switch were an active-low EN_N pin",
+   "reason": "Any STATUS read returns bit 4 as the opposite of the en_switch input. With the switch on the host reads 0, and with it off the host reads 1."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.543.AIM.491"
+ },
+ {
+  "proposal": {
+   "line": 548,
+   "before": [
+    "    ADDR_FAULT_FLAGS  :  rdata   = {5'b0, cp_state, otp_state, uvlo_state};"
+   ],
+   "after": [
+    "    ADDR_FAULT_FLAGS  :  rdata   = {5'b0, !cp_state, otp_state, uvlo_state};"
+   ],
+   "category": "field",
+   "description": "FAULT_FLAGS bit 2 reports cp_state inverted, as if the charge-pump input were an active-low 'charge pump OK' signal",
+   "reason": "A FAULT_FLAGS read returns bit 2 set when there is no cp fault and clear while a cp fault is active. Bits 1 and 0 are unchanged."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.548.AIM.492"
+ },
+ {
+  "proposal": {
+   "line": 569,
+   "before": [
+    "    ADDR_CONTROL : rdata = {4'b0, wd_restored, en_pending, disable_armed, spi_enable};"
+   ],
+   "after": [
+    "    ADDR_CONTROL : rdata = {4'b0, wd_restored, en_pending, disable_armed, !spi_enable};"
+   ],
+   "category": "field",
+   "description": "CONTROL bit 0 reports the host veto (disabled) instead of the live enable state",
+   "reason": "After reset (spi_enable high) a CONTROL read returns bit 0 = 0. After a committed keyed disable it returns 1. Both are the opposite of the enable value the host wrote."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.569.AIM.493"
+ }
+]
