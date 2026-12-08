@@ -10,7 +10,7 @@
 | AI-written | 531 | 513 | 0 | 0 | 0 | 18 | 0 | 0 | 96.6% |
 | all | 1705 | 1367 | 229 | 11 | 0 | 98 | 0 | 0 | 94.3% |
 
-Survivors: 98 - 90 decided equivalent, 5 accepted, 3 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 99.8%.
+Survivors: 98 - 92 decided equivalent, 5 accepted, 1 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 99.9%.
 
 ## Survivors (98)
 
@@ -552,6 +552,7 @@ Survivors: 98 - 90 decided equivalent, 5 accepted, 3 a gap still to close, **0 n
 - after: `always_comb hiccup_any = temp_dirty[6] | temp_dirty[4];`
 - AI judgement (step 233): **plausible**, high confidence - A transaction dirtying only temp_dirty[5] is rejected by line 804 (any && !all) and sets write_rejected; with the mutant hiccup_any is 0, so it is accepted silently and write_rejected is cleared (lines 858-866). This is visible in STATUS bit 7.
 - designer's decision (step 234): **gap** - Real behavioural differences judged plausible, high confidence: a keyed transaction writing only the middle byte of hiccup_base or clean_run_target would not be seen as touching it. A directed test writing each middle byte alone, and a checker, are still to be written.
+- designer's decision (step 259): **equivalent** - hiccup_any = |temp_dirty[6:4] and clean_any = |temp_dirty[10:8]; the mutants drop the middle-byte bit (HICCUP_1, CLEAN_RUN_1). A keyed transaction can never write only that middle byte: spi_slave writes consecutive addresses with a 7-bit wrap and the write key (0x4F) is valid only inside its own transaction, so reaching 0x55 (or 0x59) always writes 0x54 or 0x56 (0x58 or 0x5A) as well, and the other bit keeps hiccup_any (clean_any) true. A lone middle byte without the key is refused whatever hiccup_any says. Opus also found no way to reach it; the existing keyless_refusal_raises_flag test already writes each lone middle byte.
 
 ### `reg_file.745.AIM.504` - clean_any leaves out the middle byte (CLEAN_RUN_1), so a transaction that writes only CLEAN_RUN_1 is not seen as touching clean_run_target
 
@@ -559,6 +560,7 @@ Survivors: 98 - 90 decided equivalent, 5 accepted, 3 a gap still to close, **0 n
 - after: `always_comb clean_any  = temp_dirty[10] | temp_dirty[8];`
 - AI judgement (step 233): **plausible**, high confidence - A transaction dirtying only temp_dirty[9] is rejected by line 805 and sets write_rejected; with the mutant clean_any is 0, so the partial write is accepted and write_rejected is cleared instead. This is visible in STATUS bit 7.
 - designer's decision (step 234): **gap** - Real behavioural differences judged plausible, high confidence: a keyed transaction writing only the middle byte of hiccup_base or clean_run_target would not be seen as touching it. A directed test writing each middle byte alone, and a checker, are still to be written.
+- designer's decision (step 259): **equivalent** - hiccup_any = |temp_dirty[6:4] and clean_any = |temp_dirty[10:8]; the mutants drop the middle-byte bit (HICCUP_1, CLEAN_RUN_1). A keyed transaction can never write only that middle byte: spi_slave writes consecutive addresses with a 7-bit wrap and the write key (0x4F) is valid only inside its own transaction, so reaching 0x55 (or 0x59) always writes 0x54 or 0x56 (0x58 or 0x5A) as well, and the other bit keeps hiccup_any (clean_any) true. A lone middle byte without the key is refused whatever hiccup_any says. Opus also found no way to reach it; the existing keyless_refusal_raises_flag test already writes each lone middle byte.
 
 ### `reg_file.781.SIB.2` - hiccup_any -> hiccup_all
 
@@ -993,6 +995,7 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 256 | 2026-12-08 09:14 | f9b2ba0 | mutation run - ids reg_file.967.AIM.528,reg_file.1005.AIM.529,reg_file.648.AIM.530,reg_file.655.AIM.531 | 4 mutants: 4 killed; score 100.0% |
 | 257 | 2026-12-08 10:29 | 02d1cba | AI wrote checkers for the gaps (claude-opus-5-5) | scratch run 2026-12-08_102145_close_gaps: 2 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-08_close_gaps_7` |
 | 258 | 2026-12-08 10:37 | 02d1cba | gap mutants run against the new checkers (scratch) | scratch run 2026-12-08_102145_close_gaps: killed none; still alive reg_file.560.AIM.417, reg_file.743.AIM.503, reg_file.745.AIM.504 |
+| 259 | 2026-12-08 10:54 | de4f5c6 | designer's decision: equivalent | reg_file.743.AIM.503, reg_file.745.AIM.504 - hiccup_any = \|temp_dirty[6:4] and clean_any = \|temp_dirty[10:8]; the mutants drop the middle-byte bit (HICCUP_1, CLEAN_RUN_1). A keyed transaction can never write only that middle byte: spi_slave writes consecutive addresses with a 7-bit wrap and the write key (0x4F) is valid only inside its own transaction, so reaching 0x55 (or 0x59) always writes 0x54 or 0x56 (0x58 or 0x5A) as well, and the other bit keeps hiccup_any (clean_any) true. A lone middle byte without the key is refused whatever hiccup_any says. Opus also found no way to reach it; the existing keyless_refusal_raises_flag test already writes each lone middle byte. |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
