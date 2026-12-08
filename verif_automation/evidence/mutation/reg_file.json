@@ -3735,6 +3735,33 @@
    "baseline": {
     "tb_host_if": 190.913321018219
    }
+  },
+  {
+   "n": 195,
+   "kind": "judge",
+   "date": "2026-12-08",
+   "time": "00:53",
+   "commit": "22a99be",
+   "uncommitted": false,
+   "judged": 1,
+   "equivalent_high_confidence": 0,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "run_record": "ai_runs/2026-12-08_judge_survivors"
+  },
+  {
+   "n": 196,
+   "kind": "decision",
+   "date": "2026-12-08",
+   "time": "00:53",
+   "commit": "22a99be",
+   "uncommitted": false,
+   "decision": "equivalent",
+   "reason": "Writing DISABLE_KEY (0x40) again while disable_armed is already set cannot happen in the integrated design: spi_slave writes one byte per address, rising by one, so the byte after the key at 0x40 is CONTROL at 0x41, which spends the key (a_control_write_spends_disable_key), and a frame ending at 0x40 clears it at integrity_OK or txn_abort. A second write to 0x40 needs address wrap within one frame, which the 7-bit address cannot reach before the CRC byte. Same reasoning as reg_file.951.AIM.17.",
+   "mutants": [
+    "reg_file.951.AIM.428"
+   ]
   }
  ],
  "mutants": {
@@ -51323,8 +51350,22 @@
      "status": "survived"
     }
    ],
-   "judgements": [],
-   "decisions": [],
+   "judgements": [
+    {
+     "run": 195,
+     "verdict": "plausible",
+     "confidence": "high",
+     "reason": "Line 951 sets disable_armed from the key compare, and the mutant forces 0 when it is already armed. A second correct-key write to ADDR_DISABLE_KEY before txn end (arm cleared at 988-990) or the 920-929 timeout would disarm, so a later CONTROL write at 964 would not issue the disable. This shows at the ports through STATUS, CONTROL and DISABLE_KEY readback and spi_enable."
+    }
+   ],
+   "decisions": [
+    {
+     "run": 196,
+     "date": "2026-12-08",
+     "decision": "equivalent",
+     "reason": "Writing DISABLE_KEY (0x40) again while disable_armed is already set cannot happen in the integrated design: spi_slave writes one byte per address, rising by one, so the byte after the key at 0x40 is CONTROL at 0x41, which spends the key (a_control_write_spends_disable_key), and a frame ending at 0x40 clears it at integrity_OK or txn_abort. A second write to 0x40 needs address wrap within one frame, which the 7-bit address cannot reach before the CRC byte. Same reasoning as reg_file.951.AIM.17."
+    }
+   ],
    "id": "reg_file.951.AIM.428",
    "operator": "AIM",
    "line": 951,

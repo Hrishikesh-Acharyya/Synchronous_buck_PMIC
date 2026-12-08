@@ -1,0 +1,26 @@
+{
+ "header": {
+  "date": "2026-12-08",
+  "commit": "22a99be",
+  "task": "judge_survivors",
+  "survivors_of": "the module records",
+  "agent": "Claude Code (claude -p), read-only",
+  "models": [
+   "claude-sonnet-5-5"
+  ],
+  "mutants_listed": 1,
+  "sent_to_triage": 1,
+  "judged": 1,
+  "equivalent_high_confidence": 0,
+  "untriaged": 0,
+  "complete": true
+ },
+ "verdicts": {
+  "reg_file.951.AIM.428": {
+   "verdict": "plausible",
+   "confidence": "high",
+   "reason": "Line 951 sets disable_armed from the key compare, and the mutant forces 0 when it is already armed. A second correct-key write to ADDR_DISABLE_KEY before txn end (arm cleared at 988-990) or the 920-929 timeout would disarm, so a later CONTROL write at 964 would not issue the disable. This shows at the ports through STATUS, CONTROL and DISABLE_KEY readback and spi_enable.",
+   "chunk": "001_reg_file"
+  }
+ }
+}
