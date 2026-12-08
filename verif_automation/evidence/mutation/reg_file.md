@@ -7,8 +7,8 @@
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | mechanical | 1174 | 854 | 229 | 11 | 0 | 80 | 0 | 0 | 93.2% |
-| AI-written | 463 | 436 | 0 | 0 | 0 | 15 | 0 | 12 | 96.7% |
-| all | 1637 | 1290 | 229 | 11 | 0 | 95 | 0 | 12 | 94.2% |
+| AI-written | 463 | 448 | 0 | 0 | 0 | 15 | 0 | 0 | 96.8% |
+| all | 1637 | 1302 | 229 | 11 | 0 | 95 | 0 | 0 | 94.2% |
 
 Survivors: 95 - 89 decided equivalent, 5 accepted, 1 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 99.9%.
 
@@ -921,6 +921,7 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 205 | 2026-12-08 01:52 | ce105a7 | AI wrote mutants (claude-opus-5-5) | asked 40, proposed 7, accepted 7, rejected 0; `ai_runs/2026-12-08_write_mutants_3` |
 | 206 | 2026-12-08 02:22 | 8c3af68 | mutation run - ids reg_file.548.AIM.445,reg_file.956.AIM.446,reg_file.165.AIM.447,reg_file.165.AIM.448,reg_file.780.AIM.449,reg_file.780.AIM.450,reg_file.293.AIM.451 | 7 mutants: 7 killed; score 100.0% |
 | 207 | 2026-12-08 02:27 | adbb192 | AI wrote mutants (claude-opus-5-5) | asked 40, proposed 12, accepted 12, rejected 0; `ai_runs/2026-12-08_write_mutants_4` |
+| 208 | 2026-12-08 02:59 | 9073526 | mutation run - ids reg_file.579.AIM.452,reg_file.580.AIM.453,reg_file.583.AIM.454,reg_file.586.AIM.455,reg_file.368.AIM.456,reg_file.878.AIM.457,reg_file.955.AIM.458,reg_file.165.AIM.459,reg_file.545.AIM.460,reg_file.548.AIM.461,reg_file.751.AIM.462,reg_file.293.AIM.463 | 12 mutants: 12 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -1379,18 +1380,18 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 449 | 205 | missing_case | MAX_ON is counted as an S_OFF-only register in the change test, so changing the duty ceiling outside S_OFF rejects the whole threshold transaction | killed | a_write_rejected_matches_decision, threshold_writes_through_model, random_walk |
 | 450 | 205 | missing_case | MAX_STRIKES is counted as an S_OFF-only register in the change test, so changing the strike limit outside S_OFF rejects the whole threshold transaction | killed | a_write_rejected_matches_decision, threshold_writes_through_model, random_walk |
 | 451 | 205 | wrong_event | The millisecond snapshot is taken only when a read transaction starts inside the timestamp range 0x18-0x1A, not at the start of any read | killed | a_snapshot_takes_live_time, watchdog_through_model, telemetry_through_model +6 |
-| 452 | 207 | field | TRIP_SS readback returns the staged temp_trip_ss instead of the committed, clamped trip_ss | not run |  |
-| 453 | 207 | field | MAX_STRIKES readback returns the staged temp_max_strk instead of the committed, clamped strike limit | not run |  |
-| 454 | 207 | field | HICCUP_1 readback returns the staged hiccup temp byte instead of the middle byte of the committed hiccup_base | not run |  |
-| 455 | 207 | field | CLEAN_RUN_0 readback returns the staged clean-run temp byte instead of the low byte of the committed clean_run_target | not run |  |
-| 456 | 207 | field | The read-only bus error counter is cleared by a host write to BUS_ERR_L, though only rst_n may clear it | not run |  |
-| 457 | 207 | field | STATUS bit 7 (write_rejected) is treated as write-1-to-clear: any write strobe to STATUS clears it, though only an accepted threshold commit may | not run |  |
-| 458 | 207 | field | CONTROL bit 3 (wd_restored) is made host-clearable: a CONTROL write with bit 3 set clears it, before validation and without a host disable | not run |  |
-| 459 | 207 | field | CAPABILITY also sets bit 1, which the map marks RESERVED, as if every feature bit [5:0] were present | not run |  |
-| 460 | 207 | field | STATUS bit 2 reports power-good inverted, as if pgood were an active-low PGOOD pin | not run |  |
-| 461 | 207 | field | FAULT_FLAGS bit 0 reports uvlo_state inverted, as if the input meant 'supply above UVLO' rather than 'undervoltage' | not run |  |
-| 462 | 207 | wrong_event | S_OFF-only registers are treated as changeable while the physical enable switch is off, instead of while the supervisor is in S_OFF | not run |  |
-| 463 | 207 | wrong_event | The millisecond snapshot is skipped when a read starts at TIME_0, on the belief that TIME_0's live-counter bypass covers that case | not run |  |
+| 452 | 207 | field | TRIP_SS readback returns the staged temp_trip_ss instead of the committed, clamped trip_ss | killed | thresholds_reset_defaults, scratch_through_model +6 |
+| 453 | 207 | field | MAX_STRIKES readback returns the staged temp_max_strk instead of the committed, clamped strike limit | killed | thresholds_reset_defaults, scratch_through_model +6 |
+| 454 | 207 | field | HICCUP_1 readback returns the staged hiccup temp byte instead of the middle byte of the committed hiccup_base | killed | thresholds_reset_defaults, scratch_through_model +6 |
+| 455 | 207 | field | CLEAN_RUN_0 readback returns the staged clean-run temp byte instead of the low byte of the committed clean_run_target | killed | thresholds_reset_defaults, scratch_through_model +6 |
+| 456 | 207 | field | The read-only bus error counter is cleared by a host write to BUS_ERR_L, though only rst_n may clear it | killed | a_bus_err_moves_only_on_abort, random_walk, keys_armed_then_aborted +1 |
+| 457 | 207 | field | STATUS bit 7 (write_rejected) is treated as write-1-to-clear: any write strobe to STATUS clears it, though only an accepted threshold commit may | killed | a_write_rejected_only_at_threshold_commit, random_walk, status_flags_in_long_writes +6 |
+| 458 | 207 | field | CONTROL bit 3 (wd_restored) is made host-clearable: a CONTROL write with bit 3 set clears it, before validation and without a host disable | killed | a_wd_restored_falls_only_on_host_disable, random_walk |
+| 459 | 207 | field | CAPABILITY also sets bit 1, which the map marks RESERVED, as if every feature bit [5:0] were present | killed | a_identity_bytes, read_identity_register, random_walk +6 |
+| 460 | 207 | field | STATUS bit 2 reports power-good inverted, as if pgood were an active-low PGOOD pin | killed | scratch_through_model, threshold_writes_through_model +6 |
+| 461 | 207 | field | FAULT_FLAGS bit 0 reports uvlo_state inverted, as if the input meant 'supply above UVLO' rather than 'undervoltage' | killed | scratch_through_model, threshold_writes_through_model +6 |
+| 462 | 207 | wrong_event | S_OFF-only registers are treated as changeable while the physical enable switch is off, instead of while the supervisor is in S_OFF | killed | a_off_only_registers, a_write_rejected_matches_decision, threshold_writes_through_model, bank_writeback_while_running +6 |
+| 463 | 207 | wrong_event | The millisecond snapshot is skipped when a read starts at TIME_0, on the belief that TIME_0's live-counter bypass covers that case | killed | a_snapshot_takes_live_time, timestamp_coherent_across_carry, time_first_byte_live_counter +4 |
 
 Rejected by the gate in step 1 (3):
 
@@ -1553,7 +1554,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.165.AIM.442` | CAPABILITY leaves out bit 5 (bus error counter present), though the bus error counter at 0x1B-0x1C is compiled in | 198:killed | a_identity_bytes, read_identity_register, random_walk +6 |
 | `reg_file.165.AIM.447` | CAPABILITY leaves out bit 4 (timestamp counter present), though the millisecond timestamp at 0x18-0x1A is compiled in | 206:killed | a_identity_bytes, read_identity_register, random_walk +6 |
 | `reg_file.165.AIM.448` | CAPABILITY leaves out bit 2 (thresholds writable), though the keyed threshold bank at 0x50-0x5A accepts commits | 206:killed | a_identity_bytes, read_identity_register, random_walk +6 |
-| `reg_file.165.AIM.459` | CAPABILITY also sets bit 1, which the map marks RESERVED, as if every feature bit [5:0] were present | not run |  |
+| `reg_file.165.AIM.459` | CAPABILITY also sets bit 1, which the map marks RESERVED, as if every feature bit [5:0] were present | 208:killed | a_identity_bytes, read_identity_register, random_walk +6 |
 | `reg_file.165.CST.1` | localparam CAPABILITY_VAL: 8'b0011_1101 -> 8'b111100 | 35:killed | a_identity_bytes, read_identity_register, random_walk |
 | `reg_file.165.CST.2` | localparam CAPABILITY_VAL: 8'b0011_1101 -> 8'b111110 | 35:killed | a_identity_bytes, read_identity_register, random_walk |
 | `reg_file.174.CST.1` | localparam WD_TIMEOUT_MS: 5000 -> 4999 | 35:killed | a_wd_restored_rises_only_on_expiry, a_enable_moves_known_ways, watchdog_through_model, random_walk |
@@ -1585,7 +1586,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.293.AIM.1` | timestamp_snap is refreshed at the end of every read byte instead of once at the start of the read transaction | 35:killed | a_snapshot_takes_live_time, a_snapshot_moves_only_on_rd_first, watchdog_through_model, telemetry_through_model +2 |
 | `reg_file.293.AIM.426` | The millisecond snapshot is taken when a write transaction validates instead of when a read transaction starts | 192:killed | a_snapshot_takes_live_time, a_snapshot_moves_only_on_rd_first, watchdog_through_model, telemetry_through_model +6 |
 | `reg_file.293.AIM.451` | The millisecond snapshot is taken only when a read transaction starts inside the timestamp range 0x18-0x1A, not at the start of any read | 206:killed | a_snapshot_takes_live_time, watchdog_through_model, telemetry_through_model +6 |
-| `reg_file.293.AIM.463` | The millisecond snapshot is skipped when a read starts at TIME_0, on the belief that TIME_0's live-counter bypass covers that case | not run |  |
+| `reg_file.293.AIM.463` | The millisecond snapshot is skipped when a read starts at TIME_0, on the belief that TIME_0's live-counter bypass covers that case | 208:killed | a_snapshot_takes_live_time, timestamp_coherent_across_carry, time_first_byte_live_counter +4 |
 | `reg_file.293.AIM.85` | The timestamp snapshot is taken only when a read transaction starts at TIME_0, not at the start of any read | 35:killed | a_snapshot_takes_live_time, watchdog_through_model, telemetry_through_model +2 |
 | `reg_file.293.CND.1` | if (rd_first) -> if (!(...)) | 35:killed | a_snapshot_moves_only_on_rd_first, watchdog_through_model, telemetry_through_model +2 |
 | `reg_file.293.CSK.1` | if (rd_first) -> if (1'b1): always taken | 35:killed | a_snapshot_moves_only_on_rd_first, watchdog_through_model, telemetry_through_model +2 |
@@ -1651,7 +1652,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.343.ROR.2` | >= -> > | 35:killed | a_watchdog_restores, watchdog_through_model, random_walk |
 | `reg_file.343.SIB.1` | timestamp_ms -> timestamp_snap | 35:killed | a_watchdog_restores, a_wd_restored_rises_only_on_expiry, watchdog_through_model, random_walk +1 |
 | `reg_file.347.EDG.1` | posedge clk -> negedge clk | 35:killed | a_bus_err_moves_only_on_abort, a_bus_err_counts_one, bad_crc_write_rejected, scratch_through_model +6 |
-| `reg_file.368.AIM.456` | The read-only bus error counter is cleared by a host write to BUS_ERR_L, though only rst_n may clear it | not run |  |
+| `reg_file.368.AIM.456` | The read-only bus error counter is cleared by a host write to BUS_ERR_L, though only rst_n may clear it | 208:killed | a_bus_err_moves_only_on_abort, random_walk, keys_armed_then_aborted +1 |
 | `reg_file.368.CSK.1` | if (!rst_n) -> if (1'b0): never taken | 35:killed | a_reset_values, thresholds_reset_defaults, scratch_through_model +6 |
 | `reg_file.368.CSK.2` | if (!rst_n) -> if (1'b1): always taken | 35:killed | a_bus_err_counts_one, bad_crc_write_rejected, scratch_through_model +6 |
 | `reg_file.368.CST.1` | '0 -> '1 | 35:killed | a_reset_values, idle_bus_after_reset, read_identity_register +6 |
@@ -1922,13 +1923,13 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.544.SIB.1` | latch_state -> cp_state | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.544.SIB.2` | latch_state -> otp_state | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.545.AIM.166` | STATUS bit 2 carries sup_state[1] and bit 1 carries pgood, swapped | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
-| `reg_file.545.AIM.460` | STATUS bit 2 reports power-good inverted, as if pgood were an active-low PGOOD pin | not run |  |
+| `reg_file.545.AIM.460` | STATUS bit 2 reports power-good inverted, as if pgood were an active-low PGOOD pin | 208:killed | scratch_through_model, threshold_writes_through_model +6 |
 | `reg_file.546.AIM.143` | STATUS reports the two sup_state bits in reversed order | 35:killed | threshold_writes_through_model, bank_writeback_while_running +2 |
 | `reg_file.548.AIM.13` | FAULT_FLAGS bits 1 and 0 carry uvlo_state and otp_state in swapped positions | 35:killed | telemetry_through_model, random_walk |
 | `reg_file.548.AIM.319` | FAULT_FLAGS and FAULT_CAUSE addresses return each other's source: the packed uvlo/otp/cp state byte and the logged fault cause | 35:killed | telemetry_through_model, random_walk |
 | `reg_file.548.AIM.424` | FAULT_FLAGS packs cp/otp/uvlo into bits [7:5] instead of bits [2:0], with the zero padding at the bottom | 192:killed | telemetry_through_model, random_walk |
 | `reg_file.548.AIM.445` | FAULT_FLAGS also reports the SCR latch_state in bit 3, as if the latch were one of the fault flag sources, though latch_state belongs in STATUS only | 206:killed | telemetry_through_model, random_walk |
-| `reg_file.548.AIM.461` | FAULT_FLAGS bit 0 reports uvlo_state inverted, as if the input meant 'supply above UVLO' rather than 'undervoltage' | not run |  |
+| `reg_file.548.AIM.461` | FAULT_FLAGS bit 0 reports uvlo_state inverted, as if the input meant 'supply above UVLO' rather than 'undervoltage' | 208:killed | scratch_through_model, threshold_writes_through_model +6 |
 | `reg_file.548.AIM.64` | FAULT_FLAGS bits 2 and 1 carry otp_state and cp_state in swapped positions | 35:killed | telemetry_through_model, random_walk |
 | `reg_file.548.AIM.99` | FAULT_FLAGS bits 2 and 0 carry uvlo_state and cp_state in swapped positions | 35:killed | random_walk |
 | `reg_file.548.CCS.1` | swap '5'b0' and 'cp_state' | 35:killed | telemetry_through_model |
@@ -2137,7 +2138,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.578.VNG.1` | rdata inverted (was '8'(trip_run)') | 35:killed | thresholds_reset_defaults, scratch_through_model +6 |
 | `reg_file.579.AIM.132` | TRIP_SS and MAX_STRIKES readbacks return each other's committed value | 35:killed | thresholds_reset_defaults, scratch_through_model +6 |
 | `reg_file.579.AIM.235` | TRIP_SS and MAX_ON readbacks return each other's committed value (non-adjacent pair) | 35:killed | thresholds_reset_defaults, scratch_through_model +6 |
-| `reg_file.579.AIM.452` | TRIP_SS readback returns the staged temp_trip_ss instead of the committed, clamped trip_ss | not run |  |
+| `reg_file.579.AIM.452` | TRIP_SS readback returns the staged temp_trip_ss instead of the committed, clamped trip_ss | 208:killed | thresholds_reset_defaults, scratch_through_model +6 |
 | `reg_file.579.CID.1` | delete the case item 'ADDR_TRIP_SS': it takes the default branch | 35:killed | thresholds_reset_defaults, scratch_through_model +6 |
 | `reg_file.579.CIS.1` | case labels ADDR_TRIP_SS and ADDR_MAX_STRIKES swapped | 35:killed | thresholds_reset_defaults, scratch_through_model +6 |
 | `reg_file.579.SDL.1` | delete 'rdata = 8'(trip_ss);' | 35:killed | thresholds_reset_defaults, scratch_through_model +6 |
@@ -2147,7 +2148,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.579.VNG.1` | rdata inverted (was '8'(trip_ss)') | 35:killed | thresholds_reset_defaults, scratch_through_model +6 |
 | `reg_file.580.AIM.101` | MAX_STRIKES and MAX_ON readbacks return each other's committed value | 35:killed | thresholds_reset_defaults, scratch_through_model +6 |
 | `reg_file.580.AIM.368` | MAX_STRIKES and CYC_PER_STEP readbacks return each other's committed value (non-adjacent pair) | 35:killed | thresholds_reset_defaults, scratch_through_model +6 |
-| `reg_file.580.AIM.453` | MAX_STRIKES readback returns the staged temp_max_strk instead of the committed, clamped strike limit | not run |  |
+| `reg_file.580.AIM.453` | MAX_STRIKES readback returns the staged temp_max_strk instead of the committed, clamped strike limit | 208:killed | thresholds_reset_defaults, scratch_through_model +6 |
 | `reg_file.580.AIM.72` | MAX_STRIKES readback returns the live strike counter instead of the committed, clamped strike limit | 35:killed | thresholds_reset_defaults, scratch_through_model +6 |
 | `reg_file.580.CID.1` | delete the case item 'ADDR_MAX_STRIKES': it takes the default branch | 35:killed | thresholds_reset_defaults, scratch_through_model +6 |
 | `reg_file.580.CIS.1` | case labels ADDR_MAX_STRIKES and ADDR_MAX_ON swapped | 35:killed | thresholds_reset_defaults, scratch_through_model +6 |
@@ -2173,7 +2174,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.582.STK.1` | rdata stuck at all-zeros (was 'hiccup_base[7:0]') | 35:killed | thresholds_reset_defaults, scratch_through_model +6 |
 | `reg_file.582.STK.2` | rdata stuck at all-ones (was 'hiccup_base[7:0]') | 35:killed | thresholds_reset_defaults, scratch_through_model +6 |
 | `reg_file.582.VNG.1` | rdata inverted (was 'hiccup_base[7:0]') | 35:killed | thresholds_reset_defaults, scratch_through_model +6 |
-| `reg_file.583.AIM.454` | HICCUP_1 readback returns the staged hiccup temp byte instead of the middle byte of the committed hiccup_base | not run |  |
+| `reg_file.583.AIM.454` | HICCUP_1 readback returns the staged hiccup temp byte instead of the middle byte of the committed hiccup_base | 208:killed | thresholds_reset_defaults, scratch_through_model +6 |
 | `reg_file.583.AIM.61` | HICCUP_1 and HICCUP_2 readbacks return each other's byte of hiccup_base | 35:killed | thresholds_reset_defaults, scratch_through_model +6 |
 | `reg_file.583.BSL.1` | hiccup_base[15:8] -> [14:7] | 35:killed | thresholds_reset_defaults, scratch_through_model +6 |
 | `reg_file.583.BSL.2` | hiccup_base[15:8] -> [16:9] | 35:killed | thresholds_reset_defaults, scratch_through_model +6 |
@@ -2198,7 +2199,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.585.STK.2` | rdata stuck at all-ones (was '8'(cycles_per_step)') | 35:killed | thresholds_reset_defaults, scratch_through_model +6 |
 | `reg_file.585.VNG.1` | rdata inverted (was '8'(cycles_per_step)') | 35:killed | thresholds_reset_defaults, scratch_through_model +6 |
 | `reg_file.586.AIM.131` | CLEAN_RUN_0 and CLEAN_RUN_2 readbacks return each other's byte of clean_run_target | 35:killed | thresholds_reset_defaults, scratch_through_model +6 |
-| `reg_file.586.AIM.455` | CLEAN_RUN_0 readback returns the staged clean-run temp byte instead of the low byte of the committed clean_run_target | not run |  |
+| `reg_file.586.AIM.455` | CLEAN_RUN_0 readback returns the staged clean-run temp byte instead of the low byte of the committed clean_run_target | 208:killed | thresholds_reset_defaults, scratch_through_model +6 |
 | `reg_file.586.AIM.62` | CLEAN_RUN_0 and CLEAN_RUN_1 readbacks return each other's byte of clean_run_target | 35:killed | thresholds_reset_defaults, scratch_through_model +6 |
 | `reg_file.586.BSL.1` | clean_run_target[7:0] -> [8:1] | 35:killed | thresholds_reset_defaults, scratch_through_model +6 |
 | `reg_file.586.CID.1` | delete the case item 'ADDR_CLEAN_RUN_0': it takes the default branch | 35:killed | thresholds_reset_defaults, scratch_through_model +6 |
@@ -2514,7 +2515,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.751.AIM.277` | S_OFF-only registers are treated as changeable when the host has disabled the converter (spi_enable low) instead of when the supervisor is in S_OFF | 35:killed | a_write_rejected_matches_decision, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.751.AIM.30` | S_OFF-only registers are also treated as changeable in S_HICCUP | 35:killed | a_off_only_registers, a_write_rejected_matches_decision, random_walk +1 |
 | `reg_file.751.AIM.374` | S_OFF-only registers are changeable only in S_OFF while the host veto is held, not in S_OFF whatever spi_enable is | 168:killed | a_write_rejected_matches_decision, a_clean_run_clamped, threshold_writes_through_model, bank_writeback_while_running +6 |
-| `reg_file.751.AIM.462` | S_OFF-only registers are treated as changeable while the physical enable switch is off, instead of while the supervisor is in S_OFF | not run |  |
+| `reg_file.751.AIM.462` | S_OFF-only registers are treated as changeable while the physical enable switch is off, instead of while the supervisor is in S_OFF | 208:killed | a_off_only_registers, a_write_rejected_matches_decision, threshold_writes_through_model, bank_writeback_while_running +6 |
 | `reg_file.751.ENM.1` | S_OFF -> S_SS | 35:killed | a_write_rejected_matches_decision, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.751.ROR.1` | == -> != | 35:killed | a_off_only_registers, a_write_rejected_matches_decision, threshold_writes_through_model, bank_writeback_while_running +2 |
 | `reg_file.751.SDL.1` | delete 'off_ok = (sup_state == S_OFF);' | 35:lint | make lint: UNDRIVEN |
@@ -2808,8 +2809,8 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.874.STK.1` | clean_run_target stuck at all-zeros (was 'clamp_clean_run (temp_clean_full)') | 35:killed | a_thresholds_in_safe_range, a_off_only_registers, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.874.STK.2` | clean_run_target stuck at all-ones (was 'clamp_clean_run (temp_clean_full)') | 35:killed | a_off_only_registers, bank_writeback_while_running, random_walk |
 | `reg_file.874.VNG.1` | clean_run_target inverted (was 'clamp_clean_run (temp_clean_full)') | 35:killed | a_thresholds_in_safe_range, a_off_only_registers, threshold_writes_through_model, bank_writeback_while_running +1 |
-| `reg_file.878.AIM.457` | STATUS bit 7 (write_rejected) is treated as write-1-to-clear: any write strobe to STATUS clears it, though only an accepted threshold commit may | not run |  |
 | `reg_file.878.AIM.106` | write_rejected is also cleared by an aborted (bad-CRC) transaction, not only by an accepted threshold commit | 35:killed | a_write_rejected_only_at_threshold_commit, random_walk |
+| `reg_file.878.AIM.457` | STATUS bit 7 (write_rejected) is treated as write-1-to-clear: any write strobe to STATUS clears it, though only an accepted threshold commit may | 208:killed | a_write_rejected_only_at_threshold_commit, random_walk, status_flags_in_long_writes +6 |
 | `reg_file.878.AIM.92` | write_rejected is cleared by any validated transaction, including one that wrote no threshold | 35:killed | a_write_rejected_only_at_threshold_commit, threshold_writes_through_model, control_writes_through_model +1 |
 | `reg_file.889.EDG.1` | posedge clk -> negedge clk | 35:killed | a_live_regs_move_only_on_commit, a_unlock_key_rises_only_on_key, write_scratch_read_back, bad_crc_write_rejected +12 |
 | `reg_file.903.BDL.1` | empty the 10-statement body of the if at line 903 | 35:killed | a_reset_values, idle_bus_after_reset, read_identity_register +6 |
@@ -2953,7 +2954,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.952.VNG.1` | unlock_armed inverted (was '(wdata == WRITE_ACCESS_KEY_ID)') | 35:killed | a_unlock_key_rises_only_on_key, threshold_writes_through_model, bank_writeback_while_running +2 |
 | `reg_file.954.AIM.309` | Any CONTROL write cancels a pending SCRATCH write staged earlier in the same transaction | 35:survived 137:killed | a_scratch_survives_key_and_control_writes, a_scratch_commits_latest, key_and_control_flags_third_pass, key_registers_read_with_write_key_armed +6 |
 | `reg_file.954.CID.1` | delete the case item 'ADDR_CONTROL': it takes the default branch | 35:killed | control_writes_through_model, watchdog_through_model +1 |
-| `reg_file.955.AIM.458` | CONTROL bit 3 (wd_restored) is made host-clearable: a CONTROL write with bit 3 set clears it, before validation and without a host disable | not run |  |
+| `reg_file.955.AIM.458` | CONTROL bit 3 (wd_restored) is made host-clearable: a CONTROL write with bit 3 set clears it, before validation and without a host disable | 208:killed | a_wd_restored_falls_only_on_host_disable, random_walk |
 | `reg_file.956.AIM.151` | With a disable armed, a CONTROL write that has bit 0 set is treated as the armed disable instead of as an enable request | 35:killed | a_pending_disable_needs_key, control_writes_through_model, random_walk |
 | `reg_file.956.AIM.202` | A CONTROL enable write is ignored as an enable request when a CONTROL change is already pending in the same transaction, so the first intent stands | 35:survived 137:killed | a_control_enable_write_pends, control_writes_order_in_one_transaction |
 | `reg_file.956.AIM.27` | A CONTROL write clearing bit 0 without an armed disable is treated as an enable request | 35:killed | random_walk |
