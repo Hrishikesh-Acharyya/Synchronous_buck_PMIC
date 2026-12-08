@@ -6948,9 +6948,196 @@
     "    else if (rd_first && (addr >= ADDR_TIME_0) && (addr <= ADDR_TIME_2)) timestamp_snap <= timestamp_ms;"
    ],
    "run": "2026-12-08_write_mutants_3"
+  },
+  {
+   "key": 452,
+   "line": 579,
+   "category": "field",
+   "description": "TRIP_SS readback returns the staged temp_trip_ss instead of the committed, clamped trip_ss",
+   "reason": "After a TRIP_SS write that is rejected (no key) or clamped (0 or above WINDOW_SS), a read of 0x51 returns the raw staged byte, not the value in effect. Straight after reset it also reads 0 instead of TRIP_SS_DEFAULT.",
+   "before": [
+    "    ADDR_TRIP_SS      : rdata = 8'(trip_ss);"
+   ],
+   "after": [
+    "    ADDR_TRIP_SS      : rdata = 8'(temp_trip_ss);"
+   ],
+   "run": "2026-12-08_write_mutants_4"
+  },
+  {
+   "key": 453,
+   "line": 580,
+   "category": "field",
+   "description": "MAX_STRIKES readback returns the staged temp_max_strk instead of the committed, clamped strike limit",
+   "reason": "After reset 0x52 reads 0 instead of 3. A rejected write, or an over-range one such as 7, reads back the raw byte instead of the limit in effect.",
+   "before": [
+    "    ADDR_MAX_STRIKES  : rdata = 8'(max_strikes);"
+   ],
+   "after": [
+    "    ADDR_MAX_STRIKES  : rdata = 8'(temp_max_strk);"
+   ],
+   "run": "2026-12-08_write_mutants_4"
+  },
+  {
+   "key": 454,
+   "line": 583,
+   "category": "field",
+   "description": "HICCUP_1 readback returns the staged hiccup temp byte instead of the middle byte of the committed hiccup_base",
+   "reason": "After reset, or after a hiccup write that is rejected (partial, no key, outside S_OFF) or clamped, 0x55 shows the raw staged byte, not the committed cool-down. A read-modify-write then writes back a wrong value and is refused outside S_OFF.",
+   "before": [
+    "    ADDR_HICCUP_1     : rdata = hiccup_base[15:8];"
+   ],
+   "after": [
+    "    ADDR_HICCUP_1     : rdata = temp_hiccup_1;"
+   ],
+   "run": "2026-12-08_write_mutants_4"
+  },
+  {
+   "key": 455,
+   "line": 586,
+   "category": "field",
+   "description": "CLEAN_RUN_0 readback returns the staged clean-run temp byte instead of the low byte of the committed clean_run_target",
+   "reason": "After reset, 0x58 reads 0 instead of the low byte of CLEAN_RUN_CYCLES. After a rejected or clamped clean-run write it shows the raw staged byte, not the target in effect.",
+   "before": [
+    "    ADDR_CLEAN_RUN_0  : rdata = clean_run_target[7:0];"
+   ],
+   "after": [
+    "    ADDR_CLEAN_RUN_0  : rdata = temp_clean_0;"
+   ],
+   "run": "2026-12-08_write_mutants_4"
+  },
+  {
+   "key": 456,
+   "line": 368,
+   "category": "field",
+   "description": "The read-only bus error counter is cleared by a host write to BUS_ERR_L, though only rst_n may clear it",
+   "reason": "A write frame that passes through address 0x1B zeroes the counter, even when its CRC fails, so 0x1B/0x1C read 0 instead of the accumulated failure count.",
+   "before": [
+    "    if(!rst_n)                   bus_err_count <= '0;"
+   ],
+   "after": [
+    "    if(!rst_n)                   bus_err_count <= '0;",
+    "    else if (wr_en && (addr == ADDR_BUS_ERR_L)) bus_err_count <= '0;"
+   ],
+   "run": "2026-12-08_write_mutants_4"
+  },
+  {
+   "key": 457,
+   "line": 874,
+   "category": "field",
+   "description": "STATUS bit 7 (write_rejected) is treated as write-1-to-clear: any write strobe to STATUS clears it, though only an accepted threshold commit may",
+   "reason": "After a rejected threshold transaction, a later write frame touching 0x10, even one with a bad CRC, makes STATUS bit 7 read 0 although no accepted commit has happened.",
+   "before": [
+    "          if (clean_any)     clean_run_target <= clamp_clean_run  (temp_clean_full);",
+    "",
+    "      end",
+    "",
+    "  end"
+   ],
+   "after": [
+    "          if (clean_any)     clean_run_target <= clamp_clean_run  (temp_clean_full);",
+    "",
+    "      end",
+    "",
+    "  end",
+    "",
+    "  else if (wr_en && (addr == ADDR_STATUS)) begin",
+    "",
+    "      write_rejected <= 1'b0;",
+    "",
+    "  end"
+   ],
+   "run": "2026-12-08_write_mutants_4"
+  },
+  {
+   "key": 458,
+   "line": 954,
+   "category": "field",
+   "description": "CONTROL bit 3 (wd_restored) is made host-clearable: a CONTROL write with bit 3 set clears it, before validation and without a host disable",
+   "reason": "After a watchdog release, a CONTROL write of 0x09 (enable plus bit 3), even with a failed CRC, makes CONTROL bit 3 read 0. Only a committed host disable should clear it.",
+   "before": [
+    "        ADDR_CONTROL: begin",
+    ""
+   ],
+   "after": [
+    "        ADDR_CONTROL: begin",
+    "",
+    "          if (wdata[3]) wd_restored <= 1'b0;",
+    ""
+   ],
+   "run": "2026-12-08_write_mutants_4"
+  },
+  {
+   "key": 459,
+   "line": 165,
+   "category": "field",
+   "description": "CAPABILITY also sets bit 1, which the map marks RESERVED, as if every feature bit [5:0] were present",
+   "reason": "A read of CAPABILITY (0x02) returns 0x3F instead of 0x3D, so the host sees a reserved, unimplemented capability as present.",
+   "before": [
+    "localparam logic [7:0] CAPABILITY_VAL = 8'b0011_1101;"
+   ],
+   "after": [
+    "localparam logic [7:0] CAPABILITY_VAL = 8'b0011_1111;"
+   ],
+   "run": "2026-12-08_write_mutants_4"
+  },
+  {
+   "key": 460,
+   "line": 545,
+   "category": "field",
+   "description": "STATUS bit 2 reports power-good inverted, as if pgood were an active-low PGOOD pin",
+   "reason": "A STATUS read with the rail good in S_RUN shows bit 2 clear, and while the rail is not good it shows bit 2 set.",
+   "before": [
+    "                                       pgood,            // [2]"
+   ],
+   "after": [
+    "                                       ~pgood,           // [2]"
+   ],
+   "run": "2026-12-08_write_mutants_4"
+  },
+  {
+   "key": 461,
+   "line": 548,
+   "category": "field",
+   "description": "FAULT_FLAGS bit 0 reports uvlo_state inverted, as if the input meant 'supply above UVLO' rather than 'undervoltage'",
+   "reason": "A FAULT_FLAGS read with a healthy supply shows the UVLO fault bit set, and an actual undervoltage reads as clear.",
+   "before": [
+    "    ADDR_FAULT_FLAGS  :  rdata   = {5'b0, cp_state, otp_state, uvlo_state};"
+   ],
+   "after": [
+    "    ADDR_FAULT_FLAGS  :  rdata   = {5'b0, cp_state, otp_state, ~uvlo_state};"
+   ],
+   "run": "2026-12-08_write_mutants_4"
+  },
+  {
+   "key": 462,
+   "line": 751,
+   "category": "wrong_event",
+   "description": "S_OFF-only registers are treated as changeable while the physical enable switch is off, instead of while the supervisor is in S_OFF",
+   "reason": "With en_switch high and the host veto holding the converter in S_OFF, a keyed change to hiccup_base, CYC_PER_STEP or CLEAN_RUN is rejected and sets write_rejected. With the switch low it is accepted whatever sup_state is.",
+   "before": [
+    "always_comb off_ok = (sup_state == S_OFF);"
+   ],
+   "after": [
+    "always_comb off_ok = !en_switch;"
+   ],
+   "run": "2026-12-08_write_mutants_4"
+  },
+  {
+   "key": 463,
+   "line": 293,
+   "category": "wrong_event",
+   "description": "The millisecond snapshot is skipped when a read starts at TIME_0, on the belief that TIME_0's live-counter bypass covers that case",
+   "reason": "In a read sweep starting at 0x18, TIME_0 returns the live counter but TIME_1 and TIME_2 return bytes from an earlier read's snapshot, so the three bytes do not form one coherent timestamp.",
+   "before": [
+    "    else if (rd_first) timestamp_snap <= timestamp_ms;"
+   ],
+   "after": [
+    "    else if (rd_first && (addr != ADDR_TIME_0)) timestamp_snap <= timestamp_ms;"
+   ],
+   "run": "2026-12-08_write_mutants_4"
   }
  ],
  "unit": "reg_file",
  "file": "rtl-systemverilog/telemetry/reg_file.sv",
- "last_key": 451
+ "last_key": 463
 }
