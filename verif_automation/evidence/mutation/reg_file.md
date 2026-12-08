@@ -10,7 +10,7 @@
 | AI-written | 499 | 480 | 0 | 0 | 0 | 19 | 0 | 0 | 96.2% |
 | all | 1673 | 1334 | 229 | 11 | 0 | 99 | 0 | 0 | 94.1% |
 
-Survivors: 99 - 89 decided equivalent, 5 accepted, 1 a gap still to close, **4 not yet decided**. Score with the equivalent and accepted ones taken out: 99.7%.
+Survivors: 99 - 89 decided equivalent, 5 accepted, 5 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 99.7%.
 
 ## Survivors (99)
 
@@ -61,7 +61,8 @@ Survivors: 99 - 89 decided equivalent, 5 accepted, 1 a gap still to close, **4 n
 
 - before: `if(input_trip_run<8'd1)                 clamp_trip_run = TRIP_W'(1);`
 - after: `if(input_trip_run[TRIP_W-1:0]<TRIP_W'(1)) clamp_trip_run = TRIP_W'(1);`
-- designer's decision: none yet
+- AI judgement (step 225): **plausible**, high confidence - TRIP_W=6 (clog2(33)), so a write of 0x40/0x80/0xC0 to temp_trip_run (8-bit, line 208) has zero low 6 bits: the original saturates to WINDOW_RUN=16 (line 398), the mutant gives 1, and trip_run is a port.
+- designer's decision (step 226): **gap** - Real behavioural differences judged plausible, high confidence: each clamp's zero or lower-bound test looks at truncated bits, so an over-range write whose low bits are small or zero is clamped to the wrong end. A test writing such over-range values, and a checker, are still to be written.
 
 ### `reg_file.397.CST.2` - 8'd1 -> 8'd2
 
@@ -88,7 +89,8 @@ Survivors: 99 - 89 decided equivalent, 5 accepted, 1 a gap still to close, **4 n
 
 - before: `if      (input_trip_ss<8'd1)           clamp_trip_ss = TRIP_W'(1);`
 - after: `if      (input_trip_ss[TRIP_W-1:0]<TRIP_W'(1)) clamp_trip_ss = TRIP_W'(1);`
-- designer's decision: none yet
+- AI judgement (step 225): **plausible**, high confidence - TRIP_W=6, so a write of 0x40/0x80/0xC0 to temp_trip_ss gives 32 in the original (line 413) but 1 in the mutant (line 412), which changes the trip_ss output.
+- designer's decision (step 226): **gap** - Real behavioural differences judged plausible, high confidence: each clamp's zero or lower-bound test looks at truncated bits, so an over-range write whose low bits are small or zero is clamped to the wrong end. A test writing such over-range values, and a checker, are still to be written.
 
 ### `reg_file.412.CST.2` - 8'd1 -> 8'd2
 
@@ -150,7 +152,8 @@ Survivors: 99 - 89 decided equivalent, 5 accepted, 1 a gap still to close, **4 n
 
 - before: `if      (input_cyc_step < 8'd1)                       clamp_cyc_step = CYC_STEP_W'(1);`
 - after: `if      (input_cyc_step[CYC_STEP_W-1:0] < CYC_STEP_W'(1)) clamp_cyc_step = CYC_STEP_W'(1);`
-- designer's decision: none yet
+- AI judgement (step 225): **plausible**, high confidence - CYC_STEP_W=7 (clog2(65)), so a write of 0x80 has zero low 7 bits: the original saturates to 64 (line 473), the mutant gives 1 (line 472), and cycles_per_step differs.
+- designer's decision (step 226): **gap** - Real behavioural differences judged plausible, high confidence: each clamp's zero or lower-bound test looks at truncated bits, so an over-range write whose low bits are small or zero is clamped to the wrong end. A test writing such over-range values, and a checker, are still to be written.
 
 ### `reg_file.472.CST.2` - 8'd1 -> 8'd2
 
@@ -177,7 +180,8 @@ Survivors: 99 - 89 decided equivalent, 5 accepted, 1 a gap still to close, **4 n
 
 - before: `if      (input_hiccup < 24'(HICCUP_BASE_MIN_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MIN_CLKS);`
 - after: `if      (input_hiccup[HICCUP_BASE_W-1:0] < HICCUP_BASE_W'(HICCUP_BASE_MIN_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MIN_CLKS);`
-- designer's decision: none yet
+- AI judgement (step 225): **plausible**, high confidence - At 50 MHz, HICCUP_BASE_MAX_CLKS=1,000,000 and HICCUP_BASE_W=20, while temp_hiccup_full is 24 bits (line 734). A value such as 0x100000 has zero low 20 bits, so the original saturates to the max and the mutant gives the min (50000) on hiccup_base.
+- designer's decision (step 226): **gap** - Real behavioural differences judged plausible, high confidence: each clamp's zero or lower-bound test looks at truncated bits, so an over-range write whose low bits are small or zero is clamped to the wrong end. A test writing such over-range values, and a checker, are still to be written.
 
 ### `reg_file.489.ROR.1` - < -> <=
 
@@ -962,6 +966,8 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 222 | 2026-12-08 04:44 | 9921b9d | mutation run - ids reg_file.548.AIM.486,reg_file.544.AIM.487,reg_file.540.AIM.488,reg_file.971.AIM.489,reg_file.588.AIM.490 | 5 mutants: 5 killed; score 100.0% |
 | 223 | 2026-12-08 04:49 | 8ade7df | AI wrote mutants (claude-opus-5-5) | asked 40, proposed 9, accepted 9, rejected 0; `ai_runs/2026-12-08_write_mutants_9` |
 | 224 | 2026-12-08 05:06 | b12d37a | mutation run - ids reg_file.543.AIM.491,reg_file.548.AIM.492,reg_file.569.AIM.493,reg_file.397.AIM.494,reg_file.412.AIM.495,reg_file.429.AIM.496,reg_file.472.AIM.497,reg_file.489.AIM.498,reg_file.505.AIM.499 | 9 mutants: 5 killed, 4 survived; score 55.6% |
+| 225 | 2026-12-08 05:29 | 5fb0d64 | AI judged survivors (claude-sonnet-5-5) | 4 judged, 0 called equivalent with high confidence; `ai_runs/2026-12-08_judge_survivors_4` |
+| 226 | 2026-12-08 05:29 | 5fb0d64 | designer's decision: gap | reg_file.397.AIM.494, reg_file.412.AIM.495, reg_file.472.AIM.497, reg_file.489.AIM.498 - Real behavioural differences judged plausible, high confidence: each clamp's zero or lower-bound test looks at truncated bits, so an over-range write whose low bits are small or zero is clamped to the wrong end. A test writing such over-range values, and a checker, are still to be written. |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
