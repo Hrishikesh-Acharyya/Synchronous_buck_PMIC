@@ -6848,9 +6848,109 @@
     "    threshold_reject = !unlock_armed || (&arm_timer)"
    ],
    "run": "2026-12-08_write_mutants_2"
+  },
+  {
+   "key": 445,
+   "line": 548,
+   "category": "missing_case",
+   "description": "FAULT_FLAGS also reports the SCR latch_state in bit 3, as if the latch were one of the fault flag sources, though latch_state belongs in STATUS only",
+   "reason": "A read of 0x11 while latch_state is high returns bit 3 set where the map defines bits [7:3] as zero, so a host decoding FAULT_FLAGS sees a nonzero reserved bit.",
+   "before": [
+    "    ADDR_FAULT_FLAGS  :  rdata   = {5'b0, cp_state, otp_state, uvlo_state};"
+   ],
+   "after": [
+    "    ADDR_FAULT_FLAGS  :  rdata   = {4'b0, latch_state, cp_state, otp_state, uvlo_state};"
+   ],
+   "run": "2026-12-08_write_mutants_3"
+  },
+  {
+   "key": 446,
+   "line": 956,
+   "category": "missing_case",
+   "description": "A CONTROL enable write is honoured only when the disable key is armed, so enabling is keyed like disabling instead of taking one write",
+   "reason": "After a keyed host disable, a later CRC-valid CONTROL write of 0x01 without a DISABLE_KEY in front is silently ignored and spi_enable stays low (CONTROL bit 0 and STATUS bit 5 stay 0), where the header says an enable needs no key.",
+   "before": [
+    "          if(wdata[0]) begin"
+   ],
+   "after": [
+    "          if(wdata[0] && disable_armed) begin"
+   ],
+   "run": "2026-12-08_write_mutants_3"
+  },
+  {
+   "key": 447,
+   "line": 165,
+   "category": "field",
+   "description": "CAPABILITY leaves out bit 4 (timestamp counter present), though the millisecond timestamp at 0x18-0x1A is compiled in",
+   "reason": "A read of CAPABILITY (0x02) returns 0x2D instead of 0x3D, so a host that checks the capability byte would skip the timestamp registers that exist.",
+   "before": [
+    "localparam logic [7:0] CAPABILITY_VAL = 8'b0011_1101;"
+   ],
+   "after": [
+    "localparam logic [7:0] CAPABILITY_VAL = 8'b0010_1101;"
+   ],
+   "run": "2026-12-08_write_mutants_3"
+  },
+  {
+   "key": 448,
+   "line": 165,
+   "category": "field",
+   "description": "CAPABILITY leaves out bit 2 (thresholds writable), though the keyed threshold bank at 0x50-0x5A accepts commits",
+   "reason": "A read of CAPABILITY (0x02) returns 0x39 instead of 0x3D, so a host would think the threshold bank is read-only.",
+   "before": [
+    "localparam logic [7:0] CAPABILITY_VAL = 8'b0011_1101;"
+   ],
+   "after": [
+    "localparam logic [7:0] CAPABILITY_VAL = 8'b0011_1001;"
+   ],
+   "run": "2026-12-08_write_mutants_3"
+  },
+  {
+   "key": 449,
+   "line": 780,
+   "category": "missing_case",
+   "description": "MAX_ON is counted as an S_OFF-only register in the change test, so changing the duty ceiling outside S_OFF rejects the whole threshold transaction",
+   "reason": "With the key armed and sup_state in S_SS/S_RUN/S_HICCUP, a validated write of a MAX_ON value different from max_on_limit sets write_rejected (STATUS bit 7), and MAX_ON plus every other threshold in that transaction stay uncommitted. The header says MAX_ON may change live.",
+   "before": [
+    "    off_change = (temp_dirty[7] && (temp_cyc_step    != 8'(cycles_per_step)))"
+   ],
+   "after": [
+    "    off_change = (temp_dirty[7] && (temp_cyc_step    != 8'(cycles_per_step)))",
+    "              || (temp_dirty[3] && (temp_max_on      != 8'(max_on_limit)))"
+   ],
+   "run": "2026-12-08_write_mutants_3"
+  },
+  {
+   "key": 450,
+   "line": 780,
+   "category": "missing_case",
+   "description": "MAX_STRIKES is counted as an S_OFF-only register in the change test, so changing the strike limit outside S_OFF rejects the whole threshold transaction",
+   "reason": "Outside S_OFF, an unlocked, CRC-valid write of a new MAX_STRIKES value is refused. write_rejected is set and the max_strikes output and the other thresholds in that frame keep their old values, though the strike limit is safe to change live.",
+   "before": [
+    "    off_change = (temp_dirty[7] && (temp_cyc_step    != 8'(cycles_per_step)))"
+   ],
+   "after": [
+    "    off_change = (temp_dirty[7] && (temp_cyc_step    != 8'(cycles_per_step)))",
+    "              || (temp_dirty[2] && (temp_max_strk    != 8'(max_strikes)))"
+   ],
+   "run": "2026-12-08_write_mutants_3"
+  },
+  {
+   "key": 451,
+   "line": 293,
+   "category": "wrong_event",
+   "description": "The millisecond snapshot is taken only when a read transaction starts inside the timestamp range 0x18-0x1A, not at the start of any read",
+   "reason": "A read sweep that starts below 0x18 (for example at STATUS 0x10) and runs through TIME_0..TIME_2 returns the stale snapshot from an earlier read instead of the time at the start of this transaction.",
+   "before": [
+    "    else if (rd_first) timestamp_snap <= timestamp_ms;"
+   ],
+   "after": [
+    "    else if (rd_first && (addr >= ADDR_TIME_0) && (addr <= ADDR_TIME_2)) timestamp_snap <= timestamp_ms;"
+   ],
+   "run": "2026-12-08_write_mutants_3"
   }
  ],
  "unit": "reg_file",
  "file": "rtl-systemverilog/telemetry/reg_file.sv",
- "last_key": 444
+ "last_key": 451
 }
