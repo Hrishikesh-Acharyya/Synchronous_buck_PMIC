@@ -1,0 +1,53 @@
+[
+ {
+  "proposal": {
+   "line": 293,
+   "before": [
+    "    else if (rd_first) timestamp_snap <= timestamp_ms;"
+   ],
+   "after": [
+    "    else if (rd_first) timestamp_snap[15:0] <= timestamp_ms[15:0];"
+   ],
+   "category": "missing_case",
+   "description": "The read-start snapshot refreshes only the low two bytes of the millisecond counter, so the snapshot's top byte (TIME_2) is never updated after reset",
+   "reason": "Once timestamp_ms passes 0xFFFF, a read sweep that reaches TIME_2 (0x1A) as a non-first byte returns the stale top byte (0 from reset), not the counter's real top byte. A read that starts at 0x1A still returns the live counter through the first-byte bypass."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.293.AIM.479"
+ },
+ {
+  "proposal": {
+   "line": 951,
+   "before": [
+    "        ADDR_DISABLE_KEY : disable_armed <= (wdata == DISABLE_KEY_ID);"
+   ],
+   "after": [
+    "        ADDR_DISABLE_KEY : disable_armed <= (wdata == DISABLE_KEY_ID) || (wdata == WRITE_ACCESS_KEY_ID);"
+   ],
+   "category": "missing_case",
+   "description": "DISABLE_KEY accepts either magic byte, so writing the threshold unlock value 0xA7 there also arms the host disable",
+   "reason": "Write 0xA7 to DISABLE_KEY and then 0x00 to CONTROL in one validated transaction: spi_enable drops, and the DISABLE_KEY and STATUS[6] readbacks show the disable armed. In the original, 0xA7 at that address leaves it disarmed and the disable is ignored."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.951.AIM.480"
+ },
+ {
+  "proposal": {
+   "line": 952,
+   "before": [
+    "        ADDR_WRITE_KEY : unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID);"
+   ],
+   "after": [
+    "        ADDR_WRITE_KEY : unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID) || (wdata == DISABLE_KEY_ID);"
+   ],
+   "category": "missing_case",
+   "description": "WRITE_KEY accepts either magic byte, so writing the disable key value 0xD1 there also unlocks the threshold bank",
+   "reason": "Write 0xD1 to WRITE_KEY and then a new TRIP_RUN in one validated transaction: the new value commits and write_rejected stays clear. In the original the transaction is rejected, STATUS[7] is set and trip_run does not change."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.952.AIM.481"
+ }
+]

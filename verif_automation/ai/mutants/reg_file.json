@@ -7449,9 +7449,107 @@
     "    ADDR_HICCUP_2     : rdata = 8'(hiccup_base[HICCUP_BASE_W-1:16]) << (24 - HICCUP_BASE_W);"
    ],
    "run": "2026-12-08_write_mutants_6"
+  },
+  {
+   "key": 479,
+   "line": 293,
+   "category": "missing_case",
+   "description": "The read-start snapshot refreshes only the low two bytes of the millisecond counter, so the snapshot's top byte (TIME_2) is never updated after reset",
+   "reason": "Once timestamp_ms passes 0xFFFF, a read sweep that reaches TIME_2 (0x1A) as a non-first byte returns the stale top byte (0 from reset), not the counter's real top byte. A read that starts at 0x1A still returns the live counter through the first-byte bypass.",
+   "before": [
+    "    else if (rd_first) timestamp_snap <= timestamp_ms;"
+   ],
+   "after": [
+    "    else if (rd_first) timestamp_snap[15:0] <= timestamp_ms[15:0];"
+   ],
+   "run": "2026-12-08_write_mutants_7"
+  },
+  {
+   "key": 480,
+   "line": 951,
+   "category": "missing_case",
+   "description": "DISABLE_KEY accepts either magic byte, so writing the threshold unlock value 0xA7 there also arms the host disable",
+   "reason": "Write 0xA7 to DISABLE_KEY and then 0x00 to CONTROL in one validated transaction: spi_enable drops, and the DISABLE_KEY and STATUS[6] readbacks show the disable armed. In the original, 0xA7 at that address leaves it disarmed and the disable is ignored.",
+   "before": [
+    "        ADDR_DISABLE_KEY : disable_armed <= (wdata == DISABLE_KEY_ID);"
+   ],
+   "after": [
+    "        ADDR_DISABLE_KEY : disable_armed <= (wdata == DISABLE_KEY_ID) || (wdata == WRITE_ACCESS_KEY_ID);"
+   ],
+   "run": "2026-12-08_write_mutants_7"
+  },
+  {
+   "key": 481,
+   "line": 952,
+   "category": "missing_case",
+   "description": "WRITE_KEY accepts either magic byte, so writing the disable key value 0xD1 there also unlocks the threshold bank",
+   "reason": "Write 0xD1 to WRITE_KEY and then a new TRIP_RUN in one validated transaction: the new value commits and write_rejected stays clear. In the original the transaction is rejected, STATUS[7] is set and trip_run does not change.",
+   "before": [
+    "        ADDR_WRITE_KEY : unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID);"
+   ],
+   "after": [
+    "        ADDR_WRITE_KEY : unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID) || (wdata == DISABLE_KEY_ID);"
+   ],
+   "run": "2026-12-08_write_mutants_7"
+  },
+  {
+   "key": 482,
+   "line": 871,
+   "category": "other",
+   "description": "The 'DOWNWARD ONLY' rule for MAX_ON is misread as 'may only lower the present limit': an accepted MAX_ON write that would raise max_on_limit is silently dropped",
+   "reason": "After the host lowers MAX_ON, a later keyed, CRC-valid write raising it back toward the default is accepted (write_rejected cleared) but max_on_limit and the MAX_ON readback keep the lower value.",
+   "before": [
+    "          if (temp_dirty[3]) max_on_limit     <= clamp_max_on     (temp_max_on);"
+   ],
+   "after": [
+    "          if (temp_dirty[3] && (clamp_max_on(temp_max_on) <= max_on_limit)) max_on_limit <= clamp_max_on     (temp_max_on);"
+   ],
+   "run": "2026-12-08_write_mutants_7"
+  },
+  {
+   "key": 483,
+   "line": 870,
+   "category": "other",
+   "description": "The 'DOWNWARD ONLY' clamp rule for MAX_STRIKES is misread as 'the strike limit may only be lowered': an accepted write raising max_strikes is dropped",
+   "reason": "Once the strike limit is lowered (e.g. to 1), a valid keyed write restoring a higher limit leaves max_strikes and its readback unchanged while write_rejected reports success.",
+   "before": [
+    "          if (temp_dirty[2]) max_strikes      <= clamp_max_strikes(temp_max_strk);"
+   ],
+   "after": [
+    "          if (temp_dirty[2] && (clamp_max_strikes(temp_max_strk) <= max_strikes)) max_strikes <= clamp_max_strikes(temp_max_strk);"
+   ],
+   "run": "2026-12-08_write_mutants_7"
+  },
+  {
+   "key": 484,
+   "line": 985,
+   "category": "missing_case",
+   "description": "SCRATCH is treated as part of the locked bank: a validated SCRATCH write commits only if the threshold unlock key is armed",
+   "reason": "A CRC-valid SCRATCH write without WRITE_KEY in the same transaction leaves scratch_r unchanged, so the SCRATCH readback test of bus integrity fails although the header says SCRATCH needs no key.",
+   "before": [
+    "        if (scratch_pending) scratch_r  <= scratch_temp;"
+   ],
+   "after": [
+    "        if (scratch_pending && unlock_armed) scratch_r  <= scratch_temp;"
+   ],
+   "run": "2026-12-08_write_mutants_7"
+  },
+  {
+   "key": 485,
+   "line": 854,
+   "category": "missing_case",
+   "description": "A SCRATCH-only validated transaction is evaluated as a threshold transaction, so it sets or clears write_rejected",
+   "reason": "A CRC-valid SCRATCH heartbeat without the unlock key sets STATUS bit 7 (write_rejected) though no threshold was written; with the key armed it would clear a pending rejection the host has not read.",
+   "before": [
+    "  else if (integrity_OK && |temp_dirty) begin"
+   ],
+   "after": [
+    "  else if (integrity_OK && (|temp_dirty || scratch_pending)) begin"
+   ],
+   "run": "2026-12-08_write_mutants_7"
   }
  ],
  "unit": "reg_file",
  "file": "rtl-systemverilog/telemetry/reg_file.sv",
- "last_key": 478
+ "last_key": 485
 }
