@@ -1,0 +1,53 @@
+[
+ {
+  "proposal": {
+   "line": 956,
+   "before": [
+    "          if(wdata[0]) begin"
+   ],
+   "after": [
+    "          if(wdata[5]) begin"
+   ],
+   "category": "field",
+   "description": "The CONTROL write decodes the enable request from bit 5, where STATUS reports spi_enable, instead of from CONTROL bit 0",
+   "reason": "After a keyed disable, the host writes 0x01 to CONTROL to re-enable. With this fault spi_enable stays low, and the write is taken as a disable attempt. Writing a value with bit 5 set, such as 0x20, enables the converter instead."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.956.AIM.505"
+ },
+ {
+  "proposal": {
+   "line": 571,
+   "before": [
+    "    ADDR_DISABLE_KEY :  rdata = {7'b0, disable_armed};"
+   ],
+   "after": [
+    "    ADDR_DISABLE_KEY :  rdata = {1'b0, disable_armed, 6'b0};"
+   ],
+   "category": "field",
+   "description": "The DISABLE_KEY readback puts the armed flag in bit 6, its STATUS position, instead of in bit 0 as WRITE_KEY does",
+   "reason": "A read of 0x40 while the host disable is armed returns 0x40 instead of 0x01. A host that checks bit 0 sees the disable as never armed."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.571.AIM.506"
+ },
+ {
+  "proposal": {
+   "line": 662,
+   "before": [
+    "          temp_max_strk <= wdata;"
+   ],
+   "after": [
+    "          temp_max_strk <= {6'b0, wdata[1:0]};"
+   ],
+   "category": "boundary",
+   "description": "A MAX_STRIKES write is staged with only its low STRIKE_W bits, so an over-range limit wraps before the downward-only clamp sees it",
+   "reason": "After an accepted MAX_STRIKES write of 4, 5 or 7, max_strikes and its readback should saturate to 3. With this fault they hold 1, 1 and 3, the wrapped value: a write meant to keep the maximum strike limit leaves the converter latching off after a single strike."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.662.AIM.507"
+ }
+]

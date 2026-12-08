@@ -7836,9 +7836,82 @@
     "always_comb clean_any  = temp_dirty[10] | temp_dirty[8];"
    ],
    "run": "2026-12-08_write_mutants_10"
+  },
+  {
+   "key": 505,
+   "line": 956,
+   "category": "field",
+   "description": "The CONTROL write decodes the enable request from bit 5, where STATUS reports spi_enable, instead of from CONTROL bit 0",
+   "reason": "After a keyed disable, the host writes 0x01 to CONTROL to re-enable. With this fault spi_enable stays low, and the write is taken as a disable attempt. Writing a value with bit 5 set, such as 0x20, enables the converter instead.",
+   "before": [
+    "          if(wdata[0]) begin"
+   ],
+   "after": [
+    "          if(wdata[5]) begin"
+   ],
+   "run": "2026-12-08_write_mutants_11"
+  },
+  {
+   "key": 506,
+   "line": 571,
+   "category": "field",
+   "description": "The DISABLE_KEY readback puts the armed flag in bit 6, its STATUS position, instead of in bit 0 as WRITE_KEY does",
+   "reason": "A read of 0x40 while the host disable is armed returns 0x40 instead of 0x01. A host that checks bit 0 sees the disable as never armed.",
+   "before": [
+    "    ADDR_DISABLE_KEY :  rdata = {7'b0, disable_armed};"
+   ],
+   "after": [
+    "    ADDR_DISABLE_KEY :  rdata = {1'b0, disable_armed, 6'b0};"
+   ],
+   "run": "2026-12-08_write_mutants_11"
+  },
+  {
+   "key": 507,
+   "line": 662,
+   "category": "boundary",
+   "description": "A MAX_STRIKES write is staged with only its low STRIKE_W bits, so an over-range limit wraps before the downward-only clamp sees it",
+   "reason": "After an accepted MAX_STRIKES write of 4, 5 or 7, max_strikes and its readback should saturate to 3. With this fault they hold 1, 1 and 3, the wrapped value: a write meant to keep the maximum strike limit leaves the converter latching off after a single strike.",
+   "before": [
+    "          temp_max_strk <= wdata;"
+   ],
+   "after": [
+    "          temp_max_strk <= {6'b0, wdata[1:0]};"
+   ],
+   "run": "2026-12-08_write_mutants_11"
+  },
+  {
+   "key": 508,
+   "line": 260,
+   "category": "wrong_event",
+   "description": "A rise of the physical enable switch also pulses fault_reg_read_done, as if a physical re-enable began a new fault episode, so the fault record is cleared without the host reading it",
+   "reason": "A rising edge on en_switch now pulses the fault_reg_read_done port even when no read has happened. The fault record (cause and timestamp at 0x1D-0x20) is then destroyed before the host has read it.",
+   "before": [
+    "  fault_reg_read_done = rd_byte_done && (addr == ADDR_FTIME_2);"
+   ],
+   "after": [
+    "  fault_reg_read_done = (rd_byte_done && (addr == ADDR_FTIME_2)) || en_switch_rise;"
+   ],
+   "run": "2026-12-08_write_mutants_11"
+  },
+  {
+   "key": 509,
+   "line": 368,
+   "category": "reset_init",
+   "description": "The bus error counter is cleared by a rise of the physical enable switch, as if a physical re-enable were a recovery reset, though only rst_n may clear it",
+   "reason": "After some failed write transactions, toggling the enable switch makes BUS_ERR_L/BUS_ERR_H (0x1B/0x1C) read back zero instead of the count so far. A host that takes differences between reads then sees an error history that has disappeared.",
+   "before": [
+    "    if(!rst_n)                   bus_err_count <= '0;",
+    "    else if (txn_abort && !(&bus_err_count)) bus_err_count <= bus_err_count + 1'b1;"
+   ],
+   "after": [
+    "    if(!rst_n)                   bus_err_count <= '0;",
+    "    else if (en_switch_rise)     bus_err_count <= '0;",
+    "    else if (txn_abort && !(&bus_err_count)) bus_err_count <= bus_err_count + 1'b1;"
+   ],
+   "run": "2026-12-08_write_mutants_11"
   }
  ],
  "unit": "reg_file",
  "file": "rtl-systemverilog/telemetry/reg_file.sv",
- "last_key": 504
+ "last_key": 509
 }

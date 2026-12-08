@@ -7,8 +7,8 @@
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | mechanical | 1174 | 854 | 229 | 11 | 0 | 80 | 0 | 0 | 93.2% |
-| AI-written | 504 | 487 | 0 | 0 | 0 | 17 | 0 | 0 | 96.6% |
-| all | 1678 | 1341 | 229 | 11 | 0 | 97 | 0 | 0 | 94.2% |
+| AI-written | 509 | 487 | 0 | 0 | 0 | 17 | 0 | 5 | 96.6% |
+| all | 1683 | 1341 | 229 | 11 | 0 | 97 | 0 | 5 | 94.2% |
 
 Survivors: 97 - 89 decided equivalent, 5 accepted, 3 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 99.8%.
 
@@ -964,10 +964,11 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 234 | 2026-12-08 06:24 | 8ac3cd8 | designer's decision: gap | reg_file.743.AIM.503, reg_file.745.AIM.504 - Real behavioural differences judged plausible, high confidence: a keyed transaction writing only the middle byte of hiccup_base or clean_run_target would not be seen as touching it. A directed test writing each middle byte alone, and a checker, are still to be written. |
 | 235 | 2026-12-08 06:29 | 413a233 | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-08_062432_close_gaps: 1 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-08_close_gaps_4` |
 | 236 | 2026-12-08 06:33 | 413a233 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-08_062432_close_gaps: killed none; still alive reg_file.743.AIM.503, reg_file.745.AIM.504 |
+| 237 | 2026-12-08 06:39 | ba46eb6 | AI wrote mutants (claude-opus-5-5) | asked 40, proposed 5, accepted 5, rejected 0; `ai_runs/2026-12-08_write_mutants_11` |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
-## AI-written mutants (504)
+## AI-written mutants (509)
 
 | Key | Step | Category | The fault | Now | Killed by |
 |---:|---:|---|---|---|---|
@@ -1475,6 +1476,11 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 502 | 231 | reset_init | write_rejected is cleared when the bus-silence watchdog releases the veto, though only an accepted threshold commit may clear it | killed | a_write_rejected_only_at_threshold_commit, random_walk, reset_mid_transaction_reg_file +2 |
 | 503 | 231 | missing_case | hiccup_any leaves out the middle byte (HICCUP_1), so a transaction that writes only HICCUP_1 is not seen as touching hiccup_base | survived |  |
 | 504 | 231 | missing_case | clean_any leaves out the middle byte (CLEAN_RUN_1), so a transaction that writes only CLEAN_RUN_1 is not seen as touching clean_run_target | survived |  |
+| 505 | 237 | field | The CONTROL write decodes the enable request from bit 5, where STATUS reports spi_enable, instead of from CONTROL bit 0 | not run |  |
+| 506 | 237 | field | The DISABLE_KEY readback puts the armed flag in bit 6, its STATUS position, instead of in bit 0 as WRITE_KEY does | not run |  |
+| 507 | 237 | boundary | A MAX_STRIKES write is staged with only its low STRIKE_W bits, so an over-range limit wraps before the downward-only clamp sees it | not run |  |
+| 508 | 237 | wrong_event | A rise of the physical enable switch also pulses fault_reg_read_done, as if a physical re-enable began a new fault episode, so the fault record is cleared without the host reading it | not run |  |
+| 509 | 237 | reset_init | The bus error counter is cleared by a rise of the physical enable switch, as if a physical re-enable were a recovery reset, though only rst_n may clear it | not run |  |
 
 Rejected by the gate in step 1 (3):
 
@@ -1652,6 +1658,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.260.AIM.316` | The fault record is not cleared when 0x20 is the first byte of its read transaction, so a one-byte read of 0x20 alone no longer clears it | 35:survived |  |
 | `reg_file.260.AIM.371` | The fault-record clear fires on a read byte at any address from 0x20 upward, not only on the top byte of the record | 168:killed | a_fault_clear_exact, thresholds_reset_defaults, scratch_through_model +6 |
 | `reg_file.260.AIM.440` | The fault-record clear fires only when a fault cause is logged, though the header says any read covering 0x20 clears the record | 198:killed | a_fault_clear_exact, a_fault_clear_on_first_byte, scratch_through_model, threshold_writes_through_model +6 |
+| `reg_file.260.AIM.508` | A rise of the physical enable switch also pulses fault_reg_read_done, as if a physical re-enable began a new fault episode, so the fault record is cleared without the host reading it | not run |  |
 | `reg_file.260.AIM.81` | The fault record is cleared when its first byte (cause) leaves, not when the top timestamp byte leaves | 35:killed | a_fault_clear_exact, scratch_through_model, threshold_writes_through_model +6 |
 | `reg_file.260.CTD.1` | drop the term 'rd_byte_done' | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.260.CTD.2` | drop the term '(addr == ADDR_FTIME_2)' | 35:killed | a_fault_clear_exact, read_identity_register, write_scratch_read_back +6 |
@@ -1747,6 +1754,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.368.CST.1` | '0 -> '1 | 35:killed | a_reset_values, idle_bus_after_reset, read_identity_register +6 |
 | `reg_file.368.SDL.1` | delete 'bus_err_count <= '0;' | 35:killed | a_reset_values, thresholds_reset_defaults, scratch_through_model +6 |
 | `reg_file.368.UOD.1` | drop the '!' before rst_n | 35:killed | a_bus_err_counts_one, bad_crc_write_rejected, scratch_through_model +6 |
+| `reg_file.369.AIM.509` | The bus error counter is cleared by a rise of the physical enable switch, as if a physical re-enable were a recovery reset, though only rst_n may clear it | not run |  |
 | `reg_file.369.AIM.163` | bus_err_count also counts a CRC-valid transaction whose threshold writes were rejected, not only aborted transactions | 35:killed | a_bus_err_moves_only_on_abort, threshold_writes_through_model, bank_writeback_while_running +2 |
 | `reg_file.369.AIM.218` | bus_err_count saturation tested on the low 15 bits, so it freezes at 0x7FFF | 35:survived 101:killed | a_bus_err_counts_one, bus_error_counter_full_range |
 | `reg_file.369.AIM.271` | bus_err_count is cleared when its high byte is read, though only rst_n may clear it | 35:killed | a_bus_err_moves_only_on_abort, bad_crc_write_rejected, scratch_through_model +6 |
@@ -2220,6 +2228,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.570.VNG.1` | rdata inverted (was '{7'b0, unlock_armed}') | 35:killed | random_walk |
 | `reg_file.571.AIM.311` | DISABLE_KEY readback also reports set when only the threshold unlock is armed | 35:survived 69:killed | a_key_readbacks, key_and_control_flags_third_pass, key_registers_read_with_write_key_armed |
 | `reg_file.571.AIM.413` | The DISABLE_KEY readback echoes the magic key byte when armed instead of reporting the armed flag in bit 0 | 182:survived |  |
+| `reg_file.571.AIM.506` | The DISABLE_KEY readback puts the armed flag in bit 6, its STATUS position, instead of in bit 0 as WRITE_KEY does | not run |  |
 | `reg_file.571.CCS.1` | swap '7'b0' and 'disable_armed' | 35:survived |  |
 | `reg_file.571.CID.1` | delete the case item 'ADDR_DISABLE_KEY': it takes the default branch | 35:survived |  |
 | `reg_file.571.CIS.1` | case labels ADDR_DISABLE_KEY and ADDR_TRIP_RUN swapped | 35:killed | thresholds_reset_defaults, scratch_through_model +6 |
@@ -2434,6 +2443,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.660.CID.1` | delete the case item 'ADDR_MAX_STRIKES': it takes the default branch | 35:killed | threshold_writes_through_model, random_walk |
 | `reg_file.660.CIS.1` | case labels ADDR_MAX_STRIKES and ADDR_MAX_ON swapped | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.662.AIM.175` | MAX_STRIKES and MAX_ON writes are staged into each other's temp register while their dirty bits stay put | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
+| `reg_file.662.AIM.507` | A MAX_STRIKES write is staged with only its low STRIKE_W bits, so an over-range limit wraps before the downward-only clamp sees it | not run |  |
 | `reg_file.662.SDL.1` | delete 'temp_max_strk <= wdata;' | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.662.SIB.1` | assigns to temp_max_on instead of temp_max_strk | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.662.STK.1` | temp_max_strk stuck at all-zeros (was 'wdata') | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
@@ -3084,6 +3094,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.956.AIM.27` | A CONTROL write clearing bit 0 without an armed disable is treated as an enable request | 35:killed | random_walk |
 | `reg_file.956.AIM.375` | A CONTROL write counts as an enable only when the byte is exactly 0x01, not whenever bit 0 is set | 168:killed | a_control_enable_write_pends, random_walk, control_value_bits +1 |
 | `reg_file.956.AIM.446` | A CONTROL enable write is honoured only when the disable key is armed, so enabling is keyed like disabling instead of taking one write | 206:killed | a_control_enable_write_pends, control_writes_through_model, random_walk +6 |
+| `reg_file.956.AIM.505` | The CONTROL write decodes the enable request from bit 5, where STATUS reports spi_enable, instead of from CONTROL bit 0 | not run |  |
 | `reg_file.956.AIM.82` | A CONTROL write is treated as an enable request for any non-zero value, not only when bit 0 is set | 35:survived 137:killed | a_control_clear_bit_ignored_without_key, a_control_disable_write_keyed, random_walk, control_value_bits |
 | `reg_file.956.BDL.1` | empty the 3-statement body of the if at line 956 | 35:killed | control_writes_through_model, random_walk |
 | `reg_file.956.BSL.1` | wdata[0] -> [1] | 35:killed | a_pending_disable_needs_key, control_writes_through_model, random_walk |
