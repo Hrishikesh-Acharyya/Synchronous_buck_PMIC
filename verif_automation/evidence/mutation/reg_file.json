@@ -4736,6 +4736,25 @@
     "claude-opus-5-5"
    ],
    "run_record": "ai_runs/2026-12-08_write_mutants_16"
+  },
+  {
+   "n": 256,
+   "kind": "mutation",
+   "date": "2026-12-08",
+   "time": "09:14",
+   "commit": "f9b2ba0",
+   "uncommitted": false,
+   "scope": "ids reg_file.967.AIM.528,reg_file.1005.AIM.529,reg_file.648.AIM.530,reg_file.655.AIM.531",
+   "mutants": 4,
+   "counts": {
+    "killed": 4
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_host_if": 230.8918011188507
+   }
   }
  ],
  "mutants": {
@@ -55770,7 +55789,30 @@
    "written_in": 253
   },
   "AIM.528": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 256,
+     "status": "killed",
+     "detail": "assertion a_control_disable_write_keyed +1, test random_walk +9",
+     "killed_by": {
+      "assertions": [
+       "a_control_disable_write_keyed",
+       "a_honoured_disable_replaces_enable"
+      ],
+      "tests": [
+       "random_walk",
+       "watchdog_expires_with_disable_pending",
+       "watchdog_expires_on_disable_commit_clock",
+       "arm_timer_under_veto_and_other_writes",
+       "keyed_disable_after_pending_control",
+       "control_value_bits",
+       "control_writes_order_in_one_transaction",
+       "control_disable_apart_from_commit"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.967.AIM.528",
@@ -55784,21 +55826,64 @@
    "written_in": 255
   },
   "AIM.529": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 256,
+     "status": "killed",
+     "detail": "assertion a_watchdog_restores +5, test watchdog_through_model +13",
+     "killed_by": {
+      "assertions": [
+       "a_watchdog_restores",
+       "a_wd_release_keeps_pending_state",
+       "a_no_state_survives_transaction",
+       "a_watchdog_restores_on_write_clock",
+       "a_watchdog_restores_key_armed",
+       "a_watchdog_restores_on_abort_clock"
+      ],
+      "tests": [
+       "watchdog_through_model",
+       "random_walk",
+       "reset_mid_transaction_reg_file",
+       "reset_with_enable_pending_and_write_key",
+       "watchdog_proof_of_life_rejected_writes",
+       "watchdog_aborts_are_not_proof_of_life",
+       "watchdog_expires_on_write_clock",
+       "watchdog_expires_with_enable_pending"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.1005.AIM.529",
    "operator": "AIM",
-   "line": 1003,
+   "line": 1005,
    "description": "The bus-silence watchdog release goes through the deferred CONTROL path (en_pending) like a host enable, so it takes effect only at the next CRC-validated write",
-   "before": "if (wd_expired) begin /  / spi_enable  <= 1'b1; / wd_restored <= 1'b1; /  / end",
-   "after": "if (wd_expired) begin /  / en_pending     <= 1'b1; / en_pending_val <= 1'b1; / wd_restored <= 1'b1; /  / end",
+   "before": "spi_enable  <= 1'b1;",
+   "after": "en_pending     <= 1'b1; / en_pending_val <= 1'b1;",
    "category": "sequencing",
    "reason": "Take a host that disables the converter and then goes silent for more than WD_TIMEOUT_MS. CONTROL bit 3 and bit 2 go high, but spi_enable stays 0 until some later integrity_OK, which never comes from a dead host. The converter is not re-enabled.",
    "written_in": 255
   },
   "AIM.530": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 256,
+     "status": "killed",
+     "detail": "assertion a_trip_run_clamped_full_width, test random_walk +1",
+     "killed_by": {
+      "assertions": [
+       "a_trip_run_clamped_full_width"
+      ],
+      "tests": [
+       "random_walk",
+       "clamp_over_range_low_bits_small"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.648.AIM.530",
@@ -55812,7 +55897,23 @@
    "written_in": 255
   },
   "AIM.531": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 256,
+     "status": "killed",
+     "detail": "assertion a_trip_ss_clamped_full_width, test random_walk +1",
+     "killed_by": {
+      "assertions": [
+       "a_trip_ss_clamped_full_width"
+      ],
+      "tests": [
+       "random_walk",
+       "clamp_over_range_low_bits_small"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.655.AIM.531",
