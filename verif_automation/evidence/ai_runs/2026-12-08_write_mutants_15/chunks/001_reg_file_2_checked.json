@@ -1,0 +1,56 @@
+[
+ {
+  "proposal": {
+   "line": 951,
+   "before": [
+    "        ADDR_DISABLE_KEY : disable_armed <= (wdata == DISABLE_KEY_ID);"
+   ],
+   "after": [
+    "        ADDR_DISABLE_KEY : begin",
+    "          disable_armed <= (wdata == DISABLE_KEY_ID);",
+    "          if (wdata == DISABLE_KEY_ID) en_pending <= 1'b1;",
+    "        end"
+   ],
+   "category": "wrong_event",
+   "description": "Writing the correct DISABLE_KEY queues a host disable itself, as if the key were the disable command, instead of only arming the next CONTROL write",
+   "reason": "A CRC-valid transaction that writes only 0xD1 to 0x40 (no CONTROL write) now commits a pending disable with en_pending_val low, so spi_enable drops and CONTROL bit 0 / STATUS bit 5 read 0. In the original design the arming lapses at the end of the transaction and the converter stays enabled."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.951.AIM.525"
+ },
+ {
+  "proposal": {
+   "line": 553,
+   "before": [
+    "    ADDR_FCOUNT_SS    :  rdata   = 8'(fault_count_ss);"
+   ],
+   "after": [
+    "    ADDR_FCOUNT_SS    :  rdata   = {fault_count_ss, 2'b00};"
+   ],
+   "category": "field",
+   "description": "The 6-bit soft-start fault count is returned left-justified in FCOUNT_SS bits [7:2] instead of right-justified in bits [5:0]",
+   "reason": "A read of 0x16 with any non-zero fault_count_ss returns four times the count (e.g. one soft-start fault reads 0x04), so the host misreads the soft-start fault tally."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.553.AIM.526"
+ },
+ {
+  "proposal": {
+   "line": 578,
+   "before": [
+    "    ADDR_TRIP_RUN     : rdata = 8'(trip_run);"
+   ],
+   "after": [
+    "    ADDR_TRIP_RUN     : rdata = {trip_run, 2'b00};"
+   ],
+   "category": "field",
+   "description": "The 6-bit committed TRIP_RUN threshold is read back left-justified in bits [7:2] instead of right-justified",
+   "reason": "A read of 0x50 after reset returns 0x30 instead of the default 12 (0x0C), and any committed run threshold reads four times too high. That also breaks the read-modify-write of the bank, because the value written back is no longer the live one."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.578.AIM.527"
+ }
+]
