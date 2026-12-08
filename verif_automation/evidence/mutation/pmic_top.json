@@ -1314,6 +1314,33 @@
    "baseline": {
     "tb_top_cocotb": 778.1275880336761
    }
+  },
+  {
+   "n": 70,
+   "kind": "closure",
+   "date": "2026-12-08",
+   "time": "07:06",
+   "commit": "8ad04a7",
+   "uncommitted": false,
+   "scratch_run": "2026-12-08_070236_close_gaps",
+   "groups": 6,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "written": 4,
+   "needs_stimulus": 2,
+   "gate_passed": false,
+   "problems": [
+    "3. out/tb_additions/test_pmic_top.py line 1174: `@cocotb.test(skip=not TELEMETRY)` - `skip=` is not allowed in added cocotb code (system modules, files, dynamic code, Force/Deposit/Release writes, expect_fail/skip/pass_test)",
+    "3. out/tb_additions/test_pmic_top.py line 1214: `@cocotb.test(skip=not TELEMETRY)` - `skip=` is not allowed in added cocotb code (system modules, files, dynamic code, Force/Deposit/Release writes, expect_fail/skip/pass_test)",
+    "3. out/tb_additions/test_pmic_top.py line 1266: `@cocotb.test(skip=not TELEMETRY)` - `skip=` is not allowed in added cocotb code (system modules, files, dynamic code, Force/Deposit/Release writes, expect_fail/skip/pass_test)",
+    "3. out/tb_additions/test_pmic_top.py line 1301: `@cocotb.test(skip=not TELEMETRY)` - `skip=` is not allowed in added cocotb code (system modules, files, dynamic code, Force/Deposit/Release writes, expect_fail/skip/pass_test)",
+    "3. out/tb_additions/test_pmic_top.py line 1175: test `reset_with_inputs_opposite` must be an async test that begins with `failures_before = await start_test(dut)` and ends with `await check_sva(dut, failures_before)`, like the existing tests",
+    "3. out/tb_additions/test_pmic_top.py line 1215: test `host_access_disabled_and_latched` must be an async test that begins with `failures_before = await start_test(dut)` and ends with `await check_sva(dut, failures_before)`, like the existing tests",
+    "3. out/tb_additions/test_pmic_top.py line 1267: test `burst_read_snapshot` must be an async test that begins with `failures_before = await start_test(dut)` and ends with `await check_sva(dut, failures_before)`, like the existing tests",
+    "3. out/tb_additions/test_pmic_top.py line 1302: test `status_in_hiccup_and_stopped` must be an async test that begins with `failures_before = await start_test(dut)` and ends with `await check_sva(dut, failures_before)`, like the existing tests"
+   ],
+   "run_record": "ai_runs/2026-12-08_close_gaps_5"
   }
  ],
  "mutants": {
