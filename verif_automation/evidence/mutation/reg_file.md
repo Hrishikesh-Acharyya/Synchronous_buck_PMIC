@@ -7,8 +7,8 @@
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | mechanical | 1174 | 854 | 229 | 11 | 0 | 80 | 0 | 0 | 93.2% |
-| AI-written | 485 | 470 | 0 | 0 | 0 | 15 | 0 | 0 | 96.9% |
-| all | 1659 | 1324 | 229 | 11 | 0 | 95 | 0 | 0 | 94.3% |
+| AI-written | 490 | 470 | 0 | 0 | 0 | 15 | 0 | 5 | 96.9% |
+| all | 1664 | 1324 | 229 | 11 | 0 | 95 | 0 | 5 | 94.3% |
 
 Survivors: 95 - 89 decided equivalent, 5 accepted, 1 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 99.9%.
 
@@ -934,10 +934,11 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 218 | 2026-12-08 04:22 | 58ca04f | gap mutants run against the new checkers (scratch) | scratch run 2026-12-08_041534_close_gaps: killed reg_file.951.AIM.480, reg_file.952.AIM.481; still alive none |
 | 219 | 2026-12-08 04:22 | 58ca04f + | designer promoted the new checkers | scratch run 2026-12-08_041534_close_gaps: tb/telemetry/host_if/test_host_if.py |
 | 220 | 2026-12-08 04:28 | 58ca04f + | mutation run - ids reg_file.951.AIM.480,reg_file.952.AIM.481 | 2 mutants: 2 killed; score 100.0% |
+| 221 | 2026-12-08 04:33 | d5d75e5 | AI wrote mutants (claude-opus-5-5) | asked 40, proposed 5, accepted 5, rejected 0; `ai_runs/2026-12-08_write_mutants_8` |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
-## AI-written mutants (485)
+## AI-written mutants (490)
 
 | Key | Step | Category | The fault | Now | Killed by |
 |---:|---:|---|---|---|---|
@@ -1426,6 +1427,11 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 483 | 213 | other | The 'DOWNWARD ONLY' clamp rule for MAX_STRIKES is misread as 'the strike limit may only be lowered': an accepted write raising max_strikes is dropped | killed | threshold_writes_through_model, random_walk +2 |
 | 484 | 213 | missing_case | SCRATCH is treated as part of the locked bank: a validated SCRATCH write commits only if the threshold unlock key is armed | killed | a_scratch_commits_latest, write_scratch_read_back, bad_crc_write_rejected +6 |
 | 485 | 213 | missing_case | A SCRATCH-only validated transaction is evaluated as a threshold transaction, so it sets or clears write_rejected | killed | a_write_rejected_only_at_threshold_commit, write_scratch_read_back, bad_crc_write_rejected +6 |
+| 486 | 221 | field | FAULT_FLAGS bit 1 reports otp_state inverted, as if the over-temperature input were an active-low OT_N pin | not run |  |
+| 487 | 221 | field | STATUS bit 3 reports the SCR latch state inverted, as if latch_state were an active-low latch-ok signal | not run |  |
+| 488 | 221 | field | STATUS bit 7 ORs in the live threshold_reject verdict instead of reporting only the flag latched at the last threshold commit | not run |  |
+| 489 | 221 | missing_case | An unarmed CONTROL write with bit 0 clear is not fully ignored: it overwrites the pending intent value with 'disable', so an enable already pending in the transaction becomes an unkeyed disable | not run |  |
+| 490 | 221 | field | The CLEAN_RUN_2 readback returns the top bits of clean_run_target left-justified in the byte instead of right-justified, so it no longer matches the little-endian write layout | not run |  |
 
 Rejected by the gate in step 1 (3):
 
@@ -1941,6 +1947,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.533.VNG.1` | rdata inverted (was 'scratch_r') | 35:killed | write_scratch_read_back, bad_crc_write_rejected +1 |
 | `reg_file.540.AIM.233` | STATUS bits 7 and 4 carry en_switch and write_rejected in swapped positions (non-adjacent pair) | 35:killed | threshold_writes_through_model, bank_writeback_while_running +3 |
 | `reg_file.540.AIM.366` | STATUS bits 7 and 5 carry write_rejected and spi_enable in swapped positions (non-adjacent pair) | 35:killed | scratch_through_model, threshold_writes_through_model +6 |
+| `reg_file.540.AIM.488` | STATUS bit 7 ORs in the live threshold_reject verdict instead of reporting only the flag latched at the last threshold commit | not run |  |
 | `reg_file.540.CCS.1` | swap 'write_rejected' and 'disable_armed' | 35:killed | threshold_writes_through_model, bank_writeback_while_running +2 |
 | `reg_file.540.CID.1` | delete the case item 'ADDR_STATUS': it takes the default branch | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.540.CIS.1` | case labels ADDR_STATUS and ADDR_FAULT_FLAGS swapped | 35:killed | scratch_through_model, threshold_writes_through_model +6 |
@@ -1961,6 +1968,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.543.AIM.128` | STATUS bits 4 and 3 carry latch_state and en_switch in swapped positions | 35:killed | telemetry_through_model, random_walk |
 | `reg_file.543.SIB.1` | en_switch -> en_pending | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.544.AIM.4` | STATUS bits 3 and 2 carry pgood and latch_state in swapped positions | 35:killed | telemetry_through_model, random_walk |
+| `reg_file.544.AIM.487` | STATUS bit 3 reports the SCR latch state inverted, as if latch_state were an active-low latch-ok signal | not run |  |
 | `reg_file.544.SIB.1` | latch_state -> cp_state | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.544.SIB.2` | latch_state -> otp_state | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.545.AIM.166` | STATUS bit 2 carries sup_state[1] and bit 1 carries pgood, swapped | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
@@ -1971,6 +1979,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.548.AIM.424` | FAULT_FLAGS packs cp/otp/uvlo into bits [7:5] instead of bits [2:0], with the zero padding at the bottom | 192:killed | telemetry_through_model, random_walk |
 | `reg_file.548.AIM.445` | FAULT_FLAGS also reports the SCR latch_state in bit 3, as if the latch were one of the fault flag sources, though latch_state belongs in STATUS only | 206:killed | telemetry_through_model, random_walk |
 | `reg_file.548.AIM.461` | FAULT_FLAGS bit 0 reports uvlo_state inverted, as if the input meant 'supply above UVLO' rather than 'undervoltage' | 208:killed | scratch_through_model, threshold_writes_through_model +6 |
+| `reg_file.548.AIM.486` | FAULT_FLAGS bit 1 reports otp_state inverted, as if the over-temperature input were an active-low OT_N pin | not run |  |
 | `reg_file.548.AIM.64` | FAULT_FLAGS bits 2 and 1 carry otp_state and cp_state in swapped positions | 35:killed | telemetry_through_model, random_walk |
 | `reg_file.548.AIM.99` | FAULT_FLAGS bits 2 and 0 carry uvlo_state and cp_state in swapped positions | 35:killed | random_walk |
 | `reg_file.548.CCS.1` | swap '5'b0' and 'cp_state' | 35:killed | telemetry_through_model |
@@ -2263,6 +2272,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.587.STK.1` | rdata stuck at all-zeros (was 'clean_run_target[15:8]') | 35:killed | thresholds_reset_defaults, scratch_through_model +6 |
 | `reg_file.587.STK.2` | rdata stuck at all-ones (was 'clean_run_target[15:8]') | 35:killed | thresholds_reset_defaults, scratch_through_model +6 |
 | `reg_file.587.VNG.1` | rdata inverted (was 'clean_run_target[15:8]') | 35:killed | thresholds_reset_defaults, scratch_through_model +6 |
+| `reg_file.588.AIM.490` | The CLEAN_RUN_2 readback returns the top bits of clean_run_target left-justified in the byte instead of right-justified, so it no longer matches the little-endian write layout | not run |  |
 | `reg_file.588.CID.1` | delete the case item 'ADDR_CLEAN_RUN_2': it takes the default branch | 35:killed | thresholds_reset_defaults, scratch_through_model +6 |
 | `reg_file.588.SDL.1` | delete 'rdata = 8'(clean_run_target[CLEAN_RUN_W-1:16]);' | 35:killed | thresholds_reset_defaults, scratch_through_model +6 |
 | `reg_file.588.STK.1` | rdata stuck at all-zeros (was '8'(clean_run_target[CLEAN_RUN_W-1:16])') | 35:killed | thresholds_reset_defaults, scratch_through_model +6 |
@@ -3060,6 +3070,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.968.CST.1` | 1'b0 -> 1'b1 | 35:survived 145:killed 146:killed | a_control_write_spends_disable_key, a_honoured_disable_keeps_write_key_and_timer, control_writes_through_model, watchdog_through_model +7 |
 | `reg_file.968.SDL.1` | delete 'disable_armed <= 1'b0;' | 35:survived 145:killed 146:killed | a_control_write_spends_disable_key, a_honoured_disable_keeps_write_key_and_timer, control_writes_through_model, watchdog_through_model +6 |
 | `reg_file.968.SIB.1` | assigns to unlock_armed instead of disable_armed | 35:survived 145:killed 146:killed | a_control_write_spends_disable_key, a_unlock_key_falls_known_ways, control_writes_through_model, watchdog_through_model +8 |
+| `reg_file.971.AIM.489` | An unarmed CONTROL write with bit 0 clear is not fully ignored: it overwrites the pending intent value with 'disable', so an enable already pending in the transaction becomes an unkeyed disable | not run |  |
 | `reg_file.971.AIM.164` | A CONTROL write with bit 0 clear and no disable armed cancels a pending enable instead of being silently ignored | 35:survived 145:killed 146:killed | a_control_clear_bit_ignored_without_key, key_and_control_flags_third_pass, control_writes_order_in_one_transaction +1 |
 | `reg_file.971.AIM.287` | A CONTROL write that is ignored (bit 0 clear, no disable armed) also drops the threshold unlock | 35:survived 145:killed 146:killed | a_unlock_key_falls_known_ways, a_control_write_keeps_write_key, key_and_control_flags_third_pass, key_registers_read_with_write_key_armed +4 |
 | `reg_file.982.AIM.114` | A pending CONTROL enable/disable is applied on txn_abort as well as on integrity_OK | 35:killed | a_enable_falls_only_on_keyed_disable, a_enable_moves_known_ways, control_writes_through_model |
