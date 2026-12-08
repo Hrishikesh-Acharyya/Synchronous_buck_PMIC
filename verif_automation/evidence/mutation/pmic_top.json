@@ -1431,6 +1431,60 @@
    "gate_passed": true,
    "problems": [],
    "run_record": "ai_runs/2026-12-08_close_gaps_7p"
+  },
+  {
+   "n": 76,
+   "kind": "closure_mutate",
+   "date": "2026-12-08",
+   "time": "18:17",
+   "commit": "4a2a5c0",
+   "uncommitted": false,
+   "scratch_run": "2026-12-08_102843_close_gaps",
+   "killed": [
+    "pmic_top.386.AIM.140",
+    "pmic_top.386.AIM.77",
+    "pmic_top.387.AIM.64"
+   ],
+   "alive": [
+    "pmic_top.389.AIM.104",
+    "pmic_top.389.AIM.198",
+    "pmic_top.389.AIM.27",
+    "pmic_top.390.AIM.22",
+    "pmic_top.390.AIM.227",
+    "pmic_top.391.AIM.367",
+    "pmic_top.391.AIM.63"
+   ]
+  },
+  {
+   "n": 77,
+   "kind": "closure_promote",
+   "date": "2026-12-08",
+   "time": "18:17",
+   "commit": "4a2a5c0",
+   "uncommitted": true,
+   "scratch_run": "2026-12-08_102843_close_gaps",
+   "files": [
+    "tb/top/pmic_top/test_pmic_top.py"
+   ]
+  },
+  {
+   "n": 78,
+   "kind": "mutation",
+   "date": "2026-12-08",
+   "time": "18:48",
+   "commit": "4a2a5c0",
+   "uncommitted": true,
+   "scope": "ids pmic_top.386.AIM.140,pmic_top.386.AIM.77,pmic_top.387.AIM.64",
+   "mutants": 3,
+   "counts": {
+    "killed": 3
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_top_cocotb": 916.7034146785736
+   }
   }
  ],
  "mutants": {
@@ -3372,6 +3426,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 78,
+     "status": "killed",
+     "detail": "test status_switch_follows_debounced_level",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "status_switch_follows_debounced_level"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -3745,6 +3811,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 78,
+     "status": "killed",
+     "detail": "test status_latch_follows_debounced_readback",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "status_latch_follows_debounced_readback"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -5695,6 +5773,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 78,
+     "status": "killed",
+     "detail": "test status_latch_follows_debounced_readback",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "status_latch_follows_debounced_readback"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
