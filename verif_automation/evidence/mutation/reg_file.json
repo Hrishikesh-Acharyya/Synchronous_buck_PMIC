@@ -4199,6 +4199,22 @@
    "baseline": {
     "tb_host_if": 187.65508723258972
    }
+  },
+  {
+   "n": 223,
+   "kind": "write_mutants",
+   "date": "2026-12-08",
+   "time": "04:49",
+   "commit": "8ade7df",
+   "uncommitted": false,
+   "asked": 40,
+   "proposed": 9,
+   "accepted": 9,
+   "rejected": [],
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "run_record": "ai_runs/2026-12-08_write_mutants_9"
   }
  ],
  "mutants": {
@@ -53926,6 +53942,132 @@
    "category": "field",
    "reason": "After reset, or after any commit whose clean_run_target has bit 16 or above set, a read of 0x5A returns those bits shifted to the top of the byte (for example 0xC0 rather than 0x03). A read-modify-write of the bank then writes back a different value, which outside S_OFF is rejected.",
    "written_in": 221
+  },
+  "AIM.491": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.543.AIM.491",
+   "operator": "AIM",
+   "line": 543,
+   "description": "STATUS bit 4 reports the physical enable switch inverted, as if en_switch were an active-low EN_N pin",
+   "before": "en_switch,        // [4]",
+   "after": "!en_switch,       // [4]",
+   "category": "field",
+   "reason": "Any STATUS read returns bit 4 as the opposite of the en_switch input. With the switch on the host reads 0, and with it off the host reads 1.",
+   "written_in": 223
+  },
+  "AIM.492": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.548.AIM.492",
+   "operator": "AIM",
+   "line": 548,
+   "description": "FAULT_FLAGS bit 2 reports cp_state inverted, as if the charge-pump input were an active-low 'charge pump OK' signal",
+   "before": "ADDR_FAULT_FLAGS  :  rdata   = {5'b0, cp_state, otp_state, uvlo_state};",
+   "after": "ADDR_FAULT_FLAGS  :  rdata   = {5'b0, !cp_state, otp_state, uvlo_state};",
+   "category": "field",
+   "reason": "A FAULT_FLAGS read returns bit 2 set when there is no cp fault and clear while a cp fault is active. Bits 1 and 0 are unchanged.",
+   "written_in": 223
+  },
+  "AIM.493": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.569.AIM.493",
+   "operator": "AIM",
+   "line": 569,
+   "description": "CONTROL bit 0 reports the host veto (disabled) instead of the live enable state",
+   "before": "ADDR_CONTROL : rdata = {4'b0, wd_restored, en_pending, disable_armed, spi_enable};",
+   "after": "ADDR_CONTROL : rdata = {4'b0, wd_restored, en_pending, disable_armed, !spi_enable};",
+   "category": "field",
+   "reason": "After reset (spi_enable high) a CONTROL read returns bit 0 = 0. After a committed keyed disable it returns 1. Both are the opposite of the enable value the host wrote.",
+   "written_in": 223
+  },
+  "AIM.494": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.397.AIM.494",
+   "operator": "AIM",
+   "line": 397,
+   "description": "The TRIP_RUN zero test looks only at the bits that fit in the register, so an over-range byte whose low TRIP_W bits are zero is treated as a zero write",
+   "before": "if(input_trip_run<8'd1)                 clamp_trip_run = TRIP_W'(1);",
+   "after": "if(input_trip_run[TRIP_W-1:0]<TRIP_W'(1)) clamp_trip_run = TRIP_W'(1);",
+   "category": "boundary",
+   "reason": "A committed TRIP_RUN write of 0x40, 0x80 or 0xC0 should saturate to WINDOW_RUN (16). With this fault it becomes 1, which shows in the TRIP_RUN readback and on the trip_run port.",
+   "written_in": 223
+  },
+  "AIM.495": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.412.AIM.495",
+   "operator": "AIM",
+   "line": 412,
+   "description": "The TRIP_SS zero test looks only at the bits that fit in the register, so an over-range byte with zero low bits collapses to 1 instead of saturating to the soft-start window depth",
+   "before": "if      (input_trip_ss<8'd1)           clamp_trip_ss = TRIP_W'(1);",
+   "after": "if      (input_trip_ss[TRIP_W-1:0]<TRIP_W'(1)) clamp_trip_ss = TRIP_W'(1);",
+   "category": "boundary",
+   "reason": "A committed TRIP_SS write of 0x40, 0x80 or 0xC0 puts 1 on trip_ss and in its readback instead of WINDOW_SS (32).",
+   "written_in": 223
+  },
+  "AIM.496": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.429.AIM.496",
+   "operator": "AIM",
+   "line": 429,
+   "description": "The MAX_STRIKES zero test looks at the 2-bit strike width only, so an over-range write that is a multiple of 4 is treated as zero and becomes a single strike",
+   "before": "if      (input_max_strikes < 8'd1)                    clamp_max_strikes = STRIKE_W'(1);",
+   "after": "if      (input_max_strikes[STRIKE_W-1:0] < STRIKE_W'(1)) clamp_max_strikes = STRIKE_W'(1);",
+   "category": "boundary",
+   "reason": "A committed MAX_STRIKES write of 0x04, 0x08 and similar values should saturate to the default limit of 3. With this fault max_strikes becomes 1, so the converter latches off after one strike.",
+   "written_in": 223
+  },
+  "AIM.497": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.472.AIM.497",
+   "operator": "AIM",
+   "line": 472,
+   "description": "The CYC_PER_STEP zero test looks only at the register-width bits, so a write of 0x80 is taken as zero and gives the fastest ramp instead of the maximum step length",
+   "before": "if      (input_cyc_step < 8'd1)                       clamp_cyc_step = CYC_STEP_W'(1);",
+   "after": "if      (input_cyc_step[CYC_STEP_W-1:0] < CYC_STEP_W'(1)) clamp_cyc_step = CYC_STEP_W'(1);",
+   "category": "boundary",
+   "reason": "A CYC_PER_STEP write of 0x80, committed in S_OFF, should give cycles_per_step = 64. With this fault it gives 1, which shows on the port and in the readback.",
+   "written_in": 223
+  },
+  "AIM.498": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.489.AIM.498",
+   "operator": "AIM",
+   "line": 489,
+   "description": "The hiccup lower clamp tests only the bits that fit in hiccup_base, so an over-range base whose low bits are small collapses to the minimum cool-down instead of saturating to the maximum",
+   "before": "if      (input_hiccup < 24'(HICCUP_BASE_MIN_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MIN_CLKS);",
+   "after": "if      (input_hiccup[HICCUP_BASE_W-1:0] < HICCUP_BASE_W'(HICCUP_BASE_MIN_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MIN_CLKS);",
+   "category": "boundary",
+   "reason": "A complete hiccup_base write in S_OFF of 0x100000 or more, with its low HICCUP_BASE_W bits below the minimum (for example 0x100000), should give HICCUP_BASE_MAX_CLKS. With this fault hiccup_base becomes HICCUP_BASE_MIN_CLKS.",
+   "written_in": 223
+  },
+  "AIM.499": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.505.AIM.499",
+   "operator": "AIM",
+   "line": 505,
+   "description": "The clean-run lower clamp tests only the bits that fit in clean_run_target, so an over-range target whose low bits are small collapses to the minimum instead of saturating to the counter maximum",
+   "before": "if      (raw < 24'(CLEAN_RUN_MIN_CYCLES))  clamp_clean_run = CLEAN_RUN_W'(CLEAN_RUN_MIN_CYCLES);",
+   "after": "if      (raw[CLEAN_RUN_W-1:0] < CLEAN_RUN_W'(CLEAN_RUN_MIN_CYCLES))  clamp_clean_run = CLEAN_RUN_W'(CLEAN_RUN_MIN_CYCLES);",
+   "category": "boundary",
+   "reason": "A complete CLEAN_RUN write in S_OFF of a value at or above 2**CLEAN_RUN_W with its low bits under the minimum (for example 0x800000) should give the counter maximum. With this fault clean_run_target becomes CLEAN_RUN_MIN_CYCLES, which shows on the port and in the readback.",
+   "written_in": 223
   }
  }
 }
