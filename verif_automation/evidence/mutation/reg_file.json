@@ -4215,6 +4215,26 @@
     "claude-opus-5-5"
    ],
    "run_record": "ai_runs/2026-12-08_write_mutants_9"
+  },
+  {
+   "n": 224,
+   "kind": "mutation",
+   "date": "2026-12-08",
+   "time": "05:06",
+   "commit": "b12d37a",
+   "uncommitted": false,
+   "scope": "ids reg_file.543.AIM.491,reg_file.548.AIM.492,reg_file.569.AIM.493,reg_file.397.AIM.494,reg_file.412.AIM.495,reg_file.429.AIM.496,reg_file.472.AIM.497,reg_file.489.AIM.498,reg_file.505.AIM.499",
+   "mutants": 9,
+   "counts": {
+    "killed": 5,
+    "survived": 4
+   },
+   "score": "55.6%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_host_if": 195.55332589149475
+   }
   }
  ],
  "mutants": {
@@ -53944,7 +53964,27 @@
    "written_in": 221
   },
   "AIM.491": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 224,
+     "status": "killed",
+     "detail": "test scratch_through_model +82",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "scratch_through_model",
+       "threshold_writes_through_model",
+       "bank_writeback_while_running",
+       "control_writes_through_model",
+       "watchdog_through_model",
+       "telemetry_through_model",
+       "timestamp_coherent_across_carry",
+       "fault_record_clear_pulse"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.543.AIM.491",
@@ -53958,7 +53998,27 @@
    "written_in": 223
   },
   "AIM.492": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 224,
+     "status": "killed",
+     "detail": "test scratch_through_model +82",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "scratch_through_model",
+       "threshold_writes_through_model",
+       "bank_writeback_while_running",
+       "control_writes_through_model",
+       "watchdog_through_model",
+       "telemetry_through_model",
+       "timestamp_coherent_across_carry",
+       "fault_record_clear_pulse"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.548.AIM.492",
@@ -53972,7 +54032,30 @@
    "written_in": 223
   },
   "AIM.493": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 224,
+     "status": "killed",
+     "detail": "assertion a_control_flag_bits +1, test scratch_through_model +91",
+     "killed_by": {
+      "assertions": [
+       "a_control_flag_bits",
+       "a_control_bits_by_source"
+      ],
+      "tests": [
+       "scratch_through_model",
+       "threshold_writes_through_model",
+       "bank_writeback_while_running",
+       "control_writes_through_model",
+       "watchdog_through_model",
+       "telemetry_through_model",
+       "timestamp_coherent_across_carry",
+       "fault_record_clear_pulse"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.569.AIM.493",
@@ -53986,7 +54069,12 @@
    "written_in": 223
   },
   "AIM.494": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 224,
+     "status": "survived"
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.397.AIM.494",
@@ -54000,7 +54088,12 @@
    "written_in": 223
   },
   "AIM.495": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 224,
+     "status": "survived"
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.412.AIM.495",
@@ -54014,7 +54107,21 @@
    "written_in": 223
   },
   "AIM.496": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 224,
+     "status": "killed",
+     "detail": "test random_walk +1",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "random_walk",
+       "threshold_clamp_regions"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.429.AIM.496",
@@ -54028,7 +54135,12 @@
    "written_in": 223
   },
   "AIM.497": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 224,
+     "status": "survived"
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.472.AIM.497",
@@ -54042,7 +54154,12 @@
    "written_in": 223
   },
   "AIM.498": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 224,
+     "status": "survived"
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.489.AIM.498",
@@ -54056,7 +54173,23 @@
    "written_in": 223
   },
   "AIM.499": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 224,
+     "status": "killed",
+     "detail": "assertion a_clean_run_clamped, test threshold_clamp_regions +1",
+     "killed_by": {
+      "assertions": [
+       "a_clean_run_clamped"
+      ],
+      "tests": [
+       "threshold_clamp_regions",
+       "threshold_clamp_mid_regions"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.505.AIM.499",
