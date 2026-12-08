@@ -4053,6 +4053,26 @@
     "claude-opus-5-5"
    ],
    "run_record": "ai_runs/2026-12-08_write_mutants_7"
+  },
+  {
+   "n": 214,
+   "kind": "mutation",
+   "date": "2026-12-08",
+   "time": "04:14",
+   "commit": "2d695b8",
+   "uncommitted": false,
+   "scope": "ids reg_file.293.AIM.479,reg_file.951.AIM.480,reg_file.952.AIM.481,reg_file.871.AIM.482,reg_file.870.AIM.483,reg_file.985.AIM.484,reg_file.854.AIM.485",
+   "mutants": 7,
+   "counts": {
+    "killed": 5,
+    "survived": 2
+   },
+   "score": "71.4%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_host_if": 185.65918636322021
+   }
   }
  ],
  "mutants": {
@@ -53349,7 +53369,29 @@
    "written_in": 211
   },
   "AIM.479": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 214,
+     "status": "killed",
+     "detail": "assertion a_snapshot_takes_live_time, test watchdog_through_model +9",
+     "killed_by": {
+      "assertions": [
+       "a_snapshot_takes_live_time"
+      ],
+      "tests": [
+       "watchdog_through_model",
+       "telemetry_through_model",
+       "timestamp_coherent_across_carry",
+       "random_walk",
+       "time_first_byte_live_counter",
+       "time_2_first_byte_live_counter",
+       "reset_mid_transaction_reg_file",
+       "time_before_first_snapshot_after_reset"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.293.AIM.479",
@@ -53363,7 +53405,12 @@
    "written_in": 213
   },
   "AIM.480": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 214,
+     "status": "survived"
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.951.AIM.480",
@@ -53377,7 +53424,12 @@
    "written_in": 213
   },
   "AIM.481": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 214,
+     "status": "survived"
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.952.AIM.481",
@@ -53391,7 +53443,22 @@
    "written_in": 213
   },
   "AIM.482": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 214,
+     "status": "killed",
+     "detail": "test random_walk +2",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "random_walk",
+       "threshold_clamp_regions",
+       "keyed_commit_without_trip_run"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.871.AIM.482",
@@ -53405,7 +53472,23 @@
    "written_in": 213
   },
   "AIM.483": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 214,
+     "status": "killed",
+     "detail": "test threshold_writes_through_model +3",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "threshold_writes_through_model",
+       "random_walk",
+       "threshold_clamp_regions",
+       "keyed_commit_without_trip_run"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.870.AIM.483",
@@ -53419,7 +53502,29 @@
    "written_in": 213
   },
   "AIM.484": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 214,
+     "status": "killed",
+     "detail": "assertion a_scratch_commits_latest, test write_scratch_read_back +27",
+     "killed_by": {
+      "assertions": [
+       "a_scratch_commits_latest"
+      ],
+      "tests": [
+       "write_scratch_read_back",
+       "bad_crc_write_rejected",
+       "scratch_through_model",
+       "threshold_writes_through_model",
+       "watchdog_through_model",
+       "random_walk",
+       "broken_frames_through_model",
+       "framing_corners"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.985.AIM.484",
@@ -53433,7 +53538,29 @@
    "written_in": 213
   },
   "AIM.485": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 214,
+     "status": "killed",
+     "detail": "assertion a_write_rejected_only_at_threshold_commit, test write_scratch_read_back +22",
+     "killed_by": {
+      "assertions": [
+       "a_write_rejected_only_at_threshold_commit"
+      ],
+      "tests": [
+       "write_scratch_read_back",
+       "bad_crc_write_rejected",
+       "scratch_through_model",
+       "watchdog_through_model",
+       "random_walk",
+       "broken_frames_through_model",
+       "framing_corners",
+       "miso_first_bit_and_wdata"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.854.AIM.485",
