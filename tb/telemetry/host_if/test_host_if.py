@@ -6030,3 +6030,73 @@ async def threshold_commit_on_saturating_clock(dut):
         dut._log.warning("a commit on the saturating clock was not reached; nothing more asserted")
 
     await check_sva(dut, failures_before)
+
+
+# ------------------------------------------------------------------------------
+# AI-written tests, group 1 of the reg_file gap decisions (each key register
+# refuses the OTHER key's magic byte). The near-miss tests above write values
+# close to each key; these write the other register's real key value, which is
+# a legal byte at the neighbouring register and so is the one wrong value a
+# shared match could accept. Added below the earlier group 1 tests.
+# ------------------------------------------------------------------------------
+
+@cocotb.test()
+async def write_key_register_refuses_disable_key(dut):
+
+    """
+    Purpose: Closes gap group 1 (WRITE_KEY must not accept the disable key
+             value). The disable key value 0xD1 is written to 0x4F in front of
+             a changed trip_run and trip_ss: the bank must stay locked, so the
+             write is refused as no key and nothing moves. A last row with the
+             real write key is accepted. The scoreboard compares every register
+             with the model; a_unlock_key_rises_only_on_key sees unlock_armed
+             rise on 0xD1, and a_no_key_no_change the commit that follows.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    assert DISABLE_KEY != WRITE_KEY, "the two keys must differ for this test to mean anything"
+    await ai_threshold_row(dut, model, "disable key value at the write key register", SUP_S_OFF,
+                           ADDR_WRITE_KEY, [DISABLE_KEY, 9, 20], "no_key")
+    await ai_threshold_row(dut, model, "the real write key", SUP_S_OFF,
+                           ADDR_WRITE_KEY, [WRITE_KEY, 9, 20], "accepted")
+
+    await check_sva(dut, failures_before)
+
+
+@cocotb.test()
+async def disable_key_register_refuses_write_key(dut):
+
+    """
+    Purpose: Closes gap group 1 (DISABLE_KEY must not accept the write key
+             value). The threshold unlock value 0xA7 is written to 0x40 and
+             CONTROL = disable is written after it, once alone and once in one
+             burst. The key must not arm, so the disable is ignored and
+             spi_enable stays high. The scoreboard compares every register with
+             the model; a_disable_key_rises_only_on_key sees disable_armed rise
+             on 0xA7 and a_pending_disable_needs_key the recorded disable.
+             A last row with the real key disables the converter, and CONTROL =
+             enable closes the test.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    assert WRITE_KEY != DISABLE_KEY, "the two keys must differ for this test to mean anything"
+    await ai_sequence_row(dut, model, "write key value at the disable key register, CONTROL in a burst",
+                          ADDR_DISABLE_KEY, [WRITE_KEY, 0x00])
+    spi_enable_level = int(dut.spi_enable.value)
+    assert spi_enable_level == 1, "the write key value armed the host disable: the converter is disabled"
+
+    await ai_sequence_row(dut, model, "write key value at the disable key register",
+                          ADDR_DISABLE_KEY, [WRITE_KEY])
+    await ai_sequence_row(dut, model, "CONTROL = disable after it", ADDR_CONTROL, [0x00])
+    spi_enable_level = int(dut.spi_enable.value)
+    assert spi_enable_level == 1, "the write key value armed the host disable: the converter is disabled"
+
+    await ai_sequence_row(dut, model, "the real disable key", ADDR_DISABLE_KEY, [DISABLE_KEY, 0x00])
+    spi_enable_level = int(dut.spi_enable.value)
+    assert spi_enable_level == 0, "the real disable key was not honoured"
+
+    await ai_sequence_row(dut, model, "enable", ADDR_CONTROL, [0x01])
+
+    await check_sva(dut, failures_before)
