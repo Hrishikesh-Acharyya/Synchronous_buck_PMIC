@@ -4347,6 +4347,26 @@
     "claude-opus-5-5"
    ],
    "run_record": "ai_runs/2026-12-08_write_mutants_10"
+  },
+  {
+   "n": 232,
+   "kind": "mutation",
+   "date": "2026-12-08",
+   "time": "06:13",
+   "commit": "ead8bb8",
+   "uncommitted": false,
+   "scope": "ids reg_file.988.AIM.500,reg_file.369.AIM.501,reg_file.878.AIM.502,reg_file.743.AIM.503,reg_file.745.AIM.504",
+   "mutants": 5,
+   "counts": {
+    "killed": 3,
+    "survived": 2
+   },
+   "score": "60.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_host_if": 216.57668566703796
+   }
   }
  ],
  "mutants": {
@@ -54427,7 +54447,29 @@
    "written_in": 223
   },
   "AIM.500": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 232,
+     "status": "killed",
+     "detail": "assertion a_live_regs_move_only_on_commit, test bad_crc_write_rejected +8",
+     "killed_by": {
+      "assertions": [
+       "a_live_regs_move_only_on_commit"
+      ],
+      "tests": [
+       "bad_crc_write_rejected",
+       "scratch_through_model",
+       "threshold_writes_through_model",
+       "watchdog_through_model",
+       "random_walk",
+       "broken_frames_through_model",
+       "framing_corners",
+       "commit_without_scratch_write"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.988.AIM.500",
@@ -54441,35 +54483,77 @@
    "written_in": 231
   },
   "AIM.501": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 232,
+     "status": "killed",
+     "detail": "assertion a_bus_err_moves_only_on_abort +1, test watchdog_through_model +3",
+     "killed_by": {
+      "assertions": [
+       "a_bus_err_moves_only_on_abort",
+       "a_bus_err_counts_one"
+      ],
+      "tests": [
+       "watchdog_through_model",
+       "random_walk",
+       "watchdog_aborts_are_not_proof_of_life",
+       "watchdog_expires_on_abort_clock"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.369.AIM.501",
    "operator": "AIM",
-   "line": 368,
+   "line": 369,
    "description": "The bus error counter is cleared when the bus-silence watchdog releases the veto, as if the release were a recovery reset, though only rst_n may clear it",
-   "before": "if(!rst_n)                   bus_err_count <= '0; / else if (txn_abort && !(&bus_err_count)) bus_err_count <= bus_err_count + 1'b1;",
-   "after": "if(!rst_n)                   bus_err_count <= '0; / else if (wd_expired)         bus_err_count <= '0; / else if (txn_abort && !(&bus_err_count)) bus_err_count <= bus_err_count + 1'b1;",
+   "before": "else if (txn_abort && !(&bus_err_count)) bus_err_count <= bus_err_count + 1'b1;",
+   "after": "else if (wd_expired)         bus_err_count <= '0; / else if (txn_abort && !(&bus_err_count)) bus_err_count <= bus_err_count + 1'b1;",
    "category": "reset_init",
    "reason": "After some aborted write transactions, a host disable and WD_TIMEOUT_MS of bus silence, BUS_ERR_L/H (0x1B/0x1C) read zero instead of the accumulated failure count, which the release should leave alone.",
    "written_in": 231
   },
   "AIM.502": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 232,
+     "status": "killed",
+     "detail": "assertion a_write_rejected_only_at_threshold_commit, test random_walk +3",
+     "killed_by": {
+      "assertions": [
+       "a_write_rejected_only_at_threshold_commit"
+      ],
+      "tests": [
+       "random_walk",
+       "reset_mid_transaction_reg_file",
+       "reset_with_enable_pending_and_write_key",
+       "watchdog_proof_of_life_rejected_writes"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.878.AIM.502",
    "operator": "AIM",
-   "line": 874,
+   "line": 878,
    "description": "write_rejected is cleared when the bus-silence watchdog releases the veto, though only an accepted threshold commit may clear it",
-   "before": "if (clean_any)     clean_run_target <= clamp_clean_run  (temp_clean_full); /  / end /  / end",
-   "after": "if (clean_any)     clean_run_target <= clamp_clean_run  (temp_clean_full); /  / end /  / end /  / else if (wd_expired) begin /  / write_rejected <= 1'b0; /  / end",
+   "before": "end",
+   "after": "end /  / else if (wd_expired) begin /  / write_rejected <= 1'b0; /  / end",
    "category": "reset_init",
    "reason": "After a rejected threshold transaction, a keyed host disable and then WD_TIMEOUT_MS of silence, STATUS bit 7 reads 0 after the release, though no accepted threshold commit has happened.",
    "written_in": 231
   },
   "AIM.503": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 232,
+     "status": "survived"
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.743.AIM.503",
@@ -54483,7 +54567,12 @@
    "written_in": 231
   },
   "AIM.504": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 232,
+     "status": "survived"
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.745.AIM.504",
