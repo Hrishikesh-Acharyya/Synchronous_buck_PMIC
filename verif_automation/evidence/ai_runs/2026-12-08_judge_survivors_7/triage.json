@@ -1,0 +1,26 @@
+{
+ "header": {
+  "date": "2026-12-08",
+  "commit": "fbb2fca",
+  "task": "judge_survivors",
+  "survivors_of": "the module records",
+  "agent": "Claude Code (claude -p), read-only",
+  "models": [
+   "claude-sonnet-5-5"
+  ],
+  "mutants_listed": 1,
+  "sent_to_triage": 1,
+  "judged": 1,
+  "equivalent_high_confidence": 0,
+  "untriaged": 0,
+  "complete": true
+ },
+ "verdicts": {
+  "reg_file.922.AIM.520": {
+   "verdict": "plausible",
+   "confidence": "high",
+   "reason": "If a key write (lines 951-952) lands on the clock where arm_timer is all ones, the write overrides the expiry clear. The original wraps to 0 and gets a full timeout. The mutant stays at all ones, so the key lapses one cycle later (lines 922-927). A CONTROL disable in that window is honoured in the original and ignored in the mutant, which changes spi_enable.",
+   "chunk": "001_reg_file"
+  }
+ }
+}

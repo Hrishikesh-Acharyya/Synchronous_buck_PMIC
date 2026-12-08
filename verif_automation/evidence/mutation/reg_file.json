@@ -4596,6 +4596,33 @@
    "baseline": {
     "tb_host_if": 226.65755128860474
    }
+  },
+  {
+   "n": 247,
+   "kind": "judge",
+   "date": "2026-12-08",
+   "time": "08:04",
+   "commit": "fbb2fca",
+   "uncommitted": false,
+   "judged": 1,
+   "equivalent_high_confidence": 0,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "run_record": "ai_runs/2026-12-08_judge_survivors_7"
+  },
+  {
+   "n": 248,
+   "kind": "decision",
+   "date": "2026-12-08",
+   "time": "08:04",
+   "commit": "fbb2fca",
+   "uncommitted": false,
+   "decision": "gap",
+   "reason": "Real behavioural difference judged plausible, high confidence: with the arm-expiry timer saturating instead of wrapping, a key re-armed on the expiry clock would find the timer already expired. A test re-arming on that clock, and a checker, are still to be written.",
+   "mutants": [
+    "reg_file.922.AIM.520"
+   ]
   }
  ],
  "mutants": {
@@ -55369,8 +55396,22 @@
      "status": "survived"
     }
    ],
-   "judgements": [],
-   "decisions": [],
+   "judgements": [
+    {
+     "run": 247,
+     "verdict": "plausible",
+     "confidence": "high",
+     "reason": "If a key write (lines 951-952) lands on the clock where arm_timer is all ones, the write overrides the expiry clear. The original wraps to 0 and gets a full timeout. The mutant stays at all ones, so the key lapses one cycle later (lines 922-927). A CONTROL disable in that window is honoured in the original and ignored in the mutant, which changes spi_enable."
+    }
+   ],
+   "decisions": [
+    {
+     "run": 248,
+     "date": "2026-12-08",
+     "decision": "gap",
+     "reason": "Real behavioural difference judged plausible, high confidence: with the arm-expiry timer saturating instead of wrapping, a key re-armed on the expiry clock would find the timer already expired. A test re-arming on that clock, and a checker, are still to be written."
+    }
+   ],
    "id": "reg_file.922.AIM.520",
    "operator": "AIM",
    "line": 922,

@@ -10,7 +10,7 @@
 | AI-written | 520 | 501 | 0 | 0 | 0 | 19 | 0 | 0 | 96.3% |
 | all | 1694 | 1355 | 229 | 11 | 0 | 99 | 0 | 0 | 94.2% |
 
-Survivors: 99 - 90 decided equivalent, 5 accepted, 3 a gap still to close, **1 not yet decided**. Score with the equivalent and accepted ones taken out: 99.7%.
+Survivors: 99 - 90 decided equivalent, 5 accepted, 4 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 99.7%.
 
 ## Survivors (99)
 
@@ -648,7 +648,8 @@ Survivors: 99 - 90 decided equivalent, 5 accepted, 3 a gap still to close, **1 n
 
 - before: `arm_timer <= arm_timer + 1;`
 - after: `if(!(&arm_timer)) begin / arm_timer <= arm_timer + 1; / end`
-- designer's decision: none yet
+- AI judgement (step 247): **plausible**, high confidence - If a key write (lines 951-952) lands on the clock where arm_timer is all ones, the write overrides the expiry clear. The original wraps to 0 and gets a full timeout. The mutant stays at all ones, so the key lapses one cycle later (lines 922-927). A CONTROL disable in that window is honoured in the original and ignored in the mutant, which changes spi_enable.
+- designer's decision (step 248): **gap** - Real behavioural difference judged plausible, high confidence: with the arm-expiry timer saturating instead of wrapping, a key re-armed on the expiry clock would find the timer already expired. A test re-arming on that clock, and a checker, are still to be written.
 
 ### `reg_file.948.AIM.285` - A SCRATCH write also drops an armed host disable, so the key is consumed by an unrelated write
 
@@ -987,6 +988,8 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 244 | 2026-12-08 07:39 | 474a8d1 | mutation run - ids reg_file.293.AIM.513,reg_file.542.AIM.514,reg_file.540.AIM.515,reg_file.878.AIM.516,reg_file.649.AIM.517 | 5 mutants: 5 killed; score 100.0% |
 | 245 | 2026-12-08 07:43 | ecf188b | AI wrote mutants (claude-opus-5-5) | asked 40, proposed 3, accepted 3, rejected 0; `ai_runs/2026-12-08_write_mutants_14` |
 | 246 | 2026-12-08 07:54 | a818623 | mutation run - ids reg_file.569.AIM.518,reg_file.644.AIM.519,reg_file.922.AIM.520 | 3 mutants: 2 killed, 1 survived; score 66.7% |
+| 247 | 2026-12-08 08:04 | fbb2fca | AI judged survivors (claude-sonnet-5-5) | 1 judged, 0 called equivalent with high confidence; `ai_runs/2026-12-08_judge_survivors_7` |
+| 248 | 2026-12-08 08:04 | fbb2fca | designer's decision: gap | reg_file.922.AIM.520 - Real behavioural difference judged plausible, high confidence: with the arm-expiry timer saturating instead of wrapping, a key re-armed on the expiry clock would find the timer already expired. A test re-arming on that clock, and a checker, are still to be written. |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
