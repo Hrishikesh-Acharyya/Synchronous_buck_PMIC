@@ -4788,6 +4788,20 @@
     "reg_file.743.AIM.503",
     "reg_file.745.AIM.504"
    ]
+  },
+  {
+   "n": 259,
+   "kind": "decision",
+   "date": "2026-12-08",
+   "time": "10:54",
+   "commit": "de4f5c6",
+   "uncommitted": false,
+   "decision": "equivalent",
+   "reason": "hiccup_any = |temp_dirty[6:4] and clean_any = |temp_dirty[10:8]; the mutants drop the middle-byte bit (HICCUP_1, CLEAN_RUN_1). A keyed transaction can never write only that middle byte: spi_slave writes consecutive addresses with a 7-bit wrap and the write key (0x4F) is valid only inside its own transaction, so reaching 0x55 (or 0x59) always writes 0x54 or 0x56 (0x58 or 0x5A) as well, and the other bit keeps hiccup_any (clean_any) true. A lone middle byte without the key is refused whatever hiccup_any says. Opus also found no way to reach it; the existing keyless_refusal_raises_flag test already writes each lone middle byte.",
+   "mutants": [
+    "reg_file.743.AIM.503",
+    "reg_file.745.AIM.504"
+   ]
   }
  ],
  "mutants": {
@@ -54989,6 +55003,12 @@
      "date": "2026-12-08",
      "decision": "gap",
      "reason": "Real behavioural differences judged plausible, high confidence: a keyed transaction writing only the middle byte of hiccup_base or clean_run_target would not be seen as touching it. A directed test writing each middle byte alone, and a checker, are still to be written."
+    },
+    {
+     "run": 259,
+     "date": "2026-12-08",
+     "decision": "equivalent",
+     "reason": "hiccup_any = |temp_dirty[6:4] and clean_any = |temp_dirty[10:8]; the mutants drop the middle-byte bit (HICCUP_1, CLEAN_RUN_1). A keyed transaction can never write only that middle byte: spi_slave writes consecutive addresses with a 7-bit wrap and the write key (0x4F) is valid only inside its own transaction, so reaching 0x55 (or 0x59) always writes 0x54 or 0x56 (0x58 or 0x5A) as well, and the other bit keeps hiccup_any (clean_any) true. A lone middle byte without the key is refused whatever hiccup_any says. Opus also found no way to reach it; the existing keyless_refusal_raises_flag test already writes each lone middle byte."
     }
    ],
    "id": "reg_file.743.AIM.503",
@@ -55022,6 +55042,12 @@
      "date": "2026-12-08",
      "decision": "gap",
      "reason": "Real behavioural differences judged plausible, high confidence: a keyed transaction writing only the middle byte of hiccup_base or clean_run_target would not be seen as touching it. A directed test writing each middle byte alone, and a checker, are still to be written."
+    },
+    {
+     "run": 259,
+     "date": "2026-12-08",
+     "decision": "equivalent",
+     "reason": "hiccup_any = |temp_dirty[6:4] and clean_any = |temp_dirty[10:8]; the mutants drop the middle-byte bit (HICCUP_1, CLEAN_RUN_1). A keyed transaction can never write only that middle byte: spi_slave writes consecutive addresses with a 7-bit wrap and the write key (0x4F) is valid only inside its own transaction, so reaching 0x55 (or 0x59) always writes 0x54 or 0x56 (0x58 or 0x5A) as well, and the other bit keeps hiccup_any (clean_any) true. A lone middle byte without the key is refused whatever hiccup_any says. Opus also found no way to reach it; the existing keyless_refusal_raises_flag test already writes each lone middle byte."
     }
    ],
    "id": "reg_file.745.AIM.504",
