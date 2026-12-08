@@ -4101,6 +4101,69 @@
     "reg_file.951.AIM.480",
     "reg_file.952.AIM.481"
    ]
+  },
+  {
+   "n": 217,
+   "kind": "closure",
+   "date": "2026-12-08",
+   "time": "04:19",
+   "commit": "58ca04f",
+   "uncommitted": false,
+   "scratch_run": "2026-12-08_041534_close_gaps",
+   "groups": 1,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "written": 1,
+   "needs_stimulus": 0,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-08_close_gaps_2"
+  },
+  {
+   "n": 218,
+   "kind": "closure_mutate",
+   "date": "2026-12-08",
+   "time": "04:22",
+   "commit": "58ca04f",
+   "uncommitted": false,
+   "scratch_run": "2026-12-08_041534_close_gaps",
+   "killed": [
+    "reg_file.951.AIM.480",
+    "reg_file.952.AIM.481"
+   ],
+   "alive": []
+  },
+  {
+   "n": 219,
+   "kind": "closure_promote",
+   "date": "2026-12-08",
+   "time": "04:22",
+   "commit": "58ca04f",
+   "uncommitted": true,
+   "scratch_run": "2026-12-08_041534_close_gaps",
+   "files": [
+    "tb/telemetry/host_if/test_host_if.py"
+   ]
+  },
+  {
+   "n": 220,
+   "kind": "mutation",
+   "date": "2026-12-08",
+   "time": "04:28",
+   "commit": "58ca04f",
+   "uncommitted": true,
+   "scope": "ids reg_file.951.AIM.480,reg_file.952.AIM.481",
+   "mutants": 2,
+   "counts": {
+    "killed": 2
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_host_if": 190.02182149887085
+   }
   }
  ],
  "mutants": {
@@ -53437,6 +53500,21 @@
     {
      "run": 214,
      "status": "survived"
+    },
+    {
+     "run": 220,
+     "status": "killed",
+     "detail": "assertion a_disable_key_rises_only_on_key +1, test disable_key_register_refuses_write_key",
+     "killed_by": {
+      "assertions": [
+       "a_disable_key_rises_only_on_key",
+       "a_wrong_disable_key_disarms"
+      ],
+      "tests": [
+       "disable_key_register_refuses_write_key"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -53470,6 +53548,21 @@
     {
      "run": 214,
      "status": "survived"
+    },
+    {
+     "run": 220,
+     "status": "killed",
+     "detail": "assertion a_unlock_key_rises_only_on_key +1, test write_key_register_refuses_disable_key",
+     "killed_by": {
+      "assertions": [
+       "a_unlock_key_rises_only_on_key",
+       "a_wrong_write_key_relocks"
+      ],
+      "tests": [
+       "write_key_register_refuses_disable_key"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [

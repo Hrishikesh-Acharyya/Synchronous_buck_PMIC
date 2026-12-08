@@ -7,12 +7,12 @@
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | mechanical | 1174 | 854 | 229 | 11 | 0 | 80 | 0 | 0 | 93.2% |
-| AI-written | 485 | 468 | 0 | 0 | 0 | 17 | 0 | 0 | 96.5% |
-| all | 1659 | 1322 | 229 | 11 | 0 | 97 | 0 | 0 | 94.2% |
+| AI-written | 485 | 470 | 0 | 0 | 0 | 15 | 0 | 0 | 96.9% |
+| all | 1659 | 1324 | 229 | 11 | 0 | 95 | 0 | 0 | 94.3% |
 
-Survivors: 97 - 89 decided equivalent, 5 accepted, 3 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 99.8%.
+Survivors: 95 - 89 decided equivalent, 5 accepted, 1 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 99.9%.
 
-## Survivors (97)
+## Survivors (95)
 
 ### `reg_file.260.AIM.316` - The fault record is not cleared when 0x20 is the first byte of its read transaction, so a one-byte read of 0x20 alone no longer clears it
 
@@ -646,13 +646,6 @@ Survivors: 97 - 89 decided equivalent, 5 accepted, 3 a gap still to close, **0 n
 - AI judgement (step 195): **plausible**, high confidence - Line 951 sets disable_armed from the key compare, and the mutant forces 0 when it is already armed. A second correct-key write to ADDR_DISABLE_KEY before txn end (arm cleared at 988-990) or the 920-929 timeout would disarm, so a later CONTROL write at 964 would not issue the disable. This shows at the ports through STATUS, CONTROL and DISABLE_KEY readback and spi_enable.
 - designer's decision (step 196): **equivalent** - Writing DISABLE_KEY (0x40) again while disable_armed is already set cannot happen in the integrated design: spi_slave writes one byte per address, rising by one, so the byte after the key at 0x40 is CONTROL at 0x41, which spends the key (a_control_write_spends_disable_key), and a frame ending at 0x40 clears it at integrity_OK or txn_abort. A second write to 0x40 needs address wrap within one frame, which the 7-bit address cannot reach before the CRC byte. Same reasoning as reg_file.951.AIM.17.
 
-### `reg_file.951.AIM.480` - DISABLE_KEY accepts either magic byte, so writing the threshold unlock value 0xA7 there also arms the host disable
-
-- before: `ADDR_DISABLE_KEY : disable_armed <= (wdata == DISABLE_KEY_ID);`
-- after: `ADDR_DISABLE_KEY : disable_armed <= (wdata == DISABLE_KEY_ID) || (wdata == WRITE_ACCESS_KEY_ID);`
-- AI judgement (step 215): **plausible**, high confidence - Writing 0xA7 to DISABLE_KEY (line 951) now sets disable_armed. That is visible on the rdata read at line 571 and in the CONTROL-write disable path at lines 964-968.
-- designer's decision (step 216): **gap** - Real behavioural differences judged plausible, high confidence: each key register would accept the other register's magic byte. A directed test writing the wrong key value to each register, and a checker, are still to be written.
-
 ### `reg_file.952.AIM.294` - The threshold unlock key cannot be armed while the host-disable key is already armed in the same transaction
 
 - before: `ADDR_WRITE_KEY : unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID);`
@@ -660,13 +653,6 @@ Survivors: 97 - 89 decided equivalent, 5 accepted, 3 a gap still to close, **0 n
 - AI judgement (step 36): **plausible**, high confidence - Unlock arming is blocked when disable_armed is set, which changes the combined key sequences.
 - designer's decision (step 50): **gap** - key arming and CONTROL/SCRATCH sequencing within one transaction untested: wrong keys close to the right value, a key combined with other writes, expiry on the same clock as a key or CONTROL write, aborted transactions, and several CONTROL or SCRATCH writes in one transaction
 - designer's decision (step 165): **equivalent** - Each needs a second write to SCRATCH (0x03), WRITE_KEY (0x4F) or DISABLE_KEY (0x40) while disable_armed is set, before any CONTROL write. spi_slave writes one byte per address, rising by one, so the write after the 0x40 key is always CONTROL at 0x41, and a CONTROL write spends the disable key (a_control_write_spends_disable_key). A frame that stops at 0x40 clears the key at its end. No frame can therefore reach the write the mutant changes in the integrated design.
-
-### `reg_file.952.AIM.481` - WRITE_KEY accepts either magic byte, so writing the disable key value 0xD1 there also unlocks the threshold bank
-
-- before: `ADDR_WRITE_KEY : unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID);`
-- after: `ADDR_WRITE_KEY : unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID) || (wdata == DISABLE_KEY_ID);`
-- AI judgement (step 215): **plausible**, high confidence - Writing 0xD1 to WRITE_KEY (line 952) now sets unlock_armed. That is visible on the rdata read at line 570 and in threshold_reject at line 802.
-- designer's decision (step 216): **gap** - Real behavioural differences judged plausible, high confidence: each key register would accept the other register's magic byte. A directed test writing the wrong key value to each register, and a checker, are still to be written.
 
 ### `reg_file.952.AIM.83` - Writing WRITE_KEY also drops an armed host disable
 
@@ -944,6 +930,10 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 214 | 2026-12-08 04:14 | 2d695b8 | mutation run - ids reg_file.293.AIM.479,reg_file.951.AIM.480,reg_file.952.AIM.481,reg_file.871.AIM.482,reg_file.870.AIM.483,reg_file.985.AIM.484,reg_file.854.AIM.485 | 7 mutants: 5 killed, 2 survived; score 71.4% |
 | 215 | 2026-12-08 04:15 | 3cfdea2 | AI judged survivors (claude-sonnet-5-5) | 2 judged, 0 called equivalent with high confidence; `ai_runs/2026-12-08_judge_survivors_3` |
 | 216 | 2026-12-08 04:15 | 3cfdea2 | designer's decision: gap | reg_file.951.AIM.480, reg_file.952.AIM.481 - Real behavioural differences judged plausible, high confidence: each key register would accept the other register's magic byte. A directed test writing the wrong key value to each register, and a checker, are still to be written. |
+| 217 | 2026-12-08 04:19 | 58ca04f | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-08_041534_close_gaps: 1 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-08_close_gaps_2` |
+| 218 | 2026-12-08 04:22 | 58ca04f | gap mutants run against the new checkers (scratch) | scratch run 2026-12-08_041534_close_gaps: killed reg_file.951.AIM.480, reg_file.952.AIM.481; still alive none |
+| 219 | 2026-12-08 04:22 | 58ca04f + | designer promoted the new checkers | scratch run 2026-12-08_041534_close_gaps: tb/telemetry/host_if/test_host_if.py |
+| 220 | 2026-12-08 04:28 | 58ca04f + | mutation run - ids reg_file.951.AIM.480,reg_file.952.AIM.481 | 2 mutants: 2 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -1430,8 +1420,8 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 477 | 211 | reset_init | write_rejected is also cleared by a rise of the physical enable switch, though only an accepted threshold commit may clear it | killed | a_write_rejected_only_at_threshold_commit, random_walk |
 | 478 | 211 | field | The HICCUP_2 readback returns the top bits of hiccup_base left-justified in the byte instead of right-justified, so it no longer matches the little-endian write layout | killed | thresholds_reset_defaults, scratch_through_model +6 |
 | 479 | 213 | missing_case | The read-start snapshot refreshes only the low two bytes of the millisecond counter, so the snapshot's top byte (TIME_2) is never updated after reset | killed | a_snapshot_takes_live_time, watchdog_through_model, telemetry_through_model +6 |
-| 480 | 213 | missing_case | DISABLE_KEY accepts either magic byte, so writing the threshold unlock value 0xA7 there also arms the host disable | survived |  |
-| 481 | 213 | missing_case | WRITE_KEY accepts either magic byte, so writing the disable key value 0xD1 there also unlocks the threshold bank | survived |  |
+| 480 | 213 | missing_case | DISABLE_KEY accepts either magic byte, so writing the threshold unlock value 0xA7 there also arms the host disable | killed | a_disable_key_rises_only_on_key, a_wrong_disable_key_disarms, disable_key_register_refuses_write_key |
+| 481 | 213 | missing_case | WRITE_KEY accepts either magic byte, so writing the disable key value 0xD1 there also unlocks the threshold bank | killed | a_unlock_key_rises_only_on_key, a_wrong_write_key_relocks, write_key_register_refuses_disable_key |
 | 482 | 213 | other | The 'DOWNWARD ONLY' rule for MAX_ON is misread as 'may only lower the present limit': an accepted MAX_ON write that would raise max_on_limit is silently dropped | killed | random_walk, threshold_clamp_regions +1 |
 | 483 | 213 | other | The 'DOWNWARD ONLY' clamp rule for MAX_STRIKES is misread as 'the strike limit may only be lowered': an accepted write raising max_strikes is dropped | killed | threshold_writes_through_model, random_walk +2 |
 | 484 | 213 | missing_case | SCRATCH is treated as part of the locked bank: a validated SCRATCH write commits only if the threshold unlock key is armed | killed | a_scratch_commits_latest, write_scratch_read_back, bad_crc_write_rejected +6 |
@@ -2986,7 +2976,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.951.AIM.306` | Writing DISABLE_KEY clears wd_restored, as if arming a disable were the host re-commanding the veto | 35:killed | a_wd_restored_falls_only_on_host_disable, watchdog_through_model, random_walk |
 | `reg_file.951.AIM.369` | The DISABLE_KEY address is matched against the threshold write-access magic byte (0xA7) instead of the disable key (0xD1) | 168:killed | a_disable_key_arms, a_disable_key_wins_at_saturation, control_writes_through_model, watchdog_through_model +6 |
 | `reg_file.951.AIM.428` | Writing the correct disable key while a disable is already armed toggles the arming off, as if DISABLE_KEY were a toggle rather than a level arm | 194:survived |  |
-| `reg_file.951.AIM.480` | DISABLE_KEY accepts either magic byte, so writing the threshold unlock value 0xA7 there also arms the host disable | 214:survived |  |
+| `reg_file.951.AIM.480` | DISABLE_KEY accepts either magic byte, so writing the threshold unlock value 0xA7 there also arms the host disable | 214:survived 220:killed | a_disable_key_rises_only_on_key, a_wrong_disable_key_disarms, disable_key_register_refuses_write_key |
 | `reg_file.951.CID.1` | delete the case item 'ADDR_DISABLE_KEY': it takes the default branch | 35:killed | control_writes_through_model, watchdog_through_model +1 |
 | `reg_file.951.CIS.1` | case labels ADDR_DISABLE_KEY and ADDR_WRITE_KEY swapped | 35:killed | threshold_writes_through_model, bank_writeback_while_running +3 |
 | `reg_file.951.ROR.1` | == -> != | 35:killed | a_disable_key_rises_only_on_key, control_writes_through_model, watchdog_through_model +1 |
@@ -3009,7 +2999,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.952.AIM.315` | The threshold unlock key can only be armed while the host has the converter enabled (spi_enable high) | 35:killed | random_walk |
 | `reg_file.952.AIM.384` | The threshold unlock is treated as a one-shot key consumed by the TRIP_RUN write, instead of lasting until the transaction's commit | 170:killed | a_unlock_key_falls_known_ways, threshold_writes_through_model, bank_writeback_while_running +6 |
 | `reg_file.952.AIM.439` | Writing the correct unlock key while the bank is already unlocked toggles the unlock off, as if WRITE_KEY were a toggle and not a level arm | 198:killed | a_write_key_arms, a_write_key_wins_at_saturation, key_and_control_flags_third_pass, key_registers_read_with_write_key_armed +2 |
-| `reg_file.952.AIM.481` | WRITE_KEY accepts either magic byte, so writing the disable key value 0xD1 there also unlocks the threshold bank | 214:survived |  |
+| `reg_file.952.AIM.481` | WRITE_KEY accepts either magic byte, so writing the disable key value 0xD1 there also unlocks the threshold bank | 214:survived 220:killed | a_unlock_key_rises_only_on_key, a_wrong_write_key_relocks, write_key_register_refuses_disable_key |
 | `reg_file.952.AIM.8` | WRITE_ACCESS_KEY is checked against the disable key magic byte | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.952.AIM.83` | Writing WRITE_KEY also drops an armed host disable | 35:survived |  |
 | `reg_file.952.CID.1` | delete the case item 'ADDR_WRITE_KEY': it takes the default branch | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
