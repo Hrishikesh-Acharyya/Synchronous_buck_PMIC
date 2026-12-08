@@ -4395,6 +4395,38 @@
     "reg_file.743.AIM.503",
     "reg_file.745.AIM.504"
    ]
+  },
+  {
+   "n": 235,
+   "kind": "closure",
+   "date": "2026-12-08",
+   "time": "06:29",
+   "commit": "413a233",
+   "uncommitted": false,
+   "scratch_run": "2026-12-08_062432_close_gaps",
+   "groups": 1,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "written": 1,
+   "needs_stimulus": 0,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-08_close_gaps_4"
+  },
+  {
+   "n": 236,
+   "kind": "closure_mutate",
+   "date": "2026-12-08",
+   "time": "06:33",
+   "commit": "413a233",
+   "uncommitted": false,
+   "scratch_run": "2026-12-08_062432_close_gaps",
+   "killed": [],
+   "alive": [
+    "reg_file.743.AIM.503",
+    "reg_file.745.AIM.504"
+   ]
   }
  ],
  "mutants": {

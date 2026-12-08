@@ -962,6 +962,8 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 232 | 2026-12-08 06:13 | ead8bb8 | mutation run - ids reg_file.988.AIM.500,reg_file.369.AIM.501,reg_file.878.AIM.502,reg_file.743.AIM.503,reg_file.745.AIM.504 | 5 mutants: 3 killed, 2 survived; score 60.0% |
 | 233 | 2026-12-08 06:24 | 8ac3cd8 | AI judged survivors (claude-sonnet-5-5) | 2 judged, 0 called equivalent with high confidence; `ai_runs/2026-12-08_judge_survivors_5` |
 | 234 | 2026-12-08 06:24 | 8ac3cd8 | designer's decision: gap | reg_file.743.AIM.503, reg_file.745.AIM.504 - Real behavioural differences judged plausible, high confidence: a keyed transaction writing only the middle byte of hiccup_base or clean_run_target would not be seen as touching it. A directed test writing each middle byte alone, and a checker, are still to be written. |
+| 235 | 2026-12-08 06:29 | 413a233 | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-08_062432_close_gaps: 1 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-08_close_gaps_4` |
+| 236 | 2026-12-08 06:33 | 413a233 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-08_062432_close_gaps: killed none; still alive reg_file.743.AIM.503, reg_file.745.AIM.504 |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
