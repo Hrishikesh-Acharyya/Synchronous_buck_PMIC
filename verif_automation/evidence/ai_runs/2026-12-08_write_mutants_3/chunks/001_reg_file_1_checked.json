@@ -1,0 +1,70 @@
+[
+ {
+  "proposal": {
+   "line": 548,
+   "before": [
+    "    ADDR_FAULT_FLAGS  :  rdata   = {5'b0, cp_state, otp_state, uvlo_state};"
+   ],
+   "after": [
+    "    ADDR_FAULT_FLAGS  :  rdata   = {4'b0, latch_state, cp_state, otp_state, uvlo_state};"
+   ],
+   "category": "missing_case",
+   "description": "FAULT_FLAGS also reports the SCR latch_state in bit 3, as if the latch were one of the fault flag sources, though latch_state belongs in STATUS only",
+   "reason": "A read of 0x11 while latch_state is high returns bit 3 set where the map defines bits [7:3] as zero, so a host decoding FAULT_FLAGS sees a nonzero reserved bit."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.548.AIM.445"
+ },
+ {
+  "proposal": {
+   "line": 956,
+   "before": [
+    "          if(wdata[0]) begin"
+   ],
+   "after": [
+    "          if(wdata[0] && disable_armed) begin"
+   ],
+   "category": "missing_case",
+   "description": "A CONTROL enable write is honoured only when the disable key is armed, so enabling is keyed like disabling instead of taking one write",
+   "reason": "After a keyed host disable, a later CRC-valid CONTROL write of 0x01 without a DISABLE_KEY in front is silently ignored and spi_enable stays low (CONTROL bit 0 and STATUS bit 5 stay 0), where the header says an enable needs no key."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.956.AIM.446"
+ },
+ {
+  "proposal": {
+   "line": 165,
+   "before": [
+    "localparam logic [7:0] CAPABILITY_VAL = 8'b0011_1101;"
+   ],
+   "after": [
+    "localparam logic [7:0] CAPABILITY_VAL = 8'b0010_1101;"
+   ],
+   "category": "field",
+   "description": "CAPABILITY leaves out bit 4 (timestamp counter present), though the millisecond timestamp at 0x18-0x1A is compiled in",
+   "reason": "A read of CAPABILITY (0x02) returns 0x2D instead of 0x3D, so a host that checks the capability byte would skip the timestamp registers that exist."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.165.AIM.447"
+ },
+ {
+  "proposal": {
+   "line": 165,
+   "before": [
+    "localparam logic [7:0] CAPABILITY_VAL = 8'b0011_1101;"
+   ],
+   "after": [
+    "localparam logic [7:0] CAPABILITY_VAL = 8'b0011_1001;"
+   ],
+   "category": "field",
+   "description": "CAPABILITY leaves out bit 2 (thresholds writable), though the keyed threshold bank at 0x50-0x5A accepts commits",
+   "reason": "A read of CAPABILITY (0x02) returns 0x39 instead of 0x3D, so a host would think the threshold bank is read-only."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.165.AIM.448"
+ }
+]
