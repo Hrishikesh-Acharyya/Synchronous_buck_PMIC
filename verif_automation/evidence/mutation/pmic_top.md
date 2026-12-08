@@ -981,6 +981,7 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 72 | 2026-12-08 09:27 | 9f2eec1 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-08_073418_close_gaps: killed pmic_top.352.AIM.129, pmic_top.374.AIM.299, pmic_top.377.AIM.214, pmic_top.384.AIM.183; still alive pmic_top.97.CST.1, pmic_top.165.CST.1, pmic_top.350.AIM.107, pmic_top.369.AIM.225, pmic_top.378.AIM.327, pmic_top.385.AIM.139 |
 | 73 | 2026-12-08 09:27 | 9f2eec1 + | designer promoted the new checkers | scratch run 2026-12-08_073418_close_gaps: tb/top/pmic_top/test_pmic_top.py |
 | 74 | 2026-12-08 10:28 | 9f2eec1 + | mutation run - ids pmic_top.352.AIM.129,pmic_top.374.AIM.299,pmic_top.377.AIM.214,pmic_top.384.AIM.183 | 4 mutants: 4 killed; score 100.0% |
+| 75 | 2026-12-08 10:52 | 266ec41 | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-08_102843_close_gaps: 1 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-08_close_gaps_7p` |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 

@@ -1,0 +1,59 @@
+[
+ {
+  "group": 1,
+  "missing": "STATUS and FAULT_FLAGS bits are not compared with their sources over SPI: no read during a debounce window, in S_HICCUP, after a host disable, with the switch on but En low, with CP high while stopped, or with OTP and UVLO together",
+  "decision_run": 45,
+  "mutants": [
+   {
+    "id": "pmic_top.386.AIM.140",
+    "operator": "AIM",
+    "description": "reg_file's SCR latch status bit ORs in the CPLD's own trip drive latch_out, as if 'latch set' meant 'either source driving it', instead of reporting the debounced physical read-back alone"
+   },
+   {
+    "id": "pmic_top.386.AIM.77",
+    "operator": "AIM",
+    "description": "reg_file's SCR latch status bit takes the synchronised but undebounced latch_stat instead of the debounced copy the supervisor acts on"
+   },
+   {
+    "id": "pmic_top.387.AIM.64",
+    "operator": "AIM",
+    "description": "reg_file's enable-switch status bit is fed the undebounced synchronised switch instead of the debounced level that gates the supervisor"
+   },
+   {
+    "id": "pmic_top.389.AIM.104",
+    "operator": "AIM",
+    "description": "The FAULT_FLAGS current-protection status bit is masked by the gate-driver enable, on the idea that the valley comparator only means something while the stage is switching"
+   },
+   {
+    "id": "pmic_top.389.AIM.198",
+    "operator": "AIM",
+    "description": "The FAULT_FLAGS current-protection status bit is masked while the modulator PWM is high, on the idea that the valley comparator only means something during low-side conduction."
+   },
+   {
+    "id": "pmic_top.389.AIM.27",
+    "operator": "AIM",
+    "description": "The FAULT_FLAGS register's current-protection bit reports the RUN overcurrent window trip instead of the live synchronised CP comparator"
+   },
+   {
+    "id": "pmic_top.390.AIM.22",
+    "operator": "AIM",
+    "description": "reg_file's over-temperature status bit takes the undebounced OTP flag, unlike the debounced one the supervisor acts on"
+   },
+   {
+    "id": "pmic_top.390.AIM.227",
+    "operator": "AIM",
+    "description": "The FAULT_FLAGS over-temperature bit ORs in fault_cause's recorded OTP cause, making the live status flag sticky like the fault record"
+   },
+   {
+    "id": "pmic_top.391.AIM.367",
+    "operator": "AIM",
+    "description": "reg_file's live UVLO status bit is hidden while debounced over-temperature is asserted, as if OTP outranked UVLO in the status register"
+   },
+   {
+    "id": "pmic_top.391.AIM.63",
+    "operator": "AIM",
+    "description": "reg_file's UVLO status bit reports the undebounced synchronised UVLO flag instead of the debounced copy the supervisor acts on"
+   }
+  ]
+ }
+]

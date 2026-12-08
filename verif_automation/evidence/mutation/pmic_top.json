@@ -1413,6 +1413,24 @@
    "baseline": {
     "tb_top_cocotb": 1194.9904985427856
    }
+  },
+  {
+   "n": 75,
+   "kind": "closure",
+   "date": "2026-12-08",
+   "time": "10:52",
+   "commit": "266ec41",
+   "uncommitted": false,
+   "scratch_run": "2026-12-08_102843_close_gaps",
+   "groups": 1,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "written": 1,
+   "needs_stimulus": 0,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-08_close_gaps_7p"
   }
  ],
  "mutants": {
