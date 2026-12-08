@@ -7,8 +7,8 @@
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | mechanical | 1174 | 854 | 229 | 11 | 0 | 80 | 0 | 0 | 93.2% |
-| AI-written | 478 | 463 | 0 | 0 | 0 | 15 | 0 | 0 | 96.9% |
-| all | 1652 | 1317 | 229 | 11 | 0 | 95 | 0 | 0 | 94.2% |
+| AI-written | 485 | 463 | 0 | 0 | 0 | 15 | 0 | 7 | 96.9% |
+| all | 1659 | 1317 | 229 | 11 | 0 | 95 | 0 | 7 | 94.2% |
 
 Survivors: 95 - 89 decided equivalent, 5 accepted, 1 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 99.9%.
 
@@ -926,10 +926,11 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 210 | 2026-12-08 03:30 | c1c2587 | mutation run - ids reg_file.655.AIM.464,reg_file.669.AIM.465,reg_file.690.AIM.466,reg_file.579.AIM.467,reg_file.583.AIM.468,reg_file.554.AIM.469,reg_file.559.AIM.470,reg_file.870.AIM.471,reg_file.369.AIM.472 | 9 mutants: 9 killed; score 100.0% |
 | 211 | 2026-12-08 03:37 | 32a6bcd | AI wrote mutants (claude-opus-5-5) | asked 40, proposed 6, accepted 6, rejected 0; `ai_runs/2026-12-08_write_mutants_6` |
 | 212 | 2026-12-08 03:54 | 04bcd8e | mutation run - ids reg_file.861.AIM.473,reg_file.1006.AIM.474,reg_file.642.AIM.475,reg_file.964.AIM.476,reg_file.878.AIM.477,reg_file.584.AIM.478 | 6 mutants: 6 killed; score 100.0% |
+| 213 | 2026-12-08 03:58 | 66bc53e | AI wrote mutants (claude-opus-5-5) | asked 40, proposed 7, accepted 7, rejected 0; `ai_runs/2026-12-08_write_mutants_7` |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
-## AI-written mutants (478)
+## AI-written mutants (485)
 
 | Key | Step | Category | The fault | Now | Killed by |
 |---:|---:|---|---|---|---|
@@ -1411,6 +1412,13 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 476 | 211 | field | CONTROL bit 1 (disable armed, read-only status) is treated as writable, so writing it arms the host disable without DISABLE_KEY | killed | a_pending_disable_needs_key, a_control_clear_bit_ignored_without_key, random_walk, control_value_bits |
 | 477 | 211 | reset_init | write_rejected is also cleared by a rise of the physical enable switch, though only an accepted threshold commit may clear it | killed | a_write_rejected_only_at_threshold_commit, random_walk |
 | 478 | 211 | field | The HICCUP_2 readback returns the top bits of hiccup_base left-justified in the byte instead of right-justified, so it no longer matches the little-endian write layout | killed | thresholds_reset_defaults, scratch_through_model +6 |
+| 479 | 213 | missing_case | The read-start snapshot refreshes only the low two bytes of the millisecond counter, so the snapshot's top byte (TIME_2) is never updated after reset | not run |  |
+| 480 | 213 | missing_case | DISABLE_KEY accepts either magic byte, so writing the threshold unlock value 0xA7 there also arms the host disable | not run |  |
+| 481 | 213 | missing_case | WRITE_KEY accepts either magic byte, so writing the disable key value 0xD1 there also unlocks the threshold bank | not run |  |
+| 482 | 213 | other | The 'DOWNWARD ONLY' rule for MAX_ON is misread as 'may only lower the present limit': an accepted MAX_ON write that would raise max_on_limit is silently dropped | not run |  |
+| 483 | 213 | other | The 'DOWNWARD ONLY' clamp rule for MAX_STRIKES is misread as 'the strike limit may only be lowered': an accepted write raising max_strikes is dropped | not run |  |
+| 484 | 213 | missing_case | SCRATCH is treated as part of the locked bank: a validated SCRATCH write commits only if the threshold unlock key is armed | not run |  |
+| 485 | 213 | missing_case | A SCRATCH-only validated transaction is evaluated as a threshold transaction, so it sets or clears write_rejected | not run |  |
 
 Rejected by the gate in step 1 (3):
 
@@ -1611,6 +1619,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.293.AIM.426` | The millisecond snapshot is taken when a write transaction validates instead of when a read transaction starts | 192:killed | a_snapshot_takes_live_time, a_snapshot_moves_only_on_rd_first, watchdog_through_model, telemetry_through_model +6 |
 | `reg_file.293.AIM.451` | The millisecond snapshot is taken only when a read transaction starts inside the timestamp range 0x18-0x1A, not at the start of any read | 206:killed | a_snapshot_takes_live_time, watchdog_through_model, telemetry_through_model +6 |
 | `reg_file.293.AIM.463` | The millisecond snapshot is skipped when a read starts at TIME_0, on the belief that TIME_0's live-counter bypass covers that case | 208:killed | a_snapshot_takes_live_time, timestamp_coherent_across_carry, time_first_byte_live_counter +4 |
+| `reg_file.293.AIM.479` | The read-start snapshot refreshes only the low two bytes of the millisecond counter, so the snapshot's top byte (TIME_2) is never updated after reset | not run |  |
 | `reg_file.293.AIM.85` | The timestamp snapshot is taken only when a read transaction starts at TIME_0, not at the start of any read | 35:killed | a_snapshot_takes_live_time, watchdog_through_model, telemetry_through_model +2 |
 | `reg_file.293.CND.1` | if (rd_first) -> if (!(...)) | 35:killed | a_snapshot_moves_only_on_rd_first, watchdog_through_model, telemetry_through_model +2 |
 | `reg_file.293.CSK.1` | if (rd_first) -> if (1'b1): always taken | 35:killed | a_snapshot_moves_only_on_rd_first, watchdog_through_model, telemetry_through_model +2 |
@@ -2729,6 +2738,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.854.AIM.349` | Threshold commit/reject is skipped when a CONTROL enable/disable change is pending in the same transaction | 35:killed | a_write_rejected_matches_decision, control_writes_through_model |
 | `reg_file.854.AIM.401` | A validated transaction that only writes WRITE_KEY is treated as a threshold commit, so it clears write_rejected | 180:killed | a_write_rejected_only_at_threshold_commit, key_only_commits_release_keys |
 | `reg_file.854.AIM.45` | The 'a threshold was written' test ignores the TRIP_RUN dirty bit, so a TRIP_RUN-only transaction is neither committed nor flagged | 35:killed | a_write_rejected_matches_decision, threshold_writes_through_model, control_writes_through_model +1 |
+| `reg_file.854.AIM.485` | A SCRATCH-only validated transaction is evaluated as a threshold transaction, so it sets or clears write_rejected | not run |  |
 | `reg_file.854.AIM.88` | The 'a threshold was written' test ignores the MAX_ON dirty bit, so a MAX_ON-only transaction is neither committed nor flagged | 35:survived 121:killed | a_write_rejected_matches_decision, keyless_refusal_raises_flag |
 | `reg_file.854.CND.1` | if (integrity_OK && \|temp_dirty) -> if (!(...)) | 35:killed | a_write_rejected_only_at_threshold_commit, a_live_regs_move_only_on_commit, scratch_through_model, threshold_writes_through_model +6 |
 | `reg_file.854.CSK.1` | if (integrity_OK && \|temp_dirty) -> if (1'b0): never taken | 35:killed | a_write_rejected_matches_decision, threshold_writes_through_model, bank_writeback_while_running +2 |
@@ -2791,6 +2801,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.870.AIM.363` | max_strikes is also committed when only MAX_ON was written, from a stale MAX_STRIKES temp | 35:survived 121:killed | a_only_written_thresholds_change, stale_temps_not_committed |
 | `reg_file.870.AIM.423` | An accepted MAX_STRIKES write is silently dropped during a hiccup cool-down, as if the strike limit were frozen while strikes are being counted | 192:killed | random_walk |
 | `reg_file.870.AIM.471` | An accepted MAX_STRIKES write below the present strike level is silently dropped, as if lowering the limit under a live strike count were unsafe | 210:killed | random_walk |
+| `reg_file.870.AIM.483` | The 'DOWNWARD ONLY' clamp rule for MAX_STRIKES is misread as 'the strike limit may only be lowered': an accepted write raising max_strikes is dropped | not run |  |
 | `reg_file.870.BSL.1` | temp_dirty[2] -> [1] | 35:killed | a_only_written_thresholds_change, random_walk |
 | `reg_file.870.BSL.2` | temp_dirty[2] -> [3] | 35:killed | random_walk |
 | `reg_file.870.CND.1` | if (temp_dirty[2]) -> if (!(...)) | 35:killed | a_only_written_thresholds_change, threshold_writes_through_model, random_walk |
@@ -2802,6 +2813,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.870.VNG.1` | max_strikes inverted (was 'clamp_max_strikes(temp_max_strk)') | 35:killed | a_thresholds_in_safe_range, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.871.AIM.320` | A MAX_ON write is committed to max_on_limit only outside S_RUN, as if the duty ceiling could not be changed while running | 35:killed | threshold_writes_through_model, random_walk |
 | `reg_file.871.AIM.435` | MAX_ON is committed through the ramp-step clamp (1..64) instead of the duty-ceiling clamp (MIN_ON_COUNTS..default), a copy-paste of the neighbouring line | 194:killed | a_thresholds_in_safe_range, threshold_writes_through_model, bank_writeback_while_running +6 |
+| `reg_file.871.AIM.482` | The 'DOWNWARD ONLY' rule for MAX_ON is misread as 'may only lower the present limit': an accepted MAX_ON write that would raise max_on_limit is silently dropped | not run |  |
 | `reg_file.871.BSL.1` | temp_dirty[3] -> [2] | 35:killed | a_only_written_thresholds_change, random_walk |
 | `reg_file.871.BSL.2` | temp_dirty[3] -> [4] | 35:killed | threshold_writes_through_model, random_walk |
 | `reg_file.871.CND.1` | if (temp_dirty[3]) -> if (!(...)) | 35:killed | a_only_written_thresholds_change, threshold_writes_through_model, random_walk |
@@ -2957,6 +2969,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.951.AIM.306` | Writing DISABLE_KEY clears wd_restored, as if arming a disable were the host re-commanding the veto | 35:killed | a_wd_restored_falls_only_on_host_disable, watchdog_through_model, random_walk |
 | `reg_file.951.AIM.369` | The DISABLE_KEY address is matched against the threshold write-access magic byte (0xA7) instead of the disable key (0xD1) | 168:killed | a_disable_key_arms, a_disable_key_wins_at_saturation, control_writes_through_model, watchdog_through_model +6 |
 | `reg_file.951.AIM.428` | Writing the correct disable key while a disable is already armed toggles the arming off, as if DISABLE_KEY were a toggle rather than a level arm | 194:survived |  |
+| `reg_file.951.AIM.480` | DISABLE_KEY accepts either magic byte, so writing the threshold unlock value 0xA7 there also arms the host disable | not run |  |
 | `reg_file.951.CID.1` | delete the case item 'ADDR_DISABLE_KEY': it takes the default branch | 35:killed | control_writes_through_model, watchdog_through_model +1 |
 | `reg_file.951.CIS.1` | case labels ADDR_DISABLE_KEY and ADDR_WRITE_KEY swapped | 35:killed | threshold_writes_through_model, bank_writeback_while_running +3 |
 | `reg_file.951.ROR.1` | == -> != | 35:killed | a_disable_key_rises_only_on_key, control_writes_through_model, watchdog_through_model +1 |
@@ -2979,6 +2992,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.952.AIM.315` | The threshold unlock key can only be armed while the host has the converter enabled (spi_enable high) | 35:killed | random_walk |
 | `reg_file.952.AIM.384` | The threshold unlock is treated as a one-shot key consumed by the TRIP_RUN write, instead of lasting until the transaction's commit | 170:killed | a_unlock_key_falls_known_ways, threshold_writes_through_model, bank_writeback_while_running +6 |
 | `reg_file.952.AIM.439` | Writing the correct unlock key while the bank is already unlocked toggles the unlock off, as if WRITE_KEY were a toggle and not a level arm | 198:killed | a_write_key_arms, a_write_key_wins_at_saturation, key_and_control_flags_third_pass, key_registers_read_with_write_key_armed +2 |
+| `reg_file.952.AIM.481` | WRITE_KEY accepts either magic byte, so writing the disable key value 0xD1 there also unlocks the threshold bank | not run |  |
 | `reg_file.952.AIM.8` | WRITE_ACCESS_KEY is checked against the disable key magic byte | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.952.AIM.83` | Writing WRITE_KEY also drops an armed host disable | 35:survived |  |
 | `reg_file.952.CID.1` | delete the case item 'ADDR_WRITE_KEY': it takes the default branch | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
@@ -3064,6 +3078,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.985.AIM.178` | A validated SCRATCH write is not committed when a CONTROL enable/disable change is pending in the same transaction | 35:survived 145:killed 146:killed | a_scratch_commits_latest, key_and_control_flags_third_pass, arm_lapse_keeps_pending_writes +3 |
 | `reg_file.985.AIM.201` | A validated SCRATCH write is dropped when threshold writes in the same transaction are rejected, as if the rejection covered SCRATCH | 35:survived 145:killed 146:killed | a_scratch_commits_latest, key_and_control_flags_third_pass, arm_lapse_keeps_pending_writes +2 |
 | `reg_file.985.AIM.345` | A validated SCRATCH write is not committed while write_rejected is still flagged from an earlier transaction | 35:killed | random_walk |
+| `reg_file.985.AIM.484` | SCRATCH is treated as part of the locked bank: a validated SCRATCH write commits only if the threshold unlock key is armed | not run |  |
 | `reg_file.985.CND.1` | if (scratch_pending) -> if (!(...)) | 35:killed | write_scratch_read_back, bad_crc_write_rejected |
 | `reg_file.985.CSK.1` | if (scratch_pending) -> if (1'b1): always taken | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.985.SDL.1` | delete 'scratch_r <= scratch_temp;' | 35:lint | make lint: UNUSEDSIGNAL |
