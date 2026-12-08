@@ -7963,9 +7963,94 @@
     ""
    ],
    "run": "2026-12-08_write_mutants_12"
+  },
+  {
+   "key": 513,
+   "line": 293,
+   "category": "field",
+   "description": "The read-start snapshot freezes the fault-record timestamp (fault_time) instead of the free-running millisecond counter",
+   "reason": "Take a read that starts at TIME_0 and runs through 0x18-0x1A, or one that starts anywhere else and reaches them. Every byte after the first returns bytes of the logged fault episode time, not the present millisecond count. So the TIME_1 and TIME_2 bytes no longer track timestamp_ms.",
+   "before": [
+    "    else if (rd_first) timestamp_snap <= timestamp_ms;"
+   ],
+   "after": [
+    "    else if (rd_first) timestamp_snap <= fault_time;"
+   ],
+   "run": "2026-12-08_write_mutants_13"
+  },
+  {
+   "key": 514,
+   "line": 542,
+   "category": "field",
+   "description": "STATUS bit 5 reports the host veto (spi_enable low) instead of the live host enable state",
+   "reason": "After reset with the converter enabled, STATUS bit 5 reads 0 instead of 1. After a keyed host disable commits, it reads 1 instead of 0. The CONTROL bit 0 readback stays correct, so the two registers disagree.",
+   "before": [
+    "                                       spi_enable,       // [5]"
+   ],
+   "after": [
+    "                                       ~spi_enable,      // [5]"
+   ],
+   "run": "2026-12-08_write_mutants_13"
+  },
+  {
+   "key": 515,
+   "line": 540,
+   "category": "field",
+   "description": "STATUS bit 7 is reported as 'last threshold commit accepted' (inverted write_rejected) instead of the rejection flag",
+   "reason": "From reset, before any threshold write, STATUS bit 7 reads 1 instead of 0. After an unkeyed threshold transaction is rejected, it reads 0 instead of 1, so the host cannot see that its write was refused.",
+   "before": [
+    "    ADDR_STATUS     : rdata = {write_rejected,           // [7]"
+   ],
+   "after": [
+    "    ADDR_STATUS     : rdata = {~write_rejected,          // [7]"
+   ],
+   "run": "2026-12-08_write_mutants_13"
+  },
+  {
+   "key": 516,
+   "line": 874,
+   "category": "wrong_event",
+   "description": "write_rejected is also set by an aborted (bad-CRC) transaction that had staged threshold writes, mixing up a failed frame with a refused threshold write",
+   "reason": "A write frame that reaches the threshold bank (0x50-0x5A) and then fails CRC or length now sets STATUS bit 7. The original leaves the flag alone, because an aborted frame is only counted in bus_err_count. Firmware would then report a key or S_OFF rejection that never happened.",
+   "before": [
+    "          if (clean_any)     clean_run_target <= clamp_clean_run  (temp_clean_full);",
+    "",
+    "      end",
+    "",
+    "  end"
+   ],
+   "after": [
+    "          if (clean_any)     clean_run_target <= clamp_clean_run  (temp_clean_full);",
+    "",
+    "      end",
+    "",
+    "  end",
+    "  else if (txn_abort && (|temp_dirty)) begin",
+    "",
+    "      write_rejected <= 1'b1;",
+    "",
+    "  end"
+   ],
+   "run": "2026-12-08_write_mutants_13"
+  },
+  {
+   "key": 517,
+   "line": 649,
+   "category": "missing_case",
+   "description": "A TRIP_RUN write is marked dirty only when it differs from the committed trip_run, so writing back the present value is not counted as a threshold write",
+   "reason": "A validated transaction that only writes back TRIP_RUN's current value is no longer treated as a threshold transaction. Without the key it no longer sets write_rejected, and with the key it no longer clears an earlier write_rejected, so STATUS bit 7 reads differently.",
+   "before": [
+    "          temp_dirty[0] <= 1'b1;"
+   ],
+   "after": [
+    "          if (wdata != 8'(trip_run)) begin",
+    "            temp_dirty[0] <= 1'b1;",
+    "          end"
+   ],
+   "run": "2026-12-08_write_mutants_13"
   }
  ],
  "unit": "reg_file",
  "file": "rtl-systemverilog/telemetry/reg_file.sv",
- "last_key": 512
+ "last_key": 517
 }
