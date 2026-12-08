@@ -3227,6 +3227,168 @@ c_commit_at_saturation: cover property (@(posedge clk) disable iff (!rst_n)
 ////////////////////////////////////////////////////////////////////////////////
 */
 
+// Gap closure: groups 1 of the reg_file gap decisions (clamps of trip_run, trip_ss, cycles_per_step, hiccup_base judged on the whole written value, not on its low bits)
+
+// chk_raw_trip_run / chk_raw_trip_ss: the last byte the host wrote to 0x50 /
+//                                     0x51 in the transaction in progress.
+//                                     The staged byte is not a checker port,
+//                                     so it is rebuilt from the write strobe.
+logic [7:0] chk_raw_trip_run, chk_raw_trip_ss;
+
+always_ff @(posedge clk) begin
+
+  /*
+  Purpose:
+  ---
+  Remember the raw byte written to TRIP_RUN (0x50) and TRIP_SS (0x51). Only
+  read while the matching dirty bit is set, so its value outside a
+  transaction does not matter. A write on the clock a transaction ends is not
+  taken, as for chk_staged.
+  */
+
+  if (!rst_n) begin
+
+    chk_raw_trip_run <= 8'h00;
+    chk_raw_trip_ss  <= 8'h00;
+
+  end else if (!(integrity_OK || txn_abort) && wr_en) begin
+
+    if (addr == 7'h50) chk_raw_trip_run <= wdata;
+    if (addr == 7'h51) chk_raw_trip_ss  <= wdata;
+
+  end
+
+end
+
+// chk_*_clamped: the raw staged value saturated to the register's safe range,
+//                judged on its full width
+logic [31:0] chk_trip_run_clamped, chk_trip_ss_clamped, chk_cyc_clamped, chk_hiccup_clamped;
+
+assign chk_trip_run_clamped = (32'(chk_raw_trip_run) < 32'd1)            ? 32'd1
+                            : (32'(chk_raw_trip_run) > 32'(WINDOW_RUN))  ? 32'(WINDOW_RUN)
+                            : 32'(chk_raw_trip_run);
+assign chk_trip_ss_clamped  = (32'(chk_raw_trip_ss) < 32'd1)             ? 32'd1
+                            : (32'(chk_raw_trip_ss) > 32'(WINDOW_SS))    ? 32'(WINDOW_SS)
+                            : 32'(chk_raw_trip_ss);
+assign chk_cyc_clamped      = (32'(dut_temp_cyc_step) < 32'd1)                       ? 32'd1
+                            : (32'(dut_temp_cyc_step) > 32'(CYCLES_PER_STEP_MAX))    ? 32'(CYCLES_PER_STEP_MAX)
+                            : 32'(dut_temp_cyc_step);
+assign chk_hiccup_clamped   = (dut_temp_hiccup_full[23:0] < 24'(HICCUP_BASE_MIN_CLKS)) ? 32'(HICCUP_BASE_MIN_CLKS)
+                            : (dut_temp_hiccup_full[23:0] > 24'(HICCUP_BASE_MAX_CLKS)) ? 32'(HICCUP_BASE_MAX_CLKS)
+                            : 32'(dut_temp_hiccup_full[23:0]);
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 1m (gap group 1, clamps of the
+         narrow thresholds judged on the whole written value):
+         An accepted commit of trip_run, trip_ss, cycles_per_step or
+         hiccup_base takes the staged raw value saturated to the register's
+         range, judged on every bit of the raw value: an over-range value
+         saturates to the MAXIMUM even when its low bits (the ones that fit the
+         register) are zero or small, and is never taken for a zero or
+         below-minimum write. The antecedent is the contract's own accept
+         decision (chk_reject low, the register written, all three hiccup bytes
+         written). The covers need an over-range raw value whose truncated
+         low bits are below the minimum, so a clamp that only looks at the
+         truncated bits goes the wrong way.
+*/
+
+property p_trip_run_clamped_full_width;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && integrity_OK && dut_temp_dirty[0] && !chk_reject)
+        |=> (32'(trip_run) == $past(chk_trip_run_clamped));
+
+endproperty
+
+a_trip_run_clamped_full_width: assert property (p_trip_run_clamped_full_width)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_trip_run_clamped_full_width: trip_run=%0d, raw %0d clamps to %0d",
+      trip_run, $past(chk_raw_trip_run), $past(chk_trip_run_clamped)));
+
+  end
+
+property p_trip_ss_clamped_full_width;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && integrity_OK && dut_temp_dirty[1] && !chk_reject)
+        |=> (32'(trip_ss) == $past(chk_trip_ss_clamped));
+
+endproperty
+
+a_trip_ss_clamped_full_width: assert property (p_trip_ss_clamped_full_width)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_trip_ss_clamped_full_width: trip_ss=%0d, raw %0d clamps to %0d",
+      trip_ss, $past(chk_raw_trip_ss), $past(chk_trip_ss_clamped)));
+
+  end
+
+property p_cyc_step_clamped_full_width;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && integrity_OK && dut_temp_dirty[7] && !chk_reject)
+        |=> (32'(cycles_per_step) == $past(chk_cyc_clamped));
+
+endproperty
+
+a_cyc_step_clamped_full_width: assert property (p_cyc_step_clamped_full_width)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_cyc_step_clamped_full_width: cycles_per_step=%0d, raw %0d clamps to %0d",
+      cycles_per_step, $past(dut_temp_cyc_step), $past(chk_cyc_clamped)));
+
+  end
+
+property p_hiccup_clamped_full_width;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && integrity_OK && chk_hiccup_all && !chk_reject)
+        |=> (32'(hiccup_base) == $past(chk_hiccup_clamped));
+
+endproperty
+
+a_hiccup_clamped_full_width: assert property (p_hiccup_clamped_full_width)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_hiccup_clamped_full_width: hiccup_base=%0d, raw %0d clamps to %0d",
+      hiccup_base, $past(dut_temp_hiccup_full), $past(chk_hiccup_clamped)));
+
+  end
+
+c_trip_run_commit:       cover property (@(posedge clk) disable iff (!rst_n)
+                           integrity_OK && dut_temp_dirty[0] && !chk_reject);
+c_trip_run_over_low_zero: cover property (@(posedge clk) disable iff (!rst_n)
+                           integrity_OK && dut_temp_dirty[0] && !chk_reject
+                           && (32'(chk_raw_trip_run) > 32'(WINDOW_RUN))
+                           && (TRIP_W'(chk_raw_trip_run) == '0));
+c_trip_ss_commit:        cover property (@(posedge clk) disable iff (!rst_n)
+                           integrity_OK && dut_temp_dirty[1] && !chk_reject);
+c_trip_ss_over_low_zero: cover property (@(posedge clk) disable iff (!rst_n)
+                           integrity_OK && dut_temp_dirty[1] && !chk_reject
+                           && (32'(chk_raw_trip_ss) > 32'(WINDOW_SS))
+                           && (TRIP_W'(chk_raw_trip_ss) == '0));
+c_cyc_step_commit:       cover property (@(posedge clk) disable iff (!rst_n)
+                           integrity_OK && dut_temp_dirty[7] && !chk_reject);
+c_cyc_step_over_low_zero: cover property (@(posedge clk) disable iff (!rst_n)
+                           integrity_OK && dut_temp_dirty[7] && !chk_reject
+                           && (32'(dut_temp_cyc_step) > 32'(CYCLES_PER_STEP_MAX))
+                           && (CYC_STEP_W'(dut_temp_cyc_step) == '0));
+c_hiccup_commit:         cover property (@(posedge clk) disable iff (!rst_n)
+                           integrity_OK && chk_hiccup_all && !chk_reject);
+c_hiccup_over_low_small: cover property (@(posedge clk) disable iff (!rst_n)
+                           integrity_OK && chk_hiccup_all && !chk_reject
+                           && (dut_temp_hiccup_full[23:0] > 24'(HICCUP_BASE_MAX_CLKS))
+                           && (HICCUP_BASE_W'(dut_temp_hiccup_full) < HICCUP_BASE_W'(HICCUP_BASE_MIN_CLKS)));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
 endmodule
 
 `default_nettype wire
