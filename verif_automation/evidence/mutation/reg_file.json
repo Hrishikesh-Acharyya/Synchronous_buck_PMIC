@@ -4443,6 +4443,26 @@
     "claude-opus-5-5"
    ],
    "run_record": "ai_runs/2026-12-08_write_mutants_11"
+  },
+  {
+   "n": 238,
+   "kind": "mutation",
+   "date": "2026-12-08",
+   "time": "06:54",
+   "commit": "3494351",
+   "uncommitted": false,
+   "scope": "ids reg_file.956.AIM.505,reg_file.571.AIM.506,reg_file.662.AIM.507,reg_file.260.AIM.508,reg_file.369.AIM.509",
+   "mutants": 5,
+   "counts": {
+    "killed": 4,
+    "survived": 1
+   },
+   "score": "80.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_host_if": 206.6797399520874
+   }
   }
  ],
  "mutants": {
@@ -54690,7 +54710,31 @@
    "written_in": 231
   },
   "AIM.505": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 238,
+     "status": "killed",
+     "detail": "assertion a_control_enable_write_pends +2, test control_writes_through_model +29",
+     "killed_by": {
+      "assertions": [
+       "a_control_enable_write_pends",
+       "a_pending_disable_needs_key",
+       "a_control_clear_bit_ignored_without_key"
+      ],
+      "tests": [
+       "control_writes_through_model",
+       "random_walk",
+       "status_flags_in_long_writes",
+       "control_flags_in_long_writes",
+       "key_and_control_flags_third_pass",
+       "reset_mid_transaction_reg_file",
+       "key_registers_read_in_short_key_frames",
+       "reset_with_enable_pending_and_write_key"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.956.AIM.505",
@@ -54704,7 +54748,12 @@
    "written_in": 237
   },
   "AIM.506": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 238,
+     "status": "survived"
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.571.AIM.506",
@@ -54718,7 +54767,21 @@
    "written_in": 237
   },
   "AIM.507": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 238,
+     "status": "killed",
+     "detail": "test random_walk +1",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "random_walk",
+       "threshold_clamp_regions"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.662.AIM.507",
@@ -54732,7 +54795,27 @@
    "written_in": 237
   },
   "AIM.508": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 238,
+     "status": "killed",
+     "detail": "assertion a_fault_clear_exact, test control_writes_through_model +5",
+     "killed_by": {
+      "assertions": [
+       "a_fault_clear_exact"
+      ],
+      "tests": [
+       "control_writes_through_model",
+       "random_walk",
+       "switch_press_beside_armed_keys",
+       "switch_press_beside_pending_control",
+       "switch_press_on_disable_commit_clock",
+       "switch_press_with_veto_beside_pending_state"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.260.AIM.508",
@@ -54746,15 +54829,31 @@
    "written_in": 237
   },
   "AIM.509": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 238,
+     "status": "killed",
+     "detail": "assertion a_bus_err_moves_only_on_abort, test control_writes_through_model +1",
+     "killed_by": {
+      "assertions": [
+       "a_bus_err_moves_only_on_abort"
+      ],
+      "tests": [
+       "control_writes_through_model",
+       "random_walk"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.369.AIM.509",
    "operator": "AIM",
-   "line": 368,
+   "line": 369,
    "description": "The bus error counter is cleared by a rise of the physical enable switch, as if a physical re-enable were a recovery reset, though only rst_n may clear it",
-   "before": "if(!rst_n)                   bus_err_count <= '0; / else if (txn_abort && !(&bus_err_count)) bus_err_count <= bus_err_count + 1'b1;",
-   "after": "if(!rst_n)                   bus_err_count <= '0; / else if (en_switch_rise)     bus_err_count <= '0; / else if (txn_abort && !(&bus_err_count)) bus_err_count <= bus_err_count + 1'b1;",
+   "before": "else if (txn_abort && !(&bus_err_count)) bus_err_count <= bus_err_count + 1'b1;",
+   "after": "else if (en_switch_rise)     bus_err_count <= '0; / else if (txn_abort && !(&bus_err_count)) bus_err_count <= bus_err_count + 1'b1;",
    "category": "reset_init",
    "reason": "After some failed write transactions, toggling the enable switch makes BUS_ERR_L/BUS_ERR_H (0x1B/0x1C) read back zero instead of the count so far. A host that takes differences between reads then sees an error history that has disappeared.",
    "written_in": 237
