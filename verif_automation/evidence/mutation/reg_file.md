@@ -7,8 +7,8 @@
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | mechanical | 1174 | 854 | 229 | 11 | 0 | 80 | 0 | 0 | 93.2% |
-| AI-written | 512 | 491 | 0 | 0 | 0 | 18 | 0 | 3 | 96.5% |
-| all | 1686 | 1345 | 229 | 11 | 0 | 98 | 0 | 3 | 94.2% |
+| AI-written | 512 | 494 | 0 | 0 | 0 | 18 | 0 | 0 | 96.5% |
+| all | 1686 | 1348 | 229 | 11 | 0 | 98 | 0 | 0 | 94.2% |
 
 Survivors: 98 - 90 decided equivalent, 5 accepted, 3 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 99.8%.
 
@@ -976,6 +976,7 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 239 | 2026-12-08 07:03 | 8ad04a7 | AI judged survivors (claude-sonnet-5-5) | 1 judged, 0 called equivalent with high confidence; `ai_runs/2026-12-08_judge_survivors_6` |
 | 240 | 2026-12-08 07:03 | 8ad04a7 | designer's decision: equivalent | reg_file.571.AIM.506 - The DISABLE_KEY (0x40) readback differs from the original only while disable_armed is set, and disable_armed is never high while the address is 0x40 in the integrated design (it rises a clock after the 0x40 write strobe, when spi_slave has already stepped the address to 0x41; the key is spent by the CONTROL write at 0x41 or cleared at the end of the frame). With disable_armed low both read 0x00. Same reasoning as the other reg_file.571 decisions. |
 | 241 | 2026-12-08 07:09 | 68fd95e | AI wrote mutants (claude-opus-5-5) | asked 40, proposed 3, accepted 3, rejected 0; `ai_runs/2026-12-08_write_mutants_12` |
+| 242 | 2026-12-08 07:21 | ac603d2 | mutation run - ids reg_file.780.AIM.510,reg_file.260.AIM.511,reg_file.850.AIM.512 | 3 mutants: 3 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -1492,9 +1493,9 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 507 | 237 | boundary | A MAX_STRIKES write is staged with only its low STRIKE_W bits, so an over-range limit wraps before the downward-only clamp sees it | killed | random_walk, threshold_clamp_regions |
 | 508 | 237 | wrong_event | A rise of the physical enable switch also pulses fault_reg_read_done, as if a physical re-enable began a new fault episode, so the fault record is cleared without the host reading it | killed | a_fault_clear_exact, control_writes_through_model, random_walk +4 |
 | 509 | 237 | reset_init | The bus error counter is cleared by a rise of the physical enable switch, as if a physical re-enable were a recovery reset, though only rst_n may clear it | killed | a_bus_err_moves_only_on_abort, control_writes_through_model, random_walk |
-| 510 | 241 | other | The CYC_PER_STEP write-back test compares the staged ramp step with the neighbouring live duty ceiling (max_on_limit) instead of the live cycles_per_step | not run |  |
-| 511 | 241 | protocol | The fault-record clear is keyed on the address after the record's top byte (0x21), as if addr had already advanced past the byte when rd_byte_done fires | not run |  |
-| 512 | 241 | wrong_event | write_rejected is cleared by the WRITE_KEY write strobe, as if arming the unlock key started a fresh attempt, instead of only by an accepted threshold commit | not run |  |
+| 510 | 241 | other | The CYC_PER_STEP write-back test compares the staged ramp step with the neighbouring live duty ceiling (max_on_limit) instead of the live cycles_per_step | killed | a_trip_run_clamped_full_width, a_write_rejected_matches_decision, bank_writeback_while_running, random_walk +4 |
+| 511 | 241 | protocol | The fault-record clear is keyed on the address after the record's top byte (0x21), as if addr had already advanced past the byte when rd_byte_done fires | killed | a_fault_clear_exact, a_fault_clear_on_first_byte, scratch_through_model, threshold_writes_through_model +6 |
+| 512 | 241 | wrong_event | write_rejected is cleared by the WRITE_KEY write strobe, as if arming the unlock key started a fresh attempt, instead of only by an accepted threshold commit | killed | a_write_rejected_only_at_threshold_commit, threshold_writes_through_model, bank_writeback_while_running +6 |
 
 Rejected by the gate in step 1 (3):
 
@@ -1673,7 +1674,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.260.AIM.371` | The fault-record clear fires on a read byte at any address from 0x20 upward, not only on the top byte of the record | 168:killed | a_fault_clear_exact, thresholds_reset_defaults, scratch_through_model +6 |
 | `reg_file.260.AIM.440` | The fault-record clear fires only when a fault cause is logged, though the header says any read covering 0x20 clears the record | 198:killed | a_fault_clear_exact, a_fault_clear_on_first_byte, scratch_through_model, threshold_writes_through_model +6 |
 | `reg_file.260.AIM.508` | A rise of the physical enable switch also pulses fault_reg_read_done, as if a physical re-enable began a new fault episode, so the fault record is cleared without the host reading it | 238:killed | a_fault_clear_exact, control_writes_through_model, random_walk +4 |
-| `reg_file.260.AIM.511` | The fault-record clear is keyed on the address after the record's top byte (0x21), as if addr had already advanced past the byte when rd_byte_done fires | not run |  |
+| `reg_file.260.AIM.511` | The fault-record clear is keyed on the address after the record's top byte (0x21), as if addr had already advanced past the byte when rd_byte_done fires | 242:killed | a_fault_clear_exact, a_fault_clear_on_first_byte, scratch_through_model, threshold_writes_through_model +6 |
 | `reg_file.260.AIM.81` | The fault record is cleared when its first byte (cause) leaves, not when the top timestamp byte leaves | 35:killed | a_fault_clear_exact, scratch_through_model, threshold_writes_through_model +6 |
 | `reg_file.260.CTD.1` | drop the term 'rd_byte_done' | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.260.CTD.2` | drop the term '(addr == ADDR_FTIME_2)' | 35:killed | a_fault_clear_exact, read_identity_register, write_scratch_read_back +6 |
@@ -2668,7 +2669,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.780.AIM.380` | The cycles_per_step write-back test ignores bit 7 of the staged byte, so a value that differs from the live one only in bit 7 counts as a write-back | 170:survived 176:killed | a_off_only_registers, a_write_rejected_matches_decision, writeback_differs_in_unheld_bits +1 |
 | `reg_file.780.AIM.449` | MAX_ON is counted as an S_OFF-only register in the change test, so changing the duty ceiling outside S_OFF rejects the whole threshold transaction | 206:killed | a_write_rejected_matches_decision, threshold_writes_through_model, random_walk |
 | `reg_file.780.AIM.450` | MAX_STRIKES is counted as an S_OFF-only register in the change test, so changing the strike limit outside S_OFF rejects the whole threshold transaction | 206:killed | a_write_rejected_matches_decision, threshold_writes_through_model, random_walk |
-| `reg_file.780.AIM.510` | The CYC_PER_STEP write-back test compares the staged ramp step with the neighbouring live duty ceiling (max_on_limit) instead of the live cycles_per_step | not run |  |
+| `reg_file.780.AIM.510` | The CYC_PER_STEP write-back test compares the staged ramp step with the neighbouring live duty ceiling (max_on_limit) instead of the live cycles_per_step | 242:killed | a_trip_run_clamped_full_width, a_write_rejected_matches_decision, bank_writeback_while_running, random_walk +4 |
 | `reg_file.780.AIM.65` | cycles_per_step write-back test compares against the default instead of the live register | 35:killed | a_write_rejected_matches_decision, bank_writeback_while_running, random_walk |
 | `reg_file.780.AIM.89` | off_change compares the clamped CYC_PER_STEP value with the live register instead of the raw staged value | 35:killed | a_write_rejected_matches_decision, bank_writeback_while_running |
 | `reg_file.780.BSL.1` | temp_dirty[7] -> [6] | 35:killed | a_write_rejected_matches_decision, random_walk |
@@ -2825,7 +2826,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.846.VNG.1` | clean_run_target inverted (was 'CLEAN_RUN_W'(CLEAN_RUN_CYCLES)') | 35:killed | a_reset_values, idle_bus_after_reset, read_identity_register +6 |
 | `reg_file.847.CST.1` | 1'b0 -> 1'b1 | 35:killed | a_reset_values, idle_bus_after_reset, read_identity_register +6 |
 | `reg_file.847.SDL.1` | delete 'write_rejected <= 1'b0;' | 35:killed | a_reset_values, watchdog_through_model, telemetry_through_model +3 |
-| `reg_file.850.AIM.512` | write_rejected is cleared by the WRITE_KEY write strobe, as if arming the unlock key started a fresh attempt, instead of only by an accepted threshold commit | not run |  |
+| `reg_file.850.AIM.512` | write_rejected is cleared by the WRITE_KEY write strobe, as if arming the unlock key started a fresh attempt, instead of only by an accepted threshold commit | 242:killed | a_write_rejected_only_at_threshold_commit, threshold_writes_through_model, bank_writeback_while_running +6 |
 | `reg_file.854.AIM.102` | Threshold commit/reject also runs on an aborted (bad-CRC) transaction | 35:killed | a_live_regs_move_only_on_commit, a_write_rejected_only_at_threshold_commit, threshold_writes_through_model, random_walk |
 | `reg_file.854.AIM.117` | The 'a threshold was written' test ignores the HICCUP dirty bits, so a hiccup_base-only transaction is neither committed nor flagged | 35:survived 121:killed | a_write_rejected_matches_decision, keyless_refusal_raises_flag |
 | `reg_file.854.AIM.118` | The 'a threshold was written' test ignores the CYC_PER_STEP dirty bit, so a CYC_PER_STEP-only transaction is neither committed nor flagged | 35:survived 121:killed | a_write_rejected_matches_decision, keyless_refusal_raises_flag |
