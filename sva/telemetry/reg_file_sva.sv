@@ -3186,6 +3186,47 @@ c_off_only_writeback_after_refusal:  cover property (@(posedge clk) disable iff 
 ////////////////////////////////////////////////////////////////////////////////
 */
 
+// Gap closure: groups 1 of the reg_file gap decisions (reg_file.802.AIM.444: a threshold commit on the clock the arm timer saturates)
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 1ak (gap group 1, the write key is
+         still good on the clock the arm timer saturates):
+         The arm timer lapses the keys on the clock AFTER it saturates, so a
+         commit that lands ON the saturating clock, with the write key armed,
+         at least one threshold written and no refusal by the contract's other
+         rules (chk_reject, which already holds the key condition), is
+         accepted: write_rejected is low on the next clock. A key that is
+         treated as lapsed one clock early refuses the commit and leaves
+         write_rejected high. The cover needs a commit on exactly that clock,
+         which the closure test reaches by pacing SCK.
+*/
+
+property p_commit_at_saturation_accepted;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && integrity_OK && dut_unlock_armed && (&dut_arm_timer)
+                  && (|dut_temp_dirty) && !chk_reject)
+        |=> !dut_write_rejected;
+
+endproperty
+
+a_commit_at_saturation_accepted: assert property (p_commit_at_saturation_accepted)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_commit_at_saturation_accepted: a keyed commit on the saturating clock was refused (write_rejected=%0b, dirty=%0h)",
+      dut_write_rejected, $past(dut_temp_dirty)));
+
+  end
+
+c_commit_at_saturation: cover property (@(posedge clk) disable iff (!rst_n)
+                          integrity_OK && dut_unlock_armed && (&dut_arm_timer)
+                          && (|dut_temp_dirty) && !chk_reject);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
 endmodule
 
 `default_nettype wire

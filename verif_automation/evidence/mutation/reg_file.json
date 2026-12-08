@@ -3825,6 +3825,69 @@
    "mutants": [
     "reg_file.802.AIM.444"
    ]
+  },
+  {
+   "n": 201,
+   "kind": "closure",
+   "date": "2026-12-08",
+   "time": "01:32",
+   "commit": "cbcb69c",
+   "uncommitted": false,
+   "scratch_run": "2026-12-08_012357_close_gaps",
+   "groups": 1,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "written": 1,
+   "needs_stimulus": 0,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-08_close_gaps"
+  },
+  {
+   "n": 202,
+   "kind": "closure_mutate",
+   "date": "2026-12-08",
+   "time": "01:37",
+   "commit": "cbcb69c",
+   "uncommitted": false,
+   "scratch_run": "2026-12-08_012357_close_gaps",
+   "killed": [
+    "reg_file.802.AIM.444"
+   ],
+   "alive": []
+  },
+  {
+   "n": 203,
+   "kind": "closure_promote",
+   "date": "2026-12-08",
+   "time": "01:37",
+   "commit": "cbcb69c",
+   "uncommitted": true,
+   "scratch_run": "2026-12-08_012357_close_gaps",
+   "files": [
+    "sva/telemetry/reg_file_sva.sv",
+    "tb/telemetry/host_if/test_host_if.py"
+   ]
+  },
+  {
+   "n": 204,
+   "kind": "mutation",
+   "date": "2026-12-08",
+   "time": "01:46",
+   "commit": "cbcb69c",
+   "uncommitted": true,
+   "scope": "ids reg_file.802.AIM.444",
+   "mutants": 1,
+   "counts": {
+    "killed": 1
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_host_if": 264.3286097049713
+   }
   }
  ],
  "mutants": {
@@ -51946,6 +52009,21 @@
     {
      "run": 198,
      "status": "survived"
+    },
+    {
+     "run": 204,
+     "status": "killed",
+     "detail": "assertion a_commit_at_saturation_accepted +1, test threshold_commit_on_saturating_clock",
+     "killed_by": {
+      "assertions": [
+       "a_commit_at_saturation_accepted",
+       "a_write_rejected_matches_decision"
+      ],
+      "tests": [
+       "threshold_commit_on_saturating_clock"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
