@@ -4180,6 +4180,25 @@
     "claude-opus-5-5"
    ],
    "run_record": "ai_runs/2026-12-08_write_mutants_8"
+  },
+  {
+   "n": 222,
+   "kind": "mutation",
+   "date": "2026-12-08",
+   "time": "04:44",
+   "commit": "9921b9d",
+   "uncommitted": false,
+   "scope": "ids reg_file.548.AIM.486,reg_file.544.AIM.487,reg_file.540.AIM.488,reg_file.971.AIM.489,reg_file.588.AIM.490",
+   "mutants": 5,
+   "counts": {
+    "killed": 5
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_host_if": 187.65508723258972
+   }
   }
  ],
  "mutants": {
@@ -53739,7 +53758,27 @@
    "written_in": 213
   },
   "AIM.486": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 222,
+     "status": "killed",
+     "detail": "test scratch_through_model +82",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "scratch_through_model",
+       "threshold_writes_through_model",
+       "bank_writeback_while_running",
+       "control_writes_through_model",
+       "watchdog_through_model",
+       "telemetry_through_model",
+       "timestamp_coherent_across_carry",
+       "fault_record_clear_pulse"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.548.AIM.486",
@@ -53753,7 +53792,27 @@
    "written_in": 221
   },
   "AIM.487": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 222,
+     "status": "killed",
+     "detail": "test scratch_through_model +82",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "scratch_through_model",
+       "threshold_writes_through_model",
+       "bank_writeback_while_running",
+       "control_writes_through_model",
+       "watchdog_through_model",
+       "telemetry_through_model",
+       "timestamp_coherent_across_carry",
+       "fault_record_clear_pulse"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.544.AIM.487",
@@ -53767,7 +53826,29 @@
    "written_in": 221
   },
   "AIM.488": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 222,
+     "status": "killed",
+     "detail": "assertion a_status_flag_bits, test scratch_through_model +80",
+     "killed_by": {
+      "assertions": [
+       "a_status_flag_bits"
+      ],
+      "tests": [
+       "scratch_through_model",
+       "threshold_writes_through_model",
+       "bank_writeback_while_running",
+       "control_writes_through_model",
+       "watchdog_through_model",
+       "telemetry_through_model",
+       "timestamp_coherent_across_carry",
+       "fault_record_clear_pulse"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.540.AIM.488",
@@ -53781,21 +53862,59 @@
    "written_in": 221
   },
   "AIM.489": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 222,
+     "status": "killed",
+     "detail": "assertion a_pending_disable_needs_key +1, test key_and_control_flags_third_pass +2",
+     "killed_by": {
+      "assertions": [
+       "a_pending_disable_needs_key",
+       "a_control_clear_bit_ignored_without_key"
+      ],
+      "tests": [
+       "key_and_control_flags_third_pass",
+       "control_writes_order_in_one_transaction",
+       "control_disable_apart_from_commit"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.971.AIM.489",
    "operator": "AIM",
-   "line": 970,
+   "line": 971,
    "description": "An unarmed CONTROL write with bit 0 clear is not fully ignored: it overwrites the pending intent value with 'disable', so an enable already pending in the transaction becomes an unkeyed disable",
-   "before": "end / // A disable attempt with no arm is silently ignored here;",
-   "after": "end / else begin / en_pending_val <= 1'b0; / end / // A disable attempt with no arm is silently ignored here;",
+   "before": "// A disable attempt with no arm is silently ignored here;",
+   "after": "else begin / en_pending_val <= 1'b0; / end / // A disable attempt with no arm is silently ignored here;",
    "category": "missing_case",
    "reason": "Write CONTROL=0x01 then CONTROL=0x00 with no DISABLE_KEY in one transaction. On integrity_OK the original commits the enable (spi_enable stays or goes high), but the mutant commits en_pending with value 0 and drops spi_enable without the key.",
    "written_in": 221
   },
   "AIM.490": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 222,
+     "status": "killed",
+     "detail": "test thresholds_reset_defaults +79",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "thresholds_reset_defaults",
+       "scratch_through_model",
+       "threshold_writes_through_model",
+       "bank_writeback_while_running",
+       "control_writes_through_model",
+       "watchdog_through_model",
+       "telemetry_through_model",
+       "timestamp_coherent_across_carry"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.588.AIM.490",
