@@ -7,12 +7,12 @@
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | mechanical | 153 | 128 | 12 | 0 | 0 | 13 | 0 | 0 | 91.5% |
-| AI-written | 369 | 253 | 1 | 2 | 0 | 113 | 0 | 0 | 69.4% |
-| all | 522 | 381 | 13 | 2 | 0 | 126 | 0 | 0 | 75.9% |
+| AI-written | 369 | 256 | 1 | 2 | 0 | 110 | 0 | 0 | 70.2% |
+| all | 522 | 384 | 13 | 2 | 0 | 123 | 0 | 0 | 76.4% |
 
-Survivors: 126 - 22 decided equivalent, 1 accepted, 103 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 79.4%.
+Survivors: 123 - 22 decided equivalent, 1 accepted, 100 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 80.0%.
 
-## Survivors (126)
+## Survivors (123)
 
 ### `pmic_top.97.CST.1` - u_cp_sync parameter RESET_VALUE: 1'b1 -> 1'b0
 
@@ -453,27 +453,6 @@ Survivors: 126 - 22 decided equivalent, 1 accepted, 103 a gap still to close, **
 - before: `.pgood(PGOOD),`
 - after: `.pgood(pgood_LED),`
 - AI judgement (step 31): **plausible**, high confidence - pgood_LED is a registered copy of PGOOD, so the STATUS bit lags by a clock, which can be read at the right moment.
-- designer's decision (step 45): **gap** - STATUS and FAULT_FLAGS bits are not compared with their sources over SPI: no read during a debounce window, in S_HICCUP, after a host disable, with the switch on but En low, with CP high while stopped, or with OTP and UVLO together
-
-### `pmic_top.386.AIM.140` - reg_file's SCR latch status bit ORs in the CPLD's own trip drive latch_out, as if 'latch set' meant 'either source driving it', instead of reporting the debounced physical read-back alone
-
-- before: `.latch_state(latch_stat_sync_db),`
-- after: `.latch_state(latch_stat_sync_db | latch_out),`
-- AI judgement (step 31): **plausible**, high confidence - ORing latch_out into latch_state makes the STATUS bit read 1 whenever the CPLD drives the trip, even if the debounced read-back is still 0 during the debounce window.
-- designer's decision (step 45): **gap** - STATUS and FAULT_FLAGS bits are not compared with their sources over SPI: no read during a debounce window, in S_HICCUP, after a host disable, with the switch on but En low, with CP high while stopped, or with OTP and UVLO together
-
-### `pmic_top.386.AIM.77` - reg_file's SCR latch status bit takes the synchronised but undebounced latch_stat instead of the debounced copy the supervisor acts on
-
-- before: `.latch_state(latch_stat_sync_db),`
-- after: `.latch_state(latch_stat_sync),`
-- AI judgement (step 31): **plausible**, high confidence - The undebounced latch_stat_sync changes before the debounced copy, so the STATUS bit differs during the debounce window.
-- designer's decision (step 45): **gap** - STATUS and FAULT_FLAGS bits are not compared with their sources over SPI: no read during a debounce window, in S_HICCUP, after a host disable, with the switch on but En low, with CP high while stopped, or with OTP and UVLO together
-
-### `pmic_top.387.AIM.64` - reg_file's enable-switch status bit is fed the undebounced synchronised switch instead of the debounced level that gates the supervisor
-
-- before: `.en_switch(en_from_switch_sync_db),`
-- after: `.en_switch(en_from_switch_sync),`
-- AI judgement (step 31): **plausible**, high confidence - The undebounced synchronised switch (line 102) changes before the debounced level (line 135, 20 ms), so the STATUS bit differs during the debounce window.
 - designer's decision (step 45): **gap** - STATUS and FAULT_FLAGS bits are not compared with their sources over SPI: no read during a debounce window, in S_HICCUP, after a host disable, with the switch on but En low, with CP high while stopped, or with OTP and UVLO together
 
 ### `pmic_top.388.AIM.194` - The switch-press pulse that restores the host enable is ignored while a debounced OTP or UVLO is live, as if a press should only re-enable a board that is able to start.
@@ -982,6 +961,9 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 73 | 2026-12-08 09:27 | 9f2eec1 + | designer promoted the new checkers | scratch run 2026-12-08_073418_close_gaps: tb/top/pmic_top/test_pmic_top.py |
 | 74 | 2026-12-08 10:28 | 9f2eec1 + | mutation run - ids pmic_top.352.AIM.129,pmic_top.374.AIM.299,pmic_top.377.AIM.214,pmic_top.384.AIM.183 | 4 mutants: 4 killed; score 100.0% |
 | 75 | 2026-12-08 10:52 | 266ec41 | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-08_102843_close_gaps: 1 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-08_close_gaps_7p` |
+| 76 | 2026-12-08 18:17 | 4a2a5c0 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-08_102843_close_gaps: killed pmic_top.386.AIM.140, pmic_top.386.AIM.77, pmic_top.387.AIM.64; still alive pmic_top.389.AIM.104, pmic_top.389.AIM.198, pmic_top.389.AIM.27, pmic_top.390.AIM.22, pmic_top.390.AIM.227, pmic_top.391.AIM.367, pmic_top.391.AIM.63 |
+| 77 | 2026-12-08 18:17 | 4a2a5c0 + | designer promoted the new checkers | scratch run 2026-12-08_102843_close_gaps: tb/top/pmic_top/test_pmic_top.py |
+| 78 | 2026-12-08 18:48 | 4a2a5c0 + | mutation run - ids pmic_top.386.AIM.140,pmic_top.386.AIM.77,pmic_top.387.AIM.64 | 3 mutants: 3 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -1052,7 +1034,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 61 | 4 | sequencing | pwm_mask is fed the raw Osc_in pin instead of the synchronised PWM that every other block uses for the cycle | killed | nothing named in the log |
 | 62 | 4 | field | reg_file's strike-level status is fed the configured strike limit max_strikes instead of the accumulated strike_level | killed | 3 testbench checks |
 | 63 | 4 | other | reg_file's UVLO status bit reports the undebounced synchronised UVLO flag instead of the debounced copy the supervisor acts on | survived |  |
-| 64 | 4 | other | reg_file's enable-switch status bit is fed the undebounced synchronised switch instead of the debounced level that gates the supervisor | survived |  |
+| 64 | 4 | other | reg_file's enable-switch status bit is fed the undebounced synchronised switch instead of the debounced level that gates the supervisor | killed | status_switch_follows_debounced_level |
 | 65 | 4 | other | fault_cause logs over-temperature from the undebounced synchronised OTP flag instead of the debounced copy the supervisor acts on | survived |  |
 | 66 | 4 | other | fault_LED's over-temperature indication is fed the undebounced synchronised OTP flag instead of the debounced one | killed | 3 testbench checks |
 | 67 | 4 | missing_case | fault_LED's latch indication takes the CPLD's own trip latch_out instead of the SCR read-back, so an external (OVP) latch trip is not shown | killed | 2 testbench checks |
@@ -1065,7 +1047,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 74 | 4 | missing_case | fault_cause infers OVP from the synchronised but undebounced SCR read-back instead of the debounced copy the supervisor and LEDs act on | survived |  |
 | 75 | 4 | reset_init | OTP debouncer is given the enable's fail-safe-low reset value, so over-temperature reads clear out of reset while its synchroniser resets high | killed | 1 testbench checks |
 | 76 | 4 | boundary | The enable-switch debounce time is converted with ms_to_sw_cycles instead of ms_to_clks, so the debouncer, which counts clk ticks, gets 9000 clocks (180 us) instead of 20 ms | killed | 33 testbench checks |
-| 77 | 5 | missing_case | reg_file's SCR latch status bit takes the synchronised but undebounced latch_stat instead of the debounced copy the supervisor acts on | survived |  |
+| 77 | 5 | missing_case | reg_file's SCR latch status bit takes the synchronised but undebounced latch_stat instead of the debounced copy the supervisor acts on | killed | status_latch_follows_debounced_readback |
 | 78 | 5 | wrong_event | reg_file's enable-switch status bit is fed the switch-press edge pulse en_switch_rise instead of the debounced switch level | killed | power_up_to_run_and_pgood, pwm_passed_and_capped +6 |
 | 79 | 5 | missing_case | fault_LED's latch indication is fed the synchronised but undebounced SCR read-back instead of the debounced copy | killed | 1 testbench checks |
 | 80 | 5 | reset_init | The latch read-back debouncer is given the enable's fail-safe-low reset value, so the SCR latch reads clear out of reset although its synchroniser resets high | killed | 2 testbench checks |
@@ -1128,7 +1110,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 137 | 10 | protocol | The slave is selected straight from the unfiltered synchronised CS_n and only the deselect goes through the glitch filter, as if 'selection must be immediate'. | killed | 1 testbench checks |
 | 138 | 10 | protocol | MISO is also cut by the unfiltered synchronised CS_n, so read data drops at once on a deselect (or a CS glitch) instead of following spi_slave's S_READ phase on the filtered chip select | killed | 1 testbench checks |
 | 139 | 10 | sequencing | reg_file's STATUS power-good bit is fed fault_LED's registered pgood_LED copy instead of PGOOD itself, so telemetry lags the changeover by a clock | survived |  |
-| 140 | 10 | field | reg_file's SCR latch status bit ORs in the CPLD's own trip drive latch_out, as if 'latch set' meant 'either source driving it', instead of reporting the debounced physical read-back alone | survived |  |
+| 140 | 10 | field | reg_file's SCR latch status bit ORs in the CPLD's own trip drive latch_out, as if 'latch set' meant 'either source driving it', instead of reporting the debounced physical read-back alone | killed | status_latch_follows_debounced_readback |
 | 141 | 10 | sequencing | pgood_gen's 'regulating' qualifier is also ANDed with the gate-driver enable, as if PGOOD had to drop with the combinational fault gating of En rather than when the supervisor leaves S_RUN | covers | hit 13 SVA covers, the unmutated run 14 |
 | 142 | 10 | boundary | strike_counter is handed the clean-run target minus one, taking the counter to count from zero to target-1, although it clears strikes when clean_counter equals the target itself | survived |  |
 | 143 | 10 | field | fault_cause's episode-start snapshot is wired to its own fault_time output instead of the free-running timestamp_ms, a slip between the two adjacent TIMESTAMP_W ports, so the snapshot just reloads the cleared value | killed | 1 testbench checks |
@@ -1747,14 +1729,14 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `pmic_top.385.AIM.21` | reg_file's status PGOOD bit reports the synchronised output comparator instead of the qualified PGOOD | 30:survived 69:killed | reset_is_safe, power_up_to_run_and_pgood +6 |
 | `pmic_top.385.ICS.1` | u_reg_file: .pgood and .latch_state swapped | 30:killed | 3 testbench checks |
 | `pmic_top.386.AIM.113` | reg_file's SCR latch status bit shows only externally-originated latch trips, masking the read-back whenever the CPLD's own latch_out is driving, as if it were fault_cause's OVP inference | 30:killed | 1 testbench checks |
-| `pmic_top.386.AIM.140` | reg_file's SCR latch status bit ORs in the CPLD's own trip drive latch_out, as if 'latch set' meant 'either source driving it', instead of reporting the debounced physical read-back alone | 30:survived 69:survived |  |
+| `pmic_top.386.AIM.140` | reg_file's SCR latch status bit ORs in the CPLD's own trip drive latch_out, as if 'latch set' meant 'either source driving it', instead of reporting the debounced physical read-back alone | 30:survived 69:survived 78:killed | status_latch_follows_debounced_readback |
 | `pmic_top.386.AIM.23` | reg_file's latch status bit reports the CPLD's own trip drive latch_out instead of the SCR latch read-back | 30:killed | 1 testbench checks |
 | `pmic_top.386.AIM.344` | reg_file's SCR latch status bit is only reported while the supervisor is in S_RUN | 30:killed | 2 testbench checks |
-| `pmic_top.386.AIM.77` | reg_file's SCR latch status bit takes the synchronised but undebounced latch_stat instead of the debounced copy the supervisor acts on | 30:survived 69:survived |  |
+| `pmic_top.386.AIM.77` | reg_file's SCR latch status bit takes the synchronised but undebounced latch_stat instead of the debounced copy the supervisor acts on | 30:survived 69:survived 78:killed | status_latch_follows_debounced_readback |
 | `pmic_top.386.ICS.1` | u_reg_file: .latch_state and .en_switch swapped | 30:survived 69:killed | power_up_to_run_and_pgood, pwm_passed_and_capped +6 |
 | `pmic_top.387.AIM.112` | reg_file's enable-switch status bit reports the combined enable (switch AND host CONTROL enable) instead of the physical switch alone | 30:survived 69:killed | host_disable_and_enable, strikes_survive_stops +2 |
 | `pmic_top.387.AIM.36` | reg_file's enable-switch status bit is fed from the gate-driver enable En instead of the debounced switch level | 30:survived 69:killed | persistent_overcurrent_latches, otp_and_uvlo_stop_and_recover +6 |
-| `pmic_top.387.AIM.64` | reg_file's enable-switch status bit is fed the undebounced synchronised switch instead of the debounced level that gates the supervisor | 30:survived 69:survived |  |
+| `pmic_top.387.AIM.64` | reg_file's enable-switch status bit is fed the undebounced synchronised switch instead of the debounced level that gates the supervisor | 30:survived 69:survived 78:killed | status_switch_follows_debounced_level |
 | `pmic_top.387.AIM.78` | reg_file's enable-switch status bit is fed the switch-press edge pulse en_switch_rise instead of the debounced switch level | 30:survived 69:killed | power_up_to_run_and_pgood, pwm_passed_and_capped +6 |
 | `pmic_top.387.ICS.1` | u_reg_file: .en_switch and .en_switch_rise swapped | 30:killed | 7 testbench checks |
 | `pmic_top.388.AIM.194` | The switch-press pulse that restores the host enable is ignored while a debounced OTP or UVLO is live, as if a press should only re-enable a board that is able to start. | 30:survived 69:survived |  |

@@ -76,6 +76,7 @@ import json
 import pathlib
 import re
 import shutil
+import pickle
 import subprocess
 import sys
 import xml.etree.ElementTree
@@ -840,8 +841,21 @@ def do_mutate(args):
     R.RUN["covers"] = {}
     work = run_dir / "mutants"
     print(f"{module}: running {len(ids)} gap mutants against the new checkers ...", flush=True)
+    # each result is saved as it finishes, so a restart loses only the mutants in flight
+    saved = run_dir / "mutant_results"
+    saved.mkdir(exist_ok=True)
+
+    def one(i):
+        f = saved / (i + ".pkl")
+        if f.exists():
+            return i, pickle.loads(f.read_bytes())
+        r = R.run_one(wanted[i], work, SIM_TIMEOUT, False)
+        if r[0] in ("killed", "survived"):
+            f.write_bytes(pickle.dumps(r))
+        return i, r
+
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs or 2) as pool:
-        results = list(pool.map(lambda i: (i, R.run_one(wanted[i], work, SIM_TIMEOUT, False)), ids))
+        results = list(pool.map(one, ids))
     killed = [i for i, (st, *_ ) in results if st == "killed"]
     alive = [i for i, (st, *_ ) in results if st != "killed"]
     rows = ["| Mutant | Result | Detail |", "|---|---|---|"] + [
