@@ -1485,6 +1485,78 @@
    "baseline": {
     "tb_top_cocotb": 916.7034146785736
    }
+  },
+  {
+   "n": 79,
+   "kind": "closure",
+   "date": "2026-12-08",
+   "time": "19:25",
+   "commit": "c6fc68a",
+   "uncommitted": false,
+   "scratch_run": "2026-12-08_184845_close_gaps",
+   "groups": 1,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "written": 1,
+   "needs_stimulus": 0,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-08_close_gaps_20"
+  },
+  {
+   "n": 80,
+   "kind": "closure_mutate",
+   "date": "2026-12-08",
+   "time": "20:32",
+   "commit": "c6fc68a",
+   "uncommitted": false,
+   "scratch_run": "2026-12-08_184845_close_gaps",
+   "killed": [
+    "pmic_top.399.AIM.216",
+    "pmic_top.399.AIM.234"
+   ],
+   "alive": [
+    "pmic_top.393.AIM.368",
+    "pmic_top.394.AIM.362",
+    "pmic_top.396.AIM.193",
+    "pmic_top.420.AIM.247",
+    "pmic_top.420.AIM.282",
+    "pmic_top.420.AIM.306",
+    "pmic_top.420.AIM.341",
+    "pmic_top.421.AIM.108"
+   ]
+  },
+  {
+   "n": 81,
+   "kind": "closure_promote",
+   "date": "2026-12-08",
+   "time": "20:32",
+   "commit": "c6fc68a",
+   "uncommitted": true,
+   "scratch_run": "2026-12-08_184845_close_gaps",
+   "files": [
+    "tb/top/pmic_top/test_pmic_top.py"
+   ]
+  },
+  {
+   "n": 82,
+   "kind": "mutation",
+   "date": "2026-12-08",
+   "time": "21:05",
+   "commit": "c6fc68a",
+   "uncommitted": true,
+   "scope": "ids pmic_top.399.AIM.216,pmic_top.399.AIM.234",
+   "mutants": 2,
+   "counts": {
+    "killed": 2
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_top_cocotb": 1000.8362009525299
+   }
   }
  ],
  "mutants": {
@@ -8073,6 +8145,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 82,
+     "status": "killed",
+     "detail": "test fault_time_is_episode_start",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "fault_time_is_episode_start"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -8619,6 +8703,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 82,
+     "status": "killed",
+     "detail": "test fault_time_is_episode_start",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "fault_time_is_episode_start"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [

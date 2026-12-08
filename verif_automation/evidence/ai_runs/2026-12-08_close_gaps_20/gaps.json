@@ -1,0 +1,59 @@
+[
+ {
+  "group": 1,
+  "missing": "telemetry counters read only while running with nominal values: no read of DUTY_COUNT, PREV_PERIOD, FCOUNT_SS or FTIME in S_OFF, S_SS or S_HICCUP, after a latch or a host disable, and duty and period are not compared with the modulator's own pulse widths",
+  "decision_run": 46,
+  "mutants": [
+   {
+    "id": "pmic_top.393.AIM.368",
+    "operator": "AIM",
+    "description": "DUTY_COUNT telemetry is shown only while the gate driver is enabled"
+   },
+   {
+    "id": "pmic_top.394.AIM.362",
+    "operator": "AIM",
+    "description": "PREV_PERIOD telemetry is shown only while the supervisor is in S_RUN, though the measurement is meant to be readable in every state"
+   },
+   {
+    "id": "pmic_top.396.AIM.193",
+    "operator": "AIM",
+    "description": "reg_file's FCOUNT_SS telemetry is gated by S_SS, mirroring the way fault_arbiter gates window_trip_SS by its own state. But the soft-start count is meant to stay frozen, and readable, through S_RUN."
+   },
+   {
+    "id": "pmic_top.399.AIM.216",
+    "operator": "AIM",
+    "description": "reg_file's FAULT_TIME registers are given the age of the episode (timestamp_ms minus the episode-start snapshot) instead of the episode-start time itself, reading 'timestamp of the fault' as 'time since the fault'"
+   },
+   {
+    "id": "pmic_top.399.AIM.234",
+    "operator": "AIM",
+    "description": "fault_cause's episode-start time reaches reg_file byte-reversed, so FTIME_0 at 0x1E reports the most significant byte"
+   },
+   {
+    "id": "pmic_top.420.AIM.247",
+    "operator": "AIM",
+    "description": "pwm_stats is held in reset whenever the gate driver is disabled, so the duty and period measurements are cleared outside switching."
+   },
+   {
+    "id": "pmic_top.420.AIM.282",
+    "operator": "AIM",
+    "description": "pwm_stats is cleared and held in reset while the CPLD's strike latch is asserted"
+   },
+   {
+    "id": "pmic_top.420.AIM.306",
+    "operator": "AIM",
+    "description": "pwm_stats is cleared while the host CONTROL enable is clear, as if a host-disabled converter had no measurements worth keeping"
+   },
+   {
+    "id": "pmic_top.420.AIM.341",
+    "operator": "AIM",
+    "description": "pwm_stats is cleared and held in reset throughout the S_HICCUP cool-down, as if the measurements were per-start-up"
+   },
+   {
+    "id": "pmic_top.421.AIM.108",
+    "operator": "AIM",
+    "description": "pwm_stats measures the synchronised modulator PWM only while the gate driver is enabled, though its block comment says it runs unconditionally because duty and period matter as much during a fault"
+   }
+  ]
+ }
+]

@@ -7,12 +7,12 @@
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | mechanical | 153 | 128 | 12 | 0 | 0 | 13 | 0 | 0 | 91.5% |
-| AI-written | 369 | 256 | 1 | 2 | 0 | 110 | 0 | 0 | 70.2% |
-| all | 522 | 384 | 13 | 2 | 0 | 123 | 0 | 0 | 76.4% |
+| AI-written | 369 | 258 | 1 | 2 | 0 | 108 | 0 | 0 | 70.7% |
+| all | 522 | 386 | 13 | 2 | 0 | 121 | 0 | 0 | 76.8% |
 
-Survivors: 123 - 22 decided equivalent, 1 accepted, 100 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 80.0%.
+Survivors: 121 - 22 decided equivalent, 1 accepted, 98 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 80.4%.
 
-## Survivors (123)
+## Survivors (121)
 
 ### `pmic_top.97.CST.1` - u_cp_sync parameter RESET_VALUE: 1'b1 -> 1'b0
 
@@ -553,20 +553,6 @@ Survivors: 123 - 22 decided equivalent, 1 accepted, 100 a gap still to close, **
 - AI judgement (step 31): **plausible**, high confidence - FCOUNT_SS read (reg_file.sv:553) is zeroed outside S_SS, though the count is held through S_RUN.
 - designer's decision (step 46): **gap** - telemetry counters read only while running with nominal values: no read of DUTY_COUNT, PREV_PERIOD, FCOUNT_SS or FTIME in S_OFF, S_SS or S_HICCUP, after a latch or a host disable, and duty and period are not compared with the modulator's own pulse widths
 
-### `pmic_top.399.AIM.216` - reg_file's FAULT_TIME registers are given the age of the episode (timestamp_ms minus the episode-start snapshot) instead of the episode-start time itself, reading 'timestamp of the fault' as 'time since the fault'
-
-- before: `.fault_time(fault_time),`
-- after: `.fault_time(timestamp_ms - fault_time),`
-- AI judgement (step 31): **plausible**, high confidence - FTIME registers (reg_file.sv:560-562) would report timestamp minus start time, which differs whenever a fault time is recorded.
-- designer's decision (step 46): **gap** - telemetry counters read only while running with nominal values: no read of DUTY_COUNT, PREV_PERIOD, FCOUNT_SS or FTIME in S_OFF, S_SS or S_HICCUP, after a latch or a host disable, and duty and period are not compared with the modulator's own pulse widths
-
-### `pmic_top.399.AIM.234` - fault_cause's episode-start time reaches reg_file byte-reversed, so FTIME_0 at 0x1E reports the most significant byte
-
-- before: `.fault_time(fault_time),`
-- after: `.fault_time({fault_time[7:0], fault_time[15:8], fault_time[TIMESTAMP_W-1:16]}),`
-- AI judgement (step 31): **plausible**, high confidence - Byte rotation of fault_time changes FTIME_0/1/2 reads for any non-symmetric timestamp.
-- designer's decision (step 46): **gap** - telemetry counters read only while running with nominal values: no read of DUTY_COUNT, PREV_PERIOD, FCOUNT_SS or FTIME in S_OFF, S_SS or S_HICCUP, after a latch or a host disable, and duty and period are not compared with the modulator's own pulse widths
-
 ### `pmic_top.420.AIM.247` - pwm_stats is held in reset whenever the gate driver is disabled, so the duty and period measurements are cleared outside switching.
 
 - before: `.rst_n(rst_n),`
@@ -964,6 +950,10 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 76 | 2026-12-08 18:17 | 4a2a5c0 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-08_102843_close_gaps: killed pmic_top.386.AIM.140, pmic_top.386.AIM.77, pmic_top.387.AIM.64; still alive pmic_top.389.AIM.104, pmic_top.389.AIM.198, pmic_top.389.AIM.27, pmic_top.390.AIM.22, pmic_top.390.AIM.227, pmic_top.391.AIM.367, pmic_top.391.AIM.63 |
 | 77 | 2026-12-08 18:17 | 4a2a5c0 + | designer promoted the new checkers | scratch run 2026-12-08_102843_close_gaps: tb/top/pmic_top/test_pmic_top.py |
 | 78 | 2026-12-08 18:48 | 4a2a5c0 + | mutation run - ids pmic_top.386.AIM.140,pmic_top.386.AIM.77,pmic_top.387.AIM.64 | 3 mutants: 3 killed; score 100.0% |
+| 79 | 2026-12-08 19:25 | c6fc68a | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-08_184845_close_gaps: 1 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-08_close_gaps_20` |
+| 80 | 2026-12-08 20:32 | c6fc68a | gap mutants run against the new checkers (scratch) | scratch run 2026-12-08_184845_close_gaps: killed pmic_top.399.AIM.216, pmic_top.399.AIM.234; still alive pmic_top.393.AIM.368, pmic_top.394.AIM.362, pmic_top.396.AIM.193, pmic_top.420.AIM.247, pmic_top.420.AIM.282, pmic_top.420.AIM.306, pmic_top.420.AIM.341, pmic_top.421.AIM.108 |
+| 81 | 2026-12-08 20:32 | c6fc68a + | designer promoted the new checkers | scratch run 2026-12-08_184845_close_gaps: tb/top/pmic_top/test_pmic_top.py |
+| 82 | 2026-12-08 21:05 | c6fc68a + | mutation run - ids pmic_top.399.AIM.216,pmic_top.399.AIM.234 | 2 mutants: 2 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -1186,7 +1176,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 213 | 17 | protocol | spi_slave's SCK falling edge is taken straight from the unfiltered synchronised SCK, so only the rising (sampling) edge goes through the glitch filter, as if only the sample edge needed filtering | killed | 2 testbench checks |
 | 214 | 17 | missing_case | reg_file's timestamp snapshot is only taken for reads that begin inside the TIME bank (0x18-0x1A), though rd_first must freeze it at the start of any read | killed | timestamp_burst_snapshot |
 | 215 | 17 | boundary | The dead-master SCK idle timeout is given the 5 s host-silence watchdog interval (WD_TIMEOUT_MS) instead of its own 2 ms | killed | 2 testbench checks |
-| 216 | 17 | field | reg_file's FAULT_TIME registers are given the age of the episode (timestamp_ms minus the episode-start snapshot) instead of the episode-start time itself, reading 'timestamp of the fault' as 'time since the fault' | survived |  |
+| 216 | 17 | field | reg_file's FAULT_TIME registers are given the age of the episode (timestamp_ms minus the episode-start snapshot) instead of the episode-start time itself, reading 'timestamp of the fault' as 'time since the fault' | killed | fault_time_is_episode_start |
 | 217 | 17 | field | fault_LED's 'strikes outstanding' is taken to mean strikes remaining before the latch (max_strikes - strike_level) instead of strikes accumulated | killed | 1 testbench checks |
 | 218 | 17 | other | The CPLD's trip drive latch_out is held on while the debounced SCR read-back is set, as if the gate drive had to sustain the SCR, instead of following strike_counter's latch_assert alone | killed | 7 testbench checks |
 | 219 | 17 | missing_case | The supervisor ignores input undervoltage during soft start, as if input-rail sag from the start-up inrush were expected and had to be blanked | killed | nothing named in the log |
@@ -1204,7 +1194,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 231 | 18 | boundary | soft_start's ramp floor is given the summed floor in nanoseconds (240) without ns_to_clks, so a value in ns is used as a clk count | killed | 17 testbench checks |
 | 232 | 18 | protocol | Register read data is bit-reversed before spi_slave, as if the slave shifted MISO out LSB-first, though the bus is MSB-first | killed | 70 testbench checks |
 | 233 | 18 | field | The free-running timestamp reaches reg_file with its three bytes in reverse order, so TIME_0 at 0x18 holds the most significant byte instead of the least | killed | 1 testbench checks |
-| 234 | 18 | field | fault_cause's episode-start time reaches reg_file byte-reversed, so FTIME_0 at 0x1E reports the most significant byte | survived |  |
+| 234 | 18 | field | fault_cause's episode-start time reaches reg_file byte-reversed, so FTIME_0 at 0x1E reports the most significant byte | killed | fault_time_is_episode_start |
 | 235 | 18 | field | The one-hot fault-cause record is wired to reg_file bit-reversed, as if bit 0 were the highest-priority cause, so OC appears in the OVP position and OVP in the OC position | killed | 6 testbench checks |
 | 236 | 18 | boundary | strike_counter is given the strike limit plus one, as if MAX_STRIKES counted the hiccups allowed before the latching strike rather than the latching strike itself | killed | 5 testbench checks |
 | 237 | 18 | sequencing | run_active is retimed through a flop before pgood_gen to break the supervisor-to-PGOOD path, so the power-good qualifier lags the FSM by a clock | killed | 2 testbench checks |
@@ -1767,8 +1757,8 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `pmic_top.398.AIM.233` | The free-running timestamp reaches reg_file with its three bytes in reverse order, so TIME_0 at 0x18 holds the most significant byte instead of the least | 30:killed | 1 testbench checks |
 | `pmic_top.398.AIM.73` | reg_file's live TIME registers are fed fault_cause's episode-start snapshot fault_time instead of the free-running timestamp_ms | 30:killed | 13 testbench checks |
 | `pmic_top.398.ICS.1` | u_reg_file: .timestamp_ms and .fault_time swapped | 30:killed | 13 testbench checks |
-| `pmic_top.399.AIM.216` | reg_file's FAULT_TIME registers are given the age of the episode (timestamp_ms minus the episode-start snapshot) instead of the episode-start time itself, reading 'timestamp of the fault' as 'time since the fault' | 30:survived 69:survived |  |
-| `pmic_top.399.AIM.234` | fault_cause's episode-start time reaches reg_file byte-reversed, so FTIME_0 at 0x1E reports the most significant byte | 30:survived 69:survived |  |
+| `pmic_top.399.AIM.216` | reg_file's FAULT_TIME registers are given the age of the episode (timestamp_ms minus the episode-start snapshot) instead of the episode-start time itself, reading 'timestamp of the fault' as 'time since the fault' | 30:survived 69:survived 82:killed | fault_time_is_episode_start |
+| `pmic_top.399.AIM.234` | fault_cause's episode-start time reaches reg_file byte-reversed, so FTIME_0 at 0x1E reports the most significant byte | 30:survived 69:survived 82:killed | fault_time_is_episode_start |
 | `pmic_top.400.ICS.1` | u_reg_file: .fault_reg_read_done and .spi_enable swapped | 30:killed | 117 testbench checks |
 | `pmic_top.404.ICS.1` | u_reg_file: .trip_run and .trip_ss swapped | 30:killed | 38 testbench checks |
 | `pmic_top.420.AIM.247` | pwm_stats is held in reset whenever the gate driver is disabled, so the duty and period measurements are cleared outside switching. | 30:survived 69:survived |  |
