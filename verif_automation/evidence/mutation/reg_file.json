@@ -4018,6 +4018,25 @@
     "claude-opus-5-5"
    ],
    "run_record": "ai_runs/2026-12-08_write_mutants_6"
+  },
+  {
+   "n": 212,
+   "kind": "mutation",
+   "date": "2026-12-08",
+   "time": "03:54",
+   "commit": "04bcd8e",
+   "uncommitted": false,
+   "scope": "ids reg_file.861.AIM.473,reg_file.1006.AIM.474,reg_file.642.AIM.475,reg_file.964.AIM.476,reg_file.878.AIM.477,reg_file.584.AIM.478",
+   "mutants": 6,
+   "counts": {
+    "killed": 6
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_host_if": 189.0998568534851
+   }
   }
  ],
  "mutants": {
@@ -53117,35 +53136,96 @@
    "written_in": 209
   },
   "AIM.473": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 212,
+     "status": "killed",
+     "detail": "assertion a_off_only_registers +2, test random_walk +14",
+     "killed_by": {
+      "assertions": [
+       "a_off_only_registers",
+       "a_rejected_commit_changes_nothing",
+       "a_no_key_no_change"
+      ],
+      "tests": [
+       "random_walk",
+       "control_flags_in_long_writes",
+       "off_only_change_per_register",
+       "multibyte_partial_without_byte_0",
+       "keyless_threshold_writes",
+       "threshold_commit_with_disable_key_armed",
+       "clean_run_alone_and_cut_frames",
+       "keyless_refusal_raises_flag"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.861.AIM.473",
    "operator": "AIM",
-   "line": 858,
+   "line": 861,
    "description": "A rejected threshold transaction still commits a fully written clean_run_target, so all-or-nothing has a hole for the clean-run length that bypasses both the key and the S_OFF-only rule",
-   "before": "if (threshold_reject) begin /  / write_rejected <= 1'b1; /  / end",
-   "after": "if (threshold_reject) begin /  / write_rejected <= 1'b1; / if (clean_all) clean_run_target <= clamp_clean_run(temp_clean_full); /  / end",
+   "before": "",
+   "after": "if (clean_all) clean_run_target <= clamp_clean_run(temp_clean_full); / ",
    "category": "missing_case",
    "reason": "Suppose a CRC-valid transaction writes all three CLEAN_RUN bytes with a new value but has no write-access key, or is sent outside S_OFF. STATUS bit 7 still reports the rejection, but the CLEAN_RUN readback and the clean_run_target output change to the clamped new value.",
    "written_in": 211
   },
   "AIM.474": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 212,
+     "status": "killed",
+     "detail": "assertion a_watchdog_restores, test random_walk",
+     "killed_by": {
+      "assertions": [
+       "a_watchdog_restores"
+      ],
+      "tests": [
+       "random_walk"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.1006.AIM.474",
    "operator": "AIM",
-   "line": 1003,
+   "line": 1006,
    "description": "A watchdog release of the veto is recorded in wd_restored only while the physical enable switch is off, as if a held switch rather than the watchdog had restored the converter",
-   "before": "if (wd_expired) begin /  / spi_enable  <= 1'b1; / wd_restored <= 1'b1; /  / end",
-   "after": "if (wd_expired) begin /  / spi_enable  <= 1'b1; / wd_restored <= !en_switch; /  / end",
+   "before": "wd_restored <= 1'b1;",
+   "after": "wd_restored <= !en_switch;",
    "category": "missing_case",
    "reason": "With en_switch held high, the host keys a disable and then stays silent for 5000 ms. The watchdog drives spi_enable high, but CONTROL bit 3 (wd_restored) reads 0 instead of 1, so the host cannot tell that the watchdog released the veto.",
    "written_in": 211
   },
   "AIM.475": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 212,
+     "status": "killed",
+     "detail": "assertion a_dirty_is_what_was_written, test threshold_writes_through_model +8",
+     "killed_by": {
+      "assertions": [
+       "a_dirty_is_what_was_written"
+      ],
+      "tests": [
+       "threshold_writes_through_model",
+       "bank_writeback_while_running",
+       "random_walk",
+       "off_only_change_per_register",
+       "keyless_threshold_writes",
+       "clean_run_alone_and_cut_frames",
+       "scratch_beside_other_commits",
+       "off_only_acceptance_clears_refusal"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.642.AIM.475",
@@ -53159,7 +53239,24 @@
    "written_in": 211
   },
   "AIM.476": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 212,
+     "status": "killed",
+     "detail": "assertion a_pending_disable_needs_key +1, test random_walk +1",
+     "killed_by": {
+      "assertions": [
+       "a_pending_disable_needs_key",
+       "a_control_clear_bit_ignored_without_key"
+      ],
+      "tests": [
+       "random_walk",
+       "control_value_bits"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.964.AIM.476",
@@ -53173,21 +53270,56 @@
    "written_in": 211
   },
   "AIM.477": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 212,
+     "status": "killed",
+     "detail": "assertion a_write_rejected_only_at_threshold_commit, test random_walk",
+     "killed_by": {
+      "assertions": [
+       "a_write_rejected_only_at_threshold_commit"
+      ],
+      "tests": [
+       "random_walk"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.878.AIM.477",
    "operator": "AIM",
-   "line": 874,
+   "line": 878,
    "description": "write_rejected is also cleared by a rise of the physical enable switch, though only an accepted threshold commit may clear it",
-   "before": "if (clean_any)     clean_run_target <= clamp_clean_run  (temp_clean_full); /  / end /  / end",
-   "after": "if (clean_any)     clean_run_target <= clamp_clean_run  (temp_clean_full); /  / end /  / end / else if (en_switch_rise) begin / write_rejected <= 1'b0; / end",
+   "before": "end",
+   "after": "end / else if (en_switch_rise) begin / write_rejected <= 1'b0; / end",
    "category": "reset_init",
    "reason": "After a rejected threshold transaction, STATUS bit 7 should stay set until an accepted threshold commit. With this fault, toggling the enable switch clears the bit before the host has read it.",
    "written_in": 211
   },
   "AIM.478": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 212,
+     "status": "killed",
+     "detail": "test thresholds_reset_defaults +77",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "thresholds_reset_defaults",
+       "scratch_through_model",
+       "threshold_writes_through_model",
+       "bank_writeback_while_running",
+       "control_writes_through_model",
+       "watchdog_through_model",
+       "telemetry_through_model",
+       "timestamp_coherent_across_carry"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.584.AIM.478",

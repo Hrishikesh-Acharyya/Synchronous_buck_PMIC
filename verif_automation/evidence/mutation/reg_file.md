@@ -7,8 +7,8 @@
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | mechanical | 1174 | 854 | 229 | 11 | 0 | 80 | 0 | 0 | 93.2% |
-| AI-written | 478 | 457 | 0 | 0 | 0 | 15 | 0 | 6 | 96.8% |
-| all | 1652 | 1311 | 229 | 11 | 0 | 95 | 0 | 6 | 94.2% |
+| AI-written | 478 | 463 | 0 | 0 | 0 | 15 | 0 | 0 | 96.9% |
+| all | 1652 | 1317 | 229 | 11 | 0 | 95 | 0 | 0 | 94.2% |
 
 Survivors: 95 - 89 decided equivalent, 5 accepted, 1 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 99.9%.
 
@@ -925,6 +925,7 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 209 | 2026-12-08 03:04 | b4a23c2 | AI wrote mutants (claude-opus-5-5) | asked 40, proposed 11, accepted 9, rejected 2; `ai_runs/2026-12-08_write_mutants_5` |
 | 210 | 2026-12-08 03:30 | c1c2587 | mutation run - ids reg_file.655.AIM.464,reg_file.669.AIM.465,reg_file.690.AIM.466,reg_file.579.AIM.467,reg_file.583.AIM.468,reg_file.554.AIM.469,reg_file.559.AIM.470,reg_file.870.AIM.471,reg_file.369.AIM.472 | 9 mutants: 9 killed; score 100.0% |
 | 211 | 2026-12-08 03:37 | 32a6bcd | AI wrote mutants (claude-opus-5-5) | asked 40, proposed 6, accepted 6, rejected 0; `ai_runs/2026-12-08_write_mutants_6` |
+| 212 | 2026-12-08 03:54 | 04bcd8e | mutation run - ids reg_file.861.AIM.473,reg_file.1006.AIM.474,reg_file.642.AIM.475,reg_file.964.AIM.476,reg_file.878.AIM.477,reg_file.584.AIM.478 | 6 mutants: 6 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -1404,12 +1405,12 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 470 | 209 | field | The 5-bit fault cause is returned left-justified in FAULT_CAUSE bits [7:3] instead of right-justified in bits [4:0] | killed | telemetry_through_model, random_walk |
 | 471 | 209 | missing_case | An accepted MAX_STRIKES write below the present strike level is silently dropped, as if lowering the limit under a live strike count were unsafe | killed | random_walk |
 | 472 | 209 | wrong_event | bus_err_count counts every write transaction that ends (validated or aborted), not only failed ones | killed | a_bus_err_moves_only_on_abort, write_scratch_read_back, bad_crc_write_rejected +6 |
-| 473 | 211 | missing_case | A rejected threshold transaction still commits a fully written clean_run_target, so all-or-nothing has a hole for the clean-run length that bypasses both the key and the S_OFF-only rule | not run |  |
-| 474 | 211 | missing_case | A watchdog release of the veto is recorded in wd_restored only while the physical enable switch is off, as if a held switch rather than the watchdog had restored the converter | not run |  |
-| 475 | 211 | missing_case | The S_OFF-only rule is applied at staging time: outside S_OFF, writes to HICCUP, CYC_PER_STEP and CLEAN_RUN are dropped without being staged, instead of being checked at commit | not run |  |
-| 476 | 211 | field | CONTROL bit 1 (disable armed, read-only status) is treated as writable, so writing it arms the host disable without DISABLE_KEY | not run |  |
-| 477 | 211 | reset_init | write_rejected is also cleared by a rise of the physical enable switch, though only an accepted threshold commit may clear it | not run |  |
-| 478 | 211 | field | The HICCUP_2 readback returns the top bits of hiccup_base left-justified in the byte instead of right-justified, so it no longer matches the little-endian write layout | not run |  |
+| 473 | 211 | missing_case | A rejected threshold transaction still commits a fully written clean_run_target, so all-or-nothing has a hole for the clean-run length that bypasses both the key and the S_OFF-only rule | killed | a_off_only_registers, a_rejected_commit_changes_nothing, random_walk, control_flags_in_long_writes +7 |
+| 474 | 211 | missing_case | A watchdog release of the veto is recorded in wd_restored only while the physical enable switch is off, as if a held switch rather than the watchdog had restored the converter | killed | a_watchdog_restores, random_walk |
+| 475 | 211 | missing_case | The S_OFF-only rule is applied at staging time: outside S_OFF, writes to HICCUP, CYC_PER_STEP and CLEAN_RUN are dropped without being staged, instead of being checked at commit | killed | a_dirty_is_what_was_written, threshold_writes_through_model, bank_writeback_while_running +6 |
+| 476 | 211 | field | CONTROL bit 1 (disable armed, read-only status) is treated as writable, so writing it arms the host disable without DISABLE_KEY | killed | a_pending_disable_needs_key, a_control_clear_bit_ignored_without_key, random_walk, control_value_bits |
+| 477 | 211 | reset_init | write_rejected is also cleared by a rise of the physical enable switch, though only an accepted threshold commit may clear it | killed | a_write_rejected_only_at_threshold_commit, random_walk |
+| 478 | 211 | field | The HICCUP_2 readback returns the top bits of hiccup_base left-justified in the byte instead of right-justified, so it no longer matches the little-endian write layout | killed | thresholds_reset_defaults, scratch_through_model +6 |
 
 Rejected by the gate in step 1 (3):
 
@@ -2213,7 +2214,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.583.STK.2` | rdata stuck at all-ones (was 'hiccup_base[15:8]') | 35:killed | thresholds_reset_defaults, scratch_through_model +6 |
 | `reg_file.583.VNG.1` | rdata inverted (was 'hiccup_base[15:8]') | 35:killed | thresholds_reset_defaults, scratch_through_model +6 |
 | `reg_file.584.AIM.231` | The top bytes of hiccup_base and clean_run_target are read back from each other's addresses | 35:killed | thresholds_reset_defaults, scratch_through_model +6 |
-| `reg_file.584.AIM.478` | The HICCUP_2 readback returns the top bits of hiccup_base left-justified in the byte instead of right-justified, so it no longer matches the little-endian write layout | not run |  |
+| `reg_file.584.AIM.478` | The HICCUP_2 readback returns the top bits of hiccup_base left-justified in the byte instead of right-justified, so it no longer matches the little-endian write layout | 212:killed | thresholds_reset_defaults, scratch_through_model +6 |
 | `reg_file.584.CID.1` | delete the case item 'ADDR_HICCUP_2': it takes the default branch | 35:killed | thresholds_reset_defaults, scratch_through_model +6 |
 | `reg_file.584.CIS.1` | case labels ADDR_HICCUP_2 and ADDR_CYC_PER_STEP swapped | 35:killed | thresholds_reset_defaults, scratch_through_model +6 |
 | `reg_file.584.SDL.1` | delete 'rdata = 8'(hiccup_base[HICCUP_BASE_W-1:16]);' | 35:killed | thresholds_reset_defaults, scratch_through_model +6 |
@@ -2317,7 +2318,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.638.SDL.1` | delete 'temp_dirty <= 0;' | 35:killed | a_no_state_survives_transaction, threshold_writes_through_model, bank_writeback_while_running +2 |
 | `reg_file.642.AIM.125` | Threshold writes are staged only while the unlock key is armed, though the header says they are accepted regardless and checked at commit | 35:killed | threshold_writes_through_model, control_writes_through_model +1 |
 | `reg_file.642.AIM.419` | Threshold writes are staged only while the supervisor is in S_OFF, applying the S_OFF-only rule to the whole bank at staging time | 186:killed | a_dirty_is_what_was_written, threshold_writes_through_model, bank_writeback_while_running +6 |
-| `reg_file.642.AIM.475` | The S_OFF-only rule is applied at staging time: outside S_OFF, writes to HICCUP, CYC_PER_STEP and CLEAN_RUN are dropped without being staged, instead of being checked at commit | not run |  |
+| `reg_file.642.AIM.475` | The S_OFF-only rule is applied at staging time: outside S_OFF, writes to HICCUP, CYC_PER_STEP and CLEAN_RUN are dropped without being staged, instead of being checked at commit | 212:killed | a_dirty_is_what_was_written, threshold_writes_through_model, bank_writeback_while_running +6 |
 | `reg_file.642.CND.1` | if (wr_en) -> if (!(...)) | 35:killed | threshold_writes_through_model, bank_writeback_while_running +4 |
 | `reg_file.642.CSK.1` | if (wr_en) -> if (1'b0): never taken | 35:killed | threshold_writes_through_model, bank_writeback_while_running +2 |
 | `reg_file.642.CSK.2` | if (wr_en) -> if (1'b1): always taken | 35:killed | threshold_writes_through_model, control_writes_through_model +3 |
@@ -2744,7 +2745,6 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.858.CND.1` | if (threshold_reject) -> if (!(...)) | 35:killed | a_write_rejected_matches_decision, a_no_key_no_change, threshold_writes_through_model, bank_writeback_while_running +4 |
 | `reg_file.858.CSK.1` | if (threshold_reject) -> if (1'b0): never taken | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.858.CSK.2` | if (threshold_reject) -> if (1'b1): always taken | 35:lint | make lint: UNUSEDSIGNAL |
-| `reg_file.861.AIM.473` | A rejected threshold transaction still commits a fully written clean_run_target, so all-or-nothing has a hole for the clean-run length that bypasses both the key and the S_OFF-only rule | not run |  |
 | `reg_file.860.AIM.206` | A rejection caused by changing an S_OFF-only register outside S_OFF is not reported in write_rejected | 35:killed | a_write_rejected_matches_decision, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.860.AIM.207` | A rejection caused by a partial multi-byte hiccup_base/clean_run_target write is not reported in write_rejected | 35:killed | a_write_rejected_matches_decision, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.860.AIM.264` | A rejected threshold transaction still commits MAX_ON, so the all-or-nothing rule has a hole for the duty ceiling | 35:killed | a_rejected_commit_changes_nothing, threshold_writes_through_model, random_walk |
@@ -2756,6 +2756,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.860.AIM.84` | A rejection caused by a missing unlock key is not reported in write_rejected | 35:killed | a_write_rejected_matches_decision, threshold_writes_through_model, control_writes_through_model +1 |
 | `reg_file.860.CST.1` | 1'b1 -> 1'b0 | 35:killed | a_write_rejected_matches_decision, threshold_writes_through_model, bank_writeback_while_running +2 |
 | `reg_file.860.SDL.1` | delete 'write_rejected <= 1'b1;' | 35:killed | a_write_rejected_matches_decision, threshold_writes_through_model, bank_writeback_while_running +2 |
+| `reg_file.861.AIM.473` | A rejected threshold transaction still commits a fully written clean_run_target, so all-or-nothing has a hole for the clean-run length that bypasses both the key and the S_OFF-only rule | 212:killed | a_off_only_registers, a_rejected_commit_changes_nothing, random_walk, control_flags_in_long_writes +7 |
 | `reg_file.864.EDL.1` | delete the else branch at line 864 | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.866.AIM.200` | write_rejected is cleared only by an accepted transaction that wrote a live threshold (TRIP/MAX), not by an accepted S_OFF-only write | 35:survived 162:killed | a_write_rejected_matches_decision, keyed_commit_without_trip_run, off_only_acceptance_clears_refusal |
 | `reg_file.866.CST.1` | 1'b0 -> 1'b1 | 35:killed | a_write_rejected_matches_decision, threshold_writes_through_model, bank_writeback_while_running +1 |
@@ -2844,9 +2845,9 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.874.STK.1` | clean_run_target stuck at all-zeros (was 'clamp_clean_run (temp_clean_full)') | 35:killed | a_thresholds_in_safe_range, a_off_only_registers, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.874.STK.2` | clean_run_target stuck at all-ones (was 'clamp_clean_run (temp_clean_full)') | 35:killed | a_off_only_registers, bank_writeback_while_running, random_walk |
 | `reg_file.874.VNG.1` | clean_run_target inverted (was 'clamp_clean_run (temp_clean_full)') | 35:killed | a_thresholds_in_safe_range, a_off_only_registers, threshold_writes_through_model, bank_writeback_while_running +1 |
-| `reg_file.878.AIM.477` | write_rejected is also cleared by a rise of the physical enable switch, though only an accepted threshold commit may clear it | not run |  |
 | `reg_file.878.AIM.106` | write_rejected is also cleared by an aborted (bad-CRC) transaction, not only by an accepted threshold commit | 35:killed | a_write_rejected_only_at_threshold_commit, random_walk |
 | `reg_file.878.AIM.457` | STATUS bit 7 (write_rejected) is treated as write-1-to-clear: any write strobe to STATUS clears it, though only an accepted threshold commit may | 208:killed | a_write_rejected_only_at_threshold_commit, random_walk, status_flags_in_long_writes +6 |
+| `reg_file.878.AIM.477` | write_rejected is also cleared by a rise of the physical enable switch, though only an accepted threshold commit may clear it | 212:killed | a_write_rejected_only_at_threshold_commit, random_walk |
 | `reg_file.878.AIM.92` | write_rejected is cleared by any validated transaction, including one that wrote no threshold | 35:killed | a_write_rejected_only_at_threshold_commit, threshold_writes_through_model, control_writes_through_model +1 |
 | `reg_file.889.EDG.1` | posedge clk -> negedge clk | 35:killed | a_live_regs_move_only_on_commit, a_unlock_key_rises_only_on_key, write_scratch_read_back, bad_crc_write_rejected +12 |
 | `reg_file.903.BDL.1` | empty the 10-statement body of the if at line 903 | 35:killed | a_reset_values, idle_bus_after_reset, read_identity_register +6 |
@@ -3020,7 +3021,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.964.AIM.240` | A host disable through CONTROL is honoured only if the threshold unlock is also armed, not just the disable key | 35:killed | control_writes_through_model, watchdog_through_model +1 |
 | `reg_file.964.AIM.260` | A CONTROL disable is honoured when either the disable key or the threshold unlock key is armed | 35:survived 141:killed | a_pending_disable_needs_key, a_control_clear_bit_ignored_without_key, key_and_control_flags_third_pass, key_registers_read_with_write_key_armed +4 |
 | `reg_file.964.AIM.289` | A CONTROL disable written on the very clock the arm-expiry timer saturates is not honoured, though the arming was still valid when the write was seen | 35:survived 141:killed | a_control_disable_write_keyed, a_disable_honoured_at_saturation, control_disable_on_saturating_clock |
-| `reg_file.964.AIM.476` | CONTROL bit 1 (disable armed, read-only status) is treated as writable, so writing it arms the host disable without DISABLE_KEY | not run |  |
+| `reg_file.964.AIM.476` | CONTROL bit 1 (disable armed, read-only status) is treated as writable, so writing it arms the host disable without DISABLE_KEY | 212:killed | a_pending_disable_needs_key, a_control_clear_bit_ignored_without_key, random_walk, control_value_bits |
 | `reg_file.964.BDL.1` | empty the 3-statement body of the if at line 964 | 35:killed | control_writes_through_model, watchdog_through_model +1 |
 | `reg_file.964.CND.1` | if (disable_armed) -> if (!(...)) | 35:killed | a_pending_disable_needs_key, control_writes_through_model, watchdog_through_model +1 |
 | `reg_file.964.CSK.1` | if (disable_armed) -> if (1'b1): always taken | 35:killed | a_pending_disable_needs_key, control_writes_through_model, random_walk |
@@ -3112,7 +3113,6 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.1003.CND.1` | if (wd_expired) -> if (!(...)) | 35:killed | a_wd_restored_rises_only_on_expiry, idle_bus_after_reset, read_identity_register +6 |
 | `reg_file.1003.CSK.1` | if (wd_expired) -> if (1'b1): always taken | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.1003.SIB.1` | wd_expired -> wd_restored | 35:lint | make lint: UNUSEDSIGNAL |
-| `reg_file.1006.AIM.474` | A watchdog release of the veto is recorded in wd_restored only while the physical enable switch is off, as if a held switch rather than the watchdog had restored the converter | not run |  |
 | `reg_file.1005.CST.1` | 1'b1 -> 1'b0 | 35:killed | a_watchdog_restores, watchdog_through_model, random_walk |
 | `reg_file.1005.SDL.1` | delete 'spi_enable <= 1'b1;' | 35:killed | a_watchdog_restores, watchdog_through_model, random_walk |
 | `reg_file.1006.AIM.137` | A watchdog release also discards a pending CONTROL enable/disable intent | 35:survived 93:killed | a_wd_release_keeps_pending_state, watchdog_expires_with_enable_pending, watchdog_expires_with_disable_pending |
@@ -3122,6 +3122,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.1006.AIM.247` | A watchdog release of the veto also restarts the shared arm-expiry timer | 35:survived 97:killed | a_wd_release_keeps_arm_timer, watchdog_expires_with_key_armed |
 | `reg_file.1006.AIM.263` | The watchdog release records wd_restored only when no CONTROL change is pending, and clears it otherwise | 35:survived 97:killed | a_watchdog_restores, a_watchdog_restores_on_enable_commit, watchdog_expires_with_enable_pending, watchdog_expires_with_disable_pending +1 |
 | `reg_file.1006.AIM.355` | A watchdog release is not recorded in wd_restored when a host enable is already pending, as if the host had re-enabled it | 35:survived 97:killed | a_watchdog_restores, a_watchdog_restores_on_enable_commit, watchdog_expires_with_enable_pending, watchdog_expires_on_enable_commit_clock |
+| `reg_file.1006.AIM.474` | A watchdog release of the veto is recorded in wd_restored only while the physical enable switch is off, as if a held switch rather than the watchdog had restored the converter | 212:killed | a_watchdog_restores, random_walk |
 | `reg_file.1006.CST.1` | 1'b1 -> 1'b0 | 35:killed | a_watchdog_restores, watchdog_through_model, random_walk |
 | `reg_file.1006.SDL.1` | delete 'wd_restored <= 1'b1;' | 35:killed | a_watchdog_restores, watchdog_through_model, random_walk |
 | `reg_file.1012.AIM.103` | wd_restored is cleared by any validated write, not only by a host-commanded disable | 35:killed | a_wd_restored_falls_only_on_host_disable, random_walk |
