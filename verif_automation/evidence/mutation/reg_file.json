@@ -4427,6 +4427,22 @@
     "reg_file.743.AIM.503",
     "reg_file.745.AIM.504"
    ]
+  },
+  {
+   "n": 237,
+   "kind": "write_mutants",
+   "date": "2026-12-08",
+   "time": "06:39",
+   "commit": "ba46eb6",
+   "uncommitted": false,
+   "asked": 40,
+   "proposed": 5,
+   "accepted": 5,
+   "rejected": [],
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "run_record": "ai_runs/2026-12-08_write_mutants_11"
   }
  ],
  "mutants": {
@@ -54672,6 +54688,76 @@
    "category": "missing_case",
    "reason": "Take a CRC-valid transaction that writes only 0x59 (CLEAN_RUN_1). The design rejects it as a partial clean_run_target write and sets STATUS bit 7. The mutant accepts it silently and clears write_rejected, even if the key was not armed in the S_OFF case.",
    "written_in": 231
+  },
+  "AIM.505": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.956.AIM.505",
+   "operator": "AIM",
+   "line": 956,
+   "description": "The CONTROL write decodes the enable request from bit 5, where STATUS reports spi_enable, instead of from CONTROL bit 0",
+   "before": "if(wdata[0]) begin",
+   "after": "if(wdata[5]) begin",
+   "category": "field",
+   "reason": "After a keyed disable, the host writes 0x01 to CONTROL to re-enable. With this fault spi_enable stays low, and the write is taken as a disable attempt. Writing a value with bit 5 set, such as 0x20, enables the converter instead.",
+   "written_in": 237
+  },
+  "AIM.506": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.571.AIM.506",
+   "operator": "AIM",
+   "line": 571,
+   "description": "The DISABLE_KEY readback puts the armed flag in bit 6, its STATUS position, instead of in bit 0 as WRITE_KEY does",
+   "before": "ADDR_DISABLE_KEY :  rdata = {7'b0, disable_armed};",
+   "after": "ADDR_DISABLE_KEY :  rdata = {1'b0, disable_armed, 6'b0};",
+   "category": "field",
+   "reason": "A read of 0x40 while the host disable is armed returns 0x40 instead of 0x01. A host that checks bit 0 sees the disable as never armed.",
+   "written_in": 237
+  },
+  "AIM.507": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.662.AIM.507",
+   "operator": "AIM",
+   "line": 662,
+   "description": "A MAX_STRIKES write is staged with only its low STRIKE_W bits, so an over-range limit wraps before the downward-only clamp sees it",
+   "before": "temp_max_strk <= wdata;",
+   "after": "temp_max_strk <= {6'b0, wdata[1:0]};",
+   "category": "boundary",
+   "reason": "After an accepted MAX_STRIKES write of 4, 5 or 7, max_strikes and its readback should saturate to 3. With this fault they hold 1, 1 and 3, the wrapped value: a write meant to keep the maximum strike limit leaves the converter latching off after a single strike.",
+   "written_in": 237
+  },
+  "AIM.508": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.260.AIM.508",
+   "operator": "AIM",
+   "line": 260,
+   "description": "A rise of the physical enable switch also pulses fault_reg_read_done, as if a physical re-enable began a new fault episode, so the fault record is cleared without the host reading it",
+   "before": "fault_reg_read_done = rd_byte_done && (addr == ADDR_FTIME_2);",
+   "after": "fault_reg_read_done = (rd_byte_done && (addr == ADDR_FTIME_2)) || en_switch_rise;",
+   "category": "wrong_event",
+   "reason": "A rising edge on en_switch now pulses the fault_reg_read_done port even when no read has happened. The fault record (cause and timestamp at 0x1D-0x20) is then destroyed before the host has read it.",
+   "written_in": 237
+  },
+  "AIM.509": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.369.AIM.509",
+   "operator": "AIM",
+   "line": 368,
+   "description": "The bus error counter is cleared by a rise of the physical enable switch, as if a physical re-enable were a recovery reset, though only rst_n may clear it",
+   "before": "if(!rst_n)                   bus_err_count <= '0; / else if (txn_abort && !(&bus_err_count)) bus_err_count <= bus_err_count + 1'b1;",
+   "after": "if(!rst_n)                   bus_err_count <= '0; / else if (en_switch_rise)     bus_err_count <= '0; / else if (txn_abort && !(&bus_err_count)) bus_err_count <= bus_err_count + 1'b1;",
+   "category": "reset_init",
+   "reason": "After some failed write transactions, toggling the enable switch makes BUS_ERR_L/BUS_ERR_H (0x1B/0x1C) read back zero instead of the count so far. A host that takes differences between reads then sees an error history that has disappeared.",
+   "written_in": 237
   }
  }
 }

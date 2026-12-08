@@ -1,0 +1,39 @@
+[
+ {
+  "proposal": {
+   "line": 260,
+   "before": [
+    "  fault_reg_read_done = rd_byte_done && (addr == ADDR_FTIME_2);"
+   ],
+   "after": [
+    "  fault_reg_read_done = (rd_byte_done && (addr == ADDR_FTIME_2)) || en_switch_rise;"
+   ],
+   "category": "wrong_event",
+   "description": "A rise of the physical enable switch also pulses fault_reg_read_done, as if a physical re-enable began a new fault episode, so the fault record is cleared without the host reading it",
+   "reason": "A rising edge on en_switch now pulses the fault_reg_read_done port even when no read has happened. The fault record (cause and timestamp at 0x1D-0x20) is then destroyed before the host has read it."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.260.AIM.508"
+ },
+ {
+  "proposal": {
+   "line": 368,
+   "before": [
+    "    if(!rst_n)                   bus_err_count <= '0;",
+    "    else if (txn_abort && !(&bus_err_count)) bus_err_count <= bus_err_count + 1'b1;"
+   ],
+   "after": [
+    "    if(!rst_n)                   bus_err_count <= '0;",
+    "    else if (en_switch_rise)     bus_err_count <= '0;",
+    "    else if (txn_abort && !(&bus_err_count)) bus_err_count <= bus_err_count + 1'b1;"
+   ],
+   "category": "reset_init",
+   "description": "The bus error counter is cleared by a rise of the physical enable switch, as if a physical re-enable were a recovery reset, though only rst_n may clear it",
+   "reason": "After some failed write transactions, toggling the enable switch makes BUS_ERR_L/BUS_ERR_H (0x1B/0x1C) read back zero instead of the count so far. A host that takes differences between reads then sees an error history that has disappeared."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.369.AIM.509"
+ }
+]
