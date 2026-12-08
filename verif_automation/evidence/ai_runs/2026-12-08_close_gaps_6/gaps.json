@@ -1,0 +1,14 @@
+[
+ {
+  "group": 1,
+  "missing": "Real behavioural difference judged plausible, high confidence: with the arm-expiry timer saturating instead of wrapping, a key re-armed on the expiry clock would find the timer already expired. A test re-arming on that clock, and a checker, are still to be written.",
+  "decision_run": 248,
+  "mutants": [
+   {
+    "id": "reg_file.922.AIM.520",
+    "operator": "AIM",
+    "description": "The arm-expiry timer saturates at all ones like bus_err_count instead of wrapping, so a key re-armed on the expiry clock finds the timer already expired"
+   }
+  ]
+ }
+]

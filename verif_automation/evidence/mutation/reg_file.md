@@ -7,12 +7,12 @@
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | mechanical | 1174 | 854 | 229 | 11 | 0 | 80 | 0 | 0 | 93.2% |
-| AI-written | 520 | 501 | 0 | 0 | 0 | 19 | 0 | 0 | 96.3% |
-| all | 1694 | 1355 | 229 | 11 | 0 | 99 | 0 | 0 | 94.2% |
+| AI-written | 520 | 502 | 0 | 0 | 0 | 18 | 0 | 0 | 96.5% |
+| all | 1694 | 1356 | 229 | 11 | 0 | 98 | 0 | 0 | 94.2% |
 
-Survivors: 99 - 90 decided equivalent, 5 accepted, 4 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 99.7%.
+Survivors: 98 - 90 decided equivalent, 5 accepted, 3 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 99.8%.
 
-## Survivors (99)
+## Survivors (98)
 
 ### `reg_file.260.AIM.316` - The fault record is not cleared when 0x20 is the first byte of its read transaction, so a one-byte read of 0x20 alone no longer clears it
 
@@ -644,13 +644,6 @@ Survivors: 99 - 90 decided equivalent, 5 accepted, 4 a gap still to close, **0 n
 - AI judgement (step 36): **equivalent**, high confidence - en_pending_val is read only when en_pending is set (984, 1012). Both places that set en_pending (958-959, 966-967) assign en_pending_val in the same cycle, so its reset value is never observed.
 - designer's decision (step 45): **equivalent** - the staged value's reset is never read: it is used only after the write that sets its dirty or pending bit has loaded it, and a partial multi-byte write is rejected whatever the stale byte
 
-### `reg_file.922.AIM.520` - The arm-expiry timer saturates at all ones like bus_err_count instead of wrapping, so a key re-armed on the expiry clock finds the timer already expired
-
-- before: `arm_timer <= arm_timer + 1;`
-- after: `if(!(&arm_timer)) begin / arm_timer <= arm_timer + 1; / end`
-- AI judgement (step 247): **plausible**, high confidence - If a key write (lines 951-952) lands on the clock where arm_timer is all ones, the write overrides the expiry clear. The original wraps to 0 and gets a full timeout. The mutant stays at all ones, so the key lapses one cycle later (lines 922-927). A CONTROL disable in that window is honoured in the original and ignored in the mutant, which changes spi_enable.
-- designer's decision (step 248): **gap** - Real behavioural difference judged plausible, high confidence: with the arm-expiry timer saturating instead of wrapping, a key re-armed on the expiry clock would find the timer already expired. A test re-arming on that clock, and a checker, are still to be written.
-
 ### `reg_file.948.AIM.285` - A SCRATCH write also drops an armed host disable, so the key is consumed by an unrelated write
 
 - before: `scratch_pending <= 1'b1;     // committed on integrity_OK, dropped on txn_abort`
@@ -990,6 +983,10 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 246 | 2026-12-08 07:54 | a818623 | mutation run - ids reg_file.569.AIM.518,reg_file.644.AIM.519,reg_file.922.AIM.520 | 3 mutants: 2 killed, 1 survived; score 66.7% |
 | 247 | 2026-12-08 08:04 | fbb2fca | AI judged survivors (claude-sonnet-5-5) | 1 judged, 0 called equivalent with high confidence; `ai_runs/2026-12-08_judge_survivors_7` |
 | 248 | 2026-12-08 08:04 | fbb2fca | designer's decision: gap | reg_file.922.AIM.520 - Real behavioural difference judged plausible, high confidence: with the arm-expiry timer saturating instead of wrapping, a key re-armed on the expiry clock would find the timer already expired. A test re-arming on that clock, and a checker, are still to be written. |
+| 249 | 2026-12-08 08:09 | 9117a71 | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-08_080447_close_gaps: 1 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-08_close_gaps_6` |
+| 250 | 2026-12-08 08:13 | 9117a71 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-08_080447_close_gaps: killed reg_file.922.AIM.520; still alive none |
+| 251 | 2026-12-08 08:13 | 9117a71 + | designer promoted the new checkers | scratch run 2026-12-08_080447_close_gaps: sva/telemetry/reg_file_sva.sv |
+| 252 | 2026-12-08 08:21 | 9117a71 + | mutation run - ids reg_file.922.AIM.520 | 1 mutants: 1 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -1516,7 +1513,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 517 | 243 | missing_case | A TRIP_RUN write is marked dirty only when it differs from the committed trip_run, so writing back the present value is not counted as a threshold write | killed | a_dirty_is_what_was_written, threshold_writes_through_model, bank_writeback_while_running +6 |
 | 518 | 245 | field | CONTROL bit 0 reports the physical enable switch level instead of the register's own live host enable state (spi_enable) | killed | a_control_flag_bits, a_control_bits_by_source, scratch_through_model, threshold_writes_through_model +6 |
 | 519 | 245 | missing_case | The threshold staging decoder looks only at the offset within a bank (addr[3:0]), so writes to SCRATCH, STATUS, DISABLE_KEY, CONTROL and other low addresses alias onto the threshold temp registers | killed | a_dirty_is_what_was_written, a_trip_ss_clamped_full_width, write_scratch_read_back, bad_crc_write_rejected +7 |
-| 520 | 245 | boundary | The arm-expiry timer saturates at all ones like bus_err_count instead of wrapping, so a key re-armed on the expiry clock finds the timer already expired | survived |  |
+| 520 | 245 | boundary | The arm-expiry timer saturates at all ones like bus_err_count instead of wrapping, so a key re-armed on the expiry clock finds the timer already expired | killed | a_rearm_at_saturation_fresh_timer, write_key_on_saturating_clock, disable_key_on_saturating_clock |
 
 Rejected by the gate in step 1 (3):
 
@@ -3037,7 +3034,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.920.SIB.2` | unlock_armed -> disable_armed | 35:covers | hit 65 SVA covers, the unmutated run 66 |
 | `reg_file.922.AIM.165` | The arm-expiry timer restarts on any write strobe, so bus activity keeps an armed key alive | 35:survived 125:killed | a_arm_timer_counts_while_armed, threshold_writes_through_model, bank_writeback_while_running +6 |
 | `reg_file.922.AIM.414` | The arm-expiry timer advances on write strobes instead of on every clock, so an armed key lapses only after 65536 bus writes rather than 65536 clocks | 186:killed | a_arm_timer_counts_while_armed, threshold_writes_through_model, bank_writeback_while_running +6 |
-| `reg_file.922.AIM.520` | The arm-expiry timer saturates at all ones like bus_err_count instead of wrapping, so a key re-armed on the expiry clock finds the timer already expired | 246:survived |  |
+| `reg_file.922.AIM.520` | The arm-expiry timer saturates at all ones like bus_err_count instead of wrapping, so a key re-armed on the expiry clock finds the timer already expired | 246:survived 252:killed | a_rearm_at_saturation_fresh_timer, write_key_on_saturating_clock, disable_key_on_saturating_clock |
 | `reg_file.922.AOR.1` | + -> - | 35:killed | threshold_writes_through_model, bank_writeback_while_running +3 |
 | `reg_file.922.CST.1` | 1 -> 0 | 35:covers | hit 65 SVA covers, the unmutated run 66 |
 | `reg_file.922.CST.2` | 1 -> 2 | 35:covers | hit 65 SVA covers, the unmutated run 66 |
