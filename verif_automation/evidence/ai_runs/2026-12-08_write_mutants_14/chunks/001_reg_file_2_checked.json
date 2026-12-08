@@ -1,0 +1,38 @@
+[
+ {
+  "proposal": {
+   "line": 644,
+   "before": [
+    "      case(addr) "
+   ],
+   "after": [
+    "      case({3'b101, addr[3:0]}) "
+   ],
+   "category": "missing_case",
+   "description": "The threshold staging decoder looks only at the offset within a bank (addr[3:0]), so writes to SCRATCH, STATUS, DISABLE_KEY, CONTROL and other low addresses alias onto the threshold temp registers",
+   "reason": "A validated write to CONTROL (0x41) or DISABLE_KEY (0x40) also stages TRIP_SS or TRIP_RUN and marks it dirty. Without the unlock key the commit is rejected, so a control-only or SCRATCH-only transaction sets STATUS bit 7 (write_rejected). With the key armed, it overwrites a live threshold with the control byte."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.644.AIM.519"
+ },
+ {
+  "proposal": {
+   "line": 922,
+   "before": [
+    "        arm_timer <= arm_timer + 1;"
+   ],
+   "after": [
+    "        if(!(&arm_timer)) begin",
+    "          arm_timer <= arm_timer + 1;",
+    "        end"
+   ],
+   "category": "boundary",
+   "description": "The arm-expiry timer saturates at all ones like bus_err_count instead of wrapping, so a key re-armed on the expiry clock finds the timer already expired",
+   "reason": "Suppose DISABLE_KEY or WRITE_KEY is written on the clock the timer reaches all ones, so the new arming beats the expiry clear. The timer then stays saturated and the new arming lapses on the next clock instead of after a full timeout. A following CONTROL disable is ignored, or a threshold commit is rejected and write_rejected is set."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.922.AIM.520"
+ }
+]

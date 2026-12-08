@@ -7,8 +7,8 @@
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | mechanical | 1174 | 854 | 229 | 11 | 0 | 80 | 0 | 0 | 93.2% |
-| AI-written | 517 | 499 | 0 | 0 | 0 | 18 | 0 | 0 | 96.5% |
-| all | 1691 | 1353 | 229 | 11 | 0 | 98 | 0 | 0 | 94.2% |
+| AI-written | 520 | 499 | 0 | 0 | 0 | 18 | 0 | 3 | 96.5% |
+| all | 1694 | 1353 | 229 | 11 | 0 | 98 | 0 | 3 | 94.2% |
 
 Survivors: 98 - 90 decided equivalent, 5 accepted, 3 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 99.8%.
 
@@ -979,10 +979,11 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 242 | 2026-12-08 07:21 | ac603d2 | mutation run - ids reg_file.780.AIM.510,reg_file.260.AIM.511,reg_file.850.AIM.512 | 3 mutants: 3 killed; score 100.0% |
 | 243 | 2026-12-08 07:27 | 0686afc | AI wrote mutants (claude-opus-5-5) | asked 40, proposed 5, accepted 5, rejected 0; `ai_runs/2026-12-08_write_mutants_13` |
 | 244 | 2026-12-08 07:39 | 474a8d1 | mutation run - ids reg_file.293.AIM.513,reg_file.542.AIM.514,reg_file.540.AIM.515,reg_file.878.AIM.516,reg_file.649.AIM.517 | 5 mutants: 5 killed; score 100.0% |
+| 245 | 2026-12-08 07:43 | ecf188b | AI wrote mutants (claude-opus-5-5) | asked 40, proposed 3, accepted 3, rejected 0; `ai_runs/2026-12-08_write_mutants_14` |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
-## AI-written mutants (517)
+## AI-written mutants (520)
 
 | Key | Step | Category | The fault | Now | Killed by |
 |---:|---:|---|---|---|---|
@@ -1503,6 +1504,9 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 515 | 243 | field | STATUS bit 7 is reported as 'last threshold commit accepted' (inverted write_rejected) instead of the rejection flag | killed | a_status_flag_bits, scratch_through_model, threshold_writes_through_model +6 |
 | 516 | 243 | wrong_event | write_rejected is also set by an aborted (bad-CRC) transaction that had staged threshold writes, mixing up a failed frame with a refused threshold write | killed | a_write_rejected_only_at_threshold_commit, threshold_writes_through_model, random_walk |
 | 517 | 243 | missing_case | A TRIP_RUN write is marked dirty only when it differs from the committed trip_run, so writing back the present value is not counted as a threshold write | killed | a_dirty_is_what_was_written, threshold_writes_through_model, bank_writeback_while_running +6 |
+| 518 | 245 | field | CONTROL bit 0 reports the physical enable switch level instead of the register's own live host enable state (spi_enable) | not run |  |
+| 519 | 245 | missing_case | The threshold staging decoder looks only at the offset within a bank (addr[3:0]), so writes to SCRATCH, STATUS, DISABLE_KEY, CONTROL and other low addresses alias onto the threshold temp registers | not run |  |
+| 520 | 245 | boundary | The arm-expiry timer saturates at all ones like bus_err_count instead of wrapping, so a key re-armed on the expiry clock finds the timer already expired | not run |  |
 
 Rejected by the gate in step 1 (3):
 
@@ -2226,6 +2230,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.569.AIM.425` | CONTROL readback places its four status bits in the upper nibble instead of bits [3:0] | 192:killed | a_control_flag_bits, a_control_bits_by_source, scratch_through_model, threshold_writes_through_model +6 |
 | `reg_file.569.AIM.493` | CONTROL bit 0 reports the host veto (disabled) instead of the live enable state | 224:killed | a_control_flag_bits, a_control_bits_by_source, scratch_through_model, threshold_writes_through_model +6 |
 | `reg_file.569.AIM.5` | CONTROL readback bits 3 and 2 swapped: wd_restored and en_pending | 35:killed | watchdog_through_model, random_walk |
+| `reg_file.569.AIM.518` | CONTROL bit 0 reports the physical enable switch level instead of the register's own live host enable state (spi_enable) | not run |  |
 | `reg_file.569.AIM.69` | CONTROL bits 1 and 0 carry disable_armed and spi_enable in swapped positions | 35:killed | scratch_through_model, threshold_writes_through_model +6 |
 | `reg_file.569.AIM.93` | CONTROL bit 2 reports the pending enable value instead of the en_pending flag | 35:survived 63:killed | a_control_flag_bits, a_control_bits_by_source, key_and_control_flags_third_pass |
 | `reg_file.569.CCS.1` | swap '4'b0' and 'wd_restored' | 35:killed | watchdog_through_model, random_walk |
@@ -2437,6 +2442,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.642.CSK.1` | if (wr_en) -> if (1'b0): never taken | 35:killed | threshold_writes_through_model, bank_writeback_while_running +2 |
 | `reg_file.642.CSK.2` | if (wr_en) -> if (1'b1): always taken | 35:killed | threshold_writes_through_model, control_writes_through_model +3 |
 | `reg_file.642.EDL.1` | delete the else branch at line 642 | 35:killed | threshold_writes_through_model, bank_writeback_while_running +2 |
+| `reg_file.644.AIM.519` | The threshold staging decoder looks only at the offset within a bank (addr[3:0]), so writes to SCRATCH, STATUS, DISABLE_KEY, CONTROL and other low addresses alias onto the threshold temp registers | not run |  |
 | `reg_file.646.BDL.1` | empty the 2-statement body of the case item at line 646 | 35:killed | threshold_writes_through_model, bank_writeback_while_running +2 |
 | `reg_file.646.CID.1` | delete the case item 'ADDR_TRIP_RUN': it takes the default branch | 35:killed | threshold_writes_through_model, bank_writeback_while_running +2 |
 | `reg_file.646.CIS.1` | case labels ADDR_TRIP_RUN and ADDR_TRIP_SS swapped | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
@@ -3021,6 +3027,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.920.SIB.2` | unlock_armed -> disable_armed | 35:covers | hit 65 SVA covers, the unmutated run 66 |
 | `reg_file.922.AIM.165` | The arm-expiry timer restarts on any write strobe, so bus activity keeps an armed key alive | 35:survived 125:killed | a_arm_timer_counts_while_armed, threshold_writes_through_model, bank_writeback_while_running +6 |
 | `reg_file.922.AIM.414` | The arm-expiry timer advances on write strobes instead of on every clock, so an armed key lapses only after 65536 bus writes rather than 65536 clocks | 186:killed | a_arm_timer_counts_while_armed, threshold_writes_through_model, bank_writeback_while_running +6 |
+| `reg_file.922.AIM.520` | The arm-expiry timer saturates at all ones like bus_err_count instead of wrapping, so a key re-armed on the expiry clock finds the timer already expired | not run |  |
 | `reg_file.922.AOR.1` | + -> - | 35:killed | threshold_writes_through_model, bank_writeback_while_running +3 |
 | `reg_file.922.CST.1` | 1 -> 0 | 35:covers | hit 65 SVA covers, the unmutated run 66 |
 | `reg_file.922.CST.2` | 1 -> 2 | 35:covers | hit 65 SVA covers, the unmutated run 66 |

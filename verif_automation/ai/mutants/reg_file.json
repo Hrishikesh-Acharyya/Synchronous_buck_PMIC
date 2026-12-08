@@ -8048,9 +8048,57 @@
     "          end"
    ],
    "run": "2026-12-08_write_mutants_13"
+  },
+  {
+   "key": 518,
+   "line": 569,
+   "category": "field",
+   "description": "CONTROL bit 0 reports the physical enable switch level instead of the register's own live host enable state (spi_enable)",
+   "reason": "The bit should show the host enable state. Disable the converter through the host (DISABLE_KEY, then a CONTROL write with bit 0 clear, then integrity_OK) while en_switch is held high: CONTROL bit 0 now reads 1 when it should read 0. Also, after a watchdog release with the switch low, the bit reads 0 when it should read 1.",
+   "before": [
+    "    ADDR_CONTROL : rdata = {4'b0, wd_restored, en_pending, disable_armed, spi_enable};"
+   ],
+   "after": [
+    "    ADDR_CONTROL : rdata = {4'b0, wd_restored, en_pending, disable_armed, en_switch};"
+   ],
+   "run": "2026-12-08_write_mutants_14"
+  },
+  {
+   "key": 519,
+   "line": 642,
+   "category": "missing_case",
+   "description": "The threshold staging decoder looks only at the offset within a bank (addr[3:0]), so writes to SCRATCH, STATUS, DISABLE_KEY, CONTROL and other low addresses alias onto the threshold temp registers",
+   "reason": "A validated write to CONTROL (0x41) or DISABLE_KEY (0x40) also stages TRIP_SS or TRIP_RUN and marks it dirty. Without the unlock key the commit is rejected, so a control-only or SCRATCH-only transaction sets STATUS bit 7 (write_rejected). With the key armed, it overwrites a live threshold with the control byte.",
+   "before": [
+    "  else if (wr_en) begin",
+    "",
+    "      case(addr) "
+   ],
+   "after": [
+    "  else if (wr_en) begin",
+    "",
+    "      case({3'b101, addr[3:0]}) "
+   ],
+   "run": "2026-12-08_write_mutants_14"
+  },
+  {
+   "key": 520,
+   "line": 922,
+   "category": "boundary",
+   "description": "The arm-expiry timer saturates at all ones like bus_err_count instead of wrapping, so a key re-armed on the expiry clock finds the timer already expired",
+   "reason": "Suppose DISABLE_KEY or WRITE_KEY is written on the clock the timer reaches all ones, so the new arming beats the expiry clear. The timer then stays saturated and the new arming lapses on the next clock instead of after a full timeout. A following CONTROL disable is ignored, or a threshold commit is rejected and write_rejected is set.",
+   "before": [
+    "        arm_timer <= arm_timer + 1;"
+   ],
+   "after": [
+    "        if(!(&arm_timer)) begin",
+    "          arm_timer <= arm_timer + 1;",
+    "        end"
+   ],
+   "run": "2026-12-08_write_mutants_14"
   }
  ],
  "unit": "reg_file",
  "file": "rtl-systemverilog/telemetry/reg_file.sv",
- "last_key": 517
+ "last_key": 520
 }
