@@ -10,7 +10,7 @@
 | AI-written | 436 | 421 | 0 | 0 | 0 | 15 | 0 | 0 | 96.6% |
 | all | 1610 | 1275 | 229 | 11 | 0 | 95 | 0 | 0 | 94.1% |
 
-Survivors: 95 - 88 decided equivalent, 5 accepted, 1 a gap still to close, **1 not yet decided**. Score with the equivalent and accepted ones taken out: 99.9%.
+Survivors: 95 - 89 decided equivalent, 5 accepted, 1 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 99.9%.
 
 ## Survivors (95)
 
@@ -643,7 +643,8 @@ Survivors: 95 - 88 decided equivalent, 5 accepted, 1 a gap still to close, **1 n
 
 - before: `ADDR_DISABLE_KEY : disable_armed <= (wdata == DISABLE_KEY_ID);`
 - after: `ADDR_DISABLE_KEY : disable_armed <= (wdata == DISABLE_KEY_ID) && !disable_armed;`
-- designer's decision: none yet
+- AI judgement (step 195): **plausible**, high confidence - Line 951 sets disable_armed from the key compare, and the mutant forces 0 when it is already armed. A second correct-key write to ADDR_DISABLE_KEY before txn end (arm cleared at 988-990) or the 920-929 timeout would disarm, so a later CONTROL write at 964 would not issue the disable. This shows at the ports through STATUS, CONTROL and DISABLE_KEY readback and spi_enable.
+- designer's decision (step 196): **equivalent** - Writing DISABLE_KEY (0x40) again while disable_armed is already set cannot happen in the integrated design: spi_slave writes one byte per address, rising by one, so the byte after the key at 0x40 is CONTROL at 0x41, which spends the key (a_control_write_spends_disable_key), and a frame ending at 0x40 clears it at integrity_OK or txn_abort. A second write to 0x40 needs address wrap within one frame, which the 7-bit address cannot reach before the CRC byte. Same reasoning as reg_file.951.AIM.17.
 
 ### `reg_file.952.AIM.294` - The threshold unlock key cannot be armed while the host-disable key is already armed in the same transaction
 
@@ -907,6 +908,8 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 192 | 2026-12-08 00:20 | 46d7d52 | mutation run - ids reg_file.324.AIM.420,reg_file.869.AIM.421,reg_file.868.AIM.422,reg_file.870.AIM.423,reg_file.548.AIM.424,reg_file.569.AIM.425,reg_file.293.AIM.426 | 7 mutants: 7 killed; score 100.0% |
 | 193 | 2026-12-08 00:25 | 91954fe | AI wrote mutants (claude-opus-5-5) | asked 40, proposed 10, accepted 10, rejected 0; `ai_runs/2026-12-08_write_mutants` |
 | 194 | 2026-12-08 00:50 | 5829068 | mutation run - ids reg_file.990.AIM.427,reg_file.951.AIM.428,reg_file.554.AIM.429,reg_file.398.AIM.430,reg_file.413.AIM.431,reg_file.457.AIM.432,reg_file.473.AIM.433,reg_file.490.AIM.434,reg_file.871.AIM.435,reg_file.872.AIM.436 | 10 mutants: 9 killed, 1 survived; score 90.0% |
+| 195 | 2026-12-08 00:53 | 22a99be | AI judged survivors (claude-sonnet-5-5) | 1 judged, 0 called equivalent with high confidence; `ai_runs/2026-12-08_judge_survivors` |
+| 196 | 2026-12-08 00:53 | 22a99be | designer's decision: equivalent | reg_file.951.AIM.428 - Writing DISABLE_KEY (0x40) again while disable_armed is already set cannot happen in the integrated design: spi_slave writes one byte per address, rising by one, so the byte after the key at 0x40 is CONTROL at 0x41, which spends the key (a_control_write_spends_disable_key), and a frame ending at 0x40 clears it at integrity_OK or txn_abort. A second write to 0x40 needs address wrap within one frame, which the 7-bit address cannot reach before the CRC byte. Same reasoning as reg_file.951.AIM.17. |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
