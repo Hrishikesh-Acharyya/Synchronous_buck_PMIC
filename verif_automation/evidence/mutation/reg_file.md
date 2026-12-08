@@ -10,7 +10,7 @@
 | AI-written | 485 | 468 | 0 | 0 | 0 | 17 | 0 | 0 | 96.5% |
 | all | 1659 | 1322 | 229 | 11 | 0 | 97 | 0 | 0 | 94.2% |
 
-Survivors: 97 - 89 decided equivalent, 5 accepted, 1 a gap still to close, **2 not yet decided**. Score with the equivalent and accepted ones taken out: 99.8%.
+Survivors: 97 - 89 decided equivalent, 5 accepted, 3 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 99.8%.
 
 ## Survivors (97)
 
@@ -650,7 +650,8 @@ Survivors: 97 - 89 decided equivalent, 5 accepted, 1 a gap still to close, **2 n
 
 - before: `ADDR_DISABLE_KEY : disable_armed <= (wdata == DISABLE_KEY_ID);`
 - after: `ADDR_DISABLE_KEY : disable_armed <= (wdata == DISABLE_KEY_ID) || (wdata == WRITE_ACCESS_KEY_ID);`
-- designer's decision: none yet
+- AI judgement (step 215): **plausible**, high confidence - Writing 0xA7 to DISABLE_KEY (line 951) now sets disable_armed. That is visible on the rdata read at line 571 and in the CONTROL-write disable path at lines 964-968.
+- designer's decision (step 216): **gap** - Real behavioural differences judged plausible, high confidence: each key register would accept the other register's magic byte. A directed test writing the wrong key value to each register, and a checker, are still to be written.
 
 ### `reg_file.952.AIM.294` - The threshold unlock key cannot be armed while the host-disable key is already armed in the same transaction
 
@@ -664,7 +665,8 @@ Survivors: 97 - 89 decided equivalent, 5 accepted, 1 a gap still to close, **2 n
 
 - before: `ADDR_WRITE_KEY : unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID);`
 - after: `ADDR_WRITE_KEY : unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID) || (wdata == DISABLE_KEY_ID);`
-- designer's decision: none yet
+- AI judgement (step 215): **plausible**, high confidence - Writing 0xD1 to WRITE_KEY (line 952) now sets unlock_armed. That is visible on the rdata read at line 570 and in threshold_reject at line 802.
+- designer's decision (step 216): **gap** - Real behavioural differences judged plausible, high confidence: each key register would accept the other register's magic byte. A directed test writing the wrong key value to each register, and a checker, are still to be written.
 
 ### `reg_file.952.AIM.83` - Writing WRITE_KEY also drops an armed host disable
 
@@ -940,6 +942,8 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 212 | 2026-12-08 03:54 | 04bcd8e | mutation run - ids reg_file.861.AIM.473,reg_file.1006.AIM.474,reg_file.642.AIM.475,reg_file.964.AIM.476,reg_file.878.AIM.477,reg_file.584.AIM.478 | 6 mutants: 6 killed; score 100.0% |
 | 213 | 2026-12-08 03:58 | 66bc53e | AI wrote mutants (claude-opus-5-5) | asked 40, proposed 7, accepted 7, rejected 0; `ai_runs/2026-12-08_write_mutants_7` |
 | 214 | 2026-12-08 04:14 | 2d695b8 | mutation run - ids reg_file.293.AIM.479,reg_file.951.AIM.480,reg_file.952.AIM.481,reg_file.871.AIM.482,reg_file.870.AIM.483,reg_file.985.AIM.484,reg_file.854.AIM.485 | 7 mutants: 5 killed, 2 survived; score 71.4% |
+| 215 | 2026-12-08 04:15 | 3cfdea2 | AI judged survivors (claude-sonnet-5-5) | 2 judged, 0 called equivalent with high confidence; `ai_runs/2026-12-08_judge_survivors_3` |
+| 216 | 2026-12-08 04:15 | 3cfdea2 | designer's decision: gap | reg_file.951.AIM.480, reg_file.952.AIM.481 - Real behavioural differences judged plausible, high confidence: each key register would accept the other register's magic byte. A directed test writing the wrong key value to each register, and a checker, are still to be written. |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
