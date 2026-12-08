@@ -7335,9 +7335,123 @@
     "    else if ((txn_abort || integrity_OK) && !(&bus_err_count)) bus_err_count <= bus_err_count + 1'b1;"
    ],
    "run": "2026-12-08_write_mutants_5"
+  },
+  {
+   "key": 473,
+   "line": 858,
+   "category": "missing_case",
+   "description": "A rejected threshold transaction still commits a fully written clean_run_target, so all-or-nothing has a hole for the clean-run length that bypasses both the key and the S_OFF-only rule",
+   "reason": "Suppose a CRC-valid transaction writes all three CLEAN_RUN bytes with a new value but has no write-access key, or is sent outside S_OFF. STATUS bit 7 still reports the rejection, but the CLEAN_RUN readback and the clean_run_target output change to the clamped new value.",
+   "before": [
+    "      if (threshold_reject) begin",
+    "",
+    "          write_rejected <= 1'b1;",
+    "",
+    "      end"
+   ],
+   "after": [
+    "      if (threshold_reject) begin",
+    "",
+    "          write_rejected <= 1'b1;",
+    "          if (clean_all) clean_run_target <= clamp_clean_run(temp_clean_full);",
+    "",
+    "      end"
+   ],
+   "run": "2026-12-08_write_mutants_6"
+  },
+  {
+   "key": 474,
+   "line": 1003,
+   "category": "missing_case",
+   "description": "A watchdog release of the veto is recorded in wd_restored only while the physical enable switch is off, as if a held switch rather than the watchdog had restored the converter",
+   "reason": "With en_switch held high, the host keys a disable and then stays silent for 5000 ms. The watchdog drives spi_enable high, but CONTROL bit 3 (wd_restored) reads 0 instead of 1, so the host cannot tell that the watchdog released the veto.",
+   "before": [
+    "    if (wd_expired) begin",
+    "",
+    "        spi_enable  <= 1'b1;",
+    "        wd_restored <= 1'b1;",
+    "",
+    "    end"
+   ],
+   "after": [
+    "    if (wd_expired) begin",
+    "",
+    "        spi_enable  <= 1'b1;",
+    "        wd_restored <= !en_switch;",
+    "",
+    "    end"
+   ],
+   "run": "2026-12-08_write_mutants_6"
+  },
+  {
+   "key": 475,
+   "line": 642,
+   "category": "missing_case",
+   "description": "The S_OFF-only rule is applied at staging time: outside S_OFF, writes to HICCUP, CYC_PER_STEP and CLEAN_RUN are dropped without being staged, instead of being checked at commit",
+   "reason": "Outside S_OFF, a keyed transaction that writes TRIP_RUN and then changes hiccup_base should be rejected as a whole and set STATUS bit 7. With this fault the hiccup bytes are never staged, so TRIP_RUN commits and write_rejected stays 0.",
+   "before": [
+    "  else if (wr_en) begin"
+   ],
+   "after": [
+    "  else if (wr_en && ((sup_state == S_OFF) || (addr < ADDR_HICCUP_0))) begin"
+   ],
+   "run": "2026-12-08_write_mutants_6"
+  },
+  {
+   "key": 476,
+   "line": 964,
+   "category": "field",
+   "description": "CONTROL bit 1 (disable armed, read-only status) is treated as writable, so writing it arms the host disable without DISABLE_KEY",
+   "reason": "A validated CONTROL write of 0x02 with no DISABLE_KEY should be ignored. With this fault it drops spi_enable at integrity_OK, so the converter is switched off without the key.",
+   "before": [
+    "          else if (disable_armed) begin"
+   ],
+   "after": [
+    "          else if (disable_armed || wdata[1]) begin"
+   ],
+   "run": "2026-12-08_write_mutants_6"
+  },
+  {
+   "key": 477,
+   "line": 874,
+   "category": "reset_init",
+   "description": "write_rejected is also cleared by a rise of the physical enable switch, though only an accepted threshold commit may clear it",
+   "reason": "After a rejected threshold transaction, STATUS bit 7 should stay set until an accepted threshold commit. With this fault, toggling the enable switch clears the bit before the host has read it.",
+   "before": [
+    "          if (clean_any)     clean_run_target <= clamp_clean_run  (temp_clean_full);",
+    "",
+    "      end",
+    "",
+    "  end"
+   ],
+   "after": [
+    "          if (clean_any)     clean_run_target <= clamp_clean_run  (temp_clean_full);",
+    "",
+    "      end",
+    "",
+    "  end",
+    "  else if (en_switch_rise) begin",
+    "      write_rejected <= 1'b0;",
+    "  end"
+   ],
+   "run": "2026-12-08_write_mutants_6"
+  },
+  {
+   "key": 478,
+   "line": 584,
+   "category": "field",
+   "description": "The HICCUP_2 readback returns the top bits of hiccup_base left-justified in the byte instead of right-justified, so it no longer matches the little-endian write layout",
+   "reason": "With the default hiccup_base of 0x3D090, reading HICCUP_2 should return 0x03. With this fault it returns 0x30, and a read-modify-write of that value outside S_OFF counts as a change, so the whole transaction is rejected.",
+   "before": [
+    "    ADDR_HICCUP_2     : rdata = 8'(hiccup_base[HICCUP_BASE_W-1:16]);"
+   ],
+   "after": [
+    "    ADDR_HICCUP_2     : rdata = 8'(hiccup_base[HICCUP_BASE_W-1:16]) << (24 - HICCUP_BASE_W);"
+   ],
+   "run": "2026-12-08_write_mutants_6"
   }
  ],
  "unit": "reg_file",
  "file": "rtl-systemverilog/telemetry/reg_file.sv",
- "last_key": 472
+ "last_key": 478
 }

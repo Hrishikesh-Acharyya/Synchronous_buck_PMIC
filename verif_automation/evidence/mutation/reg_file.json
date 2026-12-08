@@ -4002,6 +4002,22 @@
    "baseline": {
     "tb_host_if": 236.02419257164001
    }
+  },
+  {
+   "n": 211,
+   "kind": "write_mutants",
+   "date": "2026-12-08",
+   "time": "03:37",
+   "commit": "32a6bcd",
+   "uncommitted": false,
+   "asked": 40,
+   "proposed": 6,
+   "accepted": 6,
+   "rejected": [],
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "run_record": "ai_runs/2026-12-08_write_mutants_6"
   }
  ],
  "mutants": {
@@ -53099,6 +53115,90 @@
    "category": "wrong_event",
    "reason": "After one CRC-valid write (for example to SCRATCH), BUS_ERR_L/BUS_ERR_H at 0x1B/0x1C read 1 instead of 0, though no transaction failed.",
    "written_in": 209
+  },
+  "AIM.473": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.861.AIM.473",
+   "operator": "AIM",
+   "line": 858,
+   "description": "A rejected threshold transaction still commits a fully written clean_run_target, so all-or-nothing has a hole for the clean-run length that bypasses both the key and the S_OFF-only rule",
+   "before": "if (threshold_reject) begin /  / write_rejected <= 1'b1; /  / end",
+   "after": "if (threshold_reject) begin /  / write_rejected <= 1'b1; / if (clean_all) clean_run_target <= clamp_clean_run(temp_clean_full); /  / end",
+   "category": "missing_case",
+   "reason": "Suppose a CRC-valid transaction writes all three CLEAN_RUN bytes with a new value but has no write-access key, or is sent outside S_OFF. STATUS bit 7 still reports the rejection, but the CLEAN_RUN readback and the clean_run_target output change to the clamped new value.",
+   "written_in": 211
+  },
+  "AIM.474": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.1006.AIM.474",
+   "operator": "AIM",
+   "line": 1003,
+   "description": "A watchdog release of the veto is recorded in wd_restored only while the physical enable switch is off, as if a held switch rather than the watchdog had restored the converter",
+   "before": "if (wd_expired) begin /  / spi_enable  <= 1'b1; / wd_restored <= 1'b1; /  / end",
+   "after": "if (wd_expired) begin /  / spi_enable  <= 1'b1; / wd_restored <= !en_switch; /  / end",
+   "category": "missing_case",
+   "reason": "With en_switch held high, the host keys a disable and then stays silent for 5000 ms. The watchdog drives spi_enable high, but CONTROL bit 3 (wd_restored) reads 0 instead of 1, so the host cannot tell that the watchdog released the veto.",
+   "written_in": 211
+  },
+  "AIM.475": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.642.AIM.475",
+   "operator": "AIM",
+   "line": 642,
+   "description": "The S_OFF-only rule is applied at staging time: outside S_OFF, writes to HICCUP, CYC_PER_STEP and CLEAN_RUN are dropped without being staged, instead of being checked at commit",
+   "before": "else if (wr_en) begin",
+   "after": "else if (wr_en && ((sup_state == S_OFF) || (addr < ADDR_HICCUP_0))) begin",
+   "category": "missing_case",
+   "reason": "Outside S_OFF, a keyed transaction that writes TRIP_RUN and then changes hiccup_base should be rejected as a whole and set STATUS bit 7. With this fault the hiccup bytes are never staged, so TRIP_RUN commits and write_rejected stays 0.",
+   "written_in": 211
+  },
+  "AIM.476": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.964.AIM.476",
+   "operator": "AIM",
+   "line": 964,
+   "description": "CONTROL bit 1 (disable armed, read-only status) is treated as writable, so writing it arms the host disable without DISABLE_KEY",
+   "before": "else if (disable_armed) begin",
+   "after": "else if (disable_armed || wdata[1]) begin",
+   "category": "field",
+   "reason": "A validated CONTROL write of 0x02 with no DISABLE_KEY should be ignored. With this fault it drops spi_enable at integrity_OK, so the converter is switched off without the key.",
+   "written_in": 211
+  },
+  "AIM.477": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.878.AIM.477",
+   "operator": "AIM",
+   "line": 874,
+   "description": "write_rejected is also cleared by a rise of the physical enable switch, though only an accepted threshold commit may clear it",
+   "before": "if (clean_any)     clean_run_target <= clamp_clean_run  (temp_clean_full); /  / end /  / end",
+   "after": "if (clean_any)     clean_run_target <= clamp_clean_run  (temp_clean_full); /  / end /  / end / else if (en_switch_rise) begin / write_rejected <= 1'b0; / end",
+   "category": "reset_init",
+   "reason": "After a rejected threshold transaction, STATUS bit 7 should stay set until an accepted threshold commit. With this fault, toggling the enable switch clears the bit before the host has read it.",
+   "written_in": 211
+  },
+  "AIM.478": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.584.AIM.478",
+   "operator": "AIM",
+   "line": 584,
+   "description": "The HICCUP_2 readback returns the top bits of hiccup_base left-justified in the byte instead of right-justified, so it no longer matches the little-endian write layout",
+   "before": "ADDR_HICCUP_2     : rdata = 8'(hiccup_base[HICCUP_BASE_W-1:16]);",
+   "after": "ADDR_HICCUP_2     : rdata = 8'(hiccup_base[HICCUP_BASE_W-1:16]) << (24 - HICCUP_BASE_W);",
+   "category": "field",
+   "reason": "With the default hiccup_base of 0x3D090, reading HICCUP_2 should return 0x03. With this fault it returns 0x30, and a read-modify-write of that value outside S_OFF counts as a change, so the whole transaction is rejected.",
+   "written_in": 211
   }
  }
 }

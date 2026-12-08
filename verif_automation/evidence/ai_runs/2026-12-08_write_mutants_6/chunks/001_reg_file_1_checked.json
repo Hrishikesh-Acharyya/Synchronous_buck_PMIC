@@ -1,0 +1,55 @@
+[
+ {
+  "proposal": {
+   "line": 858,
+   "before": [
+    "      if (threshold_reject) begin",
+    "",
+    "          write_rejected <= 1'b1;",
+    "",
+    "      end"
+   ],
+   "after": [
+    "      if (threshold_reject) begin",
+    "",
+    "          write_rejected <= 1'b1;",
+    "          if (clean_all) clean_run_target <= clamp_clean_run(temp_clean_full);",
+    "",
+    "      end"
+   ],
+   "category": "missing_case",
+   "description": "A rejected threshold transaction still commits a fully written clean_run_target, so all-or-nothing has a hole for the clean-run length that bypasses both the key and the S_OFF-only rule",
+   "reason": "Suppose a CRC-valid transaction writes all three CLEAN_RUN bytes with a new value but has no write-access key, or is sent outside S_OFF. STATUS bit 7 still reports the rejection, but the CLEAN_RUN readback and the clean_run_target output change to the clamped new value."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.861.AIM.473"
+ },
+ {
+  "proposal": {
+   "line": 1003,
+   "before": [
+    "    if (wd_expired) begin",
+    "",
+    "        spi_enable  <= 1'b1;",
+    "        wd_restored <= 1'b1;",
+    "",
+    "    end"
+   ],
+   "after": [
+    "    if (wd_expired) begin",
+    "",
+    "        spi_enable  <= 1'b1;",
+    "        wd_restored <= !en_switch;",
+    "",
+    "    end"
+   ],
+   "category": "missing_case",
+   "description": "A watchdog release of the veto is recorded in wd_restored only while the physical enable switch is off, as if a held switch rather than the watchdog had restored the converter",
+   "reason": "With en_switch held high, the host keys a disable and then stays silent for 5000 ms. The watchdog drives spi_enable high, but CONTROL bit 3 (wd_restored) reads 0 instead of 1, so the host cannot tell that the watchdog released the veto."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.1006.AIM.474"
+ }
+]

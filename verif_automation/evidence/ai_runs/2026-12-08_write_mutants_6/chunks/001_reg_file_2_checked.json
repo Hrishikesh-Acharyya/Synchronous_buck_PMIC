@@ -1,0 +1,73 @@
+[
+ {
+  "proposal": {
+   "line": 642,
+   "before": [
+    "  else if (wr_en) begin"
+   ],
+   "after": [
+    "  else if (wr_en && ((sup_state == S_OFF) || (addr < ADDR_HICCUP_0))) begin"
+   ],
+   "category": "missing_case",
+   "description": "The S_OFF-only rule is applied at staging time: outside S_OFF, writes to HICCUP, CYC_PER_STEP and CLEAN_RUN are dropped without being staged, instead of being checked at commit",
+   "reason": "Outside S_OFF, a keyed transaction that writes TRIP_RUN and then changes hiccup_base should be rejected as a whole and set STATUS bit 7. With this fault the hiccup bytes are never staged, so TRIP_RUN commits and write_rejected stays 0."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.642.AIM.475"
+ },
+ {
+  "proposal": {
+   "line": 964,
+   "before": [
+    "          else if (disable_armed) begin"
+   ],
+   "after": [
+    "          else if (disable_armed || wdata[1]) begin"
+   ],
+   "category": "field",
+   "description": "CONTROL bit 1 (disable armed, read-only status) is treated as writable, so writing it arms the host disable without DISABLE_KEY",
+   "reason": "A validated CONTROL write of 0x02 with no DISABLE_KEY should be ignored. With this fault it drops spi_enable at integrity_OK, so the converter is switched off without the key."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.964.AIM.476"
+ },
+ {
+  "proposal": {
+   "line": 878,
+   "before": [
+    "  end"
+   ],
+   "after": [
+    "  end",
+    "  else if (en_switch_rise) begin",
+    "      write_rejected <= 1'b0;",
+    "  end"
+   ],
+   "category": "reset_init",
+   "description": "write_rejected is also cleared by a rise of the physical enable switch, though only an accepted threshold commit may clear it",
+   "reason": "After a rejected threshold transaction, STATUS bit 7 should stay set until an accepted threshold commit. With this fault, toggling the enable switch clears the bit before the host has read it."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.878.AIM.477"
+ },
+ {
+  "proposal": {
+   "line": 584,
+   "before": [
+    "    ADDR_HICCUP_2     : rdata = 8'(hiccup_base[HICCUP_BASE_W-1:16]);"
+   ],
+   "after": [
+    "    ADDR_HICCUP_2     : rdata = 8'(hiccup_base[HICCUP_BASE_W-1:16]) << (24 - HICCUP_BASE_W);"
+   ],
+   "category": "field",
+   "description": "The HICCUP_2 readback returns the top bits of hiccup_base left-justified in the byte instead of right-justified, so it no longer matches the little-endian write layout",
+   "reason": "With the default hiccup_base of 0x3D090, reading HICCUP_2 should return 0x03. With this fault it returns 0x30, and a read-modify-write of that value outside S_OFF counts as a change, so the whole transaction is rejected."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.584.AIM.478"
+ }
+]
