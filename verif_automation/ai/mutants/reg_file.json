@@ -7135,9 +7135,209 @@
     "    else if (rd_first && (addr != ADDR_TIME_0)) timestamp_snap <= timestamp_ms;"
    ],
    "run": "2026-12-08_write_mutants_4"
+  },
+  {
+   "key": 464,
+   "line": 655,
+   "category": "field",
+   "description": "TRIP_SS and MAX_STRIKES writes are staged into each other's temp register while their dirty bits stay put",
+   "reason": "A keyed, CRC-valid write to TRIP_SS alone commits trip_ss from a stale temp_trip_ss (reset 0, so clamped to 1), and a MAX_STRIKES-only write commits a stale strike limit, so the TRIP_SS and MAX_STRIKES readbacks and outputs differ from the values written.",
+   "before": [
+    "          temp_trip_ss <= wdata;",
+    "          temp_dirty[1] <= 1'b1;",
+    "",
+    "        end",
+    "",
+    "        ADDR_MAX_STRIKES: begin",
+    "",
+    "          temp_max_strk <= wdata;"
+   ],
+   "after": [
+    "          temp_max_strk <= wdata;",
+    "          temp_dirty[1] <= 1'b1;",
+    "",
+    "        end",
+    "",
+    "        ADDR_MAX_STRIKES: begin",
+    "",
+    "          temp_trip_ss <= wdata;"
+   ],
+   "run": "2026-12-08_write_mutants_5"
+  },
+  {
+   "key": 465,
+   "line": 669,
+   "category": "field",
+   "description": "MAX_ON and HICCUP_0 writes are staged into each other's temp register while their dirty bits stay put",
+   "reason": "A keyed, CRC-valid MAX_ON-only write commits max_on_limit from a stale temp_max_on (reset 0, clamped up to MIN_ON_COUNTS), so the duty ceiling output and the MAX_ON readback are wrong. A full hiccup write in S_OFF gets its low byte from whatever was last written to MAX_ON.",
+   "before": [
+    "          temp_max_on <= wdata;",
+    "          temp_dirty[3] <= 1'b1;",
+    "",
+    "        end",
+    "",
+    "        ADDR_HICCUP_0: begin",
+    "",
+    "          temp_hiccup_0 <= wdata;"
+   ],
+   "after": [
+    "          temp_hiccup_0 <= wdata;",
+    "          temp_dirty[3] <= 1'b1;",
+    "",
+    "        end",
+    "",
+    "        ADDR_HICCUP_0: begin",
+    "",
+    "          temp_max_on <= wdata;"
+   ],
+   "run": "2026-12-08_write_mutants_5"
+  },
+  {
+   "key": 466,
+   "line": 690,
+   "category": "field",
+   "description": "HICCUP_2 and CYC_PER_STEP writes are staged into each other's temp register while their dirty bits stay put",
+   "reason": "In S_OFF, a keyed write of 0x54-0x57 commits hiccup_base with its top byte taken from the CYC_PER_STEP value, and cycles_per_step from the HICCUP_2 byte, so both outputs and their readbacks are wrong. A CYC_PER_STEP-only write commits a stale step length.",
+   "before": [
+    "          temp_hiccup_2 <= wdata;",
+    "          temp_dirty[6] <= 1'b1;",
+    "",
+    "        end",
+    "",
+    "        ADDR_CYC_PER_STEP: begin",
+    "",
+    "          temp_cyc_step <= wdata;"
+   ],
+   "after": [
+    "          temp_cyc_step <= wdata;",
+    "          temp_dirty[6] <= 1'b1;",
+    "",
+    "        end",
+    "",
+    "        ADDR_CYC_PER_STEP: begin",
+    "",
+    "          temp_hiccup_2 <= wdata;"
+   ],
+   "run": "2026-12-08_write_mutants_5"
+  },
+  {
+   "key": 467,
+   "line": 579,
+   "category": "field",
+   "description": "TRIP_SS and CYC_PER_STEP readbacks return each other's committed value (non-adjacent pair)",
+   "reason": "After reset, reading 0x51 returns 16 (the default step length) instead of 28, and reading 0x57 returns 28 instead of 16. A read-modify-write of the bank outside S_OFF then writes back a changed CYC_PER_STEP and is rejected.",
+   "before": [
+    "    ADDR_TRIP_SS      : rdata = 8'(trip_ss);",
+    "    ADDR_MAX_STRIKES  : rdata = 8'(max_strikes);",
+    "    ADDR_MAX_ON       : rdata = 8'(max_on_limit);",
+    "    ADDR_HICCUP_0     : rdata = hiccup_base[7:0];",
+    "    ADDR_HICCUP_1     : rdata = hiccup_base[15:8];",
+    "    ADDR_HICCUP_2     : rdata = 8'(hiccup_base[HICCUP_BASE_W-1:16]);",
+    "    ADDR_CYC_PER_STEP : rdata = 8'(cycles_per_step);"
+   ],
+   "after": [
+    "    ADDR_TRIP_SS      : rdata = 8'(cycles_per_step);",
+    "    ADDR_MAX_STRIKES  : rdata = 8'(max_strikes);",
+    "    ADDR_MAX_ON       : rdata = 8'(max_on_limit);",
+    "    ADDR_HICCUP_0     : rdata = hiccup_base[7:0];",
+    "    ADDR_HICCUP_1     : rdata = hiccup_base[15:8];",
+    "    ADDR_HICCUP_2     : rdata = 8'(hiccup_base[HICCUP_BASE_W-1:16]);",
+    "    ADDR_CYC_PER_STEP : rdata = 8'(trip_ss);"
+   ],
+   "run": "2026-12-08_write_mutants_5"
+  },
+  {
+   "key": 468,
+   "line": 583,
+   "category": "field",
+   "description": "The middle bytes of hiccup_base and clean_run_target are read back from each other's addresses",
+   "reason": "With the reset defaults, reading 0x55 and 0x59 returns the other register's middle byte, so the host reconstructs wrong hiccup and clean-run values. A read-modify-write outside S_OFF is then rejected as a change.",
+   "before": [
+    "    ADDR_HICCUP_1     : rdata = hiccup_base[15:8];",
+    "    ADDR_HICCUP_2     : rdata = 8'(hiccup_base[HICCUP_BASE_W-1:16]);",
+    "    ADDR_CYC_PER_STEP : rdata = 8'(cycles_per_step);",
+    "    ADDR_CLEAN_RUN_0  : rdata = clean_run_target[7:0];",
+    "    ADDR_CLEAN_RUN_1  : rdata = clean_run_target[15:8];"
+   ],
+   "after": [
+    "    ADDR_HICCUP_1     : rdata = clean_run_target[15:8];",
+    "    ADDR_HICCUP_2     : rdata = 8'(hiccup_base[HICCUP_BASE_W-1:16]);",
+    "    ADDR_CYC_PER_STEP : rdata = 8'(cycles_per_step);",
+    "    ADDR_CLEAN_RUN_0  : rdata = clean_run_target[7:0];",
+    "    ADDR_CLEAN_RUN_1  : rdata = hiccup_base[15:8];"
+   ],
+   "run": "2026-12-08_write_mutants_5"
+  },
+  {
+   "key": 469,
+   "line": 554,
+   "category": "field",
+   "description": "The low bytes of the live millisecond timestamp snapshot and the fault-record timestamp are read back from each other's addresses",
+   "reason": "A read sweep that reaches 0x18 after its first byte returns the fault record's low time byte, and a read of 0x1E returns the low byte of the read-start snapshot instead of the frozen episode time. Both differ whenever the fault time and the present time differ.",
+   "before": [
+    "    ADDR_TIME_0       :  rdata   = rd_first ? timestamp_ms[7:0]  : timestamp_snap[7:0];",
+    "    ADDR_TIME_1       :  rdata   = rd_first ? timestamp_ms[15:8] : timestamp_snap[15:8];",
+    "    ADDR_TIME_2       :  rdata   = rd_first ? 8'(timestamp_ms[TIMESTAMP_W-1:16])                                 : 8'(timestamp_snap[TIMESTAMP_W-1:16]);",
+    "    ADDR_BUS_ERR_L    :  rdata   = (bus_err_count[7:0]);",
+    "    ADDR_BUS_ERR_H    :  rdata   = (bus_err_count[15:8]);",
+    "    ADDR_FAULT_CAUSE  :  rdata   = 8'(fault_reg);",
+    "    ADDR_FTIME_0      :  rdata   = fault_time[7:0];"
+   ],
+   "after": [
+    "    ADDR_TIME_0       :  rdata   = rd_first ? timestamp_ms[7:0]  : fault_time[7:0];",
+    "    ADDR_TIME_1       :  rdata   = rd_first ? timestamp_ms[15:8] : timestamp_snap[15:8];",
+    "    ADDR_TIME_2       :  rdata   = rd_first ? 8'(timestamp_ms[TIMESTAMP_W-1:16])                                 : 8'(timestamp_snap[TIMESTAMP_W-1:16]);",
+    "    ADDR_BUS_ERR_L    :  rdata   = (bus_err_count[7:0]);",
+    "    ADDR_BUS_ERR_H    :  rdata   = (bus_err_count[15:8]);",
+    "    ADDR_FAULT_CAUSE  :  rdata   = 8'(fault_reg);",
+    "    ADDR_FTIME_0      :  rdata   = timestamp_snap[7:0];"
+   ],
+   "run": "2026-12-08_write_mutants_5"
+  },
+  {
+   "key": 470,
+   "line": 559,
+   "category": "field",
+   "description": "The 5-bit fault cause is returned left-justified in FAULT_CAUSE bits [7:3] instead of right-justified in bits [4:0]",
+   "reason": "When any fault cause is logged, reading 0x1D returns the cause shifted up by three bits (for example 0x01 reads as 0x08), so the host decodes the wrong cause.",
+   "before": [
+    "    ADDR_FAULT_CAUSE  :  rdata   = 8'(fault_reg);"
+   ],
+   "after": [
+    "    ADDR_FAULT_CAUSE  :  rdata   = {fault_reg, 3'b0};"
+   ],
+   "run": "2026-12-08_write_mutants_5"
+  },
+  {
+   "key": 471,
+   "line": 870,
+   "category": "missing_case",
+   "description": "An accepted MAX_STRIKES write below the present strike level is silently dropped, as if lowering the limit under a live strike count were unsafe",
+   "reason": "After a fault has raised strike_level to 2, a keyed, CRC-valid write of MAX_STRIKES=1 clears write_rejected but leaves max_strikes at its old value. The max_strikes output and its readback do not change, although the header says the live thresholds may change in any state.",
+   "before": [
+    "          if (temp_dirty[2]) max_strikes      <= clamp_max_strikes(temp_max_strk);"
+   ],
+   "after": [
+    "          if (temp_dirty[2] && (clamp_max_strikes(temp_max_strk) >= strike_level)) max_strikes      <= clamp_max_strikes(temp_max_strk);"
+   ],
+   "run": "2026-12-08_write_mutants_5"
+  },
+  {
+   "key": 472,
+   "line": 369,
+   "category": "wrong_event",
+   "description": "bus_err_count counts every write transaction that ends (validated or aborted), not only failed ones",
+   "reason": "After one CRC-valid write (for example to SCRATCH), BUS_ERR_L/BUS_ERR_H at 0x1B/0x1C read 1 instead of 0, though no transaction failed.",
+   "before": [
+    "    else if (txn_abort && !(&bus_err_count)) bus_err_count <= bus_err_count + 1'b1;"
+   ],
+   "after": [
+    "    else if ((txn_abort || integrity_OK) && !(&bus_err_count)) bus_err_count <= bus_err_count + 1'b1;"
+   ],
+   "run": "2026-12-08_write_mutants_5"
   }
  ],
  "unit": "reg_file",
  "file": "rtl-systemverilog/telemetry/reg_file.sv",
- "last_key": 463
+ "last_key": 472
 }
