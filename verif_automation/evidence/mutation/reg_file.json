@@ -4490,6 +4490,22 @@
    "mutants": [
     "reg_file.571.AIM.506"
    ]
+  },
+  {
+   "n": 241,
+   "kind": "write_mutants",
+   "date": "2026-12-08",
+   "time": "07:09",
+   "commit": "68fd95e",
+   "uncommitted": false,
+   "asked": 40,
+   "proposed": 3,
+   "accepted": 3,
+   "rejected": [],
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "run_record": "ai_runs/2026-12-08_write_mutants_12"
   }
  ],
  "mutants": {
@@ -54898,6 +54914,48 @@
    "category": "reset_init",
    "reason": "After some failed write transactions, toggling the enable switch makes BUS_ERR_L/BUS_ERR_H (0x1B/0x1C) read back zero instead of the count so far. A host that takes differences between reads then sees an error history that has disappeared.",
    "written_in": 237
+  },
+  "AIM.510": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.780.AIM.510",
+   "operator": "AIM",
+   "line": 780,
+   "description": "The CYC_PER_STEP write-back test compares the staged ramp step with the neighbouring live duty ceiling (max_on_limit) instead of the live cycles_per_step",
+   "before": "off_change = (temp_dirty[7] && (temp_cyc_step    != 8'(cycles_per_step)))",
+   "after": "off_change = (temp_dirty[7] && (temp_cyc_step    != 8'(max_on_limit)))",
+   "category": "other",
+   "reason": "Outside S_OFF, a key-unlocked bank rewrite that writes back the value just read from CYC_PER_STEP is now rejected, so write_rejected gets set and nothing commits. A real change to CYC_PER_STEP whose value happens to equal MAX_ON is accepted and committed while the converter is running.",
+   "written_in": 241
+  },
+  "AIM.511": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.260.AIM.511",
+   "operator": "AIM",
+   "line": 260,
+   "description": "The fault-record clear is keyed on the address after the record's top byte (0x21), as if addr had already advanced past the byte when rd_byte_done fires",
+   "before": "fault_reg_read_done = rd_byte_done && (addr == ADDR_FTIME_2);",
+   "after": "fault_reg_read_done = rd_byte_done && (addr == ADDR_FTIME_2 + 7'd1);",
+   "category": "protocol",
+   "reason": "Suppose a host reads 0x1D-0x20, or reads 0x20 alone, and stops there. fault_reg_read_done never pulses, so the record is not cleared. A read that goes on to 0x21 then clears it, including a one-byte read of 0x21 that never delivered the record.",
+   "written_in": 241
+  },
+  "AIM.512": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.850.AIM.512",
+   "operator": "AIM",
+   "line": 847,
+   "description": "write_rejected is cleared by the WRITE_KEY write strobe, as if arming the unlock key started a fresh attempt, instead of only by an accepted threshold commit",
+   "before": "write_rejected   <= 1'b0; /  / end / ",
+   "after": "write_rejected   <= 1'b0; /  / end /  / else if (wr_en && (addr == ADDR_WRITE_KEY)) begin /  / write_rejected <= 1'b0; /  / end / ",
+   "category": "wrong_event",
+   "reason": "Once a rejection has set STATUS bit 7, any transaction that writes WRITE_KEY clears it, even if its CRC later fails or it writes no threshold. The host then loses a rejection it has not yet read.",
+   "written_in": 241
   }
  }
 }

@@ -1,0 +1,44 @@
+[
+ {
+  "proposal": {
+   "line": 260,
+   "before": [
+    "  fault_reg_read_done = rd_byte_done && (addr == ADDR_FTIME_2);"
+   ],
+   "after": [
+    "  fault_reg_read_done = rd_byte_done && (addr == ADDR_FTIME_2 + 7'd1);"
+   ],
+   "category": "protocol",
+   "description": "The fault-record clear is keyed on the address after the record's top byte (0x21), as if addr had already advanced past the byte when rd_byte_done fires",
+   "reason": "Suppose a host reads 0x1D-0x20, or reads 0x20 alone, and stops there. fault_reg_read_done never pulses, so the record is not cleared. A read that goes on to 0x21 then clears it, including a one-byte read of 0x21 that never delivered the record."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.260.AIM.511"
+ },
+ {
+  "proposal": {
+   "line": 849,
+   "before": [
+    "  end",
+    ""
+   ],
+   "after": [
+    "  end",
+    "",
+    "  else if (wr_en && (addr == ADDR_WRITE_KEY)) begin",
+    "",
+    "      write_rejected <= 1'b0;",
+    "",
+    "  end",
+    ""
+   ],
+   "category": "wrong_event",
+   "description": "write_rejected is cleared by the WRITE_KEY write strobe, as if arming the unlock key started a fresh attempt, instead of only by an accepted threshold commit",
+   "reason": "Once a rejection has set STATUS bit 7, any transaction that writes WRITE_KEY clears it, even if its CRC later fails or it writes no threshold. The host then loses a rejection it has not yet read."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.850.AIM.512"
+ }
+]
