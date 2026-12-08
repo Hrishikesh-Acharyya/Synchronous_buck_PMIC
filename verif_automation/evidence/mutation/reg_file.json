@@ -4701,6 +4701,25 @@
     "claude-opus-5-5"
    ],
    "run_record": "ai_runs/2026-12-08_write_mutants_15"
+  },
+  {
+   "n": 254,
+   "kind": "mutation",
+   "date": "2026-12-08",
+   "time": "08:55",
+   "commit": "b2aedfa",
+   "uncommitted": false,
+   "scope": "ids reg_file.742.AIM.521,reg_file.744.AIM.522,reg_file.549.AIM.523,reg_file.552.AIM.524,reg_file.951.AIM.525,reg_file.553.AIM.526,reg_file.578.AIM.527",
+   "mutants": 7,
+   "counts": {
+    "killed": 7
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_host_if": 237.0698127746582
+   }
   }
  ],
  "mutants": {
@@ -55516,7 +55535,27 @@
    "written_in": 245
   },
   "AIM.521": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 254,
+     "status": "killed",
+     "detail": "assertion a_multibyte_whole_or_nothing +2, test threshold_writes_through_model +3",
+     "killed_by": {
+      "assertions": [
+       "a_multibyte_whole_or_nothing",
+       "a_write_rejected_matches_decision",
+       "a_rejected_commit_changes_nothing"
+      ],
+      "tests": [
+       "threshold_writes_through_model",
+       "bank_writeback_while_running",
+       "random_walk",
+       "scratch_beside_other_commits"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.742.AIM.521",
@@ -55530,7 +55569,24 @@
    "written_in": 253
   },
   "AIM.522": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 254,
+     "status": "killed",
+     "detail": "assertion a_write_rejected_matches_decision +2, test random_walk",
+     "killed_by": {
+      "assertions": [
+       "a_write_rejected_matches_decision",
+       "a_rejected_commit_changes_nothing",
+       "a_multibyte_whole_or_nothing"
+      ],
+      "tests": [
+       "random_walk"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.744.AIM.522",
@@ -55544,7 +55600,21 @@
    "written_in": 253
   },
   "AIM.523": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 254,
+     "status": "killed",
+     "detail": "test telemetry_through_model +1",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "telemetry_through_model",
+       "random_walk"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.549.AIM.523",
@@ -55558,7 +55628,21 @@
    "written_in": 253
   },
   "AIM.524": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 254,
+     "status": "killed",
+     "detail": "test telemetry_through_model +1",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "telemetry_through_model",
+       "random_walk"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.552.AIM.524",
@@ -55572,7 +55656,29 @@
    "written_in": 253
   },
   "AIM.525": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 254,
+     "status": "killed",
+     "detail": "assertion a_pending_disable_needs_key, test control_writes_through_model +45",
+     "killed_by": {
+      "assertions": [
+       "a_pending_disable_needs_key"
+      ],
+      "tests": [
+       "control_writes_through_model",
+       "watchdog_through_model",
+       "random_walk",
+       "status_flags_in_long_writes",
+       "control_flags_in_long_writes",
+       "key_and_control_flags_third_pass",
+       "reset_mid_transaction_reg_file",
+       "time_before_first_snapshot_after_reset"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.951.AIM.525",
@@ -55586,7 +55692,21 @@
    "written_in": 253
   },
   "AIM.526": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 254,
+     "status": "killed",
+     "detail": "test telemetry_through_model +1",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "telemetry_through_model",
+       "random_walk"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.553.AIM.526",
@@ -55600,7 +55720,27 @@
    "written_in": 253
   },
   "AIM.527": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 254,
+     "status": "killed",
+     "detail": "test thresholds_reset_defaults +84",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "thresholds_reset_defaults",
+       "scratch_through_model",
+       "threshold_writes_through_model",
+       "bank_writeback_while_running",
+       "control_writes_through_model",
+       "watchdog_through_model",
+       "telemetry_through_model",
+       "timestamp_coherent_across_carry"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.578.AIM.527",
