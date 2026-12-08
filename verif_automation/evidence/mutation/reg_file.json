@@ -4623,6 +4623,68 @@
    "mutants": [
     "reg_file.922.AIM.520"
    ]
+  },
+  {
+   "n": 249,
+   "kind": "closure",
+   "date": "2026-12-08",
+   "time": "08:09",
+   "commit": "9117a71",
+   "uncommitted": false,
+   "scratch_run": "2026-12-08_080447_close_gaps",
+   "groups": 1,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "written": 1,
+   "needs_stimulus": 0,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-08_close_gaps_6"
+  },
+  {
+   "n": 250,
+   "kind": "closure_mutate",
+   "date": "2026-12-08",
+   "time": "08:13",
+   "commit": "9117a71",
+   "uncommitted": false,
+   "scratch_run": "2026-12-08_080447_close_gaps",
+   "killed": [
+    "reg_file.922.AIM.520"
+   ],
+   "alive": []
+  },
+  {
+   "n": 251,
+   "kind": "closure_promote",
+   "date": "2026-12-08",
+   "time": "08:13",
+   "commit": "9117a71",
+   "uncommitted": true,
+   "scratch_run": "2026-12-08_080447_close_gaps",
+   "files": [
+    "sva/telemetry/reg_file_sva.sv"
+   ]
+  },
+  {
+   "n": 252,
+   "kind": "mutation",
+   "date": "2026-12-08",
+   "time": "08:21",
+   "commit": "9117a71",
+   "uncommitted": true,
+   "scope": "ids reg_file.922.AIM.520",
+   "mutants": 1,
+   "counts": {
+    "killed": 1
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_host_if": 228.66161489486694
+   }
   }
  ],
  "mutants": {
@@ -55394,6 +55456,21 @@
     {
      "run": 246,
      "status": "survived"
+    },
+    {
+     "run": 252,
+     "status": "killed",
+     "detail": "assertion a_rearm_at_saturation_fresh_timer, test write_key_on_saturating_clock +1",
+     "killed_by": {
+      "assertions": [
+       "a_rearm_at_saturation_fresh_timer"
+      ],
+      "tests": [
+       "write_key_on_saturating_clock",
+       "disable_key_on_saturating_clock"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [

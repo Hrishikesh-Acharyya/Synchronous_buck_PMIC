@@ -3389,6 +3389,54 @@ c_hiccup_over_low_small: cover property (@(posedge clk) disable iff (!rst_n)
 ////////////////////////////////////////////////////////////////////////////////
 */
 
+// Gap closure: groups 1 of the reg_file gap decisions (reg_file.922.AIM.520: the arm timer wraps, so a key re-armed on the saturating clock starts a fresh timeout)
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 1z (gap group 1, a key re-armed
+         on the clock the arm timer saturates gets a fresh timer):
+         A write strobe of DISABLE_KEY_ID to 0x40 or of WRITE_ACCESS_KEY_ID to
+         0x4F on a clock with a key armed and the timer at all ones, with no
+         end pulse, leaves the timer short of all ones on the next clock. The
+         timer wraps (or restarts) there; a timer that holds at all ones would
+         show the re-armed key as already expired and lapse it one clock later.
+         Existing group 1x/1y only look at the key on the very next clock, where
+         the key still stands either way. The covers need each key written on
+         the saturating clock.
+*/
+
+property p_rearm_at_saturation_fresh_timer;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && wr_en && chk_arm_armed && (&dut_arm_timer)
+                  && (((addr == ADDR_DISABLE_KEY) && (wdata == DISABLE_KEY_ID))
+                   || ((addr == ADDR_WRITE_KEY)   && (wdata == WRITE_ACCESS_KEY_ID)))
+                  && !integrity_OK && !txn_abort)
+        |=> !(&dut_arm_timer);
+
+endproperty
+
+a_rearm_at_saturation_fresh_timer: assert property (p_rearm_at_saturation_fresh_timer)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_rearm_at_saturation_fresh_timer: key re-armed on the saturating clock but the arm timer is still %0h (armed=%0b/%0b)",
+      dut_arm_timer, dut_disable_armed, dut_unlock_armed));
+
+  end
+
+c_rearm_at_saturation_disable_key: cover property (@(posedge clk) disable iff (!rst_n)
+                                     wr_en && chk_arm_armed && (&dut_arm_timer)
+                                     && (addr == ADDR_DISABLE_KEY) && (wdata == DISABLE_KEY_ID)
+                                     && !integrity_OK && !txn_abort);
+c_rearm_at_saturation_write_key:   cover property (@(posedge clk) disable iff (!rst_n)
+                                     wr_en && chk_arm_armed && (&dut_arm_timer)
+                                     && (addr == ADDR_WRITE_KEY) && (wdata == WRITE_ACCESS_KEY_ID)
+                                     && !integrity_OK && !txn_abort);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
 endmodule
 
 `default_nettype wire
