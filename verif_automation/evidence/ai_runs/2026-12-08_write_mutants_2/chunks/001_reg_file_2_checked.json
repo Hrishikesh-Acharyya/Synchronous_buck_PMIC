@@ -1,0 +1,53 @@
+[
+ {
+  "proposal": {
+   "line": 165,
+   "before": [
+    "localparam logic [7:0] CAPABILITY_VAL = 8'b0011_1101;"
+   ],
+   "after": [
+    "localparam logic [7:0] CAPABILITY_VAL = 8'b0001_1101;"
+   ],
+   "category": "missing_case",
+   "description": "CAPABILITY leaves out bit 5 (bus error counter present), though the bus error counter at 0x1B-0x1C is compiled in",
+   "reason": "A read of CAPABILITY (0x02) returns 0x1D instead of 0x3D. A host that trusts the capability map would then skip the bus error counter addresses."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.165.AIM.442"
+ },
+ {
+  "proposal": {
+   "line": 578,
+   "before": [
+    "    ADDR_TRIP_RUN     : rdata = 8'(trip_run);"
+   ],
+   "after": [
+    "    ADDR_TRIP_RUN     : rdata = temp_trip_run;"
+   ],
+   "category": "field",
+   "description": "TRIP_RUN readback returns the staged temp_trip_run instead of the committed, clamped trip_run",
+   "reason": "After a TRIP_RUN write that is rejected (no key) or that clamps (0 or above WINDOW_RUN), reading 0x50 returns the raw staged byte instead of the value actually in effect. It also differs after reset, when temp reads 0 and trip_run reads TRIP_RUN_DEFAULT."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.578.AIM.443"
+ },
+ {
+  "proposal": {
+   "line": 802,
+   "before": [
+    "    threshold_reject = !unlock_armed"
+   ],
+   "after": [
+    "    threshold_reject = !unlock_armed || (&arm_timer)"
+   ],
+   "category": "boundary",
+   "description": "The threshold unlock is treated as already lapsed on the clock the arm-expiry timer saturates, so a commit landing on that clock is rejected although the key is still armed",
+   "reason": "If the unlock key has been armed for exactly 2^16-1 clocks when a threshold transaction's integrity_OK arrives, the original commits the thresholds. The mutant leaves them unchanged and sets STATUS bit 7 (write_rejected) instead."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.802.AIM.444"
+ }
+]

@@ -3762,6 +3762,22 @@
    "mutants": [
     "reg_file.951.AIM.428"
    ]
+  },
+  {
+   "n": 197,
+   "kind": "write_mutants",
+   "date": "2026-12-08",
+   "time": "00:58",
+   "commit": "b597e51",
+   "uncommitted": false,
+   "asked": 40,
+   "proposed": 8,
+   "accepted": 8,
+   "rejected": [],
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "run_record": "ai_runs/2026-12-08_write_mutants_2"
   }
  ],
  "mutants": {
@@ -51639,6 +51655,118 @@
    "category": "other",
    "reason": "In S_OFF with the key, a CYC_PER_STEP write of 1 to 11 commits as 12, and 65 to 83 commits unchanged instead of saturating to 64, as seen on cycles_per_step and its readback.",
    "written_in": 193
+  },
+  "AIM.437": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.165.AIM.437",
+   "operator": "AIM",
+   "line": 165,
+   "description": "CAPABILITY leaves out bit 3 (Fault Record exists), though the fault record at 0x1D-0x20 is compiled in",
+   "before": "localparam logic [7:0] CAPABILITY_VAL = 8'b0011_1101;",
+   "after": "localparam logic [7:0] CAPABILITY_VAL = 8'b0011_0101;",
+   "category": "missing_case",
+   "reason": "A read of 0x02 returns 0x35 instead of 0x3D, so a host that trusts the capability byte will not read the fault record.",
+   "written_in": 197
+  },
+  "AIM.438": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.570.AIM.438",
+   "operator": "AIM",
+   "line": 570,
+   "description": "When the bank is unlocked, the WRITE_KEY readback echoes the magic key byte instead of reporting the armed flag in bit 0",
+   "before": "ADDR_WRITE_KEY    : rdata = {7'b0, unlock_armed};",
+   "after": "ADDR_WRITE_KEY    : rdata = unlock_armed ? WRITE_ACCESS_KEY_ID : 8'h00;",
+   "category": "field",
+   "reason": "A read of 0x4F while the threshold unlock is armed returns 0xA7 instead of 0x01. That also exposes the key on the bus.",
+   "written_in": 197
+  },
+  "AIM.439": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.952.AIM.439",
+   "operator": "AIM",
+   "line": 952,
+   "description": "Writing the correct unlock key while the bank is already unlocked toggles the unlock off, as if WRITE_KEY were a toggle and not a level arm",
+   "before": "ADDR_WRITE_KEY : unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID);",
+   "after": "ADDR_WRITE_KEY : unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID) && !unlock_armed;",
+   "category": "other",
+   "reason": "Suppose a transaction writes WRITE_KEY twice with 0xA7 and then a threshold. The second write disarms the bank, so the commit is rejected: write_rejected sets and the threshold output stays unchanged.",
+   "written_in": 197
+  },
+  "AIM.440": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.260.AIM.440",
+   "operator": "AIM",
+   "line": 260,
+   "description": "The fault-record clear fires only when a fault cause is logged, though the header says any read covering 0x20 clears the record",
+   "before": "fault_reg_read_done = rd_byte_done && (addr == ADDR_FTIME_2);",
+   "after": "fault_reg_read_done = rd_byte_done && (addr == ADDR_FTIME_2) && (|fault_reg);",
+   "category": "missing_case",
+   "reason": "If a read byte at 0x20 is clocked out while fault_reg is zero, fault_reg_read_done no longer pulses. fault_cause therefore does not start a new logging episode.",
+   "written_in": 197
+  },
+  "AIM.441": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.782.AIM.441",
+   "operator": "AIM",
+   "line": 782,
+   "description": "The clean_run_target write-back test compares only the staged bits that fit in the register, so a staged value that differs from the live one only above bit CLEAN_RUN_W-1 counts as a write-back",
+   "before": "|| (clean_any     && (temp_clean_full  != 24'(clean_run_target)));",
+   "after": "|| (clean_any     && (temp_clean_full[CLEAN_RUN_W-1:0] != clean_run_target));",
+   "category": "boundary",
+   "reason": "Take an unlocked, complete CLEAN_RUN write outside S_OFF whose low bits equal the live target but whose high bits are set. It is accepted, and clean_run_target is committed to the saturated maximum while the converter is running, instead of the write being rejected.",
+   "written_in": 197
+  },
+  "AIM.442": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.165.AIM.442",
+   "operator": "AIM",
+   "line": 165,
+   "description": "CAPABILITY leaves out bit 5 (bus error counter present), though the bus error counter at 0x1B-0x1C is compiled in",
+   "before": "localparam logic [7:0] CAPABILITY_VAL = 8'b0011_1101;",
+   "after": "localparam logic [7:0] CAPABILITY_VAL = 8'b0001_1101;",
+   "category": "missing_case",
+   "reason": "A read of CAPABILITY (0x02) returns 0x1D instead of 0x3D. A host that trusts the capability map would then skip the bus error counter addresses.",
+   "written_in": 197
+  },
+  "AIM.443": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.578.AIM.443",
+   "operator": "AIM",
+   "line": 578,
+   "description": "TRIP_RUN readback returns the staged temp_trip_run instead of the committed, clamped trip_run",
+   "before": "ADDR_TRIP_RUN     : rdata = 8'(trip_run);",
+   "after": "ADDR_TRIP_RUN     : rdata = temp_trip_run;",
+   "category": "field",
+   "reason": "After a TRIP_RUN write that is rejected (no key) or that clamps (0 or above WINDOW_RUN), reading 0x50 returns the raw staged byte instead of the value actually in effect. It also differs after reset, when temp reads 0 and trip_run reads TRIP_RUN_DEFAULT.",
+   "written_in": 197
+  },
+  "AIM.444": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.802.AIM.444",
+   "operator": "AIM",
+   "line": 802,
+   "description": "The threshold unlock is treated as already lapsed on the clock the arm-expiry timer saturates, so a commit landing on that clock is rejected although the key is still armed",
+   "before": "threshold_reject = !unlock_armed",
+   "after": "threshold_reject = !unlock_armed || (&arm_timer)",
+   "category": "boundary",
+   "reason": "If the unlock key has been armed for exactly 2^16-1 clocks when a threshold transaction's integrity_OK arrives, the original commits the thresholds. The mutant leaves them unchanged and sets STATUS bit 7 (write_rejected) instead.",
+   "written_in": 197
   }
  }
 }
