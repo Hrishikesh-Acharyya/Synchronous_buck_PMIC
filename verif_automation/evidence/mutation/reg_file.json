@@ -3904,6 +3904,25 @@
     "claude-opus-5-5"
    ],
    "run_record": "ai_runs/2026-12-08_write_mutants_3"
+  },
+  {
+   "n": 206,
+   "kind": "mutation",
+   "date": "2026-12-08",
+   "time": "02:22",
+   "commit": "8c3af68",
+   "uncommitted": false,
+   "scope": "ids reg_file.548.AIM.445,reg_file.956.AIM.446,reg_file.165.AIM.447,reg_file.165.AIM.448,reg_file.780.AIM.449,reg_file.780.AIM.450,reg_file.293.AIM.451",
+   "mutants": 7,
+   "counts": {
+    "killed": 7
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_host_if": 286.65712690353394
+   }
   }
  ],
  "mutants": {
@@ -52069,7 +52088,21 @@
    "written_in": 197
   },
   "AIM.445": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 206,
+     "status": "killed",
+     "detail": "test telemetry_through_model +1",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "telemetry_through_model",
+       "random_walk"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.548.AIM.445",
@@ -52083,7 +52116,29 @@
    "written_in": 205
   },
   "AIM.446": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 206,
+     "status": "killed",
+     "detail": "assertion a_control_enable_write_pends, test control_writes_through_model +26",
+     "killed_by": {
+      "assertions": [
+       "a_control_enable_write_pends"
+      ],
+      "tests": [
+       "control_writes_through_model",
+       "random_walk",
+       "status_flags_in_long_writes",
+       "control_flags_in_long_writes",
+       "key_and_control_flags_third_pass",
+       "reset_mid_transaction_reg_file",
+       "reset_with_enable_pending_and_write_key",
+       "watchdog_expires_with_enable_pending"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.956.AIM.446",
@@ -52097,7 +52152,29 @@
    "written_in": 205
   },
   "AIM.447": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 206,
+     "status": "killed",
+     "detail": "assertion a_identity_bytes, test read_identity_register +31",
+     "killed_by": {
+      "assertions": [
+       "a_identity_bytes"
+      ],
+      "tests": [
+       "read_identity_register",
+       "random_walk",
+       "framing_corners",
+       "miso_first_bit_and_wdata",
+       "status_flags_in_long_writes",
+       "control_flags_in_long_writes",
+       "key_and_control_flags_third_pass",
+       "key_registers_read_with_write_key_armed"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.165.AIM.447",
@@ -52111,7 +52188,29 @@
    "written_in": 205
   },
   "AIM.448": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 206,
+     "status": "killed",
+     "detail": "assertion a_identity_bytes, test read_identity_register +31",
+     "killed_by": {
+      "assertions": [
+       "a_identity_bytes"
+      ],
+      "tests": [
+       "read_identity_register",
+       "random_walk",
+       "framing_corners",
+       "miso_first_bit_and_wdata",
+       "status_flags_in_long_writes",
+       "control_flags_in_long_writes",
+       "key_and_control_flags_third_pass",
+       "key_registers_read_with_write_key_armed"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.165.AIM.448",
@@ -52125,7 +52224,23 @@
    "written_in": 205
   },
   "AIM.449": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 206,
+     "status": "killed",
+     "detail": "assertion a_write_rejected_matches_decision, test threshold_writes_through_model +1",
+     "killed_by": {
+      "assertions": [
+       "a_write_rejected_matches_decision"
+      ],
+      "tests": [
+       "threshold_writes_through_model",
+       "random_walk"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.780.AIM.449",
@@ -52139,7 +52254,23 @@
    "written_in": 205
   },
   "AIM.450": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 206,
+     "status": "killed",
+     "detail": "assertion a_write_rejected_matches_decision, test threshold_writes_through_model +1",
+     "killed_by": {
+      "assertions": [
+       "a_write_rejected_matches_decision"
+      ],
+      "tests": [
+       "threshold_writes_through_model",
+       "random_walk"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.780.AIM.450",
@@ -52153,7 +52284,29 @@
    "written_in": 205
   },
   "AIM.451": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 206,
+     "status": "killed",
+     "detail": "assertion a_snapshot_takes_live_time, test watchdog_through_model +15",
+     "killed_by": {
+      "assertions": [
+       "a_snapshot_takes_live_time"
+      ],
+      "tests": [
+       "watchdog_through_model",
+       "telemetry_through_model",
+       "timestamp_coherent_across_carry",
+       "random_walk",
+       "time_first_byte_live_counter",
+       "time_2_first_byte_live_counter",
+       "watchdog_proof_of_life_rejected_writes",
+       "watchdog_aborts_are_not_proof_of_life"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.293.AIM.451",
