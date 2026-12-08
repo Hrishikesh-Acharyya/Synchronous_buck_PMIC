@@ -1,0 +1,43 @@
+[
+ {
+  "proposal": {
+   "line": 878,
+   "before": [
+    "  end"
+   ],
+   "after": [
+    "  end",
+    "  else if (txn_abort && (|temp_dirty)) begin",
+    "",
+    "      write_rejected <= 1'b1;",
+    "",
+    "  end"
+   ],
+   "category": "wrong_event",
+   "description": "write_rejected is also set by an aborted (bad-CRC) transaction that had staged threshold writes, mixing up a failed frame with a refused threshold write",
+   "reason": "A write frame that reaches the threshold bank (0x50-0x5A) and then fails CRC or length now sets STATUS bit 7. The original leaves the flag alone, because an aborted frame is only counted in bus_err_count. Firmware would then report a key or S_OFF rejection that never happened."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.878.AIM.516"
+ },
+ {
+  "proposal": {
+   "line": 649,
+   "before": [
+    "          temp_dirty[0] <= 1'b1;"
+   ],
+   "after": [
+    "          if (wdata != 8'(trip_run)) begin",
+    "            temp_dirty[0] <= 1'b1;",
+    "          end"
+   ],
+   "category": "missing_case",
+   "description": "A TRIP_RUN write is marked dirty only when it differs from the committed trip_run, so writing back the present value is not counted as a threshold write",
+   "reason": "A validated transaction that only writes back TRIP_RUN's current value is no longer treated as a threshold transaction. Without the key it no longer sets write_rejected, and with the key it no longer clears an earlier write_rejected, so STATUS bit 7 reads differently."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.649.AIM.517"
+ }
+]

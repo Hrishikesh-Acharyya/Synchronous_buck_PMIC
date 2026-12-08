@@ -4525,6 +4525,22 @@
    "baseline": {
     "tb_host_if": 219.54924941062927
    }
+  },
+  {
+   "n": 243,
+   "kind": "write_mutants",
+   "date": "2026-12-08",
+   "time": "07:27",
+   "commit": "0686afc",
+   "uncommitted": false,
+   "asked": 40,
+   "proposed": 5,
+   "accepted": 5,
+   "rejected": [],
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "run_record": "ai_runs/2026-12-08_write_mutants_13"
   }
  ],
  "mutants": {
@@ -55041,6 +55057,76 @@
    "category": "wrong_event",
    "reason": "Once a rejection has set STATUS bit 7, any transaction that writes WRITE_KEY clears it, even if its CRC later fails or it writes no threshold. The host then loses a rejection it has not yet read.",
    "written_in": 241
+  },
+  "AIM.513": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.293.AIM.513",
+   "operator": "AIM",
+   "line": 293,
+   "description": "The read-start snapshot freezes the fault-record timestamp (fault_time) instead of the free-running millisecond counter",
+   "before": "else if (rd_first) timestamp_snap <= timestamp_ms;",
+   "after": "else if (rd_first) timestamp_snap <= fault_time;",
+   "category": "field",
+   "reason": "Take a read that starts at TIME_0 and runs through 0x18-0x1A, or one that starts anywhere else and reaches them. Every byte after the first returns bytes of the logged fault episode time, not the present millisecond count. So the TIME_1 and TIME_2 bytes no longer track timestamp_ms.",
+   "written_in": 243
+  },
+  "AIM.514": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.542.AIM.514",
+   "operator": "AIM",
+   "line": 542,
+   "description": "STATUS bit 5 reports the host veto (spi_enable low) instead of the live host enable state",
+   "before": "spi_enable,       // [5]",
+   "after": "~spi_enable,      // [5]",
+   "category": "field",
+   "reason": "After reset with the converter enabled, STATUS bit 5 reads 0 instead of 1. After a keyed host disable commits, it reads 1 instead of 0. The CONTROL bit 0 readback stays correct, so the two registers disagree.",
+   "written_in": 243
+  },
+  "AIM.515": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.540.AIM.515",
+   "operator": "AIM",
+   "line": 540,
+   "description": "STATUS bit 7 is reported as 'last threshold commit accepted' (inverted write_rejected) instead of the rejection flag",
+   "before": "ADDR_STATUS     : rdata = {write_rejected,           // [7]",
+   "after": "ADDR_STATUS     : rdata = {~write_rejected,          // [7]",
+   "category": "field",
+   "reason": "From reset, before any threshold write, STATUS bit 7 reads 1 instead of 0. After an unkeyed threshold transaction is rejected, it reads 0 instead of 1, so the host cannot see that its write was refused.",
+   "written_in": 243
+  },
+  "AIM.516": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.878.AIM.516",
+   "operator": "AIM",
+   "line": 874,
+   "description": "write_rejected is also set by an aborted (bad-CRC) transaction that had staged threshold writes, mixing up a failed frame with a refused threshold write",
+   "before": "if (clean_any)     clean_run_target <= clamp_clean_run  (temp_clean_full); /  / end /  / end",
+   "after": "if (clean_any)     clean_run_target <= clamp_clean_run  (temp_clean_full); /  / end /  / end / else if (txn_abort && (|temp_dirty)) begin /  / write_rejected <= 1'b1; /  / end",
+   "category": "wrong_event",
+   "reason": "A write frame that reaches the threshold bank (0x50-0x5A) and then fails CRC or length now sets STATUS bit 7. The original leaves the flag alone, because an aborted frame is only counted in bus_err_count. Firmware would then report a key or S_OFF rejection that never happened.",
+   "written_in": 243
+  },
+  "AIM.517": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "reg_file.649.AIM.517",
+   "operator": "AIM",
+   "line": 649,
+   "description": "A TRIP_RUN write is marked dirty only when it differs from the committed trip_run, so writing back the present value is not counted as a threshold write",
+   "before": "temp_dirty[0] <= 1'b1;",
+   "after": "if (wdata != 8'(trip_run)) begin / temp_dirty[0] <= 1'b1; / end",
+   "category": "missing_case",
+   "reason": "A validated transaction that only writes back TRIP_RUN's current value is no longer treated as a threshold transaction. Without the key it no longer sets write_rejected, and with the key it no longer clears an earlier write_rejected, so STATUS bit 7 reads differently.",
+   "written_in": 243
   }
  }
 }
