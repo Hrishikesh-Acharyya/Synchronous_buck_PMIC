@@ -1,0 +1,36 @@
+[
+ {
+  "proposal": {
+   "line": 648,
+   "before": [
+    "          temp_trip_run <= wdata;"
+   ],
+   "after": [
+    "          temp_trip_run <= 8'(wdata[TRIP_W-1:0]);"
+   ],
+   "category": "boundary",
+   "description": "A TRIP_RUN write is staged with only its low TRIP_W bits, so an over-range threshold wraps before the run-window clamp sees it",
+   "reason": "With the key armed, a TRIP_RUN write of 0x45 commits trip_run = 5 instead of saturating to WINDOW_RUN (16). A write of 0x40 commits 1 instead of 16. The TRIP_RUN readback and the trip_run output both change."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.648.AIM.530"
+ },
+ {
+  "proposal": {
+   "line": 655,
+   "before": [
+    "          temp_trip_ss <= wdata;"
+   ],
+   "after": [
+    "          temp_trip_ss <= 8'(wdata[TRIP_W-1:0]);"
+   ],
+   "category": "boundary",
+   "description": "A TRIP_SS write is staged with only its low TRIP_W bits, so an over-range soft-start threshold wraps before the soft-start clamp sees it",
+   "reason": "With the key armed, a TRIP_SS write of 0x45 commits trip_ss = 5 instead of saturating to WINDOW_SS (32). This loosens soft-start overcurrent protection to a far tighter trip and changes the TRIP_SS readback."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.655.AIM.531"
+ }
+]

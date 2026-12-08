@@ -1,0 +1,47 @@
+[
+ {
+  "proposal": {
+   "line": 967,
+   "before": [
+    "            en_pending_val <= 1'b0;   // disable: armed, so honoured at commit"
+   ],
+   "after": [
+    "            en_pending_val <= !spi_enable;   // disable: armed, so honoured at commit"
+   ],
+   "category": "other",
+   "description": "An armed CONTROL disable is treated as a toggle of the live enable state, so a keyed disable sent while the veto is already held re-enables the converter",
+   "reason": "While the host already holds spi_enable low, it can send DISABLE_KEY and then CONTROL=0 again, for example when re-issuing the veto. After integrity_OK, spi_enable goes back to 1 when it should stay 0, and wd_restored is not cleared."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.967.AIM.528"
+ },
+ {
+  "proposal": {
+   "line": 1003,
+   "before": [
+    "    if (wd_expired) begin",
+    "",
+    "        spi_enable  <= 1'b1;",
+    "        wd_restored <= 1'b1;",
+    "",
+    "    end"
+   ],
+   "after": [
+    "    if (wd_expired) begin",
+    "",
+    "        en_pending     <= 1'b1;",
+    "        en_pending_val <= 1'b1;",
+    "        wd_restored <= 1'b1;",
+    "",
+    "    end"
+   ],
+   "category": "sequencing",
+   "description": "The bus-silence watchdog release goes through the deferred CONTROL path (en_pending) like a host enable, so it takes effect only at the next CRC-validated write",
+   "reason": "Take a host that disables the converter and then goes silent for more than WD_TIMEOUT_MS. CONTROL bit 3 and bit 2 go high, but spi_enable stays 0 until some later integrity_OK, which never comes from a dead host. The converter is not re-enabled."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.1005.AIM.529"
+ }
+]

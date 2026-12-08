@@ -7,8 +7,8 @@
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | mechanical | 1174 | 854 | 229 | 11 | 0 | 80 | 0 | 0 | 93.2% |
-| AI-written | 527 | 509 | 0 | 0 | 0 | 18 | 0 | 0 | 96.6% |
-| all | 1701 | 1363 | 229 | 11 | 0 | 98 | 0 | 0 | 94.2% |
+| AI-written | 531 | 509 | 0 | 0 | 0 | 18 | 0 | 4 | 96.6% |
+| all | 1705 | 1363 | 229 | 11 | 0 | 98 | 0 | 4 | 94.2% |
 
 Survivors: 98 - 90 decided equivalent, 5 accepted, 3 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 99.8%.
 
@@ -989,10 +989,11 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 252 | 2026-12-08 08:21 | 9117a71 + | mutation run - ids reg_file.922.AIM.520 | 1 mutants: 1 killed; score 100.0% |
 | 253 | 2026-12-08 08:32 | b642437 | AI wrote mutants (claude-opus-5-5) | asked 40, proposed 7, accepted 7, rejected 0; `ai_runs/2026-12-08_write_mutants_15` |
 | 254 | 2026-12-08 08:55 | b2aedfa | mutation run - ids reg_file.742.AIM.521,reg_file.744.AIM.522,reg_file.549.AIM.523,reg_file.552.AIM.524,reg_file.951.AIM.525,reg_file.553.AIM.526,reg_file.578.AIM.527 | 7 mutants: 7 killed; score 100.0% |
+| 255 | 2026-12-08 08:59 | c633b97 | AI wrote mutants (claude-opus-5-5) | asked 40, proposed 4, accepted 4, rejected 0; `ai_runs/2026-12-08_write_mutants_16` |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
-## AI-written mutants (527)
+## AI-written mutants (531)
 
 | Key | Step | Category | The fault | Now | Killed by |
 |---:|---:|---|---|---|---|
@@ -1523,6 +1524,10 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 525 | 253 | wrong_event | Writing the correct DISABLE_KEY queues a host disable itself, as if the key were the disable command, instead of only arming the next CONTROL write | killed | a_pending_disable_needs_key, control_writes_through_model, watchdog_through_model +6 |
 | 526 | 253 | field | The 6-bit soft-start fault count is returned left-justified in FCOUNT_SS bits [7:2] instead of right-justified in bits [5:0] | killed | telemetry_through_model, random_walk |
 | 527 | 253 | field | The 6-bit committed TRIP_RUN threshold is read back left-justified in bits [7:2] instead of right-justified | killed | thresholds_reset_defaults, scratch_through_model +6 |
+| 528 | 255 | other | An armed CONTROL disable is treated as a toggle of the live enable state, so a keyed disable sent while the veto is already held re-enables the converter | not run |  |
+| 529 | 255 | sequencing | The bus-silence watchdog release goes through the deferred CONTROL path (en_pending) like a host enable, so it takes effect only at the next CRC-validated write | not run |  |
+| 530 | 255 | boundary | A TRIP_RUN write is staged with only its low TRIP_W bits, so an over-range threshold wraps before the run-window clamp sees it | not run |  |
+| 531 | 255 | boundary | A TRIP_SS write is staged with only its low TRIP_W bits, so an over-range soft-start threshold wraps before the soft-start clamp sees it | not run |  |
 
 Rejected by the gate in step 1 (3):
 
@@ -2467,6 +2472,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.646.CID.1` | delete the case item 'ADDR_TRIP_RUN': it takes the default branch | 35:killed | threshold_writes_through_model, bank_writeback_while_running +2 |
 | `reg_file.646.CIS.1` | case labels ADDR_TRIP_RUN and ADDR_TRIP_SS swapped | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.648.AIM.174` | TRIP_RUN and TRIP_SS writes are staged into each other's temp register while their dirty bits stay put | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
+| `reg_file.648.AIM.530` | A TRIP_RUN write is staged with only its low TRIP_W bits, so an over-range threshold wraps before the run-window clamp sees it | not run |  |
 | `reg_file.648.SDL.1` | delete 'temp_trip_run <= wdata;' | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.648.SIB.1` | assigns to temp_trip_ss instead of temp_trip_run | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.648.STK.1` | temp_trip_run stuck at all-zeros (was 'wdata') | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
@@ -2481,6 +2487,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.653.CID.1` | delete the case item 'ADDR_TRIP_SS': it takes the default branch | 35:killed | threshold_writes_through_model, random_walk |
 | `reg_file.653.CIS.1` | case labels ADDR_TRIP_SS and ADDR_MAX_STRIKES swapped | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.655.AIM.464` | TRIP_SS and MAX_STRIKES writes are staged into each other's temp register while their dirty bits stay put | 210:killed | threshold_writes_through_model, bank_writeback_while_running +6 |
+| `reg_file.655.AIM.531` | A TRIP_SS write is staged with only its low TRIP_W bits, so an over-range soft-start threshold wraps before the soft-start clamp sees it | not run |  |
 | `reg_file.655.SDL.1` | delete 'temp_trip_ss <= wdata;' | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.655.SIB.1` | assigns to temp_trip_run instead of temp_trip_ss | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.655.STK.1` | temp_trip_ss stuck at all-zeros (was 'wdata') | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
@@ -3188,6 +3195,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.966.CST.1` | 1'b1 -> 1'b0 | 35:killed | control_writes_through_model, watchdog_through_model +1 |
 | `reg_file.966.SDL.1` | delete 'en_pending <= 1'b1;' | 35:killed | control_writes_through_model, watchdog_through_model +1 |
 | `reg_file.966.SIB.1` | assigns to scratch_pending instead of en_pending | 35:killed | control_writes_through_model, watchdog_through_model +1 |
+| `reg_file.967.AIM.528` | An armed CONTROL disable is treated as a toggle of the live enable state, so a keyed disable sent while the veto is already held re-enables the converter | not run |  |
 | `reg_file.967.CST.1` | 1'b0 -> 1'b1 | 35:killed | control_writes_through_model, watchdog_through_model +1 |
 | `reg_file.967.SDL.1` | delete 'en_pending_val <= 1'b0;' | 35:survived 141:killed | a_control_disable_write_keyed, a_honoured_disable_replaces_enable, keyed_disable_after_pending_control, control_disable_apart_from_commit |
 | `reg_file.968.AIM.141` | A CONTROL disable that consumes the disable arming also drops the threshold unlock | 35:survived 141:killed | a_unlock_key_falls_known_ways, a_control_write_keeps_write_key, disable_key_with_write_key_armed, control_disable_on_saturating_clock +3 |
@@ -3274,6 +3282,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.1003.CND.1` | if (wd_expired) -> if (!(...)) | 35:killed | a_wd_restored_rises_only_on_expiry, idle_bus_after_reset, read_identity_register +6 |
 | `reg_file.1003.CSK.1` | if (wd_expired) -> if (1'b1): always taken | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.1003.SIB.1` | wd_expired -> wd_restored | 35:lint | make lint: UNUSEDSIGNAL |
+| `reg_file.1005.AIM.529` | The bus-silence watchdog release goes through the deferred CONTROL path (en_pending) like a host enable, so it takes effect only at the next CRC-validated write | not run |  |
 | `reg_file.1005.CST.1` | 1'b1 -> 1'b0 | 35:killed | a_watchdog_restores, watchdog_through_model, random_walk |
 | `reg_file.1005.SDL.1` | delete 'spi_enable <= 1'b1;' | 35:killed | a_watchdog_restores, watchdog_through_model, random_walk |
 | `reg_file.1006.AIM.137` | A watchdog release also discards a pending CONTROL enable/disable intent | 35:survived 93:killed | a_wd_release_keeps_pending_state, watchdog_expires_with_enable_pending, watchdog_expires_with_disable_pending |
