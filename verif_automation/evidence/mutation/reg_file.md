@@ -7,12 +7,12 @@
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | mechanical | 1174 | 854 | 229 | 11 | 0 | 80 | 0 | 0 | 93.2% |
-| AI-written | 444 | 428 | 0 | 0 | 0 | 16 | 0 | 0 | 96.4% |
-| all | 1618 | 1282 | 229 | 11 | 0 | 96 | 0 | 0 | 94.1% |
+| AI-written | 444 | 429 | 0 | 0 | 0 | 15 | 0 | 0 | 96.6% |
+| all | 1618 | 1283 | 229 | 11 | 0 | 95 | 0 | 0 | 94.1% |
 
-Survivors: 96 - 89 decided equivalent, 5 accepted, 2 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 99.9%.
+Survivors: 95 - 89 decided equivalent, 5 accepted, 1 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 99.9%.
 
-## Survivors (96)
+## Survivors (95)
 
 ### `reg_file.260.AIM.316` - The fault record is not cleared when 0x20 is the first byte of its read transaction, so a one-byte read of 0x20 alone no longer clears it
 
@@ -553,13 +553,6 @@ Survivors: 96 - 89 decided equivalent, 5 accepted, 2 a gap still to close, **0 n
 - AI judgement (step 36): **equivalent**, high confidence - off_change is used only at line 803. When clean_all is true it equals clean_any. When clean_any && !clean_all, line 805 already forces threshold_reject to 1, so the difference is masked.
 - designer's decision (step 47): **equivalent** - a write that stages only part of hiccup_base or clean_run_target is rejected at 804/805, so where the term is read the any and all conditions are equal
 
-### `reg_file.802.AIM.444` - The threshold unlock is treated as already lapsed on the clock the arm-expiry timer saturates, so a commit landing on that clock is rejected although the key is still armed
-
-- before: `threshold_reject = !unlock_armed`
-- after: `threshold_reject = !unlock_armed || (&arm_timer)`
-- AI judgement (step 199): **plausible**, medium confidence - The arm_timer counts while unlock_armed is set (l.920-922) and unlock_armed clears only on the edge after &arm_timer (l.924-927). An integrity_OK commit (l.854) on the clock when &arm_timer is true and the key is still armed is accepted in the original but rejected by the mutant. That changes write_rejected and the threshold registers, so it is not provably unreachable.
-- designer's decision (step 200): **gap** - Real behavioural difference judged plausible (medium confidence): a threshold commit on the clock the arm-expiry timer saturates would be rejected although the unlock was still armed. A test timing the commit to that clock, and a checker, are still to be written.
-
 ### `reg_file.842.STK.2` - max_strikes stuck at all-ones (was 'STRIKE_W'(MAX_STRIKES_DEFAULT)')
 
 - before: `max_strikes      <= STRIKE_W'(MAX_STRIKES_DEFAULT);`
@@ -921,6 +914,10 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 198 | 2026-12-08 01:21 | 286d12e | mutation run - ids reg_file.165.AIM.437,reg_file.570.AIM.438,reg_file.952.AIM.439,reg_file.260.AIM.440,reg_file.782.AIM.441,reg_file.165.AIM.442,reg_file.578.AIM.443,reg_file.802.AIM.444 | 8 mutants: 7 killed, 1 survived; score 87.5% |
 | 199 | 2026-12-08 01:23 | ac3c03f | AI judged survivors (claude-sonnet-5-5) | 1 judged, 0 called equivalent with high confidence; `ai_runs/2026-12-08_judge_survivors_2` |
 | 200 | 2026-12-08 01:23 | ac3c03f | designer's decision: gap | reg_file.802.AIM.444 - Real behavioural difference judged plausible (medium confidence): a threshold commit on the clock the arm-expiry timer saturates would be rejected although the unlock was still armed. A test timing the commit to that clock, and a checker, are still to be written. |
+| 201 | 2026-12-08 01:32 | cbcb69c | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-08_012357_close_gaps: 1 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-08_close_gaps` |
+| 202 | 2026-12-08 01:37 | cbcb69c | gap mutants run against the new checkers (scratch) | scratch run 2026-12-08_012357_close_gaps: killed reg_file.802.AIM.444; still alive none |
+| 203 | 2026-12-08 01:37 | cbcb69c + | designer promoted the new checkers | scratch run 2026-12-08_012357_close_gaps: sva/telemetry/reg_file_sva.sv, tb/telemetry/host_if/test_host_if.py |
+| 204 | 2026-12-08 01:46 | cbcb69c + | mutation run - ids reg_file.802.AIM.444 | 1 mutants: 1 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -1371,7 +1368,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 441 | 197 | boundary | The clean_run_target write-back test compares only the staged bits that fit in the register, so a staged value that differs from the live one only above bit CLEAN_RUN_W-1 counts as a write-back | killed | a_write_rejected_matches_decision, off_only_change_per_register |
 | 442 | 197 | missing_case | CAPABILITY leaves out bit 5 (bus error counter present), though the bus error counter at 0x1B-0x1C is compiled in | killed | a_identity_bytes, read_identity_register, random_walk +6 |
 | 443 | 197 | field | TRIP_RUN readback returns the staged temp_trip_run instead of the committed, clamped trip_run | killed | thresholds_reset_defaults, scratch_through_model +6 |
-| 444 | 197 | boundary | The threshold unlock is treated as already lapsed on the clock the arm-expiry timer saturates, so a commit landing on that clock is rejected although the key is still armed | survived |  |
+| 444 | 197 | boundary | The threshold unlock is treated as already lapsed on the clock the arm-expiry timer saturates, so a commit landing on that clock is rejected although the key is still armed | killed | a_commit_at_saturation_accepted, a_write_rejected_matches_decision, threshold_commit_on_saturating_clock |
 
 Rejected by the gate in step 1 (3):
 
@@ -2553,7 +2550,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.802.AIM.354` | A threshold transaction is rejected whenever a host-disable arming is still outstanding, even with the unlock key armed | 35:survived 117:killed | a_clean_run_clamped, a_write_rejected_matches_decision, threshold_commit_with_disable_key_armed |
 | `reg_file.802.AIM.358` | The write-access key is not required when CYC_PER_STEP is the only register written in the transaction | 35:survived 117:killed | a_no_key_no_change, a_write_rejected_matches_decision, single_register_writes, keyless_threshold_writes +1 |
 | `reg_file.802.AIM.359` | The write-access key is not required when TRIP_SS is the only register written in the transaction | 35:survived 117:killed | a_no_key_no_change, a_write_rejected_matches_decision, single_register_writes, keyless_threshold_writes +1 |
-| `reg_file.802.AIM.444` | The threshold unlock is treated as already lapsed on the clock the arm-expiry timer saturates, so a commit landing on that clock is rejected although the key is still armed | 198:survived |  |
+| `reg_file.802.AIM.444` | The threshold unlock is treated as already lapsed on the clock the arm-expiry timer saturates, so a commit landing on that clock is rejected although the key is still armed | 198:survived 204:killed | a_commit_at_saturation_accepted, a_write_rejected_matches_decision, threshold_commit_on_saturating_clock |
 | `reg_file.802.CTD.1` | drop the term '!unlock_armed' | 35:killed | a_write_rejected_matches_decision, a_no_key_no_change, threshold_writes_through_model, control_writes_through_model +2 |
 | `reg_file.802.CTD.2` | drop the term '(off_change && !off_ok)' | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.802.SDL.1` | delete 'threshold_reject = !unlock_armed \|\| (off_change && !off_ok) ' | 35:lint | make lint: UNDRIVEN, UNUSEDSIGNAL |
