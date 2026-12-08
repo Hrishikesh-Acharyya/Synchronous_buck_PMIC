@@ -7,8 +7,8 @@
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | mechanical | 1174 | 854 | 229 | 11 | 0 | 80 | 0 | 0 | 93.2% |
-| AI-written | 520 | 502 | 0 | 0 | 0 | 18 | 0 | 0 | 96.5% |
-| all | 1694 | 1356 | 229 | 11 | 0 | 98 | 0 | 0 | 94.2% |
+| AI-written | 527 | 502 | 0 | 0 | 0 | 18 | 0 | 7 | 96.5% |
+| all | 1701 | 1356 | 229 | 11 | 0 | 98 | 0 | 7 | 94.2% |
 
 Survivors: 98 - 90 decided equivalent, 5 accepted, 3 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 99.8%.
 
@@ -987,10 +987,11 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 250 | 2026-12-08 08:13 | 9117a71 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-08_080447_close_gaps: killed reg_file.922.AIM.520; still alive none |
 | 251 | 2026-12-08 08:13 | 9117a71 + | designer promoted the new checkers | scratch run 2026-12-08_080447_close_gaps: sva/telemetry/reg_file_sva.sv |
 | 252 | 2026-12-08 08:21 | 9117a71 + | mutation run - ids reg_file.922.AIM.520 | 1 mutants: 1 killed; score 100.0% |
+| 253 | 2026-12-08 08:32 | b642437 | AI wrote mutants (claude-opus-5-5) | asked 40, proposed 7, accepted 7, rejected 0; `ai_runs/2026-12-08_write_mutants_15` |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
-## AI-written mutants (520)
+## AI-written mutants (527)
 
 | Key | Step | Category | The fault | Now | Killed by |
 |---:|---:|---|---|---|---|
@@ -1514,6 +1515,13 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 518 | 245 | field | CONTROL bit 0 reports the physical enable switch level instead of the register's own live host enable state (spi_enable) | killed | a_control_flag_bits, a_control_bits_by_source, scratch_through_model, threshold_writes_through_model +6 |
 | 519 | 245 | missing_case | The threshold staging decoder looks only at the offset within a bank (addr[3:0]), so writes to SCRATCH, STATUS, DISABLE_KEY, CONTROL and other low addresses alias onto the threshold temp registers | killed | a_dirty_is_what_was_written, a_trip_ss_clamped_full_width, write_scratch_read_back, bad_crc_write_rejected +7 |
 | 520 | 245 | boundary | The arm-expiry timer saturates at all ones like bus_err_count instead of wrapping, so a key re-armed on the expiry clock finds the timer already expired | killed | a_rearm_at_saturation_fresh_timer, write_key_on_saturating_clock, disable_key_on_saturating_clock |
+| 521 | 253 | missing_case | hiccup_base counts as complete once its first byte (HICCUP_0) is written, as if a write to byte 0 meant the auto-increment would cover bytes 1 and 2 | not run |  |
+| 522 | 253 | missing_case | clean_run_target counts as complete once its first byte (CLEAN_RUN_0) is written, as if byte 0 meant the whole register would follow | not run |  |
+| 523 | 253 | field | The 2-bit strike level is returned left-justified in STRIKE_LEVEL bits [7:6] instead of right-justified in bits [1:0] | not run |  |
+| 524 | 253 | field | The 5-bit run-fault count is returned left-justified in FCOUNT_RUN bits [7:3] instead of right-justified in bits [4:0] | not run |  |
+| 525 | 253 | wrong_event | Writing the correct DISABLE_KEY queues a host disable itself, as if the key were the disable command, instead of only arming the next CONTROL write | not run |  |
+| 526 | 253 | field | The 6-bit soft-start fault count is returned left-justified in FCOUNT_SS bits [7:2] instead of right-justified in bits [5:0] | not run |  |
+| 527 | 253 | field | The 6-bit committed TRIP_RUN threshold is read back left-justified in bits [7:2] instead of right-justified | not run |  |
 
 Rejected by the gate in step 1 (3):
 
@@ -2097,6 +2105,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.549.AIM.210` | STRIKE_LEVEL and FCOUNT_SS telemetry sources swapped at their addresses | 35:killed | telemetry_through_model, random_walk |
 | `reg_file.549.AIM.246` | STRIKE_LEVEL and DUTY_COUNT telemetry sources swapped at their addresses | 35:killed | telemetry_through_model, random_walk |
 | `reg_file.549.AIM.282` | STRIKE_LEVEL and PREV_PERIOD telemetry sources are read from each other's addresses (non-adjacent pair) | 35:killed | telemetry_through_model, random_walk |
+| `reg_file.549.AIM.523` | The 2-bit strike level is returned left-justified in STRIKE_LEVEL bits [7:6] instead of right-justified in bits [1:0] | not run |  |
 | `reg_file.549.CID.1` | delete the case item 'ADDR_STRIKE_LEVEL': it takes the default branch | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.549.CIS.1` | case labels ADDR_STRIKE_LEVEL and ADDR_DUTY_COUNT swapped | 35:killed | telemetry_through_model, random_walk |
 | `reg_file.549.SDL.1` | delete 'rdata = 8'(strike_level);' | 35:lint | make lint: UNUSEDSIGNAL |
@@ -2120,6 +2129,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.551.STK.1` | rdata stuck at all-zeros (was '(prev_period)') | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.551.STK.2` | rdata stuck at all-ones (was '(prev_period)') | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.551.VNG.1` | rdata inverted (was '(prev_period)') | 35:killed | scratch_through_model, threshold_writes_through_model +6 |
+| `reg_file.552.AIM.524` | The 5-bit run-fault count is returned left-justified in FCOUNT_RUN bits [7:3] instead of right-justified in bits [4:0] | not run |  |
 | `reg_file.552.AIM.59` | FCOUNT_RUN and FCOUNT_SS read each other's fault counter | 35:killed | telemetry_through_model, random_walk |
 | `reg_file.552.CID.1` | delete the case item 'ADDR_FCOUNT_RUN': it takes the default branch | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.552.CIS.1` | case labels ADDR_FCOUNT_RUN and ADDR_FCOUNT_SS swapped | 35:killed | telemetry_through_model, random_walk |
@@ -2127,6 +2137,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.552.STK.1` | rdata stuck at all-zeros (was '8'(fault_count_run)') | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.552.STK.2` | rdata stuck at all-ones (was '8'(fault_count_run)') | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.552.VNG.1` | rdata inverted (was '8'(fault_count_run)') | 35:killed | scratch_through_model, threshold_writes_through_model +6 |
+| `reg_file.553.AIM.526` | The 6-bit soft-start fault count is returned left-justified in FCOUNT_SS bits [7:2] instead of right-justified in bits [5:0] | not run |  |
 | `reg_file.553.CID.1` | delete the case item 'ADDR_FCOUNT_SS': it takes the default branch | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.553.CIS.1` | case labels ADDR_FCOUNT_SS and ADDR_TIME_0 swapped | 35:killed | watchdog_through_model, telemetry_through_model +2 |
 | `reg_file.553.SDL.1` | delete 'rdata = 8'(fault_count_ss);' | 35:lint | make lint: UNUSEDSIGNAL |
@@ -2280,6 +2291,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.578.AIM.284` | TRIP_RUN and MAX_ON readbacks return each other's committed value (non-adjacent pair) | 35:killed | thresholds_reset_defaults, scratch_through_model +6 |
 | `reg_file.578.AIM.398` | TRIP_RUN and CYC_PER_STEP readbacks return each other's committed value (non-adjacent pair) | 180:killed | thresholds_reset_defaults, scratch_through_model +6 |
 | `reg_file.578.AIM.443` | TRIP_RUN readback returns the staged temp_trip_run instead of the committed, clamped trip_run | 198:killed | thresholds_reset_defaults, scratch_through_model +6 |
+| `reg_file.578.AIM.527` | The 6-bit committed TRIP_RUN threshold is read back left-justified in bits [7:2] instead of right-justified | not run |  |
 | `reg_file.578.AIM.63` | TRIP_RUN and TRIP_SS readbacks return each other's committed threshold | 35:killed | thresholds_reset_defaults, scratch_through_model +6 |
 | `reg_file.578.CID.1` | delete the case item 'ADDR_TRIP_RUN': it takes the default branch | 35:killed | thresholds_reset_defaults, scratch_through_model +6 |
 | `reg_file.578.CIS.1` | case labels ADDR_TRIP_RUN and ADDR_TRIP_SS swapped | 35:killed | thresholds_reset_defaults, scratch_through_model +6 |
@@ -2636,6 +2648,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.742.AIM.220` | hiccup_base completeness check looks at the CLEAN_RUN dirty bits instead of the HICCUP dirty bits | 35:killed | a_write_rejected_matches_decision, threshold_writes_through_model, random_walk |
 | `reg_file.742.AIM.37` | hiccup_base completeness check ignores the top byte (HICCUP_2), so only two of the three bytes need to be written | 35:killed | a_multibyte_whole_or_nothing, a_write_rejected_matches_decision, threshold_writes_through_model, random_walk +1 |
 | `reg_file.742.AIM.409` | The hiccup_base completeness check also requires the neighbouring CYC_PER_STEP byte (0x57), as if it were a fourth hiccup byte | 182:killed | a_write_rejected_matches_decision, random_walk, clean_run_alone_and_cut_frames |
+| `reg_file.742.AIM.521` | hiccup_base counts as complete once its first byte (HICCUP_0) is written, as if a write to byte 0 meant the auto-increment would cover bytes 1 and 2 | not run |  |
 | `reg_file.742.AIM.76` | The hiccup_base completeness check ignores byte 0 (HICCUP_0), so only the upper two bytes need to be written | 35:survived 158:killed | a_multibyte_whole_or_nothing, a_write_rejected_matches_decision, multibyte_partial_without_byte_0 +1 |
 | `reg_file.742.BSL.1` | temp_dirty[6:4] -> [5:3] | 35:killed | a_multibyte_whole_or_nothing, a_write_rejected_matches_decision, threshold_writes_through_model, random_walk +1 |
 | `reg_file.742.BSL.2` | temp_dirty[6:4] -> [7:5] | 35:killed | a_write_rejected_matches_decision, random_walk |
@@ -2656,6 +2669,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.743.VNG.1` | hiccup_any inverted (was '\|temp_dirty[6:4]') | 35:killed | a_write_rejected_matches_decision, a_rejected_commit_changes_nothing, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.744.AIM.221` | clean_run_target completeness check looks at the HICCUP dirty bits instead of the CLEAN_RUN dirty bits | 35:killed | a_write_rejected_matches_decision, a_rejected_commit_changes_nothing, random_walk +1 |
 | `reg_file.744.AIM.46` | CLEAN_RUN completeness check ignores byte 0, so only the upper two bytes need to be written | 35:survived 158:killed | a_multibyte_whole_or_nothing, a_write_rejected_matches_decision, multibyte_partial_without_byte_0 +1 |
+| `reg_file.744.AIM.522` | clean_run_target counts as complete once its first byte (CLEAN_RUN_0) is written, as if byte 0 meant the whole register would follow | not run |  |
 | `reg_file.744.AIM.77` | The clean_run_target completeness check ignores the top byte (CLEAN_RUN_2), so only two of three bytes need to be written | 35:killed | a_multibyte_whole_or_nothing, a_write_rejected_matches_decision, random_walk +1 |
 | `reg_file.744.BSL.1` | temp_dirty[10:8] -> [11:9] | 35:lint | make lint: SELRANGE |
 | `reg_file.744.BSL.2` | temp_dirty[10:8] -> [9:7] | 35:killed | a_multibyte_whole_or_nothing, a_write_rejected_matches_decision, random_walk +1 |
@@ -3097,6 +3111,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.951.AIM.369` | The DISABLE_KEY address is matched against the threshold write-access magic byte (0xA7) instead of the disable key (0xD1) | 168:killed | a_disable_key_arms, a_disable_key_wins_at_saturation, control_writes_through_model, watchdog_through_model +6 |
 | `reg_file.951.AIM.428` | Writing the correct disable key while a disable is already armed toggles the arming off, as if DISABLE_KEY were a toggle rather than a level arm | 194:survived |  |
 | `reg_file.951.AIM.480` | DISABLE_KEY accepts either magic byte, so writing the threshold unlock value 0xA7 there also arms the host disable | 214:survived 220:killed | a_disable_key_rises_only_on_key, a_wrong_disable_key_disarms, disable_key_register_refuses_write_key |
+| `reg_file.951.AIM.525` | Writing the correct DISABLE_KEY queues a host disable itself, as if the key were the disable command, instead of only arming the next CONTROL write | not run |  |
 | `reg_file.951.CID.1` | delete the case item 'ADDR_DISABLE_KEY': it takes the default branch | 35:killed | control_writes_through_model, watchdog_through_model +1 |
 | `reg_file.951.CIS.1` | case labels ADDR_DISABLE_KEY and ADDR_WRITE_KEY swapped | 35:killed | threshold_writes_through_model, bank_writeback_while_running +3 |
 | `reg_file.951.ROR.1` | == -> != | 35:killed | a_disable_key_rises_only_on_key, control_writes_through_model, watchdog_through_model +1 |
