@@ -7,12 +7,12 @@
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | mechanical | 1174 | 854 | 229 | 11 | 0 | 80 | 0 | 0 | 93.2% |
-| AI-written | 499 | 480 | 0 | 0 | 0 | 19 | 0 | 0 | 96.2% |
-| all | 1673 | 1334 | 229 | 11 | 0 | 99 | 0 | 0 | 94.1% |
+| AI-written | 499 | 484 | 0 | 0 | 0 | 15 | 0 | 0 | 97.0% |
+| all | 1673 | 1338 | 229 | 11 | 0 | 95 | 0 | 0 | 94.3% |
 
-Survivors: 99 - 89 decided equivalent, 5 accepted, 5 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 99.7%.
+Survivors: 95 - 89 decided equivalent, 5 accepted, 1 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 99.9%.
 
-## Survivors (99)
+## Survivors (95)
 
 ### `reg_file.260.AIM.316` - The fault record is not cleared when 0x20 is the first byte of its read transaction, so a one-byte read of 0x20 alone no longer clears it
 
@@ -57,13 +57,6 @@ Survivors: 99 - 89 decided equivalent, 5 accepted, 5 a gap still to close, **0 n
 - AI judgement (step 36): **equivalent**, high confidence - Refreshing wd_mark while spi_enable=1 is redundant. wd_mark is observed only when spi_enable=0, and spi_enable falls only at line 984 on an integrity_OK edge, where line 324 loads wd_mark at the same edge.
 - designer's decision (step 39): **equivalent** - wd_mark is read only while spi_enable is low, which is entered only on an integrity_OK edge that reloads wd_mark, so its reset value and the refresh while enabled are never observed
 
-### `reg_file.397.AIM.494` - The TRIP_RUN zero test looks only at the bits that fit in the register, so an over-range byte whose low TRIP_W bits are zero is treated as a zero write
-
-- before: `if(input_trip_run<8'd1)                 clamp_trip_run = TRIP_W'(1);`
-- after: `if(input_trip_run[TRIP_W-1:0]<TRIP_W'(1)) clamp_trip_run = TRIP_W'(1);`
-- AI judgement (step 225): **plausible**, high confidence - TRIP_W=6 (clog2(33)), so a write of 0x40/0x80/0xC0 to temp_trip_run (8-bit, line 208) has zero low 6 bits: the original saturates to WINDOW_RUN=16 (line 398), the mutant gives 1, and trip_run is a port.
-- designer's decision (step 226): **gap** - Real behavioural differences judged plausible, high confidence: each clamp's zero or lower-bound test looks at truncated bits, so an over-range write whose low bits are small or zero is clamped to the wrong end. A test writing such over-range values, and a checker, are still to be written.
-
 ### `reg_file.397.CST.2` - 8'd1 -> 8'd2
 
 - before: `if(input_trip_run<8'd1)                 clamp_trip_run = TRIP_W'(1);`
@@ -84,13 +77,6 @@ Survivors: 99 - 89 decided equivalent, 5 accepted, 5 a gap still to close, **0 n
 - after: `else if (input_trip_run>=8'(WINDOW_RUN)) clamp_trip_run = TRIP_W'(WINDOW_RUN);`
 - AI judgement (step 36): **equivalent**, high confidence - Line 398: input 16 gives 16 either way (WINDOW_RUN=16, which fits in TRIP_W=6 bits). Other inputs are unchanged.
 - designer's decision (step 42): **equivalent** - the changed comparison only adds the boundary value itself, which the clamp maps to the same value as the pass-through
-
-### `reg_file.412.AIM.495` - The TRIP_SS zero test looks only at the bits that fit in the register, so an over-range byte with zero low bits collapses to 1 instead of saturating to the soft-start window depth
-
-- before: `if      (input_trip_ss<8'd1)           clamp_trip_ss = TRIP_W'(1);`
-- after: `if      (input_trip_ss[TRIP_W-1:0]<TRIP_W'(1)) clamp_trip_ss = TRIP_W'(1);`
-- AI judgement (step 225): **plausible**, high confidence - TRIP_W=6, so a write of 0x40/0x80/0xC0 to temp_trip_ss gives 32 in the original (line 413) but 1 in the mutant (line 412), which changes the trip_ss output.
-- designer's decision (step 226): **gap** - Real behavioural differences judged plausible, high confidence: each clamp's zero or lower-bound test looks at truncated bits, so an over-range write whose low bits are small or zero is clamped to the wrong end. A test writing such over-range values, and a checker, are still to be written.
 
 ### `reg_file.412.CST.2` - 8'd1 -> 8'd2
 
@@ -148,13 +134,6 @@ Survivors: 99 - 89 decided equivalent, 5 accepted, 5 a gap still to close, **0 n
 - AI judgement (step 36): **equivalent**, high confidence - Line 458: input equal to MIN_ON_COUNTS gives MIN_ON_COUNTS either way, because the else branch passes it through. The first branch at 457 is evaluated first and is unchanged.
 - designer's decision (step 42): **equivalent** - the changed comparison only adds the boundary value itself, which the clamp maps to the same value as the pass-through
 
-### `reg_file.472.AIM.497` - The CYC_PER_STEP zero test looks only at the register-width bits, so a write of 0x80 is taken as zero and gives the fastest ramp instead of the maximum step length
-
-- before: `if      (input_cyc_step < 8'd1)                       clamp_cyc_step = CYC_STEP_W'(1);`
-- after: `if      (input_cyc_step[CYC_STEP_W-1:0] < CYC_STEP_W'(1)) clamp_cyc_step = CYC_STEP_W'(1);`
-- AI judgement (step 225): **plausible**, high confidence - CYC_STEP_W=7 (clog2(65)), so a write of 0x80 has zero low 7 bits: the original saturates to 64 (line 473), the mutant gives 1 (line 472), and cycles_per_step differs.
-- designer's decision (step 226): **gap** - Real behavioural differences judged plausible, high confidence: each clamp's zero or lower-bound test looks at truncated bits, so an over-range write whose low bits are small or zero is clamped to the wrong end. A test writing such over-range values, and a checker, are still to be written.
-
 ### `reg_file.472.CST.2` - 8'd1 -> 8'd2
 
 - before: `if      (input_cyc_step < 8'd1)                       clamp_cyc_step = CYC_STEP_W'(1);`
@@ -175,13 +154,6 @@ Survivors: 99 - 89 decided equivalent, 5 accepted, 5 a gap still to close, **0 n
 - after: `else if (input_cyc_step >= 8'(CYCLES_PER_STEP_MAX))    clamp_cyc_step = CYC_STEP_W'(CYCLES_PER_STEP_MAX);`
 - AI judgement (step 36): **equivalent**, high confidence - Line 473: input 64 gives 64 either way (CYCLES_PER_STEP_MAX=64, which fits in CYC_STEP_W=7). Other inputs are unchanged.
 - designer's decision (step 42): **equivalent** - the changed comparison only adds the boundary value itself, which the clamp maps to the same value as the pass-through
-
-### `reg_file.489.AIM.498` - The hiccup lower clamp tests only the bits that fit in hiccup_base, so an over-range base whose low bits are small collapses to the minimum cool-down instead of saturating to the maximum
-
-- before: `if      (input_hiccup < 24'(HICCUP_BASE_MIN_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MIN_CLKS);`
-- after: `if      (input_hiccup[HICCUP_BASE_W-1:0] < HICCUP_BASE_W'(HICCUP_BASE_MIN_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MIN_CLKS);`
-- AI judgement (step 225): **plausible**, high confidence - At 50 MHz, HICCUP_BASE_MAX_CLKS=1,000,000 and HICCUP_BASE_W=20, while temp_hiccup_full is 24 bits (line 734). A value such as 0x100000 has zero low 20 bits, so the original saturates to the max and the mutant gives the min (50000) on hiccup_base.
-- designer's decision (step 226): **gap** - Real behavioural differences judged plausible, high confidence: each clamp's zero or lower-bound test looks at truncated bits, so an over-range write whose low bits are small or zero is clamped to the wrong end. A test writing such over-range values, and a checker, are still to be written.
 
 ### `reg_file.489.ROR.1` - < -> <=
 
@@ -968,6 +940,10 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 224 | 2026-12-08 05:06 | b12d37a | mutation run - ids reg_file.543.AIM.491,reg_file.548.AIM.492,reg_file.569.AIM.493,reg_file.397.AIM.494,reg_file.412.AIM.495,reg_file.429.AIM.496,reg_file.472.AIM.497,reg_file.489.AIM.498,reg_file.505.AIM.499 | 9 mutants: 5 killed, 4 survived; score 55.6% |
 | 225 | 2026-12-08 05:29 | 5fb0d64 | AI judged survivors (claude-sonnet-5-5) | 4 judged, 0 called equivalent with high confidence; `ai_runs/2026-12-08_judge_survivors_4` |
 | 226 | 2026-12-08 05:29 | 5fb0d64 | designer's decision: gap | reg_file.397.AIM.494, reg_file.412.AIM.495, reg_file.472.AIM.497, reg_file.489.AIM.498 - Real behavioural differences judged plausible, high confidence: each clamp's zero or lower-bound test looks at truncated bits, so an over-range write whose low bits are small or zero is clamped to the wrong end. A test writing such over-range values, and a checker, are still to be written. |
+| 227 | 2026-12-08 05:35 | 9f8e10f | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-08_052953_close_gaps: 1 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-08_close_gaps_3` |
+| 228 | 2026-12-08 05:42 | 9f8e10f | gap mutants run against the new checkers (scratch) | scratch run 2026-12-08_052953_close_gaps: killed reg_file.397.AIM.494, reg_file.412.AIM.495, reg_file.472.AIM.497, reg_file.489.AIM.498; still alive none |
+| 229 | 2026-12-08 05:42 | 9f8e10f + | designer promoted the new checkers | scratch run 2026-12-08_052953_close_gaps: sva/telemetry/reg_file_sva.sv, tb/telemetry/host_if/test_host_if.py |
+| 230 | 2026-12-08 05:53 | 9f8e10f + | mutation run - ids reg_file.397.AIM.494,reg_file.412.AIM.495,reg_file.472.AIM.497,reg_file.489.AIM.498 | 4 mutants: 4 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -1468,11 +1444,11 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 491 | 223 | field | STATUS bit 4 reports the physical enable switch inverted, as if en_switch were an active-low EN_N pin | killed | scratch_through_model, threshold_writes_through_model +6 |
 | 492 | 223 | field | FAULT_FLAGS bit 2 reports cp_state inverted, as if the charge-pump input were an active-low 'charge pump OK' signal | killed | scratch_through_model, threshold_writes_through_model +6 |
 | 493 | 223 | field | CONTROL bit 0 reports the host veto (disabled) instead of the live enable state | killed | a_control_flag_bits, a_control_bits_by_source, scratch_through_model, threshold_writes_through_model +6 |
-| 494 | 223 | boundary | The TRIP_RUN zero test looks only at the bits that fit in the register, so an over-range byte whose low TRIP_W bits are zero is treated as a zero write | survived |  |
-| 495 | 223 | boundary | The TRIP_SS zero test looks only at the bits that fit in the register, so an over-range byte with zero low bits collapses to 1 instead of saturating to the soft-start window depth | survived |  |
+| 494 | 223 | boundary | The TRIP_RUN zero test looks only at the bits that fit in the register, so an over-range byte whose low TRIP_W bits are zero is treated as a zero write | killed | a_trip_run_clamped_full_width, clamp_over_range_low_bits_small |
+| 495 | 223 | boundary | The TRIP_SS zero test looks only at the bits that fit in the register, so an over-range byte with zero low bits collapses to 1 instead of saturating to the soft-start window depth | killed | a_trip_ss_clamped_full_width, clamp_over_range_low_bits_small |
 | 496 | 223 | boundary | The MAX_STRIKES zero test looks at the 2-bit strike width only, so an over-range write that is a multiple of 4 is treated as zero and becomes a single strike | killed | random_walk, threshold_clamp_regions |
-| 497 | 223 | boundary | The CYC_PER_STEP zero test looks only at the register-width bits, so a write of 0x80 is taken as zero and gives the fastest ramp instead of the maximum step length | survived |  |
-| 498 | 223 | boundary | The hiccup lower clamp tests only the bits that fit in hiccup_base, so an over-range base whose low bits are small collapses to the minimum cool-down instead of saturating to the maximum | survived |  |
+| 497 | 223 | boundary | The CYC_PER_STEP zero test looks only at the register-width bits, so a write of 0x80 is taken as zero and gives the fastest ramp instead of the maximum step length | killed | a_cyc_step_clamped_full_width, clamp_over_range_low_bits_small |
+| 498 | 223 | boundary | The hiccup lower clamp tests only the bits that fit in hiccup_base, so an over-range base whose low bits are small collapses to the minimum cool-down instead of saturating to the maximum | killed | a_hiccup_clamped_full_width, clamp_over_range_low_bits_small |
 | 499 | 223 | boundary | The clean-run lower clamp tests only the bits that fit in clean_run_target, so an over-range target whose low bits are small collapses to the minimum instead of saturating to the counter maximum | killed | a_clean_run_clamped, threshold_clamp_regions, threshold_clamp_mid_regions |
 
 Rejected by the gate in step 1 (3):
@@ -1773,7 +1749,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.369.VNG.1` | bus_err_count inverted (was 'bus_err_count + 1'b1') | 35:killed | a_bus_err_counts_one, bad_crc_write_rejected, scratch_through_model +6 |
 | `reg_file.397.AIM.146` | A zero TRIP_RUN write saturates to the window depth instead of 1 | 35:killed | random_walk |
 | `reg_file.397.AIM.394` | The TRIP_RUN lower clamp is tested against the default run threshold instead of 1, so any tighter threshold collapses to 1 | 180:killed | threshold_writes_through_model, bank_writeback_while_running +6 |
-| `reg_file.397.AIM.494` | The TRIP_RUN zero test looks only at the bits that fit in the register, so an over-range byte whose low TRIP_W bits are zero is treated as a zero write | 224:survived |  |
+| `reg_file.397.AIM.494` | The TRIP_RUN zero test looks only at the bits that fit in the register, so an over-range byte whose low TRIP_W bits are zero is treated as a zero write | 224:survived 230:killed | a_trip_run_clamped_full_width, clamp_over_range_low_bits_small |
 | `reg_file.397.AIM.94` | A zero TRIP_RUN write saturates to the default run threshold instead of 1 | 35:killed | random_walk |
 | `reg_file.397.CND.1` | if (input_trip_run<8'd1) -> if (!(...)) | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.397.CSK.1` | if (input_trip_run<8'd1) -> if (1'b0): never taken | 35:killed | a_thresholds_in_safe_range, random_walk |
@@ -1800,7 +1776,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.399.SDL.1` | delete 'clamp_trip_run = input_trip_run[TRIP_W-1:0];' | 35:killed | a_thresholds_in_safe_range, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.412.AIM.147` | A zero TRIP_SS write saturates to the soft-start window depth instead of 1 | 35:killed | random_walk |
 | `reg_file.412.AIM.395` | The TRIP_SS lower clamp is tested against the default soft-start threshold instead of 1, so any tighter threshold collapses to 1 | 180:killed | threshold_writes_through_model, random_walk +6 |
-| `reg_file.412.AIM.495` | The TRIP_SS zero test looks only at the bits that fit in the register, so an over-range byte with zero low bits collapses to 1 instead of saturating to the soft-start window depth | 224:survived |  |
+| `reg_file.412.AIM.495` | The TRIP_SS zero test looks only at the bits that fit in the register, so an over-range byte with zero low bits collapses to 1 instead of saturating to the soft-start window depth | 224:survived 230:killed | a_trip_ss_clamped_full_width, clamp_over_range_low_bits_small |
 | `reg_file.412.AIM.80` | A zero TRIP_SS write saturates to the default soft-start threshold instead of 1 | 35:killed | random_walk |
 | `reg_file.412.CND.1` | if (input_trip_ss<8'd1) -> if (!(...)) | 35:killed | threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.412.CSK.1` | if (input_trip_ss<8'd1) -> if (1'b0): never taken | 35:killed | a_thresholds_in_safe_range, random_walk |
@@ -1875,7 +1851,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.459.SDL.1` | delete 'clamp_max_on = input_max_on[ON_TIME_W-1:0];' | 35:killed | a_thresholds_in_safe_range, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.472.AIM.212` | A zero CYC_PER_STEP write saturates to the maximum step length instead of 1 | 35:survived 101:killed | status_flags_in_long_writes, key_and_control_flags_third_pass +2 |
 | `reg_file.472.AIM.393` | The CYC_PER_STEP lower clamp is tested against the default step length instead of 1, so every step length below the default collapses to 1 | 180:killed | threshold_clamp_regions |
-| `reg_file.472.AIM.497` | The CYC_PER_STEP zero test looks only at the register-width bits, so a write of 0x80 is taken as zero and gives the fastest ramp instead of the maximum step length | 224:survived |  |
+| `reg_file.472.AIM.497` | The CYC_PER_STEP zero test looks only at the register-width bits, so a write of 0x80 is taken as zero and gives the fastest ramp instead of the maximum step length | 224:survived 230:killed | a_cyc_step_clamped_full_width, clamp_over_range_low_bits_small |
 | `reg_file.472.AIM.78` | A zero CYC_PER_STEP write saturates to the default ramp step length instead of the minimum of 1 | 35:survived 101:killed | status_flags_in_long_writes, key_and_control_flags_third_pass +2 |
 | `reg_file.472.CND.1` | if (input_cyc_step < 8'd1) -> if (!(...)) | 35:killed | a_off_only_registers, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.472.CSK.1` | if (input_cyc_step < 8'd1) -> if (1'b0): never taken | 35:survived 101:killed | a_thresholds_in_safe_range, status_flags_in_long_writes, key_and_control_flags_third_pass +2 |
@@ -1906,7 +1882,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.489.AIM.216` | An under-range hiccup base saturates to the maximum cool-down instead of the minimum | 35:survived 105:killed | status_flags_in_long_writes, key_and_control_flags_third_pass +3 |
 | `reg_file.489.AIM.249` | The hiccup lower clamp tests against the default cool-down instead of the minimum, so every base below the default collapses to the minimum | 35:survived 105:killed | threshold_clamp_regions, threshold_clamp_mid_regions |
 | `reg_file.489.AIM.405` | The hiccup lower clamp compares only the low two bytes of the staged base with the minimum cool-down, ignoring HICCUP_2 | 182:killed | a_off_only_registers, random_walk, threshold_clamp_regions +6 |
-| `reg_file.489.AIM.498` | The hiccup lower clamp tests only the bits that fit in hiccup_base, so an over-range base whose low bits are small collapses to the minimum cool-down instead of saturating to the maximum | 224:survived |  |
+| `reg_file.489.AIM.498` | The hiccup lower clamp tests only the bits that fit in hiccup_base, so an over-range base whose low bits are small collapses to the minimum cool-down instead of saturating to the maximum | 224:survived 230:killed | a_hiccup_clamped_full_width, clamp_over_range_low_bits_small |
 | `reg_file.489.AIM.54` | An under-range hiccup base saturates to the default cool-down instead of the minimum | 35:survived 105:killed | status_flags_in_long_writes, key_and_control_flags_third_pass +3 |
 | `reg_file.489.CND.1` | if (input_hiccup < 24'(HICCUP_BASE_MIN_CLKS)) -> if (!(...)) | 35:killed | a_off_only_registers, threshold_writes_through_model, bank_writeback_while_running +1 |
 | `reg_file.489.CSK.1` | if (input_hiccup < 24'(HICCUP_BASE_MIN_CLKS)) -> if (1'b0): never taken | 35:killed | a_thresholds_in_safe_range, random_walk |

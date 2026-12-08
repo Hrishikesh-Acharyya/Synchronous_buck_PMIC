@@ -6100,3 +6100,103 @@ async def disable_key_register_refuses_write_key(dut):
     await ai_sequence_row(dut, model, "enable", ADDR_CONTROL, [0x01])
 
     await check_sva(dut, failures_before)
+
+
+# ------------------------------------------------------------------------------
+# AI-written tests, group 1 of the reg_file gap decisions (clamps judged on the
+# whole raw value). The clamp tests above write over-range values whose low bits
+# are large (0xFF, 0xFFFFFF, 1000001), so a zero or lower-bound test that looks
+# only at the bits the register holds still goes the right way. These write
+# over-range values whose low bits are zero or small. Added below the earlier
+# group 1 tests.
+# ------------------------------------------------------------------------------
+
+@cocotb.test()
+async def clamp_over_range_low_bits_small(dut):
+
+    """
+    Purpose: Closes gap group 1 (zero / lower-bound tests of the TRIP_RUN,
+             TRIP_SS, CYC_PER_STEP and HICCUP_BASE clamps that see only the
+             bits that fit the register). In S_OFF, each register is written
+             through a whole-bank frame with an over-range raw value whose low
+             bits (the register's width) are zero or just a small number: bytes
+             0x20, 0x40, 0x80, 0xC0 and the same plus 1 or 2 for the 8-bit
+             registers, and 0x100000, 0x100001, 0x10C34F, 0x200000, 0x900000 for
+             HICCUP_BASE (20 bits wide). Each must saturate to the register's
+             maximum, never collapse to the minimum. Expected values are worked
+             out by hand from the ranges. A check on the truncated bits reads
+             back the minimum (1, or 50000); a_trip_run_clamped_full_width,
+             a_trip_ss_clamped_full_width, a_cyc_step_clamped_full_width and
+             a_hiccup_clamped_full_width see the same fault on the commit.
+             Each over-range row is followed by an in-range one so a clamp that
+             sticks at the maximum is also seen.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    # (register, raw value written, value it must read back as)
+    low_bit_rows = [
+        ("trip_run",         0x20,     16),
+        ("trip_run",         12,       12),
+        ("trip_run",         0x40,     16),
+        ("trip_run",         3,        3),
+        ("trip_run",         0x80,     16),
+        ("trip_run",         0xC0,     16),
+        ("trip_run",         0x41,     16),
+        ("trip_run",         0x82,     16),
+        ("trip_run",         0xC1,     16),
+
+        ("trip_ss",          0x20,     32),
+        ("trip_ss",          0x40,     32),
+        ("trip_ss",          7,        7),
+        ("trip_ss",          0x80,     32),
+        ("trip_ss",          20,       20),
+        ("trip_ss",          0xC0,     32),
+        ("trip_ss",          0x41,     32),
+        ("trip_ss",          0x82,     32),
+        ("trip_ss",          0xC1,     32),
+
+        ("cycles_per_step",  0x80,     64),
+        ("cycles_per_step",  20,       20),
+        ("cycles_per_step",  0x81,     64),
+        ("cycles_per_step",  5,        5),
+        ("cycles_per_step",  0x82,     64),
+        ("cycles_per_step",  0xC0,     64),
+        ("cycles_per_step",  0x90,     64),
+        ("cycles_per_step",  0xFF,     64),
+
+        ("hiccup_base",      0x100000, 1000000),
+        ("hiccup_base",      300000,   300000),
+        ("hiccup_base",      0x100001, 1000000),
+        ("hiccup_base",      0x10C34F, 1000000),
+        ("hiccup_base",      70000,    70000),
+        ("hiccup_base",      0x200000, 1000000),
+        ("hiccup_base",      0x900000, 1000000),
+        ("hiccup_base",      0x1FFFFF, 1000000),
+    ]
+
+    for name, raw_value, expected in low_bit_rows:
+        dut._log.info(f"low-bit clamp row: {name} raw {raw_value:#x} -> {expected}")
+
+        # the whole bank, each register as the model holds it, the one under
+        # test replaced by its raw value
+        values = dict(model.thresholds)
+        values[name] = raw_value
+        data = [WRITE_KEY]
+        for bank_name, info in THRESHOLD_BIODATA.items():
+            data += [(values[bank_name] >> (8 * i)) & 0xFF for i in range(info["bytes"])]
+
+        await spi_write(dut, ADDR_WRITE_KEY, data)
+        model.apply_write(ADDR_WRITE_KEY, data)
+
+        assert model.thresholds[name] == expected, \
+            f"{name} raw {raw_value:#x}: model clamps to {model.thresholds[name]}, expected {expected}"
+
+        read_back = await read_thresholds(dut)
+        assert read_back[name] == expected, \
+            f"{name} raw {raw_value:#x}: DUT reads back {read_back[name]}, expected {expected}"
+        assert read_back == model.thresholds, \
+            f"{name} raw {raw_value:#x}: another threshold moved: DUT {read_back}, model {model.thresholds}"
+
+    await scoreboard_check(dut, model)
+    await check_sva(dut, failures_before)
