@@ -3715,6 +3715,26 @@
     "claude-opus-5-5"
    ],
    "run_record": "ai_runs/2026-12-08_write_mutants"
+  },
+  {
+   "n": 194,
+   "kind": "mutation",
+   "date": "2026-12-08",
+   "time": "00:50",
+   "commit": "5829068",
+   "uncommitted": false,
+   "scope": "ids reg_file.990.AIM.427,reg_file.951.AIM.428,reg_file.554.AIM.429,reg_file.398.AIM.430,reg_file.413.AIM.431,reg_file.457.AIM.432,reg_file.473.AIM.433,reg_file.490.AIM.434,reg_file.871.AIM.435,reg_file.872.AIM.436",
+   "mutants": 10,
+   "counts": {
+    "killed": 9,
+    "survived": 1
+   },
+   "score": "90.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_host_if": 190.913321018219
+   }
   }
  ],
  "mutants": {
@@ -51264,21 +51284,45 @@
    "written_in": 191
   },
   "AIM.427": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 194,
+     "status": "killed",
+     "detail": "assertion a_no_state_survives_transaction, test key_registers_read_in_short_key_frames +4",
+     "killed_by": {
+      "assertions": [
+       "a_no_state_survives_transaction"
+      ],
+      "tests": [
+       "key_registers_read_in_short_key_frames",
+       "threshold_commit_with_disable_key_armed",
+       "keys_armed_then_aborted",
+       "disable_key_at_stall_boundary",
+       "key_only_commits_release_keys"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.990.AIM.427",
    "operator": "AIM",
-   "line": 988,
+   "line": 990,
    "description": "The host-disable arming is consumed at the end of a transaction only if that transaction also staged a CONTROL change, so a transaction that writes only DISABLE_KEY leaves the disable armed",
-   "before": "if (txn_abort || integrity_OK) begin /  / disable_armed  <= 1'b0;",
-   "after": "if (txn_abort || integrity_OK) begin /  / if (en_pending) disable_armed  <= 1'b0;",
+   "before": "disable_armed  <= 1'b0;",
+   "after": "if (en_pending) disable_armed  <= 1'b0;",
    "category": "reset_init",
    "reason": "After a validated or aborted transaction that writes only DISABLE_KEY, STATUS bit 6 and the DISABLE_KEY readback stay 1. A CONTROL write clearing bit 0 in a later transaction is then honoured and turns spi_enable off, though the key should have lasted only one transaction. It stays armed until the arm timer expires.",
    "written_in": 193
   },
   "AIM.428": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 194,
+     "status": "survived"
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.951.AIM.428",
@@ -51292,7 +51336,30 @@
    "written_in": 193
   },
   "AIM.429": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 194,
+     "status": "killed",
+     "detail": "assertion a_time0_first_byte_live +2, test timestamp_coherent_across_carry +6",
+     "killed_by": {
+      "assertions": [
+       "a_time0_first_byte_live",
+       "a_time1_first_byte_live",
+       "a_time2_first_byte_live"
+      ],
+      "tests": [
+       "timestamp_coherent_across_carry",
+       "time_first_byte_live_counter",
+       "time_2_first_byte_live_counter",
+       "reset_mid_transaction_reg_file",
+       "time_before_first_snapshot_after_reset",
+       "reset_with_disable_key_armed",
+       "reset_with_enable_pending_and_write_key"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.554.AIM.429",
@@ -51306,7 +51373,24 @@
    "written_in": 193
   },
   "AIM.430": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 194,
+     "status": "killed",
+     "detail": "assertion a_thresholds_in_safe_range, test threshold_writes_through_model +2",
+     "killed_by": {
+      "assertions": [
+       "a_thresholds_in_safe_range"
+      ],
+      "tests": [
+       "threshold_writes_through_model",
+       "random_walk",
+       "threshold_clamp_regions"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.398.AIM.430",
@@ -51320,7 +51404,24 @@
    "written_in": 193
   },
   "AIM.431": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 194,
+     "status": "killed",
+     "detail": "assertion a_thresholds_in_safe_range, test threshold_writes_through_model +2",
+     "killed_by": {
+      "assertions": [
+       "a_thresholds_in_safe_range"
+      ],
+      "tests": [
+       "threshold_writes_through_model",
+       "random_walk",
+       "threshold_clamp_regions"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.413.AIM.431",
@@ -51334,7 +51435,23 @@
    "written_in": 193
   },
   "AIM.432": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 194,
+     "status": "killed",
+     "detail": "assertion a_thresholds_in_safe_range, test random_walk +1",
+     "killed_by": {
+      "assertions": [
+       "a_thresholds_in_safe_range"
+      ],
+      "tests": [
+       "random_walk",
+       "threshold_clamp_regions"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.457.AIM.432",
@@ -51348,7 +51465,24 @@
    "written_in": 193
   },
   "AIM.433": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 194,
+     "status": "killed",
+     "detail": "assertion a_thresholds_in_safe_range, test threshold_writes_through_model +2",
+     "killed_by": {
+      "assertions": [
+       "a_thresholds_in_safe_range"
+      ],
+      "tests": [
+       "threshold_writes_through_model",
+       "random_walk",
+       "threshold_clamp_regions"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.473.AIM.433",
@@ -51362,7 +51496,26 @@
    "written_in": 193
   },
   "AIM.434": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 194,
+     "status": "killed",
+     "detail": "assertion a_thresholds_in_safe_range, test threshold_writes_through_model +4",
+     "killed_by": {
+      "assertions": [
+       "a_thresholds_in_safe_range"
+      ],
+      "tests": [
+       "threshold_writes_through_model",
+       "random_walk",
+       "threshold_clamp_regions",
+       "threshold_clamp_mid_regions",
+       "off_only_change_per_register"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.490.AIM.434",
@@ -51376,7 +51529,29 @@
    "written_in": 193
   },
   "AIM.435": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 194,
+     "status": "killed",
+     "detail": "assertion a_thresholds_in_safe_range, test threshold_writes_through_model +14",
+     "killed_by": {
+      "assertions": [
+       "a_thresholds_in_safe_range"
+      ],
+      "tests": [
+       "threshold_writes_through_model",
+       "bank_writeback_while_running",
+       "random_walk",
+       "status_flags_in_long_writes",
+       "key_and_control_flags_third_pass",
+       "key_registers_read_with_write_key_armed",
+       "threshold_clamp_regions",
+       "threshold_clamp_mid_regions"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.871.AIM.435",
@@ -51390,7 +51565,28 @@
    "written_in": 193
   },
   "AIM.436": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 194,
+     "status": "killed",
+     "detail": "assertion a_thresholds_in_safe_range, test threshold_writes_through_model +6",
+     "killed_by": {
+      "assertions": [
+       "a_thresholds_in_safe_range"
+      ],
+      "tests": [
+       "threshold_writes_through_model",
+       "random_walk",
+       "status_flags_in_long_writes",
+       "key_and_control_flags_third_pass",
+       "key_registers_read_with_write_key_armed",
+       "threshold_clamp_regions",
+       "write_key_survives_control_write"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "reg_file.872.AIM.436",
