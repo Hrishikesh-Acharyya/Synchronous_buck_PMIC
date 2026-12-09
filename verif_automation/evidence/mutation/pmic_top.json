@@ -1684,6 +1684,111 @@
    "baseline": {
     "tb_top_cocotb": 1238.7648956775665
    }
+  },
+  {
+   "n": 90,
+   "kind": "closure",
+   "date": "2026-12-09",
+   "time": "01:39",
+   "commit": "8865123",
+   "uncommitted": false,
+   "scratch_run": "2026-12-09_010920_close_gaps",
+   "groups": 2,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "written": 2,
+   "needs_stimulus": 0,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-09_close_gaps_20"
+  },
+  {
+   "n": 91,
+   "kind": "closure_mutate",
+   "date": "2026-12-09",
+   "time": "03:52",
+   "commit": "8865123",
+   "uncommitted": false,
+   "scratch_run": "2026-12-09_010920_close_gaps",
+   "killed": [
+    "pmic_top.433.AIM.51",
+    "pmic_top.434.AIM.47",
+    "pmic_top.437.AIM.115",
+    "pmic_top.437.AIM.160",
+    "pmic_top.437.AIM.228",
+    "pmic_top.483.AIM.210",
+    "pmic_top.485.AIM.165",
+    "pmic_top.485.AIM.248",
+    "pmic_top.485.AIM.280",
+    "pmic_top.485.AIM.364"
+   ],
+   "alive": []
+  },
+  {
+   "n": 92,
+   "kind": "closure_promote",
+   "date": "2026-12-09",
+   "time": "03:52",
+   "commit": "8865123",
+   "uncommitted": true,
+   "scratch_run": "2026-12-09_010920_close_gaps",
+   "files": [
+    "tb/top/pmic_top/test_pmic_top.py"
+   ]
+  },
+  {
+   "n": 93,
+   "kind": "closure_mutate",
+   "date": "2026-12-09",
+   "time": "04:20",
+   "commit": "8865123",
+   "uncommitted": true,
+   "scratch_run": "2026-12-09_010920_close_gaps",
+   "killed": [
+    "pmic_top.433.AIM.51",
+    "pmic_top.434.AIM.47",
+    "pmic_top.437.AIM.115",
+    "pmic_top.437.AIM.160",
+    "pmic_top.437.AIM.228",
+    "pmic_top.483.AIM.210",
+    "pmic_top.485.AIM.165",
+    "pmic_top.485.AIM.248",
+    "pmic_top.485.AIM.280",
+    "pmic_top.485.AIM.364"
+   ],
+   "alive": []
+  },
+  {
+   "n": 94,
+   "kind": "closure_promote",
+   "date": "2026-12-09",
+   "time": "04:20",
+   "commit": "8865123",
+   "uncommitted": true,
+   "scratch_run": "2026-12-09_010920_close_gaps",
+   "files": [
+    "tb/top/pmic_top/test_pmic_top.py"
+   ]
+  },
+  {
+   "n": 95,
+   "kind": "mutation",
+   "date": "2026-12-09",
+   "time": "07:22",
+   "commit": "8865123",
+   "uncommitted": true,
+   "scope": "ids pmic_top.433.AIM.51,pmic_top.434.AIM.47,pmic_top.437.AIM.115,pmic_top.437.AIM.160,pmic_top.437.AIM.228,pmic_top.483.AIM.210,pmic_top.485.AIM.165,pmic_top.485.AIM.248,pmic_top.485.AIM.280,pmic_top.485.AIM.364",
+   "mutants": 10,
+   "counts": {
+    "killed": 10
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_top_cocotb": 1989.4900357723236
+   }
   }
  ],
  "mutants": {
@@ -3128,6 +3233,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 95,
+     "status": "killed",
+     "detail": "test fault_log_soft_start_overcurrent",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "fault_log_soft_start_overcurrent"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -3264,6 +3381,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 95,
+     "status": "killed",
+     "detail": "test fault_log_ignores_sub_window_overcurrent",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "fault_log_ignores_sub_window_overcurrent"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -5243,6 +5372,19 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 95,
+     "status": "killed",
+     "detail": "test fault_log_survives_switch_off_and_writes +1",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "fault_log_survives_switch_off_and_writes",
+       "fault_log_survives_disturbances"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -6590,6 +6732,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 95,
+     "status": "killed",
+     "detail": "test fault_log_survives_disturbances",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "fault_log_survives_disturbances"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -6763,6 +6917,19 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 95,
+     "status": "killed",
+     "detail": "test fault_time_is_episode_start +1",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "fault_time_is_episode_start",
+       "timestamp_free_runs_through_events"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -8063,6 +8230,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 95,
+     "status": "killed",
+     "detail": "test timestamp_tick_length_exact",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "timestamp_tick_length_exact"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -8704,6 +8883,19 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 95,
+     "status": "killed",
+     "detail": "test fault_log_survives_switch_off_and_writes +1",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "fault_log_survives_switch_off_and_writes",
+       "fault_log_survives_disturbances"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -9303,6 +9495,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 95,
+     "status": "killed",
+     "detail": "test timestamp_free_runs_through_events",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "timestamp_free_runs_through_events"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -10248,6 +10452,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 95,
+     "status": "killed",
+     "detail": "test timestamp_free_runs_through_events",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "timestamp_free_runs_through_events"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -12653,6 +12869,19 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 95,
+     "status": "killed",
+     "detail": "test fault_time_is_episode_start +1",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "fault_time_is_episode_start",
+       "timestamp_free_runs_through_events"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [

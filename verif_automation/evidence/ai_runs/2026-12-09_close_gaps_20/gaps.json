@@ -1,0 +1,66 @@
+[
+ {
+  "group": 1,
+  "missing": "fault log contents untested for: OTP and UVLO together, glitches shorter than the debounce, an overcurrent hiccup out of S_SS, a single CP excursion, and a switch off, switch press, aborted transaction or write to 0x1D that must not clear the record",
+  "decision_run": 47,
+  "mutants": [
+   {
+    "id": "pmic_top.433.AIM.51",
+    "operator": "AIM",
+    "description": "fault_cause logs the overcurrent cause from the live synchronised CP comparator instead of fault_arbiter's RUN window trip, so a single valley-current excursion counts as an overcurrent fault"
+   },
+   {
+    "id": "pmic_top.434.AIM.47",
+    "operator": "AIM",
+    "description": "fault_cause's soft-start overcurrent cause is fed from the RUN window trip, so an overcurrent hiccup out of S_SS is not logged"
+   },
+   {
+    "id": "pmic_top.437.AIM.115",
+    "operator": "AIM",
+    "description": "fault_cause's clear-on-read also fires on spi_abort, as if any transaction that ended unvalidated also closed the fault-log read window, so a failed write wipes the fault record and its start time"
+   },
+   {
+    "id": "pmic_top.437.AIM.160",
+    "operator": "AIM",
+    "description": "fault_cause's record is also cleared by a fresh press of the enable switch, taking an 'episode' to mean one power-on run instead of one host read window"
+   },
+   {
+    "id": "pmic_top.437.AIM.228",
+    "operator": "AIM",
+    "description": "The fault record is also cleared by a write to FAULT_CAUSE (0x1D), applying the write-1-to-clear convention to a register that is read-only and clears on read"
+   }
+  ]
+ },
+ {
+  "group": 2,
+  "missing": "the millisecond timestamp is checked only across one carry: its rate, and that it free-runs through a latch, a hiccup, a switch press and a fault-log read, are untested",
+  "decision_run": 48,
+  "mutants": [
+   {
+    "id": "pmic_top.483.AIM.210",
+    "operator": "AIM",
+    "description": "The timestamp prescaler is handed PRESCALE_VAL minus one, an off-by-one 'fix' made at the call site although timestamp already compares its prescaler with PRESCALE_VAL-1"
+   },
+   {
+    "id": "pmic_top.485.AIM.165",
+    "operator": "AIM",
+    "description": "The fault-log timestamp is restarted each time the host finishes reading the fault record (fault_reg_read_done), taking the timestamp to be time since the last episode, though it must free-run from rst_n"
+   },
+   {
+    "id": "pmic_top.485.AIM.248",
+    "operator": "AIM",
+    "description": "The fault-log timestamp is also held in reset while the CPLD's strike latch is set, as if a latched-off board had no further need of time."
+   },
+   {
+    "id": "pmic_top.485.AIM.280",
+    "operator": "AIM",
+    "description": "The fault-log timestamp is restarted by a fresh press of the enable switch"
+   },
+   {
+    "id": "pmic_top.485.AIM.364",
+    "operator": "AIM",
+    "description": "The fault-log timestamp is restarted during every hiccup cool-down, as if each hiccup began a new time base"
+   }
+  ]
+ }
+]
