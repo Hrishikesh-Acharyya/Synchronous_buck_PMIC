@@ -1557,6 +1557,133 @@
    "baseline": {
     "tb_top_cocotb": 1000.8362009525299
    }
+  },
+  {
+   "n": 83,
+   "kind": "closure",
+   "date": "2026-12-08",
+   "time": "22:04",
+   "commit": "0bbc39d",
+   "uncommitted": false,
+   "scratch_run": "2026-12-08_210558_close_gaps",
+   "groups": 2,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "written": 2,
+   "needs_stimulus": 0,
+   "gate_passed": false,
+   "problems": [
+    "5. the testbench does not pass on the real RTL with the new files: killed: {'assertions': [], 'tests': ['fault_log_records_each_cause'], 'checks': 0, 'watchdog': False, 'named': True}\nrun.log: /tmp/verilator-src/bin/verilator -cc --exe -Mdir /home/user/wt_pmic/verif_automation/build/gap_closure/pmic_top/2026-12-08_210558_close_gaps/tree/build/baseline/sv/pmic_top_cocotb/sim_build --top-module pmic_top_harness \nrun.log: /home/user/wt_pmic/verif_automation/build/gap_closure/pmic_top/2026-12-08_210558_close_gaps/tree/build/baseline/sv/pmic_top_cocotb/sim_build/Vtop  --assert --coverage-user -Wall -Wno-WIDTHEXPAND -Wno-UNUSEDPARAM -Wno-SYN\nrun.log: assert ovp != base_v, f\"fault log {ovp:#04x} with the SCR tripped, unchanged from the clean run\"\nrun.log: AssertionError: fault log 0x00 with the SCR tripped, unchanged from the clean run\nrun.log: assert 0 != 0\nrun.log: ** test_pmic_top.fault_log_records_each_cause              FAIL   125400750.00          85.57    1465508.12  **\nrun.log: ** TESTS=34 PASS=33 FAIL=1 SKIP=0                                 1583867190.00        1085.39    1459257.24  **\nrun.log: make: *** [/usr/local/lib/python3.13/dist-packages/cocotb_tools/makefiles/simulators/Makefile.verilator:74: results.xml] Error 1\nHOW TO FIX WIDTH: make both sides the same width with an explicit cast, e.g. `W'(x)`."
+   ],
+   "run_record": "ai_runs/2026-12-08_close_gaps_21"
+  },
+  {
+   "n": 84,
+   "kind": "closure",
+   "date": "2026-12-08",
+   "time": "22:25",
+   "commit": "0bbc39d",
+   "uncommitted": false,
+   "scratch_run": "2026-12-08_220509_close_gaps",
+   "groups": 2,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "written": 2,
+   "needs_stimulus": 0,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-08_close_gaps_22"
+  },
+  {
+   "n": 85,
+   "kind": "closure_mutate",
+   "date": "2026-12-08",
+   "time": "23:40",
+   "commit": "0bbc39d",
+   "uncommitted": false,
+   "scratch_run": "2026-12-08_220509_close_gaps",
+   "killed": [
+    "pmic_top.428.AIM.358",
+    "pmic_top.429.AIM.65",
+    "pmic_top.430.AIM.49",
+    "pmic_top.431.AIM.74"
+   ],
+   "alive": [
+    "pmic_top.421.AIM.261",
+    "pmic_top.421.AIM.339",
+    "pmic_top.421.AIM.8",
+    "pmic_top.421.AIM.93",
+    "pmic_top.429.AIM.293",
+    "pmic_top.430.AIM.366"
+   ]
+  },
+  {
+   "n": 86,
+   "kind": "closure_promote",
+   "date": "2026-12-08",
+   "time": "23:40",
+   "commit": "0bbc39d",
+   "uncommitted": true,
+   "scratch_run": "2026-12-08_220509_close_gaps",
+   "files": [
+    "tb/top/pmic_top/test_pmic_top.py"
+   ]
+  },
+  {
+   "n": 87,
+   "kind": "closure_mutate",
+   "date": "2026-12-09",
+   "time": "00:09",
+   "commit": "0bbc39d",
+   "uncommitted": true,
+   "scratch_run": "2026-12-08_220509_close_gaps",
+   "killed": [
+    "pmic_top.428.AIM.358",
+    "pmic_top.429.AIM.65",
+    "pmic_top.430.AIM.49",
+    "pmic_top.431.AIM.74"
+   ],
+   "alive": [
+    "pmic_top.421.AIM.261",
+    "pmic_top.421.AIM.339",
+    "pmic_top.421.AIM.8",
+    "pmic_top.421.AIM.93",
+    "pmic_top.429.AIM.293",
+    "pmic_top.430.AIM.366"
+   ]
+  },
+  {
+   "n": 88,
+   "kind": "closure_promote",
+   "date": "2026-12-09",
+   "time": "00:09",
+   "commit": "0bbc39d",
+   "uncommitted": true,
+   "scratch_run": "2026-12-08_220509_close_gaps",
+   "files": [
+    "tb/top/pmic_top/test_pmic_top.py"
+   ]
+  },
+  {
+   "n": 89,
+   "kind": "mutation",
+   "date": "2026-12-09",
+   "time": "01:09",
+   "commit": "0bbc39d",
+   "uncommitted": true,
+   "scope": "ids pmic_top.428.AIM.358,pmic_top.429.AIM.65,pmic_top.430.AIM.49,pmic_top.431.AIM.74",
+   "mutants": 4,
+   "counts": {
+    "killed": 4
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_top_cocotb": 1238.7648956775665
+   }
   }
  ],
  "mutants": {
@@ -3063,6 +3190,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 89,
+     "status": "killed",
+     "detail": "test fault_log_ignores_undebounced_flags",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "fault_log_ignores_undebounced_flags"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -3547,6 +3686,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 89,
+     "status": "killed",
+     "detail": "test fault_log_ignores_undebounced_flags",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "fault_log_ignores_undebounced_flags"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -3796,6 +3947,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 89,
+     "status": "killed",
+     "detail": "test fault_log_ignores_undebounced_flags",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "fault_log_ignores_undebounced_flags"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -12272,6 +12435,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 89,
+     "status": "killed",
+     "detail": "test fault_log_survives_switch_off_and_writes",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "fault_log_survives_switch_off_and_writes"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [

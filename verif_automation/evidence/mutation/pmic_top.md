@@ -7,12 +7,12 @@
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | mechanical | 153 | 128 | 12 | 0 | 0 | 13 | 0 | 0 | 91.5% |
-| AI-written | 369 | 258 | 1 | 2 | 0 | 108 | 0 | 0 | 70.7% |
-| all | 522 | 386 | 13 | 2 | 0 | 121 | 0 | 0 | 76.8% |
+| AI-written | 369 | 262 | 1 | 2 | 0 | 104 | 0 | 0 | 71.8% |
+| all | 522 | 390 | 13 | 2 | 0 | 117 | 0 | 0 | 77.6% |
 
-Survivors: 121 - 22 decided equivalent, 1 accepted, 98 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 80.4%.
+Survivors: 117 - 22 decided equivalent, 1 accepted, 94 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 81.2%.
 
-## Survivors (121)
+## Survivors (117)
 
 ### `pmic_top.97.CST.1` - u_cp_sync parameter RESET_VALUE: 1'b1 -> 1'b0
 
@@ -616,13 +616,6 @@ Survivors: 121 - 22 decided equivalent, 1 accepted, 98 a gap still to close, **0
 - AI judgement (step 31): **plausible**, high confidence - Inverting the PWM swaps rise and fall, so duty_count reports the off time.
 - designer's decision (step 46): **gap** - telemetry counters read only while running with nominal values: no read of DUTY_COUNT, PREV_PERIOD, FCOUNT_SS or FTIME in S_OFF, S_SS or S_HICCUP, after a latch or a host disable, and duty and period are not compared with the modulator's own pulse widths
 
-### `pmic_top.428.AIM.358` - fault_cause is held in reset while the debounced enable switch is off, as if switching the board off ended the fault episode
-
-- before: `.rst_n(rst_n),`
-- after: `.rst_n(rst_n & en_from_switch_sync_db),`
-- AI judgement (step 31): **plausible**, high confidence - Resetting fault_cause while the debounced switch is off clears fault_reg and fault_time, so FAULT_CAUSE reads differ.
-- designer's decision (step 47): **gap** - fault log contents untested for: OTP and UVLO together, glitches shorter than the debounce, an overcurrent hiccup out of S_SS, a single CP excursion, and a switch off, switch press, aborted transaction or write to 0x1D that must not clear the record
-
 ### `pmic_top.429.AIM.293` - fault_cause records over-temperature only when UVLO is not also asserted, as if UVLO outranked OTP in the fault log
 
 - before: `.otp_state(OTP_sync_db),`
@@ -630,32 +623,11 @@ Survivors: 121 - 22 decided equivalent, 1 accepted, 98 a gap still to close, **0
 - AI judgement (step 31): **plausible**, high confidence - OTP is not logged (fault_cause.sv:205) when UVLO is also asserted, which changes the fault record.
 - designer's decision (step 47): **gap** - fault log contents untested for: OTP and UVLO together, glitches shorter than the debounce, an overcurrent hiccup out of S_SS, a single CP excursion, and a switch off, switch press, aborted transaction or write to 0x1D that must not clear the record
 
-### `pmic_top.429.AIM.65` - fault_cause logs over-temperature from the undebounced synchronised OTP flag instead of the debounced copy the supervisor acts on
-
-- before: `.otp_state(OTP_sync_db),`
-- after: `.otp_state(OTP_sync),`
-- AI judgement (step 31): **plausible**, high confidence - Undebounced OTP_sync can set the OTP bit and start the episode (fault_cause.sv:138, 205) for glitches the debounce removes.
-- designer's decision (step 47): **gap** - fault log contents untested for: OTP and UVLO together, glitches shorter than the debounce, an overcurrent hiccup out of S_SS, a single CP excursion, and a switch off, switch press, aborted transaction or write to 0x1D that must not clear the record
-
 ### `pmic_top.430.AIM.366` - fault_cause records UVLO only when over-temperature is not also asserted, as if OTP outranked UVLO in the fault log
 
 - before: `.uvlo_state(UVLO_sync_db),`
 - after: `.uvlo_state(UVLO_sync_db & ~OTP_sync_db),`
 - AI judgement (step 31): **plausible**, high confidence - UVLO is not logged (fault_cause.sv:206) when OTP is also asserted, changing the fault record.
-- designer's decision (step 47): **gap** - fault log contents untested for: OTP and UVLO together, glitches shorter than the debounce, an overcurrent hiccup out of S_SS, a single CP excursion, and a switch off, switch press, aborted transaction or write to 0x1D that must not clear the record
-
-### `pmic_top.430.AIM.49` - fault_cause logs the undebounced synchronised UVLO flag instead of the debounced copy the supervisor acts on
-
-- before: `.uvlo_state(UVLO_sync_db),`
-- after: `.uvlo_state(UVLO_sync),`
-- AI judgement (step 31): **plausible**, high confidence - Undebounced UVLO_sync can log UVLO for short glitches the debounced copy filters out.
-- designer's decision (step 47): **gap** - fault log contents untested for: OTP and UVLO together, glitches shorter than the debounce, an overcurrent hiccup out of S_SS, a single CP excursion, and a switch off, switch press, aborted transaction or write to 0x1D that must not clear the record
-
-### `pmic_top.431.AIM.74` - fault_cause infers OVP from the synchronised but undebounced SCR read-back instead of the debounced copy the supervisor and LEDs act on
-
-- before: `.latch_state(latch_stat_sync_db),`
-- after: `.latch_state(latch_stat_sync),`
-- AI judgement (step 31): **plausible**, high confidence - Undebounced latch_stat_sync changes when ovp (fault_cause.sv:118) is inferred, so the OVP bit and episode start can differ.
 - designer's decision (step 47): **gap** - fault log contents untested for: OTP and UVLO together, glitches shorter than the debounce, an overcurrent hiccup out of S_SS, a single CP excursion, and a switch off, switch press, aborted transaction or write to 0x1D that must not clear the record
 
 ### `pmic_top.433.AIM.240` - fault_cause's RUN overcurrent input also takes the soft-start window trip, so a soft-start overcurrent is logged as a RUN overcurrent as well
@@ -954,6 +926,13 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 80 | 2026-12-08 20:32 | c6fc68a | gap mutants run against the new checkers (scratch) | scratch run 2026-12-08_184845_close_gaps: killed pmic_top.399.AIM.216, pmic_top.399.AIM.234; still alive pmic_top.393.AIM.368, pmic_top.394.AIM.362, pmic_top.396.AIM.193, pmic_top.420.AIM.247, pmic_top.420.AIM.282, pmic_top.420.AIM.306, pmic_top.420.AIM.341, pmic_top.421.AIM.108 |
 | 81 | 2026-12-08 20:32 | c6fc68a + | designer promoted the new checkers | scratch run 2026-12-08_184845_close_gaps: tb/top/pmic_top/test_pmic_top.py |
 | 82 | 2026-12-08 21:05 | c6fc68a + | mutation run - ids pmic_top.399.AIM.216,pmic_top.399.AIM.234 | 2 mutants: 2 killed; score 100.0% |
+| 83 | 2026-12-08 22:04 | 0bbc39d | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-08_210558_close_gaps: 2 gap groups, 2 with a checker, 0 needing stimulus; gate FAILED; `ai_runs/2026-12-08_close_gaps_21` |
+| 84 | 2026-12-08 22:25 | 0bbc39d | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-08_220509_close_gaps: 2 gap groups, 2 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-08_close_gaps_22` |
+| 85 | 2026-12-08 23:40 | 0bbc39d | gap mutants run against the new checkers (scratch) | scratch run 2026-12-08_220509_close_gaps: killed pmic_top.428.AIM.358, pmic_top.429.AIM.65, pmic_top.430.AIM.49, pmic_top.431.AIM.74; still alive pmic_top.421.AIM.261, pmic_top.421.AIM.339, pmic_top.421.AIM.8, pmic_top.421.AIM.93, pmic_top.429.AIM.293, pmic_top.430.AIM.366 |
+| 86 | 2026-12-08 23:40 | 0bbc39d + | designer promoted the new checkers | scratch run 2026-12-08_220509_close_gaps: tb/top/pmic_top/test_pmic_top.py |
+| 87 | 2026-12-09 00:09 | 0bbc39d + | gap mutants run against the new checkers (scratch) | scratch run 2026-12-08_220509_close_gaps: killed pmic_top.428.AIM.358, pmic_top.429.AIM.65, pmic_top.430.AIM.49, pmic_top.431.AIM.74; still alive pmic_top.421.AIM.261, pmic_top.421.AIM.339, pmic_top.421.AIM.8, pmic_top.421.AIM.93, pmic_top.429.AIM.293, pmic_top.430.AIM.366 |
+| 88 | 2026-12-09 00:09 | 0bbc39d + | designer promoted the new checkers | scratch run 2026-12-08_220509_close_gaps: tb/top/pmic_top/test_pmic_top.py |
+| 89 | 2026-12-09 01:09 | 0bbc39d + | mutation run - ids pmic_top.428.AIM.358,pmic_top.429.AIM.65,pmic_top.430.AIM.49,pmic_top.431.AIM.74 | 4 mutants: 4 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -1009,7 +988,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 46 | 2 | missing_case | Supervisor's soft-start overcurrent input is wired to the RUN window trip, so the S_SS -> S_HICCUP exit is driven by a trip that fault_arbiter only raises in S_RUN | killed | 1 testbench checks |
 | 47 | 2 | missing_case | fault_cause's soft-start overcurrent cause is fed from the RUN window trip, so an overcurrent hiccup out of S_SS is not logged | survived |  |
 | 48 | 2 | wrong_event | soft_start holds its ramped ceiling while PGOOD is asserted instead of while the supervisor is in S_RUN, so 'running' is taken to mean 'rail qualified good' | killed | 19 testbench checks |
-| 49 | 2 | field | fault_cause logs the undebounced synchronised UVLO flag instead of the debounced copy the supervisor acts on | survived |  |
+| 49 | 2 | field | fault_cause logs the undebounced synchronised UVLO flag instead of the debounced copy the supervisor acts on | killed | fault_log_ignores_undebounced_flags |
 | 50 | 2 | wrong_event | strike_counter counts a strike on every gate-driver shutdown (En falling, or low at reset) instead of on each entry into S_HICCUP | killed | 33 testbench checks |
 | 51 | 3 | wrong_event | fault_cause logs the overcurrent cause from the live synchronised CP comparator instead of fault_arbiter's RUN window trip, so a single valley-current excursion counts as an overcurrent fault | survived |  |
 | 52 | 3 | wrong_event | strike_counter breaks its clean-run streak on any CP comparator assertion instead of on the window trip, so 'fault-free' is taken to mean no overcurrent cycle at all | survived |  |
@@ -1025,7 +1004,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 62 | 4 | field | reg_file's strike-level status is fed the configured strike limit max_strikes instead of the accumulated strike_level | killed | 3 testbench checks |
 | 63 | 4 | other | reg_file's UVLO status bit reports the undebounced synchronised UVLO flag instead of the debounced copy the supervisor acts on | survived |  |
 | 64 | 4 | other | reg_file's enable-switch status bit is fed the undebounced synchronised switch instead of the debounced level that gates the supervisor | killed | status_switch_follows_debounced_level |
-| 65 | 4 | other | fault_cause logs over-temperature from the undebounced synchronised OTP flag instead of the debounced copy the supervisor acts on | survived |  |
+| 65 | 4 | other | fault_cause logs over-temperature from the undebounced synchronised OTP flag instead of the debounced copy the supervisor acts on | killed | fault_log_ignores_undebounced_flags |
 | 66 | 4 | other | fault_LED's over-temperature indication is fed the undebounced synchronised OTP flag instead of the debounced one | killed | 3 testbench checks |
 | 67 | 4 | missing_case | fault_LED's latch indication takes the CPLD's own trip latch_out instead of the SCR read-back, so an external (OVP) latch trip is not shown | killed | 2 testbench checks |
 | 68 | 4 | missing_case | fault_LED's latch_assert input is fed the debounced SCR read-back instead of strike_counter's latch_out, so the CPLD's own strike latch is not shown until the SCR read-back follows | survived |  |
@@ -1034,7 +1013,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 71 | 4 | other | Supervisor leaves soft start only when the ramp is done and the output comparator also reports the rail in window, as if 'soft start finished' meant 'output is up' | killed | 1 testbench checks |
 | 72 | 4 | wrong_event | fault_cause's capture gate takes the qualified PGOOD as 'running' instead of run_active, so a fault in S_RUN before PGOOD has qualified, or during a rail dip, is not logged | killed | 5 testbench checks |
 | 73 | 4 | field | reg_file's live TIME registers are fed fault_cause's episode-start snapshot fault_time instead of the free-running timestamp_ms | killed | 13 testbench checks |
-| 74 | 4 | missing_case | fault_cause infers OVP from the synchronised but undebounced SCR read-back instead of the debounced copy the supervisor and LEDs act on | survived |  |
+| 74 | 4 | missing_case | fault_cause infers OVP from the synchronised but undebounced SCR read-back instead of the debounced copy the supervisor and LEDs act on | killed | fault_log_ignores_undebounced_flags |
 | 75 | 4 | reset_init | OTP debouncer is given the enable's fail-safe-low reset value, so over-temperature reads clear out of reset while its synchroniser resets high | killed | 1 testbench checks |
 | 76 | 4 | boundary | The enable-switch debounce time is converted with ms_to_sw_cycles instead of ms_to_clks, so the debouncer, which counts clk ticks, gets 9000 clocks (180 us) instead of 20 ms | killed | 33 testbench checks |
 | 77 | 5 | missing_case | reg_file's SCR latch status bit takes the synchronised but undebounced latch_stat instead of the debounced copy the supervisor acts on | killed | status_latch_follows_debounced_readback |
@@ -1318,7 +1297,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 355 | 28 | boundary | The host-written ramp step length is capped at the default, so the soft start can be sped up but never slowed | survived |  |
 | 356 | 29 | reset_init | fault_arbiter is held in reset while the host CONTROL enable is clear, so its window counts and CP history restart on every host disable. | survived |  |
 | 357 | 29 | other | pwm_mask only sees the modulator PWM while the host CONTROL enable is set, adding a logic shutdown on the gate PWM for a host disable. | survived |  |
-| 358 | 29 | reset_init | fault_cause is held in reset while the debounced enable switch is off, as if switching the board off ended the fault episode | survived |  |
+| 358 | 29 | reset_init | fault_cause is held in reset while the debounced enable switch is off, as if switching the board off ended the fault episode | killed | fault_log_survives_switch_off_and_writes |
 | 359 | 29 | reset_init | strike_counter is cleared by a fresh enable-switch press, as if re-pressing the switch earned a new set of strikes | killed | persistent_overcurrent_latches |
 | 360 | 29 | reset_init | reg_file is reset whenever the supervisor is in the hiccup cool-down, as if a hiccup restored the host configuration defaults | killed | 30 testbench checks |
 | 361 | 29 | missing_case | fault_LED's running input also counts soft start, so the green LED is lit during the ramp as well as in S_RUN | survived |  |
@@ -1776,16 +1755,16 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `pmic_top.428.AIM.275` | fault_cause is held in reset while debounced UVLO is asserted, as if an input collapse invalidated the fault log | 30:killed | 2 testbench checks |
 | `pmic_top.428.AIM.284` | fault_cause is held in reset while debounced over-temperature is asserted, as if a thermal shutdown invalidated the log | 30:killed | 3 testbench checks |
 | `pmic_top.428.AIM.307` | fault_cause's record and episode time are cleared whenever the host CONTROL enable is clear | 30:killed | 1 testbench checks |
-| `pmic_top.428.AIM.358` | fault_cause is held in reset while the debounced enable switch is off, as if switching the board off ended the fault episode | 30:survived 69:survived |  |
+| `pmic_top.428.AIM.358` | fault_cause is held in reset while the debounced enable switch is off, as if switching the board off ended the fault episode | 30:survived 69:survived 89:killed | fault_log_survives_switch_off_and_writes |
 | `pmic_top.429.AIM.133` | fault_cause's over-temperature input is qualified by the gate-driver enable, meant as 'only faults that interrupted switching', but the supervisor drops En combinationally on OTP itself | 30:killed | 2 testbench checks |
 | `pmic_top.429.AIM.293` | fault_cause records over-temperature only when UVLO is not also asserted, as if UVLO outranked OTP in the fault log | 30:survived 69:survived |  |
-| `pmic_top.429.AIM.65` | fault_cause logs over-temperature from the undebounced synchronised OTP flag instead of the debounced copy the supervisor acts on | 30:survived 69:survived |  |
+| `pmic_top.429.AIM.65` | fault_cause logs over-temperature from the undebounced synchronised OTP flag instead of the debounced copy the supervisor acts on | 30:survived 69:survived 89:killed | fault_log_ignores_undebounced_flags |
 | `pmic_top.429.ICS.1` | u_fault_cause: .otp_state and .uvlo_state swapped | 30:killed | 4 testbench checks |
 | `pmic_top.430.AIM.366` | fault_cause records UVLO only when over-temperature is not also asserted, as if OTP outranked UVLO in the fault log | 30:survived 69:survived |  |
-| `pmic_top.430.AIM.49` | fault_cause logs the undebounced synchronised UVLO flag instead of the debounced copy the supervisor acts on | 30:survived 69:survived |  |
+| `pmic_top.430.AIM.49` | fault_cause logs the undebounced synchronised UVLO flag instead of the debounced copy the supervisor acts on | 30:survived 69:survived 89:killed | fault_log_ignores_undebounced_flags |
 | `pmic_top.430.ICS.1` | u_fault_cause: .uvlo_state and .latch_state swapped | 30:killed | 3 testbench checks |
 | `pmic_top.431.AIM.7` | fault_cause's SCR read-back input is wired to the CPLD's own trip latch_out, so it can no longer tell an external latch from a strike latch | 30:killed | 1 testbench checks |
-| `pmic_top.431.AIM.74` | fault_cause infers OVP from the synchronised but undebounced SCR read-back instead of the debounced copy the supervisor and LEDs act on | 30:survived 69:survived |  |
+| `pmic_top.431.AIM.74` | fault_cause infers OVP from the synchronised but undebounced SCR read-back instead of the debounced copy the supervisor and LEDs act on | 30:survived 69:survived 89:killed | fault_log_ignores_undebounced_flags |
 | `pmic_top.431.ICS.1` | u_fault_cause: .latch_state and .latch_assert swapped | 30:killed | 1 testbench checks |
 | `pmic_top.432.AIM.38` | fault_cause's latch_assert input is fed from the debounced SCR read-back instead of the CPLD's own trip latch_out, so the OVP inference (latch set with latch_assert clear) can never be true | 30:killed | 1 testbench checks |
 | `pmic_top.432.ICS.1` | u_fault_cause: .latch_assert and .window_trip swapped | 30:killed | 3 testbench checks |
