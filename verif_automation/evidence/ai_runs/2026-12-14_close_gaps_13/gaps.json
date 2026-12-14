@@ -1,0 +1,66 @@
+[
+ {
+  "group": 1,
+  "missing": "synchroniser and filter reset values untested: reset is applied and released with every input at its idle level; needs a reset released with Osc_in, CP_trig, OTP_trig, UVLO_trig, latch_stat, SCK, CS_n and MOSI each in its opposite state, checking the first clocks after release",
+  "decision_run": 39,
+  "mutants": [
+   {
+    "id": "pmic_top.97.CST.1",
+    "operator": "CST",
+    "description": "u_cp_sync parameter RESET_VALUE: 1'b1 -> 1'b0"
+   },
+   {
+    "id": "pmic_top.165.CST.1",
+    "operator": "CST",
+    "description": "u_mosi_filt parameter RESET_VALUE: 1'b0 -> 1'b1"
+   }
+  ]
+ },
+ {
+  "group": 2,
+  "missing": "ramp and gate path untested for: ramp steps against the modulator edges to the clock, MAX_ON written as 0 or changed in S_RUN, cycles_per_step above the default, PWM_out latency to the clock, and PWM_out with CP, the latch, a window trip or a host disable while En is still high",
+  "decision_run": 55,
+  "mutants": [
+   {
+    "id": "pmic_top.321.AIM.95",
+    "operator": "AIM",
+    "description": "soft_start counts ramp cycles and widens the ceiling at the PWM turn-on edge instead of after each pulse has ended, so each step lands as a pulse starts"
+   },
+   {
+    "id": "pmic_top.325.AIM.350",
+    "operator": "AIM",
+    "description": "A host-written MAX_ON limit of zero falls back to the 75% default ceiling at soft_start"
+   },
+   {
+    "id": "pmic_top.326.AIM.355",
+    "operator": "AIM",
+    "description": "The host-written ramp step length is capped at the default, so the soft start can be sped up but never slowed"
+   },
+   {
+    "id": "pmic_top.331.AIM.310",
+    "operator": "AIM",
+    "description": "pwm_mask is held in reset while the host CONTROL enable is clear, so its masking state restarts at each host re-enable"
+   },
+   {
+    "id": "pmic_top.332.AIM.162",
+    "operator": "AIM",
+    "description": "The valley-current comparator is mistaken for a peak current limit, so pwm_mask's PWM is cut on any clock where CP_trig is high, a cycle-by-cycle limit the design does not have"
+   },
+   {
+    "id": "pmic_top.332.AIM.326",
+    "operator": "AIM",
+    "description": "pwm_mask's modulator input is cut while the CPLD's strike latch is set, as if a latched-off board should also stop the gate PWM in logic"
+   },
+   {
+    "id": "pmic_top.332.AIM.336",
+    "operator": "AIM",
+    "description": "pwm_mask's modulator input is cut while either overcurrent window trip is asserted, a cycle-by-cycle gate cut the design leaves to En."
+   },
+   {
+    "id": "pmic_top.332.AIM.357",
+    "operator": "AIM",
+    "description": "pwm_mask only sees the modulator PWM while the host CONTROL enable is set, adding a logic shutdown on the gate PWM for a host disable."
+   }
+  ]
+ }
+]

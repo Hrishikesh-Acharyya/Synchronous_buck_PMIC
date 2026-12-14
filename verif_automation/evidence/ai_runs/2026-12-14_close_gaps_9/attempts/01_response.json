@@ -1,0 +1,22 @@
+{
+ "written_by": "Claude cloud session (Claude Code in Anthropic's cloud), acting as the close_gaps agent for batch A (batch 6 of the pmic_top closure): claude -p could not be run in that container. It was given the same prompt (attempts/01_prompt.txt) and the same agent/ folder, read no RTL and no mutant code, and - unlike claude -p - could run its own new tests on the real RTL before this gate.",
+ "structured_output": {
+  "groups": [
+   {
+    "group": 1,
+    "outcome": "stimulus_added",
+    "checks": [
+     "a_telemetry_counters_off_and_soft_start",
+     "a_telemetry_counters_in_hiccup",
+     "a_telemetry_counters_disabled_latched_capped",
+     "a_telemetry_fcount_ss_held_in_run"
+    ],
+    "approach": "Stimulus: four cocotb tests appended under the AI-written header (batch A block). DUTY_COUNT (0x13) and PREV_PERIOD (0x14) are read over SPI in S_OFF straight after reset, in S_SS (40 ms ramp, gate still cut), in S_HICCUP (5 ms hiccup base, 10 ms cool-down, STATUS confirms S_HICCUP), after a keyed host disable, latched after a persistent overcurrent, and in S_RUN with a 100-clock modulator pulse cut to 84 at the gate. Before each read the modulator on-time is moved (37, 66 or 100 clocks), and the readings are compared exactly with the modulator's own on-time and 111-clock period (both registers read one below the clocks counted). FCOUNT_SS (0x16) is read in S_RUN after a soft start with 13 of every 16 cycles faulted (TRIP_RUN raised to 16): every 32-cycle window holds 26, so it must read 26, and 26 again 5 ms later. Kills: S_OFF/host-disabled/hiccup/latched reads catch pwm_stats held in reset or unfed outside switching (420.AIM.247/282/306/341, 421.AIM.108/339) and the En- or S_RUN-gated register views (393.AIM.368, 394.AIM.362); the S_SS and above-ceiling reads catch the PWM_out feed (421.AIM.8); 37 vs the inverted 74 catches 421.AIM.93; the S_RUN read of FCOUNT_SS catches 396.AIM.193. All four pass on the real RTL. 421.AIM.261 (raw Osc_in instead of the synchronised PWM) is not reached: see stimulus_needed.",
+    "stimulus_needed": "pmic_top.421.AIM.261 only: the harness drives Osc_in on the clock grid, so the raw pin and the synchronised PWM have the same widths and period and differ only by the synchroniser's two-clock latency, which DUTY_COUNT/PREV_PERIOD over SPI do not show without encoding the SPI capture clock. Closing it needs either a harness knob that moves Osc_in edges off the clock grid or a sub-clock glitch the synchroniser must remove (pmic_top_harness.sv is read-only here), or a bound check that pwm_stats' input is the synchronised modulator net (a pwm_stats_sva port, outside this test file)."
+   }
+  ],
+  "edits_to_existing": [],
+  "pkg_request": "",
+  "note": "host_if_constants names no DUTY_COUNT, PREV_PERIOD or FCOUNT_SS address: the earlier AI tests counters_readable_in_every_state and counters_in_off_and_soft_start look them up by name (counter_address) and silently skip every counter check, and counters_readable_in_every_state's FCOUNT_SS != 0 check never runs (it would fail after a fault-free soft start, where FCOUNT_SS reads 0). The new tests fix the addresses (0x13, 0x14, 0x16), located by reading the register map over SPI in the trials; the designer may want to add named constants to host_if_constants and confirm the map. Both counters read one below the clocks counted (50-clock pulse reads 49, the 111-clock period 110); the tests use that encoding explicitly - please confirm it is intended. FTIME has no mutant in this batch; it is read by the existing fault_time_is_episode_start. [Coordinator: outcome word(s) [(1, 'closed')] were not in the schema's list and were changed to stimulus_added, which is what the group's tests are.]"
+ }
+}

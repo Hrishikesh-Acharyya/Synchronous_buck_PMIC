@@ -1,0 +1,76 @@
+[
+ {
+  "group": 1,
+  "missing": "top-level supervisor handshakes are not checked to the clock (S_SS to S_RUN on SS_done, S_RUN to S_HICCUP on the window trip), and no soft-start overcurrent is applied on a retry ramp, on the clock the ramp completes, or with CP high at the end of the ramp; nor is latch_stat checked to follow the SCR alone",
+  "decision_run": 51,
+  "mutants": [
+   {
+    "id": "pmic_top.263.AIM.223",
+    "operator": "AIM",
+    "description": "soft_start's SS_done handshake is registered once more at the top level before the supervisor, so the end of the ramp is acted on one clock late"
+   },
+   {
+    "id": "pmic_top.263.AIM.224",
+    "operator": "AIM",
+    "description": "fault_arbiter's RUN window trip is retimed through a flop before the supervisor to break the counter-compare path, so the S_RUN to S_HICCUP exit lands one clock after the trip"
+   },
+   {
+    "id": "pmic_top.264.AIM.178",
+    "operator": "AIM",
+    "description": "The supervisor holds in S_SS after the ramp is done until the live valley-current comparator is clear, treating 'do not hand over to RUN in overcurrent' as a condition of the ramp handshake"
+   },
+   {
+    "id": "pmic_top.270.AIM.222",
+    "operator": "AIM",
+    "description": "A completed ramp outranks a soft-start overcurrent trip: window_trip_SS is masked by SS_done at the supervisor, so a same-clock trip hands over to S_RUN instead of hiccuping"
+   },
+   {
+    "id": "pmic_top.140.AIM.105",
+    "operator": "AIM",
+    "description": "The CPLD's own strike trip latch_out is ORed into the SCR read-back before debouncing, as if the read-back had to follow the CPLD's drive, so the latch read-back no longer reports only the physical SCR"
+   }
+  ]
+ },
+ {
+  "group": 2,
+  "missing": "overcurrent window untested for: CP pulses near the sampling instant (blanking, sampling edge, synchroniser), trip thresholds above the default or trip_ss below trip_run, soft-start trips on a retry ramp, FCOUNT_SS after the ramp, and a host disable mid-window",
+  "decision_run": 52,
+  "mutants": [
+   {
+    "id": "pmic_top.287.AIM.170",
+    "operator": "AIM",
+    "description": "fault_arbiter's valley-sample lookback BLANK_CLKS is sized from the LM5106 turn-on shrinkage (7 clocks, 140 ns), as if the blanking had to cover the gate driver's delay, instead of the module's 5-clock (100 ns) default"
+   },
+   {
+    "id": "pmic_top.288.AIM.356",
+    "operator": "AIM",
+    "description": "fault_arbiter is held in reset while the host CONTROL enable is clear, so its window counts and CP history restart on every host disable."
+   },
+   {
+    "id": "pmic_top.289.AIM.354",
+    "operator": "AIM",
+    "description": "The host-written RUN trip threshold is capped at the default, so it can be lowered but never raised"
+   },
+   {
+    "id": "pmic_top.290.AIM.181",
+    "operator": "AIM",
+    "description": "fault_arbiter's soft-start trip threshold is floored at the RUN threshold, enforcing the package note that S_SS is 'more tolerant', so a legal host write of trip_ss below trip_run is overridden"
+   },
+   {
+    "id": "pmic_top.293.AIM.89",
+    "operator": "AIM",
+    "description": "fault_arbiter's valley-sample cycle boundary is taken from the masked, registered gate PWM_out instead of the synchronised modulator PWM, so each per-cycle CP sample lands one clock after the modulator's turn-on edge"
+   },
+   {
+    "id": "pmic_top.294.AIM.60",
+    "operator": "AIM",
+    "description": "fault_arbiter's current flag is wired to the raw CP_trig pin instead of its synchronised copy, while its cycle boundary still comes from the synchronised PWM"
+   },
+   {
+    "id": "pmic_top.295.AIM.177",
+    "operator": "AIM",
+    "description": "fault_arbiter's soft-start scope is limited to the unfinished ramp (S_SS and not SS_done), so on the last S_SS clock it sees neither state active and clears both windows and the CP history"
+   }
+  ]
+ }
+]

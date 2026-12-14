@@ -1,0 +1,69 @@
+[
+ {
+  "group": 1,
+  "missing": "strike accounting untested for: the clean-run clear to the cycle, strikes kept across a switch off, host disable or switch press, a window trip lasting several clocks, the SCR read-back rising at hiccup entry, a PGOOD dip during the clean run, the clean-run cycle edge, and latch_out timing to the clock",
+  "decision_run": 54,
+  "mutants": [
+   {
+    "id": "pmic_top.307.AIM.211",
+    "operator": "AIM",
+    "description": "latch_out is retimed through an extra output flop 'because it drives the SCR gate', though the header says it is driven straight from strike_counter's latch_assert"
+   },
+   {
+    "id": "pmic_top.311.AIM.142",
+    "operator": "AIM",
+    "description": "strike_counter is handed the clean-run target minus one, taking the counter to count from zero to target-1, although it clears strikes when clean_counter equals the target itself"
+   },
+   {
+    "id": "pmic_top.311.AIM.263",
+    "operator": "AIM",
+    "description": "strike_counter is handed the clean-run target plus one, so the clean-run streak needs one more cycle than the host configured"
+   },
+   {
+    "id": "pmic_top.312.AIM.258",
+    "operator": "AIM",
+    "description": "strike_counter's clean-run cycle counter is fed the raw asynchronous Osc_in pin instead of the synchronised modulator PWM."
+   },
+   {
+    "id": "pmic_top.312.AIM.96",
+    "operator": "AIM",
+    "description": "strike_counter takes its clean-run cycle boundary from the masked, registered gate PWM_out instead of the synchronised modulator PWM"
+   },
+   {
+    "id": "pmic_top.312.AIM.250",
+    "operator": "AIM",
+    "description": "strike_counter is given the inverted modulator PWM, so its clean-run cycles are counted at the high-side turn-on edge instead of at the end of each pulse."
+   },
+   {
+    "id": "pmic_top.313.AIM.277",
+    "operator": "AIM",
+    "description": "strike_counter does not count a strike on a hiccup entry while the SCR already reads latched"
+   },
+   {
+    "id": "pmic_top.313.AIM.328",
+    "operator": "AIM",
+    "description": "strike_counter's hiccup event also includes the hiccup_done pulse from the timer, so a strike is taken on entering the cool-down and again when it finishes"
+   },
+   {
+    "id": "pmic_top.315.AIM.200",
+    "operator": "AIM",
+    "description": "strike_counter's clean-run streak is also broken whenever the output comparator reports the rail out of window, so 'fault-free running' is taken to need the rail in regulation as well as no overcurrent window trip."
+   },
+   {
+    "id": "pmic_top.315.AIM.268",
+    "operator": "AIM",
+    "description": "strike_counter's clean-run streak is broken by the soft-start window trip instead of the RUN window trip"
+   },
+   {
+    "id": "pmic_top.315.AIM.325",
+    "operator": "AIM",
+    "description": "strike_counter's clean-run streak is broken by either overcurrent window trip, not only the RUN window trip"
+   },
+   {
+    "id": "pmic_top.315.AIM.52",
+    "operator": "AIM",
+    "description": "strike_counter breaks its clean-run streak on any CP comparator assertion instead of on the window trip, so 'fault-free' is taken to mean no overcurrent cycle at all"
+   }
+  ]
+ }
+]

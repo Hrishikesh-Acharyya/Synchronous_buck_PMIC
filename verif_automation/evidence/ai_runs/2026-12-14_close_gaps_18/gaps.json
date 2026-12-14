@@ -1,0 +1,71 @@
+[
+ {
+  "group": 1,
+  "missing": "LED pins not checked at pmic_top: the strike blink period, Green_LED in soft start, Red_LED1 blinking during the hiccup and retry, Red_LED1 before the SCR read-back follows latch_out, and pgood_LED against PGOOD outside S_RUN are untested",
+  "decision_run": 49,
+  "mutants": [
+   {
+    "id": "pmic_top.491.AIM.135",
+    "operator": "AIM",
+    "description": "The Red_LED1 strike blink half-period is sized in switching cycles (ms_to_sw_cycles(125)), to match the clean-run window it was chosen against. But fault_LED's blink counter counts clk ticks, so it gets 56250 clocks (about 1.1 ms) instead of 125 ms."
+   },
+   {
+    "id": "pmic_top.496.AIM.68",
+    "operator": "AIM",
+    "description": "fault_LED's latch_assert input is fed the debounced SCR read-back instead of strike_counter's latch_out, so the CPLD's own strike latch is not shown until the SCR read-back follows"
+   },
+   {
+    "id": "pmic_top.497.AIM.164",
+    "operator": "AIM",
+    "description": "fault_LED shows outstanding strikes only while the supervisor is in S_RUN, taking 'blink through the clean-run window' to mean only that, so Red_LED1 does not blink during the hiccup cool-down or the soft-start retry"
+   },
+   {
+    "id": "pmic_top.499.AIM.361",
+    "operator": "AIM",
+    "description": "fault_LED's running input also counts soft start, so the green LED is lit during the ramp as well as in S_RUN"
+   }
+  ]
+ },
+ {
+  "group": 2,
+  "missing": "the switch press restoring a host-disabled enable is never exercised: no test presses or releases the switch while CONTROL.enable is clear and checks spi_enable and En, collides a press with a host disable, or presses during a fault, a latch, S_SS or S_HICCUP",
+  "decision_run": 50,
+  "mutants": [
+   {
+    "id": "pmic_top.248.AIM.161",
+    "operator": "AIM",
+    "description": "The switch-press pulse en_switch_rise is registered, so it reaches reg_file one clock after the debounced switch rises instead of on the same clock"
+   },
+   {
+    "id": "pmic_top.254.AIM.15",
+    "operator": "AIM",
+    "description": "Switch-press edge detector compares the delayed debounced copy with the synchronised but undebounced switch"
+   },
+   {
+    "id": "pmic_top.254.AIM.187",
+    "operator": "AIM",
+    "description": "The switch-press pulse is suppressed while the host enable is still set, as if it were only needed to lift a veto already in place. reg_file's rule that the physical switch wins a same-clock collision with a host disable is lost."
+   },
+   {
+    "id": "pmic_top.267.AIM.182",
+    "operator": "AIM",
+    "description": "The supervisor's host enable is ORed with the switch-press pulse at the top level, so a fresh press overrides a host disable on the press clock itself. reg_file already restores spi_enable on the next clock, so the override lands a clock early."
+   },
+   {
+    "id": "pmic_top.388.AIM.194",
+    "operator": "AIM",
+    "description": "The switch-press pulse that restores the host enable is ignored while a debounced OTP or UVLO is live, as if a press should only re-enable a board that is able to start."
+   },
+   {
+    "id": "pmic_top.388.AIM.342",
+    "operator": "AIM",
+    "description": "The switch-press pulse that restores the host enable only reaches reg_file while the supervisor is in S_OFF"
+   },
+   {
+    "id": "pmic_top.388.AIM.369",
+    "operator": "AIM",
+    "description": "The switch-press pulse that restores the host enable is ignored while the SCR latch read-back is set, as if a press could not re-enable a latched board"
+   }
+  ]
+ }
+]

@@ -1789,6 +1789,406 @@
    "baseline": {
     "tb_top_cocotb": 1989.4900357723236
    }
+  },
+  {
+   "n": 96,
+   "kind": "closure",
+   "date": "2026-12-14",
+   "time": "14:22",
+   "commit": "d93f4f4",
+   "uncommitted": false,
+   "scratch_run": "2026-12-14_142241_close_gaps",
+   "groups": 1,
+   "models": [
+    "not reported: Claude cloud session"
+   ],
+   "written": 1,
+   "needs_stimulus": 0,
+   "gate_passed": false,
+   "problems": [
+    "1. wrote a path that is not allowed: out/tb_additions/test_pmic_top.py"
+   ],
+   "run_record": "ai_runs/2026-12-14_close_gaps"
+  },
+  {
+   "n": 97,
+   "kind": "closure",
+   "date": "2026-12-14",
+   "time": "14:22",
+   "commit": "d93f4f4",
+   "uncommitted": false,
+   "scratch_run": "2026-12-14_142243_close_gaps",
+   "groups": 1,
+   "models": [
+    "not reported: Claude cloud session"
+   ],
+   "written": 1,
+   "needs_stimulus": 0,
+   "gate_passed": false,
+   "problems": [
+    "1. wrote a path that is not allowed: out/tb_additions/test_pmic_top.py"
+   ],
+   "run_record": "ai_runs/2026-12-14_close_gaps_2"
+  },
+  {
+   "n": 98,
+   "kind": "closure",
+   "date": "2026-12-14",
+   "time": "14:22",
+   "commit": "d93f4f4",
+   "uncommitted": false,
+   "scratch_run": "2026-12-14_142245_close_gaps",
+   "groups": 2,
+   "models": [
+    "not reported: Claude cloud session"
+   ],
+   "written": 2,
+   "needs_stimulus": 0,
+   "gate_passed": false,
+   "problems": [
+    "1. wrote a path that is not allowed: out/tb_additions/test_pmic_top.py"
+   ],
+   "run_record": "ai_runs/2026-12-14_close_gaps_3"
+  },
+  {
+   "n": 99,
+   "kind": "closure",
+   "date": "2026-12-14",
+   "time": "14:22",
+   "commit": "d93f4f4",
+   "uncommitted": false,
+   "scratch_run": "2026-12-14_142247_close_gaps",
+   "groups": 2,
+   "models": [
+    "not reported: Claude cloud session"
+   ],
+   "written": 2,
+   "needs_stimulus": 0,
+   "gate_passed": false,
+   "problems": [
+    "1. wrote a path that is not allowed: out/tb_additions/test_pmic_top.py"
+   ],
+   "run_record": "ai_runs/2026-12-14_close_gaps_4"
+  },
+  {
+   "n": 100,
+   "kind": "closure",
+   "date": "2026-12-14",
+   "time": "14:22",
+   "commit": "d93f4f4",
+   "uncommitted": false,
+   "scratch_run": "2026-12-14_142249_close_gaps",
+   "groups": 2,
+   "models": [
+    "not reported: Claude cloud session"
+   ],
+   "written": 1,
+   "needs_stimulus": 0,
+   "gate_passed": false,
+   "problems": [
+    "1. wrote a path that is not allowed: out/tb_additions/test_pmic_top.py"
+   ],
+   "run_record": "ai_runs/2026-12-14_close_gaps_5"
+  },
+  {
+   "n": 101,
+   "kind": "closure",
+   "date": "2026-12-14",
+   "time": "14:22",
+   "commit": "d93f4f4",
+   "uncommitted": false,
+   "scratch_run": "2026-12-14_142253_close_gaps",
+   "groups": 2,
+   "models": [
+    "not reported: Claude cloud session"
+   ],
+   "written": 2,
+   "needs_stimulus": 0,
+   "gate_passed": false,
+   "problems": [
+    "1. wrote a path that is not allowed: out/tb_additions/test_pmic_top.py"
+   ],
+   "run_record": "ai_runs/2026-12-14_close_gaps_6"
+  },
+  {
+   "n": 102,
+   "kind": "closure",
+   "date": "2026-12-14",
+   "time": "14:22",
+   "commit": "d93f4f4",
+   "uncommitted": false,
+   "scratch_run": "2026-12-14_142257_close_gaps",
+   "groups": 2,
+   "models": [
+    "not reported: Claude cloud session"
+   ],
+   "written": 2,
+   "needs_stimulus": 0,
+   "gate_passed": false,
+   "problems": [
+    "1. wrote a path that is not allowed: out/tb_additions/test_pmic_top.py"
+   ],
+   "run_record": "ai_runs/2026-12-14_close_gaps_7"
+  },
+  {
+   "n": 103,
+   "kind": "closure",
+   "date": "2026-12-14",
+   "time": "14:23",
+   "commit": "d93f4f4",
+   "uncommitted": false,
+   "scratch_run": "2026-12-14_142301_close_gaps",
+   "groups": 3,
+   "models": [
+    "not reported: Claude cloud session"
+   ],
+   "written": 1,
+   "needs_stimulus": 1,
+   "gate_passed": false,
+   "problems": [
+    "1. wrote a path that is not allowed: out/tb_additions/test_pmic_top.py"
+   ],
+   "run_record": "ai_runs/2026-12-14_close_gaps_8"
+  },
+  {
+   "n": 104,
+   "kind": "closure",
+   "date": "2026-12-14",
+   "time": "14:49",
+   "commit": "d93f4f4",
+   "uncommitted": false,
+   "scratch_run": "2026-12-14_142321_close_gaps",
+   "groups": 1,
+   "models": [
+    "not reported: Claude cloud session"
+   ],
+   "written": 1,
+   "needs_stimulus": 0,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-14_close_gaps_9"
+  },
+  {
+   "n": 105,
+   "kind": "closure",
+   "date": "2026-12-14",
+   "time": "14:51",
+   "commit": "d93f4f4",
+   "uncommitted": false,
+   "scratch_run": "2026-12-14_142327_close_gaps",
+   "groups": 2,
+   "models": [
+    "not reported: Claude cloud session"
+   ],
+   "written": 2,
+   "needs_stimulus": 0,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-14_close_gaps_10"
+  },
+  {
+   "n": 106,
+   "kind": "closure",
+   "date": "2026-12-14",
+   "time": "14:52",
+   "commit": "d93f4f4",
+   "uncommitted": false,
+   "scratch_run": "2026-12-14_142330_close_gaps",
+   "groups": 2,
+   "models": [
+    "not reported: Claude cloud session"
+   ],
+   "written": 2,
+   "needs_stimulus": 0,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-14_close_gaps_11"
+  },
+  {
+   "n": 107,
+   "kind": "closure",
+   "date": "2026-12-14",
+   "time": "14:52",
+   "commit": "d93f4f4",
+   "uncommitted": false,
+   "scratch_run": "2026-12-14_142324_close_gaps",
+   "groups": 1,
+   "models": [
+    "not reported: Claude cloud session"
+   ],
+   "written": 1,
+   "needs_stimulus": 0,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-14_close_gaps_12"
+  },
+  {
+   "n": 108,
+   "kind": "closure",
+   "date": "2026-12-14",
+   "time": "14:52",
+   "commit": "d93f4f4",
+   "uncommitted": false,
+   "scratch_run": "2026-12-14_145256_close_gaps",
+   "groups": 2,
+   "models": [
+    "not reported: Claude cloud session"
+   ],
+   "written": 1,
+   "needs_stimulus": 0,
+   "gate_passed": false,
+   "problems": [
+    "3. out/tb_additions/test_pmic_top.py line 2261: `_e_clocks` has no docstring with a `Purpose:` block, as every function in the file has"
+   ],
+   "run_record": "ai_runs/2026-12-14_close_gaps_13"
+  },
+  {
+   "n": 109,
+   "kind": "closure",
+   "date": "2026-12-14",
+   "time": "14:52",
+   "commit": "d93f4f4",
+   "uncommitted": false,
+   "scratch_run": "2026-12-14_145259_close_gaps",
+   "groups": 2,
+   "models": [
+    "not reported: Claude cloud session"
+   ],
+   "written": 2,
+   "needs_stimulus": 0,
+   "gate_passed": false,
+   "problems": [
+    "3. out/tb_additions/test_pmic_top.py line 2259: `_f_now_ns` has no docstring with a `Purpose:` block, as every function in the file has"
+   ],
+   "run_record": "ai_runs/2026-12-14_close_gaps_14"
+  },
+  {
+   "n": 110,
+   "kind": "closure",
+   "date": "2026-12-14",
+   "time": "15:19",
+   "commit": "d93f4f4",
+   "uncommitted": false,
+   "scratch_run": "2026-12-14_145302_close_gaps",
+   "groups": 2,
+   "models": [
+    "not reported: Claude cloud session"
+   ],
+   "written": 2,
+   "needs_stimulus": 0,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-14_close_gaps_15"
+  },
+  {
+   "n": 111,
+   "kind": "closure",
+   "date": "2026-12-14",
+   "time": "15:20",
+   "commit": "d93f4f4",
+   "uncommitted": false,
+   "scratch_run": "2026-12-14_145305_close_gaps",
+   "groups": 3,
+   "models": [
+    "not reported: Claude cloud session"
+   ],
+   "written": 1,
+   "needs_stimulus": 1,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-14_close_gaps_16"
+  },
+  {
+   "n": 112,
+   "kind": "closure",
+   "date": "2026-12-14",
+   "time": "15:40",
+   "commit": "d93f4f4",
+   "uncommitted": false,
+   "scratch_run": "2026-12-14_150711_close_gaps",
+   "groups": 2,
+   "models": [
+    "not reported: Claude cloud session"
+   ],
+   "written": 1,
+   "needs_stimulus": 0,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-14_close_gaps_17"
+  },
+  {
+   "n": 113,
+   "kind": "closure",
+   "date": "2026-12-14",
+   "time": "15:49",
+   "commit": "d93f4f4",
+   "uncommitted": false,
+   "scratch_run": "2026-12-14_150714_close_gaps",
+   "groups": 2,
+   "models": [
+    "not reported: Claude cloud session"
+   ],
+   "written": 2,
+   "needs_stimulus": 0,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-14_close_gaps_18"
+  },
+  {
+   "n": 114,
+   "kind": "closure_mutate",
+   "date": "2026-12-14",
+   "time": "16:49",
+   "commit": "d93f4f4",
+   "uncommitted": false,
+   "scratch_run": "2026-12-14_142321_close_gaps",
+   "killed": [
+    "pmic_top.393.AIM.368",
+    "pmic_top.394.AIM.362",
+    "pmic_top.396.AIM.193",
+    "pmic_top.420.AIM.247",
+    "pmic_top.420.AIM.282",
+    "pmic_top.420.AIM.306",
+    "pmic_top.420.AIM.341",
+    "pmic_top.421.AIM.108",
+    "pmic_top.421.AIM.339",
+    "pmic_top.421.AIM.8",
+    "pmic_top.421.AIM.93"
+   ],
+   "alive": [
+    "pmic_top.421.AIM.261"
+   ]
+  },
+  {
+   "n": 115,
+   "kind": "closure_promote",
+   "date": "2026-12-14",
+   "time": "16:49",
+   "commit": "d93f4f4",
+   "uncommitted": true,
+   "scratch_run": "2026-12-14_142321_close_gaps",
+   "files": [
+    "tb/top/pmic_top/test_pmic_top.py"
+   ]
+  },
+  {
+   "n": 116,
+   "kind": "mutation",
+   "date": "2026-12-14",
+   "time": "16:55",
+   "commit": "d93f4f4",
+   "uncommitted": true,
+   "scope": "ids pmic_top.393.AIM.368,pmic_top.394.AIM.362,pmic_top.396.AIM.193,pmic_top.420.AIM.247,pmic_top.420.AIM.282,pmic_top.420.AIM.306,pmic_top.420.AIM.341,pmic_top.421.AIM.108,pmic_top.421.AIM.339,pmic_top.421.AIM.8,pmic_top.421.AIM.93",
+   "mutants": 11,
+   "counts": {
+    "killed": 11
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "TESTCASE=a_telemetry_counters_off_and_soft_start,a_telemetry_counters_in_hiccup,a_telemetry_counters_disabled_latched_capped,a_telemetry_fcount_ss_held_in_run",
+   "baseline": {
+    "tb_top_cocotb": 98.39449119567871
+   }
   }
  ],
  "mutants": {
@@ -2024,6 +2424,20 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 116,
+     "status": "killed",
+     "detail": "test a_telemetry_counters_off_and_soft_start +2",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "a_telemetry_counters_off_and_soft_start",
+       "a_telemetry_counters_in_hiccup",
+       "a_telemetry_counters_disabled_latched_capped"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -4668,6 +5082,20 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 116,
+     "status": "killed",
+     "detail": "test a_telemetry_counters_off_and_soft_start +2",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "a_telemetry_counters_off_and_soft_start",
+       "a_telemetry_counters_in_hiccup",
+       "a_telemetry_counters_disabled_latched_capped"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -5162,6 +5590,20 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 116,
+     "status": "killed",
+     "detail": "test a_telemetry_counters_off_and_soft_start +2",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "a_telemetry_counters_off_and_soft_start",
+       "a_telemetry_counters_in_hiccup",
+       "a_telemetry_counters_disabled_latched_capped"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -7683,6 +8125,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 116,
+     "status": "killed",
+     "detail": "test a_telemetry_fcount_ss_held_in_run",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "a_telemetry_fcount_ss_held_in_run"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -9458,6 +9912,20 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 116,
+     "status": "killed",
+     "detail": "test a_telemetry_counters_off_and_soft_start +2",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "a_telemetry_counters_off_and_soft_start",
+       "a_telemetry_counters_in_hiccup",
+       "a_telemetry_counters_disabled_latched_capped"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -10526,6 +10994,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 116,
+     "status": "killed",
+     "detail": "test a_telemetry_counters_disabled_latched_capped",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "a_telemetry_counters_disabled_latched_capped"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -12013,6 +12493,20 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 116,
+     "status": "killed",
+     "detail": "test a_telemetry_counters_off_and_soft_start +2",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "a_telemetry_counters_off_and_soft_start",
+       "a_telemetry_counters_in_hiccup",
+       "a_telemetry_counters_disabled_latched_capped"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -12075,6 +12569,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 116,
+     "status": "killed",
+     "detail": "test a_telemetry_counters_in_hiccup",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "a_telemetry_counters_in_hiccup"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -12807,6 +13313,20 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 116,
+     "status": "killed",
+     "detail": "test a_telemetry_counters_off_and_soft_start +2",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "a_telemetry_counters_off_and_soft_start",
+       "a_telemetry_counters_in_hiccup",
+       "a_telemetry_counters_disabled_latched_capped"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -13018,6 +13538,20 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 116,
+     "status": "killed",
+     "detail": "test a_telemetry_counters_off_and_soft_start +2",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "a_telemetry_counters_off_and_soft_start",
+       "a_telemetry_counters_in_hiccup",
+       "a_telemetry_counters_disabled_latched_capped"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -15881,6 +16415,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 116,
+     "status": "killed",
+     "detail": "test a_telemetry_counters_disabled_latched_capped",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "a_telemetry_counters_disabled_latched_capped"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [

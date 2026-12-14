@@ -1,0 +1,1 @@
+Coordinator's note: this run was refused because it was started without CLOSE_TARGET=tb_top_cocotb in the environment, so the gate took the Verilog testbench (tb/pmic_top_tb.v) as the only file the agent may write. The same files were gated again, with CLOSE_TARGET set, in the next close_gaps run of this batch.

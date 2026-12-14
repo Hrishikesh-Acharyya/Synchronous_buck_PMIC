@@ -1,0 +1,66 @@
+[
+ {
+  "group": 1,
+  "missing": "multi-byte read snapshot untested: no burst read checks that every byte, at addresses outside the TIME bank too, comes from the snapshot taken at the first data byte, with the source changing during the read",
+  "decision_run": 44,
+  "mutants": [
+   {
+    "id": "pmic_top.369.AIM.225",
+    "operator": "AIM",
+    "description": "spi_slave's combinational rd_first is registered before reg_file as an ordinary strobe, so the read snapshot is taken one clock after the first read byte has already been loaded"
+   },
+   {
+    "id": "pmic_top.378.AIM.327",
+    "operator": "AIM",
+    "description": "reg_file is told a read data byte has been transferred at the first-byte strobe as well as after each byte is clocked out, so the transfer is counted one byte early"
+   }
+  ]
+ },
+ {
+  "group": 2,
+  "missing": "STATUS and FAULT_FLAGS bits are not compared with their sources over SPI: no read during a debounce window, in S_HICCUP, after a host disable, with the switch on but En low, with CP high while stopped, or with OTP and UVLO together",
+  "decision_run": 45,
+  "mutants": [
+   {
+    "id": "pmic_top.385.AIM.139",
+    "operator": "AIM",
+    "description": "reg_file's STATUS power-good bit is fed fault_LED's registered pgood_LED copy instead of PGOOD itself, so telemetry lags the changeover by a clock"
+   },
+   {
+    "id": "pmic_top.389.AIM.104",
+    "operator": "AIM",
+    "description": "The FAULT_FLAGS current-protection status bit is masked by the gate-driver enable, on the idea that the valley comparator only means something while the stage is switching"
+   },
+   {
+    "id": "pmic_top.389.AIM.198",
+    "operator": "AIM",
+    "description": "The FAULT_FLAGS current-protection status bit is masked while the modulator PWM is high, on the idea that the valley comparator only means something during low-side conduction."
+   },
+   {
+    "id": "pmic_top.389.AIM.27",
+    "operator": "AIM",
+    "description": "The FAULT_FLAGS register's current-protection bit reports the RUN overcurrent window trip instead of the live synchronised CP comparator"
+   },
+   {
+    "id": "pmic_top.390.AIM.22",
+    "operator": "AIM",
+    "description": "reg_file's over-temperature status bit takes the undebounced OTP flag, unlike the debounced one the supervisor acts on"
+   },
+   {
+    "id": "pmic_top.390.AIM.227",
+    "operator": "AIM",
+    "description": "The FAULT_FLAGS over-temperature bit ORs in fault_cause's recorded OTP cause, making the live status flag sticky like the fault record"
+   },
+   {
+    "id": "pmic_top.391.AIM.367",
+    "operator": "AIM",
+    "description": "reg_file's live UVLO status bit is hidden while debounced over-temperature is asserted, as if OTP outranked UVLO in the status register"
+   },
+   {
+    "id": "pmic_top.391.AIM.63",
+    "operator": "AIM",
+    "description": "reg_file's UVLO status bit reports the undebounced synchronised UVLO flag instead of the debounced copy the supervisor acts on"
+   }
+  ]
+ }
+]

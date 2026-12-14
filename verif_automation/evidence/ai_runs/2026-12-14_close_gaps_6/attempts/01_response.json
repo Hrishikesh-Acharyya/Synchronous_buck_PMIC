@@ -1,0 +1,32 @@
+{
+ "written_by": "Claude cloud session (Claude Code in Anthropic's cloud), acting as the close_gaps agent for batch F (batch 11 of the pmic_top closure): claude -p could not be run in that container. It was given the same prompt (attempts/01_prompt.txt) and the same agent/ folder, read no RTL and no mutant code, and - unlike claude -p - could run its own new tests on the real RTL before this gate.",
+ "structured_output": {
+  "groups": [
+   {
+    "group": 1,
+    "outcome": "stimulus_added",
+    "checks": [
+     "led_red1_blink_half_period_through_hiccup",
+     "led_red1_solid_from_cpld_latch_out"
+    ],
+    "approach": "Cocotb stimulus at the harness ports, checked at the LED pins. led_red1_blink_half_period_through_hiccup programs a 1 s clean-run window and a 5 ms hiccup base, takes one strike, waits for Red_LED1 to light, and at once takes a second strike: through the 20 ms cool-down (STATUS read as S_HICCUP) and the soft-start retry (STATUS read as S_SS) Red_LED1 must stay lit, and pgood_LED must equal PGOOD (both low); Green_LED is dark in the cool-down. The lit half-period must end 125 ms (to two clocks) after it began. A blink counter that counts 56250 clocks (pmic_top.491.AIM.135) ends it after about 1.1 ms; a Red_LED1 that shows strikes only in S_RUN (pmic_top.497.AIM.164) goes dark at the hiccup entry. led_red1_solid_from_cpld_latch_out runs the strikes out with a persistent overcurrent in the first, dark half of the blink (Red_LED1 logged 0 at the rise on the real design) and requires Red_LED1 solid within 2 clocks of latch_out rising and steady for 2 ms, then pgood_LED = PGOOD = 0; a Red_LED1 fed the debounced SCR read-back (pmic_top.496.AIM.68) stays dark for about 1 ms. Both pass on the real RTL. pmic_top.499.AIM.361 (green LED lit in soft start) is NOT closed: the real design already lights Green_LED in S_SS, so the test for it (led_green_dark_in_soft_start) fails on the real RTL and is held back as a suspected RTL bug - see note.",
+    "stimulus_needed": ""
+   },
+   {
+    "group": 2,
+    "outcome": "stimulus_added",
+    "checks": [
+     "switch_press_restores_host_enable_next_clock",
+     "switch_press_restore_waits_for_debounce",
+     "switch_press_restores_host_enable_while_faulted",
+     "switch_press_collides_with_host_disable"
+    ],
+    "approach": "Cocotb stimulus at the harness ports; spi_enable is read through STATUS[5] and En at its pin. switch_press_restores_host_enable_next_clock makes the same press twice at the same modulator phase, first with the host enabled, then after a keyed host disable; the press must restore the host enable and En must rise exactly one clock later than the first time (measured 20000050 vs 20000070 ns). A registered press pulse (pmic_top.248.AIM.161) makes it two clocks; a host enable ORed with the pulse at the top (pmic_top.267.AIM.182) makes it zero. switch_press_restore_waits_for_debounce, host disabled: 5 ms into the switch debounce STATUS spi_enable and en_switch are still clear and En low, after it both are set and the converter runs; opening the switch and a 5 ms bounce leave spi_enable clear. A detector comparing the delayed debounced switch with the undebounced one (pmic_top.254.AIM.15) restores at the raw edge. switch_press_restores_host_enable_while_faulted presses with the host disabled and a live OTP, a live UVLO, then an OVP-latched SCR: STATUS spi_enable must read set each time, and the converter starts when the fault clears; kills pmic_top.388.AIM.194 and pmic_top.388.AIM.369. switch_press_collides_with_host_disable calibrates, with the converter running, the host-disable commit (frame start to En fall: 32750 ns) and the switch edge (pin to En fall: 20000030 ns; the debounce is the same for both edges), then times a keyed disable to commit one clock after, on, and one clock before the clock on which reg_file takes the press (the clock after the debounced rise): spi_enable must end 0, 1, 1. A pulse suppressed while the host enable is still set (pmic_top.254.AIM.187) loses the collision. All four pass on the real RTL. pmic_top.388.AIM.342 (press reaches reg_file only in S_OFF) is not closed and is unclosable from the ports - see note.",
+    "stimulus_needed": ""
+   }
+  ],
+  "edits_to_existing": [],
+  "pkg_request": "",
+  "note": "Insertions only: one block appended at the end of test_pmic_top.py, after the existing AI-written tests; module-level helpers and constants carry the _f_ / _F_ prefix; stimulus through the harness ports only. Two mutants are left open. (1) pmic_top.499.AIM.361 - suspected RTL bug: on the real design Green_LED rises one clock after En at the start of soft start and stays lit through a stalled S_SS (STATUS 0x31, Green_LED 1), although the supervisor model predicts Green_LED = S_RUN only and the mutant's own description treats a green LED lit during the ramp as the fault. So the real design already behaves like that mutant. Either fault_LED's running input includes S_SS (an RTL bug) or the contract and model are wrong and the mutant is equivalent; the designer decides. The test, its failing output and the probe are in the batch's suspected_rtl_bugs.md. (2) pmic_top.388.AIM.342 - unclosable at the ports: a debounced switch rise needs the debounced switch low for the 20 ms before it, and a low debounced switch forces S_OFF (probed: a switch-off during a hiccup cool-down and during a stalled S_SS both read S_OFF in STATUS well inside 20 ms). So the press always lands in S_OFF, where the mutant behaves like the design. Presses during S_SS or S_HICCUP, which the gap lists, cannot be made. The blink tests rely on the blink phase observed on the real design: 125 ms half-periods counted from reset and not restarted by a strike."
+ }
+}

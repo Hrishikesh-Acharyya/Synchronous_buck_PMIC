@@ -1,0 +1,10 @@
+{
+ "problems": [
+  "1. wrote a path that is not allowed: out/tb_additions/test_pmic_top.py"
+ ],
+ "facts": {
+  "sva_diff": [],
+  "sva_changed": 0,
+  "pkg_request": ""
+ }
+}

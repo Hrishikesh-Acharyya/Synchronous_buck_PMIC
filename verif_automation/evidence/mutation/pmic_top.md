@@ -7,12 +7,12 @@
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | mechanical | 153 | 128 | 12 | 0 | 0 | 13 | 0 | 0 | 91.5% |
-| AI-written | 369 | 272 | 1 | 2 | 0 | 94 | 0 | 0 | 74.5% |
-| all | 522 | 400 | 13 | 2 | 0 | 107 | 0 | 0 | 79.5% |
+| AI-written | 369 | 283 | 1 | 2 | 0 | 83 | 0 | 0 | 77.5% |
+| all | 522 | 411 | 13 | 2 | 0 | 96 | 0 | 0 | 81.6% |
 
-Survivors: 107 - 22 decided equivalent, 1 accepted, 84 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 83.2%.
+Survivors: 96 - 22 decided equivalent, 1 accepted, 73 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 85.4%.
 
-## Survivors (107)
+## Survivors (96)
 
 ### `pmic_top.97.CST.1` - u_cp_sync parameter RESET_VALUE: 1'b1 -> 1'b0
 
@@ -525,20 +525,6 @@ Survivors: 107 - 22 decided equivalent, 1 accepted, 84 a gap still to close, **0
 - AI judgement (step 31): **plausible**, high confidence - Undebounced UVLO_sync differs from UVLO_sync_db during debounce, visible in the FAULT_FLAGS read.
 - designer's decision (step 45): **gap** - STATUS and FAULT_FLAGS bits are not compared with their sources over SPI: no read during a debounce window, in S_HICCUP, after a host disable, with the switch on but En low, with CP high while stopped, or with OTP and UVLO together
 
-### `pmic_top.393.AIM.368` - DUTY_COUNT telemetry is shown only while the gate driver is enabled
-
-- before: `.duty_count(duty_count),`
-- after: `.duty_count(duty_count & {CNT_W{En}}),`
-- AI judgement (step 31): **plausible**, high confidence - DUTY_COUNT read (reg_file.sv:550) becomes zero while En is low, but the original shows the stored count.
-- designer's decision (step 46): **gap** - telemetry counters read only while running with nominal values: no read of DUTY_COUNT, PREV_PERIOD, FCOUNT_SS or FTIME in S_OFF, S_SS or S_HICCUP, after a latch or a host disable, and duty and period are not compared with the modulator's own pulse widths
-
-### `pmic_top.394.AIM.362` - PREV_PERIOD telemetry is shown only while the supervisor is in S_RUN, though the measurement is meant to be readable in every state
-
-- before: `.prev_period(prev_period),`
-- after: `.prev_period((sup_state == S_RUN) ? prev_period : '0),`
-- AI judgement (step 31): **plausible**, high confidence - PREV_PERIOD read (reg_file.sv:551) is zeroed outside S_RUN, which differs from the original.
-- designer's decision (step 46): **gap** - telemetry counters read only while running with nominal values: no read of DUTY_COUNT, PREV_PERIOD, FCOUNT_SS or FTIME in S_OFF, S_SS or S_HICCUP, after a latch or a host disable, and duty and period are not compared with the modulator's own pulse widths
-
 ### `pmic_top.395.AIM.346` - FCOUNT_RUN telemetry is shown only while the supervisor is in S_RUN, though the RUN window count must stay readable after the converter leaves S_RUN.
 
 - before: `.fault_count_run(fault_count_run),`
@@ -546,74 +532,11 @@ Survivors: 107 - 22 decided equivalent, 1 accepted, 84 a gap still to close, **0
 - AI judgement (step 31): **plausible**, high confidence - FCOUNT_RUN read (reg_file.sv:552) is zeroed when run_active is low, so a count held after leaving RUN reads differently.
 - designer's decision (step 37): **accepted** - fault_arbiter clears fault_count_run on the clock after the FSM leaves S_RUN, and S_SS is entered only from S_OFF or S_HICCUP where the count is already 0, so the two differ only in that single clock
 
-### `pmic_top.396.AIM.193` - reg_file's FCOUNT_SS telemetry is gated by S_SS, mirroring the way fault_arbiter gates window_trip_SS by its own state. But the soft-start count is meant to stay frozen, and readable, through S_RUN.
-
-- before: `.fault_count_ss(fault_count_ss),`
-- after: `.fault_count_ss(ss_active ? fault_count_ss : '0),`
-- AI judgement (step 31): **plausible**, high confidence - FCOUNT_SS read (reg_file.sv:553) is zeroed outside S_SS, though the count is held through S_RUN.
-- designer's decision (step 46): **gap** - telemetry counters read only while running with nominal values: no read of DUTY_COUNT, PREV_PERIOD, FCOUNT_SS or FTIME in S_OFF, S_SS or S_HICCUP, after a latch or a host disable, and duty and period are not compared with the modulator's own pulse widths
-
-### `pmic_top.420.AIM.247` - pwm_stats is held in reset whenever the gate driver is disabled, so the duty and period measurements are cleared outside switching.
-
-- before: `.rst_n(rst_n),`
-- after: `.rst_n(rst_n & En),`
-- AI judgement (step 31): **plausible**, high confidence - Holding pwm_stats in reset while En is low clears duty_count and prev_period (pwm_stats.sv:121-127), which are host-readable.
-- designer's decision (step 46): **gap** - telemetry counters read only while running with nominal values: no read of DUTY_COUNT, PREV_PERIOD, FCOUNT_SS or FTIME in S_OFF, S_SS or S_HICCUP, after a latch or a host disable, and duty and period are not compared with the modulator's own pulse widths
-
-### `pmic_top.420.AIM.282` - pwm_stats is cleared and held in reset while the CPLD's strike latch is asserted
-
-- before: `.rst_n(rst_n),`
-- after: `.rst_n(rst_n & ~latch_out),`
-- AI judgement (step 31): **plausible**, high confidence - Clearing pwm_stats while latch_out is high zeroes the DUTY_COUNT and PREV_PERIOD telemetry.
-- designer's decision (step 46): **gap** - telemetry counters read only while running with nominal values: no read of DUTY_COUNT, PREV_PERIOD, FCOUNT_SS or FTIME in S_OFF, S_SS or S_HICCUP, after a latch or a host disable, and duty and period are not compared with the modulator's own pulse widths
-
-### `pmic_top.420.AIM.306` - pwm_stats is cleared while the host CONTROL enable is clear, as if a host-disabled converter had no measurements worth keeping
-
-- before: `.rst_n(rst_n),`
-- after: `.rst_n(rst_n & spi_enable),`
-- AI judgement (step 31): **plausible**, high confidence - Reset while spi_enable is low zeroes the measurements, which the host can read, and the host can clear CONTROL enable.
-- designer's decision (step 46): **gap** - telemetry counters read only while running with nominal values: no read of DUTY_COUNT, PREV_PERIOD, FCOUNT_SS or FTIME in S_OFF, S_SS or S_HICCUP, after a latch or a host disable, and duty and period are not compared with the modulator's own pulse widths
-
-### `pmic_top.420.AIM.341` - pwm_stats is cleared and held in reset throughout the S_HICCUP cool-down, as if the measurements were per-start-up
-
-- before: `.rst_n(rst_n),`
-- after: `.rst_n(rst_n & ~hiccup_active),`
-- AI judgement (step 31): **plausible**, high confidence - Reset during S_HICCUP clears duty_count and prev_period, which stay readable through hiccup in the original.
-- designer's decision (step 46): **gap** - telemetry counters read only while running with nominal values: no read of DUTY_COUNT, PREV_PERIOD, FCOUNT_SS or FTIME in S_OFF, S_SS or S_HICCUP, after a latch or a host disable, and duty and period are not compared with the modulator's own pulse widths
-
-### `pmic_top.421.AIM.108` - pwm_stats measures the synchronised modulator PWM only while the gate driver is enabled, though its block comment says it runs unconditionally because duty and period matter as much during a fault
-
-- before: `.pwm_sync(Osc_sync),`
-- after: `.pwm_sync(Osc_sync & En),`
-- AI judgement (step 31): **plausible**, high confidence - Gating the measured PWM with En stops measurement while En is low and changes the reported duty and period.
-- designer's decision (step 46): **gap** - telemetry counters read only while running with nominal values: no read of DUTY_COUNT, PREV_PERIOD, FCOUNT_SS or FTIME in S_OFF, S_SS or S_HICCUP, after a latch or a host disable, and duty and period are not compared with the modulator's own pulse widths
-
 ### `pmic_top.421.AIM.261` - pwm_stats measures duty and period on the raw asynchronous Osc_in pin instead of the synchronised PWM
 
 - before: `.pwm_sync(Osc_sync),`
 - after: `.pwm_sync(Osc_in),`
 - AI judgement (step 31): **plausible**, high confidence - Raw asynchronous Osc_in changes edge timing by sync latency and can alter counts.
-- designer's decision (step 46): **gap** - telemetry counters read only while running with nominal values: no read of DUTY_COUNT, PREV_PERIOD, FCOUNT_SS or FTIME in S_OFF, S_SS or S_HICCUP, after a latch or a host disable, and duty and period are not compared with the modulator's own pulse widths
-
-### `pmic_top.421.AIM.339` - pwm_stats measures the modulator PWM only in S_SS and S_RUN, as if measurement only mattered while switching.
-
-- before: `.pwm_sync(Osc_sync),`
-- after: `.pwm_sync(Osc_sync & (ss_active | run_active)),`
-- AI judgement (step 31): **plausible**, high confidence - Measurement stops outside S_SS and S_RUN, so duty and period read differently.
-- designer's decision (step 46): **gap** - telemetry counters read only while running with nominal values: no read of DUTY_COUNT, PREV_PERIOD, FCOUNT_SS or FTIME in S_OFF, S_SS or S_HICCUP, after a latch or a host disable, and duty and period are not compared with the modulator's own pulse widths
-
-### `pmic_top.421.AIM.8` - pwm_stats measures the masked PWM_out instead of the synchronised modulator PWM
-
-- before: `.pwm_sync(Osc_sync),`
-- after: `.pwm_sync(PWM_out),`
-- AI judgement (step 31): **plausible**, high confidence - PWM_out is the mask output, which has different pulse widths and timing than Osc_sync, so duty_count differs.
-- designer's decision (step 46): **gap** - telemetry counters read only while running with nominal values: no read of DUTY_COUNT, PREV_PERIOD, FCOUNT_SS or FTIME in S_OFF, S_SS or S_HICCUP, after a latch or a host disable, and duty and period are not compared with the modulator's own pulse widths
-
-### `pmic_top.421.AIM.93` - pwm_stats measures the inverted modulator PWM, so DUTY_COUNT reports the low-side (off) time of each cycle instead of the high-side on-time
-
-- before: `.pwm_sync(Osc_sync),`
-- after: `.pwm_sync(~Osc_sync),`
-- AI judgement (step 31): **plausible**, high confidence - Inverting the PWM swaps rise and fall, so duty_count reports the off time.
 - designer's decision (step 46): **gap** - telemetry counters read only while running with nominal values: no read of DUTY_COUNT, PREV_PERIOD, FCOUNT_SS or FTIME in S_OFF, S_SS or S_HICCUP, after a latch or a host disable, and duty and period are not compared with the modulator's own pulse widths
 
 ### `pmic_top.429.AIM.293` - fault_cause records over-temperature only when UVLO is not also asserted, as if UVLO outranked OTP in the fault log
@@ -869,6 +792,27 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 93 | 2026-12-09 04:20 | 8865123 + | gap mutants run against the new checkers (scratch) | scratch run 2026-12-09_010920_close_gaps: killed pmic_top.433.AIM.51, pmic_top.434.AIM.47, pmic_top.437.AIM.115, pmic_top.437.AIM.160, pmic_top.437.AIM.228, pmic_top.483.AIM.210, pmic_top.485.AIM.165, pmic_top.485.AIM.248, pmic_top.485.AIM.280, pmic_top.485.AIM.364; still alive none |
 | 94 | 2026-12-09 04:20 | 8865123 + | designer promoted the new checkers | scratch run 2026-12-09_010920_close_gaps: tb/top/pmic_top/test_pmic_top.py |
 | 95 | 2026-12-09 07:22 | 8865123 + | mutation run - ids pmic_top.433.AIM.51,pmic_top.434.AIM.47,pmic_top.437.AIM.115,pmic_top.437.AIM.160,pmic_top.437.AIM.228,pmic_top.483.AIM.210,pmic_top.485.AIM.165,pmic_top.485.AIM.248,pmic_top.485.AIM.280,pmic_top.485.AIM.364 | 10 mutants: 10 killed; score 100.0% |
+| 96 | 2026-12-14 14:22 | d93f4f4 | AI wrote checkers for the gaps (not reported: Claude cloud session) | scratch run 2026-12-14_142241_close_gaps: 1 gap groups, 1 with a checker, 0 needing stimulus; gate FAILED; `ai_runs/2026-12-14_close_gaps` |
+| 97 | 2026-12-14 14:22 | d93f4f4 | AI wrote checkers for the gaps (not reported: Claude cloud session) | scratch run 2026-12-14_142243_close_gaps: 1 gap groups, 1 with a checker, 0 needing stimulus; gate FAILED; `ai_runs/2026-12-14_close_gaps_2` |
+| 98 | 2026-12-14 14:22 | d93f4f4 | AI wrote checkers for the gaps (not reported: Claude cloud session) | scratch run 2026-12-14_142245_close_gaps: 2 gap groups, 2 with a checker, 0 needing stimulus; gate FAILED; `ai_runs/2026-12-14_close_gaps_3` |
+| 99 | 2026-12-14 14:22 | d93f4f4 | AI wrote checkers for the gaps (not reported: Claude cloud session) | scratch run 2026-12-14_142247_close_gaps: 2 gap groups, 2 with a checker, 0 needing stimulus; gate FAILED; `ai_runs/2026-12-14_close_gaps_4` |
+| 100 | 2026-12-14 14:22 | d93f4f4 | AI wrote checkers for the gaps (not reported: Claude cloud session) | scratch run 2026-12-14_142249_close_gaps: 2 gap groups, 1 with a checker, 0 needing stimulus; gate FAILED; `ai_runs/2026-12-14_close_gaps_5` |
+| 101 | 2026-12-14 14:22 | d93f4f4 | AI wrote checkers for the gaps (not reported: Claude cloud session) | scratch run 2026-12-14_142253_close_gaps: 2 gap groups, 2 with a checker, 0 needing stimulus; gate FAILED; `ai_runs/2026-12-14_close_gaps_6` |
+| 102 | 2026-12-14 14:22 | d93f4f4 | AI wrote checkers for the gaps (not reported: Claude cloud session) | scratch run 2026-12-14_142257_close_gaps: 2 gap groups, 2 with a checker, 0 needing stimulus; gate FAILED; `ai_runs/2026-12-14_close_gaps_7` |
+| 103 | 2026-12-14 14:23 | d93f4f4 | AI wrote checkers for the gaps (not reported: Claude cloud session) | scratch run 2026-12-14_142301_close_gaps: 3 gap groups, 1 with a checker, 1 needing stimulus; gate FAILED; `ai_runs/2026-12-14_close_gaps_8` |
+| 104 | 2026-12-14 14:49 | d93f4f4 | AI wrote checkers for the gaps (not reported: Claude cloud session) | scratch run 2026-12-14_142321_close_gaps: 1 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-14_close_gaps_9` |
+| 105 | 2026-12-14 14:51 | d93f4f4 | AI wrote checkers for the gaps (not reported: Claude cloud session) | scratch run 2026-12-14_142327_close_gaps: 2 gap groups, 2 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-14_close_gaps_10` |
+| 106 | 2026-12-14 14:52 | d93f4f4 | AI wrote checkers for the gaps (not reported: Claude cloud session) | scratch run 2026-12-14_142330_close_gaps: 2 gap groups, 2 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-14_close_gaps_11` |
+| 107 | 2026-12-14 14:52 | d93f4f4 | AI wrote checkers for the gaps (not reported: Claude cloud session) | scratch run 2026-12-14_142324_close_gaps: 1 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-14_close_gaps_12` |
+| 108 | 2026-12-14 14:52 | d93f4f4 | AI wrote checkers for the gaps (not reported: Claude cloud session) | scratch run 2026-12-14_145256_close_gaps: 2 gap groups, 1 with a checker, 0 needing stimulus; gate FAILED; `ai_runs/2026-12-14_close_gaps_13` |
+| 109 | 2026-12-14 14:52 | d93f4f4 | AI wrote checkers for the gaps (not reported: Claude cloud session) | scratch run 2026-12-14_145259_close_gaps: 2 gap groups, 2 with a checker, 0 needing stimulus; gate FAILED; `ai_runs/2026-12-14_close_gaps_14` |
+| 110 | 2026-12-14 15:19 | d93f4f4 | AI wrote checkers for the gaps (not reported: Claude cloud session) | scratch run 2026-12-14_145302_close_gaps: 2 gap groups, 2 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-14_close_gaps_15` |
+| 111 | 2026-12-14 15:20 | d93f4f4 | AI wrote checkers for the gaps (not reported: Claude cloud session) | scratch run 2026-12-14_145305_close_gaps: 3 gap groups, 1 with a checker, 1 needing stimulus; gate passed; `ai_runs/2026-12-14_close_gaps_16` |
+| 112 | 2026-12-14 15:40 | d93f4f4 | AI wrote checkers for the gaps (not reported: Claude cloud session) | scratch run 2026-12-14_150711_close_gaps: 2 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-14_close_gaps_17` |
+| 113 | 2026-12-14 15:49 | d93f4f4 | AI wrote checkers for the gaps (not reported: Claude cloud session) | scratch run 2026-12-14_150714_close_gaps: 2 gap groups, 2 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-14_close_gaps_18` |
+| 114 | 2026-12-14 16:49 | d93f4f4 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-14_142321_close_gaps: killed pmic_top.393.AIM.368, pmic_top.394.AIM.362, pmic_top.396.AIM.193, pmic_top.420.AIM.247, pmic_top.420.AIM.282, pmic_top.420.AIM.306, pmic_top.420.AIM.341, pmic_top.421.AIM.108, pmic_top.421.AIM.339, pmic_top.421.AIM.8, pmic_top.421.AIM.93; still alive pmic_top.421.AIM.261 |
+| 115 | 2026-12-14 16:49 | d93f4f4 + | designer promoted the new checkers | scratch run 2026-12-14_142321_close_gaps: tb/top/pmic_top/test_pmic_top.py |
+| 116 | 2026-12-14 16:55 | d93f4f4 + | mutation run - ids pmic_top.393.AIM.368,pmic_top.394.AIM.362,pmic_top.396.AIM.193,pmic_top.420.AIM.247,pmic_top.420.AIM.282,pmic_top.420.AIM.306,pmic_top.420.AIM.341,pmic_top.421.AIM.108,pmic_top.421.AIM.339,pmic_top.421.AIM.8,pmic_top.421.AIM.93 | 11 mutants: 11 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -883,7 +827,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 5 | 1 | other | switch_supply follows the raw synchronised output comparator instead of the qualified PGOOD from pgood_gen | killed | 1 testbench checks |
 | 6 | 1 | other | fault_LED's power-good input is wired to the synchronised comparator instead of the qualified PGOOD | killed | reset_is_safe, power_up_to_run_and_pgood +6 |
 | 7 | 1 | field | fault_cause's SCR read-back input is wired to the CPLD's own trip latch_out, so it can no longer tell an external latch from a strike latch | killed | 1 testbench checks |
-| 8 | 1 | other | pwm_stats measures the masked PWM_out instead of the synchronised modulator PWM | survived |  |
+| 8 | 1 | other | pwm_stats measures the masked PWM_out instead of the synchronised modulator PWM | killed | a_telemetry_counters_off_and_soft_start, a_telemetry_counters_in_hiccup +1 |
 | 9 | 1 | boundary | The enable switch debouncer gets the fault-flag asymmetric release time (assert/5, 4 ms) instead of the symmetric 20 ms | killed | 7 testbench checks |
 | 10 | 1 | reset_init | The UVLO debouncer is given the enable's fail-safe-low reset value instead of fault-asserted high, so it disagrees with its high-resetting synchroniser | killed | 1 testbench checks |
 | 11 | 1 | reset_init | The PWM synchroniser gets the fault inputs' fail-safe-high reset value, as if the PWM were a fault flag | killed | 2 testbench checks |
@@ -968,7 +912,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 90 | 6 | sequencing | pgood_gen counts its qualifying switching cycles on falling edges of the masked gate PWM_out instead of the synchronised modulator PWM | survived |  |
 | 91 | 6 | missing_case | fault_cause's 'converter running' scope takes soft_start's SS_done ('ramp finished') instead of the supervisor's ss_active ('in S_SS'), so faults during the ramp are outside the episode | killed | 1 testbench checks |
 | 92 | 6 | protocol | spi_slave is handed the inverted filtered SCK, as if the bus were CPOL=1 (Mode 3) instead of Mode 0, so it samples MOSI on the master's falling SCK edge and shifts MISO on the rising edge | killed | 110 testbench checks |
-| 93 | 6 | field | pwm_stats measures the inverted modulator PWM, so DUTY_COUNT reports the low-side (off) time of each cycle instead of the high-side on-time | survived |  |
+| 93 | 6 | field | pwm_stats measures the inverted modulator PWM, so DUTY_COUNT reports the low-side (off) time of each cycle instead of the high-side on-time | killed | a_telemetry_counters_off_and_soft_start, a_telemetry_counters_in_hiccup +1 |
 | 94 | 6 | wrong_event | fault_arbiter's per-cycle CP sample is taken at high-side turn-off (the falling PWM edge, near peak current) instead of at turn-on (the valley), mixing up which edge ends low-side conduction | killed | overcurrent_hiccup_and_retry, persistent_overcurrent_latches +6 |
 | 95 | 6 | wrong_event | soft_start counts ramp cycles and widens the ceiling at the PWM turn-on edge instead of after each pulse has ended, so each step lands as a pulse starts | survived |  |
 | 96 | 6 | wrong_event | strike_counter takes its clean-run cycle boundary from the masked, registered gate PWM_out instead of the synchronised modulator PWM | survived |  |
@@ -983,7 +927,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 105 | 7 | other | The CPLD's own strike trip latch_out is ORed into the SCR read-back before debouncing, as if the read-back had to follow the CPLD's drive, so the latch read-back no longer reports only the physical SCR | survived |  |
 | 106 | 7 | boundary | hiccup_timer is handed strike_level plus one, as if it had to anticipate strike_counter's increment on entry to S_HICCUP, so every cool-down is one doubling longer than the strike count calls for | killed | 6 testbench checks |
 | 107 | 7 | protocol | MISO is tri-stated outside the read-data phase, following the usual shared-bus SPI slave habit, instead of being driven low as a plain output | survived |  |
-| 108 | 7 | missing_case | pwm_stats measures the synchronised modulator PWM only while the gate driver is enabled, though its block comment says it runs unconditionally because duty and period matter as much during a fault | survived |  |
+| 108 | 7 | missing_case | pwm_stats measures the synchronised modulator PWM only while the gate driver is enabled, though its block comment says it runs unconditionally because duty and period matter as much during a fault | killed | a_telemetry_counters_off_and_soft_start, a_telemetry_counters_in_hiccup +1 |
 | 109 | 7 | sequencing | The housekeeping changeover drive is held on for one extra clock after PGOOD drops, ORed with the registered pgood_LED copy as a glitch hold-off, so the hand-back is no longer immediate | killed | 1 testbench checks |
 | 110 | 7 | other | fault_arbiter's current flag is qualified by the modulator PWM, as if the current comparator were only valid during high-side on-time, though it is a valley comparator sampled in low-side conduction | killed | 42 testbench checks |
 | 111 | 7 | missing_case | fault_cause's 'converter running' capture scope also covers S_HICCUP, as if the hiccup cool-down were part of the operating episode | killed | 1 testbench checks |
@@ -1068,7 +1012,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 190 | 15 | boundary | hiccup_timer's cool-down counter is sized from the default 5 ms base instead of the largest legal host-written base (HICCUP_BASE_MAX_CLKS), which is the sizing mistake the package warns against | survived |  |
 | 191 | 15 | missing_case | fault_cause's RUN overcurrent input is wired to the soft-start window trip, so both of its overcurrent inputs carry window_trip_SS and a RUN window trip is never logged | killed | 4 testbench checks |
 | 192 | 15 | field | reg_file's STRIKE_LEVEL telemetry is zeroed once the CPLD's strike latch has tripped, copying fault_LED's 'latch outranks strikes' priority into the register map. strike_counter deliberately keeps the count readable after latching. | killed | 1 testbench checks |
-| 193 | 15 | field | reg_file's FCOUNT_SS telemetry is gated by S_SS, mirroring the way fault_arbiter gates window_trip_SS by its own state. But the soft-start count is meant to stay frozen, and readable, through S_RUN. | survived |  |
+| 193 | 15 | field | reg_file's FCOUNT_SS telemetry is gated by S_SS, mirroring the way fault_arbiter gates window_trip_SS by its own state. But the soft-start count is meant to stay frozen, and readable, through S_RUN. | killed | a_telemetry_fcount_ss_held_in_run |
 | 194 | 15 | missing_case | The switch-press pulse that restores the host enable is ignored while a debounced OTP or UVLO is live, as if a press should only re-enable a board that is able to start. | survived |  |
 | 195 | 15 | wrong_event | UVLO is only qualified while the gate driver is enabled. This borrows the 'a routine power-down asserts UVLO' rule to ignore UVLO when not switching, so the debounced UVLO the FSM sees drops in S_OFF. | killed | 4 testbench checks |
 | 196 | 15 | reset_init | fault_cause's clear-on-read is suppressed while the converter is in S_SS or S_RUN, meant to avoid wiping an episode still in progress. The record and its fault_time then survive a host read that should close the read window. | killed | 4 testbench checks |
@@ -1122,7 +1066,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 244 | 19 | missing_case | The supervisor ignores debounced over-temperature while in S_SS, so the rule is applied in every state except soft start. | killed | 1 testbench checks |
 | 245 | 19 | missing_case | The supervisor ignores debounced UVLO during the S_HICCUP cool-down, as if the gate were already off and UVLO did not matter there. | killed | 2 testbench checks |
 | 246 | 19 | reset_init | strike_counter is also reset while the host CONTROL enable is clear, as if a host disable earned a fresh set of strikes. | killed | a_contract_strike_settles, window_thresholds_exact, strikes_survive_stops +2 |
-| 247 | 19 | reset_init | pwm_stats is held in reset whenever the gate driver is disabled, so the duty and period measurements are cleared outside switching. | survived |  |
+| 247 | 19 | reset_init | pwm_stats is held in reset whenever the gate driver is disabled, so the duty and period measurements are cleared outside switching. | killed | a_telemetry_counters_off_and_soft_start, a_telemetry_counters_in_hiccup +1 |
 | 248 | 19 | reset_init | The fault-log timestamp is also held in reset while the CPLD's strike latch is set, as if a latched-off board had no further need of time. | killed | timestamp_free_runs_through_events |
 | 249 | 19 | reset_init | The fault record is cleared and held while the CPLD's strike latch is set, as if latching ended the fault episode. | killed | 1 testbench checks |
 | 250 | 19 | wrong_event | strike_counter is given the inverted modulator PWM, so its clean-run cycles are counted at the high-side turn-on edge instead of at the end of each pulse. | survived |  |
@@ -1157,7 +1101,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 279 | 22 | reset_init | pwm_mask is held in reset whenever the gate driver is disabled, so its state restarts at every enable | killed | 2 testbench checks |
 | 280 | 22 | reset_init | The fault-log timestamp is restarted by a fresh press of the enable switch | killed | timestamp_free_runs_through_events |
 | 281 | 22 | boundary | The OTP debouncer is made symmetric at 1 ms, so its release takes 1 ms instead of the fault-flag 200 us | killed | 4 testbench checks |
-| 282 | 22 | reset_init | pwm_stats is cleared and held in reset while the CPLD's strike latch is asserted | survived |  |
+| 282 | 22 | reset_init | pwm_stats is cleared and held in reset while the CPLD's strike latch is asserted | killed | a_telemetry_counters_disabled_latched_capped |
 | 283 | 22 | reset_init | strike_counter is cleared whenever debounced over-temperature is asserted, as if an OTP shutdown earned a fresh set of strikes | killed | 1 testbench checks |
 | 284 | 22 | reset_init | fault_cause is held in reset while debounced over-temperature is asserted, as if a thermal shutdown invalidated the log | killed | 3 testbench checks |
 | 285 | 22 | missing_case | fault_arbiter only sees the valley-current comparator while PGOOD is qualified, as if overcurrent only mattered with the rail in regulation | killed | 38 testbench checks |
@@ -1181,7 +1125,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 303 |  |  | pgood_gen's 'regulating' qualifier also holds through the hiccup cool-down, as if the rail were still good while cooling | killed | 2 testbench checks |
 | 304 |  |  | The switch-press edge detector's delayed copy only updates while the host CONTROL enable is set, so it goes stale while the host has disabled the converter | killed | host_disable_and_enable |
 | 305 |  |  | Over-temperature is masked at the supervisor whenever debounced UVLO is also asserted, as if UVLO outranked OTP | survived |  |
-| 306 |  |  | pwm_stats is cleared while the host CONTROL enable is clear, as if a host-disabled converter had no measurements worth keeping | survived |  |
+| 306 |  |  | pwm_stats is cleared while the host CONTROL enable is clear, as if a host-disabled converter had no measurements worth keeping | killed | a_telemetry_counters_disabled_latched_capped |
 | 307 |  |  | fault_cause's record and episode time are cleared whenever the host CONTROL enable is clear | killed | 1 testbench checks |
 | 308 |  |  | fault_LED is held in reset while the host CONTROL enable is clear, so the indicators go dark on a host disable | killed | 1 testbench checks |
 | 309 |  |  | The fault-log timestamp restarts whenever the host CONTROL enable is clear, though it must free-run from rst_n | killed | 5 testbench checks |
@@ -1214,9 +1158,9 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 336 | 26 | other | pwm_mask's modulator input is cut while either overcurrent window trip is asserted, a cycle-by-cycle gate cut the design leaves to En. | survived |  |
 | 337 | 26 | field | reg_file's register address has its two low bits swapped, as if the address were wired in the wrong order from spi_slave. | killed | 81 testbench checks |
 | 338 | 26 | boundary | hiccup_timer sees the strike level saturated at 1, so the cool-down doubling stops after the first strike. | killed | 2 testbench checks |
-| 339 | 26 | other | pwm_stats measures the modulator PWM only in S_SS and S_RUN, as if measurement only mattered while switching. | survived |  |
+| 339 | 26 | other | pwm_stats measures the modulator PWM only in S_SS and S_RUN, as if measurement only mattered while switching. | killed | a_telemetry_counters_off_and_soft_start, a_telemetry_counters_in_hiccup +1 |
 | 340 | 27 | wrong_event | fault_cause's record is also cleared when the hiccup cool-down finishes, as if the retry started a new fault episode, instead of only after the host reads 0x20 | killed | 3 testbench checks |
-| 341 | 27 | reset_init | pwm_stats is cleared and held in reset throughout the S_HICCUP cool-down, as if the measurements were per-start-up | survived |  |
+| 341 | 27 | reset_init | pwm_stats is cleared and held in reset throughout the S_HICCUP cool-down, as if the measurements were per-start-up | killed | a_telemetry_counters_in_hiccup |
 | 342 | 27 | missing_case | The switch-press pulse that restores the host enable only reaches reg_file while the supervisor is in S_OFF | survived |  |
 | 343 | 27 | missing_case | reg_file's over-temperature status bit is gated by the gate-driver enable, as if over-temperature only matters while switching | killed | 1 testbench checks |
 | 344 | 27 | missing_case | reg_file's SCR latch status bit is only reported while the supervisor is in S_RUN | killed | 2 testbench checks |
@@ -1237,13 +1181,13 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 359 | 29 | reset_init | strike_counter is cleared by a fresh enable-switch press, as if re-pressing the switch earned a new set of strikes | killed | persistent_overcurrent_latches |
 | 360 | 29 | reset_init | reg_file is reset whenever the supervisor is in the hiccup cool-down, as if a hiccup restored the host configuration defaults | killed | 30 testbench checks |
 | 361 | 29 | missing_case | fault_LED's running input also counts soft start, so the green LED is lit during the ramp as well as in S_RUN | survived |  |
-| 362 | 29 | field | PREV_PERIOD telemetry is shown only while the supervisor is in S_RUN, though the measurement is meant to be readable in every state | survived |  |
+| 362 | 29 | field | PREV_PERIOD telemetry is shown only while the supervisor is in S_RUN, though the measurement is meant to be readable in every state | killed | a_telemetry_counters_off_and_soft_start, a_telemetry_counters_in_hiccup +1 |
 | 363 | 29 | priority | fault_LED shows over-temperature only when UVLO is not also asserted, so UVLO outranks OTP on the indicators | killed | 2 testbench checks |
 | 364 | 29 | reset_init | The fault-log timestamp is restarted during every hiccup cool-down, as if each hiccup began a new time base | killed | fault_time_is_episode_start, timestamp_free_runs_through_events |
 | 365 | 29 | missing_case | FAULT_CAUSE is hidden from the host while the converter is in S_SS or S_RUN, as if the log only mattered after shutdown | killed | 3 testbench checks |
 | 366 | 29 | priority | fault_cause records UVLO only when over-temperature is not also asserted, as if OTP outranked UVLO in the fault log | survived |  |
 | 367 | 29 | priority | reg_file's live UVLO status bit is hidden while debounced over-temperature is asserted, as if OTP outranked UVLO in the status register | survived |  |
-| 368 | 29 | missing_case | DUTY_COUNT telemetry is shown only while the gate driver is enabled | survived |  |
+| 368 | 29 | missing_case | DUTY_COUNT telemetry is shown only while the gate driver is enabled | killed | a_telemetry_counters_off_and_soft_start, a_telemetry_counters_in_hiccup +1 |
 | 369 | 29 | missing_case | The switch-press pulse that restores the host enable is ignored while the SCR latch read-back is set, as if a press could not re-enable a latched board | survived |  |
 
 Rejected by the gate in step 5 (1):
@@ -1661,11 +1605,11 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `pmic_top.391.AIM.63` | reg_file's UVLO status bit reports the undebounced synchronised UVLO flag instead of the debounced copy the supervisor acts on | 30:survived 69:survived |  |
 | `pmic_top.392.AIM.192` | reg_file's STRIKE_LEVEL telemetry is zeroed once the CPLD's strike latch has tripped, copying fault_LED's 'latch outranks strikes' priority into the register map. strike_counter deliberately keeps the count readable after latching. | 30:killed | 1 testbench checks |
 | `pmic_top.392.AIM.62` | reg_file's strike-level status is fed the configured strike limit max_strikes instead of the accumulated strike_level | 30:killed | 3 testbench checks |
-| `pmic_top.393.AIM.368` | DUTY_COUNT telemetry is shown only while the gate driver is enabled | 30:survived 69:survived |  |
+| `pmic_top.393.AIM.368` | DUTY_COUNT telemetry is shown only while the gate driver is enabled | 30:survived 69:survived 116:killed | a_telemetry_counters_off_and_soft_start, a_telemetry_counters_in_hiccup +1 |
 | `pmic_top.393.ICS.1` | u_reg_file: .duty_count and .prev_period swapped | 30:killed | 2 testbench checks |
-| `pmic_top.394.AIM.362` | PREV_PERIOD telemetry is shown only while the supervisor is in S_RUN, though the measurement is meant to be readable in every state | 30:survived 69:survived |  |
+| `pmic_top.394.AIM.362` | PREV_PERIOD telemetry is shown only while the supervisor is in S_RUN, though the measurement is meant to be readable in every state | 30:survived 69:survived 116:killed | a_telemetry_counters_off_and_soft_start, a_telemetry_counters_in_hiccup +1 |
 | `pmic_top.395.AIM.346` | FCOUNT_RUN telemetry is shown only while the supervisor is in S_RUN, though the RUN window count must stay readable after the converter leaves S_RUN. | 30:survived |  |
-| `pmic_top.396.AIM.193` | reg_file's FCOUNT_SS telemetry is gated by S_SS, mirroring the way fault_arbiter gates window_trip_SS by its own state. But the soft-start count is meant to stay frozen, and readable, through S_RUN. | 30:survived 69:survived |  |
+| `pmic_top.396.AIM.193` | reg_file's FCOUNT_SS telemetry is gated by S_SS, mirroring the way fault_arbiter gates window_trip_SS by its own state. But the soft-start count is meant to stay frozen, and readable, through S_RUN. | 30:survived 69:survived 116:killed | a_telemetry_fcount_ss_held_in_run |
 | `pmic_top.397.AIM.226` | FAULT_CAUSE is read through a priority encoder that keeps only the highest set cause bit, from reading 'priority is encoded in bit position' as 'report the top cause only', though the record is a one-hot OR accumulation | 30:killed | 1 testbench checks |
 | `pmic_top.397.AIM.235` | The one-hot fault-cause record is wired to reg_file bit-reversed, as if bit 0 were the highest-priority cause, so OC appears in the OVP position and OVP in the OC position | 30:killed | 6 testbench checks |
 | `pmic_top.397.AIM.365` | FAULT_CAUSE is hidden from the host while the converter is in S_SS or S_RUN, as if the log only mattered after shutdown | 30:killed | 3 testbench checks |
@@ -1676,15 +1620,15 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `pmic_top.399.AIM.234` | fault_cause's episode-start time reaches reg_file byte-reversed, so FTIME_0 at 0x1E reports the most significant byte | 30:survived 69:survived 82:killed | fault_time_is_episode_start |
 | `pmic_top.400.ICS.1` | u_reg_file: .fault_reg_read_done and .spi_enable swapped | 30:killed | 117 testbench checks |
 | `pmic_top.404.ICS.1` | u_reg_file: .trip_run and .trip_ss swapped | 30:killed | 38 testbench checks |
-| `pmic_top.420.AIM.247` | pwm_stats is held in reset whenever the gate driver is disabled, so the duty and period measurements are cleared outside switching. | 30:survived 69:survived |  |
-| `pmic_top.420.AIM.282` | pwm_stats is cleared and held in reset while the CPLD's strike latch is asserted | 30:survived 69:survived |  |
-| `pmic_top.420.AIM.306` | pwm_stats is cleared while the host CONTROL enable is clear, as if a host-disabled converter had no measurements worth keeping | 30:survived 69:survived |  |
-| `pmic_top.420.AIM.341` | pwm_stats is cleared and held in reset throughout the S_HICCUP cool-down, as if the measurements were per-start-up | 30:survived 69:survived |  |
-| `pmic_top.421.AIM.108` | pwm_stats measures the synchronised modulator PWM only while the gate driver is enabled, though its block comment says it runs unconditionally because duty and period matter as much during a fault | 30:survived 69:survived |  |
+| `pmic_top.420.AIM.247` | pwm_stats is held in reset whenever the gate driver is disabled, so the duty and period measurements are cleared outside switching. | 30:survived 69:survived 116:killed | a_telemetry_counters_off_and_soft_start, a_telemetry_counters_in_hiccup +1 |
+| `pmic_top.420.AIM.282` | pwm_stats is cleared and held in reset while the CPLD's strike latch is asserted | 30:survived 69:survived 116:killed | a_telemetry_counters_disabled_latched_capped |
+| `pmic_top.420.AIM.306` | pwm_stats is cleared while the host CONTROL enable is clear, as if a host-disabled converter had no measurements worth keeping | 30:survived 69:survived 116:killed | a_telemetry_counters_disabled_latched_capped |
+| `pmic_top.420.AIM.341` | pwm_stats is cleared and held in reset throughout the S_HICCUP cool-down, as if the measurements were per-start-up | 30:survived 69:survived 116:killed | a_telemetry_counters_in_hiccup |
+| `pmic_top.421.AIM.108` | pwm_stats measures the synchronised modulator PWM only while the gate driver is enabled, though its block comment says it runs unconditionally because duty and period matter as much during a fault | 30:survived 69:survived 116:killed | a_telemetry_counters_off_and_soft_start, a_telemetry_counters_in_hiccup +1 |
 | `pmic_top.421.AIM.261` | pwm_stats measures duty and period on the raw asynchronous Osc_in pin instead of the synchronised PWM | 30:survived 69:survived |  |
-| `pmic_top.421.AIM.339` | pwm_stats measures the modulator PWM only in S_SS and S_RUN, as if measurement only mattered while switching. | 30:survived 69:survived |  |
-| `pmic_top.421.AIM.8` | pwm_stats measures the masked PWM_out instead of the synchronised modulator PWM | 30:survived 69:survived |  |
-| `pmic_top.421.AIM.93` | pwm_stats measures the inverted modulator PWM, so DUTY_COUNT reports the low-side (off) time of each cycle instead of the high-side on-time | 30:survived 69:survived |  |
+| `pmic_top.421.AIM.339` | pwm_stats measures the modulator PWM only in S_SS and S_RUN, as if measurement only mattered while switching. | 30:survived 69:survived 116:killed | a_telemetry_counters_off_and_soft_start, a_telemetry_counters_in_hiccup +1 |
+| `pmic_top.421.AIM.8` | pwm_stats measures the masked PWM_out instead of the synchronised modulator PWM | 30:survived 69:survived 116:killed | a_telemetry_counters_off_and_soft_start, a_telemetry_counters_in_hiccup +1 |
+| `pmic_top.421.AIM.93` | pwm_stats measures the inverted modulator PWM, so DUTY_COUNT reports the low-side (off) time of each cycle instead of the high-side on-time | 30:survived 69:survived 116:killed | a_telemetry_counters_off_and_soft_start, a_telemetry_counters_in_hiccup +1 |
 | `pmic_top.422.ICS.1` | u_pwm_stats: .duty_count and .prev_period swapped | 30:killed | 2 testbench checks |
 | `pmic_top.428.AIM.174` | fault_cause is held in reset while the gate driver is disabled, so routine power-downs do not log a fault. This wipes the record on every fault shutdown, which is exactly when it must survive. | 30:killed | 9 testbench checks |
 | `pmic_top.428.AIM.249` | The fault record is cleared and held while the CPLD's strike latch is set, as if latching ended the fault episode. | 30:killed | 1 testbench checks |

@@ -1,0 +1,58 @@
+[
+ {
+  "group": 1,
+  "missing": "lines in the g_no_telemetry branch are elaborated only in the SPI-less build (TELEMETRY_EN=0); the mutation run uses tb_top, the TELEMETRY_EN=1 build, so tb_top_notel must be added to pmic_top's mutation target to test them",
+  "decision_run": 38,
+  "mutants": [
+   {
+    "id": "pmic_top.457.STK.2",
+    "operator": "STK",
+    "description": "max_strikes stuck at all-ones (was 'STRIKE_W'(MAX_STRIKES_DEFAULT)')"
+   }
+  ]
+ },
+ {
+  "group": 2,
+  "missing": "MISO driven z outside S_READ shows only in a 4-state simulator: the mutation run is Verilator (2-state), where z reads as 0; the Icarus flow's miso_xz monitor would see it, so the mutation target needs the iv_top flow too",
+  "decision_run": 41,
+  "mutants": [
+   {
+    "id": "pmic_top.350.AIM.107",
+    "operator": "AIM",
+    "description": "MISO is tri-stated outside the read-data phase, following the usual shared-bus SPI slave habit, instead of being driven low as a plain output"
+   }
+  ]
+ },
+ {
+  "group": 3,
+  "missing": "hiccup cool-down length is checked only within a range: needs a clock-exact cool-down at each strike level, a host-written base above 5 ms (up to 20 ms) at the top strike level, and an overcurrent in the retry soft start",
+  "decision_run": 53,
+  "mutants": [
+   {
+    "id": "pmic_top.300.AIM.190",
+    "operator": "AIM",
+    "description": "hiccup_timer's cool-down counter is sized from the default 5 ms base instead of the largest legal host-written base (HICCUP_BASE_MAX_CLKS), which is the sizing mistake the package warns against"
+   },
+   {
+    "id": "pmic_top.300.AIM.221",
+    "operator": "AIM",
+    "description": "The hiccup_done handshake from hiccup_timer is registered once more at the top level before the supervisor, so the cool-down end is acted on one clock late"
+   },
+   {
+    "id": "pmic_top.302.AIM.155",
+    "operator": "AIM",
+    "description": "hiccup_timer is handed hiccup_base minus one, an off-by-one 'fix' for its counter matching at the target, which shortens every cool-down by 2**strike_level clocks"
+   },
+   {
+    "id": "pmic_top.302.AIM.267",
+    "operator": "AIM",
+    "description": "hiccup_timer is handed the host cool-down base plus one clock"
+   },
+   {
+    "id": "pmic_top.302.AIM.352",
+    "operator": "AIM",
+    "description": "The host-written hiccup base is capped at the 5 ms default, so it can be shortened but never lengthened"
+   }
+  ]
+ }
+]
