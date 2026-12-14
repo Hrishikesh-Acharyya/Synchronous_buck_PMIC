@@ -2301,6 +2301,61 @@
    "baseline": {
     "tb_top_cocotb": 180.2999346256256
    }
+  },
+  {
+   "n": 123,
+   "kind": "closure_mutate",
+   "date": "2026-12-14",
+   "time": "22:38",
+   "commit": "2d5c883",
+   "uncommitted": false,
+   "scratch_run": "2026-12-14_142330_close_gaps",
+   "killed": [
+    "pmic_top.429.AIM.293",
+    "pmic_top.430.AIM.366",
+    "pmic_top.471.AIM.205",
+    "pmic_top.471.AIM.262",
+    "pmic_top.471.AIM.90",
+    "pmic_top.472.AIM.201",
+    "pmic_top.472.AIM.301",
+    "pmic_top.473.AIM.294",
+    "pmic_top.473.AIM.188"
+   ],
+   "alive": [
+    "pmic_top.526.AIM.302"
+   ]
+  },
+  {
+   "n": 124,
+   "kind": "closure_promote",
+   "date": "2026-12-14",
+   "time": "22:38",
+   "commit": "2d5c883",
+   "uncommitted": true,
+   "scratch_run": "2026-12-14_142330_close_gaps",
+   "files": [
+    "tb/top/pmic_top/test_pmic_top.py"
+   ],
+   "how": "appended this batch's tests after the batches promoted before it; the scratch file holds only this batch's tests, so a whole-file copy would have dropped the others"
+  },
+  {
+   "n": 125,
+   "kind": "mutation",
+   "date": "2026-12-14",
+   "time": "22:54",
+   "commit": "2d5c883",
+   "uncommitted": true,
+   "scope": "ids pmic_top.429.AIM.293,pmic_top.430.AIM.366,pmic_top.471.AIM.205,pmic_top.471.AIM.262,pmic_top.471.AIM.90,pmic_top.472.AIM.201,pmic_top.472.AIM.301,pmic_top.473.AIM.294,pmic_top.473.AIM.188",
+   "mutants": 9,
+   "counts": {
+    "killed": 9
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "TESTCASE=fault_log_otp_uvlo_both_from_reset,pgood_qualifies_on_pulse_ends_exact,pgood_drop_on_fault_stop_exact,pgood_strikes_to_latch_with_rail_good,pgood_holds_through_cp_excursions,pgood_low_through_slow_soft_start",
+   "baseline": {
+    "tb_top_cocotb": 259.91955280303955
+   }
   }
  ],
  "mutants": {
@@ -5156,6 +5211,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 125,
+     "status": "killed",
+     "detail": "test pgood_qualifies_on_pulse_ends_exact",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "pgood_qualifies_on_pulse_ends_exact"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -8185,6 +8252,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 125,
+     "status": "killed",
+     "detail": "test pgood_strikes_to_latch_with_rail_good",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "pgood_strikes_to_latch_with_rail_good"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -8618,6 +8697,19 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 125,
+     "status": "killed",
+     "detail": "test pgood_strikes_to_latch_with_rail_good +1",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "pgood_strikes_to_latch_with_rail_good",
+       "pgood_holds_through_cp_excursions"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -8750,6 +8842,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 125,
+     "status": "killed",
+     "detail": "test pgood_qualifies_on_pulse_ends_exact",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "pgood_qualifies_on_pulse_ends_exact"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -10684,6 +10788,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 125,
+     "status": "killed",
+     "detail": "test pgood_qualifies_on_pulse_ends_exact",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "pgood_qualifies_on_pulse_ends_exact"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -11635,6 +11751,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 125,
+     "status": "killed",
+     "detail": "test fault_log_otp_uvlo_both_from_reset",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "fault_log_otp_uvlo_both_from_reset"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -11672,6 +11800,20 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 125,
+     "status": "killed",
+     "detail": "assertion a_pgood_only_running, test pgood_low_through_slow_soft_start",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_only_running"
+      ],
+      "tests": [
+       "pgood_low_through_slow_soft_start"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -11926,6 +12068,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 125,
+     "status": "killed",
+     "detail": "test pgood_drop_on_fault_stop_exact",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "pgood_drop_on_fault_stop_exact"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -13770,6 +13924,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 125,
+     "status": "killed",
+     "detail": "test fault_log_otp_uvlo_both_from_reset",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "fault_log_otp_uvlo_both_from_reset"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [

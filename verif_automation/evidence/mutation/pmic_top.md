@@ -7,12 +7,12 @@
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | mechanical | 153 | 128 | 12 | 0 | 0 | 13 | 0 | 0 | 91.5% |
-| AI-written | 369 | 300 | 1 | 2 | 0 | 66 | 0 | 0 | 82.1% |
-| all | 522 | 428 | 13 | 2 | 0 | 79 | 0 | 0 | 84.9% |
+| AI-written | 369 | 309 | 1 | 2 | 0 | 57 | 0 | 0 | 84.6% |
+| all | 522 | 437 | 13 | 2 | 0 | 70 | 0 | 0 | 86.6% |
 
-Survivors: 79 - 22 decided equivalent, 1 accepted, 56 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 88.8%.
+Survivors: 70 - 22 decided equivalent, 1 accepted, 47 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 90.6%.
 
-## Survivors (79)
+## Survivors (70)
 
 ### `pmic_top.97.CST.1` - u_cp_sync parameter RESET_VALUE: 1'b1 -> 1'b0
 
@@ -420,20 +420,6 @@ Survivors: 79 - 22 decided equivalent, 1 accepted, 56 a gap still to close, **0 
 - AI judgement (step 31): **plausible**, high confidence - Raw asynchronous Osc_in changes edge timing by sync latency and can alter counts.
 - designer's decision (step 46): **gap** - telemetry counters read only while running with nominal values: no read of DUTY_COUNT, PREV_PERIOD, FCOUNT_SS or FTIME in S_OFF, S_SS or S_HICCUP, after a latch or a host disable, and duty and period are not compared with the modulator's own pulse widths
 
-### `pmic_top.429.AIM.293` - fault_cause records over-temperature only when UVLO is not also asserted, as if UVLO outranked OTP in the fault log
-
-- before: `.otp_state(OTP_sync_db),`
-- after: `.otp_state(OTP_sync_db & ~UVLO_sync_db),`
-- AI judgement (step 31): **plausible**, high confidence - OTP is not logged (fault_cause.sv:205) when UVLO is also asserted, which changes the fault record.
-- designer's decision (step 47): **gap** - fault log contents untested for: OTP and UVLO together, glitches shorter than the debounce, an overcurrent hiccup out of S_SS, a single CP excursion, and a switch off, switch press, aborted transaction or write to 0x1D that must not clear the record
-
-### `pmic_top.430.AIM.366` - fault_cause records UVLO only when over-temperature is not also asserted, as if OTP outranked UVLO in the fault log
-
-- before: `.uvlo_state(UVLO_sync_db),`
-- after: `.uvlo_state(UVLO_sync_db & ~OTP_sync_db),`
-- AI judgement (step 31): **plausible**, high confidence - UVLO is not logged (fault_cause.sv:206) when OTP is also asserted, changing the fault record.
-- designer's decision (step 47): **gap** - fault log contents untested for: OTP and UVLO together, glitches shorter than the debounce, an overcurrent hiccup out of S_SS, a single CP excursion, and a switch off, switch press, aborted transaction or write to 0x1D that must not clear the record
-
 ### `pmic_top.433.AIM.240` - fault_cause's RUN overcurrent input also takes the soft-start window trip, so a soft-start overcurrent is logged as a RUN overcurrent as well
 
 - before: `.window_trip(window_trip),`
@@ -462,61 +448,12 @@ Survivors: 79 - 22 decided equivalent, 1 accepted, 56 a gap still to close, **0 
 - AI judgement (step 31): **equivalent**, high confidence - Line 457 is in the g_no_telemetry branch, which is not elaborated with TELEMETRY_EN=1, so the edit has no effect.
 - designer's decision (step 38): **gap** - lines in the g_no_telemetry branch are elaborated only in the SPI-less build (TELEMETRY_EN=0); the mutation run uses tb_top, the TELEMETRY_EN=1 build, so tb_top_notel must be added to pmic_top's mutation target to test them
 
-### `pmic_top.471.AIM.205` - pgood_gen gets the inverted modulator PWM, so it counts its qualifying cycles at high-side turn-on (the cycle boundary fault_arbiter uses) instead of at the end of each pulse
-
-- before: `.pwm_sync(Osc_sync),`
-- after: `.pwm_sync(~Osc_sync),`
-- AI judgement (step 31): **plausible**, high confidence - Inverting the PWM shifts the cycle boundary pgood_gen counts on (line 471), which changes when PGOOD asserts.
-- designer's decision (step 56): **gap** - PGOOD qualification and drop are not checked to the cycle at pmic_top, and no test has CP, UVLO, a window trip, strikes outstanding or a latch while the rail is good in S_RUN, or checks PGOOD stays low in S_SS; switch_supply is not checked on a latch with the rail good
-
-### `pmic_top.471.AIM.262` - pgood_gen counts qualifying switching cycles on the raw asynchronous Osc_in pin instead of the synchronised PWM
-
-- before: `.pwm_sync(Osc_sync),`
-- after: `.pwm_sync(Osc_in),`
-- AI judgement (step 31): **plausible**, high confidence - pgood_gen would count on the raw asynchronous Osc_in rather than the synchronised copy, so the counting edges and PGOOD timing change.
-- designer's decision (step 56): **gap** - PGOOD qualification and drop are not checked to the cycle at pmic_top, and no test has CP, UVLO, a window trip, strikes outstanding or a latch while the rail is good in S_RUN, or checks PGOOD stays low in S_SS; switch_supply is not checked on a latch with the rail good
-
-### `pmic_top.471.AIM.90` - pgood_gen counts its qualifying switching cycles on falling edges of the masked gate PWM_out instead of the synchronised modulator PWM
-
-- before: `.pwm_sync(Osc_sync),`
-- after: `.pwm_sync(PWM_out),`
-- AI judgement (step 31): **plausible**, high confidence - PWM_out is the masked PWM, so its pulses differ from Osc_sync when the on-time is clamped. pgood_gen's cycle counting, and so PGOOD, can change.
-- designer's decision (step 56): **gap** - PGOOD qualification and drop are not checked to the cycle at pmic_top, and no test has CP, UVLO, a window trip, strikes outstanding or a latch while the rail is good in S_RUN, or checks PGOOD stays low in S_SS; switch_supply is not checked on a latch with the rail good
-
-### `pmic_top.472.AIM.201` - pgood_gen treats a live valley-current comparator as 'rail not good', so any CP_trig assertion in S_RUN clears the power-good qualification
-
-- before: `.pgood_comp(PGOOD_comp_sync),`
-- after: `.pgood_comp(PGOOD_comp_sync & ~CP_sync),`
-- AI judgement (step 31): **plausible**, high confidence - Masking pgood_comp with ~CP_sync at line 472 can drop PGOOD whenever CP_sync is high, which is observable on PGOOD and switch_supply.
-- designer's decision (step 56): **gap** - PGOOD qualification and drop are not checked to the cycle at pmic_top, and no test has CP, UVLO, a window trip, strikes outstanding or a latch while the rail is good in S_RUN, or checks PGOOD stays low in S_SS; switch_supply is not checked on a latch with the rail good
-
-### `pmic_top.472.AIM.301` - pgood_gen's rail-in-window input is also masked by the debounced input UVLO, as if an input-rail collapse had to drop power-good itself.
-
-- before: `.pgood_comp(PGOOD_comp_sync),`
-- after: `.pgood_comp(PGOOD_comp_sync & ~UVLO_sync_db),`
-- AI judgement (step 31): **plausible**, high confidence - A debounced UVLO now clears pgood_comp at line 472, so PGOOD can drop on UVLO. The original drops PGOOD only through pgood_comp or run_active.
-- designer's decision (step 56): **gap** - PGOOD qualification and drop are not checked to the cycle at pmic_top, and no test has CP, UVLO, a window trip, strikes outstanding or a latch while the rail is good in S_RUN, or checks PGOOD stays low in S_SS; switch_supply is not checked on a latch with the rail good
-
 ### `pmic_top.472.ICS.1` - u_pgood_gen: .pgood_comp and .run_active swapped
 
 - before: `.pgood_comp(PGOOD_comp_sync),`
 - after: `.pgood_comp(run_active),`
 - AI judgement (step 31): **plausible**, high confidence - pgood_comp is fed run_active instead of the rail comparator, so PGOOD stops following the real PGOOD_comp input.
 - designer's decision (step 32): **equivalent** - both ports of the swap feed only a symmetric AND or OR (supervisor g_en, MISO, pgood_gen, fault_cause convertor_running and OC bit, fault_LED Green_LED and Red_LED1), so swapping them changes nothing
-
-### `pmic_top.473.AIM.188` - pgood_gen's 'regulating' qualifier also drops on the RUN window trip. The aim is to hand the rail back the moment an overcurrent is detected, but PGOOD should follow the supervisor's exit from S_RUN.
-
-- before: `.run_active(run_active),`
-- after: `.run_active(run_active & ~window_trip),`
-- AI judgement (step 31): **plausible**, high confidence - window_trip can be high while run_active is still high, which drops PGOOD earlier than the supervisor's exit from S_RUN.
-- designer's decision (step 56): **gap** - PGOOD qualification and drop are not checked to the cycle at pmic_top, and no test has CP, UVLO, a window trip, strikes outstanding or a latch while the rail is good in S_RUN, or checks PGOOD stays low in S_SS; switch_supply is not checked on a latch with the rail good
-
-### `pmic_top.473.AIM.294` - pgood_gen is qualified on S_SS as well as S_RUN, as if the rail should be handed over as soon as it is in window during soft start
-
-- before: `.run_active(run_active),`
-- after: `.run_active(run_active | ss_active),`
-- AI judgement (step 31): **plausible**, high confidence - Qualifying on ss_active as well lets PGOOD assert during soft start.
-- designer's decision (step 56): **gap** - PGOOD qualification and drop are not checked to the cycle at pmic_top, and no test has CP, UVLO, a window trip, strikes outstanding or a latch while the rail is good in S_RUN, or checks PGOOD stays low in S_SS; switch_supply is not checked on a latch with the rail good
 
 ### `pmic_top.491.AIM.135` - The Red_LED1 strike blink half-period is sized in switching cycles (ms_to_sw_cycles(125)), to match the clean-run window it was chosen against. But fault_LED's blink counter counts clk ticks, so it gets 56250 clocks (about 1.1 ms) instead of 125 ms.
 
@@ -700,6 +637,9 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 120 | 2026-12-14 21:00 | 8f42d94 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-14_142327_close_gaps: killed pmic_top.385.AIM.139, pmic_top.389.AIM.104, pmic_top.389.AIM.198, pmic_top.389.AIM.27, pmic_top.390.AIM.22, pmic_top.390.AIM.227, pmic_top.391.AIM.367, pmic_top.391.AIM.63; still alive pmic_top.369.AIM.225, pmic_top.378.AIM.327 |
 | 121 | 2026-12-14 21:00 | 8f42d94 + | designer promoted the new checkers | scratch run 2026-12-14_142327_close_gaps: tb/top/pmic_top/test_pmic_top.py |
 | 122 | 2026-12-14 21:09 | 8f42d94 + | mutation run - ids pmic_top.385.AIM.139,pmic_top.389.AIM.104,pmic_top.389.AIM.198,pmic_top.389.AIM.27,pmic_top.390.AIM.22,pmic_top.390.AIM.227,pmic_top.391.AIM.367,pmic_top.391.AIM.63 | 8 mutants: 8 killed; score 100.0% |
+| 123 | 2026-12-14 22:38 | 2d5c883 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-14_142330_close_gaps: killed pmic_top.429.AIM.293, pmic_top.430.AIM.366, pmic_top.471.AIM.205, pmic_top.471.AIM.262, pmic_top.471.AIM.90, pmic_top.472.AIM.201, pmic_top.472.AIM.301, pmic_top.473.AIM.294, pmic_top.473.AIM.188; still alive pmic_top.526.AIM.302 |
+| 124 | 2026-12-14 22:38 | 2d5c883 + | designer promoted the new checkers | scratch run 2026-12-14_142330_close_gaps: tb/top/pmic_top/test_pmic_top.py |
+| 125 | 2026-12-14 22:54 | 2d5c883 + | mutation run - ids pmic_top.429.AIM.293,pmic_top.430.AIM.366,pmic_top.471.AIM.205,pmic_top.471.AIM.262,pmic_top.471.AIM.90,pmic_top.472.AIM.201,pmic_top.472.AIM.301,pmic_top.473.AIM.294,pmic_top.473.AIM.188 | 9 mutants: 9 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -796,7 +736,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 87 | 5 | other | The SCR latch read-back debouncer is copied from the enable-switch instance, so it gets the symmetric 20 ms switch qualification instead of the fault-flag default of 1 ms assert and 200 us release | killed | 8 testbench checks |
 | 88 | 5 | other | The OTP debouncer is copied from the SPI glitch filters, so over-temperature is qualified in 8 clocks (160 ns) both ways instead of the fault-flag 1 ms assert and 200 us release | killed | 5 testbench checks |
 | 89 | 6 | sequencing | fault_arbiter's valley-sample cycle boundary is taken from the masked, registered gate PWM_out instead of the synchronised modulator PWM, so each per-cycle CP sample lands one clock after the modulator's turn-on edge | survived |  |
-| 90 | 6 | sequencing | pgood_gen counts its qualifying switching cycles on falling edges of the masked gate PWM_out instead of the synchronised modulator PWM | survived |  |
+| 90 | 6 | sequencing | pgood_gen counts its qualifying switching cycles on falling edges of the masked gate PWM_out instead of the synchronised modulator PWM | killed | pgood_qualifies_on_pulse_ends_exact |
 | 91 | 6 | missing_case | fault_cause's 'converter running' scope takes soft_start's SS_done ('ramp finished') instead of the supervisor's ss_active ('in S_SS'), so faults during the ramp are outside the episode | killed | 1 testbench checks |
 | 92 | 6 | protocol | spi_slave is handed the inverted filtered SCK, as if the bus were CPOL=1 (Mode 3) instead of Mode 0, so it samples MOSI on the master's falling SCK edge and shifts MISO on the rising edge | killed | 110 testbench checks |
 | 93 | 6 | field | pwm_stats measures the inverted modulator PWM, so DUTY_COUNT reports the low-side (off) time of each cycle instead of the high-side on-time | killed | a_telemetry_counters_off_and_soft_start, a_telemetry_counters_in_hiccup +1 |
@@ -894,7 +834,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 185 |  |  | soft_start is handed the host on-time limit minus the ramp floor, as if MAX_ON were the span the ramp climbs above MIN_ON_COUNTS rather than the final ceiling itself | killed | 16 testbench checks |
 | 186 | 15 | missing_case | fault_LED's UVLO indication is masked unless the converter is in S_SS or S_RUN. This borrows fault_cause's 'a routine power-down asserts UVLO' capture rule, but the LEDs must show what is wrong now, in every state. | killed | 4 testbench checks |
 | 187 | 15 | priority | The switch-press pulse is suppressed while the host enable is still set, as if it were only needed to lift a veto already in place. reg_file's rule that the physical switch wins a same-clock collision with a host disable is lost. | survived |  |
-| 188 | 15 | sequencing | pgood_gen's 'regulating' qualifier also drops on the RUN window trip. The aim is to hand the rail back the moment an overcurrent is detected, but PGOOD should follow the supervisor's exit from S_RUN. | survived |  |
+| 188 | 15 | sequencing | pgood_gen's 'regulating' qualifier also drops on the RUN window trip. The aim is to hand the rail back the moment an overcurrent is detected, but PGOOD should follow the supervisor's exit from S_RUN. | killed | pgood_strikes_to_latch_with_rail_good |
 | 189 | 15 | other | The overcurrent window trips are folded into fault_LED's running indication, a second path that fault_LED's header deliberately leaves out because the supervisor's state change already turns off the green LED. | killed | 1 testbench checks |
 | 190 | 15 | boundary | hiccup_timer's cool-down counter is sized from the default 5 ms base instead of the largest legal host-written base (HICCUP_BASE_MAX_CLKS), which is the sizing mistake the package warns against | survived |  |
 | 191 | 15 | missing_case | fault_cause's RUN overcurrent input is wired to the soft-start window trip, so both of its overcurrent inputs carry window_trip_SS and a RUN window trip is never logged | killed | 4 testbench checks |
@@ -907,11 +847,11 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 198 | 16 | field | The FAULT_FLAGS current-protection status bit is masked while the modulator PWM is high, on the idea that the valley comparator only means something during low-side conduction. | killed | c_fault_flags_cp_is_live_comparator |
 | 199 | 16 | missing_case | reg_file's UVLO status bit is masked outside S_SS and S_RUN, copying fault_cause's 'a routine power-down asserts UVLO' capture rule into the live status register. | killed | 1 testbench checks |
 | 200 | 16 | missing_case | strike_counter's clean-run streak is also broken whenever the output comparator reports the rail out of window, so 'fault-free running' is taken to need the rail in regulation as well as no overcurrent window trip. | killed | b_strike_clean_run_clear_exact_across_stops |
-| 201 | 16 | other | pgood_gen treats a live valley-current comparator as 'rail not good', so any CP_trig assertion in S_RUN clears the power-good qualification | survived |  |
+| 201 | 16 | other | pgood_gen treats a live valley-current comparator as 'rail not good', so any CP_trig assertion in S_RUN clears the power-good qualification | killed | pgood_strikes_to_latch_with_rail_good, pgood_holds_through_cp_excursions |
 | 202 | 16 | missing_case | pgood_gen is qualified on S_RUN with no strikes outstanding, as if the housekeeping rail must not be handed to a converter still proving itself after a hiccup | killed | strikes_clear_after_clean_run |
 | 203 | 16 | other | The debounced over-temperature flag is added as a second CPLD trip source into the shared SCR latch, as if OTP were a hard fault to latch, instead of latch_out following strike_counter's latch_assert alone | killed | 30 testbench checks |
 | 204 | 16 | missing_case | fault_LED's running indication is suppressed while strikes are outstanding, so Green_LED is not lit together with the blinking Red_LED1 during the clean-run window | killed | 2 testbench checks |
-| 205 | 16 | wrong_event | pgood_gen gets the inverted modulator PWM, so it counts its qualifying cycles at high-side turn-on (the cycle boundary fault_arbiter uses) instead of at the end of each pulse | survived |  |
+| 205 | 16 | wrong_event | pgood_gen gets the inverted modulator PWM, so it counts its qualifying cycles at high-side turn-on (the cycle boundary fault_arbiter uses) instead of at the end of each pulse | killed | pgood_qualifies_on_pulse_ends_exact |
 | 206 | 16 | wrong_event | strike_counter counts a strike on the overcurrent window trip itself instead of on entry into S_HICCUP, as if 'a strike' were the trip rather than the hiccup it causes | killed | a_contract_states_exclusive, a_contract_strike_settles, overcurrent_hiccup_and_retry, persistent_overcurrent_latches +6 |
 | 207 | 16 | sequencing | MISO is retimed through an extra clk flop 'to deglitch it', though the header says both terms are already flops and MISO is driven straight from them | killed | 2 testbench checks |
 | 208 | 17 | reset_init | fault_LED is held in reset while the debounced enable switch is off, as if a switched-off board should show a dark front panel. The LEDs must show what is wrong now, in every state. | killed | 5 testbench checks |
@@ -968,7 +908,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 259 | 20 | protocol | spi_slave is given inverted MOSI, as if the data line were active low. | killed | 111 testbench checks |
 | 260 | 21 | other | soft_start counts its ramp cycles on the raw asynchronous Osc_in pin instead of the synchronised modulator PWM | killed | a_short_pulses_pass, power_up_to_run_and_pgood, pwm_passed_and_capped +6 |
 | 261 | 21 | other | pwm_stats measures duty and period on the raw asynchronous Osc_in pin instead of the synchronised PWM | survived |  |
-| 262 | 21 | other | pgood_gen counts qualifying switching cycles on the raw asynchronous Osc_in pin instead of the synchronised PWM | survived |  |
+| 262 | 21 | other | pgood_gen counts qualifying switching cycles on the raw asynchronous Osc_in pin instead of the synchronised PWM | killed | pgood_qualifies_on_pulse_ends_exact |
 | 263 | 21 | boundary | strike_counter is handed the clean-run target plus one, so the clean-run streak needs one more cycle than the host configured | killed | b_strike_clean_run_clear_exact_across_stops |
 | 264 | 21 | boundary | fault_arbiter is handed the RUN trip threshold plus one, so the RUN window needs one more overcurrent cycle than the host configured | killed | 2 testbench checks |
 | 265 | 21 | boundary | fault_arbiter is handed the soft-start trip threshold plus one, so soft start tolerates one more overcurrent cycle than configured | killed | 1 testbench checks |
@@ -999,15 +939,15 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 290 | 23 | protocol | The MOSI glitch filter asserts one clock later than it releases, so rising data bits are delayed one clock more than falling ones relative to the filtered SCK. | killed | 1 testbench checks |
 | 291 | 23 | reset_init | strike_counter is cleared whenever debounced input UVLO is asserted, as if an input collapse earned a fresh set of strikes. | killed | 1 testbench checks |
 | 292 | 23 | priority | fault_LED shows input undervoltage only when no over-temperature is present, so over-temperature outranks UVLO on the indicators | killed | 2 testbench checks |
-| 293 | 23 | priority | fault_cause records over-temperature only when UVLO is not also asserted, as if UVLO outranked OTP in the fault log | survived |  |
-| 294 | 24 | wrong_event | pgood_gen is qualified on S_SS as well as S_RUN, as if the rail should be handed over as soon as it is in window during soft start | survived |  |
+| 293 | 23 | priority | fault_cause records over-temperature only when UVLO is not also asserted, as if UVLO outranked OTP in the fault log | killed | fault_log_otp_uvlo_both_from_reset |
+| 294 | 24 | wrong_event | pgood_gen is qualified on S_SS as well as S_RUN, as if the rail should be handed over as soon as it is in window during soft start | killed | a_pgood_only_running, pgood_low_through_slow_soft_start |
 | 295 | 24 | missing_case | Supervisor ignores the SCR latch read-back while in S_OFF, so a latched SCR no longer blocks the start-up check | killed | 1 testbench checks |
 | 296 | 24 | missing_case | Supervisor ignores the SCR latch read-back while in S_RUN, so an external latch (OVP) does not move the FSM out of S_RUN | killed | 2 testbench checks |
 | 297 | 24 | missing_case | fault_arbiter's soft-start window is only armed on the first start (no strikes outstanding), forgetting the retry ramps after a hiccup | killed | window_thresholds_exact |
 | 298 | 24 | missing_case | Register read data reaches spi_slave only while the host CONTROL enable is set, so reads return zero once the host has disabled the converter | killed | host_disable_and_enable, strikes_survive_stops +2 |
 | 299 | 24 | missing_case | Host register writes are ignored once the CPLD's strike latch has tripped, as if a latched-off board were locked against configuration | killed | host_access_while_latched |
 | 300 | 24 | priority | The host CONTROL disable is ignored while the supervisor is in S_RUN and only honoured in the other states, as if a running converter should not be stopped by the host. | killed | 3 testbench checks |
-| 301 | 24 | missing_case | pgood_gen's rail-in-window input is also masked by the debounced input UVLO, as if an input-rail collapse had to drop power-good itself. | survived |  |
+| 301 | 24 | missing_case | pgood_gen's rail-in-window input is also masked by the debounced input UVLO, as if an input-rail collapse had to drop power-good itself. | killed | pgood_drop_on_fault_stop_exact |
 | 302 |  |  | The housekeeping changeover drive is dropped whenever the CPLD's strike latch is set, as if a latched board should hand back the supply regardless of PGOOD | survived |  |
 | 303 |  |  | pgood_gen's 'regulating' qualifier also holds through the hiccup cool-down, as if the rail were still good while cooling | killed | 2 testbench checks |
 | 304 |  |  | The switch-press edge detector's delayed copy only updates while the host CONTROL enable is set, so it goes stale while the host has disabled the converter | killed | host_disable_and_enable |
@@ -1072,7 +1012,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 363 | 29 | priority | fault_LED shows over-temperature only when UVLO is not also asserted, so UVLO outranks OTP on the indicators | killed | 2 testbench checks |
 | 364 | 29 | reset_init | The fault-log timestamp is restarted during every hiccup cool-down, as if each hiccup began a new time base | killed | fault_time_is_episode_start, timestamp_free_runs_through_events |
 | 365 | 29 | missing_case | FAULT_CAUSE is hidden from the host while the converter is in S_SS or S_RUN, as if the log only mattered after shutdown | killed | 3 testbench checks |
-| 366 | 29 | priority | fault_cause records UVLO only when over-temperature is not also asserted, as if OTP outranked UVLO in the fault log | survived |  |
+| 366 | 29 | priority | fault_cause records UVLO only when over-temperature is not also asserted, as if OTP outranked UVLO in the fault log | killed | fault_log_otp_uvlo_both_from_reset |
 | 367 | 29 | priority | reg_file's live UVLO status bit is hidden while debounced over-temperature is asserted, as if OTP outranked UVLO in the status register | killed | c_fault_flags_otp_uvlo_debounced |
 | 368 | 29 | missing_case | DUTY_COUNT telemetry is shown only while the gate driver is enabled | killed | a_telemetry_counters_off_and_soft_start, a_telemetry_counters_in_hiccup +1 |
 | 369 | 29 | missing_case | The switch-press pulse that restores the host enable is ignored while the SCR latch read-back is set, as if a press could not re-enable a latched board | survived |  |
@@ -1524,10 +1464,10 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `pmic_top.428.AIM.307` | fault_cause's record and episode time are cleared whenever the host CONTROL enable is clear | 30:killed | 1 testbench checks |
 | `pmic_top.428.AIM.358` | fault_cause is held in reset while the debounced enable switch is off, as if switching the board off ended the fault episode | 30:survived 69:survived 89:killed | fault_log_survives_switch_off_and_writes |
 | `pmic_top.429.AIM.133` | fault_cause's over-temperature input is qualified by the gate-driver enable, meant as 'only faults that interrupted switching', but the supervisor drops En combinationally on OTP itself | 30:killed | 2 testbench checks |
-| `pmic_top.429.AIM.293` | fault_cause records over-temperature only when UVLO is not also asserted, as if UVLO outranked OTP in the fault log | 30:survived 69:survived |  |
+| `pmic_top.429.AIM.293` | fault_cause records over-temperature only when UVLO is not also asserted, as if UVLO outranked OTP in the fault log | 30:survived 69:survived 125:killed | fault_log_otp_uvlo_both_from_reset |
 | `pmic_top.429.AIM.65` | fault_cause logs over-temperature from the undebounced synchronised OTP flag instead of the debounced copy the supervisor acts on | 30:survived 69:survived 89:killed | fault_log_ignores_undebounced_flags |
 | `pmic_top.429.ICS.1` | u_fault_cause: .otp_state and .uvlo_state swapped | 30:killed | 4 testbench checks |
-| `pmic_top.430.AIM.366` | fault_cause records UVLO only when over-temperature is not also asserted, as if OTP outranked UVLO in the fault log | 30:survived 69:survived |  |
+| `pmic_top.430.AIM.366` | fault_cause records UVLO only when over-temperature is not also asserted, as if OTP outranked UVLO in the fault log | 30:survived 69:survived 125:killed | fault_log_otp_uvlo_both_from_reset |
 | `pmic_top.430.AIM.49` | fault_cause logs the undebounced synchronised UVLO flag instead of the debounced copy the supervisor acts on | 30:survived 69:survived 89:killed | fault_log_ignores_undebounced_flags |
 | `pmic_top.430.ICS.1` | u_fault_cause: .uvlo_state and .latch_state swapped | 30:killed | 3 testbench checks |
 | `pmic_top.431.AIM.7` | fault_cause's SCR read-back input is wired to the CPLD's own trip latch_out, so it can no longer tell an external latch from a strike latch | 30:killed | 1 testbench checks |
@@ -1584,19 +1524,19 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `pmic_top.469.AIM.17` | PGOOD_comp is debounced before pgood_gen, so the deassert the header requires to be immediate is delayed by the debounce release time | 30:killed | 5 testbench checks |
 | `pmic_top.469.AIM.230` | pgood_gen's qualifying count is given the delay in milliseconds (PGOOD_DELAY_MS = 9) where it expects switching cycles, so a unit conversion is left out | 30:killed | 3 testbench checks |
 | `pmic_top.469.AIM.237` | run_active is retimed through a flop before pgood_gen to break the supervisor-to-PGOOD path, so the power-good qualifier lags the FSM by a clock | 30:killed | 2 testbench checks |
-| `pmic_top.471.AIM.205` | pgood_gen gets the inverted modulator PWM, so it counts its qualifying cycles at high-side turn-on (the cycle boundary fault_arbiter uses) instead of at the end of each pulse | 30:survived 69:survived |  |
-| `pmic_top.471.AIM.262` | pgood_gen counts qualifying switching cycles on the raw asynchronous Osc_in pin instead of the synchronised PWM | 30:survived 69:survived |  |
-| `pmic_top.471.AIM.90` | pgood_gen counts its qualifying switching cycles on falling edges of the masked gate PWM_out instead of the synchronised modulator PWM | 30:survived 69:survived |  |
+| `pmic_top.471.AIM.205` | pgood_gen gets the inverted modulator PWM, so it counts its qualifying cycles at high-side turn-on (the cycle boundary fault_arbiter uses) instead of at the end of each pulse | 30:survived 69:survived 125:killed | pgood_qualifies_on_pulse_ends_exact |
+| `pmic_top.471.AIM.262` | pgood_gen counts qualifying switching cycles on the raw asynchronous Osc_in pin instead of the synchronised PWM | 30:survived 69:survived 125:killed | pgood_qualifies_on_pulse_ends_exact |
+| `pmic_top.471.AIM.90` | pgood_gen counts its qualifying switching cycles on falling edges of the masked gate PWM_out instead of the synchronised modulator PWM | 30:survived 69:survived 125:killed | pgood_qualifies_on_pulse_ends_exact |
 | `pmic_top.471.ICS.1` | u_pgood_gen: .pwm_sync and .pgood_comp swapped | 30:killed | 5 testbench checks |
 | `pmic_top.472.AIM.150` | The output-rail window comparator is taken as an active-low power-fail output, so pgood_gen is handed its inverted synchronised level | 30:killed | 5 testbench checks |
-| `pmic_top.472.AIM.201` | pgood_gen treats a live valley-current comparator as 'rail not good', so any CP_trig assertion in S_RUN clears the power-good qualification | 30:survived 69:survived |  |
-| `pmic_top.472.AIM.301` | pgood_gen's rail-in-window input is also masked by the debounced input UVLO, as if an input-rail collapse had to drop power-good itself. | 30:survived 69:survived |  |
+| `pmic_top.472.AIM.201` | pgood_gen treats a live valley-current comparator as 'rail not good', so any CP_trig assertion in S_RUN clears the power-good qualification | 30:survived 69:survived 125:killed | pgood_strikes_to_latch_with_rail_good, pgood_holds_through_cp_excursions |
+| `pmic_top.472.AIM.301` | pgood_gen's rail-in-window input is also masked by the debounced input UVLO, as if an input-rail collapse had to drop power-good itself. | 30:survived 69:survived 125:killed | pgood_drop_on_fault_stop_exact |
 | `pmic_top.472.ICS.1` | u_pgood_gen: .pgood_comp and .run_active swapped | 30:survived |  |
 | `pmic_top.473.AIM.141` | pgood_gen's 'regulating' qualifier is also ANDed with the gate-driver enable, as if PGOOD had to drop with the combinational fault gating of En rather than when the supervisor leaves S_RUN | 30:survived 69:covers | hit 13 SVA covers, the unmutated run 14 |
 | `pmic_top.473.AIM.18` | pgood_gen is qualified on the gate-driver enable En instead of run_active, so soft-start counts as running | 30:survived 69:covers | hit 13 SVA covers, the unmutated run 14 |
-| `pmic_top.473.AIM.188` | pgood_gen's 'regulating' qualifier also drops on the RUN window trip. The aim is to hand the rail back the moment an overcurrent is detected, but PGOOD should follow the supervisor's exit from S_RUN. | 30:survived 69:survived |  |
+| `pmic_top.473.AIM.188` | pgood_gen's 'regulating' qualifier also drops on the RUN window trip. The aim is to hand the rail back the moment an overcurrent is detected, but PGOOD should follow the supervisor's exit from S_RUN. | 30:survived 69:survived 125:killed | pgood_strikes_to_latch_with_rail_good |
 | `pmic_top.473.AIM.202` | pgood_gen is qualified on S_RUN with no strikes outstanding, as if the housekeeping rail must not be handed to a converter still proving itself after a hiccup | 30:survived 69:killed | strikes_clear_after_clean_run |
-| `pmic_top.473.AIM.294` | pgood_gen is qualified on S_SS as well as S_RUN, as if the rail should be handed over as soon as it is in window during soft start | 30:survived 69:survived |  |
+| `pmic_top.473.AIM.294` | pgood_gen is qualified on S_SS as well as S_RUN, as if the rail should be handed over as soon as it is in window during soft start | 30:survived 69:survived 125:killed | a_pgood_only_running, pgood_low_through_slow_soft_start |
 | `pmic_top.473.AIM.303` | pgood_gen's 'regulating' qualifier also holds through the hiccup cool-down, as if the rail were still good while cooling | 30:killed | 2 testbench checks |
 | `pmic_top.473.AIM.32` | pgood_gen is qualified on soft_start's SS_done ('ramp finished') instead of the supervisor's run_active | 30:killed | 2 testbench checks |
 | `pmic_top.483.AIM.134` | The fault-log timebase prescaler is set with ms_to_sw_cycles(1) instead of the clk-based package value. The timestamp counts clk ticks, so a 'millisecond' tick comes every 450 clocks (9 us) instead of every 50000. | 30:killed | 1 testbench checks |
