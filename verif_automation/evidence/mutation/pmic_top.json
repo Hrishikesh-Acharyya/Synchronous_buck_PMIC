@@ -2189,6 +2189,63 @@
    "baseline": {
     "tb_top_cocotb": 98.39449119567871
    }
+  },
+  {
+   "n": 117,
+   "kind": "closure_mutate",
+   "date": "2026-12-14",
+   "time": "18:27",
+   "commit": "7d88b16",
+   "uncommitted": false,
+   "scratch_run": "2026-12-14_142324_close_gaps",
+   "killed": [
+    "pmic_top.307.AIM.211",
+    "pmic_top.311.AIM.142",
+    "pmic_top.311.AIM.263",
+    "pmic_top.312.AIM.258",
+    "pmic_top.312.AIM.96",
+    "pmic_top.312.AIM.250",
+    "pmic_top.313.AIM.277",
+    "pmic_top.315.AIM.200",
+    "pmic_top.315.AIM.52"
+   ],
+   "alive": [
+    "pmic_top.313.AIM.328",
+    "pmic_top.315.AIM.268",
+    "pmic_top.315.AIM.325"
+   ]
+  },
+  {
+   "n": 118,
+   "kind": "closure_promote",
+   "date": "2026-12-14",
+   "time": "18:27",
+   "commit": "7d88b16",
+   "uncommitted": true,
+   "scratch_run": "2026-12-14_142324_close_gaps",
+   "files": [
+    "tb/top/pmic_top/test_pmic_top.py"
+   ],
+   "how": "appended this batch's tests after the batches promoted before it; the scratch file holds only this batch's tests, so a whole-file copy would have dropped the others"
+  },
+  {
+   "n": 119,
+   "kind": "mutation",
+   "date": "2026-12-14",
+   "time": "18:44",
+   "commit": "7d88b16",
+   "uncommitted": true,
+   "scope": "ids pmic_top.307.AIM.211,pmic_top.311.AIM.142,pmic_top.311.AIM.263,pmic_top.312.AIM.258,pmic_top.312.AIM.96,pmic_top.312.AIM.250,pmic_top.313.AIM.277,pmic_top.315.AIM.200,pmic_top.315.AIM.52",
+   "mutants": 9,
+   "counts": {
+    "killed": 9
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "TESTCASE=b_latch_out_rises_one_clock_after_latching_entry,b_strike_counted_when_scr_readback_rises_at_hiccup_entry,b_strike_clean_run_clear_exact_across_stops",
+   "baseline": {
+    "tb_top_cocotb": 259.2612934112549
+   }
   }
  ],
  "mutants": {
@@ -3844,6 +3901,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 119,
+     "status": "killed",
+     "detail": "test b_strike_clean_run_clear_exact_across_stops",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "b_strike_clean_run_clear_exact_across_stops"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -5222,6 +5291,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 119,
+     "status": "killed",
+     "detail": "test b_strike_clean_run_clear_exact_across_stops",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "b_strike_clean_run_clear_exact_across_stops"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -6679,6 +6760,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 119,
+     "status": "killed",
+     "detail": "test b_strike_clean_run_clear_exact_across_stops",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "b_strike_clean_run_clear_exact_across_stops"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -8348,6 +8441,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 119,
+     "status": "killed",
+     "detail": "test b_strike_clean_run_clear_exact_across_stops",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "b_strike_clean_run_clear_exact_across_stops"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -8733,6 +8838,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 119,
+     "status": "killed",
+     "detail": "test b_latch_out_rises_one_clock_after_latching_entry",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "b_latch_out_rises_one_clock_after_latching_entry"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -10037,6 +10154,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 119,
+     "status": "killed",
+     "detail": "test b_strike_clean_run_clear_exact_across_stops",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "b_strike_clean_run_clear_exact_across_stops"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -10249,6 +10378,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 119,
+     "status": "killed",
+     "detail": "test b_strike_clean_run_clear_exact_across_stops",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "b_strike_clean_run_clear_exact_across_stops"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -10439,6 +10580,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 119,
+     "status": "killed",
+     "detail": "test b_strike_clean_run_clear_exact_across_stops",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "b_strike_clean_run_clear_exact_across_stops"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -10833,6 +10986,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 119,
+     "status": "killed",
+     "detail": "test b_strike_counted_when_scr_readback_rises_at_hiccup_entry",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "b_strike_counted_when_scr_readback_rises_at_hiccup_entry"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
