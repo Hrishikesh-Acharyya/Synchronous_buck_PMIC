@@ -2524,6 +2524,58 @@
    "baseline": {
     "tb_top_cocotb": 203.68053936958313
    }
+  },
+  {
+   "n": 135,
+   "kind": "closure_mutate",
+   "date": "2026-12-15",
+   "time": "14:26",
+   "commit": "d1cba2f",
+   "uncommitted": false,
+   "scratch_run": "2026-12-14_145305_close_gaps",
+   "killed": [
+    "pmic_top.300.AIM.190",
+    "pmic_top.300.AIM.221",
+    "pmic_top.302.AIM.155",
+    "pmic_top.302.AIM.267",
+    "pmic_top.302.AIM.352"
+   ],
+   "alive": [
+    "pmic_top.457.STK.2",
+    "pmic_top.350.AIM.107"
+   ]
+  },
+  {
+   "n": 136,
+   "kind": "closure_promote",
+   "date": "2026-12-15",
+   "time": "14:26",
+   "commit": "d1cba2f",
+   "uncommitted": true,
+   "scratch_run": "2026-12-14_145305_close_gaps",
+   "files": [
+    "tb/top/pmic_top/test_pmic_top.py"
+   ],
+   "how": "appended this batch's tests after the batches promoted before it; the scratch file holds only this batch's tests, so a whole-file copy would have dropped the others"
+  },
+  {
+   "n": 137,
+   "kind": "mutation",
+   "date": "2026-12-15",
+   "time": "14:33",
+   "commit": "d1cba2f",
+   "uncommitted": true,
+   "scope": "ids pmic_top.300.AIM.190,pmic_top.300.AIM.221,pmic_top.302.AIM.155,pmic_top.302.AIM.267,pmic_top.302.AIM.352",
+   "mutants": 5,
+   "counts": {
+    "killed": 5
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "TESTCASE=hiccup_cool_down_exact_each_level,hiccup_cool_down_max_base_top_level",
+   "baseline": {
+    "tb_top_cocotb": 171.16298055648804
+   }
   }
  ],
  "mutants": {
@@ -7544,6 +7596,19 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 137,
+     "status": "killed",
+     "detail": "test hiccup_cool_down_exact_each_level +1",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "hiccup_cool_down_exact_each_level",
+       "hiccup_cool_down_max_base_top_level"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -8700,6 +8765,21 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 137,
+     "status": "killed",
+     "detail": "assertion a_contract_interval_fits +1, test hiccup_cool_down_max_base_top_level",
+     "killed_by": {
+      "assertions": [
+       "a_contract_interval_fits",
+       "a_done_not_early"
+      ],
+      "tests": [
+       "hiccup_cool_down_max_base_top_level"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -9825,6 +9905,19 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 137,
+     "status": "killed",
+     "detail": "test hiccup_cool_down_exact_each_level +1",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "hiccup_cool_down_exact_each_level",
+       "hiccup_cool_down_max_base_top_level"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -11386,6 +11479,19 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 137,
+     "status": "killed",
+     "detail": "test hiccup_cool_down_exact_each_level +1",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "hiccup_cool_down_exact_each_level",
+       "hiccup_cool_down_max_base_top_level"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -13861,6 +13967,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 137,
+     "status": "killed",
+     "detail": "test hiccup_cool_down_max_base_top_level",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "hiccup_cool_down_max_base_top_level"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [

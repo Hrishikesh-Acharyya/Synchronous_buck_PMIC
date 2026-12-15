@@ -7,12 +7,12 @@
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | mechanical | 153 | 128 | 12 | 0 | 0 | 13 | 0 | 0 | 91.5% |
-| AI-written | 369 | 335 | 1 | 2 | 0 | 31 | 0 | 0 | 91.6% |
-| all | 522 | 463 | 13 | 2 | 0 | 44 | 0 | 0 | 91.6% |
+| AI-written | 369 | 340 | 1 | 2 | 0 | 26 | 0 | 0 | 93.0% |
+| all | 522 | 468 | 13 | 2 | 0 | 39 | 0 | 0 | 92.5% |
 
-Survivors: 44 - 22 decided equivalent, 1 accepted, 21 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 95.8%.
+Survivors: 39 - 22 decided equivalent, 1 accepted, 16 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 96.8%.
 
-## Survivors (44)
+## Survivors (39)
 
 ### `pmic_top.97.CST.1` - u_cp_sync parameter RESET_VALUE: 1'b1 -> 1'b0
 
@@ -119,47 +119,12 @@ Survivors: 44 - 22 decided equivalent, 1 accepted, 21 a gap still to close, **0 
 - AI judgement (step 31): **equivalent**, high confidence - reg_file clamps trip_ss to [1, WINDOW_SS] (reg_file.sv:412) and resets it to 28 (line 841). It is never 0, so the ternary always passes trip_ss through.
 - designer's decision (step 36): **equivalent** - reg_file clamps the register to a non-zero minimum and resets it to a non-zero default (the SPI-less build ties it to the same constant), so the zero case the edit adds is unreachable
 
-### `pmic_top.300.AIM.190` - hiccup_timer's cool-down counter is sized from the default 5 ms base instead of the largest legal host-written base (HICCUP_BASE_MAX_CLKS), which is the sizing mistake the package warns against
-
-- before: `hiccup_timer u_hiccup_timer ( .clk(clk),`
-- after: `hiccup_timer #(.TIMER_W($clog2((HICCUP_BASE_DEFAULT_CLKS << (MAX_STRIKES_DEFAULT-1)) + 1))) / u_hiccup_timer ( .clk(clk),`
-- AI judgement (step 31): **plausible**, high confidence - TIMER_W falls from 22 to 20 bits. A legal 20 ms base (1,000,000 clocks) shifted by strike_level overflows 20 bits, so cool_down_target truncates and the cool-down changes (hiccup_timer.sv:56).
-- designer's decision (step 53): **gap** - hiccup cool-down length is checked only within a range: needs a clock-exact cool-down at each strike level, a host-written base above 5 ms (up to 20 ms) at the top strike level, and an overcurrent in the retry soft start
-
-### `pmic_top.300.AIM.221` - The hiccup_done handshake from hiccup_timer is registered once more at the top level before the supervisor, so the cool-down end is acted on one clock late
-
-- before: `hiccup_timer u_hiccup_timer ( .clk(clk), / .rst_n(rst_n), / .base_clks(hiccup_base), / .hiccup_active(hiccup_active), / .strike_level(strike_level), / .hiccup_done(hiccup_done) / );`
-- after: `logic hiccup_done_tmr; / hiccup_timer u_hiccup_timer ( .clk(clk), / .rst_n(rst_n), / .base_clks(hiccup_base), / .hiccup_active(hiccup_active), / .strike_level(strike_level), / .hiccup_done(hiccup_done_tmr) / ); / always_ff @(posedge clk or negedge rst_n) begin / if (!rst_n) hiccup_done <= 1'b0; / else        hiccup_done <= hiccup_done_tmr; / end`
-- AI judgement (step 31): **plausible**, high confidence - hiccup_done reaches the supervisor one clock later, so S_HICCUP lasts one clock longer and the S_SS/En timing at the ports shifts.
-- designer's decision (step 53): **gap** - hiccup cool-down length is checked only within a range: needs a clock-exact cool-down at each strike level, a host-written base above 5 ms (up to 20 ms) at the top strike level, and an overcurrent in the retry soft start
-
-### `pmic_top.302.AIM.155` - hiccup_timer is handed hiccup_base minus one, an off-by-one 'fix' for its counter matching at the target, which shortens every cool-down by 2**strike_level clocks
-
-- before: `.base_clks(hiccup_base),`
-- after: `.base_clks(hiccup_base - 1'b1),`
-- AI judgement (step 31): **plausible**, high confidence - base_clks-1 shortens the cool-down target by 2**strike_level clocks (hiccup_timer.sv:56). The exit from S_HICCUP, and so En, moves earlier.
-- designer's decision (step 53): **gap** - hiccup cool-down length is checked only within a range: needs a clock-exact cool-down at each strike level, a host-written base above 5 ms (up to 20 ms) at the top strike level, and an overcurrent in the retry soft start
-
-### `pmic_top.302.AIM.267` - hiccup_timer is handed the host cool-down base plus one clock
-
-- before: `.base_clks(hiccup_base),`
-- after: `.base_clks(hiccup_base + 1'b1),`
-- AI judgement (step 31): **plausible**, high confidence - base_clks+1 lengthens the cool-down by 2**strike_level clocks (hiccup_timer.sv:56), shifting the S_HICCUP exit.
-- designer's decision (step 53): **gap** - hiccup cool-down length is checked only within a range: needs a clock-exact cool-down at each strike level, a host-written base above 5 ms (up to 20 ms) at the top strike level, and an overcurrent in the retry soft start
-
 ### `pmic_top.302.AIM.332` - A host-written hiccup base of zero falls back to the 5 ms default at hiccup_timer
 
 - before: `.base_clks(hiccup_base),`
 - after: `.base_clks((hiccup_base == '0) ? HICCUP_BASE_W'(HICCUP_BASE_DEFAULT_CLKS) : hiccup_base),`
 - AI judgement (step 31): **equivalent**, high confidence - reg_file clamps hiccup_base to at least ms_to_clks(1) (reg_file.sv:489) and resets it to the 5 ms default (line 844). It is never 0, so the ternary never selects the default.
 - designer's decision (step 36): **equivalent** - reg_file clamps the register to a non-zero minimum and resets it to a non-zero default (the SPI-less build ties it to the same constant), so the zero case the edit adds is unreachable
-
-### `pmic_top.302.AIM.352` - The host-written hiccup base is capped at the 5 ms default, so it can be shortened but never lengthened
-
-- before: `.base_clks(hiccup_base),`
-- after: `.base_clks((hiccup_base > HICCUP_BASE_W'(HICCUP_BASE_DEFAULT_CLKS)) ? HICCUP_BASE_W'(HICCUP_BASE_DEFAULT_CLKS) : hiccup_base),`
-- AI judgement (step 31): **plausible**, high confidence - The legal host range is 1 ms to 20 ms. Capping at the 5 ms default shortens any longer host-written cool-down.
-- designer's decision (step 53): **gap** - hiccup cool-down length is checked only within a range: needs a clock-exact cool-down at each strike level, a host-written base above 5 ms (up to 20 ms) at the top strike level, and an overcurrent in the retry soft start
 
 ### `pmic_top.304.AIM.335` - hiccup_timer sees a zero strike level once the CPLD strike latch is set, as if latched meant no strikes
 
@@ -467,6 +432,9 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 132 | 2026-12-15 06:54 | b2fec5e | gap mutants run against the new checkers (scratch) | scratch run 2026-12-14_145302_close_gaps: killed pmic_top.263.AIM.223, pmic_top.263.AIM.224, pmic_top.264.AIM.178, pmic_top.270.AIM.222, pmic_top.287.AIM.170, pmic_top.289.AIM.354, pmic_top.290.AIM.181, pmic_top.293.AIM.89, pmic_top.294.AIM.60, pmic_top.295.AIM.177; still alive pmic_top.140.AIM.105, pmic_top.288.AIM.356 |
 | 133 | 2026-12-15 06:54 | b2fec5e + | designer promoted the new checkers | scratch run 2026-12-14_145302_close_gaps: tb/top/pmic_top/test_pmic_top.py |
 | 134 | 2026-12-15 07:14 | b2fec5e + | mutation run - ids pmic_top.263.AIM.223,pmic_top.263.AIM.224,pmic_top.264.AIM.178,pmic_top.270.AIM.222,pmic_top.287.AIM.170,pmic_top.289.AIM.354,pmic_top.290.AIM.181,pmic_top.293.AIM.89,pmic_top.294.AIM.60,pmic_top.295.AIM.177 | 10 mutants: 10 killed; score 100.0% |
+| 135 | 2026-12-15 14:26 | d1cba2f | gap mutants run against the new checkers (scratch) | scratch run 2026-12-14_145305_close_gaps: killed pmic_top.300.AIM.190, pmic_top.300.AIM.221, pmic_top.302.AIM.155, pmic_top.302.AIM.267, pmic_top.302.AIM.352; still alive pmic_top.457.STK.2, pmic_top.350.AIM.107 |
+| 136 | 2026-12-15 14:26 | d1cba2f + | designer promoted the new checkers | scratch run 2026-12-14_145305_close_gaps: tb/top/pmic_top/test_pmic_top.py |
+| 137 | 2026-12-15 14:33 | d1cba2f + | mutation run - ids pmic_top.300.AIM.190,pmic_top.300.AIM.221,pmic_top.302.AIM.155,pmic_top.302.AIM.267,pmic_top.302.AIM.352 | 5 mutants: 5 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -628,7 +596,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 152 | 11 | boundary | fault_arbiter is handed the RUN trip threshold minus one, as if it tripped on count > trip_run, though it already compares with >= | killed | 4 testbench checks |
 | 153 | 11 | reset_init | The fault-log timestamp is held in reset whenever the gate driver is disabled, reading 'time since start of convertor' as time since the converter was enabled, though the timestamp must free-run in every state and be cleared only by rst_n | killed | 5 testbench checks |
 | 154 | 11 | other | Master_PWM from the modulator is taken as active low (as if it were the low-side drive command), so it is inverted before its synchroniser | killed | 28 testbench checks |
-| 155 | 11 | boundary | hiccup_timer is handed hiccup_base minus one, an off-by-one 'fix' for its counter matching at the target, which shortens every cool-down by 2**strike_level clocks | survived |  |
+| 155 | 11 | boundary | hiccup_timer is handed hiccup_base minus one, an off-by-one 'fix' for its counter matching at the target, which shortens every cool-down by 2**strike_level clocks | killed | hiccup_cool_down_exact_each_level, hiccup_cool_down_max_base_top_level |
 | 156 | 11 | reset_init | fault_arbiter's soft-start scope also covers S_HICCUP, as if the cool-down and its soft-start retry were one episode, so the overcurrent windows and the CP history are not cleared during the hiccup | killed | 12 testbench checks |
 | 157 | 11 | sequencing | The supervisor's switch enable is ANDed with the raw synchronised switch, following a 'switch-off must act at once' idea, so only the press is debounced and a release or bounce takes effect immediately | killed | 7 testbench checks |
 | 158 | 12 | protocol | spi_slave is held in reset whenever the filtered chip select is high, meant to stop noise on a deselected bus from disturbing it, so a transaction's end at CS rise is erased before the slave can judge it | killed | 53 testbench checks |
@@ -663,7 +631,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 187 | 15 | priority | The switch-press pulse is suppressed while the host enable is still set, as if it were only needed to lift a veto already in place. reg_file's rule that the physical switch wins a same-clock collision with a host disable is lost. | killed | switch_press_collides_with_host_disable |
 | 188 | 15 | sequencing | pgood_gen's 'regulating' qualifier also drops on the RUN window trip. The aim is to hand the rail back the moment an overcurrent is detected, but PGOOD should follow the supervisor's exit from S_RUN. | killed | pgood_strikes_to_latch_with_rail_good |
 | 189 | 15 | other | The overcurrent window trips are folded into fault_LED's running indication, a second path that fault_LED's header deliberately leaves out because the supervisor's state change already turns off the green LED. | killed | 1 testbench checks |
-| 190 | 15 | boundary | hiccup_timer's cool-down counter is sized from the default 5 ms base instead of the largest legal host-written base (HICCUP_BASE_MAX_CLKS), which is the sizing mistake the package warns against | survived |  |
+| 190 | 15 | boundary | hiccup_timer's cool-down counter is sized from the default 5 ms base instead of the largest legal host-written base (HICCUP_BASE_MAX_CLKS), which is the sizing mistake the package warns against | killed | a_contract_interval_fits, a_done_not_early, hiccup_cool_down_max_base_top_level |
 | 191 | 15 | missing_case | fault_cause's RUN overcurrent input is wired to the soft-start window trip, so both of its overcurrent inputs carry window_trip_SS and a RUN window trip is never logged | killed | 4 testbench checks |
 | 192 | 15 | field | reg_file's STRIKE_LEVEL telemetry is zeroed once the CPLD's strike latch has tripped, copying fault_LED's 'latch outranks strikes' priority into the register map. strike_counter deliberately keeps the count readable after latching. | killed | 1 testbench checks |
 | 193 | 15 | field | reg_file's FCOUNT_SS telemetry is gated by S_SS, mirroring the way fault_arbiter gates window_trip_SS by its own state. But the soft-start count is meant to stay frozen, and readable, through S_RUN. | killed | a_telemetry_fcount_ss_held_in_run |
@@ -694,7 +662,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 218 | 17 | other | The CPLD's trip drive latch_out is held on while the debounced SCR read-back is set, as if the gate drive had to sustain the SCR, instead of following strike_counter's latch_assert alone | killed | 7 testbench checks |
 | 219 | 17 | missing_case | The supervisor ignores input undervoltage during soft start, as if input-rail sag from the start-up inrush were expected and had to be blanked | killed | nothing named in the log |
 | 220 | 17 | protocol | Host write data is bit-reversed before reg_file, as if spi_slave assembled bytes LSB-first, though the bus is MSB-first | killed | 45 testbench checks |
-| 221 | 17 | sequencing | The hiccup_done handshake from hiccup_timer is registered once more at the top level before the supervisor, so the cool-down end is acted on one clock late | survived |  |
+| 221 | 17 | sequencing | The hiccup_done handshake from hiccup_timer is registered once more at the top level before the supervisor, so the cool-down end is acted on one clock late | killed | hiccup_cool_down_exact_each_level, hiccup_cool_down_max_base_top_level |
 | 222 | 17 | priority | A completed ramp outranks a soft-start overcurrent trip: window_trip_SS is masked by SS_done at the supervisor, so a same-clock trip hands over to S_RUN instead of hiccuping | killed | g_ramp_ended_by_max_on_on_the_trip_clock, g_ramp_ended_by_max_on_on_the_trip_clock |
 | 223 | 18 | sequencing | soft_start's SS_done handshake is registered once more at the top level before the supervisor, so the end of the ramp is acted on one clock late | killed | g_ramp_end_handover_to_the_clock, g_ramp_end_handover_to_the_clock |
 | 224 | 18 | sequencing | fault_arbiter's RUN window trip is retimed through a flop before the supervisor to break the counter-compare path, so the S_RUN to S_HICCUP exit lands one clock after the trip | killed | g_window_sample_instant_and_trip_latency, g_window_sample_instant_and_trip_latency |
@@ -740,7 +708,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 264 | 21 | boundary | fault_arbiter is handed the RUN trip threshold plus one, so the RUN window needs one more overcurrent cycle than the host configured | killed | 2 testbench checks |
 | 265 | 21 | boundary | fault_arbiter is handed the soft-start trip threshold plus one, so soft start tolerates one more overcurrent cycle than configured | killed | 1 testbench checks |
 | 266 | 21 | boundary | soft_start is handed cycles_per_step plus one, so every ramp step holds one extra switching cycle | killed | 2 testbench checks |
-| 267 | 21 | boundary | hiccup_timer is handed the host cool-down base plus one clock | survived |  |
+| 267 | 21 | boundary | hiccup_timer is handed the host cool-down base plus one clock | killed | hiccup_cool_down_exact_each_level, hiccup_cool_down_max_base_top_level |
 | 268 | 21 | wrong_event | strike_counter's clean-run streak is broken by the soft-start window trip instead of the RUN window trip | survived |  |
 | 269 | 21 | reset_init | fault_arbiter is held in reset while the CPLD's strike latch is set | survived |  |
 | 270 | 21 | reset_init | reg_file is reset whenever the CPLD's strike latch is set, as if a latch-off were a full reset | killed | 2 testbench checks |
@@ -825,7 +793,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 349 | 28 | boundary | A host-written soft-start trip threshold of zero is silently raised to one at fault_arbiter | survived |  |
 | 350 | 28 | boundary | A host-written MAX_ON limit of zero falls back to the 75% default ceiling at soft_start | survived |  |
 | 351 | 28 | missing_case | soft_start's ramp is only run on the first start (no strikes outstanding), forgetting the retry ramps after a hiccup | killed | 31 testbench checks |
-| 352 | 28 | boundary | The host-written hiccup base is capped at the 5 ms default, so it can be shortened but never lengthened | survived |  |
+| 352 | 28 | boundary | The host-written hiccup base is capped at the 5 ms default, so it can be shortened but never lengthened | killed | hiccup_cool_down_max_base_top_level |
 | 353 | 28 | boundary | The host-written strike limit is capped at the default, so it can be lowered but never raised | lint | make lint: CMPCONST |
 | 354 | 28 | boundary | The host-written RUN trip threshold is capped at the default, so it can be lowered but never raised | killed | g_window_thresholds_raised_run_and_low_ss |
 | 355 | 28 | boundary | The host-written ramp step length is capped at the default, so the soft start can be sped up but never slowed | killed | gate_ramp_slower_than_default_step |
@@ -1075,14 +1043,14 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `pmic_top.296.AIM.254` | fault_arbiter's RUN window also samples during S_SS, so soft-start valley overcurrent cycles also go into the RUN window. | 30:killed | 1 testbench checks |
 | `pmic_top.296.AIM.35` | fault_arbiter's RUN window is enabled by the qualified PGOOD instead of run_active, so overcurrent in S_RUN is only counted while the rail is in regulation | 30:killed | 25 testbench checks |
 | `pmic_top.297.ICS.1` | u_fault_arbiter: .window_trip and .window_trip_SS swapped | 30:killed | 37 testbench checks |
-| `pmic_top.300.AIM.190` | hiccup_timer's cool-down counter is sized from the default 5 ms base instead of the largest legal host-written base (HICCUP_BASE_MAX_CLKS), which is the sizing mistake the package warns against | 30:survived 69:survived |  |
-| `pmic_top.300.AIM.221` | The hiccup_done handshake from hiccup_timer is registered once more at the top level before the supervisor, so the cool-down end is acted on one clock late | 30:survived 69:survived |  |
+| `pmic_top.300.AIM.190` | hiccup_timer's cool-down counter is sized from the default 5 ms base instead of the largest legal host-written base (HICCUP_BASE_MAX_CLKS), which is the sizing mistake the package warns against | 30:survived 69:survived 137:killed | a_contract_interval_fits, a_done_not_early, hiccup_cool_down_max_base_top_level |
+| `pmic_top.300.AIM.221` | The hiccup_done handshake from hiccup_timer is registered once more at the top level before the supervisor, so the cool-down end is acted on one clock late | 30:survived 69:survived 137:killed | hiccup_cool_down_exact_each_level, hiccup_cool_down_max_base_top_level |
 | `pmic_top.301.AIM.288` | hiccup_timer is held in reset whenever the gate driver is disabled, forgetting that En is low throughout the hiccup cool-down it times | 30:killed | 53 testbench checks |
 | `pmic_top.302.AIM.136` | The per-strike doubling of the hiccup cool-down is also applied at the call site, so hiccup_timer gets a base already shifted by strike_level and shifts it again: each strike quadruples the interval instead of doubling it. | 30:killed | 6 testbench checks |
-| `pmic_top.302.AIM.155` | hiccup_timer is handed hiccup_base minus one, an off-by-one 'fix' for its counter matching at the target, which shortens every cool-down by 2**strike_level clocks | 30:survived 69:survived |  |
-| `pmic_top.302.AIM.267` | hiccup_timer is handed the host cool-down base plus one clock | 30:survived 69:survived |  |
+| `pmic_top.302.AIM.155` | hiccup_timer is handed hiccup_base minus one, an off-by-one 'fix' for its counter matching at the target, which shortens every cool-down by 2**strike_level clocks | 30:survived 69:survived 137:killed | hiccup_cool_down_exact_each_level, hiccup_cool_down_max_base_top_level |
+| `pmic_top.302.AIM.267` | hiccup_timer is handed the host cool-down base plus one clock | 30:survived 69:survived 137:killed | hiccup_cool_down_exact_each_level, hiccup_cool_down_max_base_top_level |
 | `pmic_top.302.AIM.332` | A host-written hiccup base of zero falls back to the 5 ms default at hiccup_timer | 30:survived |  |
-| `pmic_top.302.AIM.352` | The host-written hiccup base is capped at the 5 ms default, so it can be shortened but never lengthened | 30:survived 69:survived |  |
+| `pmic_top.302.AIM.352` | The host-written hiccup base is capped at the 5 ms default, so it can be shortened but never lengthened | 30:survived 69:survived 137:killed | hiccup_cool_down_max_base_top_level |
 | `pmic_top.303.AIM.132` | hiccup_timer is kept armed through the soft-start retry as well as S_HICCUP, as if cool-down plus re-ramp were one episode, so hiccup_done is not cleared on leaving S_HICCUP for S_SS | 30:survived 69:killed | a_contract_strike_settles, persistent_overcurrent_latches, window_thresholds_exact +1 |
 | `pmic_top.303.AIM.314` | hiccup_timer is armed by the soft-start state instead of the hiccup state | 30:killed | 53 testbench checks |
 | `pmic_top.304.AIM.101` | hiccup_timer is given strike_level minus one, as if the strike count had not already been incremented on entry to S_HICCUP, so each cool-down is half its intended length | 30:killed | 7 testbench checks |
