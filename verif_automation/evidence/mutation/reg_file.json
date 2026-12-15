@@ -4802,6 +4802,66 @@
     "reg_file.743.AIM.503",
     "reg_file.745.AIM.504"
    ]
+  },
+  {
+   "n": 260,
+   "kind": "closure",
+   "date": "2026-12-15",
+   "time": "16:40",
+   "commit": "09cbab4",
+   "uncommitted": false,
+   "scratch_run": "2026-12-15_162333_close_gaps",
+   "groups": 1,
+   "models": [],
+   "written": 1,
+   "needs_stimulus": 0,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-15_close_gaps"
+  },
+  {
+   "n": 261,
+   "kind": "closure_mutate",
+   "date": "2026-12-15",
+   "time": "17:02",
+   "commit": "09cbab4",
+   "uncommitted": false,
+   "scratch_run": "2026-12-15_162333_close_gaps",
+   "killed": [
+    "reg_file.560.AIM.417"
+   ],
+   "alive": []
+  },
+  {
+   "n": 262,
+   "kind": "closure_promote",
+   "date": "2026-12-15",
+   "time": "17:06",
+   "commit": "09cbab4",
+   "uncommitted": true,
+   "scratch_run": "2026-12-15_162333_close_gaps",
+   "files": [
+    "tb/telemetry/host_if/test_host_if.py"
+   ]
+  },
+  {
+   "n": 263,
+   "kind": "mutation",
+   "date": "2026-12-15",
+   "time": "17:40",
+   "commit": "09cbab4",
+   "uncommitted": true,
+   "scope": "ids reg_file.560.AIM.417",
+   "mutants": 1,
+   "counts": {
+    "killed": 1
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_host_if": 1025.7083530426025
+   }
   }
  ],
  "mutants": {
@@ -52040,6 +52100,18 @@
     {
      "run": 186,
      "status": "survived"
+    },
+    {
+     "run": 263,
+     "status": "killed",
+     "detail": "test ftime0_first_bit_on_miso",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "ftime0_first_bit_on_miso"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [

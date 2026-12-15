@@ -7,12 +7,12 @@
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | mechanical | 1174 | 854 | 229 | 11 | 0 | 80 | 0 | 0 | 93.2% |
-| AI-written | 531 | 513 | 0 | 0 | 0 | 18 | 0 | 0 | 96.6% |
-| all | 1705 | 1367 | 229 | 11 | 0 | 98 | 0 | 0 | 94.3% |
+| AI-written | 531 | 514 | 0 | 0 | 0 | 17 | 0 | 0 | 96.8% |
+| all | 1705 | 1368 | 229 | 11 | 0 | 97 | 0 | 0 | 94.3% |
 
-Survivors: 98 - 92 decided equivalent, 5 accepted, 1 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 99.9%.
+Survivors: 97 - 92 decided equivalent, 5 accepted, 0 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 100.0%.
 
-## Survivors (98)
+## Survivors (97)
 
 ### `reg_file.260.AIM.316` - The fault record is not cleared when 0x20 is the first byte of its read transaction, so a one-byte read of 0x20 alone no longer clears it
 
@@ -203,13 +203,6 @@ Survivors: 98 - 92 decided equivalent, 5 accepted, 1 a gap still to close, **0 n
 - after: `;`
 - AI judgement (step 36): **equivalent**, high confidence - The case at 527 has a default (line 590) that assigns rdata, so every path overwrites the line 525 default and no latch arises; the deleted initialiser is never the final value.
 - designer's decision (step 44): **equivalent** - every case item and the default assign rdata, so the initial and default 8'h00 assignments are never the final value
-
-### `reg_file.560.AIM.417` - The fault-record timestamp low byte gets the live-timestamp first-byte bypass copied from TIME_0, so a read starting at 0x1E returns the live millisecond counter
-
-- before: `ADDR_FTIME_0      :  rdata   = fault_time[7:0];`
-- after: `ADDR_FTIME_0      :  rdata   = rd_first ? timestamp_ms[7:0] : fault_time[7:0];`
-- AI judgement (step 187): **plausible**, high confidence - rdata is a port. At line 560, when rd_first is high with addr 0x1E, the mutant returns the live timestamp_ms[7:0] instead of the frozen fault_time[7:0]. The two differ whenever the counter has moved on since the fault, and rd_first can start a read at any address (lines 282-286).
-- designer's decision (step 188): **gap** - Real behavioural difference judged plausible, high confidence: a read starting at the fault-record timestamp low byte would return the live millisecond counter instead of the frozen episode time. A test and checker are still to be written.
 
 ### `reg_file.570.AIM.269` - WRITE_KEY readback also reports set when only the host disable is armed
 
@@ -996,6 +989,10 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 257 | 2026-12-08 10:29 | 02d1cba | AI wrote checkers for the gaps (claude-opus-5-5) | scratch run 2026-12-08_102145_close_gaps: 2 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-08_close_gaps_7` |
 | 258 | 2026-12-08 10:37 | 02d1cba | gap mutants run against the new checkers (scratch) | scratch run 2026-12-08_102145_close_gaps: killed none; still alive reg_file.560.AIM.417, reg_file.743.AIM.503, reg_file.745.AIM.504 |
 | 259 | 2026-12-08 10:54 | de4f5c6 | designer's decision: equivalent | reg_file.743.AIM.503, reg_file.745.AIM.504 - hiccup_any = \|temp_dirty[6:4] and clean_any = \|temp_dirty[10:8]; the mutants drop the middle-byte bit (HICCUP_1, CLEAN_RUN_1). A keyed transaction can never write only that middle byte: spi_slave writes consecutive addresses with a 7-bit wrap and the write key (0x4F) is valid only inside its own transaction, so reaching 0x55 (or 0x59) always writes 0x54 or 0x56 (0x58 or 0x5A) as well, and the other bit keeps hiccup_any (clean_any) true. A lone middle byte without the key is refused whatever hiccup_any says. Opus also found no way to reach it; the existing keyless_refusal_raises_flag test already writes each lone middle byte. |
+| 260 | 2026-12-15 16:40 | 09cbab4 | AI wrote checkers for the gaps | scratch run 2026-12-15_162333_close_gaps: 1 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-15_close_gaps` |
+| 261 | 2026-12-15 17:02 | 09cbab4 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-15_162333_close_gaps: killed reg_file.560.AIM.417; still alive none |
+| 262 | 2026-12-15 17:06 | 09cbab4 + | designer promoted the new checkers | scratch run 2026-12-15_162333_close_gaps: tb/telemetry/host_if/test_host_if.py |
+| 263 | 2026-12-15 17:40 | 09cbab4 + | mutation run - ids reg_file.560.AIM.417 | 1 mutants: 1 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -1419,7 +1416,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 414 | 185 | wrong_event | The arm-expiry timer advances on write strobes instead of on every clock, so an armed key lapses only after 65536 bus writes rather than 65536 clocks | killed | a_arm_timer_counts_while_armed, threshold_writes_through_model, bank_writeback_while_running +6 |
 | 415 | 185 | field | STATUS bit 6 reports the watchdog-restored flag instead of the armed host-disable flag | killed | a_status_flag_bits, watchdog_through_model, random_walk +6 |
 | 416 | 185 | missing_case | The partial hiccup_base rule only fires when the stale-plus-new staged bytes differ from the live value, so a partial write that happens to reassemble to the live value is accepted | killed | a_write_rejected_matches_decision, a_rejected_commit_changes_nothing, bank_writeback_while_running, random_walk |
-| 417 | 185 | field | The fault-record timestamp low byte gets the live-timestamp first-byte bypass copied from TIME_0, so a read starting at 0x1E returns the live millisecond counter | survived |  |
+| 417 | 185 | field | The fault-record timestamp low byte gets the live-timestamp first-byte bypass copied from TIME_0, so a read starting at 0x1E returns the live millisecond counter | killed | ftime0_first_bit_on_miso |
 | 418 | 185 | boundary | bus_err_count saturates one count early, freezing at 0xFFFE instead of 0xFFFF | killed | a_bus_err_counts_one, bus_error_counter_saturates, bus_error_counter_full_range |
 | 419 | 185 | missing_case | Threshold writes are staged only while the supervisor is in S_OFF, applying the S_OFF-only rule to the whole bank at staging time | killed | a_dirty_is_what_was_written, threshold_writes_through_model, bank_writeback_while_running +6 |
 | 420 | 191 | missing_case | While the veto is held, only a CRC-validated SCRATCH heartbeat counts as watchdog proof of life; any other validated write (threshold, key, CONTROL) is ignored | killed | a_veto_write_remarks, random_walk, watchdog_proof_of_life_rejected_writes |
@@ -2226,7 +2223,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.559.STK.2` | rdata stuck at all-ones (was '8'(fault_reg)') | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.559.VNG.1` | rdata inverted (was '8'(fault_reg)') | 35:killed | scratch_through_model, threshold_writes_through_model +6 |
 | `reg_file.560.AIM.15` | Fault record timestamp low and middle bytes returned from each other's addresses | 35:killed | telemetry_through_model, random_walk |
-| `reg_file.560.AIM.417` | The fault-record timestamp low byte gets the live-timestamp first-byte bypass copied from TIME_0, so a read starting at 0x1E returns the live millisecond counter | 186:survived |  |
+| `reg_file.560.AIM.417` | The fault-record timestamp low byte gets the live-timestamp first-byte bypass copied from TIME_0, so a read starting at 0x1E returns the live millisecond counter | 186:survived 263:killed | ftime0_first_bit_on_miso |
 | `reg_file.560.AIM.98` | Fault record timestamp low and high bytes returned from each other's addresses | 35:killed | telemetry_through_model, random_walk |
 | `reg_file.560.BSL.1` | fault_time[7:0] -> [8:1] | 35:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.560.CID.1` | delete the case item 'ADDR_FTIME_0': it takes the default branch | 35:lint | make lint: UNUSEDSIGNAL |
