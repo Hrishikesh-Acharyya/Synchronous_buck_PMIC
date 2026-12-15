@@ -1,4 +1,4 @@
-# Gap closure for `reg_file` - 2026-12-07 - commit 19305c2
+# Gap closure for `reg_file` - 2026-12-07 - commit 6af7d8a
 
 Scratch run: `2026-12-07_163900_close_gaps`. Models: claude-opus-5-5. Gate: **passed**.
 

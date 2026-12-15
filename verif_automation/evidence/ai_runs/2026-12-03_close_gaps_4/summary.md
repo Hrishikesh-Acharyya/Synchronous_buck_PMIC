@@ -1,4 +1,4 @@
-# Gap closure for `pwm_stats` - 2026-12-03 - commit 9f9b53c
+# Gap closure for `pwm_stats` - 2026-12-03 - commit d5dd4ad
 
 Scratch run: `2026-12-03_170605_close_gaps`. Models: claude-sonnet-5-5. Gate: **passed**.
 

@@ -1,4 +1,4 @@
-# Gap closure for `spi_slave` - 2026-12-03 - commit d6c1ad1
+# Gap closure for `spi_slave` - 2026-12-03 - commit 5b241f3
 
 Scratch run: `2026-12-03_205337_close_gaps`. Models: claude-sonnet-5-5. Gate: **passed**.
 

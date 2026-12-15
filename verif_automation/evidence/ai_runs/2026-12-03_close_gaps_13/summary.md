@@ -1,4 +1,4 @@
-# Gap closure for `fault_cause` - 2026-12-03 - commit ec52de2
+# Gap closure for `fault_cause` - 2026-12-03 - commit 2222a32
 
 Scratch run: `2026-12-03_174407_close_gaps`. Models: claude-sonnet-5-5. Gate: **passed**.
 

@@ -39,17 +39,17 @@ Survivors: 3 - 2 decided equivalent, 1 accepted, 0 a gap still to close, **0 not
 
 | Step | When | Commit | What | Result |
 |---:|---|---|---|---|
-| 1 | 2026-11-15 13:59 | 05405e5 | AI wrote mutants (claude-opus-5-5) | asked 6, proposed 3, accepted 3, rejected 0; `ai_runs/2026-11-15_write_mutants` |
-| 2 | 2026-11-15 14:00 | 05405e5 | AI wrote mutants (claude-opus-5-5) | asked 10, proposed 3, accepted 2, rejected 1; `ai_runs/2026-11-15_write_mutants_2` |
-| 3 | 2026-11-15 14:05 | 05405e5 | mutation run - every mutant of the module | 46 mutants: 42 killed, 4 survived; score 91.3% |
-| 4 | 2026-11-15 14:07 | 05405e5 | AI judged survivors (claude-opus-5-5) | 4 judged, 0 called equivalent with high confidence; `ai_runs/2026-11-15_judge_survivors` |
-| 5 | 2026-11-15 14:14 | 05405e5 | designer's decision: accepted | timestamp.62.EDG.1 - tick moves half a clock earlier relative to reset; period unchanged; a 50 ns shift on a 1 ms fault-log timestamp has no consumer |
-| 6 | 2026-11-15 14:16 | 05405e5 | designer's decision: gap | timestamp.72.SDL.1 - prescaler reset value untested: the testbench resets only at time zero, where a two-state simulator already holds 0; needs a mid-run reset with the prescaler non-zero |
-| 7 | 2026-11-15 14:16 | 05405e5 | designer's decision: equivalent | timestamp.78.SIB.1, timestamp.113.SIB.1 - PRESCALE_VAL-1 fits in both widths in every configuration (design 16 vs 24 bits, testbench 3 vs 4), so the cast never changes the compared value |
-| 8 | 2026-12-03 17:01 | 06cbe7c | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-03_170026_close_gaps: 1 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-03_close_gaps` |
-| 9 | 2026-12-03 17:01 | 06cbe7c | gap mutants run against the new checkers (scratch) | scratch run 2026-12-03_170026_close_gaps: killed timestamp.72.SDL.1; still alive none |
-| 10 | 2026-12-03 17:01 | 06cbe7c + | designer promoted the new checkers | scratch run 2026-12-03_170026_close_gaps: tb/status/timestamp_tb.sv |
-| 11 | 2026-12-03 17:02 | 06cbe7c + | mutation run - ids timestamp.72.SDL.1 | 1 mutants: 1 killed; score 100.0% |
+| 1 | 2026-11-15 13:59 | f4a38ac | AI wrote mutants (claude-opus-5-5) | asked 6, proposed 3, accepted 3, rejected 0; `ai_runs/2026-11-15_write_mutants` |
+| 2 | 2026-11-15 14:00 | f4a38ac | AI wrote mutants (claude-opus-5-5) | asked 10, proposed 3, accepted 2, rejected 1; `ai_runs/2026-11-15_write_mutants_2` |
+| 3 | 2026-11-15 14:05 | f4a38ac | mutation run - every mutant of the module | 46 mutants: 42 killed, 4 survived; score 91.3% |
+| 4 | 2026-11-15 14:07 | f4a38ac | AI judged survivors (claude-opus-5-5) | 4 judged, 0 called equivalent with high confidence; `ai_runs/2026-11-15_judge_survivors` |
+| 5 | 2026-11-15 14:14 | f4a38ac | designer's decision: accepted | timestamp.62.EDG.1 - tick moves half a clock earlier relative to reset; period unchanged; a 50 ns shift on a 1 ms fault-log timestamp has no consumer |
+| 6 | 2026-11-15 14:16 | f4a38ac | designer's decision: gap | timestamp.72.SDL.1 - prescaler reset value untested: the testbench resets only at time zero, where a two-state simulator already holds 0; needs a mid-run reset with the prescaler non-zero |
+| 7 | 2026-11-15 14:16 | f4a38ac | designer's decision: equivalent | timestamp.78.SIB.1, timestamp.113.SIB.1 - PRESCALE_VAL-1 fits in both widths in every configuration (design 16 vs 24 bits, testbench 3 vs 4), so the cast never changes the compared value |
+| 8 | 2026-12-03 17:01 | 8614145 | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-03_170026_close_gaps: 1 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-03_close_gaps` |
+| 9 | 2026-12-03 17:01 | 8614145 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-03_170026_close_gaps: killed timestamp.72.SDL.1; still alive none |
+| 10 | 2026-12-03 17:01 | 8614145 + | designer promoted the new checkers | scratch run 2026-12-03_170026_close_gaps: tb/status/timestamp_tb.sv |
+| 11 | 2026-12-03 17:02 | 8614145 + | mutation run - ids timestamp.72.SDL.1 | 1 mutants: 1 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 

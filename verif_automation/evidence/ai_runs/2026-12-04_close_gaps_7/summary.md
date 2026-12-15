@@ -1,4 +1,4 @@
-# Gap closure for `reg_file` - 2026-12-04 - commit 790746b
+# Gap closure for `reg_file` - 2026-12-04 - commit f91caa1
 
 Scratch run: `2026-12-04_020529_close_gaps`. Models: claude-sonnet-5-5. Gate: **passed**.
 

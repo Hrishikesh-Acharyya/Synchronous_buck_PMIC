@@ -1,7 +1,7 @@
 {
  "header": {
   "date": "2026-11-15",
-  "commit": "f71cb1f",
+  "commit": "2559600",
   "task": "judge_survivors",
   "survivors_of": "the module records",
   "agent": "Claude Code (claude -p), read-only",

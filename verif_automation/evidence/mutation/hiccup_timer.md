@@ -53,21 +53,21 @@ Survivors: 5 - 5 decided equivalent, 0 accepted, 0 a gap still to close, **0 not
 
 | Step | When | Commit | What | Result |
 |---:|---|---|---|---|
-| 1 | 2026-11-15 14:20 | a1dc229 | AI wrote mutants (claude-opus-5-5) | asked 8, proposed 6, accepted 5, rejected 1; `ai_runs/2026-11-15_write_mutants_4` |
-| 2 | 2026-11-15 14:22 | a1dc229 | AI wrote mutants (claude-opus-5-5) | asked 8, proposed 3, accepted 2, rejected 1; `ai_runs/2026-11-15_write_mutants_5` |
-| 3 | 2026-11-15 14:24 | a1dc229 | AI wrote mutants (claude-opus-5-5) | asked 8, proposed 1, accepted 1, rejected 0; `ai_runs/2026-11-15_write_mutants_6` |
-| 4 | 2026-11-15 14:26 | a1dc229 | AI wrote mutants (claude-opus-5-5) | asked 8, proposed 3, accepted 2, rejected 1; `ai_runs/2026-11-15_write_mutants_7` |
-| 5 | 2026-11-15 14:29 | a1dc229 | AI wrote mutants (claude-opus-5-5) | asked 8, proposed 2, accepted 1, rejected 1; `ai_runs/2026-11-15_write_mutants_8` |
-| 6 | 2026-11-15 14:31 | a1dc229 | AI wrote mutants (claude-opus-5-5) | asked 20, proposed 2, accepted 1, rejected 1; `ai_runs/2026-11-15_write_mutants_9` |
-| 7 | 2026-11-15 14:38 | a1dc229 | mutation run - every mutant of the module | 55 mutants: 38 killed, 11 lint, 6 survived; score 89.1% |
-| 8 | 2026-11-15 14:38 | a1dc229 | AI judged survivors (claude-opus-5-5) | 6 judged, 4 called equivalent with high confidence; `ai_runs/2026-11-15_judge_survivors_2` |
-| 9 | 2026-11-15 14:42 | a1dc229 | designer's decision: equivalent | hiccup_timer.99.SDL.1, hiccup_timer.99.STK.1, hiccup_timer.99.STK.2, hiccup_timer.99.VNG.1 - line 99 runs only as hiccup_done is set; hiccup_done then stays 1 until reset or leaving S_HICCUP, both of which also clear cool_counter; cool_counter is not a port, so its held value never reaches an output |
-| 10 | 2026-11-15 14:42 | a1dc229 | designer's decision: equivalent | hiccup_timer.56.AIM.1 - a size cast evaluates its operand in an assignment context of the cast width (IEEE 1800 6.24.1), so the shift is TIMER_W wide either way; sv2v renders the cast as a function with a TIMER_W input, same result |
-| 11 | 2026-11-15 14:42 | a1dc229 | designer's decision: gap | hiccup_timer.85.SDL.1 - hiccup_done reset untested: the testbench resets only at time zero, where a two-state simulator already holds 0; needs a reset applied while hiccup_done is 1 |
-| 12 | 2026-12-03 17:03 | 9f9b53c | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-03_170235_close_gaps: 1 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-03_close_gaps_2` |
-| 13 | 2026-12-03 17:04 | 9f9b53c | gap mutants run against the new checkers (scratch) | scratch run 2026-12-03_170235_close_gaps: killed hiccup_timer.85.SDL.1; still alive none |
-| 14 | 2026-12-03 17:08 | 9f9b53c + | designer promoted the new checkers | scratch run 2026-12-03_170235_close_gaps: tb/protect/hiccup_timer_tb.sv |
-| 15 | 2026-12-03 17:08 | 9f9b53c + | mutation run - ids hiccup_timer.85.SDL.1 | 1 mutants: 1 killed; score 100.0% |
+| 1 | 2026-11-15 14:20 | 2f2864f | AI wrote mutants (claude-opus-5-5) | asked 8, proposed 6, accepted 5, rejected 1; `ai_runs/2026-11-15_write_mutants_4` |
+| 2 | 2026-11-15 14:22 | 2f2864f | AI wrote mutants (claude-opus-5-5) | asked 8, proposed 3, accepted 2, rejected 1; `ai_runs/2026-11-15_write_mutants_5` |
+| 3 | 2026-11-15 14:24 | 2f2864f | AI wrote mutants (claude-opus-5-5) | asked 8, proposed 1, accepted 1, rejected 0; `ai_runs/2026-11-15_write_mutants_6` |
+| 4 | 2026-11-15 14:26 | 2f2864f | AI wrote mutants (claude-opus-5-5) | asked 8, proposed 3, accepted 2, rejected 1; `ai_runs/2026-11-15_write_mutants_7` |
+| 5 | 2026-11-15 14:29 | 2f2864f | AI wrote mutants (claude-opus-5-5) | asked 8, proposed 2, accepted 1, rejected 1; `ai_runs/2026-11-15_write_mutants_8` |
+| 6 | 2026-11-15 14:31 | 2f2864f | AI wrote mutants (claude-opus-5-5) | asked 20, proposed 2, accepted 1, rejected 1; `ai_runs/2026-11-15_write_mutants_9` |
+| 7 | 2026-11-15 14:38 | 2f2864f | mutation run - every mutant of the module | 55 mutants: 38 killed, 11 lint, 6 survived; score 89.1% |
+| 8 | 2026-11-15 14:38 | 2f2864f | AI judged survivors (claude-opus-5-5) | 6 judged, 4 called equivalent with high confidence; `ai_runs/2026-11-15_judge_survivors_2` |
+| 9 | 2026-11-15 14:42 | 2f2864f | designer's decision: equivalent | hiccup_timer.99.SDL.1, hiccup_timer.99.STK.1, hiccup_timer.99.STK.2, hiccup_timer.99.VNG.1 - line 99 runs only as hiccup_done is set; hiccup_done then stays 1 until reset or leaving S_HICCUP, both of which also clear cool_counter; cool_counter is not a port, so its held value never reaches an output |
+| 10 | 2026-11-15 14:42 | 2f2864f | designer's decision: equivalent | hiccup_timer.56.AIM.1 - a size cast evaluates its operand in an assignment context of the cast width (IEEE 1800 6.24.1), so the shift is TIMER_W wide either way; sv2v renders the cast as a function with a TIMER_W input, same result |
+| 11 | 2026-11-15 14:42 | 2f2864f | designer's decision: gap | hiccup_timer.85.SDL.1 - hiccup_done reset untested: the testbench resets only at time zero, where a two-state simulator already holds 0; needs a reset applied while hiccup_done is 1 |
+| 12 | 2026-12-03 17:03 | d5dd4ad | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-03_170235_close_gaps: 1 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-03_close_gaps_2` |
+| 13 | 2026-12-03 17:04 | d5dd4ad | gap mutants run against the new checkers (scratch) | scratch run 2026-12-03_170235_close_gaps: killed hiccup_timer.85.SDL.1; still alive none |
+| 14 | 2026-12-03 17:08 | d5dd4ad + | designer promoted the new checkers | scratch run 2026-12-03_170235_close_gaps: tb/protect/hiccup_timer_tb.sv |
+| 15 | 2026-12-03 17:08 | d5dd4ad + | mutation run - ids hiccup_timer.85.SDL.1 | 1 mutants: 1 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 

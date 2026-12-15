@@ -1,4 +1,4 @@
-# Gap closure for `strike_counter` - 2026-12-03 - commit 7688ab4
+# Gap closure for `strike_counter` - 2026-12-03 - commit b212256
 
 Scratch run: `2026-12-03_173200_close_gaps`. Models: claude-sonnet-5-5. Gate: **passed**.
 

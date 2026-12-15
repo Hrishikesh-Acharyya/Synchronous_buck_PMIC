@@ -21,12 +21,12 @@ None.
 
 | Step | When | Commit | What | Result |
 |---:|---|---|---|---|
-| 1 | 2026-11-14 20:33 | a625f66 | AI wrote mutants (claude-opus-5-5) | asked 6, proposed 4, accepted 3, rejected 1; `ai_runs/2026-11-14_write_mutants_6` |
-| 2 | 2026-11-14 20:35 | a625f66 | AI wrote mutants (claude-opus-5-5) | asked 50, proposed 7, accepted 7, rejected 0; `ai_runs/2026-11-14_write_mutants_7` |
-| 3 | 2026-11-14 20:37 | a625f66 | AI wrote mutants (claude-opus-5-5) | asked 50, proposed 5, accepted 5, rejected 0; `ai_runs/2026-11-14_write_mutants_8` |
-| 4 | 2026-11-14 20:49 | 217b430 | designer withdrew AI-written mutants | input_sync.49.AIM.1, input_sync.48.AIM.2, input_sync.48.AIM.3, input_sync.54.AIM.9 - a mechanical operator already makes this fault: STK or VNG on the same assignment |
-| 5 | 2026-11-14 20:49 | 217b430 | designer withdrew AI-written mutants | input_sync.55.AIM.6, input_sync.55.AIM.7, input_sync.54.AIM.12, input_sync.55.AIM.13, input_sync.55.AIM.14, input_sync.55.AIM.15 - a different circuit, not a slip a designer makes writing a two-flop synchroniser |
-| 6 | 2026-11-14 20:54 | 217b430 | mutation run - every mutant of the module | 27 mutants: 20 killed, 7 lint; score 100.0% |
+| 1 | 2026-11-14 20:33 | eb85437 | AI wrote mutants (claude-opus-5-5) | asked 6, proposed 4, accepted 3, rejected 1; `ai_runs/2026-11-14_write_mutants_6` |
+| 2 | 2026-11-14 20:35 | eb85437 | AI wrote mutants (claude-opus-5-5) | asked 50, proposed 7, accepted 7, rejected 0; `ai_runs/2026-11-14_write_mutants_7` |
+| 3 | 2026-11-14 20:37 | eb85437 | AI wrote mutants (claude-opus-5-5) | asked 50, proposed 5, accepted 5, rejected 0; `ai_runs/2026-11-14_write_mutants_8` |
+| 4 | 2026-11-14 20:49 | f1ac829 | designer withdrew AI-written mutants | input_sync.49.AIM.1, input_sync.48.AIM.2, input_sync.48.AIM.3, input_sync.54.AIM.9 - a mechanical operator already makes this fault: STK or VNG on the same assignment |
+| 5 | 2026-11-14 20:49 | f1ac829 | designer withdrew AI-written mutants | input_sync.55.AIM.6, input_sync.55.AIM.7, input_sync.54.AIM.12, input_sync.55.AIM.13, input_sync.55.AIM.14, input_sync.55.AIM.15 - a different circuit, not a slip a designer makes writing a two-flop synchroniser |
+| 6 | 2026-11-14 20:54 | f1ac829 | mutation run - every mutant of the module | 27 mutants: 20 killed, 7 lint; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 

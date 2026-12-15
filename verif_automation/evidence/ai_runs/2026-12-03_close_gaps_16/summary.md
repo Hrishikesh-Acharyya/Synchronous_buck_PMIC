@@ -1,4 +1,4 @@
-# Gap closure for `soft_start` - 2026-12-03 - commit 9973be0
+# Gap closure for `soft_start` - 2026-12-03 - commit 0a94c4d
 
 Scratch run: `2026-12-03_191909_close_gaps`. Models: claude-opus-5-5. Gate: **passed**.
 

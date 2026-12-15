@@ -25,20 +25,20 @@ Survivors: 1 - 1 decided equivalent, 0 accepted, 0 a gap still to close, **0 not
 
 | Step | When | Commit | What | Result |
 |---:|---|---|---|---|
-| 1 | 2026-11-17 00:33 | 58da85b | AI wrote mutants (claude-opus-5-5) | asked 8, proposed 6, accepted 6, rejected 0; `ai_runs/2026-11-17_write_mutants_8` |
-| 2 | 2026-11-17 00:35 | 58da85b | AI wrote mutants (claude-opus-5-5) | asked 20, proposed 7, accepted 7, rejected 0; `ai_runs/2026-11-17_write_mutants_9` |
-| 3 | 2026-11-17 00:37 | 58da85b | AI wrote mutants (claude-opus-5-5) | asked 20, proposed 3, accepted 3, rejected 0; `ai_runs/2026-11-17_write_mutants_10` |
-| 4 | 2026-11-17 00:40 | 58da85b | AI wrote mutants (claude-opus-5-5) | asked 20, proposed 3, accepted 3, rejected 0; `ai_runs/2026-11-17_write_mutants_11` |
-| 5 | 2026-11-17 00:41 | 58da85b | AI wrote mutants (claude-opus-5-5) | asked 20, proposed 2, accepted 2, rejected 0; `ai_runs/2026-11-17_write_mutants_12` |
-| 6 | 2026-11-17 00:43 | 58da85b | AI wrote mutants (claude-opus-5-5) | asked 20, proposed 2, accepted 2, rejected 0; `ai_runs/2026-11-17_write_mutants_13` |
-| 7 | 2026-11-17 00:48 | 58da85b | mutation run - every mutant of the module | 123 mutants: 109 killed, 10 lint, 4 survived; score 96.7% |
-| 8 | 2026-11-17 00:49 | 58da85b | AI judged survivors (claude-opus-5-5) | 4 judged, 1 called equivalent with high confidence; `ai_runs/2026-11-17_judge_survivors_2` |
-| 9 | 2026-11-17 00:51 | 58da85b | designer's decision: equivalent | pwm_stats.146.STK.2 - the branch runs only when period_counter == '1, the same width as duty_count, so '1 is the value it would copy |
-| 10 | 2026-11-17 00:51 | 58da85b | designer's decision: gap | pwm_stats.84.CSK.1, pwm_stats.86.CST.1, pwm_stats.86.SDL.1 - pwm_sync_d reset untested: reset only at time zero with pwm_sync low; needs a reset released with pwm_sync high, which makes the first period one clock off |
-| 11 | 2026-12-03 17:07 | 9f9b53c | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-03_170605_close_gaps: 1 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-03_close_gaps_4` |
-| 12 | 2026-12-03 17:07 | 9f9b53c | gap mutants run against the new checkers (scratch) | scratch run 2026-12-03_170605_close_gaps: killed pwm_stats.84.CSK.1, pwm_stats.86.CST.1, pwm_stats.86.SDL.1; still alive none |
-| 13 | 2026-12-03 17:09 | 758a4db + | designer promoted the new checkers | scratch run 2026-12-03_170605_close_gaps: sva/telemetry/pwm_stats_sva.sv |
-| 14 | 2026-12-03 17:09 | 758a4db + | mutation run - ids pwm_stats.84.CSK.1,pwm_stats.86.CST.1,pwm_stats.86.SDL.1 | 3 mutants: 3 killed; score 100.0% |
+| 1 | 2026-11-17 00:33 | a6f5452 | AI wrote mutants (claude-opus-5-5) | asked 8, proposed 6, accepted 6, rejected 0; `ai_runs/2026-11-17_write_mutants_8` |
+| 2 | 2026-11-17 00:35 | a6f5452 | AI wrote mutants (claude-opus-5-5) | asked 20, proposed 7, accepted 7, rejected 0; `ai_runs/2026-11-17_write_mutants_9` |
+| 3 | 2026-11-17 00:37 | a6f5452 | AI wrote mutants (claude-opus-5-5) | asked 20, proposed 3, accepted 3, rejected 0; `ai_runs/2026-11-17_write_mutants_10` |
+| 4 | 2026-11-17 00:40 | a6f5452 | AI wrote mutants (claude-opus-5-5) | asked 20, proposed 3, accepted 3, rejected 0; `ai_runs/2026-11-17_write_mutants_11` |
+| 5 | 2026-11-17 00:41 | a6f5452 | AI wrote mutants (claude-opus-5-5) | asked 20, proposed 2, accepted 2, rejected 0; `ai_runs/2026-11-17_write_mutants_12` |
+| 6 | 2026-11-17 00:43 | a6f5452 | AI wrote mutants (claude-opus-5-5) | asked 20, proposed 2, accepted 2, rejected 0; `ai_runs/2026-11-17_write_mutants_13` |
+| 7 | 2026-11-17 00:48 | a6f5452 | mutation run - every mutant of the module | 123 mutants: 109 killed, 10 lint, 4 survived; score 96.7% |
+| 8 | 2026-11-17 00:49 | a6f5452 | AI judged survivors (claude-opus-5-5) | 4 judged, 1 called equivalent with high confidence; `ai_runs/2026-11-17_judge_survivors_2` |
+| 9 | 2026-11-17 00:51 | a6f5452 | designer's decision: equivalent | pwm_stats.146.STK.2 - the branch runs only when period_counter == '1, the same width as duty_count, so '1 is the value it would copy |
+| 10 | 2026-11-17 00:51 | a6f5452 | designer's decision: gap | pwm_stats.84.CSK.1, pwm_stats.86.CST.1, pwm_stats.86.SDL.1 - pwm_sync_d reset untested: reset only at time zero with pwm_sync low; needs a reset released with pwm_sync high, which makes the first period one clock off |
+| 11 | 2026-12-03 17:07 | d5dd4ad | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-03_170605_close_gaps: 1 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-03_close_gaps_4` |
+| 12 | 2026-12-03 17:07 | d5dd4ad | gap mutants run against the new checkers (scratch) | scratch run 2026-12-03_170605_close_gaps: killed pwm_stats.84.CSK.1, pwm_stats.86.CST.1, pwm_stats.86.SDL.1; still alive none |
+| 13 | 2026-12-03 17:09 | 1a99e0f + | designer promoted the new checkers | scratch run 2026-12-03_170605_close_gaps: sva/telemetry/pwm_stats_sva.sv |
+| 14 | 2026-12-03 17:09 | 1a99e0f + | mutation run - ids pwm_stats.84.CSK.1,pwm_stats.86.CST.1,pwm_stats.86.SDL.1 | 3 mutants: 3 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 

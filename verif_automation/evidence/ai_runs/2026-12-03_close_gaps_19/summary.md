@@ -1,4 +1,4 @@
-# Gap closure for `strike_counter` - 2026-12-03 - commit 4c60483
+# Gap closure for `strike_counter` - 2026-12-03 - commit 699609e
 
 Scratch run: `2026-12-03_201123_close_gaps`. Models: claude-opus-5-5. Gate: **passed**.
 

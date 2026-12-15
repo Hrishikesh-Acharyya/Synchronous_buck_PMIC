@@ -47,21 +47,21 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 
 | Step | When | Commit | What | Result |
 |---:|---|---|---|---|
-| 1 | 2026-11-15 15:33 | f71cb1f | AI wrote mutants (claude-opus-5-5) | asked 8, proposed 4, accepted 4, rejected 0; `ai_runs/2026-11-15_write_mutants_14` |
-| 2 | 2026-11-15 15:37 | f71cb1f | AI wrote mutants (claude-opus-5-5) | asked 8, proposed 4, accepted 4, rejected 0; `ai_runs/2026-11-15_write_mutants_15` |
-| 3 | 2026-11-15 15:40 | f71cb1f | AI wrote mutants (claude-opus-5-5) | asked 8, proposed 2, accepted 2, rejected 0; `ai_runs/2026-11-15_write_mutants_16` |
-| 4 | 2026-11-15 15:45 | f71cb1f | AI wrote mutants (claude-opus-5-5) | asked 50, proposed 7, accepted 7, rejected 0; `ai_runs/2026-11-15_write_mutants_17` |
-| 5 | 2026-11-15 15:59 | f71cb1f | designer withdrew AI-written mutants | input_debounce.132.AIM.2 - same fault as AIM.17: the count is not restarted on the edge a release qualifies; the next qualification differs by one clock |
-| 6 | 2026-11-15 16:02 | f71cb1f | mutation run - every mutant of the module | 85 mutants: 73 killed, 3 lint, 2 covers, 7 survived; score 91.8% |
-| 7 | 2026-11-15 16:03 | f71cb1f | AI judged survivors (claude-opus-5-5) | 7 judged, 3 called equivalent with high confidence; `ai_runs/2026-11-15_judge_survivors_4` |
-| 8 | 2026-11-15 16:05 | f71cb1f | designer's decision: equivalent | input_debounce.84.CST.1, input_debounce.84.CST.2 - CNT_W changes only for a power-of-two CNT_MAX (+0) or CNT_MAX+1 (+2); the only case is the SPI filter (8), where target_clks-1 wraps to 7 in the 3-bit compare, the same count |
-| 9 | 2026-11-15 16:05 | f71cb1f | designer's decision: equivalent | input_debounce.176.CTD.1 - the extra case is flag_in == flag_out, where flag_out <= flag_in assigns the value it already holds |
-| 10 | 2026-11-15 16:05 | f71cb1f | designer's decision: gap | input_debounce.124.CSK.1, input_debounce.126.SDL.1, input_debounce.126.CST.1 - counter reset value untested: reset only at time zero, where a two-state simulator holds 0; and the first qualification after reset is not timed to the clock |
-| 11 | 2026-11-15 16:05 | f71cb1f | designer's decision: gap | input_debounce.139.CST.1 - a reversal on the clock after a flip may qualify one clock early: the checker starts its hold count at 1 on the flip, so its lower bound is one clock loose in that case |
-| 12 | 2026-12-03 17:13 | e2d263a | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-03_171012_close_gaps: 2 gap groups, 2 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-03_close_gaps_5` |
-| 13 | 2026-12-03 17:13 | e2d263a | gap mutants run against the new checkers (scratch) | scratch run 2026-12-03_171012_close_gaps: killed input_debounce.124.CSK.1, input_debounce.126.SDL.1, input_debounce.126.CST.1, input_debounce.139.CST.1; still alive none |
-| 14 | 2026-12-03 17:25 | e2d263a + | designer promoted the new checkers | scratch run 2026-12-03_171012_close_gaps: sva/inputs/input_debounce_sva.sv, tb/inputs/input_debounce_tb.sv |
-| 15 | 2026-12-03 17:26 | e2d263a + | mutation run - ids input_debounce.124.CSK.1,input_debounce.126.CST.1,input_debounce.126.SDL.1,input_debounce.139.CST.1 | 4 mutants: 4 killed; score 100.0% |
+| 1 | 2026-11-15 15:33 | 2559600 | AI wrote mutants (claude-opus-5-5) | asked 8, proposed 4, accepted 4, rejected 0; `ai_runs/2026-11-15_write_mutants_14` |
+| 2 | 2026-11-15 15:37 | 2559600 | AI wrote mutants (claude-opus-5-5) | asked 8, proposed 4, accepted 4, rejected 0; `ai_runs/2026-11-15_write_mutants_15` |
+| 3 | 2026-11-15 15:40 | 2559600 | AI wrote mutants (claude-opus-5-5) | asked 8, proposed 2, accepted 2, rejected 0; `ai_runs/2026-11-15_write_mutants_16` |
+| 4 | 2026-11-15 15:45 | 2559600 | AI wrote mutants (claude-opus-5-5) | asked 50, proposed 7, accepted 7, rejected 0; `ai_runs/2026-11-15_write_mutants_17` |
+| 5 | 2026-11-15 15:59 | 2559600 | designer withdrew AI-written mutants | input_debounce.132.AIM.2 - same fault as AIM.17: the count is not restarted on the edge a release qualifies; the next qualification differs by one clock |
+| 6 | 2026-11-15 16:02 | 2559600 | mutation run - every mutant of the module | 85 mutants: 73 killed, 3 lint, 2 covers, 7 survived; score 91.8% |
+| 7 | 2026-11-15 16:03 | 2559600 | AI judged survivors (claude-opus-5-5) | 7 judged, 3 called equivalent with high confidence; `ai_runs/2026-11-15_judge_survivors_4` |
+| 8 | 2026-11-15 16:05 | 2559600 | designer's decision: equivalent | input_debounce.84.CST.1, input_debounce.84.CST.2 - CNT_W changes only for a power-of-two CNT_MAX (+0) or CNT_MAX+1 (+2); the only case is the SPI filter (8), where target_clks-1 wraps to 7 in the 3-bit compare, the same count |
+| 9 | 2026-11-15 16:05 | 2559600 | designer's decision: equivalent | input_debounce.176.CTD.1 - the extra case is flag_in == flag_out, where flag_out <= flag_in assigns the value it already holds |
+| 10 | 2026-11-15 16:05 | 2559600 | designer's decision: gap | input_debounce.124.CSK.1, input_debounce.126.SDL.1, input_debounce.126.CST.1 - counter reset value untested: reset only at time zero, where a two-state simulator holds 0; and the first qualification after reset is not timed to the clock |
+| 11 | 2026-11-15 16:05 | 2559600 | designer's decision: gap | input_debounce.139.CST.1 - a reversal on the clock after a flip may qualify one clock early: the checker starts its hold count at 1 on the flip, so its lower bound is one clock loose in that case |
+| 12 | 2026-12-03 17:13 | 22aeefb | AI wrote checkers for the gaps (claude-sonnet-5-5) | scratch run 2026-12-03_171012_close_gaps: 2 gap groups, 2 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-03_close_gaps_5` |
+| 13 | 2026-12-03 17:13 | 22aeefb | gap mutants run against the new checkers (scratch) | scratch run 2026-12-03_171012_close_gaps: killed input_debounce.124.CSK.1, input_debounce.126.SDL.1, input_debounce.126.CST.1, input_debounce.139.CST.1; still alive none |
+| 14 | 2026-12-03 17:25 | 22aeefb + | designer promoted the new checkers | scratch run 2026-12-03_171012_close_gaps: sva/inputs/input_debounce_sva.sv, tb/inputs/input_debounce_tb.sv |
+| 15 | 2026-12-03 17:26 | 22aeefb + | mutation run - ids input_debounce.124.CSK.1,input_debounce.126.CST.1,input_debounce.126.SDL.1,input_debounce.139.CST.1 | 4 mutants: 4 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 

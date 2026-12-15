@@ -1,4 +1,4 @@
-# Gap closure for `fault_arbiter` - 2026-12-03 - commit 9f9b53c
+# Gap closure for `fault_arbiter` - 2026-12-03 - commit d5dd4ad
 
 Scratch run: `2026-12-03_170405_close_gaps`. Models: claude-sonnet-5-5. Gate: **passed**.
 

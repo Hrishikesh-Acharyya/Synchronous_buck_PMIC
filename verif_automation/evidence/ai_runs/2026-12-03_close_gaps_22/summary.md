@@ -1,4 +1,4 @@
-# Gap closure for `pmic_top` - 2026-12-03 - commit d5b74e3
+# Gap closure for `pmic_top` - 2026-12-03 - commit e98ddd3
 
 Scratch run: `2026-12-03_210952_close_gaps`. Models: claude-sonnet-5-5. Gate: **FAILED**.
 

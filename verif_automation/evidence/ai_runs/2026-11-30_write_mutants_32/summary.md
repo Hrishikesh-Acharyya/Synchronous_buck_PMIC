@@ -1,4 +1,4 @@
-# Mutants written by the AI step - 2026-11-30 - commit 8845535
+# Mutants written by the AI step - 2026-11-30 - commit 361671d
 
 Agent: Claude Code (claude -p), read-only; model(s): claude-sonnet-5-5
 Modules: 1; mutants asked for: 50; proposed: 11; accepted by the gate: 10; rejected: 1

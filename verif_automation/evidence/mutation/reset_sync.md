@@ -20,10 +20,10 @@ None.
 
 | Step | When | Commit | What | Result |
 |---:|---|---|---|---|
-| 1 | 2026-11-14 14:35 | 664452d | AI wrote mutants (claude-fable-5-2) | asked 6, proposed 3, accepted 1, rejected 2; `ai_runs/2026-11-14_write_mutants` |
-| 2 | 2026-11-14 14:36 | 664452d | AI wrote mutants (claude-fable-5-2) | asked 6, proposed 2, accepted 1, rejected 1; `ai_runs/2026-11-14_write_mutants_2` |
-| 3 | 2026-11-14 14:44 | 664452d | AI wrote mutants (claude-fable-5-2) | asked 15, proposed 2, accepted 0, rejected 2; `ai_runs/2026-11-14_write_mutants_5` |
-| 4 | 2026-11-14 14:51 | 664452d | mutation run - every mutant of the module | 22 mutants: 17 killed, 5 lint; score 100.0% |
+| 1 | 2026-11-14 14:35 | 67e70aa | AI wrote mutants (claude-fable-5-2) | asked 6, proposed 3, accepted 1, rejected 2; `ai_runs/2026-11-14_write_mutants` |
+| 2 | 2026-11-14 14:36 | 67e70aa | AI wrote mutants (claude-fable-5-2) | asked 6, proposed 2, accepted 1, rejected 1; `ai_runs/2026-11-14_write_mutants_2` |
+| 3 | 2026-11-14 14:44 | 67e70aa | AI wrote mutants (claude-fable-5-2) | asked 15, proposed 2, accepted 0, rejected 2; `ai_runs/2026-11-14_write_mutants_5` |
+| 4 | 2026-11-14 14:51 | 67e70aa | mutation run - every mutant of the module | 22 mutants: 17 killed, 5 lint; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 

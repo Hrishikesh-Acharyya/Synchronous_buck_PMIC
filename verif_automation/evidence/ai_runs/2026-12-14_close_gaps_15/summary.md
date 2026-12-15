@@ -1,4 +1,4 @@
-# Gap closure for `pmic_top` - 2026-12-14 - commit d93f4f4
+# Gap closure for `pmic_top` - 2026-12-14 - commit 621fbdd
 
 Scratch run: `2026-12-14_145302_close_gaps`. Models: not reported. Gate: **passed**.
 

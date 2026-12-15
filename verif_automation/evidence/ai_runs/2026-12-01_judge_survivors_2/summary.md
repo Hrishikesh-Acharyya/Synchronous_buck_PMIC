@@ -1,4 +1,4 @@
-# Judgement of surviving mutants - 2026-12-01 - commit f47e81d
+# Judgement of surviving mutants - 2026-12-01 - commit 94fe382
 
 Agent: Claude Code (claude -p), read-only; model(s): claude-sonnet-5-5
 Mutants listed: 95; passed lint and sent to triage: 95; judged: 95; judged equivalent with high confidence: 31; untriaged: 0

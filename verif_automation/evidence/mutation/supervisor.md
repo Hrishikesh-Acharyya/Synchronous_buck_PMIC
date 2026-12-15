@@ -103,21 +103,21 @@ Survivors: 12 - 12 decided equivalent, 0 accepted, 0 a gap still to close, **0 n
 
 | Step | When | Commit | What | Result |
 |---:|---|---|---|---|
-| 1 | 2026-11-27 20:00 | 0ee549a | AI wrote mutants (claude-opus-5-5) | asked 50, proposed 28, accepted 23, rejected 5; `ai_runs/2026-11-27_write_mutants_29` |
-| 2 | 2026-11-27 20:11 | 0ee549a | AI wrote mutants (claude-opus-5-5) | asked 50, proposed 26, accepted 21, rejected 5; `ai_runs/2026-11-27_write_mutants_30` |
-| 3 | 2026-11-27 20:17 | 0ee549a | AI wrote mutants (claude-opus-5-5) | asked 50, proposed 10, accepted 9, rejected 1; `ai_runs/2026-11-27_write_mutants_31` |
-| 4 | 2026-11-27 20:25 | 0ee549a | AI wrote mutants (claude-opus-5-5) | asked 50, proposed 11, accepted 11, rejected 0; `ai_runs/2026-11-27_write_mutants_32` |
-| 5 | 2026-11-27 20:31 | 0ee549a | AI wrote mutants (claude-opus-5-5) | asked 50, proposed 13, accepted 13, rejected 0; `ai_runs/2026-11-27_write_mutants_33` |
-| 6 | 2026-11-27 20:38 | 0ee549a | AI wrote mutants (claude-opus-5-5) | asked 20, proposed 2, accepted 2, rejected 0; `ai_runs/2026-11-27_write_mutants_34` |
-| 7 | 2026-11-27 22:07 | 0ee549a | designer withdrew AI-written mutants | supervisor.88.AIM.41, supervisor.88.AIM.76 - the per-state enable mutants combined: a host (AIM.41) or switch (AIM.76) disable ignored in S_SS, S_RUN and S_HICCUP gives the same wrong state as AIM.46/15/47 or AIM.55/50/56, so any test that kills one of those kills it |
-| 8 | 2026-11-27 22:07 | 0ee549a | designer withdrew AI-written mutants | supervisor.201.AIM.1 - the per-fault S_HICCUP mutants combined: a hard fault or disable that leaves the FSM in S_HICCUP, as AIM.39, AIM.40, AIM.57, AIM.58 and AIM.67 each do for one input, so any test that kills one of those kills it |
-| 9 | 2026-11-27 22:25 | 0ee549a | mutation run - every mutant of the module | 285 mutants: 232 killed, 41 lint, 12 survived; score 95.8% |
-| 10 | 2026-11-27 22:26 | 0ee549a | AI judged survivors (claude-opus-5-5) | 12 judged, 7 called equivalent with high confidence; `ai_runs/2026-11-27_judge_survivors_4` |
-| 11 | 2026-11-27 22:30 | 0ee549a | designer's decision: equivalent | supervisor.135.SDL.1, supervisor.148.SDL.1, supervisor.173.SDL.1, supervisor.193.SDL.1, supervisor.213.SDL.1 - line 135 sets next_state = state and every case branch assigns next_state (the default too), so the opening default and the per-state 'stay here' assignments are redundant |
-| 12 | 2026-11-27 22:30 | 0ee549a | designer's decision: equivalent | supervisor.237.CID.1, supervisor.240.CID.1 - the deleted S_OFF or S_HICCUP item falls to the default, which also assigns en_from_state = 0 |
-| 13 | 2026-11-27 22:30 | 0ee549a | designer's decision: equivalent | supervisor.220.ENM.1, supervisor.220.SDL.1, supervisor.241.CST.1, supervisor.241.SDL.1 - state_t is 2 bits and S_OFF/S_SS/S_RUN/S_HICCUP use all four codes (00, 01, 10, 11), and state is only ever loaded from reset or next_state, so the default arms never run |
-| 14 | 2026-11-27 22:30 | 0ee549a | designer's decision: equivalent | supervisor.238.CIS.1 - CIS swaps both labels, S_SS and S_RUN, and both items assign en_from_state = 1, so every state decodes as before; the AI judgement read it as relabelling one line only |
-| 15 | 2026-11-27 17:04 | f2ddab0 | mutation run - ids supervisor.102.CSK.1,supervisor.104.SDL.1 | 2 mutants: 2 killed; score 100.0% |
+| 1 | 2026-11-27 20:00 | b489830 | AI wrote mutants (claude-opus-5-5) | asked 50, proposed 28, accepted 23, rejected 5; `ai_runs/2026-11-27_write_mutants_29` |
+| 2 | 2026-11-27 20:11 | b489830 | AI wrote mutants (claude-opus-5-5) | asked 50, proposed 26, accepted 21, rejected 5; `ai_runs/2026-11-27_write_mutants_30` |
+| 3 | 2026-11-27 20:17 | b489830 | AI wrote mutants (claude-opus-5-5) | asked 50, proposed 10, accepted 9, rejected 1; `ai_runs/2026-11-27_write_mutants_31` |
+| 4 | 2026-11-27 20:25 | b489830 | AI wrote mutants (claude-opus-5-5) | asked 50, proposed 11, accepted 11, rejected 0; `ai_runs/2026-11-27_write_mutants_32` |
+| 5 | 2026-11-27 20:31 | b489830 | AI wrote mutants (claude-opus-5-5) | asked 50, proposed 13, accepted 13, rejected 0; `ai_runs/2026-11-27_write_mutants_33` |
+| 6 | 2026-11-27 20:38 | b489830 | AI wrote mutants (claude-opus-5-5) | asked 20, proposed 2, accepted 2, rejected 0; `ai_runs/2026-11-27_write_mutants_34` |
+| 7 | 2026-11-27 22:07 | b489830 | designer withdrew AI-written mutants | supervisor.88.AIM.41, supervisor.88.AIM.76 - the per-state enable mutants combined: a host (AIM.41) or switch (AIM.76) disable ignored in S_SS, S_RUN and S_HICCUP gives the same wrong state as AIM.46/15/47 or AIM.55/50/56, so any test that kills one of those kills it |
+| 8 | 2026-11-27 22:07 | b489830 | designer withdrew AI-written mutants | supervisor.201.AIM.1 - the per-fault S_HICCUP mutants combined: a hard fault or disable that leaves the FSM in S_HICCUP, as AIM.39, AIM.40, AIM.57, AIM.58 and AIM.67 each do for one input, so any test that kills one of those kills it |
+| 9 | 2026-11-27 22:25 | b489830 | mutation run - every mutant of the module | 285 mutants: 232 killed, 41 lint, 12 survived; score 95.8% |
+| 10 | 2026-11-27 22:26 | b489830 | AI judged survivors (claude-opus-5-5) | 12 judged, 7 called equivalent with high confidence; `ai_runs/2026-11-27_judge_survivors_4` |
+| 11 | 2026-11-27 22:30 | b489830 | designer's decision: equivalent | supervisor.135.SDL.1, supervisor.148.SDL.1, supervisor.173.SDL.1, supervisor.193.SDL.1, supervisor.213.SDL.1 - line 135 sets next_state = state and every case branch assigns next_state (the default too), so the opening default and the per-state 'stay here' assignments are redundant |
+| 12 | 2026-11-27 22:30 | b489830 | designer's decision: equivalent | supervisor.237.CID.1, supervisor.240.CID.1 - the deleted S_OFF or S_HICCUP item falls to the default, which also assigns en_from_state = 0 |
+| 13 | 2026-11-27 22:30 | b489830 | designer's decision: equivalent | supervisor.220.ENM.1, supervisor.220.SDL.1, supervisor.241.CST.1, supervisor.241.SDL.1 - state_t is 2 bits and S_OFF/S_SS/S_RUN/S_HICCUP use all four codes (00, 01, 10, 11), and state is only ever loaded from reset or next_state, so the default arms never run |
+| 14 | 2026-11-27 22:30 | b489830 | designer's decision: equivalent | supervisor.238.CIS.1 - CIS swaps both labels, S_SS and S_RUN, and both items assign en_from_state = 1, so every state decodes as before; the AI judgement read it as relabelling one line only |
+| 15 | 2026-11-27 17:04 | 1845232 | mutation run - ids supervisor.102.CSK.1,supervisor.104.SDL.1 | 2 mutants: 2 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 

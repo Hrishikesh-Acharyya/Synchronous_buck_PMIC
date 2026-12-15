@@ -13,7 +13,7 @@ and the commit that fixed it - in `2026-11-13_findings.md`**, together with the
 linter's own bugs.
 
 `2026-11-13_lint_original_code.txt` is the current linter (all 23 rules) run
-on the code as it stood before the clean-up (commit 7ea100f), so every finding
+on the code as it stood before the clean-up (commit 4355591), so every finding
 is counted once, under the rules that now hold - the first rules' findings and
 the later additions (S5, S6, H4) together. `2026-11-13_lint.txt` is the same
 linter on the tree now: 0.
@@ -51,7 +51,7 @@ findings are inside the 1,681 above, except the 8 from the two rules dropped
 since (no randomness in testbenches, `WATCHDOG_NS` form) and the S4 warnings
 that were false positives.
 
-## 2026-11-13_lint.txt: clean (tree at commit 27b5413)
+## 2026-11-13_lint.txt: clean (tree at commit 473dabf)
 
 57 files, 0 errors, 0 warnings. 8 findings exempted, all H4 on the two
 templates' own `<PLACEHOLDER>` markers, each with its reason in
@@ -65,39 +65,39 @@ rule set growing to 23:
 
 | Commit | What it did |
 |---|---|
-| 015b2f9 | Linter fixes the clean-up exposed (see *Findings about the linter*); the out-of-repo rulebook no longer cited. |
-| 59a6fef | The `input_debounce` design fix - see *Findings about the design*. |
-| 1db52d5 | P4: 31 two-edge checker properties guarded against reset. T1: 14 reset releases offset from the clock edge. |
-| 4b1fbed | Layout across the RTL, checkers and testbenches (S1-S4, C1, H2, H3). |
-| 200dc48 | New rules S5, S6, H4. |
-| 27b5413 | Their fixes: 7 loop and always bodies wrapped in begin / end, block bodies indented. |
+| 5d977e0 | Linter fixes the clean-up exposed (see *Findings about the linter*); the out-of-repo rulebook no longer cited. |
+| 820cc71 | The `input_debounce` design fix - see *Findings about the design*. |
+| c9be696 | P4: 31 two-edge checker properties guarded against reset. T1: 14 reset releases offset from the clock edge. |
+| a870049 | Layout across the RTL, checkers and testbenches (S1-S4, C1, H2, H3). |
+| 9262e21 | New rules S5, S6, H4. |
+| 473dabf | Their fixes: 7 loop and always bodies wrapped in begin / end, block bodies indented. |
 
 Every RTL layout commit leaves the sv2v output token-identical
-(`verilog_check`, 17 of 17 files). After 4b1fbed the full `equiv_all` gate
+(`verilog_check`, 17 of 17 files). After a870049 the full `equiv_all` gate
 passed: all 17 testbenches on the SystemVerilog source and on the sv2v output,
 both cocotb suites included, 341 of 341 SVA covers hit, 0 assertion failures.
-27b5413 changed no RTL token; the two testbenches whose code changed
+473dabf changed no RTL token; the two testbenches whose code changed
 (`pmic_top_tb`, `fault_arbiter_tb`) were rerun and pass in both flows.
 
 ### Findings about the design
 
 | Finding | How it surfaced | Outcome |
 |---|---|---|
-| `input_debounce` never cleared its counter when `flag_out` flipped. If `flag_in` reversed on the next clock, the new window inherited the old count: an assert after a release qualified RELEASE_CLKS - 1 clocks early, and a symmetric instance (`en_from_switch`, the SPI filters) flipped back after one clock. | T1 moved the testbench's reset release off the clock edge. The race it removed had kept the qualification windows aligned so the corner never occurred; with it gone, `a_flag_out_qualified` and `a_ASSERT_and_RELEASE_work` failed. | Fixed in 59a6fef with the designer's approval - request R1 in `../rtl_change_requests.md`. A new directed group fails three times on the old RTL and passes on the new. |
-| The checker shared the blind spot: `hold_count` carried over across a flip, and `a_flag_out_qualified` judged a flip against the target named by the current `flag_in`, which may already have reversed. | The same failures. | Fixed in 59a6fef with the RTL fix. |
+| `input_debounce` never cleared its counter when `flag_out` flipped. If `flag_in` reversed on the next clock, the new window inherited the old count: an assert after a release qualified RELEASE_CLKS - 1 clocks early, and a symmetric instance (`en_from_switch`, the SPI filters) flipped back after one clock. | T1 moved the testbench's reset release off the clock edge. The race it removed had kept the qualification windows aligned so the corner never occurred; with it gone, `a_flag_out_qualified` and `a_ASSERT_and_RELEASE_work` failed. | Fixed in 820cc71 with the designer's approval - request R1 in `../rtl_change_requests.md`. A new directed group fails three times on the old RTL and passes on the new. |
+| The checker shared the blind spot: `hold_count` carried over across a flip, and `a_flag_out_qualified` judged a flip against the target named by the current `flag_in`, which may already have reversed. | The same failures. | Fixed in 820cc71 with the RTL fix. |
 
 ### Findings about the testbenches and checkers
 
 | Finding | Outcome |
 |---|---|
-| `pwm_stats_tb.sv`'s header was still the template's, description and all - H2 caught the file name, the description was wrong too. | Rewritten in 4b1fbed. H4 now catches template text. |
-| 31 two-edge properties in the seven older checkers had no reset guard (P4). | Guarded in 1db52d5. |
-| 14 reset releases raced the clock edge (T1). | Offset in 1db52d5 - and the source of the design finding above. |
+| `pwm_stats_tb.sv`'s header was still the template's, description and all - H2 caught the file name, the description was wrong too. | Rewritten in a870049. H4 now catches template text. |
+| 31 two-edge properties in the seven older checkers had no reset guard (P4). | Guarded in c9be696. |
+| 14 reset releases raced the clock edge (T1). | Offset in c9be696 - and the source of the design finding above. |
 | Purpose blocks shared by a timestamp one-liner and a multi-line monitor could not sit inside the monitor. | Each monitor now carries its own; the one-liner a `//` line. |
 
 ### Findings about the linter
 
-Bugs the clean-up exposed in `sv_lint.py`, each fixed in 015b2f9 or 200dc48:
+Bugs the clean-up exposed in `sv_lint.py`, each fixed in 5d977e0 or 9262e21:
 
 | Rule | Bug |
 |---|---|

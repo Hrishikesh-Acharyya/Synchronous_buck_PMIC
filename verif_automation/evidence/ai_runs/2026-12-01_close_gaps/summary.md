@@ -1,4 +1,4 @@
-# Gap closure for `pwm_mask` - 2026-12-01 - commit 3b15657
+# Gap closure for `pwm_mask` - 2026-12-01 - commit d6ce4c7
 
 Scratch run: `2026-12-01_064307_close_gaps`. Models: claude-sonnet-5-5. Gate: **passed**.
 

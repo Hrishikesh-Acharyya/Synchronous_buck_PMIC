@@ -1,4 +1,4 @@
-# Gap closure for `pmic_top` - 2026-12-03 - commit 6acf53d
+# Gap closure for `pmic_top` - 2026-12-03 - commit 19f250d
 
 Scratch run: `2026-12-03_214831_close_gaps`. Models: claude-sonnet-5-5. Gate: **passed**.
 

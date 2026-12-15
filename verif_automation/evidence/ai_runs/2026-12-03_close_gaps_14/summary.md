@@ -1,4 +1,4 @@
-# Gap closure for `fault_LED` - 2026-12-03 - commit 8249430
+# Gap closure for `fault_LED` - 2026-12-03 - commit 2813742
 
 Scratch run: `2026-12-03_181637_close_gaps`. Models: claude-sonnet-5-5. Gate: **passed**.
 

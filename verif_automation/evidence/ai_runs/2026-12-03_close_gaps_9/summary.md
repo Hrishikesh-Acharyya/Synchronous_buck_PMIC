@@ -1,4 +1,4 @@
-# Gap closure for `soft_start` - 2026-12-03 - commit 7688ab4
+# Gap closure for `soft_start` - 2026-12-03 - commit b212256
 
 Scratch run: `2026-12-03_172903_close_gaps`. Models: claude-sonnet-5-5. Gate: **passed**.
 
