@@ -2411,6 +2411,62 @@
    "baseline": {
     "tb_top_cocotb": 107.42958045005798
    }
+  },
+  {
+   "n": 129,
+   "kind": "closure_mutate",
+   "date": "2026-12-15",
+   "time": "04:52",
+   "commit": "f628798",
+   "uncommitted": false,
+   "scratch_run": "2026-12-14_150714_close_gaps",
+   "killed": [
+    "pmic_top.491.AIM.135",
+    "pmic_top.496.AIM.68",
+    "pmic_top.497.AIM.164",
+    "pmic_top.248.AIM.161",
+    "pmic_top.254.AIM.15",
+    "pmic_top.254.AIM.187",
+    "pmic_top.267.AIM.182",
+    "pmic_top.388.AIM.194",
+    "pmic_top.388.AIM.369"
+   ],
+   "alive": [
+    "pmic_top.499.AIM.361",
+    "pmic_top.388.AIM.342"
+   ]
+  },
+  {
+   "n": 130,
+   "kind": "closure_promote",
+   "date": "2026-12-15",
+   "time": "04:52",
+   "commit": "f628798",
+   "uncommitted": true,
+   "scratch_run": "2026-12-14_150714_close_gaps",
+   "files": [
+    "tb/top/pmic_top/test_pmic_top.py"
+   ],
+   "how": "appended this batch's tests after the batches promoted before it; the scratch file holds only this batch's tests, so a whole-file copy would have dropped the others"
+  },
+  {
+   "n": 131,
+   "kind": "mutation",
+   "date": "2026-12-15",
+   "time": "05:28",
+   "commit": "f628798",
+   "uncommitted": true,
+   "scope": "ids pmic_top.491.AIM.135,pmic_top.496.AIM.68,pmic_top.497.AIM.164,pmic_top.248.AIM.161,pmic_top.254.AIM.15,pmic_top.254.AIM.187,pmic_top.267.AIM.182,pmic_top.388.AIM.194,pmic_top.388.AIM.369",
+   "mutants": 9,
+   "counts": {
+    "killed": 9
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "TESTCASE=led_red1_blink_half_period_through_hiccup,led_red1_solid_from_cpld_latch_out,switch_press_restores_host_enable_next_clock,switch_press_restore_waits_for_debounce,switch_press_restores_host_enable_while_faulted,switch_press_collides_with_host_disable",
+   "baseline": {
+    "tb_top_cocotb": 587.3165526390076
+   }
   }
  ],
  "mutants": {
@@ -2865,6 +2921,19 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 131,
+     "status": "killed",
+     "detail": "test switch_press_restores_host_enable_next_clock +1",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "switch_press_restores_host_enable_next_clock",
+       "switch_press_restore_waits_for_debounce"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -4599,6 +4668,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 131,
+     "status": "killed",
+     "detail": "test led_red1_solid_from_cpld_latch_out",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "led_red1_solid_from_cpld_latch_out"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -6727,6 +6808,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 131,
+     "status": "killed",
+     "detail": "test led_red1_blink_half_period_through_hiccup",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "led_red1_blink_half_period_through_hiccup"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -7567,6 +7660,19 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 131,
+     "status": "killed",
+     "detail": "test switch_press_restores_host_enable_next_clock +1",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "switch_press_restores_host_enable_next_clock",
+       "switch_press_collides_with_host_disable"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -7678,6 +7784,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 131,
+     "status": "killed",
+     "detail": "test led_red1_blink_half_period_through_hiccup",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "led_red1_blink_half_period_through_hiccup"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -8233,6 +8351,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 131,
+     "status": "killed",
+     "detail": "test switch_press_restores_host_enable_next_clock",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "switch_press_restores_host_enable_next_clock"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -8295,6 +8425,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 131,
+     "status": "killed",
+     "detail": "test switch_press_collides_with_host_disable",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "switch_press_collides_with_host_disable"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -8542,6 +8684,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 131,
+     "status": "killed",
+     "detail": "test switch_press_restores_host_enable_while_faulted",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "switch_press_restores_host_enable_while_faulted"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -14201,6 +14355,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 131,
+     "status": "killed",
+     "detail": "test switch_press_restores_host_enable_while_faulted",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "switch_press_restores_host_enable_while_faulted"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
