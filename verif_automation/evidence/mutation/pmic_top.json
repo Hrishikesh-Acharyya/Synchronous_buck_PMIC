@@ -2576,6 +2576,75 @@
    "baseline": {
     "tb_top_cocotb": 171.16298055648804
    }
+  },
+  {
+   "n": 138,
+   "kind": "closure",
+   "date": "2026-12-15",
+   "time": "20:30",
+   "commit": "76c4d7f",
+   "uncommitted": false,
+   "scratch_run": "2026-12-15_202746_close_gaps",
+   "groups": 7,
+   "models": [],
+   "written": 4,
+   "needs_stimulus": 0,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-15_close_gaps_2"
+  },
+  {
+   "n": 139,
+   "kind": "closure_mutate",
+   "date": "2026-12-15",
+   "time": "20:39",
+   "commit": "76c4d7f",
+   "uncommitted": false,
+   "scratch_run": "2026-12-15_202746_close_gaps",
+   "killed": [
+    "pmic_top.421.AIM.261",
+    "pmic_top.140.AIM.105",
+    "pmic_top.288.AIM.356",
+    "pmic_top.315.AIM.268"
+   ],
+   "alive": [
+    "pmic_top.388.AIM.342",
+    "pmic_top.313.AIM.328",
+    "pmic_top.315.AIM.325",
+    "pmic_top.325.AIM.350",
+    "pmic_top.526.AIM.302"
+   ]
+  },
+  {
+   "n": 140,
+   "kind": "closure_promote",
+   "date": "2026-12-15",
+   "time": "20:39",
+   "commit": "76c4d7f",
+   "uncommitted": true,
+   "scratch_run": "2026-12-15_202746_close_gaps",
+   "files": [
+    "tb/top/pmic_top/test_pmic_top.py"
+   ]
+  },
+  {
+   "n": 141,
+   "kind": "mutation",
+   "date": "2026-12-15",
+   "time": "20:44",
+   "commit": "76c4d7f",
+   "uncommitted": true,
+   "scope": "ids pmic_top.421.AIM.261,pmic_top.140.AIM.105,pmic_top.288.AIM.356,pmic_top.315.AIM.268",
+   "mutants": 4,
+   "counts": {
+    "killed": 4
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "TESTCASE=i_duty_count_takes_a_pulse_on_its_own_clock,i_latch_readback_debounces_the_scr_pin_alone,i_host_disable_on_the_run_trip_clock",
+   "baseline": {
+    "tb_top_cocotb": 153.42165279388428
+   }
   }
  ],
  "mutants": {
@@ -6035,6 +6104,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 141,
+     "status": "killed",
+     "detail": "test i_latch_readback_debounces_the_scr_pin_alone",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "i_latch_readback_debounces_the_scr_pin_alone"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -11269,6 +11350,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 141,
+     "status": "killed",
+     "detail": "test i_duty_count_takes_a_pulse_on_its_own_clock",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "i_duty_count_takes_a_pulse_on_its_own_clock"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -11529,6 +11622,21 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 141,
+     "status": "killed",
+     "detail": "assertion a_clear_earned +1, test i_host_disable_on_the_run_trip_clock",
+     "killed_by": {
+      "assertions": [
+       "a_clear_earned",
+       "a_level_moves_by_known_path"
+      ],
+      "tests": [
+       "i_host_disable_on_the_run_trip_clock"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -14134,6 +14242,21 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 141,
+     "status": "killed",
+     "detail": "assertion a_clear_earned +1, test i_host_disable_on_the_run_trip_clock",
+     "killed_by": {
+      "assertions": [
+       "a_clear_earned",
+       "a_level_moves_by_known_path"
+      ],
+      "tests": [
+       "i_host_disable_on_the_run_trip_clock"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [

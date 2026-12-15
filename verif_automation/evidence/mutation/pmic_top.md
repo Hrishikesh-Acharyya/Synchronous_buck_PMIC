@@ -7,12 +7,12 @@
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | mechanical | 153 | 128 | 12 | 0 | 0 | 13 | 0 | 0 | 91.5% |
-| AI-written | 369 | 340 | 1 | 2 | 0 | 26 | 0 | 0 | 93.0% |
-| all | 522 | 468 | 13 | 2 | 0 | 39 | 0 | 0 | 92.5% |
+| AI-written | 369 | 344 | 1 | 2 | 0 | 22 | 0 | 0 | 94.0% |
+| all | 522 | 472 | 13 | 2 | 0 | 35 | 0 | 0 | 93.3% |
 
-Survivors: 39 - 22 decided equivalent, 1 accepted, 16 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 96.8%.
+Survivors: 35 - 22 decided equivalent, 1 accepted, 12 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 97.6%.
 
-## Survivors (39)
+## Survivors (35)
 
 ### `pmic_top.97.CST.1` - u_cp_sync parameter RESET_VALUE: 1'b1 -> 1'b0
 
@@ -20,13 +20,6 @@ Survivors: 39 - 22 decided equivalent, 1 accepted, 16 a gap still to close, **0 
 - after: `input_sync #(.RESET_VALUE(1'b0)) u_cp_sync (.clk(clk), .rst_n(rst_n), .async_in(CP_trig), .sync_out(CP_sync));`
 - AI judgement (step 31): **plausible**, high confidence - CP_sync reset 1->0 (line 97) changes the CP value fault_arbiter and reg_file see for the first clocks after reset.
 - designer's decision (step 39): **gap** - synchroniser and filter reset values untested: reset is applied and released with every input at its idle level; needs a reset released with Osc_in, CP_trig, OTP_trig, UVLO_trig, latch_stat, SCK, CS_n and MOSI each in its opposite state, checking the first clocks after release
-
-### `pmic_top.140.AIM.105` - The CPLD's own strike trip latch_out is ORed into the SCR read-back before debouncing, as if the read-back had to follow the CPLD's drive, so the latch read-back no longer reports only the physical SCR
-
-- before: `input_debounce u_latch_stat_sync_db (.clk(clk), .rst_n(rst_n), .flag_in(latch_stat_sync), .flag_out(latch_stat_sync_db));`
-- after: `input_debounce u_latch_stat_sync_db (.clk(clk), .rst_n(rst_n), .flag_in(latch_stat_sync | latch_out), .flag_out(latch_stat_sync_db));`
-- AI judgement (step 31): **plausible**, high confidence - ORing latch_out into the latch read-back (line 140) feeds the strike trip back into latch_state, which changes supervisor state and telemetry timing.
-- designer's decision (step 51): **gap** - top-level supervisor handshakes are not checked to the clock (S_SS to S_RUN on SS_done, S_RUN to S_HICCUP on the window trip), and no soft-start overcurrent is applied on a retry ramp, on the clock the ramp completes, or with CP high at the end of the ramp; nor is latch_stat checked to follow the SCR alone
 
 ### `pmic_top.165.CST.1` - u_mosi_filt parameter RESET_VALUE: 1'b0 -> 1'b1
 
@@ -98,13 +91,6 @@ Survivors: 39 - 22 decided equivalent, 1 accepted, 16 a gap still to close, **0 
 - AI judgement (step 31): **equivalent**, medium confidence - latch_out is set on the edge after hiccup entry, when the state is already S_HICCUP. fault_arbiter already clears its shifters, counts and cp_delay whenever neither run nor ss is active (fault_arbiter.sv:150, 221), and that happens on the same edge. After the latch is set the FSM can never reach S_SS or S_RUN, so the reset only re-applies a state that is already cleared. pwm_sync_d held at 0 is unused outside run/ss.
 - designer's decision (step 35): **equivalent** - latch_out is set one clock after hiccup entry and cleared only by rst_n; from then the supervisor goes to S_OFF and never starts, so S_SS, the arbiter's windows (already cleared outside S_SS/S_RUN) and hiccup_done are never used again while it is set
 
-### `pmic_top.288.AIM.356` - fault_arbiter is held in reset while the host CONTROL enable is clear, so its window counts and CP history restart on every host disable.
-
-- before: `.rst_n(rst_n),`
-- after: `.rst_n(rst_n & spi_enable),`
-- AI judgement (step 31): **plausible**, high confidence - A host disable asynchronously resets the arbiter while the FSM is still in S_RUN or S_SS for one clock. This can suppress a window_trip or fault count that fault_cause and the telemetry would otherwise see (fault_arbiter.sv:240-241), and it also changes pwm_sync_d.
-- designer's decision (step 52): **gap** - overcurrent window untested for: CP pulses near the sampling instant (blanking, sampling edge, synchroniser), trip thresholds above the default or trip_ss below trip_run, soft-start trips on a retry ramp, FCOUNT_SS after the ramp, and a host disable mid-window
-
 ### `pmic_top.289.AIM.333` - A host-written RUN trip threshold of zero is raised to one at fault_arbiter
 
 - before: `.trip_run(trip_run),`
@@ -152,13 +138,6 @@ Survivors: 39 - 22 decided equivalent, 1 accepted, 16 a gap still to close, **0 
 - before: `.hiccup_active(hiccup_active),`
 - after: `.hiccup_active(hiccup_active | hiccup_done),`
 - AI judgement (step 31): **plausible**, high confidence - hiccup_done rising makes a second hiccup_entry-like pulse, hiccup_done being a level. strike_level then increments again (strike_counter.sv:132-134), and hiccup_active_d is not involved.
-- designer's decision (step 54): **gap** - strike accounting untested for: the clean-run clear to the cycle, strikes kept across a switch off, host disable or switch press, a window trip lasting several clocks, the SCR read-back rising at hiccup entry, a PGOOD dip during the clean run, the clean-run cycle edge, and latch_out timing to the clock
-
-### `pmic_top.315.AIM.268` - strike_counter's clean-run streak is broken by the soft-start window trip instead of the RUN window trip
-
-- before: `.window_trip(window_trip),`
-- after: `.window_trip(window_trip_SS),`
-- AI judgement (step 31): **plausible**, medium confidence - Line 315 feeds strike_counter's streak-break from window_trip_SS rather than window_trip; I did not rule out SS trips reaching a state where the streak is counted, so it is simulated.
 - designer's decision (step 54): **gap** - strike accounting untested for: the clean-run clear to the cycle, strikes kept across a switch off, host disable or switch press, a window trip lasting several clocks, the SCR read-back rising at hiccup entry, a PGOOD dip during the clean run, the clean-run cycle edge, and latch_out timing to the clock
 
 ### `pmic_top.315.AIM.325` - strike_counter's clean-run streak is broken by either overcurrent window trip, not only the RUN window trip
@@ -216,13 +195,6 @@ Survivors: 39 - 22 decided equivalent, 1 accepted, 16 a gap still to close, **0 
 - after: `.fault_count_run(run_active ? fault_count_run : '0),`
 - AI judgement (step 31): **plausible**, high confidence - FCOUNT_RUN read (reg_file.sv:552) is zeroed when run_active is low, so a count held after leaving RUN reads differently.
 - designer's decision (step 37): **accepted** - fault_arbiter clears fault_count_run on the clock after the FSM leaves S_RUN, and S_SS is entered only from S_OFF or S_HICCUP where the count is already 0, so the two differ only in that single clock
-
-### `pmic_top.421.AIM.261` - pwm_stats measures duty and period on the raw asynchronous Osc_in pin instead of the synchronised PWM
-
-- before: `.pwm_sync(Osc_sync),`
-- after: `.pwm_sync(Osc_in),`
-- AI judgement (step 31): **plausible**, high confidence - Raw asynchronous Osc_in changes edge timing by sync latency and can alter counts.
-- designer's decision (step 46): **gap** - telemetry counters read only while running with nominal values: no read of DUTY_COUNT, PREV_PERIOD, FCOUNT_SS or FTIME in S_OFF, S_SS or S_HICCUP, after a latch or a host disable, and duty and period are not compared with the modulator's own pulse widths
 
 ### `pmic_top.433.AIM.240` - fault_cause's RUN overcurrent input also takes the soft-start window trip, so a soft-start overcurrent is logged as a RUN overcurrent as well
 
@@ -435,6 +407,10 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 135 | 2026-12-15 14:26 | c7e3c3e | gap mutants run against the new checkers (scratch) | scratch run 2026-12-14_145305_close_gaps: killed pmic_top.300.AIM.190, pmic_top.300.AIM.221, pmic_top.302.AIM.155, pmic_top.302.AIM.267, pmic_top.302.AIM.352; still alive pmic_top.457.STK.2, pmic_top.350.AIM.107 |
 | 136 | 2026-12-15 14:26 | c7e3c3e + | designer promoted the new checkers | scratch run 2026-12-14_145305_close_gaps: tb/top/pmic_top/test_pmic_top.py |
 | 137 | 2026-12-15 14:33 | c7e3c3e + | mutation run - ids pmic_top.300.AIM.190,pmic_top.300.AIM.221,pmic_top.302.AIM.155,pmic_top.302.AIM.267,pmic_top.302.AIM.352 | 5 mutants: 5 killed; score 100.0% |
+| 138 | 2026-12-15 20:30 | 76c4d7f | AI wrote checkers for the gaps | scratch run 2026-12-15_202746_close_gaps: 7 gap groups, 4 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-15_close_gaps_2` |
+| 139 | 2026-12-15 20:39 | 76c4d7f | gap mutants run against the new checkers (scratch) | scratch run 2026-12-15_202746_close_gaps: killed pmic_top.421.AIM.261, pmic_top.140.AIM.105, pmic_top.288.AIM.356, pmic_top.315.AIM.268; still alive pmic_top.388.AIM.342, pmic_top.313.AIM.328, pmic_top.315.AIM.325, pmic_top.325.AIM.350, pmic_top.526.AIM.302 |
+| 140 | 2026-12-15 20:39 | 76c4d7f + | designer promoted the new checkers | scratch run 2026-12-15_202746_close_gaps: tb/top/pmic_top/test_pmic_top.py |
+| 141 | 2026-12-15 20:44 | 76c4d7f + | mutation run - ids pmic_top.421.AIM.261,pmic_top.140.AIM.105,pmic_top.288.AIM.356,pmic_top.315.AIM.268 | 4 mutants: 4 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -546,7 +522,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 102 | 6 | boundary | pgood_gen's qualifying delay is converted with ms_to_clks, as for the debouncers, although pgood_gen counts switching cycles, so the 9 ms qualification becomes 450000 PWM cycles (about 1 s) | killed | 5 testbench checks |
 | 103 | 7 | field | In S_RUN, pwm_mask takes its on-time ceiling straight from the host's max_on_limit register instead of the ceiling soft_start ramped to and now holds | killed | max_on_lowered_while_running |
 | 104 | 7 | missing_case | The FAULT_FLAGS current-protection status bit is masked by the gate-driver enable, on the idea that the valley comparator only means something while the stage is switching | killed | c_fault_flags_cp_is_live_comparator |
-| 105 | 7 | other | The CPLD's own strike trip latch_out is ORed into the SCR read-back before debouncing, as if the read-back had to follow the CPLD's drive, so the latch read-back no longer reports only the physical SCR | survived |  |
+| 105 | 7 | other | The CPLD's own strike trip latch_out is ORed into the SCR read-back before debouncing, as if the read-back had to follow the CPLD's drive, so the latch read-back no longer reports only the physical SCR | killed | i_latch_readback_debounces_the_scr_pin_alone |
 | 106 | 7 | boundary | hiccup_timer is handed strike_level plus one, as if it had to anticipate strike_counter's increment on entry to S_HICCUP, so every cool-down is one doubling longer than the strike count calls for | killed | 6 testbench checks |
 | 107 | 7 | protocol | MISO is tri-stated outside the read-data phase, following the usual shared-bus SPI slave habit, instead of being driven low as a plain output | survived |  |
 | 108 | 7 | missing_case | pwm_stats measures the synchronised modulator PWM only while the gate driver is enabled, though its block comment says it runs unconditionally because duty and period matter as much during a fault | killed | a_telemetry_counters_off_and_soft_start, a_telemetry_counters_in_hiccup +1 |
@@ -702,14 +678,14 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 258 | 20 | protocol | strike_counter's clean-run cycle counter is fed the raw asynchronous Osc_in pin instead of the synchronised modulator PWM. | killed | b_strike_clean_run_clear_exact_across_stops |
 | 259 | 20 | protocol | spi_slave is given inverted MOSI, as if the data line were active low. | killed | 111 testbench checks |
 | 260 | 21 | other | soft_start counts its ramp cycles on the raw asynchronous Osc_in pin instead of the synchronised modulator PWM | killed | a_short_pulses_pass, power_up_to_run_and_pgood, pwm_passed_and_capped +6 |
-| 261 | 21 | other | pwm_stats measures duty and period on the raw asynchronous Osc_in pin instead of the synchronised PWM | survived |  |
+| 261 | 21 | other | pwm_stats measures duty and period on the raw asynchronous Osc_in pin instead of the synchronised PWM | killed | i_duty_count_takes_a_pulse_on_its_own_clock |
 | 262 | 21 | other | pgood_gen counts qualifying switching cycles on the raw asynchronous Osc_in pin instead of the synchronised PWM | killed | pgood_qualifies_on_pulse_ends_exact |
 | 263 | 21 | boundary | strike_counter is handed the clean-run target plus one, so the clean-run streak needs one more cycle than the host configured | killed | b_strike_clean_run_clear_exact_across_stops |
 | 264 | 21 | boundary | fault_arbiter is handed the RUN trip threshold plus one, so the RUN window needs one more overcurrent cycle than the host configured | killed | 2 testbench checks |
 | 265 | 21 | boundary | fault_arbiter is handed the soft-start trip threshold plus one, so soft start tolerates one more overcurrent cycle than configured | killed | 1 testbench checks |
 | 266 | 21 | boundary | soft_start is handed cycles_per_step plus one, so every ramp step holds one extra switching cycle | killed | 2 testbench checks |
 | 267 | 21 | boundary | hiccup_timer is handed the host cool-down base plus one clock | killed | hiccup_cool_down_exact_each_level, hiccup_cool_down_max_base_top_level |
-| 268 | 21 | wrong_event | strike_counter's clean-run streak is broken by the soft-start window trip instead of the RUN window trip | survived |  |
+| 268 | 21 | wrong_event | strike_counter's clean-run streak is broken by the soft-start window trip instead of the RUN window trip | killed | a_clear_earned, a_level_moves_by_known_path, i_host_disable_on_the_run_trip_clock |
 | 269 | 21 | reset_init | fault_arbiter is held in reset while the CPLD's strike latch is set | survived |  |
 | 270 | 21 | reset_init | reg_file is reset whenever the CPLD's strike latch is set, as if a latch-off were a full reset | killed | 2 testbench checks |
 | 271 | 21 | protocol | Register read data reaches spi_slave with its nibbles swapped | killed | 79 testbench checks |
@@ -797,7 +773,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 353 | 28 | boundary | The host-written strike limit is capped at the default, so it can be lowered but never raised | lint | make lint: CMPCONST |
 | 354 | 28 | boundary | The host-written RUN trip threshold is capped at the default, so it can be lowered but never raised | killed | g_window_thresholds_raised_run_and_low_ss |
 | 355 | 28 | boundary | The host-written ramp step length is capped at the default, so the soft start can be sped up but never slowed | killed | gate_ramp_slower_than_default_step |
-| 356 | 29 | reset_init | fault_arbiter is held in reset while the host CONTROL enable is clear, so its window counts and CP history restart on every host disable. | survived |  |
+| 356 | 29 | reset_init | fault_arbiter is held in reset while the host CONTROL enable is clear, so its window counts and CP history restart on every host disable. | killed | a_clear_earned, a_level_moves_by_known_path, i_host_disable_on_the_run_trip_clock |
 | 357 | 29 | other | pwm_mask only sees the modulator PWM while the host CONTROL enable is set, adding a logic shutdown on the gate PWM for a host disable. | killed | gate_pwm_through_host_disable |
 | 358 | 29 | reset_init | fault_cause is held in reset while the debounced enable switch is off, as if switching the board off ended the fault episode | killed | fault_log_survives_switch_off_and_writes |
 | 359 | 29 | reset_init | strike_counter is cleared by a fresh enable-switch press, as if re-pressing the switch earned a new set of strikes | killed | persistent_overcurrent_latches |
@@ -905,7 +881,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `pmic_top.139.AIM.33` | UVLO debouncer's asymmetry is reversed (fast 200 us assert, slow 1 ms release), the usual 'trip fast, clear slow' rule misapplied where the header wants assert to be the longer qualification | 30:killed | 9 testbench checks |
 | `pmic_top.139.AIM.83` | The UVLO debouncer is copied from the enable-switch instance above it, so it gets the symmetric 20 ms switch qualification instead of the fault-flag default of 1 ms assert and 200 us release | 30:killed | 14 testbench checks |
 | `pmic_top.139.ICS.1` | .flag_in of u_UVLO_sync_db and u_latch_stat_sync_db swapped | 30:killed | 9 testbench checks |
-| `pmic_top.140.AIM.105` | The CPLD's own strike trip latch_out is ORed into the SCR read-back before debouncing, as if the read-back had to follow the CPLD's drive, so the latch read-back no longer reports only the physical SCR | 30:survived 69:survived |  |
+| `pmic_top.140.AIM.105` | The CPLD's own strike trip latch_out is ORed into the SCR read-back before debouncing, as if the read-back had to follow the CPLD's drive, so the latch read-back no longer reports only the physical SCR | 30:survived 69:survived 141:killed | i_latch_readback_debounces_the_scr_pin_alone |
 | `pmic_top.140.AIM.148` | The SCR latch read-back is taken as active low (the anode node pulled down when the SCR fires), so the synchronised read-back is inverted before debouncing | 30:killed | 120 testbench checks |
 | `pmic_top.140.AIM.34` | The latch read-back debouncer is given the short symmetric SPI glitch-filter length (8 clocks) instead of the fault-flag 1 ms / 200 us qualification | 30:killed | 2 testbench checks |
 | `pmic_top.140.AIM.80` | The latch read-back debouncer is given the enable's fail-safe-low reset value, so the SCR latch reads clear out of reset although its synchroniser resets high | 30:survived 64:killed | 2 testbench checks |
@@ -1016,7 +992,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `pmic_top.287.AIM.16` | CP_trig goes through the fault-flag input_debounce like OTP and UVLO, though the header says fault_arbiter's rolling window is its only filter | 30:killed | 32 testbench checks |
 | `pmic_top.287.AIM.170` | fault_arbiter's valley-sample lookback BLANK_CLKS is sized from the LM5106 turn-on shrinkage (7 clocks, 140 ns), as if the blanking had to cover the gate driver's delay, instead of the module's 5-clock (100 ns) default | 30:survived 69:survived 134:killed | g_window_sample_instant_and_trip_latency, g_window_sample_instant_and_trip_latency +4 |
 | `pmic_top.288.AIM.269` | fault_arbiter is held in reset while the CPLD's strike latch is set | 30:survived |  |
-| `pmic_top.288.AIM.356` | fault_arbiter is held in reset while the host CONTROL enable is clear, so its window counts and CP history restart on every host disable. | 30:survived 69:survived |  |
+| `pmic_top.288.AIM.356` | fault_arbiter is held in reset while the host CONTROL enable is clear, so its window counts and CP history restart on every host disable. | 30:survived 69:survived 141:killed | a_clear_earned, a_level_moves_by_known_path, i_host_disable_on_the_run_trip_clock |
 | `pmic_top.289.AIM.152` | fault_arbiter is handed the RUN trip threshold minus one, as if it tripped on count > trip_run, though it already compares with >= | 30:killed | 4 testbench checks |
 | `pmic_top.289.AIM.264` | fault_arbiter is handed the RUN trip threshold plus one, so the RUN window needs one more overcurrent cycle than the host configured | 30:killed | 2 testbench checks |
 | `pmic_top.289.AIM.333` | A host-written RUN trip threshold of zero is raised to one at fault_arbiter | 30:survived |  |
@@ -1090,7 +1066,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `pmic_top.314.AIM.29` | strike_counter's clean-run streak is gated on the qualified PGOOD instead of run_active, so 'clean running' is taken to mean 'rail in regulation' | 30:killed | 7 testbench checks |
 | `pmic_top.314.ICS.1` | u_strike_counter: .run_active and .window_trip swapped | 30:killed | 6 testbench checks |
 | `pmic_top.315.AIM.200` | strike_counter's clean-run streak is also broken whenever the output comparator reports the rail out of window, so 'fault-free running' is taken to need the rail in regulation as well as no overcurrent window trip. | 30:survived 69:survived 119:killed | b_strike_clean_run_clear_exact_across_stops |
-| `pmic_top.315.AIM.268` | strike_counter's clean-run streak is broken by the soft-start window trip instead of the RUN window trip | 30:survived 69:survived |  |
+| `pmic_top.315.AIM.268` | strike_counter's clean-run streak is broken by the soft-start window trip instead of the RUN window trip | 30:survived 69:survived 141:killed | a_clear_earned, a_level_moves_by_known_path, i_host_disable_on_the_run_trip_clock |
 | `pmic_top.315.AIM.325` | strike_counter's clean-run streak is broken by either overcurrent window trip, not only the RUN window trip | 30:survived 69:survived |  |
 | `pmic_top.315.AIM.52` | strike_counter breaks its clean-run streak on any CP comparator assertion instead of on the window trip, so 'fault-free' is taken to mean no overcurrent cycle at all | 30:survived 69:survived 119:killed | b_strike_clean_run_clear_exact_across_stops |
 | `pmic_top.319.AIM.126` | soft_start's ramp floor is set from the wanted gate on-time MIN_GATE_ON_NS alone, without the LM5106 turn-on shrinkage, so the floor is 6 clocks instead of 12 | 30:killed | 8 testbench checks |
@@ -1247,7 +1223,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `pmic_top.420.AIM.306` | pwm_stats is cleared while the host CONTROL enable is clear, as if a host-disabled converter had no measurements worth keeping | 30:survived 69:survived 116:killed | a_telemetry_counters_disabled_latched_capped |
 | `pmic_top.420.AIM.341` | pwm_stats is cleared and held in reset throughout the S_HICCUP cool-down, as if the measurements were per-start-up | 30:survived 69:survived 116:killed | a_telemetry_counters_in_hiccup |
 | `pmic_top.421.AIM.108` | pwm_stats measures the synchronised modulator PWM only while the gate driver is enabled, though its block comment says it runs unconditionally because duty and period matter as much during a fault | 30:survived 69:survived 116:killed | a_telemetry_counters_off_and_soft_start, a_telemetry_counters_in_hiccup +1 |
-| `pmic_top.421.AIM.261` | pwm_stats measures duty and period on the raw asynchronous Osc_in pin instead of the synchronised PWM | 30:survived 69:survived |  |
+| `pmic_top.421.AIM.261` | pwm_stats measures duty and period on the raw asynchronous Osc_in pin instead of the synchronised PWM | 30:survived 69:survived 141:killed | i_duty_count_takes_a_pulse_on_its_own_clock |
 | `pmic_top.421.AIM.339` | pwm_stats measures the modulator PWM only in S_SS and S_RUN, as if measurement only mattered while switching. | 30:survived 69:survived 116:killed | a_telemetry_counters_off_and_soft_start, a_telemetry_counters_in_hiccup +1 |
 | `pmic_top.421.AIM.8` | pwm_stats measures the masked PWM_out instead of the synchronised modulator PWM | 30:survived 69:survived 116:killed | a_telemetry_counters_off_and_soft_start, a_telemetry_counters_in_hiccup +1 |
 | `pmic_top.421.AIM.93` | pwm_stats measures the inverted modulator PWM, so DUTY_COUNT reports the low-side (off) time of each cycle instead of the high-side on-time | 30:survived 69:survived 116:killed | a_telemetry_counters_off_and_soft_start, a_telemetry_counters_in_hiccup +1 |
