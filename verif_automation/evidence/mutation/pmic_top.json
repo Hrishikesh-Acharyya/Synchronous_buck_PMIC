@@ -2467,6 +2467,63 @@
    "baseline": {
     "tb_top_cocotb": 587.3165526390076
    }
+  },
+  {
+   "n": 132,
+   "kind": "closure_mutate",
+   "date": "2026-12-15",
+   "time": "06:54",
+   "commit": "b2fec5e",
+   "uncommitted": false,
+   "scratch_run": "2026-12-14_145302_close_gaps",
+   "killed": [
+    "pmic_top.263.AIM.223",
+    "pmic_top.263.AIM.224",
+    "pmic_top.264.AIM.178",
+    "pmic_top.270.AIM.222",
+    "pmic_top.287.AIM.170",
+    "pmic_top.289.AIM.354",
+    "pmic_top.290.AIM.181",
+    "pmic_top.293.AIM.89",
+    "pmic_top.294.AIM.60",
+    "pmic_top.295.AIM.177"
+   ],
+   "alive": [
+    "pmic_top.140.AIM.105",
+    "pmic_top.288.AIM.356"
+   ]
+  },
+  {
+   "n": 133,
+   "kind": "closure_promote",
+   "date": "2026-12-15",
+   "time": "06:54",
+   "commit": "b2fec5e",
+   "uncommitted": true,
+   "scratch_run": "2026-12-14_145302_close_gaps",
+   "files": [
+    "tb/top/pmic_top/test_pmic_top.py"
+   ],
+   "how": "appended this batch's tests after the batches promoted before it; the scratch file holds only this batch's tests, so a whole-file copy would have dropped the others"
+  },
+  {
+   "n": 134,
+   "kind": "mutation",
+   "date": "2026-12-15",
+   "time": "07:14",
+   "commit": "b2fec5e",
+   "uncommitted": true,
+   "scope": "ids pmic_top.263.AIM.223,pmic_top.263.AIM.224,pmic_top.264.AIM.178,pmic_top.270.AIM.222,pmic_top.287.AIM.170,pmic_top.289.AIM.354,pmic_top.290.AIM.181,pmic_top.293.AIM.89,pmic_top.294.AIM.60,pmic_top.295.AIM.177",
+   "mutants": 10,
+   "counts": {
+    "killed": 10
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "TESTCASE=g_window_sample_instant_and_trip_latency,g_ramp_end_handover_to_the_clock,g_first_run_sample_and_fcount_ss_after_ramp,g_ramp_ended_by_max_on_on_the_trip_clock,g_window_sample_instant_and_trip_latency,g_window_thresholds_raised_run_and_low_ss,g_first_run_sample_and_fcount_ss_after_ramp,g_ramp_end_handover_to_the_clock,g_ramp_ended_by_max_on_on_the_trip_clock",
+   "baseline": {
+    "tb_top_cocotb": 203.68053936958313
+   }
   }
  ],
  "mutants": {
@@ -4384,6 +4441,23 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 134,
+     "status": "killed",
+     "detail": "test g_window_sample_instant_and_trip_latency +5",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "g_window_sample_instant_and_trip_latency",
+       "g_window_sample_instant_and_trip_latency",
+       "g_ramp_end_handover_to_the_clock",
+       "g_ramp_end_handover_to_the_clock",
+       "g_ramp_ended_by_max_on_on_the_trip_clock",
+       "g_ramp_ended_by_max_on_on_the_trip_clock"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -5310,6 +5384,23 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 134,
+     "status": "killed",
+     "detail": "test g_window_sample_instant_and_trip_latency +5",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "g_window_sample_instant_and_trip_latency",
+       "g_window_sample_instant_and_trip_latency",
+       "g_ramp_end_handover_to_the_clock",
+       "g_ramp_end_handover_to_the_clock",
+       "g_ramp_ended_by_max_on_on_the_trip_clock",
+       "g_ramp_ended_by_max_on_on_the_trip_clock"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -7983,6 +8074,23 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 134,
+     "status": "killed",
+     "detail": "test g_window_sample_instant_and_trip_latency +5",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "g_window_sample_instant_and_trip_latency",
+       "g_window_sample_instant_and_trip_latency",
+       "g_ramp_end_handover_to_the_clock",
+       "g_ramp_end_handover_to_the_clock",
+       "g_ramp_ended_by_max_on_on_the_trip_clock",
+       "g_ramp_ended_by_max_on_on_the_trip_clock"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -8190,6 +8298,23 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 134,
+     "status": "killed",
+     "detail": "test g_ramp_end_handover_to_the_clock +5",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "g_ramp_end_handover_to_the_clock",
+       "g_ramp_end_handover_to_the_clock",
+       "g_first_run_sample_and_fcount_ss_after_ramp",
+       "g_first_run_sample_and_fcount_ss_after_ramp",
+       "g_ramp_ended_by_max_on_on_the_trip_clock",
+       "g_ramp_ended_by_max_on_on_the_trip_clock"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -8227,6 +8352,21 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 134,
+     "status": "killed",
+     "detail": "test g_ramp_end_handover_to_the_clock +3",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "g_ramp_end_handover_to_the_clock",
+       "g_ramp_end_handover_to_the_clock",
+       "g_first_run_sample_and_fcount_ss_after_ramp",
+       "g_first_run_sample_and_fcount_ss_after_ramp"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -8314,6 +8454,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 134,
+     "status": "killed",
+     "detail": "test g_window_thresholds_raised_run_and_low_ss",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "g_window_thresholds_raised_run_and_low_ss"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -9710,6 +9862,19 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 134,
+     "status": "killed",
+     "detail": "test g_ramp_ended_by_max_on_on_the_trip_clock +1",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "g_ramp_ended_by_max_on_on_the_trip_clock",
+       "g_ramp_ended_by_max_on_on_the_trip_clock"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -9747,6 +9912,19 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 134,
+     "status": "killed",
+     "detail": "test g_ramp_end_handover_to_the_clock +1",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "g_ramp_end_handover_to_the_clock",
+       "g_ramp_end_handover_to_the_clock"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -9784,6 +9962,19 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 134,
+     "status": "killed",
+     "detail": "test g_window_sample_instant_and_trip_latency +1",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "g_window_sample_instant_and_trip_latency",
+       "g_window_sample_instant_and_trip_latency"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -13727,6 +13918,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 134,
+     "status": "killed",
+     "detail": "test g_window_thresholds_raised_run_and_low_ss",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "g_window_thresholds_raised_run_and_low_ss"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [

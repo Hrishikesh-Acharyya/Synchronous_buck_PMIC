@@ -7,12 +7,12 @@
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | mechanical | 153 | 128 | 12 | 0 | 0 | 13 | 0 | 0 | 91.5% |
-| AI-written | 369 | 325 | 1 | 2 | 0 | 41 | 0 | 0 | 88.9% |
-| all | 522 | 453 | 13 | 2 | 0 | 54 | 0 | 0 | 89.7% |
+| AI-written | 369 | 335 | 1 | 2 | 0 | 31 | 0 | 0 | 91.6% |
+| all | 522 | 463 | 13 | 2 | 0 | 44 | 0 | 0 | 91.6% |
 
-Survivors: 54 - 22 decided equivalent, 1 accepted, 31 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 93.8%.
+Survivors: 44 - 22 decided equivalent, 1 accepted, 21 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 95.8%.
 
-## Survivors (54)
+## Survivors (44)
 
 ### `pmic_top.97.CST.1` - u_cp_sync parameter RESET_VALUE: 1'b1 -> 1'b0
 
@@ -56,27 +56,6 @@ Survivors: 54 - 22 decided equivalent, 1 accepted, 31 a gap still to close, **0 
 - AI judgement (step 31): **equivalent**, medium confidence - Deleting the reset assignment (line 236) leaves d holding or X through reset. db is reset to 0 and cannot rise for 20 ms, so en_switch_rise (line 254) is 0 either way, and d reloads on the first clock after release.
 - designer's decision (step 33): **equivalent** - the switch-press delay flop's reset value never matters: en_from_switch_sync_db resets to 0 and needs 20 ms to rise, so ~d & db is 0 through and after reset whatever d holds, and d reloads on the first clock
 
-### `pmic_top.263.AIM.223` - soft_start's SS_done handshake is registered once more at the top level before the supervisor, so the end of the ramp is acted on one clock late
-
-- before: `supervisor u_supervisor ( .clk(clk), / .SS_done(SS_done),`
-- after: `logic SS_done_q; / always_ff @(posedge clk or negedge rst_n) begin / if (!rst_n) SS_done_q <= 1'b0; / else        SS_done_q <= SS_done; / end / supervisor u_supervisor ( .clk(clk), / .SS_done(SS_done_q),`
-- AI judgement (step 31): **plausible**, medium confidence - Delaying SS_done by one flop (line 263) moves the S_SS to S_RUN handover one clock later, which is visible on run_active, En and the state.
-- designer's decision (step 51): **gap** - top-level supervisor handshakes are not checked to the clock (S_SS to S_RUN on SS_done, S_RUN to S_HICCUP on the window trip), and no soft-start overcurrent is applied on a retry ramp, on the clock the ramp completes, or with CP high at the end of the ramp; nor is latch_stat checked to follow the SCR alone
-
-### `pmic_top.263.AIM.224` - fault_arbiter's RUN window trip is retimed through a flop before the supervisor to break the counter-compare path, so the S_RUN to S_HICCUP exit lands one clock after the trip
-
-- before: `supervisor u_supervisor ( .clk(clk), / .SS_done(SS_done), / .rst_n(rst_n), / .en_SW(en_from_switch_sync_db), / .spi_enable(spi_enable), / .latch_state(latch_stat_sync_db), / .OTP(OTP_sync_db), / .window_trip_SS(window_trip_SS), / .window_trip(window_trip),`
-- after: `logic window_trip_q; / always_ff @(posedge clk or negedge rst_n) begin / if (!rst_n) window_trip_q <= 1'b0; / else        window_trip_q <= window_trip; / end / supervisor u_supervisor ( .clk(clk), / .SS_done(SS_done), / .rst_n(rst_n), / .en_SW(en_from_switch_sync_db), / .spi_enable(spi_enable), / .latch_state(latch_stat_sync_db), / .OTP(OTP_sync_db), / .window_trip_SS(window_trip_SS), / .window_trip(window_trip_q),`
-- AI judgement (step 31): **plausible**, high confidence - Delaying window_trip by one flop (line 263) moves the S_RUN to S_HICCUP transition one clock later, which is visible on En.
-- designer's decision (step 51): **gap** - top-level supervisor handshakes are not checked to the clock (S_SS to S_RUN on SS_done, S_RUN to S_HICCUP on the window trip), and no soft-start overcurrent is applied on a retry ramp, on the clock the ramp completes, or with CP high at the end of the ramp; nor is latch_stat checked to follow the SCR alone
-
-### `pmic_top.264.AIM.178` - The supervisor holds in S_SS after the ramp is done until the live valley-current comparator is clear, treating 'do not hand over to RUN in overcurrent' as a condition of the ramp handshake
-
-- before: `.SS_done(SS_done),`
-- after: `.SS_done(SS_done & ~CP_sync),`
-- AI judgement (step 31): **plausible**, high confidence - SS_done gated by ~CP_sync (line 264) holds S_SS while the comparator is high, delaying the handover to S_RUN.
-- designer's decision (step 51): **gap** - top-level supervisor handshakes are not checked to the clock (S_SS to S_RUN on SS_done, S_RUN to S_HICCUP on the window trip), and no soft-start overcurrent is applied on a retry ramp, on the clock the ramp completes, or with CP high at the end of the ramp; nor is latch_stat checked to follow the SCR alone
-
 ### `pmic_top.266.ICS.1` - u_supervisor: .en_SW and .spi_enable swapped
 
 - before: `.en_SW(en_from_switch_sync_db),`
@@ -90,13 +69,6 @@ Survivors: 54 - 22 decided equivalent, 1 accepted, 31 a gap still to close, **0 
 - after: `.OTP(OTP_sync_db & ~UVLO_sync_db),`
 - AI judgement (step 31): **equivalent**, high confidence - In the supervisor OTP is only used OR-ed with UVLO (lines 141, 156, 181, 201) or as ~OTP & ~UVLO in en (line 275). When UVLO=1 the OTP term is redundant, so masking OTP with ~UVLO changes no next_state or en.
 - designer's decision (step 34): **equivalent** - the added term is already implied where the input is read: OTP only matters to the supervisor OR-ed with UVLO; hiccup_done is read only after the OTP and UVLO checks of S_HICCUP have passed; fault_cause reads window_trip only OR-ed with window_trip_SS
-
-### `pmic_top.270.AIM.222` - A completed ramp outranks a soft-start overcurrent trip: window_trip_SS is masked by SS_done at the supervisor, so a same-clock trip hands over to S_RUN instead of hiccuping
-
-- before: `.window_trip_SS(window_trip_SS),`
-- after: `.window_trip_SS(window_trip_SS & ~SS_done),`
-- AI judgement (step 31): **plausible**, medium confidence - If window_trip_SS and SS_done are high together in S_SS, the original goes to S_HICCUP (line 161 outranks 166) and the mutant goes to S_RUN. I can't rule out that same-clock case.
-- designer's decision (step 51): **gap** - top-level supervisor handshakes are not checked to the clock (S_SS to S_RUN on SS_done, S_RUN to S_HICCUP on the window trip), and no soft-start overcurrent is applied on a retry ramp, on the clock the ramp completes, or with CP high at the end of the ramp; nor is latch_stat checked to follow the SCR alone
 
 ### `pmic_top.272.AIM.345` - Supervisor ignores the CPLD's own strike latch while in soft start, so the hard-fault rule is applied in every state except S_SS.
 
@@ -119,13 +91,6 @@ Survivors: 54 - 22 decided equivalent, 1 accepted, 31 a gap still to close, **0 
 - AI judgement (step 31): **equivalent**, high confidence - hiccup_done is used only in the S_HICCUP branch (supervisor.sv:206). UVLO is tested earlier in the same branch (line 201) and sends the FSM to S_OFF. Whenever hiccup_done is evaluated, UVLO_sync_db is 0, so the ~UVLO_sync_db term is always 1.
 - designer's decision (step 34): **equivalent** - the added term is already implied where the input is read: OTP only matters to the supervisor OR-ed with UVLO; hiccup_done is read only after the OTP and UVLO checks of S_HICCUP have passed; fault_cause reads window_trip only OR-ed with window_trip_SS
 
-### `pmic_top.287.AIM.170` - fault_arbiter's valley-sample lookback BLANK_CLKS is sized from the LM5106 turn-on shrinkage (7 clocks, 140 ns), as if the blanking had to cover the gate driver's delay, instead of the module's 5-clock (100 ns) default
-
-- before: `fault_arbiter u_fault_arbiter ( .clk(clk),`
-- after: `fault_arbiter #(.BLANK_CLKS(ns_to_clks(LM5106_SHRINK_NS))) u_fault_arbiter ( .clk(clk),`
-- AI judgement (step 31): **plausible**, high confidence - BLANK_CLKS goes from 5 to 7, which moves the lookback depth of the cp_delay sample (fault_arbiter.sv:79, 158, 206). Different CP pulse timings can be counted differently.
-- designer's decision (step 52): **gap** - overcurrent window untested for: CP pulses near the sampling instant (blanking, sampling edge, synchroniser), trip thresholds above the default or trip_ss below trip_run, soft-start trips on a retry ramp, FCOUNT_SS after the ramp, and a host disable mid-window
-
 ### `pmic_top.288.AIM.269` - fault_arbiter is held in reset while the CPLD's strike latch is set
 
 - before: `.rst_n(rst_n),`
@@ -147,47 +112,12 @@ Survivors: 54 - 22 decided equivalent, 1 accepted, 31 a gap still to close, **0 
 - AI judgement (step 31): **equivalent**, high confidence - reg_file clamps trip_run to [1, WINDOW_RUN] (reg_file.sv:397) and resets it to 12 (line 840). The TELEMETRY_EN=1 build is used, so trip_run is never 0 and the ternary always passes trip_run through.
 - designer's decision (step 36): **equivalent** - reg_file clamps the register to a non-zero minimum and resets it to a non-zero default (the SPI-less build ties it to the same constant), so the zero case the edit adds is unreachable
 
-### `pmic_top.289.AIM.354` - The host-written RUN trip threshold is capped at the default, so it can be lowered but never raised
-
-- before: `.trip_run(trip_run),`
-- after: `.trip_run((trip_run > TRIP_W'(TRIP_RUN_DEFAULT)) ? TRIP_W'(TRIP_RUN_DEFAULT) : trip_run),`
-- AI judgement (step 31): **plausible**, high confidence - The legal host range is 1..16 and the default is 12. Capping at 12 changes window_trip (fault_arbiter.sv:240) whenever the host writes a value above 12.
-- designer's decision (step 52): **gap** - overcurrent window untested for: CP pulses near the sampling instant (blanking, sampling edge, synchroniser), trip thresholds above the default or trip_ss below trip_run, soft-start trips on a retry ramp, FCOUNT_SS after the ramp, and a host disable mid-window
-
-### `pmic_top.290.AIM.181` - fault_arbiter's soft-start trip threshold is floored at the RUN threshold, enforcing the package note that S_SS is 'more tolerant', so a legal host write of trip_ss below trip_run is overridden
-
-- before: `.trip_ss(trip_ss),`
-- after: `.trip_ss((trip_ss < trip_run) ? trip_run : trip_ss),`
-- AI judgement (step 31): **plausible**, high confidence - A legal host write of trip_ss below trip_run (for example 1) is overridden to trip_run, which changes the window_trip_SS threshold (fault_arbiter.sv:241).
-- designer's decision (step 52): **gap** - overcurrent window untested for: CP pulses near the sampling instant (blanking, sampling edge, synchroniser), trip thresholds above the default or trip_ss below trip_run, soft-start trips on a retry ramp, FCOUNT_SS after the ramp, and a host disable mid-window
-
 ### `pmic_top.290.AIM.349` - A host-written soft-start trip threshold of zero is silently raised to one at fault_arbiter
 
 - before: `.trip_ss(trip_ss),`
 - after: `.trip_ss((trip_ss == '0) ? TRIP_W'(1) : trip_ss),`
 - AI judgement (step 31): **equivalent**, high confidence - reg_file clamps trip_ss to [1, WINDOW_SS] (reg_file.sv:412) and resets it to 28 (line 841). It is never 0, so the ternary always passes trip_ss through.
 - designer's decision (step 36): **equivalent** - reg_file clamps the register to a non-zero minimum and resets it to a non-zero default (the SPI-less build ties it to the same constant), so the zero case the edit adds is unreachable
-
-### `pmic_top.293.AIM.89` - fault_arbiter's valley-sample cycle boundary is taken from the masked, registered gate PWM_out instead of the synchronised modulator PWM, so each per-cycle CP sample lands one clock after the modulator's turn-on edge
-
-- before: `.pwm_sync(Osc_sync),`
-- after: `.pwm_sync(PWM_out),`
-- AI judgement (step 31): **plausible**, high confidence - PWM_out comes from pwm_mask, so its rising edge is later than Osc_sync and gated by the duty mask. This shifts the pwm_rise sampling instant (fault_arbiter.sv:126) and can drop it entirely when masked.
-- designer's decision (step 52): **gap** - overcurrent window untested for: CP pulses near the sampling instant (blanking, sampling edge, synchroniser), trip thresholds above the default or trip_ss below trip_run, soft-start trips on a retry ramp, FCOUNT_SS after the ramp, and a host disable mid-window
-
-### `pmic_top.294.AIM.60` - fault_arbiter's current flag is wired to the raw CP_trig pin instead of its synchronised copy, while its cycle boundary still comes from the synchronised PWM
-
-- before: `.cp_sync(CP_sync),`
-- after: `.cp_sync(CP_trig),`
-- AI judgement (step 31): **plausible**, high confidence - The raw asynchronous CP_trig replaces the synchronised copy, so the cp_delay shifter (fault_arbiter.sv:158) sees it without synchronisation or the reset-high value. Counting can differ.
-- designer's decision (step 52): **gap** - overcurrent window untested for: CP pulses near the sampling instant (blanking, sampling edge, synchroniser), trip thresholds above the default or trip_ss below trip_run, soft-start trips on a retry ramp, FCOUNT_SS after the ramp, and a host disable mid-window
-
-### `pmic_top.295.AIM.177` - fault_arbiter's soft-start scope is limited to the unfinished ramp (S_SS and not SS_done), so on the last S_SS clock it sees neither state active and clears both windows and the CP history
-
-- before: `.ss_active(ss_active),`
-- after: `.ss_active(ss_active & ~SS_done),`
-- AI judgement (step 31): **plausible**, high confidence - On the final S_SS clock SS_done=1, so the arbiter sees neither state active and clears its windows and counts (fault_arbiter.sv:221). The soft-start count that should hold through S_RUN for telemetry is lost.
-- designer's decision (step 52): **gap** - overcurrent window untested for: CP pulses near the sampling instant (blanking, sampling edge, synchroniser), trip thresholds above the default or trip_ss below trip_run, soft-start trips on a retry ramp, FCOUNT_SS after the ramp, and a host disable mid-window
 
 ### `pmic_top.300.AIM.190` - hiccup_timer's cool-down counter is sized from the default 5 ms base instead of the largest legal host-written base (HICCUP_BASE_MAX_CLKS), which is the sizing mistake the package warns against
 
@@ -534,6 +464,9 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 129 | 2026-12-15 04:52 | f628798 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-14_150714_close_gaps: killed pmic_top.491.AIM.135, pmic_top.496.AIM.68, pmic_top.497.AIM.164, pmic_top.248.AIM.161, pmic_top.254.AIM.15, pmic_top.254.AIM.187, pmic_top.267.AIM.182, pmic_top.388.AIM.194, pmic_top.388.AIM.369; still alive pmic_top.499.AIM.361, pmic_top.388.AIM.342 |
 | 130 | 2026-12-15 04:52 | f628798 + | designer promoted the new checkers | scratch run 2026-12-14_150714_close_gaps: tb/top/pmic_top/test_pmic_top.py |
 | 131 | 2026-12-15 05:28 | f628798 + | mutation run - ids pmic_top.491.AIM.135,pmic_top.496.AIM.68,pmic_top.497.AIM.164,pmic_top.248.AIM.161,pmic_top.254.AIM.15,pmic_top.254.AIM.187,pmic_top.267.AIM.182,pmic_top.388.AIM.194,pmic_top.388.AIM.369 | 9 mutants: 9 killed; score 100.0% |
+| 132 | 2026-12-15 06:54 | b2fec5e | gap mutants run against the new checkers (scratch) | scratch run 2026-12-14_145302_close_gaps: killed pmic_top.263.AIM.223, pmic_top.263.AIM.224, pmic_top.264.AIM.178, pmic_top.270.AIM.222, pmic_top.287.AIM.170, pmic_top.289.AIM.354, pmic_top.290.AIM.181, pmic_top.293.AIM.89, pmic_top.294.AIM.60, pmic_top.295.AIM.177; still alive pmic_top.140.AIM.105, pmic_top.288.AIM.356 |
+| 133 | 2026-12-15 06:54 | b2fec5e + | designer promoted the new checkers | scratch run 2026-12-14_145302_close_gaps: tb/top/pmic_top/test_pmic_top.py |
+| 134 | 2026-12-15 07:14 | b2fec5e + | mutation run - ids pmic_top.263.AIM.223,pmic_top.263.AIM.224,pmic_top.264.AIM.178,pmic_top.270.AIM.222,pmic_top.287.AIM.170,pmic_top.289.AIM.354,pmic_top.290.AIM.181,pmic_top.293.AIM.89,pmic_top.294.AIM.60,pmic_top.295.AIM.177 | 10 mutants: 10 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -600,7 +533,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 57 | 4 | other | Supervisor's enable input takes the synchronised but undebounced switch, bypassing the 20 ms symmetric switch debouncer | killed | 33 testbench checks |
 | 58 | 4 | other | Supervisor's UVLO input takes the synchronised but undebounced UVLO flag, so input-rail sags shorter than the 1 ms assert qualification shut the converter down | killed | 7 testbench checks |
 | 59 | 4 | other | Supervisor's SCR latch read-back takes the synchronised but undebounced latch_stat, unlike the debounced copy the header routes to it | killed | 5 testbench checks |
-| 60 | 4 | sequencing | fault_arbiter's current flag is wired to the raw CP_trig pin instead of its synchronised copy, while its cycle boundary still comes from the synchronised PWM | survived |  |
+| 60 | 4 | sequencing | fault_arbiter's current flag is wired to the raw CP_trig pin instead of its synchronised copy, while its cycle boundary still comes from the synchronised PWM | killed | g_window_sample_instant_and_trip_latency, g_window_sample_instant_and_trip_latency +4 |
 | 61 | 4 | sequencing | pwm_mask is fed the raw Osc_in pin instead of the synchronised PWM that every other block uses for the cycle | killed | nothing named in the log |
 | 62 | 4 | field | reg_file's strike-level status is fed the configured strike limit max_strikes instead of the accumulated strike_level | killed | 3 testbench checks |
 | 63 | 4 | other | reg_file's UVLO status bit reports the undebounced synchronised UVLO flag instead of the debounced copy the supervisor acts on | killed | c_fault_flags_otp_uvlo_debounced |
@@ -629,7 +562,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 86 | 5 | wrong_event | strike_counter counts a strike when the hiccup cool-down finishes (hiccup_done) instead of when S_HICCUP is entered | killed | 10 testbench checks |
 | 87 | 5 | other | The SCR latch read-back debouncer is copied from the enable-switch instance, so it gets the symmetric 20 ms switch qualification instead of the fault-flag default of 1 ms assert and 200 us release | killed | 8 testbench checks |
 | 88 | 5 | other | The OTP debouncer is copied from the SPI glitch filters, so over-temperature is qualified in 8 clocks (160 ns) both ways instead of the fault-flag 1 ms assert and 200 us release | killed | 5 testbench checks |
-| 89 | 6 | sequencing | fault_arbiter's valley-sample cycle boundary is taken from the masked, registered gate PWM_out instead of the synchronised modulator PWM, so each per-cycle CP sample lands one clock after the modulator's turn-on edge | survived |  |
+| 89 | 6 | sequencing | fault_arbiter's valley-sample cycle boundary is taken from the masked, registered gate PWM_out instead of the synchronised modulator PWM, so each per-cycle CP sample lands one clock after the modulator's turn-on edge | killed | g_window_sample_instant_and_trip_latency, g_window_sample_instant_and_trip_latency +4 |
 | 90 | 6 | sequencing | pgood_gen counts its qualifying switching cycles on falling edges of the masked gate PWM_out instead of the synchronised modulator PWM | killed | pgood_qualifies_on_pulse_ends_exact |
 | 91 | 6 | missing_case | fault_cause's 'converter running' scope takes soft_start's SS_done ('ramp finished') instead of the supervisor's ss_active ('in S_SS'), so faults during the ramp are outside the episode | killed | 1 testbench checks |
 | 92 | 6 | protocol | spi_slave is handed the inverted filtered SCK, as if the bus were CPOL=1 (Mode 3) instead of Mode 0, so it samples MOSI on the master's falling SCK edge and shifts MISO on the rising edge | killed | 110 testbench checks |
@@ -710,18 +643,18 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 167 | 12 | other | The supervisor's over-temperature input ORs the undebounced synchronised OTP flag with the debounced one ('trip at once, debounce only the release'), so the 1 ms assert qualification no longer applies to the FSM | killed | 6 testbench checks |
 | 168 | 12 | wrong_event | soft_start's ramp runs through the hiccup cool-down as well as S_SS, as if cool-down plus retry were one ramp period, so the ceiling keeps widening while the gate driver is off | killed | 4 testbench checks |
 | 169 | 13 | other | Master_PWM goes through the short symmetric SPI glitch filter after its synchroniser, as if switch-node pickup on the modulator line needed the same 160 ns filter as SCK, so every block's cycle reference is delayed and short pulses are swallowed | killed | 3 testbench checks |
-| 170 | 13 | boundary | fault_arbiter's valley-sample lookback BLANK_CLKS is sized from the LM5106 turn-on shrinkage (7 clocks, 140 ns), as if the blanking had to cover the gate driver's delay, instead of the module's 5-clock (100 ns) default | survived |  |
+| 170 | 13 | boundary | fault_arbiter's valley-sample lookback BLANK_CLKS is sized from the LM5106 turn-on shrinkage (7 clocks, 140 ns), as if the blanking had to cover the gate driver's delay, instead of the module's 5-clock (100 ns) default | killed | g_window_sample_instant_and_trip_latency, g_window_sample_instant_and_trip_latency +4 |
 | 171 | 13 | other | pwm_mask's on-time ceiling has the LM5106 turn-on shrinkage added at the call site, so the gate on-time is meant to equal the ceiling, but the shrinkage is then counted twice because MIN_ON_COUNTS already includes it | killed | 18 testbench checks |
 | 172 | 14 | sequencing | soft_start's ramp branch is enabled only while the ramp is unfinished (ss_active and not SS_done), as if a finished ramp no longer needed the S_SS branch, so on the last S_SS clock it falls into the reset-to-floor branch | killed | 19 testbench checks |
 | 173 | 14 | boundary | fault_arbiter is handed the soft-start trip threshold minus one, as if it tripped on count > trip_ss, though it already compares with >= | killed | 1 testbench checks |
 | 174 | 14 | reset_init | fault_cause is held in reset while the gate driver is disabled, so routine power-downs do not log a fault. This wipes the record on every fault shutdown, which is exactly when it must survive. | killed | 9 testbench checks |
 | 175 | 14 | missing_case | fault_LED's over-temperature input is gated by 'converter running' like fault_cause's capture gate, though the LEDs show what is wrong now and must light in any state | killed | 3 testbench checks |
 | 176 | 14 | missing_case | The switch-press pulse is taken as a rise of the combined enable (switch AND host CONTROL enable), so it is masked exactly when the host has disabled the converter, which is the one case the press is there to override | killed | host_disable_and_enable |
-| 177 | 14 | sequencing | fault_arbiter's soft-start scope is limited to the unfinished ramp (S_SS and not SS_done), so on the last S_SS clock it sees neither state active and clears both windows and the CP history | survived |  |
-| 178 | 14 | other | The supervisor holds in S_SS after the ramp is done until the live valley-current comparator is clear, treating 'do not hand over to RUN in overcurrent' as a condition of the ramp handshake | survived |  |
+| 177 | 14 | sequencing | fault_arbiter's soft-start scope is limited to the unfinished ramp (S_SS and not SS_done), so on the last S_SS clock it sees neither state active and clears both windows and the CP history | killed | g_ramp_end_handover_to_the_clock, g_ramp_end_handover_to_the_clock +4 |
+| 178 | 14 | other | The supervisor holds in S_SS after the ramp is done until the live valley-current comparator is clear, treating 'do not hand over to RUN in overcurrent' as a condition of the ramp handshake | killed | g_ramp_end_handover_to_the_clock, g_ramp_end_handover_to_the_clock +2 |
 | 179 | 14 | protocol | reg_file's commit and discard strobes are qualified by chip select still asserted, though spi_slave raises both only after CS has risen at the end of the transaction | killed | 51 testbench checks |
 | 180 | 14 | boundary | soft_start's ramp target is floored at the 75% default ceiling, from the package rule that the digital mask must stay above the analog clamp and never be the primary limiter, so a host-lowered MAX_ON limit is overridden | killed | 2 testbench checks |
-| 181 | 14 | boundary | fault_arbiter's soft-start trip threshold is floored at the RUN threshold, enforcing the package note that S_SS is 'more tolerant', so a legal host write of trip_ss below trip_run is overridden | survived |  |
+| 181 | 14 | boundary | fault_arbiter's soft-start trip threshold is floored at the RUN threshold, enforcing the package note that S_SS is 'more tolerant', so a legal host write of trip_ss below trip_run is overridden | killed | g_window_thresholds_raised_run_and_low_ss |
 | 182 | 14 | sequencing | The supervisor's host enable is ORed with the switch-press pulse at the top level, so a fresh press overrides a host disable on the press clock itself. reg_file already restores spi_enable on the next clock, so the override lands a clock early. | killed | switch_press_restores_host_enable_next_clock |
 | 183 |  |  | reg_file is told the supervisor is in S_OFF whenever the gate driver is disabled, as if 'off' meant 'not switching', so S_HICCUP is reported and treated as S_OFF | killed | status_in_hiccup |
 | 184 |  |  | reg_file's 'change only in S_OFF' rule, meant for three threshold registers, is applied at the top level to the whole host write strobe, so no host write lands outside S_OFF | killed | 9 testbench checks |
@@ -762,9 +695,9 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 219 | 17 | missing_case | The supervisor ignores input undervoltage during soft start, as if input-rail sag from the start-up inrush were expected and had to be blanked | killed | nothing named in the log |
 | 220 | 17 | protocol | Host write data is bit-reversed before reg_file, as if spi_slave assembled bytes LSB-first, though the bus is MSB-first | killed | 45 testbench checks |
 | 221 | 17 | sequencing | The hiccup_done handshake from hiccup_timer is registered once more at the top level before the supervisor, so the cool-down end is acted on one clock late | survived |  |
-| 222 | 17 | priority | A completed ramp outranks a soft-start overcurrent trip: window_trip_SS is masked by SS_done at the supervisor, so a same-clock trip hands over to S_RUN instead of hiccuping | survived |  |
-| 223 | 18 | sequencing | soft_start's SS_done handshake is registered once more at the top level before the supervisor, so the end of the ramp is acted on one clock late | survived |  |
-| 224 | 18 | sequencing | fault_arbiter's RUN window trip is retimed through a flop before the supervisor to break the counter-compare path, so the S_RUN to S_HICCUP exit lands one clock after the trip | survived |  |
+| 222 | 17 | priority | A completed ramp outranks a soft-start overcurrent trip: window_trip_SS is masked by SS_done at the supervisor, so a same-clock trip hands over to S_RUN instead of hiccuping | killed | g_ramp_ended_by_max_on_on_the_trip_clock, g_ramp_ended_by_max_on_on_the_trip_clock |
+| 223 | 18 | sequencing | soft_start's SS_done handshake is registered once more at the top level before the supervisor, so the end of the ramp is acted on one clock late | killed | g_ramp_end_handover_to_the_clock, g_ramp_end_handover_to_the_clock |
+| 224 | 18 | sequencing | fault_arbiter's RUN window trip is retimed through a flop before the supervisor to break the counter-compare path, so the S_RUN to S_HICCUP exit lands one clock after the trip | killed | g_window_sample_instant_and_trip_latency, g_window_sample_instant_and_trip_latency |
 | 225 | 18 | sequencing | spi_slave's combinational rd_first is registered before reg_file as an ordinary strobe, so the read snapshot is taken one clock after the first read byte has already been loaded | survived |  |
 | 226 | 18 | field | FAULT_CAUSE is read through a priority encoder that keeps only the highest set cause bit, from reading 'priority is encoded in bit position' as 'report the top cause only', though the record is a one-hot OR accumulation | killed | 1 testbench checks |
 | 227 | 18 | field | The FAULT_FLAGS over-temperature bit ORs in fault_cause's recorded OTP cause, making the live status flag sticky like the fault record | killed | c_fault_flags_otp_uvlo_debounced, c_fault_flags_cp_is_live_comparator |
@@ -894,7 +827,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 351 | 28 | missing_case | soft_start's ramp is only run on the first start (no strikes outstanding), forgetting the retry ramps after a hiccup | killed | 31 testbench checks |
 | 352 | 28 | boundary | The host-written hiccup base is capped at the 5 ms default, so it can be shortened but never lengthened | survived |  |
 | 353 | 28 | boundary | The host-written strike limit is capped at the default, so it can be lowered but never raised | lint | make lint: CMPCONST |
-| 354 | 28 | boundary | The host-written RUN trip threshold is capped at the default, so it can be lowered but never raised | survived |  |
+| 354 | 28 | boundary | The host-written RUN trip threshold is capped at the default, so it can be lowered but never raised | killed | g_window_thresholds_raised_run_and_low_ss |
 | 355 | 28 | boundary | The host-written ramp step length is capped at the default, so the soft start can be sped up but never slowed | killed | gate_ramp_slower_than_default_step |
 | 356 | 29 | reset_init | fault_arbiter is held in reset while the host CONTROL enable is clear, so its window counts and CP history restart on every host disable. | survived |  |
 | 357 | 29 | other | pwm_mask only sees the modulator PWM while the host CONTROL enable is set, adding a logic shutdown on the gate PWM for a host disable. | killed | gate_pwm_through_host_disable |
@@ -1054,9 +987,9 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `pmic_top.254.STK.2` | en_switch_rise stuck at all-ones (was '~en_from_switch_sync_db_d & en_from_swit') | 30:lint | make lint: UNUSEDSIGNAL |
 | `pmic_top.254.UOD.1` | drop the '~' before en_from_switch_sync_db_d | 30:killed | 6 testbench checks |
 | `pmic_top.254.VNG.1` | en_switch_rise inverted (was '~en_from_switch_sync_db_d & en_from_swit') | 30:killed | 6 testbench checks |
-| `pmic_top.263.AIM.223` | soft_start's SS_done handshake is registered once more at the top level before the supervisor, so the end of the ramp is acted on one clock late | 30:survived 69:survived |  |
-| `pmic_top.263.AIM.224` | fault_arbiter's RUN window trip is retimed through a flop before the supervisor to break the counter-compare path, so the S_RUN to S_HICCUP exit lands one clock after the trip | 30:survived 69:survived |  |
-| `pmic_top.264.AIM.178` | The supervisor holds in S_SS after the ramp is done until the live valley-current comparator is clear, treating 'do not hand over to RUN in overcurrent' as a condition of the ramp handshake | 30:survived 69:survived |  |
+| `pmic_top.263.AIM.223` | soft_start's SS_done handshake is registered once more at the top level before the supervisor, so the end of the ramp is acted on one clock late | 30:survived 69:survived 134:killed | g_ramp_end_handover_to_the_clock, g_ramp_end_handover_to_the_clock |
+| `pmic_top.263.AIM.224` | fault_arbiter's RUN window trip is retimed through a flop before the supervisor to break the counter-compare path, so the S_RUN to S_HICCUP exit lands one clock after the trip | 30:survived 69:survived 134:killed | g_window_sample_instant_and_trip_latency, g_window_sample_instant_and_trip_latency |
+| `pmic_top.264.AIM.178` | The supervisor holds in S_SS after the ramp is done until the live valley-current comparator is clear, treating 'do not hand over to RUN in overcurrent' as a condition of the ramp handshake | 30:survived 69:survived 134:killed | g_ramp_end_handover_to_the_clock, g_ramp_end_handover_to_the_clock +2 |
 | `pmic_top.264.AIM.71` | Supervisor leaves soft start only when the ramp is done and the output comparator also reports the rail in window, as if 'soft start finished' meant 'output is up' | 30:killed | 1 testbench checks |
 | `pmic_top.264.ICS.1` | u_supervisor: .SS_done and .en_SW swapped | 30:killed | 121 testbench checks |
 | `pmic_top.266.AIM.14` | Supervisor's enable input takes the switch-press edge pulse en_switch_rise instead of the debounced switch level | 30:killed | 117 testbench checks |
@@ -1088,7 +1021,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `pmic_top.269.AIM.305` | Over-temperature is masked at the supervisor whenever debounced UVLO is also asserted, as if UVLO outranked OTP | 30:survived |  |
 | `pmic_top.269.ICS.1` | u_supervisor: .OTP and .window_trip_SS swapped | 30:killed | 18 testbench checks |
 | `pmic_top.270.AIM.145` | Supervisor's soft-start overcurrent exit takes the live synchronised CP comparator instead of fault_arbiter's soft-start window trip, so the higher soft-start tolerance trip_ss is never applied | 30:killed | 1 testbench checks |
-| `pmic_top.270.AIM.222` | A completed ramp outranks a soft-start overcurrent trip: window_trip_SS is masked by SS_done at the supervisor, so a same-clock trip hands over to S_RUN instead of hiccuping | 30:survived 69:survived |  |
+| `pmic_top.270.AIM.222` | A completed ramp outranks a soft-start overcurrent trip: window_trip_SS is masked by SS_done at the supervisor, so a same-clock trip hands over to S_RUN instead of hiccuping | 30:survived 69:survived 134:killed | g_ramp_ended_by_max_on_on_the_trip_clock, g_ramp_ended_by_max_on_on_the_trip_clock |
 | `pmic_top.270.AIM.312` | Soft-start overcurrent trip is honoured only on the first start (no strikes outstanding), forgetting retry ramps after a hiccup | 30:survived 69:killed | window_thresholds_exact |
 | `pmic_top.270.AIM.46` | Supervisor's soft-start overcurrent input is wired to the RUN window trip, so the S_SS -> S_HICCUP exit is driven by a trip that fault_arbiter only raises in S_RUN | 30:killed | 1 testbench checks |
 | `pmic_top.270.ICS.1` | u_supervisor: .window_trip_SS and .window_trip swapped | 30:killed | 37 testbench checks |
@@ -1113,28 +1046,28 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `pmic_top.276.ICS.1` | u_supervisor: .ss_active and .run_active swapped | 30:killed | 72 testbench checks |
 | `pmic_top.277.ICS.1` | u_supervisor: .run_active and .hiccup_active swapped | 30:killed | 77 testbench checks |
 | `pmic_top.287.AIM.16` | CP_trig goes through the fault-flag input_debounce like OTP and UVLO, though the header says fault_arbiter's rolling window is its only filter | 30:killed | 32 testbench checks |
-| `pmic_top.287.AIM.170` | fault_arbiter's valley-sample lookback BLANK_CLKS is sized from the LM5106 turn-on shrinkage (7 clocks, 140 ns), as if the blanking had to cover the gate driver's delay, instead of the module's 5-clock (100 ns) default | 30:survived 69:survived |  |
+| `pmic_top.287.AIM.170` | fault_arbiter's valley-sample lookback BLANK_CLKS is sized from the LM5106 turn-on shrinkage (7 clocks, 140 ns), as if the blanking had to cover the gate driver's delay, instead of the module's 5-clock (100 ns) default | 30:survived 69:survived 134:killed | g_window_sample_instant_and_trip_latency, g_window_sample_instant_and_trip_latency +4 |
 | `pmic_top.288.AIM.269` | fault_arbiter is held in reset while the CPLD's strike latch is set | 30:survived |  |
 | `pmic_top.288.AIM.356` | fault_arbiter is held in reset while the host CONTROL enable is clear, so its window counts and CP history restart on every host disable. | 30:survived 69:survived |  |
 | `pmic_top.289.AIM.152` | fault_arbiter is handed the RUN trip threshold minus one, as if it tripped on count > trip_run, though it already compares with >= | 30:killed | 4 testbench checks |
 | `pmic_top.289.AIM.264` | fault_arbiter is handed the RUN trip threshold plus one, so the RUN window needs one more overcurrent cycle than the host configured | 30:killed | 2 testbench checks |
 | `pmic_top.289.AIM.333` | A host-written RUN trip threshold of zero is raised to one at fault_arbiter | 30:survived |  |
-| `pmic_top.289.AIM.354` | The host-written RUN trip threshold is capped at the default, so it can be lowered but never raised | 30:survived 69:survived |  |
+| `pmic_top.289.AIM.354` | The host-written RUN trip threshold is capped at the default, so it can be lowered but never raised | 30:survived 69:survived 134:killed | g_window_thresholds_raised_run_and_low_ss |
 | `pmic_top.289.ICS.1` | u_fault_arbiter: .trip_run and .trip_ss swapped | 30:killed | 38 testbench checks |
 | `pmic_top.290.AIM.173` | fault_arbiter is handed the soft-start trip threshold minus one, as if it tripped on count > trip_ss, though it already compares with >= | 30:killed | 1 testbench checks |
-| `pmic_top.290.AIM.181` | fault_arbiter's soft-start trip threshold is floored at the RUN threshold, enforcing the package note that S_SS is 'more tolerant', so a legal host write of trip_ss below trip_run is overridden | 30:survived 69:survived |  |
+| `pmic_top.290.AIM.181` | fault_arbiter's soft-start trip threshold is floored at the RUN threshold, enforcing the package note that S_SS is 'more tolerant', so a legal host write of trip_ss below trip_run is overridden | 30:survived 69:survived 134:killed | g_window_thresholds_raised_run_and_low_ss |
 | `pmic_top.290.AIM.265` | fault_arbiter is handed the soft-start trip threshold plus one, so soft start tolerates one more overcurrent cycle than configured | 30:killed | 1 testbench checks |
 | `pmic_top.290.AIM.349` | A host-written soft-start trip threshold of zero is silently raised to one at fault_arbiter | 30:survived |  |
-| `pmic_top.293.AIM.89` | fault_arbiter's valley-sample cycle boundary is taken from the masked, registered gate PWM_out instead of the synchronised modulator PWM, so each per-cycle CP sample lands one clock after the modulator's turn-on edge | 30:survived 69:survived |  |
+| `pmic_top.293.AIM.89` | fault_arbiter's valley-sample cycle boundary is taken from the masked, registered gate PWM_out instead of the synchronised modulator PWM, so each per-cycle CP sample lands one clock after the modulator's turn-on edge | 30:survived 69:survived 134:killed | g_window_sample_instant_and_trip_latency, g_window_sample_instant_and_trip_latency +4 |
 | `pmic_top.293.AIM.94` | fault_arbiter's per-cycle CP sample is taken at high-side turn-off (the falling PWM edge, near peak current) instead of at turn-on (the valley), mixing up which edge ends low-side conduction | 30:survived 69:killed | overcurrent_hiccup_and_retry, persistent_overcurrent_latches +6 |
 | `pmic_top.293.ICS.1` | u_fault_arbiter: .pwm_sync and .cp_sync swapped | 30:killed | 42 testbench checks |
 | `pmic_top.294.AIM.110` | fault_arbiter's current flag is qualified by the modulator PWM, as if the current comparator were only valid during high-side on-time, though it is a valley comparator sampled in low-side conduction | 30:killed | 42 testbench checks |
 | `pmic_top.294.AIM.146` | The valley-current comparator is taken as active low (open-drain fault convention) at fault_arbiter, so a low CP_trig counts as an overcurrent cycle | 30:killed | 38 testbench checks |
 | `pmic_top.294.AIM.285` | fault_arbiter only sees the valley-current comparator while PGOOD is qualified, as if overcurrent only mattered with the rail in regulation | 30:killed | 38 testbench checks |
-| `pmic_top.294.AIM.60` | fault_arbiter's current flag is wired to the raw CP_trig pin instead of its synchronised copy, while its cycle boundary still comes from the synchronised PWM | 30:survived 69:survived |  |
+| `pmic_top.294.AIM.60` | fault_arbiter's current flag is wired to the raw CP_trig pin instead of its synchronised copy, while its cycle boundary still comes from the synchronised PWM | 30:survived 69:survived 134:killed | g_window_sample_instant_and_trip_latency, g_window_sample_instant_and_trip_latency +4 |
 | `pmic_top.294.ICS.1` | u_fault_arbiter: .cp_sync and .ss_active swapped | 30:killed | 38 testbench checks |
 | `pmic_top.295.AIM.156` | fault_arbiter's soft-start scope also covers S_HICCUP, as if the cool-down and its soft-start retry were one episode, so the overcurrent windows and the CP history are not cleared during the hiccup | 30:killed | 12 testbench checks |
-| `pmic_top.295.AIM.177` | fault_arbiter's soft-start scope is limited to the unfinished ramp (S_SS and not SS_done), so on the last S_SS clock it sees neither state active and clears both windows and the CP history | 30:survived 69:survived |  |
+| `pmic_top.295.AIM.177` | fault_arbiter's soft-start scope is limited to the unfinished ramp (S_SS and not SS_done), so on the last S_SS clock it sees neither state active and clears both windows and the CP history | 30:survived 69:survived 134:killed | g_ramp_end_handover_to_the_clock, g_ramp_end_handover_to_the_clock +4 |
 | `pmic_top.295.AIM.297` | fault_arbiter's soft-start window is only armed on the first start (no strikes outstanding), forgetting the retry ramps after a hiccup | 30:survived 69:killed | window_thresholds_exact |
 | `pmic_top.295.AIM.45` | fault_arbiter's soft-start gate is wired to the gate-driver enable En, so window_trip_SS is not limited to S_SS and can assert in S_RUN from the frozen soft-start count | 30:survived 69:killed | a_active_signals_mutually_exclusive, power_up_to_run_and_pgood, pwm_passed_and_capped +6 |
 | `pmic_top.295.ICS.1` | u_fault_arbiter: .ss_active and .run_active swapped | 30:killed | 38 testbench checks |
