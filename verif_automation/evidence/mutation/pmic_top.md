@@ -7,12 +7,12 @@
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | mechanical | 153 | 128 | 12 | 0 | 0 | 13 | 0 | 0 | 91.5% |
-| AI-written | 369 | 309 | 1 | 2 | 0 | 57 | 0 | 0 | 84.6% |
-| all | 522 | 437 | 13 | 2 | 0 | 70 | 0 | 0 | 86.6% |
+| AI-written | 369 | 316 | 1 | 2 | 0 | 50 | 0 | 0 | 86.4% |
+| all | 522 | 444 | 13 | 2 | 0 | 63 | 0 | 0 | 87.9% |
 
-Survivors: 70 - 22 decided equivalent, 1 accepted, 47 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 90.6%.
+Survivors: 63 - 22 decided equivalent, 1 accepted, 40 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 92.0%.
 
-## Survivors (70)
+## Survivors (63)
 
 ### `pmic_top.97.CST.1` - u_cp_sync parameter RESET_VALUE: 1'b1 -> 1'b0
 
@@ -301,60 +301,11 @@ Survivors: 70 - 22 decided equivalent, 1 accepted, 47 a gap still to close, **0 
 - AI judgement (step 31): **plausible**, medium confidence - OR-ing window_trip_SS into the strike_counter input (line 315) changes the streak-break condition unless SS trips are provably masked there, which is unproven.
 - designer's decision (step 54): **gap** - strike accounting untested for: the clean-run clear to the cycle, strikes kept across a switch off, host disable or switch press, a window trip lasting several clocks, the SCR read-back rising at hiccup entry, a PGOOD dip during the clean run, the clean-run cycle edge, and latch_out timing to the clock
 
-### `pmic_top.321.AIM.95` - soft_start counts ramp cycles and widens the ceiling at the PWM turn-on edge instead of after each pulse has ended, so each step lands as a pulse starts
-
-- before: `.pwm_sync(Osc_sync),`
-- after: `.pwm_sync(~Osc_sync),`
-- AI judgement (step 31): **plausible**, high confidence - Inverting the pwm_sync input (line 321) moves the ramp-step counting from the pulse end to the pulse start, so max_on_counts timing changes.
-- designer's decision (step 55): **gap** - ramp and gate path untested for: ramp steps against the modulator edges to the clock, MAX_ON written as 0 or changed in S_RUN, cycles_per_step above the default, PWM_out latency to the clock, and PWM_out with CP, the latch, a window trip or a host disable while En is still high
-
 ### `pmic_top.325.AIM.350` - A host-written MAX_ON limit of zero falls back to the 75% default ceiling at soft_start
 
 - before: `.max_on_limit(max_on_limit),`
 - after: `.max_on_limit((max_on_limit == '0) ? ON_TIME_W'(MAX_ON_COUNTS_DEFAULT) : max_on_limit),`
 - AI judgement (step 31): **plausible**, high confidence - The host can write a MAX_ON limit of 0 via reg_file, and the mutant substitutes the 75% default on line 325, changing max_on_counts and PWM_out.
-- designer's decision (step 55): **gap** - ramp and gate path untested for: ramp steps against the modulator edges to the clock, MAX_ON written as 0 or changed in S_RUN, cycles_per_step above the default, PWM_out latency to the clock, and PWM_out with CP, the latch, a window trip or a host disable while En is still high
-
-### `pmic_top.326.AIM.355` - The host-written ramp step length is capped at the default, so the soft start can be sped up but never slowed
-
-- before: `.cycles_per_step(cycles_per_step),`
-- after: `.cycles_per_step((cycles_per_step > CYC_STEP_W'(CYCLES_PER_STEP_DEFAULT)) ? CYC_STEP_W'(CYCLES_PER_STEP_DEFAULT) : cycles_per_step),`
-- AI judgement (step 31): **plausible**, high confidence - A host-written cycles_per_step above the default is clamped on line 326, so the ramp is faster than the host asked for.
-- designer's decision (step 55): **gap** - ramp and gate path untested for: ramp steps against the modulator edges to the clock, MAX_ON written as 0 or changed in S_RUN, cycles_per_step above the default, PWM_out latency to the clock, and PWM_out with CP, the latch, a window trip or a host disable while En is still high
-
-### `pmic_top.331.AIM.310` - pwm_mask is held in reset while the host CONTROL enable is clear, so its masking state restarts at each host re-enable
-
-- before: `.rst_n(rst_n),`
-- after: `.rst_n(rst_n & spi_enable),`
-- AI judgement (step 31): **plausible**, high confidence - Resetting pwm_mask whenever spi_enable is low (line 331) clears its internal state and output on host disable, which is observable at PWM_out.
-- designer's decision (step 55): **gap** - ramp and gate path untested for: ramp steps against the modulator edges to the clock, MAX_ON written as 0 or changed in S_RUN, cycles_per_step above the default, PWM_out latency to the clock, and PWM_out with CP, the latch, a window trip or a host disable while En is still high
-
-### `pmic_top.332.AIM.162` - The valley-current comparator is mistaken for a peak current limit, so pwm_mask's PWM is cut on any clock where CP_trig is high, a cycle-by-cycle limit the design does not have
-
-- before: `.pwm_sync(Osc_sync),`
-- after: `.pwm_sync(Osc_sync & ~CP_sync),`
-- AI judgement (step 31): **plausible**, high confidence - Gating the pwm_mask input with ~CP_sync (line 332) cuts PWM_out on any comparator assertion.
-- designer's decision (step 55): **gap** - ramp and gate path untested for: ramp steps against the modulator edges to the clock, MAX_ON written as 0 or changed in S_RUN, cycles_per_step above the default, PWM_out latency to the clock, and PWM_out with CP, the latch, a window trip or a host disable while En is still high
-
-### `pmic_top.332.AIM.326` - pwm_mask's modulator input is cut while the CPLD's strike latch is set, as if a latched-off board should also stop the gate PWM in logic
-
-- before: `.pwm_sync(Osc_sync),`
-- after: `.pwm_sync(Osc_sync & ~latch_out),`
-- AI judgement (step 31): **plausible**, high confidence - Masking Osc_sync with ~latch_out (line 332) forces PWM_out low once latch_out is set, a behaviour change.
-- designer's decision (step 55): **gap** - ramp and gate path untested for: ramp steps against the modulator edges to the clock, MAX_ON written as 0 or changed in S_RUN, cycles_per_step above the default, PWM_out latency to the clock, and PWM_out with CP, the latch, a window trip or a host disable while En is still high
-
-### `pmic_top.332.AIM.336` - pwm_mask's modulator input is cut while either overcurrent window trip is asserted, a cycle-by-cycle gate cut the design leaves to En.
-
-- before: `.pwm_sync(Osc_sync),`
-- after: `.pwm_sync(Osc_sync & ~(window_trip | window_trip_SS)),`
-- AI judgement (step 31): **plausible**, high confidence - Gating pwm_mask's input with the window trips (line 332) cuts PWM_out during trip cycles.
-- designer's decision (step 55): **gap** - ramp and gate path untested for: ramp steps against the modulator edges to the clock, MAX_ON written as 0 or changed in S_RUN, cycles_per_step above the default, PWM_out latency to the clock, and PWM_out with CP, the latch, a window trip or a host disable while En is still high
-
-### `pmic_top.332.AIM.357` - pwm_mask only sees the modulator PWM while the host CONTROL enable is set, adding a logic shutdown on the gate PWM for a host disable.
-
-- before: `.pwm_sync(Osc_sync),`
-- after: `.pwm_sync(Osc_sync & spi_enable),`
-- AI judgement (step 31): **plausible**, high confidence - Gating the pwm_mask input with spi_enable (line 332) forces PWM_out low on a host disable, even while En is still high.
 - designer's decision (step 55): **gap** - ramp and gate path untested for: ramp steps against the modulator edges to the clock, MAX_ON written as 0 or changed in S_RUN, cycles_per_step above the default, PWM_out latency to the clock, and PWM_out with CP, the latch, a window trip or a host disable while En is still high
 
 ### `pmic_top.350.AIM.107` - MISO is tri-stated outside the read-data phase, following the usual shared-bus SPI slave habit, instead of being driven low as a plain output
@@ -640,6 +591,9 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 123 | 2026-12-14 22:38 | 2d5c883 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-14_142330_close_gaps: killed pmic_top.429.AIM.293, pmic_top.430.AIM.366, pmic_top.471.AIM.205, pmic_top.471.AIM.262, pmic_top.471.AIM.90, pmic_top.472.AIM.201, pmic_top.472.AIM.301, pmic_top.473.AIM.294, pmic_top.473.AIM.188; still alive pmic_top.526.AIM.302 |
 | 124 | 2026-12-14 22:38 | 2d5c883 + | designer promoted the new checkers | scratch run 2026-12-14_142330_close_gaps: tb/top/pmic_top/test_pmic_top.py |
 | 125 | 2026-12-14 22:54 | 2d5c883 + | mutation run - ids pmic_top.429.AIM.293,pmic_top.430.AIM.366,pmic_top.471.AIM.205,pmic_top.471.AIM.262,pmic_top.471.AIM.90,pmic_top.472.AIM.201,pmic_top.472.AIM.301,pmic_top.473.AIM.294,pmic_top.473.AIM.188 | 9 mutants: 9 killed; score 100.0% |
+| 126 | 2026-12-15 02:58 | f2100dd | gap mutants run against the new checkers (scratch) | scratch run 2026-12-14_150711_close_gaps: killed pmic_top.321.AIM.95, pmic_top.326.AIM.355, pmic_top.331.AIM.310, pmic_top.332.AIM.162, pmic_top.332.AIM.326, pmic_top.332.AIM.336, pmic_top.332.AIM.357; still alive pmic_top.97.CST.1, pmic_top.165.CST.1, pmic_top.325.AIM.350 |
+| 127 | 2026-12-15 02:58 | f2100dd + | designer promoted the new checkers | scratch run 2026-12-14_150711_close_gaps: tb/top/pmic_top/test_pmic_top.py |
+| 128 | 2026-12-15 03:04 | f2100dd + | mutation run - ids pmic_top.321.AIM.95,pmic_top.326.AIM.355,pmic_top.331.AIM.310,pmic_top.332.AIM.162,pmic_top.332.AIM.326,pmic_top.332.AIM.336,pmic_top.332.AIM.357 | 7 mutants: 7 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -741,7 +695,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 92 | 6 | protocol | spi_slave is handed the inverted filtered SCK, as if the bus were CPOL=1 (Mode 3) instead of Mode 0, so it samples MOSI on the master's falling SCK edge and shifts MISO on the rising edge | killed | 110 testbench checks |
 | 93 | 6 | field | pwm_stats measures the inverted modulator PWM, so DUTY_COUNT reports the low-side (off) time of each cycle instead of the high-side on-time | killed | a_telemetry_counters_off_and_soft_start, a_telemetry_counters_in_hiccup +1 |
 | 94 | 6 | wrong_event | fault_arbiter's per-cycle CP sample is taken at high-side turn-off (the falling PWM edge, near peak current) instead of at turn-on (the valley), mixing up which edge ends low-side conduction | killed | overcurrent_hiccup_and_retry, persistent_overcurrent_latches +6 |
-| 95 | 6 | wrong_event | soft_start counts ramp cycles and widens the ceiling at the PWM turn-on edge instead of after each pulse has ended, so each step lands as a pulse starts | survived |  |
+| 95 | 6 | wrong_event | soft_start counts ramp cycles and widens the ceiling at the PWM turn-on edge instead of after each pulse has ended, so each step lands as a pulse starts | killed | gate_ramp_steps_after_each_pulse, gate_ramp_slower_than_default_step |
 | 96 | 6 | wrong_event | strike_counter takes its clean-run cycle boundary from the masked, registered gate PWM_out instead of the synchronised modulator PWM | killed | b_strike_clean_run_clear_exact_across_stops |
 | 97 | 6 | reset_init | soft_start's hold branch covers S_HICCUP as well as S_RUN, so a hiccup does not reset the ramped ceiling and SS_done to the floor; only S_OFF does | killed | 4 testbench checks |
 | 98 | 6 | other | spi_enable, the host's CONTROL run-enable for the converter, is mistaken for an SPI-interface enable and gates the slave's chip select, so a host that disables the converter is locked off the bus | killed | 8 testbench checks |
@@ -808,7 +762,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 159 | 12 | reset_init | strike_counter is reset whenever the debounced enable switch is off, as if cycling the switch earned a fresh set of strikes, though latch_assert must be cleared only by rst_n together with the physical SCR | killed | persistent_overcurrent_latches, random_walk |
 | 160 | 12 | wrong_event | fault_cause's record is also cleared by a fresh press of the enable switch, taking an 'episode' to mean one power-on run instead of one host read window | killed | fault_log_survives_disturbances |
 | 161 | 12 | sequencing | The switch-press pulse en_switch_rise is registered, so it reaches reg_file one clock after the debounced switch rises instead of on the same clock | survived |  |
-| 162 | 12 | other | The valley-current comparator is mistaken for a peak current limit, so pwm_mask's PWM is cut on any clock where CP_trig is high, a cycle-by-cycle limit the design does not have | survived |  |
+| 162 | 12 | other | The valley-current comparator is mistaken for a peak current limit, so pwm_mask's PWM is cut on any clock where CP_trig is high, a cycle-by-cycle limit the design does not have | killed | gate_pwm_through_overcurrent_to_latch |
 | 163 | 12 | sequencing | The supervisor's hiccup exit also waits for the synchronised valley-current comparator to clear, 'do not retry into a live overcurrent', although the header says a retry always follows hiccup_done | killed | 8 testbench checks |
 | 164 | 12 | missing_case | fault_LED shows outstanding strikes only while the supervisor is in S_RUN, taking 'blink through the clean-run window' to mean only that, so Red_LED1 does not blink during the hiccup cool-down or the soft-start retry | survived |  |
 | 165 | 12 | reset_init | The fault-log timestamp is restarted each time the host finishes reading the fault record (fault_reg_read_done), taking the timestamp to be time since the last episode, though it must free-run from rst_n | killed | fault_time_is_episode_start, timestamp_free_runs_through_events |
@@ -956,7 +910,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 307 |  |  | fault_cause's record and episode time are cleared whenever the host CONTROL enable is clear | killed | 1 testbench checks |
 | 308 |  |  | fault_LED is held in reset while the host CONTROL enable is clear, so the indicators go dark on a host disable | killed | 1 testbench checks |
 | 309 |  |  | The fault-log timestamp restarts whenever the host CONTROL enable is clear, though it must free-run from rst_n | killed | 5 testbench checks |
-| 310 |  |  | pwm_mask is held in reset while the host CONTROL enable is clear, so its masking state restarts at each host re-enable | survived |  |
+| 310 |  |  | pwm_mask is held in reset while the host CONTROL enable is clear, so its masking state restarts at each host re-enable | killed | gate_pwm_through_host_disable |
 | 311 | 25 | missing_case | Supervisor ignores the SCR latch read-back while in S_HICCUP, as if the cool-down already holds everything off | killed | nothing named in the log |
 | 312 | 25 | missing_case | Soft-start overcurrent trip is honoured only on the first start (no strikes outstanding), forgetting retry ramps after a hiccup | killed | window_thresholds_exact |
 | 313 | 25 | missing_case | Host CONTROL disable is ignored while the supervisor is in soft start and honoured in other states | killed | 1 testbench checks |
@@ -972,7 +926,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 323 | 25 | missing_case | A host CONTROL disable is ignored while the supervisor is in the S_HICCUP cool-down | killed | 1 testbench checks |
 | 324 | 25 | sequencing | The hiccup exit also waits for debounced UVLO to clear as well as the cool-down timer | survived |  |
 | 325 | 25 | missing_case | strike_counter's clean-run streak is broken by either overcurrent window trip, not only the RUN window trip | survived |  |
-| 326 | 26 | other | pwm_mask's modulator input is cut while the CPLD's strike latch is set, as if a latched-off board should also stop the gate PWM in logic | survived |  |
+| 326 | 26 | other | pwm_mask's modulator input is cut while the CPLD's strike latch is set, as if a latched-off board should also stop the gate PWM in logic | killed | gate_pwm_through_overcurrent_to_latch |
 | 327 | 26 | sequencing | reg_file is told a read data byte has been transferred at the first-byte strobe as well as after each byte is clocked out, so the transfer is counted one byte early | survived |  |
 | 328 | 26 | wrong_event | strike_counter's hiccup event also includes the hiccup_done pulse from the timer, so a strike is taken on entering the cool-down and again when it finishes | survived |  |
 | 329 | 26 | missing_case | The host CONTROL disable is ignored while the supervisor is in S_OFF, so it no longer blocks start-up | killed | 2 testbench checks |
@@ -982,7 +936,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 333 | 26 | boundary | A host-written RUN trip threshold of zero is raised to one at fault_arbiter | survived |  |
 | 334 | 26 | boundary | A host-written clean-run target of zero falls back to the default CLEAN_RUN_CYCLES at strike_counter | survived |  |
 | 335 | 26 | missing_case | hiccup_timer sees a zero strike level once the CPLD strike latch is set, as if latched meant no strikes | survived |  |
-| 336 | 26 | other | pwm_mask's modulator input is cut while either overcurrent window trip is asserted, a cycle-by-cycle gate cut the design leaves to En. | survived |  |
+| 336 | 26 | other | pwm_mask's modulator input is cut while either overcurrent window trip is asserted, a cycle-by-cycle gate cut the design leaves to En. | killed | gate_pwm_through_overcurrent_to_latch |
 | 337 | 26 | field | reg_file's register address has its two low bits swapped, as if the address were wired in the wrong order from spi_slave. | killed | 81 testbench checks |
 | 338 | 26 | boundary | hiccup_timer sees the strike level saturated at 1, so the cool-down doubling stops after the first strike. | killed | 2 testbench checks |
 | 339 | 26 | other | pwm_stats measures the modulator PWM only in S_SS and S_RUN, as if measurement only mattered while switching. | killed | a_telemetry_counters_off_and_soft_start, a_telemetry_counters_in_hiccup +1 |
@@ -1001,9 +955,9 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 352 | 28 | boundary | The host-written hiccup base is capped at the 5 ms default, so it can be shortened but never lengthened | survived |  |
 | 353 | 28 | boundary | The host-written strike limit is capped at the default, so it can be lowered but never raised | lint | make lint: CMPCONST |
 | 354 | 28 | boundary | The host-written RUN trip threshold is capped at the default, so it can be lowered but never raised | survived |  |
-| 355 | 28 | boundary | The host-written ramp step length is capped at the default, so the soft start can be sped up but never slowed | survived |  |
+| 355 | 28 | boundary | The host-written ramp step length is capped at the default, so the soft start can be sped up but never slowed | killed | gate_ramp_slower_than_default_step |
 | 356 | 29 | reset_init | fault_arbiter is held in reset while the host CONTROL enable is clear, so its window counts and CP history restart on every host disable. | survived |  |
-| 357 | 29 | other | pwm_mask only sees the modulator PWM while the host CONTROL enable is set, adding a logic shutdown on the gate PWM for a host disable. | survived |  |
+| 357 | 29 | other | pwm_mask only sees the modulator PWM while the host CONTROL enable is set, adding a logic shutdown on the gate PWM for a host disable. | killed | gate_pwm_through_host_disable |
 | 358 | 29 | reset_init | fault_cause is held in reset while the debounced enable switch is off, as if switching the board off ended the fault episode | killed | fault_log_survives_switch_off_and_writes |
 | 359 | 29 | reset_init | strike_counter is cleared by a fresh enable-switch press, as if re-pressing the switch earned a new set of strikes | killed | persistent_overcurrent_latches |
 | 360 | 29 | reset_init | reg_file is reset whenever the supervisor is in the hiccup cool-down, as if a hiccup restored the host configuration defaults | killed | 30 testbench checks |
@@ -1302,7 +1256,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `pmic_top.319.AIM.231` | soft_start's ramp floor is given the summed floor in nanoseconds (240) without ns_to_clks, so a value in ns is used as a clk count | 30:killed | 17 testbench checks |
 | `pmic_top.321.AIM.260` | soft_start counts its ramp cycles on the raw asynchronous Osc_in pin instead of the synchronised modulator PWM | 30:survived 69:killed | a_short_pulses_pass, power_up_to_run_and_pgood, pwm_passed_and_capped +6 |
 | `pmic_top.321.AIM.37` | soft_start counts its ramp steps on falling edges of the masked PWM_out instead of the synchronised modulator PWM, so each step lands when pwm_mask truncates the pulse rather than after the pulse ends | 30:killed | 6 testbench checks |
-| `pmic_top.321.AIM.95` | soft_start counts ramp cycles and widens the ceiling at the PWM turn-on edge instead of after each pulse has ended, so each step lands as a pulse starts | 30:survived 69:survived |  |
+| `pmic_top.321.AIM.95` | soft_start counts ramp cycles and widens the ceiling at the PWM turn-on edge instead of after each pulse has ended, so each step lands as a pulse starts | 30:survived 69:survived 128:killed | gate_ramp_steps_after_each_pulse, gate_ramp_slower_than_default_step |
 | `pmic_top.321.ICS.1` | u_soft_start: .pwm_sync and .ss_active swapped | 30:killed | 24 testbench checks |
 | `pmic_top.322.AIM.168` | soft_start's ramp runs through the hiccup cool-down as well as S_SS, as if cool-down plus retry were one ramp period, so the ceiling keeps widening while the gate driver is off | 30:killed | 4 testbench checks |
 | `pmic_top.322.AIM.172` | soft_start's ramp branch is enabled only while the ramp is unfinished (ss_active and not SS_done), as if a finished ramp no longer needed the S_SS branch, so on the last S_SS clock it falls into the reset-to-floor branch | 30:killed | 19 testbench checks |
@@ -1320,17 +1274,17 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `pmic_top.326.AIM.127` | soft_start is handed cycles_per_step minus one, an off-by-one fix applied a second time on top of soft_start's own compare against cycles_per_step-1 | 30:killed | 2 testbench checks |
 | `pmic_top.326.AIM.239` | The per-strike doubling meant for the hiccup cool-down is also applied to soft_start's ramp rate, so each strike doubles the switching cycles held at every ceiling step of the retry ramp | 30:killed | 2 testbench checks |
 | `pmic_top.326.AIM.266` | soft_start is handed cycles_per_step plus one, so every ramp step holds one extra switching cycle | 30:killed | 2 testbench checks |
-| `pmic_top.326.AIM.355` | The host-written ramp step length is capped at the default, so the soft start can be sped up but never slowed | 30:survived 69:survived |  |
+| `pmic_top.326.AIM.355` | The host-written ramp step length is capped at the default, so the soft start can be sped up but never slowed | 30:survived 69:survived 128:killed | gate_ramp_slower_than_default_step |
 | `pmic_top.329.AIM.212` | The gate PWM gets a second pin register at the top level for glitch-free output, although pwm_mask's output is already a flop | 30:survived 69:killed | a_pwm_only_when_modulator, power_up_to_run_and_pgood, pwm_passed_and_capped +6 |
 | `pmic_top.331.AIM.279` | pwm_mask is held in reset whenever the gate driver is disabled, so its state restarts at every enable | 30:killed | 2 testbench checks |
-| `pmic_top.331.AIM.310` | pwm_mask is held in reset while the host CONTROL enable is clear, so its masking state restarts at each host re-enable | 30:survived 69:survived |  |
+| `pmic_top.331.AIM.310` | pwm_mask is held in reset while the host CONTROL enable is clear, so its masking state restarts at each host re-enable | 30:survived 69:survived 128:killed | gate_pwm_through_host_disable |
 | `pmic_top.332.AIM.100` | pwm_mask's PWM input is gated by the gate-driver enable En, adding the second logic shutdown path that the header explicitly rules out | 30:killed | 2 testbench checks |
-| `pmic_top.332.AIM.162` | The valley-current comparator is mistaken for a peak current limit, so pwm_mask's PWM is cut on any clock where CP_trig is high, a cycle-by-cycle limit the design does not have | 30:survived 69:survived |  |
+| `pmic_top.332.AIM.162` | The valley-current comparator is mistaken for a peak current limit, so pwm_mask's PWM is cut on any clock where CP_trig is high, a cycle-by-cycle limit the design does not have | 30:survived 69:survived 128:killed | gate_pwm_through_overcurrent_to_latch |
 | `pmic_top.332.AIM.320` | pwm_mask is handed the inverted modulator PWM, as if the gate command were active low | 30:killed | 28 testbench checks |
 | `pmic_top.332.AIM.321` | pwm_mask only sees the modulator PWM in S_RUN, as if the mask were only needed once running, so soft start passes no gate pulses | 30:killed | 6 testbench checks |
-| `pmic_top.332.AIM.326` | pwm_mask's modulator input is cut while the CPLD's strike latch is set, as if a latched-off board should also stop the gate PWM in logic | 30:survived 69:survived |  |
-| `pmic_top.332.AIM.336` | pwm_mask's modulator input is cut while either overcurrent window trip is asserted, a cycle-by-cycle gate cut the design leaves to En. | 30:survived 69:survived |  |
-| `pmic_top.332.AIM.357` | pwm_mask only sees the modulator PWM while the host CONTROL enable is set, adding a logic shutdown on the gate PWM for a host disable. | 30:survived 69:survived |  |
+| `pmic_top.332.AIM.326` | pwm_mask's modulator input is cut while the CPLD's strike latch is set, as if a latched-off board should also stop the gate PWM in logic | 30:survived 69:survived 128:killed | gate_pwm_through_overcurrent_to_latch |
+| `pmic_top.332.AIM.336` | pwm_mask's modulator input is cut while either overcurrent window trip is asserted, a cycle-by-cycle gate cut the design leaves to En. | 30:survived 69:survived 128:killed | gate_pwm_through_overcurrent_to_latch |
+| `pmic_top.332.AIM.357` | pwm_mask only sees the modulator PWM while the host CONTROL enable is set, adding a logic shutdown on the gate PWM for a host disable. | 30:survived 69:survived 128:killed | gate_pwm_through_host_disable |
 | `pmic_top.332.AIM.61` | pwm_mask is fed the raw Osc_in pin instead of the synchronised PWM that every other block uses for the cycle | 30:killed | nothing named in the log |
 | `pmic_top.333.AIM.103` | In S_RUN, pwm_mask takes its on-time ceiling straight from the host's max_on_limit register instead of the ceiling soft_start ramped to and now holds | 30:survived 69:killed | max_on_lowered_while_running |
 | `pmic_top.333.AIM.171` | pwm_mask's on-time ceiling has the LM5106 turn-on shrinkage added at the call site, so the gate on-time is meant to equal the ceiling, but the shrinkage is then counted twice because MIN_ON_COUNTS already includes it | 30:killed | 18 testbench checks |

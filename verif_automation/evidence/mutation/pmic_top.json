@@ -2356,6 +2356,61 @@
    "baseline": {
     "tb_top_cocotb": 259.91955280303955
    }
+  },
+  {
+   "n": 126,
+   "kind": "closure_mutate",
+   "date": "2026-12-15",
+   "time": "02:58",
+   "commit": "f2100dd",
+   "uncommitted": false,
+   "scratch_run": "2026-12-14_150711_close_gaps",
+   "killed": [
+    "pmic_top.321.AIM.95",
+    "pmic_top.326.AIM.355",
+    "pmic_top.331.AIM.310",
+    "pmic_top.332.AIM.162",
+    "pmic_top.332.AIM.326",
+    "pmic_top.332.AIM.336",
+    "pmic_top.332.AIM.357"
+   ],
+   "alive": [
+    "pmic_top.97.CST.1",
+    "pmic_top.165.CST.1",
+    "pmic_top.325.AIM.350"
+   ]
+  },
+  {
+   "n": 127,
+   "kind": "closure_promote",
+   "date": "2026-12-15",
+   "time": "02:58",
+   "commit": "f2100dd",
+   "uncommitted": true,
+   "scratch_run": "2026-12-14_150711_close_gaps",
+   "files": [
+    "tb/top/pmic_top/test_pmic_top.py"
+   ],
+   "how": "appended this batch's tests after the batches promoted before it; the scratch file holds only this batch's tests, so a whole-file copy would have dropped the others"
+  },
+  {
+   "n": 128,
+   "kind": "mutation",
+   "date": "2026-12-15",
+   "time": "03:04",
+   "commit": "f2100dd",
+   "uncommitted": true,
+   "scope": "ids pmic_top.321.AIM.95,pmic_top.326.AIM.355,pmic_top.331.AIM.310,pmic_top.332.AIM.162,pmic_top.332.AIM.326,pmic_top.332.AIM.336,pmic_top.332.AIM.357",
+   "mutants": 7,
+   "counts": {
+    "killed": 7
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "TESTCASE=gate_ramp_steps_after_each_pulse,gate_ramp_slower_than_default_step,gate_max_on_zero_write,gate_pwm_through_overcurrent_to_latch,gate_pwm_through_host_disable",
+   "baseline": {
+    "tb_top_cocotb": 107.42958045005798
+   }
   }
  ],
  "mutants": {
@@ -5413,6 +5468,19 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 128,
+     "status": "killed",
+     "detail": "test gate_ramp_steps_after_each_pulse +1",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "gate_ramp_steps_after_each_pulse",
+       "gate_ramp_slower_than_default_step"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -7536,6 +7604,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 128,
+     "status": "killed",
+     "detail": "test gate_pwm_through_overcurrent_to_latch",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "gate_pwm_through_overcurrent_to_latch"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -12548,6 +12628,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 128,
+     "status": "killed",
+     "detail": "test gate_pwm_through_overcurrent_to_latch",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "gate_pwm_through_overcurrent_to_latch"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -12866,6 +12958,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 128,
+     "status": "killed",
+     "detail": "test gate_pwm_through_overcurrent_to_latch",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "gate_pwm_through_overcurrent_to_latch"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -13506,6 +13610,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 128,
+     "status": "killed",
+     "detail": "test gate_ramp_slower_than_default_step",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "gate_ramp_slower_than_default_step"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -13580,6 +13696,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 128,
+     "status": "killed",
+     "detail": "test gate_pwm_through_host_disable",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "gate_pwm_through_host_disable"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -16029,6 +16157,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 128,
+     "status": "killed",
+     "detail": "test gate_pwm_through_host_disable",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "gate_pwm_through_host_disable"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
