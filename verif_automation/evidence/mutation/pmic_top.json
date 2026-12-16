@@ -2806,6 +2806,45 @@
    "rejected": [],
    "models": [],
    "run_record": "ai_runs/2026-12-16_write_mutants"
+  },
+  {
+   "n": 152,
+   "kind": "mutation",
+   "date": "2026-12-16",
+   "time": "13:33",
+   "commit": "b5f15f1",
+   "uncommitted": false,
+   "scope": "ids pmic_top.435.AIM.379,pmic_top.436.AIM.380",
+   "mutants": 2,
+   "counts": {
+    "killed": 2
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "TESTCASE=persistent_overcurrent_latches,window_thresholds_exact,hiccup_backoff_doubles,fault_time_is_episode_start,fault_log_ignores_sub_window_overcurrent,fault_log_soft_start_overcurrent",
+   "baseline": {
+    "tb_top_cocotb": 194.9552493095398
+   }
+  },
+  {
+   "n": 153,
+   "kind": "mutation",
+   "date": "2026-12-16",
+   "time": "13:58",
+   "commit": "b5f15f1",
+   "uncommitted": false,
+   "scope": "ids pmic_top.333.AIM.373,pmic_top.387.AIM.376,pmic_top.393.AIM.377,pmic_top.496.AIM.374",
+   "mutants": 4,
+   "counts": {
+    "killed": 2,
+    "survived": 2
+   },
+   "score": "50.0%",
+   "seed": 1,
+   "sim_args": "TESTCASE=switch_off_and_on,switch_press_restores_host_enable_next_clock,switch_press_collides_with_host_disable,power_up_to_run_and_pgood,persistent_overcurrent_latches,b_latch_out_rises_one_clock_after_latching_entry,pgood_strikes_to_latch_with_rail_good,gate_pwm_through_overcurrent_to_latch,strikes_clear_after_clean_run,b_strike_clean_run_clear_exact_across_stops,pwm_passed_and_capped,max_on_lowered_while_running,g_ramp_end_handover_to_the_clock,gate_pwm_through_host_disable,status_switch_follows_debounced_level,counters_in_off_and_soft_start,a_telemetry_counters_off_and_soft_start,counters_readable_in_every_state,led_red1_solid_from_cpld_latch_out,analog_ovp_trip,window_thresholds_exact,max_strikes_lowered_live",
+   "baseline": {
+    "tb_top_cocotb": 1023.9811782836914
+   }
   }
  ],
  "mutants": {
@@ -19494,29 +19533,47 @@
    "written_in": 142
   },
   "AIM.373": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 153,
+     "status": "killed",
+     "detail": "test max_on_lowered_while_running",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "max_on_lowered_while_running"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "pmic_top.333.AIM.373",
    "operator": "AIM",
-   "line": 332,
+   "line": 333,
    "description": "pwm_mask takes the soft-start ceiling only in S_SS and the host's MAX_ON limit in every other state, including S_OFF and S_HICCUP",
-   "before": ".pwm_sync(Osc_sync), / .max_on_counts(max_on_counts),",
-   "after": ".pwm_sync(Osc_sync), / .max_on_counts(ss_active ? max_on_counts : max_on_limit),",
+   "before": ".max_on_counts(max_on_counts),",
+   "after": ".max_on_counts(ss_active ? max_on_counts : max_on_limit),",
    "category": "missing_case",
    "reason": "PWM_out is not gated by En in logic, so in S_OFF and S_HICCUP the modulator's pulses pass at up to MAX_ON instead of at the soft-start floor the design leaves in force there.",
    "written_in": 142
   },
   "AIM.374": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 153,
+     "status": "survived"
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "pmic_top.496.AIM.374",
    "operator": "AIM",
-   "line": 491,
+   "line": 496,
    "description": "fault_LED's strike-latch input also takes the SCR read-back, so an SCR set from outside shows the CPLD's own strike-latch pattern",
-   "before": "fault_LED u_fault_LED       (   .clk(clk), / .rst_n(rst_n), / .otp_state(OTP_sync_db), / .uvlo_state(UVLO_sync_db), / .latch_state(latch_stat_sync_db), / .latch_assert(latch_out),",
-   "after": "fault_LED u_fault_LED       (   .clk(clk), / .rst_n(rst_n), / .otp_state(OTP_sync_db), / .uvlo_state(UVLO_sync_db), / .latch_state(latch_stat_sync_db), / .latch_assert(latch_out | latch_stat_sync_db),",
+   "before": ".latch_assert(latch_out),",
+   "after": ".latch_assert(latch_out | latch_stat_sync_db),",
    "category": "field",
    "reason": "When latch_stat rises without the CPLD having latched (an external SCR trip), the red LEDs show the strike-latch indication instead of the external-latch one the design gives.",
    "written_in": 142
@@ -19560,7 +19617,12 @@
    "written_in": 142
   },
   "AIM.376": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 153,
+     "status": "survived"
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "pmic_top.387.AIM.376",
@@ -19574,15 +19636,28 @@
    "written_in": 142
   },
   "AIM.377": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 153,
+     "status": "killed",
+     "detail": "test a_telemetry_counters_off_and_soft_start",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "a_telemetry_counters_off_and_soft_start"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "pmic_top.393.AIM.377",
    "operator": "AIM",
-   "line": 392,
+   "line": 393,
    "description": "DUTY_COUNT is reported only in S_RUN and reads 0 in every other state",
-   "before": ".strike_level(strike_level), / .duty_count(duty_count),",
-   "after": ".strike_level(strike_level), / .duty_count(run_active ? duty_count : '0),",
+   "before": ".duty_count(duty_count),",
+   "after": ".duty_count(run_active ? duty_count : '0),",
    "category": "missing_case",
    "reason": "During soft start and in S_OFF the modulator is still measured, but DUTY_COUNT reads 0 instead of the last pulse width.",
    "written_in": 142
@@ -19602,29 +19677,55 @@
    "written_in": 143
   },
   "AIM.379": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 152,
+     "status": "killed",
+     "detail": "test fault_log_soft_start_overcurrent",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "fault_log_soft_start_overcurrent"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "pmic_top.435.AIM.379",
    "operator": "AIM",
-   "line": 434,
+   "line": 435,
    "description": "fault_cause's soft-start running flag is dropped on the very clock the soft-start overcurrent window trips, as if the capture gate were meant to freeze the log once the converter is shutting down",
-   "before": ".window_trip_SS(window_trip_SS), / .ss_active(ss_active),",
-   "after": ".window_trip_SS(window_trip_SS), / .ss_active(ss_active & ~window_trip_SS),",
+   "before": ".ss_active(ss_active),",
+   "after": ".ss_active(ss_active & ~window_trip_SS),",
    "category": "sequencing",
    "reason": "window_trip_SS only lasts the clock before the supervisor leaves S_SS, so with the capture gate closed on exactly that clock the OC bit and the episode timestamp for a soft-start overcurrent are never recorded; the host reads an empty fault register after a soft-start trip.",
    "written_in": 151
   },
   "AIM.380": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 152,
+     "status": "killed",
+     "detail": "test fault_time_is_episode_start",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "fault_time_is_episode_start"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "pmic_top.436.AIM.380",
    "operator": "AIM",
-   "line": 434,
+   "line": 436,
    "description": "fault_cause's run flag is dropped on the very clock the run overcurrent window trips, so the capture gate closes one clock too early",
-   "before": ".window_trip_SS(window_trip_SS), / .ss_active(ss_active), / .run_active(run_active),",
-   "after": ".window_trip_SS(window_trip_SS), / .ss_active(ss_active), / .run_active(run_active & ~window_trip),",
+   "before": ".run_active(run_active),",
+   "after": ".run_active(run_active & ~window_trip),",
    "category": "sequencing",
    "reason": "window_trip is live only on the clock before the supervisor leaves S_RUN for the hiccup, so gating run_active with it means the OC cause and the episode start time are never captured for a run overcurrent; the fault register reads clear after a strike.",
    "written_in": 151
