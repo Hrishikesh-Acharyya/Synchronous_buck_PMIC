@@ -7,12 +7,12 @@
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | mechanical | 153 | 128 | 12 | 0 | 0 | 13 | 0 | 0 | 91.5% |
-| AI-written | 380 | 353 | 1 | 2 | 0 | 24 | 0 | 0 | 93.7% |
-| all | 533 | 481 | 13 | 2 | 0 | 37 | 0 | 0 | 93.1% |
+| AI-written | 380 | 354 | 1 | 2 | 0 | 23 | 0 | 0 | 93.9% |
+| all | 533 | 482 | 13 | 2 | 0 | 36 | 0 | 0 | 93.2% |
 
-Survivors: 37 - 22 decided equivalent, 1 accepted, 12 a gap still to close, **2 not yet decided**. Score with the equivalent and accepted ones taken out: 97.3%.
+Survivors: 36 - 22 decided equivalent, 1 accepted, 12 a gap still to close, **1 not yet decided**. Score with the equivalent and accepted ones taken out: 97.5%.
 
-## Survivors (37)
+## Survivors (36)
 
 ### `pmic_top.97.CST.1` - u_cp_sync parameter RESET_VALUE: 1'b1 -> 1'b0
 
@@ -181,12 +181,6 @@ Survivors: 37 - 22 decided equivalent, 1 accepted, 12 a gap still to close, **2 
 - after: `.rd_byte_done(spi_rd_byte_done | spi_rd_first),`
 - AI judgement (step 31): **plausible**, high confidence - Pulsing rd_byte_done at rd_first as well advances reg_file's byte counter one byte early, so the data returned changes.
 - designer's decision (step 44): **gap** - multi-byte read snapshot untested: no burst read checks that every byte, at addresses outside the TIME bank too, comes from the snapshot taken at the first data byte, with the source changing during the read
-
-### `pmic_top.387.AIM.376` - STATUS's switch bit is taken from the edge detector's delayed copy instead of the debounced switch itself
-
-- before: `.en_switch(en_from_switch_sync_db),`
-- after: `.en_switch(en_from_switch_sync_db_d),`
-- designer's decision: none yet
 
 ### `pmic_top.388.AIM.342` - The switch-press pulse that restores the host enable only reaches reg_file while the supervisor is in S_OFF
 
@@ -436,6 +430,11 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 152 | 2026-12-16 13:33 | b5f15f1 | mutation run - ids pmic_top.435.AIM.379,pmic_top.436.AIM.380 | 2 mutants: 2 killed; score 100.0% |
 | 153 | 2026-12-16 13:58 | b5f15f1 | mutation run - ids pmic_top.333.AIM.373,pmic_top.387.AIM.376,pmic_top.393.AIM.377,pmic_top.496.AIM.374 | 4 mutants: 2 killed, 2 survived; score 50.0% |
 | 154 | 2026-12-16 14:38 | b6e115f | mutation run - ids pmic_top.311.AIM.370,pmic_top.323.AIM.371,pmic_top.266.AIM.372,pmic_top.373.AIM.378 | 4 mutants: 4 killed; score 100.0% |
+| 155 | 2026-12-16 14:44 | e5eacd6 | designer's decision: gap | pmic_top.387.AIM.376 - JK chose a test: STATUS must show the debounced switch on the clock it changes, not one clock late |
+| 156 | 2026-12-16 14:57 | e5eacd6 | AI wrote checkers for the gaps | scratch run 2026-12-16_145541_close_gaps: 1 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-16_close_gaps_2` |
+| 157 | 2026-12-16 14:58 | e5eacd6 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-16_145541_close_gaps: killed pmic_top.387.AIM.376; still alive none |
+| 158 | 2026-12-16 14:58 | e5eacd6 + | designer promoted the new checkers | scratch run 2026-12-16_145541_close_gaps: tb/top/pmic_top/test_pmic_top.py |
+| 159 | 2026-12-16 15:00 | e5eacd6 + | mutation run - ids pmic_top.387.AIM.376 | 1 mutants: 1 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -818,7 +817,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 373 | 142 | missing_case | pwm_mask takes the soft-start ceiling only in S_SS and the host's MAX_ON limit in every other state, including S_OFF and S_HICCUP | killed | max_on_lowered_while_running |
 | 374 | 142 | field | fault_LED's strike-latch input also takes the SCR read-back, so an SCR set from outside shows the CPLD's own strike-latch pattern | survived |  |
 | 375 | 142 | sequencing | The supervisor acts on the strike latch only once the cool-down that earned it has ended | killed | j_latch_stops_the_supervisor_before_the_scr_readback |
-| 376 | 142 | sequencing | STATUS's switch bit is taken from the edge detector's delayed copy instead of the debounced switch itself | survived |  |
+| 376 | 142 | sequencing | STATUS's switch bit is taken from the edge detector's delayed copy instead of the debounced switch itself | killed | k_status_switch_bit_on_the_debounce_edge_clock |
 | 377 | 142 | missing_case | DUTY_COUNT is reported only in S_RUN and reads 0 in every other state | killed | a_telemetry_counters_off_and_soft_start |
 | 378 | 143 | field | reg_file's register address is masked to six bits, as if the SPI address field were 6 bits wide | killed | power_up_to_run_and_pgood, pwm_passed_and_capped +6 |
 | 379 | 151 | sequencing | fault_cause's soft-start running flag is dropped on the very clock the soft-start overcurrent window trips, as if the capture gate were meant to freeze the log once the converter is shutting down | killed | fault_log_soft_start_overcurrent |
@@ -1232,7 +1231,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `pmic_top.386.ICS.1` | u_reg_file: .latch_state and .en_switch swapped | 30:survived 69:killed | power_up_to_run_and_pgood, pwm_passed_and_capped +6 |
 | `pmic_top.387.AIM.112` | reg_file's enable-switch status bit reports the combined enable (switch AND host CONTROL enable) instead of the physical switch alone | 30:survived 69:killed | host_disable_and_enable, strikes_survive_stops +2 |
 | `pmic_top.387.AIM.36` | reg_file's enable-switch status bit is fed from the gate-driver enable En instead of the debounced switch level | 30:survived 69:killed | persistent_overcurrent_latches, otp_and_uvlo_stop_and_recover +6 |
-| `pmic_top.387.AIM.376` | STATUS's switch bit is taken from the edge detector's delayed copy instead of the debounced switch itself | 153:survived |  |
+| `pmic_top.387.AIM.376` | STATUS's switch bit is taken from the edge detector's delayed copy instead of the debounced switch itself | 153:survived 159:killed | k_status_switch_bit_on_the_debounce_edge_clock |
 | `pmic_top.387.AIM.64` | reg_file's enable-switch status bit is fed the undebounced synchronised switch instead of the debounced level that gates the supervisor | 30:survived 69:survived 78:killed | status_switch_follows_debounced_level |
 | `pmic_top.387.AIM.78` | reg_file's enable-switch status bit is fed the switch-press edge pulse en_switch_rise instead of the debounced switch level | 30:survived 69:killed | power_up_to_run_and_pgood, pwm_passed_and_capped +6 |
 | `pmic_top.387.ICS.1` | u_reg_file: .en_switch and .en_switch_rise swapped | 30:killed | 7 testbench checks |

@@ -2864,6 +2864,79 @@
    "baseline": {
     "tb_top_cocotb": 1008.0556900501251
    }
+  },
+  {
+   "n": 155,
+   "kind": "decision",
+   "date": "2026-12-16",
+   "time": "14:44",
+   "commit": "e5eacd6",
+   "uncommitted": false,
+   "decision": "gap",
+   "reason": "JK chose a test: STATUS must show the debounced switch on the clock it changes, not one clock late",
+   "mutants": [
+    "pmic_top.387.AIM.376"
+   ]
+  },
+  {
+   "n": 156,
+   "kind": "closure",
+   "date": "2026-12-16",
+   "time": "14:57",
+   "commit": "e5eacd6",
+   "uncommitted": false,
+   "scratch_run": "2026-12-16_145541_close_gaps",
+   "groups": 1,
+   "models": [],
+   "written": 1,
+   "needs_stimulus": 0,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-16_close_gaps_2"
+  },
+  {
+   "n": 157,
+   "kind": "closure_mutate",
+   "date": "2026-12-16",
+   "time": "14:58",
+   "commit": "e5eacd6",
+   "uncommitted": false,
+   "scratch_run": "2026-12-16_145541_close_gaps",
+   "killed": [
+    "pmic_top.387.AIM.376"
+   ],
+   "alive": []
+  },
+  {
+   "n": 158,
+   "kind": "closure_promote",
+   "date": "2026-12-16",
+   "time": "14:58",
+   "commit": "e5eacd6",
+   "uncommitted": true,
+   "scratch_run": "2026-12-16_145541_close_gaps",
+   "files": [
+    "tb/top/pmic_top/test_pmic_top.py"
+   ]
+  },
+  {
+   "n": 159,
+   "kind": "mutation",
+   "date": "2026-12-16",
+   "time": "15:00",
+   "commit": "e5eacd6",
+   "uncommitted": true,
+   "scope": "ids pmic_top.387.AIM.376",
+   "mutants": 1,
+   "counts": {
+    "killed": 1
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "TESTCASE=k_status_switch_bit_on_the_debounce_edge_clock",
+   "baseline": {
+    "tb_top_cocotb": 79.06056666374207
+   }
   }
  ],
  "mutants": {
@@ -19682,10 +19755,29 @@
     {
      "run": 153,
      "status": "survived"
+    },
+    {
+     "run": 159,
+     "status": "killed",
+     "detail": "test k_status_switch_bit_on_the_debounce_edge_clock",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "k_status_switch_bit_on_the_debounce_edge_clock"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
-   "decisions": [],
+   "decisions": [
+    {
+     "run": 155,
+     "date": "2026-12-16",
+     "decision": "gap",
+     "reason": "JK chose a test: STATUS must show the debounced switch on the clock it changes, not one clock late"
+    }
+   ],
    "id": "pmic_top.387.AIM.376",
    "operator": "AIM",
    "line": 387,
