@@ -1,0 +1,41 @@
+[
+ {
+  "proposal": {
+   "line": 970,
+   "before": [
+    "          end",
+    "          // A disable attempt with no arm is silently ignored here;"
+   ],
+   "after": [
+    "          end",
+    "          else begin",
+    "            en_pending_val <= 1'b0;",
+    "          end",
+    "          // A disable attempt with no arm is silently ignored here;"
+   ],
+   "category": "missing_case",
+   "description": "An unarmed CONTROL write with bit 0 clear is not fully ignored: it overwrites the pending intent value with 'disable', so an enable already pending in the transaction becomes an unkeyed disable",
+   "reason": "Write CONTROL=0x01 then CONTROL=0x00 with no DISABLE_KEY in one transaction. On integrity_OK the original commits the enable (spi_enable stays or goes high), but the mutant commits en_pending with value 0 and drops spi_enable without the key."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.971.AIM.489"
+ },
+ {
+  "proposal": {
+   "line": 588,
+   "before": [
+    "    ADDR_CLEAN_RUN_2  : rdata = 8'(clean_run_target[CLEAN_RUN_W-1:16]);"
+   ],
+   "after": [
+    "    ADDR_CLEAN_RUN_2  : rdata = {clean_run_target[CLEAN_RUN_W-1:16], {(24-CLEAN_RUN_W){1'b0}}};"
+   ],
+   "category": "field",
+   "description": "The CLEAN_RUN_2 readback returns the top bits of clean_run_target left-justified in the byte instead of right-justified, so it no longer matches the little-endian write layout",
+   "reason": "After reset, or after any commit whose clean_run_target has bit 16 or above set, a read of 0x5A returns those bits shifted to the top of the byte (for example 0xC0 rather than 0x03). A read-modify-write of the bank then writes back a different value, which outside S_OFF is rejected."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.588.AIM.490"
+ }
+]

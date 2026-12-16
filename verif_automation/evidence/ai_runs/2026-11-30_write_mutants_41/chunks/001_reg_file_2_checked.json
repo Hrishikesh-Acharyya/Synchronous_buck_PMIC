@@ -1,0 +1,53 @@
+[
+ {
+  "proposal": {
+   "line": 871,
+   "before": [
+    "          if (temp_dirty[3]) max_on_limit     <= clamp_max_on     (temp_max_on);"
+   ],
+   "after": [
+    "          if (temp_dirty[3] && (sup_state != S_RUN)) max_on_limit <= clamp_max_on(temp_max_on);"
+   ],
+   "category": "missing_case",
+   "description": "A MAX_ON write is committed to max_on_limit only outside S_RUN, as if the duty ceiling could not be changed while running",
+   "reason": "An accepted MAX_ON write while the supervisor is in S_RUN is silently dropped, so the MAX_ON readback keeps the old value (and the next soft start uses it); the header says the live thresholds may change in any state."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.871.AIM.320"
+ },
+ {
+  "proposal": {
+   "line": 869,
+   "before": [
+    "          if (temp_dirty[1]) trip_ss          <= clamp_trip_ss    (temp_trip_ss);"
+   ],
+   "after": [
+    "          if (temp_dirty[1] && off_ok) trip_ss <= clamp_trip_ss(temp_trip_ss);"
+   ],
+   "category": "missing_case",
+   "description": "TRIP_SS is committed only in S_OFF, treated like an S_OFF-only register though it is safe to change live",
+   "reason": "An unlocked, validated TRIP_SS write while in S_SS or S_RUN is dropped without write_rejected being set, so the TRIP_SS readback does not change."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.869.AIM.321"
+ },
+ {
+  "proposal": {
+   "line": 458,
+   "before": [
+    "    else if(input_max_on< 8'(MIN_ON_COUNTS))          clamp_max_on = ON_TIME_W'(MIN_ON_COUNTS);"
+   ],
+   "after": [
+    "    else if(input_max_on< 8'(MIN_ON_COUNTS))          clamp_max_on = ON_TIME_W'(1);"
+   ],
+   "category": "boundary",
+   "description": "A too-small MAX_ON write saturates to a single count instead of the minimum safe on-time MIN_ON_COUNTS",
+   "reason": "Writing MAX_ON with a value below MIN_ON_COUNTS reads back 1 instead of MIN_ON_COUNTS, and the next ramp uses a duty ceiling below the proven minimum."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.458.AIM.322"
+ }
+]

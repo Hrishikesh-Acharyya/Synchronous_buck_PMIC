@@ -1,0 +1,53 @@
+[
+ {
+  "proposal": {
+   "line": 1013,
+   "before": [
+    "    if(en_switch_rise) spi_enable <= 1'b1;"
+   ],
+   "after": [
+    "    if(en_switch_rise && !disable_armed) spi_enable <= 1'b1;"
+   ],
+   "category": "priority",
+   "description": "A physical enable-switch rise is ignored while a host disable is armed",
+   "reason": "With the disable key armed, a rising edge on the enable switch no longer re-enables the converter, so spi_enable and CONTROL bit 0 stay low. The header says the physical switch wins any same-cycle collision."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.1013.AIM.327"
+ },
+ {
+  "proposal": {
+   "line": 369,
+   "before": [
+    "    else if (txn_abort && !(&bus_err_count)) bus_err_count <= bus_err_count + 1'b1;"
+   ],
+   "after": [
+    "    else if (txn_abort && spi_enable && !(&bus_err_count)) bus_err_count <= bus_err_count + 1'b1;"
+   ],
+   "category": "missing_case",
+   "description": "Failed transactions are counted only while the host has the converter enabled",
+   "reason": "A bad-CRC write while spi_enable is low (veto held) is no longer tallied, so BUS_ERR_L/H under-reads in the disabled state."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.369.AIM.328"
+ },
+ {
+  "proposal": {
+   "line": 804,
+   "before": [
+    "                     || (hiccup_any && !hiccup_all)"
+   ],
+   "after": [
+    "                     || (hiccup_any && !hiccup_all && off_change)"
+   ],
+   "category": "missing_case",
+   "description": "The partial hiccup_base rule is applied only when the transaction also changes an S_OFF-only value",
+   "reason": "A partial HICCUP write whose stale staged bytes equal the live value is no longer rejected. write_rejected stays clear in STATUS bit 7, where the correct design sets it."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.804.AIM.329"
+ }
+]

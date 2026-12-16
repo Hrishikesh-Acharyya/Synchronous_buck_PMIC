@@ -1,0 +1,280 @@
+[
+ {
+  "group": 1,
+  "missing": "reset values untested: reset is applied only at time zero with the bus idle; needs a reset in the middle of a write and of a read (with MISO driven high), with CS low at release, checking every output during and after reset",
+  "decision_run": 11,
+  "mutants": [
+   {
+    "id": "spi_slave.170.CSK.1",
+    "operator": "CSK",
+    "description": "if (!rst_n) -> if (1'b0): never taken"
+   },
+   {
+    "id": "spi_slave.170.BDL.1",
+    "operator": "BDL",
+    "description": "empty the 2-statement body of the if at line 170"
+   },
+   {
+    "id": "spi_slave.172.SDL.1",
+    "operator": "SDL",
+    "description": "delete 'sck_d <= 0;'"
+   },
+   {
+    "id": "spi_slave.172.CST.1",
+    "operator": "CST",
+    "description": "0 -> 1"
+   },
+   {
+    "id": "spi_slave.173.SDL.1",
+    "operator": "SDL",
+    "description": "delete 'cs_n_d <= 1;'"
+   },
+   {
+    "id": "spi_slave.214.CSK.1",
+    "operator": "CSK",
+    "description": "if (!rst_n) -> if (1'b0): never taken"
+   },
+   {
+    "id": "spi_slave.216.SDL.1",
+    "operator": "SDL",
+    "description": "delete 'spi_state <= S_IDLE;'"
+   },
+   {
+    "id": "spi_slave.412.SDL.1",
+    "operator": "SDL",
+    "description": "delete 'wr_en <= 1'b0;'"
+   },
+   {
+    "id": "spi_slave.413.SDL.1",
+    "operator": "SDL",
+    "description": "delete 'wdata <= 8'h00;'"
+   },
+   {
+    "id": "spi_slave.413.CST.1",
+    "operator": "CST",
+    "description": "8'h00 -> 8'h1"
+   },
+   {
+    "id": "spi_slave.544.CSK.1",
+    "operator": "CSK",
+    "description": "if (!rst_n) -> if (1'b0): never taken"
+   },
+   {
+    "id": "spi_slave.544.BDL.1",
+    "operator": "BDL",
+    "description": "empty the 3-statement body of the if at line 544"
+   },
+   {
+    "id": "spi_slave.547.SDL.1",
+    "operator": "SDL",
+    "description": "delete 'sdio_out <= 1'b0;'"
+   },
+   {
+    "id": "spi_slave.547.SIB.1",
+    "operator": "SIB",
+    "description": "assigns to sdio_oe instead of sdio_out"
+   },
+   {
+    "id": "spi_slave.548.SDL.1",
+    "operator": "SDL",
+    "description": "delete 'sdio_oe <= 1'b0;'"
+   },
+   {
+    "id": "spi_slave.548.SIB.1",
+    "operator": "SIB",
+    "description": "assigns to sdio_out instead of sdio_oe"
+   },
+   {
+    "id": "spi_slave.680.CSK.1",
+    "operator": "CSK",
+    "description": "if (!rst_n) -> if (1'b0): never taken"
+   },
+   {
+    "id": "spi_slave.680.BDL.1",
+    "operator": "BDL",
+    "description": "empty the 2-statement body of the if at line 680"
+   },
+   {
+    "id": "spi_slave.682.SDL.1",
+    "operator": "SDL",
+    "description": "delete 'idle_counter <= 0;'"
+   },
+   {
+    "id": "spi_slave.682.CST.1",
+    "operator": "CST",
+    "description": "0 -> 1"
+   },
+   {
+    "id": "spi_slave.761.CSK.1",
+    "operator": "CSK",
+    "description": "if (!rst_n) -> if (1'b0): never taken"
+   },
+   {
+    "id": "spi_slave.761.SIB.1",
+    "operator": "SIB",
+    "description": "rst_n -> cs_n"
+   },
+   {
+    "id": "spi_slave.761.BDL.1",
+    "operator": "BDL",
+    "description": "empty the 2-statement body of the if at line 761"
+   },
+   {
+    "id": "spi_slave.763.SDL.1",
+    "operator": "SDL",
+    "description": "delete 'integrity_ok <= 0;'"
+   },
+   {
+    "id": "spi_slave.764.SDL.1",
+    "operator": "SDL",
+    "description": "delete 'txn_abort <= 0;'"
+   }
+  ]
+ },
+ {
+  "group": 2,
+  "missing": "framing corners untested: an SCK edge on the same clock as a CS edge, SCK activity while CS is high, a transaction longer than 15 bytes, and the SCK-idle timeout checked to the clock and with SCK stalled high",
+  "decision_run": 14,
+  "mutants": [
+   {
+    "id": "spi_slave.344.SIB.1",
+    "operator": "SIB",
+    "description": "cs_fall -> cs_n"
+   },
+   {
+    "id": "spi_slave.344.SIB.2",
+    "operator": "SIB",
+    "description": "cs_fall -> cs_rise"
+   },
+   {
+    "id": "spi_slave.355.CTD.2",
+    "operator": "CTD",
+    "description": "drop the term '!(&byte_count)'"
+   },
+   {
+    "id": "spi_slave.431.SIB.1",
+    "operator": "SIB",
+    "description": "cs_fall -> cs_n"
+   },
+   {
+    "id": "spi_slave.431.SIB.2",
+    "operator": "SIB",
+    "description": "cs_fall -> cs_rise"
+   },
+   {
+    "id": "spi_slave.477.EDG.1",
+    "operator": "EDG",
+    "description": "posedge clk -> negedge clk"
+   },
+   {
+    "id": "spi_slave.502.SIB.1",
+    "operator": "SIB",
+    "description": "cs_fall -> cs_n"
+   },
+   {
+    "id": "spi_slave.502.SIB.2",
+    "operator": "SIB",
+    "description": "cs_fall -> cs_rise"
+   },
+   {
+    "id": "spi_slave.624.AIM.18",
+    "operator": "AIM",
+    "description": "placeholder"
+   },
+   {
+    "id": "spi_slave.691.DLY.1",
+    "operator": "DLY",
+    "description": "cs_n -> cs_n_d"
+   },
+   {
+    "id": "spi_slave.691.SIB.1",
+    "operator": "SIB",
+    "description": "cs_n -> cs_fall"
+   },
+   {
+    "id": "spi_slave.693.CST.1",
+    "operator": "CST",
+    "description": "0 -> 1"
+   },
+   {
+    "id": "spi_slave.697.AIM.51",
+    "operator": "AIM",
+    "description": "The SCK idle timeout is re-armed by SCK being high rather than by an SCK edge"
+   },
+   {
+    "id": "spi_slave.697.SIB.1",
+    "operator": "SIB",
+    "description": "sck_rise -> sck_d"
+   },
+   {
+    "id": "spi_slave.697.SIB.3",
+    "operator": "SIB",
+    "description": "sck_fall -> sck_d"
+   }
+  ]
+ },
+ {
+  "group": 3,
+  "missing": "sdio_out is checked only while sdio_oe is high: its value during the turnaround byte, in S_DEAD, and in the window between the turnaround's last fall and the first S_READ reload, and wdata outside wr_en, are untested",
+  "decision_run": 15,
+  "mutants": [
+   {
+    "id": "spi_slave.450.AIM.24",
+    "operator": "AIM",
+    "description": "wdata is loaded from the delay line on every data byte completion, including the first, when nothing valid is held"
+   },
+   {
+    "id": "spi_slave.576.AIM.63",
+    "operator": "AIM",
+    "description": "The first read byte's MSB on MISO is taken from the old tx_shift instead of the freshly loaded rdata"
+   },
+   {
+    "id": "spi_slave.573.CSK.1",
+    "operator": "CSK",
+    "description": "if ((spi_state == S_TURN) && (bit_count == 3'd7)) -> if (1'b0): never taken"
+   },
+   {
+    "id": "spi_slave.573.BDL.1",
+    "operator": "BDL",
+    "description": "empty the 2-statement body of the if at line 573"
+   },
+   {
+    "id": "spi_slave.576.SDL.1",
+    "operator": "SDL",
+    "description": "delete 'sdio_out <= rdata[7];'"
+   },
+   {
+    "id": "spi_slave.576.STK.1",
+    "operator": "STK",
+    "description": "sdio_out stuck at all-zeros (was 'rdata[7]')"
+   },
+   {
+    "id": "spi_slave.576.STK.2",
+    "operator": "STK",
+    "description": "sdio_out stuck at all-ones (was 'rdata[7]')"
+   },
+   {
+    "id": "spi_slave.576.VNG.1",
+    "operator": "VNG",
+    "description": "sdio_out inverted (was 'rdata[7]')"
+   },
+   {
+    "id": "spi_slave.576.BSL.1",
+    "operator": "BSL",
+    "description": "rdata[7] -> [6]"
+   }
+  ]
+ },
+ {
+  "group": 4,
+  "missing": "no write is sent whose CRC remainder is 0x80, so a check that ignores the top CRC bit is not caught",
+  "decision_run": 18,
+  "mutants": [
+   {
+    "id": "spi_slave.779.AIM.16",
+    "operator": "AIM",
+    "description": "CRC check ignores the top bit of the CRC register"
+   }
+  ]
+ }
+]

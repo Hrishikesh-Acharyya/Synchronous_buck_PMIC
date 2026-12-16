@@ -1,0 +1,50 @@
+[
+ {
+  "proposal": {
+   "line": 869,
+   "before": [
+    "          if (temp_dirty[1]) trip_ss          <= clamp_trip_ss    (temp_trip_ss);"
+   ],
+   "after": [
+    "          if (temp_dirty[0]) trip_ss          <= clamp_trip_ss    (temp_trip_ss);"
+   ],
+   "category": "field",
+   "description": "trip_ss is committed on the TRIP_RUN dirty bit instead of its own TRIP_SS dirty bit",
+   "reason": "A transaction writing only TRIP_SS (with the key) leaves trip_ss unchanged, while one writing only TRIP_RUN also overwrites trip_ss with the stale staging value; TRIP_SS readback differs."
+  },
+  "accepted": false,
+  "why": "the same edit as reg_file.869.BSL.1"
+ },
+ {
+  "proposal": {
+   "line": 870,
+   "before": [
+    "          if (temp_dirty[2]) max_strikes      <= clamp_max_strikes(temp_max_strk);"
+   ],
+   "after": [
+    "          if (temp_dirty[3]) max_strikes      <= clamp_max_strikes(temp_max_strk);"
+   ],
+   "category": "field",
+   "description": "max_strikes is committed on the MAX_ON dirty bit instead of the MAX_STRIKES dirty bit",
+   "reason": "A MAX_STRIKES-only write is accepted but never takes effect, and a MAX_ON-only write overwrites max_strikes with stale staging; MAX_STRIKES readback differs."
+  },
+  "accepted": false,
+  "why": "the same edit as reg_file.870.BSL.2"
+ },
+ {
+  "proposal": {
+   "line": 874,
+   "before": [
+    "          if (clean_any)     clean_run_target <= clamp_clean_run  (temp_clean_full);"
+   ],
+   "after": [
+    "          if (hiccup_any)    clean_run_target <= clamp_clean_run  (temp_clean_full);"
+   ],
+   "category": "field",
+   "description": "clean_run_target is committed when hiccup_base bytes were written rather than when clean-run bytes were written",
+   "reason": "A clean-run-only transaction does not update CLEAN_RUN readback, and a hiccup-only write in S_OFF overwrites clean_run_target with stale staged bytes."
+  },
+  "accepted": false,
+  "why": "the same edit as reg_file.874.SIB.2"
+ }
+]

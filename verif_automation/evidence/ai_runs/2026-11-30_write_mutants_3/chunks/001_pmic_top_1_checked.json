@@ -1,0 +1,138 @@
+[
+ {
+  "proposal": {
+   "line": 321,
+   "before": [
+    "                                .pwm_sync(Osc_sync),"
+   ],
+   "after": [
+    "                                .pwm_sync(Osc_in),"
+   ],
+   "category": "other",
+   "description": "soft_start counts its ramp cycles on the raw asynchronous Osc_in pin instead of the synchronised modulator PWM",
+   "reason": "The ramp step boundaries move by the synchroniser delay (and can see metastable or glitching edges), so the ceiling widens at different clocks during S_SS."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.321.AIM.260"
+ },
+ {
+  "proposal": {
+   "line": 421,
+   "before": [
+    "                            .pwm_sync(Osc_sync),"
+   ],
+   "after": [
+    "                            .pwm_sync(Osc_in),"
+   ],
+   "category": "other",
+   "description": "pwm_stats measures duty and period on the raw asynchronous Osc_in pin instead of the synchronised PWM",
+   "reason": "DUTY_COUNT and the previous-period registers read by the host are offset or glitched by the unsynchronised input, changing the measured values."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.421.AIM.261"
+ },
+ {
+  "proposal": {
+   "line": 471,
+   "before": [
+    "                        .pwm_sync(Osc_sync),"
+   ],
+   "after": [
+    "                        .pwm_sync(Osc_in),"
+   ],
+   "category": "other",
+   "description": "pgood_gen counts qualifying switching cycles on the raw asynchronous Osc_in pin instead of the synchronised PWM",
+   "reason": "PGOOD and switch_supply assert at a different clock after the qualifying delay because the cycle edge is not the synchronised one."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.471.AIM.262"
+ },
+ {
+  "proposal": {
+   "line": 311,
+   "before": [
+    "                                .clean_run_target(clean_run_target),"
+   ],
+   "after": [
+    "                                .clean_run_target(clean_run_target + 1'b1),"
+   ],
+   "category": "boundary",
+   "description": "strike_counter is handed the clean-run target plus one, so the clean-run streak needs one more cycle than the host configured",
+   "reason": "Strikes are forgiven one switching cycle late after a clean run, visible in STRIKE_LEVEL and the strike LED when a run ends right at the target."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.311.AIM.263"
+ },
+ {
+  "proposal": {
+   "line": 289,
+   "before": [
+    "                                .trip_run(trip_run),"
+   ],
+   "after": [
+    "                                .trip_run(trip_run + 1'b1),"
+   ],
+   "category": "boundary",
+   "description": "fault_arbiter is handed the RUN trip threshold plus one, so the RUN window needs one more overcurrent cycle than the host configured",
+   "reason": "The S_RUN to S_HICCUP exit happens one overcurrent cycle later than configured, for a window with exactly trip_run overcurrent cycles."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.289.AIM.264"
+ },
+ {
+  "proposal": {
+   "line": 290,
+   "before": [
+    "                                .trip_ss(trip_ss),"
+   ],
+   "after": [
+    "                                .trip_ss(trip_ss + 1'b1),"
+   ],
+   "category": "boundary",
+   "description": "fault_arbiter is handed the soft-start trip threshold plus one, so soft start tolerates one more overcurrent cycle than configured",
+   "reason": "A soft-start window with exactly trip_ss overcurrent cycles no longer sends the FSM to S_HICCUP."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.290.AIM.265"
+ },
+ {
+  "proposal": {
+   "line": 326,
+   "before": [
+    "                                .cycles_per_step(cycles_per_step),"
+   ],
+   "after": [
+    "                                .cycles_per_step(cycles_per_step + 1'b1),"
+   ],
+   "category": "boundary",
+   "description": "soft_start is handed cycles_per_step plus one, so every ramp step holds one extra switching cycle",
+   "reason": "The ramp takes longer and SS_done and the S_SS to S_RUN handover arrive later than the configured rate gives."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.326.AIM.266"
+ },
+ {
+  "proposal": {
+   "line": 302,
+   "before": [
+    "                                .base_clks(hiccup_base),"
+   ],
+   "after": [
+    "                                .base_clks(hiccup_base + 1'b1),"
+   ],
+   "category": "boundary",
+   "description": "hiccup_timer is handed the host cool-down base plus one clock",
+   "reason": "Each hiccup cool-down lasts a little longer (by 2**strike_level clocks) than configured, delaying the retry."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.302.AIM.267"
+ }
+]

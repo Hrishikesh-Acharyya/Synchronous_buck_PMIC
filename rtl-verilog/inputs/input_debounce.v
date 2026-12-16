@@ -84,10 +84,10 @@ module input_debounce (
 	// and reports it at time zero. With legal parameters no branch is built.
 	generate
 		if (ASSERT_CLKS < 1) begin : gen_assert_clks_legal
-			initial $display("Error [elaboration] rtl-systemverilog/inputs/input_debounce.sv:65:9 - input_debounce.gen_assert_clks_legal\n msg: ", "input_debounce: ASSERT_CLKS must be >= 1, got %0d", ASSERT_CLKS);
+			initial $display("Error [elaboration] rtl-systemverilog/inputs/input_debounce.sv:66:5 - input_debounce.gen_assert_clks_legal\n msg: ", "input_debounce: ASSERT_CLKS must be >= 1, got %0d", ASSERT_CLKS);
 		end
 		if (RELEASE_CLKS < 1) begin : gen_release_clks_legal
-			initial $display("Error [elaboration] rtl-systemverilog/inputs/input_debounce.sv:69:9 - input_debounce.gen_release_clks_legal\n msg: ", "input_debounce: RELEASE_CLKS must be >= 1, got %0d", RELEASE_CLKS);
+			initial $display("Error [elaboration] rtl-systemverilog/inputs/input_debounce.sv:72:5 - input_debounce.gen_release_clks_legal\n msg: ", "input_debounce: RELEASE_CLKS must be >= 1, got %0d", RELEASE_CLKS);
 		end
 	endgenerate
 	// CNT_MAX: the longer of the two qualification times, which sizes the
@@ -131,9 +131,10 @@ module input_debounce (
 	continuously stable input therefore qualifies: a glitch part-way
 	through an attempted transition restarts the count from zero.
 
-	The counter saturates at its target rather than wrapping, so a flag
-	that stays disagreeing cannot roll the count back under the threshold
-	and un-qualify a transition that has already been earned.
+	The count clears on the edge it reaches its target, which is the edge
+	flag_out flips on. The next window therefore starts from zero even when
+	it begins on the very next clock - flag_in reversing straight after the
+	flip - and has to earn its full qualification time.
 	*/
 	always @(posedge clk or negedge rst_n)
 		if (!rst_n)
@@ -141,6 +142,8 @@ module input_debounce (
 		else if (flag_in != flag_out) begin
 			if (disagree_counter < (target_clks - 1'b1))
 				disagree_counter <= disagree_counter + 1;
+			else
+				disagree_counter <= 0;
 		end
 		else
 			disagree_counter <= 0;

@@ -1,0 +1,120 @@
+[
+ {
+  "proposal": {
+   "line": 854,
+   "before": [
+    "  else if (integrity_OK && |temp_dirty) begin"
+   ],
+   "after": [
+    "  else if (integrity_OK && |temp_dirty[10:1]) begin"
+   ],
+   "category": "missing_case",
+   "description": "The 'a threshold was written' test ignores the TRIP_RUN dirty bit, so a TRIP_RUN-only transaction is neither committed nor flagged",
+   "reason": "A CRC-valid write of only TRIP_RUN without the key leaves write_rejected clear in STATUS bit 7. With the key, TRIP_RUN is silently not committed and readback keeps the old value."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.854.AIM.45"
+ },
+ {
+  "proposal": {
+   "line": 744,
+   "before": [
+    "always_comb clean_all  = &temp_dirty[10:8];"
+   ],
+   "after": [
+    "always_comb clean_all  = &temp_dirty[10:9];"
+   ],
+   "category": "missing_case",
+   "description": "CLEAN_RUN completeness check ignores byte 0, so only the upper two bytes need to be written",
+   "reason": "A transaction writing only CLEAN_RUN_1 and CLEAN_RUN_2 should be rejected as a partial multi-byte write. It is accepted instead, and it commits a value built from a stale low byte."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.744.AIM.46"
+ },
+ {
+  "proposal": {
+   "line": 490,
+   "before": [
+    "    else if (input_hiccup > 24'(HICCUP_BASE_MAX_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MAX_CLKS);"
+   ],
+   "after": [
+    "    else if (input_hiccup > 24'(HICCUP_BASE_MAX_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MIN_CLKS);"
+   ],
+   "category": "boundary",
+   "description": "An over-range hiccup base saturates to the minimum cool-down instead of the maximum",
+   "reason": "Writing HICCUP_0..2 with a value above the maximum in S_OFF, with the key, reads back the minimum base. The cool-down is then far shorter than the safe maximum."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.490.AIM.47"
+ },
+ {
+  "proposal": {
+   "line": 429,
+   "before": [
+    "    if      (input_max_strikes < 8'd1)                    clamp_max_strikes = STRIKE_W'(1);"
+   ],
+   "after": [
+    "    if      (input_max_strikes < 8'd1)                    clamp_max_strikes = STRIKE_W'(MAX_STRIKES_DEFAULT);"
+   ],
+   "category": "boundary",
+   "description": "A MAX_STRIKES write of zero saturates to the default strike limit instead of 1",
+   "reason": "Writing 0 to MAX_STRIKES with the key reads back the default, not 1. The converter then tolerates more strikes than the host asked for."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.429.AIM.48"
+ },
+ {
+  "proposal": {
+   "line": 845,
+   "before": [
+    "      cycles_per_step  <= CYC_STEP_W'(CYCLES_PER_STEP_DEFAULT);"
+   ],
+   "after": [
+    "      cycles_per_step  <= CYC_STEP_W'(CYCLES_PER_STEP_MAX);"
+   ],
+   "category": "reset_init",
+   "description": "cycles_per_step resets to the maximum ramp step length instead of the default",
+   "reason": "After reset, CYC_PER_STEP reads back the maximum and soft start ramps at the slowest rate until the host writes it. A later write-back of the default is then treated as a change outside S_OFF."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.845.AIM.49"
+ },
+ {
+  "proposal": {
+   "line": 1013,
+   "before": [
+    "    if(en_switch_rise) spi_enable <= 1'b1;"
+   ],
+   "after": [
+    "    if(en_switch_rise) begin spi_enable <= 1'b1; wd_restored <= 1'b0; end"
+   ],
+   "category": "wrong_event",
+   "description": "A physical enable-switch rise clears wd_restored as if the host had re-commanded the state",
+   "reason": "After a watchdog release, toggling the enable switch wrongly clears the CONTROL bit 3 record. The board then loses the evidence that the watchdog re-enabled it."
+  },
+  "accepted": false,
+  "why": "the same edit as reg_file.1013.AIM.34"
+ },
+ {
+  "proposal": {
+   "line": 920,
+   "before": [
+    "      if(disable_armed || unlock_armed) begin"
+   ],
+   "after": [
+    "      if(disable_armed || unlock_armed || en_pending) begin"
+   ],
+   "category": "wrong_event",
+   "description": "The arm-expiry timer also runs while a CONTROL change is pending, though nothing is armed",
+   "reason": "If a CONTROL write is pending while arm_timer is nonzero, the timer keeps counting instead of being cleared. A key armed shortly afterwards then expires early, so the key window is shorter than it should be."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.920.AIM.50"
+ }
+]

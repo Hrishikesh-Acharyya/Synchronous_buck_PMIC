@@ -1,0 +1,36 @@
+[
+ {
+  "proposal": {
+   "line": 951,
+   "before": [
+    "        ADDR_DISABLE_KEY : disable_armed <= (wdata == DISABLE_KEY_ID);"
+   ],
+   "after": [
+    "        ADDR_DISABLE_KEY : disable_armed <= (wdata == WRITE_ACCESS_KEY_ID);"
+   ],
+   "category": "field",
+   "description": "The DISABLE_KEY address is matched against the threshold write-access magic byte (0xA7) instead of the disable key (0xD1)",
+   "reason": "Writing the correct 0xD1 to DISABLE_KEY no longer arms the disable, so the CONTROL write that follows it is ignored and spi_enable stays high. Writing 0xA7 to DISABLE_KEY does arm it, and DISABLE_KEY/STATUS[6] read back as set."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.951.AIM.369"
+ },
+ {
+  "proposal": {
+   "line": 1013,
+   "before": [
+    "    if(en_switch_rise) spi_enable <= 1'b1;"
+   ],
+   "after": [
+    "    if(en_switch_rise || en_switch) spi_enable <= 1'b1;"
+   ],
+   "category": "wrong_event",
+   "description": "The physical enable switch forces spi_enable high on its level for as long as it is held, not only on its rising edge",
+   "reason": "While en_switch is held high, which is the normal running condition, a validated host disable (DISABLE_KEY then CONTROL=0) is overwritten on the same clock. CONTROL[0] and STATUS[5] stay 1 and the host veto never takes effect until the switch is lowered."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.1013.AIM.370"
+ }
+]

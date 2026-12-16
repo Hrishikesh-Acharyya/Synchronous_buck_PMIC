@@ -1,0 +1,70 @@
+[
+ {
+  "proposal": {
+   "line": 871,
+   "before": [
+    "          if (temp_dirty[3]) max_on_limit     <= clamp_max_on     (temp_max_on);"
+   ],
+   "after": [
+    "          if (temp_dirty[3] && (clamp_max_on(temp_max_on) <= max_on_limit)) max_on_limit <= clamp_max_on     (temp_max_on);"
+   ],
+   "category": "other",
+   "description": "The 'DOWNWARD ONLY' rule for MAX_ON is misread as 'may only lower the present limit': an accepted MAX_ON write that would raise max_on_limit is silently dropped",
+   "reason": "After the host lowers MAX_ON, a later keyed, CRC-valid write raising it back toward the default is accepted (write_rejected cleared) but max_on_limit and the MAX_ON readback keep the lower value."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.871.AIM.482"
+ },
+ {
+  "proposal": {
+   "line": 870,
+   "before": [
+    "          if (temp_dirty[2]) max_strikes      <= clamp_max_strikes(temp_max_strk);"
+   ],
+   "after": [
+    "          if (temp_dirty[2] && (clamp_max_strikes(temp_max_strk) <= max_strikes)) max_strikes <= clamp_max_strikes(temp_max_strk);"
+   ],
+   "category": "other",
+   "description": "The 'DOWNWARD ONLY' clamp rule for MAX_STRIKES is misread as 'the strike limit may only be lowered': an accepted write raising max_strikes is dropped",
+   "reason": "Once the strike limit is lowered (e.g. to 1), a valid keyed write restoring a higher limit leaves max_strikes and its readback unchanged while write_rejected reports success."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.870.AIM.483"
+ },
+ {
+  "proposal": {
+   "line": 985,
+   "before": [
+    "        if (scratch_pending) scratch_r  <= scratch_temp;"
+   ],
+   "after": [
+    "        if (scratch_pending && unlock_armed) scratch_r  <= scratch_temp;"
+   ],
+   "category": "missing_case",
+   "description": "SCRATCH is treated as part of the locked bank: a validated SCRATCH write commits only if the threshold unlock key is armed",
+   "reason": "A CRC-valid SCRATCH write without WRITE_KEY in the same transaction leaves scratch_r unchanged, so the SCRATCH readback test of bus integrity fails although the header says SCRATCH needs no key."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.985.AIM.484"
+ },
+ {
+  "proposal": {
+   "line": 854,
+   "before": [
+    "  else if (integrity_OK && |temp_dirty) begin"
+   ],
+   "after": [
+    "  else if (integrity_OK && (|temp_dirty || scratch_pending)) begin"
+   ],
+   "category": "missing_case",
+   "description": "A SCRATCH-only validated transaction is evaluated as a threshold transaction, so it sets or clears write_rejected",
+   "reason": "A CRC-valid SCRATCH heartbeat without the unlock key sets STATUS bit 7 (write_rejected) though no threshold was written; with the key armed it would clear a pending rejection the host has not read."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.854.AIM.485"
+ }
+]

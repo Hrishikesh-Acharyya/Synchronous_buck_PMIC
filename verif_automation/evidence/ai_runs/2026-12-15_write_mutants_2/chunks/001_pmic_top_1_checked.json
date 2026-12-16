@@ -1,0 +1,19 @@
+[
+ {
+  "proposal": {
+   "line": 373,
+   "before": [
+    "                          .addr(spi_addr),"
+   ],
+   "after": [
+    "                          .addr(spi_addr & 7'h3F),"
+   ],
+   "category": "field",
+   "description": "reg_file's register address is masked to six bits, as if the SPI address field were 6 bits wide",
+   "reason": "Every register at 0x40 and above (the live thresholds from 0x50) aliases onto 0x00-0x3F, so host writes to TRIP_RUN, MAX_ON and the rest land in the ID/status bank instead and reads return the wrong register."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.373.AIM.378"
+ }
+]

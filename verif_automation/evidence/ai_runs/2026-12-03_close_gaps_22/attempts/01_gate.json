@@ -1,0 +1,10 @@
+{
+ "problems": [
+  "1. nothing was written: the checker with its additions (out/sva/pmic_top_sva.sv) or the testbench with additions (out/tb_additions/pmic_top_tb.v) is needed"
+ ],
+ "facts": {
+  "sva_diff": [],
+  "sva_changed": 0,
+  "pkg_request": ""
+ }
+}

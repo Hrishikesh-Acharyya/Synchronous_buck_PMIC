@@ -1,0 +1,67 @@
+[
+ {
+  "proposal": {
+   "line": 134,
+   "before": [
+    "                 .RESET_VALUE (1'b0))"
+   ],
+   "after": [
+    "                 .RESET_VALUE (1'b1))"
+   ],
+   "category": "reset_init",
+   "description": "The 20 ms enable-switch debouncer resets to 'switch on' instead of off.",
+   "reason": "After reset, with the physical switch off, the debounced enable stays high for 20 ms, so the supervisor can leave S_OFF and start the converter at power-up until the release qualifies."
+  },
+  "accepted": false,
+  "why": "the same edit as pmic_top.134.CST.1"
+ },
+ {
+  "proposal": {
+   "line": 162,
+   "before": [
+    "    input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS), .RELEASE_CLKS(SPI_FILTER_CLKS), .RESET_VALUE(1'b1))"
+   ],
+   "after": [
+    "    input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS), .RELEASE_CLKS(SPI_FILTER_CLKS), .RESET_VALUE(1'b0))"
+   ],
+   "category": "reset_init",
+   "description": "The CS_n glitch filter resets to the selected (low) level instead of the idle-high level.",
+   "reason": "After reset, spi_slave sees chip select asserted for about 8 clocks and then a spurious deselect, so it can see a phantom transaction start and end right after reset."
+  },
+  "accepted": false,
+  "why": "the same edit as pmic_top.162.CST.1"
+ },
+ {
+  "proposal": {
+   "line": 159,
+   "before": [
+    "    input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS), .RELEASE_CLKS(SPI_FILTER_CLKS), .RESET_VALUE(1'b0))"
+   ],
+   "after": [
+    "    input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS), .RELEASE_CLKS(SPI_FILTER_CLKS), .RESET_VALUE(1'b1))"
+   ],
+   "category": "reset_init",
+   "description": "The SCK glitch filter resets high, though Mode 0 SCK idles low.",
+   "reason": "After reset the filtered SCK falls after about 8 clocks, a spurious clock edge that can shift MISO or the bit count in spi_slave if it is selected."
+  },
+  "accepted": false,
+  "why": "the same edit as pmic_top.159.CST.1"
+ },
+ {
+  "proposal": {
+   "line": 271,
+   "before": [
+    "                        .window_trip(window_trip),"
+   ],
+   "after": [
+    "                        .window_trip(window_trip & PGOOD),"
+   ],
+   "category": "missing_case",
+   "description": "The supervisor acts on the RUN overcurrent window trip only while PGOOD is qualified.",
+   "reason": "A RUN window trip before PGOOD has qualified, or while the rail is out of window, no longer sends S_RUN to S_HICCUP, so the converter keeps running through overcurrent."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.271.AIM.251"
+ }
+]

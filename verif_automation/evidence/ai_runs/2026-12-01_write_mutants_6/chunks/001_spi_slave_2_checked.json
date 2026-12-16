@@ -1,0 +1,35 @@
+[
+ {
+  "proposal": {
+   "line": 443,
+   "before": [
+    "                addr <= rx_byte[6:0];"
+   ],
+   "after": [
+    "                addr <= rx_byte[6:0] + 7'd1;"
+   ],
+   "category": "field",
+   "description": "The starting address loaded from the command byte is one too high",
+   "reason": "Every read and write frame starts at the wrong register, so the first read byte and first write byte go to or come from address+1."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.443.AIM.54"
+ },
+ {
+  "proposal": {
+   "line": 267,
+   "before": [
+    "      spi_state_next = S_DEAD;"
+   ],
+   "after": [
+    "      spi_state_next = S_IDLE;"
+   ],
+   "category": "wrong_event",
+   "description": "An SCK idle timeout drops the FSM to S_IDLE instead of poisoning it to S_DEAD",
+   "reason": "If SCK resumes after a stall with CS still low, the state is S_IDLE rather than S_DEAD. A write whose remaining bytes pass the length and CRC checks can then commit at cs_rise instead of raising txn_abort."
+  },
+  "accepted": false,
+  "why": "the same edit as spi_slave.267.ENM.1"
+ }
+]

@@ -1,0 +1,63 @@
+[
+ {
+  "proposal": {
+   "line": 876,
+   "before": [
+    "      end",
+    "",
+    "  end"
+   ],
+   "after": [
+    "      end",
+    "",
+    "  end",
+    "  else if (txn_abort) begin",
+    "      write_rejected <= 1'b0;",
+    "  end"
+   ],
+   "category": "wrong_event",
+   "description": "write_rejected is also cleared by an aborted (bad-CRC) transaction, not only by an accepted threshold commit",
+   "reason": "STATUS bit 7 should persist until an accepted commit. With this fault, a rejected threshold write followed by any bad-CRC write makes the flag read 0, so the host never sees the rejection."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.878.AIM.106"
+ },
+ {
+  "proposal": {
+   "line": 951,
+   "before": [
+    "        ADDR_DISABLE_KEY : disable_armed <= (wdata == DISABLE_KEY_ID);"
+   ],
+   "after": [
+    "        ADDR_DISABLE_KEY : begin",
+    "          disable_armed <= (wdata == DISABLE_KEY_ID);",
+    "          unlock_armed  <= 1'b0;",
+    "        end"
+   ],
+   "category": "missing_case",
+   "description": "Writing DISABLE_KEY also drops an armed threshold unlock",
+   "reason": "If firmware writes WRITE_KEY and then DISABLE_KEY in one transaction, the unlock is lost. The threshold writes in that transaction are then rejected and write_rejected is set, where they would otherwise commit."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.951.AIM.107"
+ },
+ {
+  "proposal": {
+   "line": 841,
+   "before": [
+    "      trip_ss          <= TRIP_W'(TRIP_SS_DEFAULT);"
+   ],
+   "after": [
+    "      trip_ss          <= TRIP_W'(TRIP_RUN_DEFAULT);"
+   ],
+   "category": "reset_init",
+   "description": "trip_ss resets to the run-window default threshold instead of the soft-start default",
+   "reason": "After reset, a TRIP_SS readback returns the run default. The soft-start overcurrent trip point also differs until the host writes it, if the two defaults differ."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.841.AIM.108"
+ }
+]

@@ -1,0 +1,36 @@
+[
+ {
+  "proposal": {
+   "line": 751,
+   "before": [
+    "always_comb off_ok = (sup_state == S_OFF);"
+   ],
+   "after": [
+    "always_comb off_ok = !spi_enable;"
+   ],
+   "category": "other",
+   "description": "S_OFF-only registers are treated as changeable when the host has disabled the converter (spi_enable low) instead of when the supervisor is in S_OFF",
+   "reason": "After reset spi_enable is high while the supervisor is still in S_OFF, so a changed hiccup_base, cycles_per_step or clean_run_target is wrongly rejected. Likewise a host-disabled converter whose supervisor has not yet reached S_OFF wrongly accepts one."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.751.AIM.277"
+ },
+ {
+  "proposal": {
+   "line": 951,
+   "before": [
+    "        ADDR_DISABLE_KEY : disable_armed <= (wdata == DISABLE_KEY_ID);"
+   ],
+   "after": [
+    "        ADDR_DISABLE_KEY : disable_armed <= (wdata == DISABLE_KEY_ID) && !(&arm_timer);"
+   ],
+   "category": "priority",
+   "description": "A disable key written on the same clock the arm-expiry timer saturates loses to the expiry instead of winning",
+   "reason": "When the arm timer is at its terminal count, a fresh valid DISABLE_KEY write is dropped. The DISABLE_KEY readback and the disable-through-CONTROL behaviour then differ from the design, where the later write takes precedence over the expiry."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.951.AIM.278"
+ }
+]

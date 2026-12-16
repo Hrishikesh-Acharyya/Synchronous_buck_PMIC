@@ -1,0 +1,96 @@
+[
+ {
+  "proposal": {
+   "line": 570,
+   "before": [
+    "    ADDR_WRITE_KEY    : rdata = {7'b0, unlock_armed};"
+   ],
+   "after": [
+    "    ADDR_WRITE_KEY    : rdata = {7'b0, unlock_armed || disable_armed};"
+   ],
+   "category": "field",
+   "description": "WRITE_KEY readback also reports set when only the host disable is armed",
+   "reason": "After a DISABLE_KEY write with the right key and no WRITE_KEY write, reading WRITE_KEY returns 1 instead of 0, so the threshold-unlock state is misreported."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.570.AIM.269"
+ },
+ {
+  "proposal": {
+   "line": 569,
+   "before": [
+    "    ADDR_CONTROL : rdata = {4'b0, wd_restored, en_pending, disable_armed, spi_enable};"
+   ],
+   "after": [
+    "    ADDR_CONTROL : rdata = {4'b0, wd_restored, en_pending, disable_armed || unlock_armed, spi_enable};"
+   ],
+   "category": "field",
+   "description": "CONTROL bit 1 (disable armed) is also set when only the threshold unlock is armed",
+   "reason": "With WRITE_KEY armed and no disable key, a CONTROL readback shows bit 1 set, so firmware thinks a disable is armed."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.569.AIM.270"
+ },
+ {
+  "proposal": {
+   "line": 368,
+   "before": [
+    "    if(!rst_n)                   bus_err_count <= '0;",
+    "    else if (txn_abort && !(&bus_err_count)) bus_err_count <= bus_err_count + 1'b1;"
+   ],
+   "after": [
+    "    if(!rst_n)                   bus_err_count <= '0;",
+    "    else if (rd_byte_done && addr == ADDR_BUS_ERR_H) bus_err_count <= '0;",
+    "    else if (txn_abort && !(&bus_err_count)) bus_err_count <= bus_err_count + 1'b1;"
+   ],
+   "category": "wrong_event",
+   "description": "bus_err_count is cleared when its high byte is read, though only rst_n may clear it",
+   "reason": "After errors have been counted, reading BUS_ERR_H zeroes the counter, so a later read of BUS_ERR_L/H shows 0 instead of the running total."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.369.AIM.271"
+ },
+ {
+  "proposal": {
+   "line": 854,
+   "before": [
+    "  else if (integrity_OK && |temp_dirty) begin"
+   ],
+   "after": [
+    "  else if (rd_byte_done && addr == ADDR_STATUS) begin",
+    "",
+    "      write_rejected <= 1'b0;",
+    "",
+    "  end",
+    "  else if (integrity_OK && |temp_dirty) begin"
+   ],
+   "category": "wrong_event",
+   "description": "write_rejected is cleared by reading STATUS instead of staying until an accepted threshold commit",
+   "reason": "After a rejected threshold write, the first STATUS read shows bit 7 set and the next shows it clear, though no accepted commit happened."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.854.AIM.272"
+ },
+ {
+  "proposal": {
+   "line": 1012,
+   "before": [
+    "    if (integrity_OK && en_pending && !en_pending_val) wd_restored <= 1'b0;"
+   ],
+   "after": [
+    "    if (integrity_OK && en_pending && !en_pending_val) wd_restored <= 1'b0;",
+    "    else if (rd_byte_done && addr == ADDR_CONTROL) wd_restored <= 1'b0;"
+   ],
+   "category": "wrong_event",
+   "description": "wd_restored is cleared by reading CONTROL instead of only by a host-commanded disable",
+   "reason": "After a watchdog release, the first CONTROL read shows bit 3 set and later reads show it clear, losing the record of why the converter came back."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.1012.AIM.273"
+ }
+]

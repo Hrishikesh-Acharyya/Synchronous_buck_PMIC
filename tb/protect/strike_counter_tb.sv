@@ -125,15 +125,18 @@ strike_counter dut_pkg (
     .strike_level(strike_level_pkg), .latch_assert(latch_assert_pkg));
 
 
-/*
-Purpose:
----
-Free-running clock. Generates the clock and nothing else - a second
-initial block assigning any signal this one touches is a race.
-*/
 initial begin
+
+    /*
+    Purpose:
+    ---
+    Free-running clock. Generates the clock and nothing else - a second
+    initial block assigning any signal this one touches is a race.
+    */
+
     clk = 1'b0;
     forever #(CLK_PERIOD_NS/2.0) clk = ~clk;
+
 end
 
 /*
@@ -147,38 +150,57 @@ initial $timeformat(-9, 1, " ns", 10);
 
 
 
-/*
-Purpose:
----
-Record a VCD only when asked, since the trace costs more than the run on
-a short testbench. Enabled by +WAVES, which the Makefile passes for
-WAVES=1.
-*/
 initial begin
+
+    /*
+    Purpose:
+    ---
+    Record a VCD only when asked, since the trace costs more than the run on
+    a short testbench. Enabled by +WAVES, which the Makefile passes for
+    WAVES=1.
+    */
+
     if ($test$plusargs("WAVES")) begin
+
         $dumpfile({TB_NAME, ".vcd"});
         $dumpvars(0, strike_counter_tb);
+
     end
+
 end
 
 
-// do_reset: asserts and releases reset with a genuine falling edge, so the
-//           DUT's async clear fires before any clock arrives. rst_n is
-//           driven high first for that reason even when already high.
 task automatic do_reset();
+
+    /*
+    Purpose:
+    ---
+    do_reset: asserts and releases reset with a genuine falling edge, so the
+    DUT's async clear fires before any clock arrives. rst_n is
+    driven high first for that reason even when already high.
+    */
+
     rst_n = 1'b1;
     #1;
     rst_n = 1'b0;
     repeat (RESET_CLKS) @(posedge clk);
+    #(DRIVE_OFFSET_NS);
     rst_n = 1'b1;
     repeat (RESET_CLKS) @(posedge clk);
+
 endtask
 
 
-// finish_run: single exit point for both the normal end and the watchdog,
-//             so a timeout reports a verdict instead of dying silently.
-//             Never $fatal - it exits before the tallies are printed.
 task automatic finish_run(input string reason);
+
+    /*
+    Purpose:
+    ---
+    finish_run: single exit point for both the normal end and the watchdog,
+    so a timeout reports a verdict instead of dying silently.
+    Never $fatal - it exits before the tallies are printed.
+    */
+
     bit passed;
     passed = (sva_pkg::sva_failures == 0) && (checks_failed == 0);
     $display("--------------------------------------------------");
@@ -190,11 +212,17 @@ task automatic finish_run(input string reason);
     $display("checks failed   : %s%0d%s",
              (checks_failed == 0) ? ANSI_GREEN : ANSI_RED,
              checks_failed, ANSI_RESET);
-    if (passed)
+    if (passed) begin
+
         $display("%s%s: PASS%s  (check cover hits before trusting this)",
                  ANSI_GREEN, TB_NAME, ANSI_RESET);
-    else
+
+    end
+    else begin
+
         $display("%s%s: FAIL%s", ANSI_RED, TB_NAME, ANSI_RESET);
+
+    end
     $display("--------------------------------------------------");
     // tally: one plain key=value line for the run scripts (run_tb.sh reads
     //        it for the summary card; the terminal filter hides it). Keep it
@@ -205,60 +233,99 @@ task automatic finish_run(input string reason);
     // Not $fatal - by this point the tallies are already printed.
     if (passed) $finish;
     else        $stop;
+
 endtask
 
 
-// set_state: the supervisor's two flags, as one state change. Never both high
-//            (an input contract the checker asserts).
 task automatic set_state(input bit hiccup, input bit run);
+
+    /*
+    Purpose:
+    ---
+    set_state: the supervisor's two flags, as one state change. Never both high
+    (an input contract the checker asserts).
+    */
+
     @(posedge clk);
     #(DRIVE_OFFSET_NS);
     hiccup_active = hiccup;
     run_active    = run;
+
 endtask
 
-// hiccup: one strike - into S_HICCUP for three clocks, then out. Only the
-//         entry counts; the time spent there is arbitrary.
 task automatic hiccup();
+
+    /*
+    Purpose:
+    ---
+    hiccup: one strike - into S_HICCUP for three clocks, then out. Only the
+    entry counts; the time spent there is arbitrary.
+    */
+
     set_state(1'b1, 1'b0);
     repeat (3) @(posedge clk);
     set_state(1'b0, 1'b0);
     @(posedge clk);
+
 endtask
 
-// drive_cycle: one pwm_sync switching cycle. The clean run counts falling
-//              edges, so the high and low widths are arbitrary.
 task automatic drive_cycle();
+
+    /*
+    Purpose:
+    ---
+    drive_cycle: one pwm_sync switching cycle. The clean run counts falling
+    edges, so the high and low widths are arbitrary.
+    */
+
     #(DRIVE_OFFSET_NS) pwm_sync = 1'b1;
     @(posedge clk);
     #(DRIVE_OFFSET_NS) pwm_sync = 1'b0;
     @(posedge clk);
+
 endtask
 
-// run_cycles: into S_RUN and n switching cycles there
 task automatic run_cycles(input int n);
+
+    /*
+    Purpose:
+    ---
+    run_cycles: into S_RUN and n switching cycles there
+    */
+
     set_state(1'b0, 1'b1);
     repeat (n) drive_cycle();
+
 endtask
 
-// set_max: a live MAX_STRIKES write, legal in any state
 task automatic set_max(input logic [STRIKE_W-1:0] value);
+
+    /*
+    Purpose:
+    ---
+    set_max: a live MAX_STRIKES write, legal in any state
+    */
+
     @(posedge clk);
     #(DRIVE_OFFSET_NS) max_strikes = value;
+
 endtask
 
 
-/*
-Purpose:
----
-Bounds the run so a stalled testbench fails rather than hanging the
-simulator. Absolute delay, so it fires even if the clock stops. Counts as
-a failure so the verdict and the exit status both report it.
-*/
 initial begin
+
+    /*
+    Purpose:
+    ---
+    Bounds the run so a stalled testbench fails rather than hanging the
+    simulator. Absolute delay, so it fires even if the clock stops. Counts as
+    a failure so the verdict and the exit status both report it.
+    */
+
     #(WATCHDOG_NS);
     checks_failed++;
     finish_run("WATCHDOG - did not complete");
+
 end
 
 
@@ -267,6 +334,14 @@ end
 // ============================================================
 
 initial begin
+
+    /*
+    Purpose:
+    ---
+    The test sequence: the directed groups below in order, then the verdict.
+    Each group's comment names the claims it exercises.
+    */
+
     $display("\n==== %s ====\n", TB_NAME);
 
     /*
@@ -458,7 +533,129 @@ initial begin
     set_state(1'b0, 1'b0);
     repeat (2) @(posedge clk);
 
+    /*
+    Group 14: reset in the middle of a run, released into a hiccup.
+    ---
+    One strike and three clean cycles, then reset asserted with run_active
+    high and two more switching cycles driven while it is held, so any delay
+    flop or clean-run counter that reset fails to clear keeps counting. Reset
+    is released with pwm_sync low and hiccup_active already high: the first
+    edge must count an entry, so the count reads 1 (a_entry_after_release).
+    Then four clean cycles of a target of five: no clear, which a clean-run
+    counter surviving the reset would give early (a_clear_earned).
+    */
+
+    do_reset();
+    hiccup();
+    run_cycles(3);
+    rst_n = 1'b1;
+    #1;
+    rst_n = 1'b0;
+    repeat (2) drive_cycle();
+    #(DRIVE_OFFSET_NS) pwm_sync = 1'b1;
+    @(posedge clk);
+    #(DRIVE_OFFSET_NS);
+    pwm_sync      = 1'b0;
+    run_active    = 1'b0;
+    hiccup_active = 1'b1;
+    rst_n         = 1'b1;
+    repeat (3) @(posedge clk);
+    set_state(1'b0, 1'b0);
+    @(posedge clk);
+    run_cycles(CLEAN_TB - 1);
+    set_state(1'b0, 1'b0);
+    @(posedge clk);
+
+    /*
+    Group 15: a clean run after the latch has tripped.
+    ---
+    max_strikes 3, three hiccups trip the latch with the count at 3, then a
+    full clean run clears the count. latch_assert must stay high through it
+    and after: forgiveness clears strikes only, reset alone clears the latch.
+    Exercises a_latch_survives_clean_run and a_latch_held.
+    */
+
+    do_reset();
+    set_max(2'd3);
+    repeat (3) hiccup();
+    run_cycles(CLEAN_TB + 1);
+    set_state(1'b0, 1'b0);
+    repeat (2) @(posedge clk);
+
+    /*
+    Group 16: a window_trip on the clock the clean run completes.
+    ---
+    One strike, then a clean run whose fifth fall is followed by a one-clock
+    window_trip on the very edge the run is due. The streak was already
+    earned, so the count must still clear. Exercises a_forgiven_despite_trip.
+    */
+
+    do_reset();
+    hiccup();
+    run_cycles(CLEAN_TB - 1);
+    #(DRIVE_OFFSET_NS) pwm_sync = 1'b1;
+    @(posedge clk);
+    #(DRIVE_OFFSET_NS) pwm_sync = 1'b0;
+    @(posedge clk);
+    #(DRIVE_OFFSET_NS) window_trip = 1'b1;
+    @(posedge clk);
+    #(DRIVE_OFFSET_NS) window_trip = 1'b0;
+    set_state(1'b0, 1'b0);
+    repeat (2) @(posedge clk);
+
+    /*
+    Group 17: reset while hiccup_active is high, released still high.
+    ---
+    One strike, then S_HICCUP entered and held for two clocks, so the
+    hiccup_active delay flop reads 1. Reset is asserted with a genuine falling
+    edge while hiccup_active stays high, held for two clocks, and released
+    with hiccup_active still high. The reset must have cleared the delay flop,
+    so the first edge after release is an entry and the count reads 1; a delay
+    flop that reset does not clear still holds 1, sees no entry and leaves the
+    count at 0. Exercises a_entry_after_release.
+    */
+
+    set_state(1'b1, 1'b0);
+    repeat (2) @(posedge clk);
+    #(DRIVE_OFFSET_NS) rst_n = 1'b1;
+    #1;
+    rst_n = 1'b0;
+    repeat (2) @(posedge clk);
+    #(DRIVE_OFFSET_NS) rst_n = 1'b1;
+    repeat (3) @(posedge clk);
+    set_state(1'b0, 1'b0);
+    repeat (2) @(posedge clk);
+
+    /*
+    Group 18: reset asserted mid-streak with pwm_sync high.
+    ---
+    One strike and two clean cycles in S_RUN, so the clean-run counter is
+    part-way, then pwm_sync driven high and clocked in, so the pwm_sync
+    delay flop reads 1. Reset is asserted with a genuine falling edge just
+    after that edge and held two clocks with pwm_sync still high: both the
+    counter and the delay flop must read 0 throughout, which a reset value
+    deleted or set to 1 does not give. Released with pwm_sync low and S_RUN
+    left. Exercises a_reset_clears_internals and lights
+    c_reset_after_pwm_high.
+    */
+
+    do_reset();
+    hiccup();
+    run_cycles(2);
+    #(DRIVE_OFFSET_NS) pwm_sync = 1'b1;
+    @(posedge clk);
+    #(DRIVE_OFFSET_NS) rst_n = 1'b1;
+    #1;
+    rst_n = 1'b0;
+    repeat (2) @(posedge clk);
+    #(DRIVE_OFFSET_NS);
+    pwm_sync   = 1'b0;
+    run_active = 1'b0;
+    rst_n      = 1'b1;
+    repeat (2) @(posedge clk);
+
     finish_run("normal end");
+
 end
 
 endmodule

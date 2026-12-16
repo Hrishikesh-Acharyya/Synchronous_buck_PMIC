@@ -209,6 +209,8 @@ Put them after the target, e.g. `make tb_all QUIET=0` or `make syn YOSYS=yosys`.
 
 `make ci` and `make ci_notel` run the RTL workflow's steps locally.
 
+The house-style linter is not here: it has its own Makefile in `verif_automation/` (`make help` there).
+
 ## Where things live
 
 ```
@@ -220,4 +222,5 @@ sim/Makefile         TESTBENCHES list + includes
 sim/mk/              the Makefile, by topic (config, sources, tb, top, lint, syn, verilog, util)
 sim/scripts/         the scripts behind the targets
 Build/               pmic_full.v and synthesis records (committed); generated trees and zips (ignored)
+verif_automation/    tools/ (lint, mutation, ...), ai/ (AI agent tasks and run scripts), evidence/ (dated results)
 ```

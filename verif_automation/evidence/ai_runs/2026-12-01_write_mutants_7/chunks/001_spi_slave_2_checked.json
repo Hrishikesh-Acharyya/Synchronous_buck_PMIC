@@ -1,0 +1,36 @@
+[
+ {
+  "proposal": {
+   "line": 774,
+   "before": [
+    "        if (cs_rise && !rw) begin"
+   ],
+   "after": [
+    "        if (cs_rise && (!rw || bit_count != 3'd0)) begin"
+   ],
+   "category": "missing_case",
+   "description": "A read that ends mid-byte is judged as a write at cs_rise, so it is counted as a write abort",
+   "reason": "Reads must produce neither pulse, and a host may stop a read mid-byte. With this fault a read ended off a byte boundary pulses txn_abort."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.774.AIM.59"
+ },
+ {
+  "proposal": {
+   "line": 624,
+   "before": [
+    "    rd_first = sck_fall && (spi_state == S_TURN) && (bit_count == 3'd7);"
+   ],
+   "after": [
+    "    rd_first = byte_done && (spi_state == S_TURN);"
+   ],
+   "category": "sequencing",
+   "description": "rd_first is raised on the eighth rising edge of the turnaround byte instead of on the falling edge that loads the first read byte",
+   "reason": "rd_first comes about half an SCK period after the first byte is loaded. reg_file then serves the first read byte from the stale snapshot."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.624.AIM.60"
+ }
+]

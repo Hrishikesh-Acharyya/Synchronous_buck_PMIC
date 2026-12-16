@@ -1,0 +1,59 @@
+[
+ {
+  "group": 1,
+  "missing": "key arming and CONTROL/SCRATCH sequencing within one transaction untested: wrong keys close to the right value, a key combined with other writes, expiry on the same clock as a key or CONTROL write, aborted transactions, and several CONTROL or SCRATCH writes in one transaction",
+  "decision_run": 50,
+  "mutants": [
+   {
+    "id": "reg_file.968.SDL.1",
+    "operator": "SDL",
+    "description": "delete 'disable_armed <= 1'b0;'"
+   },
+   {
+    "id": "reg_file.968.SIB.1",
+    "operator": "SIB",
+    "description": "assigns to unlock_armed instead of disable_armed"
+   },
+   {
+    "id": "reg_file.968.CST.1",
+    "operator": "CST",
+    "description": "1'b0 -> 1'b1"
+   },
+   {
+    "id": "reg_file.971.AIM.164",
+    "operator": "AIM",
+    "description": "A CONTROL write with bit 0 clear and no disable armed cancels a pending enable instead of being silently ignored"
+   },
+   {
+    "id": "reg_file.971.AIM.287",
+    "operator": "AIM",
+    "description": "A CONTROL write that is ignored (bit 0 clear, no disable armed) also drops the threshold unlock"
+   },
+   {
+    "id": "reg_file.985.AIM.160",
+    "operator": "AIM",
+    "description": "A validated CONTROL change also commits scratch_temp into SCRATCH even when no SCRATCH write is pending"
+   },
+   {
+    "id": "reg_file.985.AIM.178",
+    "operator": "AIM",
+    "description": "A validated SCRATCH write is not committed when a CONTROL enable/disable change is pending in the same transaction"
+   },
+   {
+    "id": "reg_file.985.AIM.201",
+    "operator": "AIM",
+    "description": "A validated SCRATCH write is dropped when threshold writes in the same transaction are rejected, as if the rejection covered SCRATCH"
+   },
+   {
+    "id": "reg_file.990.AIM.303",
+    "operator": "AIM",
+    "description": "A DISABLE_KEY write on the same clock as the end-of-transaction clear wins over the clear, so the disable arming survives the transaction that should consume it"
+   },
+   {
+    "id": "reg_file.990.AIM.71",
+    "operator": "AIM",
+    "description": "The disable arming is consumed only by a validated transaction; an aborted transaction leaves the disable key armed"
+   }
+  ]
+ }
+]

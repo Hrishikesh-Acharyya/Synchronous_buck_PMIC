@@ -1,0 +1,36 @@
+[
+ {
+  "proposal": {
+   "line": 435,
+   "category": "sequencing",
+   "before": [
+    "                                .ss_active(ss_active),"
+   ],
+   "after": [
+    "                                .ss_active(ss_active & ~window_trip_SS),"
+   ],
+   "description": "fault_cause's soft-start running flag is dropped on the very clock the soft-start overcurrent window trips, as if the capture gate were meant to freeze the log once the converter is shutting down",
+   "reason": "window_trip_SS only lasts the clock before the supervisor leaves S_SS, so with the capture gate closed on exactly that clock the OC bit and the episode timestamp for a soft-start overcurrent are never recorded; the host reads an empty fault register after a soft-start trip."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.435.AIM.379"
+ },
+ {
+  "proposal": {
+   "line": 436,
+   "category": "sequencing",
+   "before": [
+    "                                .run_active(run_active),"
+   ],
+   "after": [
+    "                                .run_active(run_active & ~window_trip),"
+   ],
+   "description": "fault_cause's run flag is dropped on the very clock the run overcurrent window trips, so the capture gate closes one clock too early",
+   "reason": "window_trip is live only on the clock before the supervisor leaves S_RUN for the hiccup, so gating run_active with it means the OC cause and the episode start time are never captured for a run overcurrent; the fault register reads clear after a strike."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.436.AIM.380"
+ }
+]

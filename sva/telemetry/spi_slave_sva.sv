@@ -64,7 +64,12 @@ module spi_slave_sva #(
     input  wire logic       txn_abort,
     // DUT internal, connected explicitly in bind_sva.sv. The state names and
     // encodings are part of spi_slave.sv's documented contract.
-    input  wire logic [2:0] dut_spi_state
+    input  wire logic [2:0] dut_spi_state,
+    // DUT internals, for the reset-value checks: the one-clock copies of sck
+    // and cs_n, and the SCK-idle timeout count
+    input  wire logic       dut_sck_d,
+    input  wire logic       dut_cs_n_d,
+    input  wire logic [$clog2(SCK_IDLE_TIMEOUT_CLKS+1)-1:0] dut_idle_counter
 );
 
 // S_*: spi_slave's state encodings, copied from its header. A mismatch here
@@ -143,23 +148,31 @@ assign chk_cs_rise   = cs_n && !cs_n_q;
 assign chk_byte_done = chk_sck_rise && (chk_bit_count == 3'd7);
 
 always_ff @(posedge clk or negedge rst_n) begin
+
   /*
   Purpose:
   ---
   Delayed copies of sck and cs_n for edge detection. Reset values match an
   idle Mode 0 bus: SCK low, CS high.
   */
+
   if (!rst_n) begin
+
     sck_q  <= 1'b0;
     cs_n_q <= 1'b1;
+
   end
   else begin
+
     sck_q  <= sck;
     cs_n_q <= cs_n;
+
   end
+
 end
 
 always_ff @(posedge clk or negedge rst_n) begin
+
   /*
   Purpose:
   ---
@@ -172,6 +185,7 @@ always_ff @(posedge clk or negedge rst_n) begin
   write", and a truncated first transaction after reset would satisfy the
   after-write history cover with no write ever sent.
   */
+
   if (!rst_n) begin
 
     chk_last_was_read <= 1'b0;
@@ -189,6 +203,7 @@ always_ff @(posedge clk or negedge rst_n) begin
 end
 
 always_ff @(posedge clk or negedge rst_n) begin
+
   /*
   Purpose:
   ---
@@ -201,6 +216,7 @@ always_ff @(posedge clk or negedge rst_n) begin
   carries between transactions. chk_shift_byte is not cleared - it only ever
   holds the most recent eight bits, like the DUT's receive register.
   */
+
   if (!rst_n) begin
 
     chk_bit_count     <= 3'd0;
@@ -243,8 +259,11 @@ always_ff @(posedge clk or negedge rst_n) begin
       // byte that completes after a timeout (S_DEAD) was never accepted and
       // is judged a truncated command (txn_abort)
       if ((chk_byte_count == 8'd0) && (dut_spi_state == S_CMD)) chk_cmd_valid <= 1'b1;
-      if (chk_cmd_valid && !chk_is_read && (chk_write_bytes != '1))
+      if (chk_cmd_valid && !chk_is_read && (chk_write_bytes != '1)) begin
+
         chk_write_bytes <= chk_write_bytes + 8'd1;
+
+      end
 
     end
 
@@ -257,6 +276,7 @@ end
 
 
 always_ff @(posedge clk or negedge rst_n) begin
+
   /*
   Purpose:
   ---
@@ -386,7 +406,7 @@ a_state_legal: assert property (p_state_legal)
 property p_cmd_entered_only_on_cs_fall;
 
   @(posedge clk) disable iff (!rst_n)
-    $rose(dut_spi_state == S_CMD) |-> $past(chk_cs_fall);
+    ($past(rst_n) && $rose(dut_spi_state == S_CMD)) |-> $past(chk_cs_fall);
 
 endproperty
 
@@ -418,7 +438,7 @@ a_cs_fall_enters_cmd: assert property (p_cs_fall_enters_cmd)
 property p_idle_entered_only_on_cs_rise;
 
   @(posedge clk) disable iff (!rst_n)
-    $rose(dut_spi_state == S_IDLE) |-> $past(chk_cs_rise);
+    ($past(rst_n) && $rose(dut_spi_state == S_IDLE)) |-> $past(chk_cs_rise);
 
 endproperty
 
@@ -449,7 +469,7 @@ a_cs_rise_enters_idle: assert property (p_cs_rise_enters_idle)
 property p_write_entry;
 
   @(posedge clk) disable iff (!rst_n)
-    $rose(dut_spi_state == S_WRITE)
+    ($past(rst_n) && $rose(dut_spi_state == S_WRITE))
         |-> (($past(dut_spi_state) == S_CMD) && !chk_is_read && (chk_byte_count == 8'd1));
 
 endproperty
@@ -466,7 +486,7 @@ a_write_entry: assert property (p_write_entry)
 property p_turn_entry;
 
   @(posedge clk) disable iff (!rst_n)
-    $rose(dut_spi_state == S_TURN)
+    ($past(rst_n) && $rose(dut_spi_state == S_TURN))
         |-> (($past(dut_spi_state) == S_CMD) && chk_is_read && (chk_byte_count == 8'd1));
 
 endproperty
@@ -483,7 +503,7 @@ a_turn_entry: assert property (p_turn_entry)
 property p_read_entry;
 
   @(posedge clk) disable iff (!rst_n)
-    $rose(dut_spi_state == S_READ)
+    ($past(rst_n) && $rose(dut_spi_state == S_READ))
         |-> (($past(dut_spi_state) == S_TURN) && (chk_byte_count == 8'd2));
 
 endproperty
@@ -714,7 +734,7 @@ Purpose: PAC(Property, Assertion, Cover) Group 7:
 property p_strobe_one_clock;
 
   @(posedge clk) disable iff (!rst_n)
-    wr_en |=> !wr_en;
+    ($past(rst_n) && wr_en) |=> !wr_en;
 
 endproperty
 
@@ -1004,6 +1024,113 @@ c_closed_before_command_after_write: cover property (@(posedge clk) disable iff 
 c_read_dead_before_command:          cover property (@(posedge clk) disable iff (!rst_n)
                              chk_cs_rise && !chk_cmd_valid && chk_is_read && (chk_byte_count != 8'd0));
 
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+// Gap closure: groups 3 of the spi_slave gap decisions
+
+// chk_quiet_state: the FSM is in a state where MISO is not being shifted -
+//                  command, write, turnaround or poisoned S_DEAD
+logic chk_quiet_state;
+
+// chk_turn_last_fall: the one falling SCK edge outside S_READ where MISO may
+//                     change - the last fall of the turnaround byte, where the
+//                     first read bit is launched
+logic chk_turn_last_fall;
+
+assign chk_quiet_state    = (dut_spi_state == S_CMD) || (dut_spi_state == S_WRITE) ||
+                            (dut_spi_state == S_TURN) || (dut_spi_state == S_DEAD);
+assign chk_turn_last_fall = (dut_spi_state == S_TURN) && !sck && sck_q && (chk_bit_count == 3'd7);
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 10 (closes gap group 3):
+         MISO does not move outside S_READ. Group 5 lets sdio_out change after
+         any falling SCK edge, and checks it only while sdio_oe is high, so
+         the MISO shift logic running in the turnaround byte, in S_DEAD or
+         in the command and write bytes passes unseen.
+           - While the FSM has been in command, write, turnaround or S_DEAD
+             for the last two clocks, sdio_out is stable, except in the
+             clocks after the last falling edge of the turnaround byte,
+             where the first read bit is launched. Two settled clocks are
+             required so a transition into the state is never judged.
+         Whether the launched bit is the right one is an M claim that needs
+         rdata; see out/pkg_request.md.
+*/
+
+property p_miso_still_outside_read;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n, 2) && $past(chk_quiet_state) && $past(chk_quiet_state, 2) &&
+     !$past(chk_turn_last_fall) && !$past(chk_turn_last_fall, 2))
+        |-> $stable(sdio_out);
+
+endproperty
+
+a_miso_still_outside_read: assert property (p_miso_still_outside_read)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_miso_still_outside_read: sdio_out went %0b -> %0b in state %0d with no turnaround launch",
+      $past(sdio_out), sdio_out, $past(dut_spi_state)));
+
+  end
+
+c_miso_quiet_antecedent: cover property (@(posedge clk) disable iff (!rst_n)
+                             $past(rst_n, 2) && $past(chk_quiet_state) && $past(chk_quiet_state, 2) &&
+                             !$past(chk_turn_last_fall) && !$past(chk_turn_last_fall, 2));
+c_miso_quiet_turn:       cover property (@(posedge clk) disable iff (!rst_n)
+                             $past(rst_n, 2) && ($past(dut_spi_state) == S_TURN) &&
+                             ($past(dut_spi_state, 2) == S_TURN) &&
+                             !$past(chk_turn_last_fall) && !$past(chk_turn_last_fall, 2));
+c_miso_quiet_dead:       cover property (@(posedge clk) disable iff (!rst_n)
+                             $past(rst_n, 2) && ($past(dut_spi_state) == S_DEAD) &&
+                             ($past(dut_spi_state, 2) == S_DEAD));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+// Gap closure: groups 1 of the spi_slave gap decisions
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 11 (closes gap group 1):
+         The reset values of spi_slave's three input-side registers, which
+         group 1 does not see because none of them reaches a port at once.
+           - dut_sck_d is 0 and dut_cs_n_d is 1 in reset: the idle Mode 0 bus.
+             A stale sck_d of 1 would fake a falling SCK edge on the first
+             clock after release, and a stale cs_n_d of 0 a CS rise.
+           - dut_idle_counter is 0 in reset, so the SCK-idle timeout restarts
+             from nothing when a reset is released with CS low.
+         No disable iff - reset is the condition under test. The covers show
+         the checks were made after a reset that really interrupted a bus
+         with SCK high, with CS low, and with the idle counter part-way up,
+         the three histories on which a missing or wrong reset value shows.
+*/
+
+property p_input_regs_reset_values;
+
+  @(posedge clk)
+    (!rst_n) |-> (!dut_sck_d && dut_cs_n_d && (dut_idle_counter == '0));
+
+endproperty
+
+a_input_regs_reset_values: assert property (p_input_regs_reset_values)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_input_regs_reset_values: in reset sck_d=%0b cs_n_d=%0b idle_counter=%0d",
+      dut_sck_d, dut_cs_n_d, dut_idle_counter));
+
+  end
+
+c_reset_after_sck_high:  cover property (@(posedge clk)
+                             (!rst_n) && $past(rst_n) && $past(dut_sck_d));
+c_reset_after_cs_low:    cover property (@(posedge clk)
+                             (!rst_n) && $past(rst_n) && !$past(dut_cs_n_d));
+c_reset_after_idle_count: cover property (@(posedge clk)
+                             (!rst_n) && $past(rst_n) && ($past(dut_idle_counter) != '0));
 
 /*
 ////////////////////////////////////////////////////////////////////////////////

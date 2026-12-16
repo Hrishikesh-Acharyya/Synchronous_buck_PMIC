@@ -1,0 +1,36 @@
+[
+ {
+  "proposal": {
+   "line": 743,
+   "before": [
+    "always_comb hiccup_any = |temp_dirty[6:4];"
+   ],
+   "after": [
+    "always_comb hiccup_any = temp_dirty[6] | temp_dirty[4];"
+   ],
+   "category": "missing_case",
+   "description": "hiccup_any leaves out the middle byte (HICCUP_1), so a transaction that writes only HICCUP_1 is not seen as touching hiccup_base",
+   "reason": "Take a CRC-valid write transaction that writes only 0x55 (HICCUP_1), with the key armed. The design rejects it as a partial multi-byte write and sets STATUS bit 7 (write_rejected). The mutant sees no partial write, so the transaction is accepted, write_rejected is cleared, and nothing is committed."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.743.AIM.503"
+ },
+ {
+  "proposal": {
+   "line": 745,
+   "before": [
+    "always_comb clean_any  = |temp_dirty[10:8];"
+   ],
+   "after": [
+    "always_comb clean_any  = temp_dirty[10] | temp_dirty[8];"
+   ],
+   "category": "missing_case",
+   "description": "clean_any leaves out the middle byte (CLEAN_RUN_1), so a transaction that writes only CLEAN_RUN_1 is not seen as touching clean_run_target",
+   "reason": "Take a CRC-valid transaction that writes only 0x59 (CLEAN_RUN_1). The design rejects it as a partial clean_run_target write and sets STATUS bit 7. The mutant accepts it silently and clears write_rejected, even if the key was not armed in the S_OFF case."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.745.AIM.504"
+ }
+]

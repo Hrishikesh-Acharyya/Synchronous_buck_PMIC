@@ -1,0 +1,10 @@
+{
+ "problems": [
+  "1. nothing was written: the checker with its additions (out/sva/reg_file_sva.sv) or the testbench with additions (out/tb_additions/test_host_if.py) is needed"
+ ],
+ "facts": {
+  "sva_diff": [],
+  "sva_changed": 0,
+  "pkg_request": ""
+ }
+}

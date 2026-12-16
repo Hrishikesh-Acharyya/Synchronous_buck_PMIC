@@ -1,0 +1,59 @@
+[
+ {
+  "group": 1,
+  "missing": "key arming and CONTROL/SCRATCH sequencing within one transaction untested: wrong keys close to the right value, a key combined with other writes, expiry on the same clock as a key or CONTROL write, aborted transactions, and several CONTROL or SCRATCH writes in one transaction",
+  "decision_run": 50,
+  "mutants": [
+   {
+    "id": "reg_file.952.AIM.294",
+    "operator": "AIM",
+    "description": "The threshold unlock key cannot be armed while the host-disable key is already armed in the same transaction"
+   },
+   {
+    "id": "reg_file.952.AIM.302",
+    "operator": "AIM",
+    "description": "The threshold unlock key cannot be armed once a CONTROL enable/disable change is already pending in the same transaction"
+   },
+   {
+    "id": "reg_file.952.AIM.308",
+    "operator": "AIM",
+    "description": "A write to WRITE_KEY also cancels a pending SCRATCH write staged earlier in the transaction"
+   },
+   {
+    "id": "reg_file.952.AIM.83",
+    "operator": "AIM",
+    "description": "Writing WRITE_KEY also drops an armed host disable"
+   },
+   {
+    "id": "reg_file.954.AIM.309",
+    "operator": "AIM",
+    "description": "Any CONTROL write cancels a pending SCRATCH write staged earlier in the same transaction"
+   },
+   {
+    "id": "reg_file.956.AIM.202",
+    "operator": "AIM",
+    "description": "A CONTROL enable write is ignored as an enable request when a CONTROL change is already pending in the same transaction, so the first intent stands"
+   },
+   {
+    "id": "reg_file.956.AIM.82",
+    "operator": "AIM",
+    "description": "A CONTROL write is treated as an enable request for any non-zero value, not only when bit 0 is set"
+   },
+   {
+    "id": "reg_file.958.AIM.142",
+    "operator": "AIM",
+    "description": "An enable write only becomes pending when the converter is currently disabled"
+   },
+   {
+    "id": "reg_file.960.AIM.184",
+    "operator": "AIM",
+    "description": "A CONTROL enable write also drops the threshold unlock, not just the disable arming"
+   },
+   {
+    "id": "reg_file.960.SDL.1",
+    "operator": "SDL",
+    "description": "delete 'disable_armed <= 0;'"
+   }
+  ]
+ }
+]

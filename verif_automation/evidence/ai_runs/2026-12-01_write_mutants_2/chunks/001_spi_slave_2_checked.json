@@ -1,0 +1,62 @@
+[
+ {
+  "proposal": {
+   "line": 437,
+   "before": [
+    "        else if (byte_done) begin"
+   ],
+   "after": [
+    "        else if (byte_done) begin",
+    "            rw <= rx_byte[7];"
+   ],
+   "category": "wrong_event",
+   "description": "rw is reloaded from bit 7 of every completed byte, not only the command byte",
+   "reason": "A write whose data or CRC byte has bit 7 set flips rw to 1, so cs_rise skips the commit/abort decision and neither integrity_ok nor txn_abort pulses. A read's turnaround byte with bit 7 low makes the read look like a write, so it can pulse txn_abort."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.437.AIM.23"
+ },
+ {
+  "proposal": {
+   "line": 450,
+   "before": [
+    "                if (held_valid) begin",
+    "",
+    "                    wdata <= held_data;",
+    "                    wr_en <= 1'b1;          // addr advances on the next clock",
+    "",
+    "                end"
+   ],
+   "after": [
+    "                wdata <= held_data;",
+    "                if (held_valid) begin",
+    "                    wr_en <= 1'b1;          // addr advances on the next clock",
+    "                end"
+   ],
+   "category": "sequencing",
+   "description": "wdata is loaded from the delay line on every data byte completion, including the first, when nothing valid is held",
+   "reason": "On the first data byte of a write, wdata takes stale held_data (the previous transaction's last byte, or the reset value) with no wr_en. The wdata port changes at a time it should hold its value."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.450.AIM.24"
+ },
+ {
+  "proposal": {
+   "line": 624,
+   "before": [
+    "    rd_first = sck_fall && (spi_state == S_TURN) && (bit_count == 3'd7);"
+   ],
+   "after": [
+    "    rd_first = sck_fall && ((spi_state == S_TURN) || (spi_state == S_CMD)) && (bit_count == 3'd7);"
+   ],
+   "category": "missing_case",
+   "description": "rd_first also fires on the last falling edge of the command byte, in every frame",
+   "reason": "rd_first pulses once on every write frame and a second time on every read frame, one byte before the real first read load. reg_file then snapshots its multi-byte counter at the wrong moment, or on a write."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.624.AIM.25"
+ }
+]

@@ -1,0 +1,121 @@
+[
+ {
+  "proposal": {
+   "line": 398,
+   "before": [
+    "  else if (input_trip_run>8'(WINDOW_RUN)) clamp_trip_run = TRIP_W'(WINDOW_RUN);"
+   ],
+   "after": [
+    "  else if (input_trip_run>8'(WINDOW_RUN)) clamp_trip_run = TRIP_W'(WINDOW_RUN - 1);"
+   ],
+   "category": "boundary",
+   "description": "An over-range TRIP_RUN write saturates one cycle short of the run-window depth",
+   "reason": "Writing TRIP_RUN above the window reads back WINDOW_RUN-1 instead of WINDOW_RUN, while a write of exactly WINDOW_RUN is kept, so the saturated threshold is lower than the deepest legal one."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.398.AIM.331"
+ },
+ {
+  "proposal": {
+   "line": 413,
+   "before": [
+    "    else if (input_trip_ss>8'(WINDOW_SS)) clamp_trip_ss = TRIP_W'(WINDOW_SS);"
+   ],
+   "after": [
+    "    else if (input_trip_ss>8'(WINDOW_SS)) clamp_trip_ss = TRIP_W'(WINDOW_SS - 1);"
+   ],
+   "category": "boundary",
+   "description": "An over-range TRIP_SS write saturates one cycle short of the soft-start window depth",
+   "reason": "Writing TRIP_SS above the window reads back WINDOW_SS-1 instead of WINDOW_SS, changing the committed soft-start trip threshold."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.413.AIM.332"
+ },
+ {
+  "proposal": {
+   "line": 430,
+   "before": [
+    "    else if (input_max_strikes > 8'(MAX_STRIKES_DEFAULT)) clamp_max_strikes = STRIKE_W'(MAX_STRIKES_DEFAULT);"
+   ],
+   "after": [
+    "    else if (input_max_strikes > 8'(MAX_STRIKES_DEFAULT)) clamp_max_strikes = STRIKE_W'(MAX_STRIKES_DEFAULT - 1);"
+   ],
+   "category": "boundary",
+   "description": "An over-range MAX_STRIKES write saturates one below the default strike limit",
+   "reason": "A MAX_STRIKES write above the default reads back default-1, so the converter latches off one strike earlier than the allowed ceiling."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.430.AIM.333"
+ },
+ {
+  "proposal": {
+   "line": 457,
+   "before": [
+    "    if     (input_max_on > 8'(MAX_ON_COUNTS_DEFAULT)) clamp_max_on = ON_TIME_W'(MAX_ON_COUNTS_DEFAULT);"
+   ],
+   "after": [
+    "    if     (input_max_on > 8'(MAX_ON_COUNTS_DEFAULT)) clamp_max_on = ON_TIME_W'(MAX_ON_COUNTS_DEFAULT - 1);"
+   ],
+   "category": "boundary",
+   "description": "An over-range MAX_ON write saturates one count below the safe maximum duty ceiling",
+   "reason": "MAX_ON readback and the next ramp's duty ceiling are one count lower than the safe maximum after an over-range write."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.457.AIM.334"
+ },
+ {
+  "proposal": {
+   "line": 473,
+   "before": [
+    "    else if (input_cyc_step > 8'(CYCLES_PER_STEP_MAX))    clamp_cyc_step = CYC_STEP_W'(CYCLES_PER_STEP_MAX);"
+   ],
+   "after": [
+    "    else if (input_cyc_step > 8'(CYCLES_PER_STEP_MAX))    clamp_cyc_step = CYC_STEP_W'(CYCLES_PER_STEP_MAX - 1);"
+   ],
+   "category": "boundary",
+   "description": "An over-range CYC_PER_STEP write saturates one below the maximum ramp step length",
+   "reason": "After an over-range write the committed ramp step length and its readback are max-1, so the soft-start ramp is slightly faster than the clamp allows."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.473.AIM.335"
+ },
+ {
+  "proposal": {
+   "line": 490,
+   "before": [
+    "    else if (input_hiccup > 24'(HICCUP_BASE_MAX_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MAX_CLKS);"
+   ],
+   "after": [
+    "    else if (input_hiccup > 24'(HICCUP_BASE_MAX_CLKS)) clamp_hiccup = HICCUP_BASE_W'(HICCUP_BASE_MAX_CLKS - 1);"
+   ],
+   "category": "boundary",
+   "description": "An over-range hiccup base saturates one clock below the maximum cool-down",
+   "reason": "Writing HICCUP bytes above the maximum reads back max-1 clocks, so the hiccup cool-down is shortened by one clock after an over-range write."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.490.AIM.336"
+ },
+ {
+  "proposal": {
+   "line": 458,
+   "before": [
+    "    else if(input_max_on< 8'(MIN_ON_COUNTS))          clamp_max_on = ON_TIME_W'(MIN_ON_COUNTS);"
+   ],
+   "after": [
+    "    else if(input_max_on< 8'(MIN_ON_COUNTS))          clamp_max_on = ON_TIME_W'(MIN_ON_COUNTS + 1);"
+   ],
+   "category": "boundary",
+   "description": "A too-small MAX_ON write saturates one count above the minimum safe on-time",
+   "reason": "A MAX_ON write below the minimum reads back MIN_ON_COUNTS+1, while a write of exactly MIN_ON_COUNTS is kept, so the floor is inconsistent."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.458.AIM.337"
+ }
+]

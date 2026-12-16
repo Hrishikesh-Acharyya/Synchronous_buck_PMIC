@@ -1,0 +1,70 @@
+[
+ {
+  "proposal": {
+   "line": 427,
+   "before": [
+    "            rx_shift <= {rx_shift[5:0], sdio_in};"
+   ],
+   "after": [
+    "            rx_shift <= {sdio_in, rx_shift[6:1]};"
+   ],
+   "category": "protocol",
+   "description": "Receive staging register shifts toward the LSB, so bits are staged in the wrong order for rx_byte.",
+   "reason": "Every received byte (command address and direction, write data) is assembled with its bits scrambled, so the address, wdata and the rw decision seen at the ports are wrong for any frame."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.427.AIM.46"
+ },
+ {
+  "proposal": {
+   "line": 425,
+   "before": [
+    "        if (sck_rise) begin"
+   ],
+   "after": [
+    "        if (sck_rise || sck_fall) begin"
+   ],
+   "category": "protocol",
+   "description": "rx_shift also shifts on falling SCK edges, so MOSI is staged on both clock phases instead of only the rising one.",
+   "reason": "The staged byte contains duplicated or transitional bits, so addr, wdata and the command direction are wrong in every frame."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.425.AIM.47"
+ },
+ {
+  "proposal": {
+   "line": 580,
+   "before": [
+    "            else if (spi_state == S_READ) begin"
+   ],
+   "after": [
+    "            else if ((spi_state == S_READ) || (spi_state == S_DEAD)) begin"
+   ],
+   "category": "missing_case",
+   "description": "The MISO load/shift logic keeps running in the poisoned S_DEAD state as well as in S_READ.",
+   "reason": "After an SCK timeout in a read, if SCK resumes before CS rises, sdio_out keeps changing and reloads rdata, where it should stay frozen with MISO released."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.580.AIM.48"
+ },
+ {
+  "proposal": {
+   "line": 462,
+   "before": [
+    "            else if (spi_state == S_READ) begin"
+   ],
+   "after": [
+    "            else if ((spi_state == S_READ) || (spi_state == S_DEAD)) begin"
+   ],
+   "category": "missing_case",
+   "description": "Read auto-increment of addr also happens in the poisoned S_DEAD state.",
+   "reason": "After an SCK timeout, if SCK resumes before CS rises, addr keeps advancing on completed bytes, where a poisoned transaction should leave it alone. This is visible on addr at the reg_file port."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.462.AIM.49"
+ }
+]

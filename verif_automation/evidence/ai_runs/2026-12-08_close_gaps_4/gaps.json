@@ -1,0 +1,19 @@
+[
+ {
+  "group": 1,
+  "missing": "Real behavioural differences judged plausible, high confidence: a keyed transaction writing only the middle byte of hiccup_base or clean_run_target would not be seen as touching it. A directed test writing each middle byte alone, and a checker, are still to be written.",
+  "decision_run": 234,
+  "mutants": [
+   {
+    "id": "reg_file.743.AIM.503",
+    "operator": "AIM",
+    "description": "hiccup_any leaves out the middle byte (HICCUP_1), so a transaction that writes only HICCUP_1 is not seen as touching hiccup_base"
+   },
+   {
+    "id": "reg_file.745.AIM.504",
+    "operator": "AIM",
+    "description": "clean_any leaves out the middle byte (CLEAN_RUN_1), so a transaction that writes only CLEAN_RUN_1 is not seen as touching clean_run_target"
+   }
+  ]
+ }
+]

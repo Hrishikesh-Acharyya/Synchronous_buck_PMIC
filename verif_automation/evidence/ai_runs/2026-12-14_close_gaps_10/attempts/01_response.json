@@ -1,0 +1,30 @@
+{
+ "written_by": "Claude cloud session (Claude Code in Anthropic's cloud), acting as the close_gaps agent for batch C (batch 8 of the pmic_top closure): claude -p could not be run in that container. It was given the same prompt (attempts/01_prompt.txt) and the same agent/ folder, read no RTL and no mutant code, and - unlike claude -p - could run its own new tests on the real RTL before this gate.",
+ "structured_output": {
+  "groups": [
+   {
+    "group": 1,
+    "outcome": "stimulus_added",
+    "checks": [
+     "c_burst_time_bytes_from_first_byte_snapshot"
+    ],
+    "approach": "The timestamp ticks at a fixed clock of each 1 ms and the SPI frames are clock-exact, so reads started at a fixed offset into successive ticks have a known tick count; bisection over the offset finds lo and hi = lo + 1, where a TIME read's first data byte falls just before and on a tick. (a) Reads carrying the whole TIME bank that start at 0x18, 0x17, 0x15 and 0x12 (TIME's low byte the 1st, 2nd, 4th or 7th byte out) must give the same count as a TIME read at lo and at hi: a snapshot taken a clock after the first byte is loaded (369.AIM.225) gives the new count at lo. (b) The same reads started so the tick lands 50 clocks after their first data byte, before any later byte is shifted out, must give the old count while a TIME read right after gives the new one: a TIME byte taken from a snapshot released, retaken or advanced after the first byte (378.AIM.327, transfer counted a byte early) gives the new count.",
+    "stimulus_needed": ""
+   },
+   {
+    "group": 2,
+    "outcome": "stimulus_added",
+    "checks": [
+     "c_fault_flags_otp_uvlo_debounced",
+     "c_fault_flags_cp_is_live_comparator",
+     "c_status_pgood_same_clock_as_state"
+    ],
+    "approach": "FAULT_FLAGS (0x11: [0] UVLO, [1] OTP, [2] CP) read inside the 1 ms assert debounce (bit clear) and inside the 200 us release debounce (bit still set) kills the undebounced OTP and UVLO bits (390.AIM.22, 391.AIM.63); OTP and UVLO live together must read both bits (391.AIM.367); OTP released with UVLO live must read UVLO alone (sticky OTP cause, 390.AIM.227). With the modulator held high (on-time 255) and the overcurrent knob set, the valley comparator is high continuously while the modulator PWM is high and fault_arbiter never samples, so FAULT_FLAGS must read exactly CP: masked while PWM is high (389.AIM.198) or reporting the window trip (389.AIM.27) reads clear. Then an OTP stop is placed by bisection on the read's first data byte: the first read that shows debounced OTP (En already low) must still show CP from its synchroniser; a CP bit masked by En (389.AIM.104) reads clear. STATUS: bisection places a read on the OTP stop's S_RUN exit; with PGOOD qualified, the read on the exit must show S_OFF with power-good clear and the read a clock earlier S_RUN with it set; the registered pgood_LED copy (385.AIM.139) lags a clock and reads S_OFF with power-good set.",
+    "stimulus_needed": ""
+   }
+  ],
+  "edits_to_existing": [],
+  "pkg_request": "",
+  "note": "All four new tests pass on the real RTL (RANDOM_SEED=1, run alone through the scratch tree). The FAULT_FLAGS address and bit positions and the DUTY/STATUS layout were not in the agent's material; they were taken from reading the registers through the ports (a scratch probe test, not kept) and are hard-coded as _C_ constants. Possible RTL issue for the designer, not forced into a test: group 1's wording says every byte of a burst, at addresses outside the TIME bank too, comes from the snapshot taken at the first data byte, but on the real RTL a FAULT_FLAGS (and DUTY_COUNT) byte that is not the first byte of a burst is sampled live when that byte is loaded - its OTP-stop boundary moves exactly 400 clocks (one byte time) earlier per byte position. A test of that reading fails on the real design, so it is left out of the tests; details in the batch's suspected_rtl_bugs.md. If only the TIME bank is meant to be snapshotted, no RTL change is needed and the group's wording should say so."
+ }
+}

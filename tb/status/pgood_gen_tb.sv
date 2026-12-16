@@ -112,15 +112,18 @@ pgood_gen #(.PGOOD_DELAY_CYCLES(QUAL_CYCLES_TB)) dut (
     .pgood_comp(pgood_comp), .run_active(run_active), .PGOOD(PGOOD));
 
 
-/*
-Purpose:
----
-Free-running clock. Generates the clock and nothing else - a second
-initial block assigning any signal this one touches is a race.
-*/
 initial begin
+
+    /*
+    Purpose:
+    ---
+    Free-running clock. Generates the clock and nothing else - a second
+    initial block assigning any signal this one touches is a race.
+    */
+
     clk = 1'b0;
     forever #(CLK_PERIOD_NS/2.0) clk = ~clk;
+
 end
 
 /*
@@ -134,39 +137,58 @@ initial $timeformat(-9, 1, " ns", 10);
 
 
 
-/*
-Purpose:
----
-Record a VCD only when asked, since the trace costs more than the run on
-a short testbench. Enabled by +WAVES, which the Makefile passes for
-WAVES=1.
-*/
 initial begin
+
+    /*
+    Purpose:
+    ---
+    Record a VCD only when asked, since the trace costs more than the run on
+    a short testbench. Enabled by +WAVES, which the Makefile passes for
+    WAVES=1.
+    */
+
     if ($test$plusargs("WAVES")) begin
+
         $dumpfile({TB_NAME, ".vcd"});
         $dumpvars(0, pgood_gen_tb);
+
     end
+
 end
 
 
 
-// do_reset: asserts and releases reset with a genuine falling edge, so the
-//           DUT's async clear fires before any clock arrives. rst_n is
-//           driven high first for that reason even when already high.
 task automatic do_reset();
+
+    /*
+    Purpose:
+    ---
+    do_reset: asserts and releases reset with a genuine falling edge, so the
+    DUT's async clear fires before any clock arrives. rst_n is
+    driven high first for that reason even when already high.
+    */
+
     rst_n = 1'b1;
     #1;
     rst_n = 1'b0;
     repeat (RESET_CLKS) @(posedge clk);
+    #(DRIVE_OFFSET_NS);
     rst_n = 1'b1;
     repeat (RESET_CLKS) @(posedge clk);
+
 endtask
 
 
-// finish_run: single exit point for both the normal end and the watchdog,
-//             so a timeout reports a verdict instead of dying silently.
-//             Never $fatal - it exits before the tallies are printed.
 task automatic finish_run(input string reason);
+
+    /*
+    Purpose:
+    ---
+    finish_run: single exit point for both the normal end and the watchdog,
+    so a timeout reports a verdict instead of dying silently.
+    Never $fatal - it exits before the tallies are printed.
+    */
+
     bit passed;
     passed = (sva_pkg::sva_failures == 0) && (checks_failed == 0);
     $display("--------------------------------------------------");
@@ -178,11 +200,17 @@ task automatic finish_run(input string reason);
     $display("checks failed   : %s%0d%s",
              (checks_failed == 0) ? ANSI_GREEN : ANSI_RED,
              checks_failed, ANSI_RESET);
-    if (passed)
+    if (passed) begin
+
         $display("%s%s: PASS%s  (check cover hits before trusting this)",
                  ANSI_GREEN, TB_NAME, ANSI_RESET);
-    else
+
+    end
+    else begin
+
         $display("%s%s: FAIL%s", ANSI_RED, TB_NAME, ANSI_RESET);
+
+    end
     $display("--------------------------------------------------");
     // tally: one plain key=value line for the run scripts (run_tb.sh reads
     //        it for the summary card; the terminal filter hides it). Keep it
@@ -193,30 +221,85 @@ task automatic finish_run(input string reason);
     // Not $fatal - by this point the tallies are already printed.
     if (passed) $finish;
     else        $stop;
+
 endtask
 
 
-// drive_cycle: one pwm_sync switching cycle. The DUT counts falling edges, so
-//              the high and low widths are arbitrary - only the edge matters.
 task automatic drive_cycle();
+
+    /*
+    Purpose:
+    ---
+    drive_cycle: one pwm_sync switching cycle. The DUT counts falling edges, so
+    the high and low widths are arbitrary - only the edge matters.
+    */
+
     #(DRIVE_OFFSET_NS) pwm_sync = 1'b1;
     repeat (3) @(posedge clk);
     #(DRIVE_OFFSET_NS) pwm_sync = 1'b0;
     repeat (3) @(posedge clk);
+
 endtask
 
 
-/*
-Purpose:
----
-Bounds the run so a stalled testbench fails rather than hanging the
-simulator. Absolute delay, so it fires even if the clock stops. Counts as
-a failure so the verdict and the exit status both report it.
-*/
+task automatic drive_cycle_dip(input logic drop_comp, input logic drop_run);
+
+    /*
+    Purpose:
+    ---
+    drive_cycle_dip: one pwm_sync switching cycle whose falling edge lands on
+    the same clock as a drop of pgood_comp, of run_active, or of both. The
+    caller restores the dropped signal afterwards. Used to see that a dip on
+    the cycle boundary restarts the qualifying count rather than advancing it.
+    */
+
+    #(DRIVE_OFFSET_NS) pwm_sync = 1'b1;
+    repeat (3) @(posedge clk);
+    #(DRIVE_OFFSET_NS) pwm_sync = 1'b0;
+    if (drop_comp) pgood_comp = 1'b0;
+    if (drop_run)  run_active = 1'b0;
+    repeat (3) @(posedge clk);
+
+endtask
+
+
+task automatic do_reset_pwm_high();
+
+    /*
+    Purpose:
+    ---
+    do_reset_pwm_high: a reset applied while pwm_sync is high, released with
+    pwm_sync already low and both live conditions high. The first clock after
+    release then sees pwm_sync low: a stored previous pwm_sync that reset did
+    not clear reads as a cycle boundary there. The last statement consumes that
+    first edge so the next drive_cycle() starts after it.
+    */
+
+    rst_n = 1'b1;
+    #1;
+    rst_n = 1'b0;
+    repeat (RESET_CLKS) @(posedge clk);
+    #(DRIVE_OFFSET_NS) rst_n = 1'b1;
+    #1 pwm_sync = 1'b0;
+    @(posedge clk);
+
+endtask
+
+
 initial begin
+
+    /*
+    Purpose:
+    ---
+    Bounds the run so a stalled testbench fails rather than hanging the
+    simulator. Absolute delay, so it fires even if the clock stops. Counts as
+    a failure so the verdict and the exit status both report it.
+    */
+
     #(WATCHDOG_NS);
     checks_failed++;
     finish_run("WATCHDOG - did not complete");
+
 end
 
 
@@ -225,6 +308,14 @@ end
 // ============================================================
 
 initial begin
+
+    /*
+    Purpose:
+    ---
+    The test sequence: the directed groups below in order, then the verdict.
+    Each group's comment names the claims it exercises.
+    */
+
     $display("\n==== %s ====\n", TB_NAME);
 
     /*
@@ -337,7 +428,60 @@ initial begin
     #(DRIVE_OFFSET_NS) pgood_comp = 1'b1;
     repeat (QUAL_CYCLES_TB + 1) drive_cycle();
 
+    /*
+    Group 10: reset mid-qualification, with pwm_sync high.
+    ---
+    The counter is cleared by a one-clock dip, then run to QUAL_CYCLES_TB-2
+    with both live conditions high, and pwm_sync is left high for two clocks
+    so the stored previous pwm_sync is high. Reset is applied there and
+    released with pwm_sync low and the rail still good. Reset must clear the
+    counter and the stored pwm_sync: otherwise the count survives, or the
+    first clock after release reads a cycle boundary that never happened.
+    The full count is then run to time the rise from the restart.
+    */
+
+    #(DRIVE_OFFSET_NS) pgood_comp = 1'b0;
+    @(posedge clk);
+    #(DRIVE_OFFSET_NS) pgood_comp = 1'b1;
+    repeat (QUAL_CYCLES_TB - 2) drive_cycle();
+    #(DRIVE_OFFSET_NS) pwm_sync = 1'b1;
+    repeat (2) @(posedge clk);
+    do_reset_pwm_high();
+    repeat (QUAL_CYCLES_TB) drive_cycle();
+    repeat (2) @(posedge clk);
+
+    /*
+    Group 11: a rail dip or S_RUN exit on the clock of a cycle boundary.
+    ---
+    The count is run to QUAL_CYCLES_TB-3, then a cycle is driven whose falling
+    edge lands on the same clock as the comparator dropping. The count must
+    restart, not advance, so the following QUAL_CYCLES_TB-1 cycles must not
+    qualify the rail and one more must. The same is repeated with run_active
+    dropping on the boundary instead of the comparator.
+    */
+
+    #(DRIVE_OFFSET_NS) pgood_comp = 1'b0;
+    @(posedge clk);
+    #(DRIVE_OFFSET_NS) pgood_comp = 1'b1;
+    repeat (QUAL_CYCLES_TB - 3) drive_cycle();
+    drive_cycle_dip(1'b1, 1'b0);
+    #(DRIVE_OFFSET_NS) pgood_comp = 1'b1;
+    repeat (QUAL_CYCLES_TB - 1) drive_cycle();
+    drive_cycle();
+    repeat (2) @(posedge clk);
+
+    #(DRIVE_OFFSET_NS) pgood_comp = 1'b0;
+    @(posedge clk);
+    #(DRIVE_OFFSET_NS) pgood_comp = 1'b1;
+    repeat (QUAL_CYCLES_TB - 3) drive_cycle();
+    drive_cycle_dip(1'b0, 1'b1);
+    #(DRIVE_OFFSET_NS) run_active = 1'b1;
+    repeat (QUAL_CYCLES_TB - 1) drive_cycle();
+    drive_cycle();
+    repeat (2) @(posedge clk);
+
     finish_run("normal end");
+
 end
 
 endmodule

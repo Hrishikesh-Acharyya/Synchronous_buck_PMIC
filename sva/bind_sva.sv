@@ -76,7 +76,11 @@ bind hiccup_timer hiccup_timer_sva #(
 bind strike_counter strike_counter_sva #(
     .CLEAN_RUN_W(CLEAN_RUN_W),
     .STRIKE_W(STRIKE_W)
-) u_sva (.*);
+) u_sva (
+    .dut_clean_counter(clean_counter),
+    .dut_pwm_sync_d(pwm_sync_d),
+    .*
+);
 
 bind fault_cause fault_cause_sva u_sva (.*);
 
@@ -97,6 +101,9 @@ bind spi_slave spi_slave_sva #(
     .SCK_IDLE_TIMEOUT_CLKS(SCK_IDLE_TIMEOUT_CLKS)
 ) u_sva (
     .dut_spi_state(spi_state),
+    .dut_sck_d(sck_d),
+    .dut_cs_n_d(cs_n_d),
+    .dut_idle_counter(idle_counter),
     .*
 );
 
@@ -129,12 +136,4 @@ bind reg_file reg_file_sva #(
     .*
 );
 
-
-
-
-
-
-
-
-
-
+`default_nettype wire

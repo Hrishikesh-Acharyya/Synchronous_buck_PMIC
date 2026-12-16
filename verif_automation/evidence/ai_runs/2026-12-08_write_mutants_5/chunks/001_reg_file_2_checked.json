@@ -1,0 +1,51 @@
+[
+ {
+  "proposal": {
+   "line": 369,
+   "before": [
+    "    else if (txn_abort && !(&bus_err_count)) bus_err_count <= bus_err_count + 1'b1;"
+   ],
+   "after": [
+    "    else if ((txn_abort || integrity_OK) && !(&bus_err_count)) bus_err_count <= bus_err_count + 1'b1;"
+   ],
+   "category": "wrong_event",
+   "description": "bus_err_count counts every write transaction that ends (validated or aborted), not only failed ones",
+   "reason": "After one CRC-valid write (for example to SCRATCH), BUS_ERR_L/BUS_ERR_H at 0x1B/0x1C read 1 instead of 0, though no transaction failed."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.369.AIM.472"
+ },
+ {
+  "proposal": {
+   "line": 543,
+   "before": [
+    "                                       en_switch,        // [4]"
+   ],
+   "after": [
+    "                                       en_switch_rise,   // [4]"
+   ],
+   "category": "field",
+   "description": "STATUS bit 4 reports the one-clock enable-switch rising-edge pulse instead of the debounced switch level",
+   "reason": "With the physical enable switch held high, a STATUS read at 0x10 returns bit 4 = 0 instead of 1. It reads 1 only if the read happens on the exact clock of the rise."
+  },
+  "accepted": false,
+  "why": "make lint already catches it: make lint: UNUSEDSIGNAL"
+ },
+ {
+  "proposal": {
+   "line": 260,
+   "before": [
+    "  fault_reg_read_done = rd_byte_done && (addr == ADDR_FTIME_2);"
+   ],
+   "after": [
+    "  fault_reg_read_done = rd_first && (addr == ADDR_FTIME_2);"
+   ],
+   "category": "wrong_event",
+   "description": "The fault-record clear is taken on the first byte of a read transaction at 0x20 instead of when the 0x20 byte has been clocked out",
+   "reason": "A four-byte sweep from 0x1D to 0x20 no longer clears the fault record, so fault_reg_read_done never fires and the old cause stays logged. A read that starts at 0x20 clears it before the byte has been delivered."
+  },
+  "accepted": false,
+  "why": "make lint already catches it: make lint: UNUSEDSIGNAL"
+ }
+]

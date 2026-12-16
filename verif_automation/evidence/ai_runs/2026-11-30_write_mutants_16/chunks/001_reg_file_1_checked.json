@@ -1,0 +1,88 @@
+[
+ {
+  "proposal": {
+   "line": 413,
+   "before": [
+    "    else if (input_trip_ss>8'(WINDOW_SS)) clamp_trip_ss = TRIP_W'(WINDOW_SS);"
+   ],
+   "after": [
+    "    else if (input_trip_ss>8'(WINDOW_SS)) clamp_trip_ss = TRIP_W'(WINDOW_RUN);"
+   ],
+   "category": "boundary",
+   "description": "An over-range TRIP_SS saturates to the run-window depth (WINDOW_RUN) instead of the soft-start depth (WINDOW_SS)",
+   "reason": "Writing a TRIP_SS above WINDOW_SS reads back WINDOW_RUN instead of WINDOW_SS, and the soft-start overcurrent threshold is lower than allowed."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.413.AIM.74"
+ },
+ {
+  "proposal": {
+   "line": 398,
+   "before": [
+    "  else if (input_trip_run>8'(WINDOW_RUN)) clamp_trip_run = TRIP_W'(WINDOW_RUN);"
+   ],
+   "after": [
+    "  else if (input_trip_run>8'(WINDOW_SS))  clamp_trip_run = TRIP_W'(WINDOW_SS);"
+   ],
+   "category": "boundary",
+   "description": "The TRIP_RUN clamp uses the deeper soft-start window as its limit instead of the run window",
+   "reason": "A TRIP_RUN write above WINDOW_RUN is no longer saturated to WINDOW_RUN and can commit a threshold the run window never reaches. This silently disables run-mode overcurrent trip, and the TRIP_RUN readback shows it."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.398.AIM.75"
+ },
+ {
+  "proposal": {
+   "line": 742,
+   "before": [
+    "always_comb hiccup_all = &temp_dirty[6:4];"
+   ],
+   "after": [
+    "always_comb hiccup_all = &temp_dirty[6:5];"
+   ],
+   "category": "missing_case",
+   "description": "The hiccup_base completeness check ignores byte 0 (HICCUP_0), so only the upper two bytes need to be written",
+   "reason": "A transaction writing only HICCUP_1 and HICCUP_2 is accepted and commits a hiccup_base mixed with a stale low byte. The correct design rejects it and sets write_rejected."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.742.AIM.76"
+ },
+ {
+  "proposal": {
+   "line": 744,
+   "before": [
+    "always_comb clean_all  = &temp_dirty[10:8];"
+   ],
+   "after": [
+    "always_comb clean_all  = &temp_dirty[9:8];"
+   ],
+   "category": "missing_case",
+   "description": "The clean_run_target completeness check ignores the top byte (CLEAN_RUN_2), so only two of three bytes need to be written",
+   "reason": "A transaction writing only CLEAN_RUN_0 and CLEAN_RUN_1 is accepted and commits a value mixed with a stale top byte. The correct design rejects it and sets write_rejected."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.744.AIM.77"
+ },
+ {
+  "proposal": {
+   "line": 960,
+   "before": [
+    "            en_pending_val <= 1'b1;   // enable: no key needed, but still deferred",
+    "            disable_armed <= 0;"
+   ],
+   "after": [
+    "            en_pending_val <= 1'b1;   // enable: no key needed, but still deferred",
+    "            unlock_armed  <= 0;"
+   ],
+   "category": "other",
+   "description": "A CONTROL enable write drops the threshold unlock instead of the disable arming",
+   "reason": "After a WRITE_KEY and a CONTROL enable write in one transaction, later threshold writes in that transaction are rejected. The disable key stays armed, so a later CONTROL disable in the same transaction is honoured when it should not be."
+  },
+  "accepted": false,
+  "why": "the same edit as reg_file.960.SIB.1"
+ }
+]

@@ -1,0 +1,102 @@
+[
+ {
+  "proposal": {
+   "line": 507,
+   "before": [
+    "    else if (sck_rise) begin"
+   ],
+   "after": [
+    "    else if (sck_fall) begin"
+   ],
+   "category": "protocol",
+   "description": "CRC-8 accumulates the MOSI bit on the falling SCK edge instead of the rising edge",
+   "reason": "MOSI changes on falling edges, so the CRC sees the wrong bits (the pre-change value). A correct write frame then ends with crc != 0, so integrity_ok is not raised and txn_abort pulses instead."
+  },
+  "accepted": false,
+  "why": "the same edit as spi_slave.507.SIB.2"
+ },
+ {
+  "proposal": {
+   "line": 509,
+   "before": [
+    "        if (crc[7] ^ sdio_in) crc <= (crc << 1) ^ 8'h07;"
+   ],
+   "after": [
+    "        if (crc[7] ^ sdio_in) crc <= (crc << 1) ^ 8'h1D;"
+   ],
+   "category": "field",
+   "description": "CRC-8 feedback uses polynomial 0x1D (SAE J1850) instead of the documented 0x07",
+   "reason": "A write frame carrying a correct CRC-8/0x07 no longer divides to zero, so integrity_ok is not asserted and txn_abort pulses. Short frames with a CRC byte of 0x00 and data 0x00 still pass."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.509.AIM.19"
+ },
+ {
+  "proposal": {
+   "line": 423,
+   "before": [
+    "        if (wr_en) addr <= addr + 7'd1;"
+   ],
+   "after": [
+    "        if (byte_done && (spi_state == S_WRITE)) addr <= addr + 7'd1;"
+   ],
+   "category": "sequencing",
+   "description": "Write address auto-increment fires on each completed write byte instead of on the clock after the wr_en strobe",
+   "reason": "The first data byte (which produces no wr_en) already advances addr, and the increment now precedes the delayed byte's wr_en. Written data lands at the wrong register address on every write frame."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.423.AIM.20"
+ },
+ {
+  "proposal": {
+   "line": 285,
+   "before": [
+    "        S_TURN  : if (byte_done) spi_state_next = S_READ;"
+   ],
+   "after": [
+    "        S_TURN  : if (sck_fall && (bit_count == 3'd7)) spi_state_next = S_READ;"
+   ],
+   "category": "sequencing",
+   "description": "Turnaround ends on the last falling edge of the turnaround byte instead of its eighth rising edge",
+   "reason": "sdio_oe rises half an SCK period early, and the eighth turnaround rising edge is now treated as a read byte completion. This gives a spurious rd_byte_done pulse and an extra addr increment, so the first read data byte comes from the wrong address."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.285.AIM.21"
+ },
+ {
+  "proposal": {
+   "line": 265,
+   "before": [
+    "    else if (sck_timeout && (spi_state != S_IDLE)) begin"
+   ],
+   "after": [
+    "    else if (sck_timeout && (spi_state != S_IDLE) && (spi_state != S_TURN)) begin"
+   ],
+   "category": "missing_case",
+   "description": "SCK idle timeout does not poison a transaction stuck in the read turnaround byte",
+   "reason": "If the master stalls during the turnaround byte and then resumes, the slave carries on to S_READ and drives MISO (sdio_oe) instead of staying in S_DEAD with MISO low."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.265.AIM.22"
+ },
+ {
+  "proposal": {
+   "line": 774,
+   "before": [
+    "        if (cs_rise && !rw) begin"
+   ],
+   "after": [
+    "        if (cs_rise && (spi_state != S_READ)) begin"
+   ],
+   "category": "missing_case",
+   "description": "Write/read decision at cs_rise is taken from the FSM state being S_READ instead of the latched direction",
+   "reason": "A read that CS cuts off during the turnaround byte (rw=1, state S_TURN) or one that timed out (S_DEAD) is now judged as a write and pulses txn_abort. Reads are meant to give neither pulse."
+  },
+  "accepted": false,
+  "why": "make lint already catches it: make lint: UNUSEDSIGNAL"
+ }
+]

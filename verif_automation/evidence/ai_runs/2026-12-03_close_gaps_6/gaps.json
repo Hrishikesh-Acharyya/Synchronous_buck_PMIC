@@ -1,0 +1,41 @@
+[
+ {
+  "group": 1,
+  "missing": "reset values of pwm_sync_d, cycle_counter and SS_done untested: reset only at time zero, where a two-state simulator holds 0; needs a reset applied mid-run",
+  "decision_run": 17,
+  "mutants": [
+   {
+    "id": "soft_start.62.CSK.1",
+    "operator": "CSK",
+    "description": "if (!rst_n) -> if (1'b0): never taken"
+   },
+   {
+    "id": "soft_start.64.SDL.1",
+    "operator": "SDL",
+    "description": "delete 'pwm_sync_d <= 1'b0;'"
+   },
+   {
+    "id": "soft_start.115.SDL.1",
+    "operator": "SDL",
+    "description": "delete 'cycle_counter <= '0;'"
+   },
+   {
+    "id": "soft_start.117.SDL.1",
+    "operator": "SDL",
+    "description": "delete 'SS_done <= 1'b0;'"
+   }
+  ]
+ },
+ {
+  "group": 2,
+  "missing": "no test lowers cycles_per_step below the running count mid-ramp; the mutant then steps the ceiling every switching cycle until the counter wraps, a fast ramp and more inrush; needs a check that the ceiling never steps twice within one programmed window",
+  "decision_run": 20,
+  "mutants": [
+   {
+    "id": "soft_start.152.AIM.43",
+    "operator": "AIM",
+    "description": "The ceiling-step test copies the at-or-past (>=) form of the target test, while the step-window counter still wraps only on equality. A cycles_per_step lowered below the running count therefore steps the ceiling on every switching cycle until the counter wraps."
+   }
+  ]
+ }
+]

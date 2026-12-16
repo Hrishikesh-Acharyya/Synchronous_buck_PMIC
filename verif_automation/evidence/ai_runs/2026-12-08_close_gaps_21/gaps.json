@@ -1,0 +1,66 @@
+[
+ {
+  "group": 1,
+  "missing": "telemetry counters read only while running with nominal values: no read of DUTY_COUNT, PREV_PERIOD, FCOUNT_SS or FTIME in S_OFF, S_SS or S_HICCUP, after a latch or a host disable, and duty and period are not compared with the modulator's own pulse widths",
+  "decision_run": 46,
+  "mutants": [
+   {
+    "id": "pmic_top.421.AIM.261",
+    "operator": "AIM",
+    "description": "pwm_stats measures duty and period on the raw asynchronous Osc_in pin instead of the synchronised PWM"
+   },
+   {
+    "id": "pmic_top.421.AIM.339",
+    "operator": "AIM",
+    "description": "pwm_stats measures the modulator PWM only in S_SS and S_RUN, as if measurement only mattered while switching."
+   },
+   {
+    "id": "pmic_top.421.AIM.8",
+    "operator": "AIM",
+    "description": "pwm_stats measures the masked PWM_out instead of the synchronised modulator PWM"
+   },
+   {
+    "id": "pmic_top.421.AIM.93",
+    "operator": "AIM",
+    "description": "pwm_stats measures the inverted modulator PWM, so DUTY_COUNT reports the low-side (off) time of each cycle instead of the high-side on-time"
+   }
+  ]
+ },
+ {
+  "group": 2,
+  "missing": "fault log contents untested for: OTP and UVLO together, glitches shorter than the debounce, an overcurrent hiccup out of S_SS, a single CP excursion, and a switch off, switch press, aborted transaction or write to 0x1D that must not clear the record",
+  "decision_run": 47,
+  "mutants": [
+   {
+    "id": "pmic_top.428.AIM.358",
+    "operator": "AIM",
+    "description": "fault_cause is held in reset while the debounced enable switch is off, as if switching the board off ended the fault episode"
+   },
+   {
+    "id": "pmic_top.429.AIM.293",
+    "operator": "AIM",
+    "description": "fault_cause records over-temperature only when UVLO is not also asserted, as if UVLO outranked OTP in the fault log"
+   },
+   {
+    "id": "pmic_top.429.AIM.65",
+    "operator": "AIM",
+    "description": "fault_cause logs over-temperature from the undebounced synchronised OTP flag instead of the debounced copy the supervisor acts on"
+   },
+   {
+    "id": "pmic_top.430.AIM.366",
+    "operator": "AIM",
+    "description": "fault_cause records UVLO only when over-temperature is not also asserted, as if OTP outranked UVLO in the fault log"
+   },
+   {
+    "id": "pmic_top.430.AIM.49",
+    "operator": "AIM",
+    "description": "fault_cause logs the undebounced synchronised UVLO flag instead of the debounced copy the supervisor acts on"
+   },
+   {
+    "id": "pmic_top.431.AIM.74",
+    "operator": "AIM",
+    "description": "fault_cause infers OVP from the synchronised but undebounced SCR read-back instead of the debounced copy the supervisor and LEDs act on"
+   }
+  ]
+ }
+]

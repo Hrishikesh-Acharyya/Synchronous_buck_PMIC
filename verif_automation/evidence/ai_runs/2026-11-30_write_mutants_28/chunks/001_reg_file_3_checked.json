@@ -1,0 +1,75 @@
+[
+ {
+  "proposal": {
+   "line": 549,
+   "before": [
+    "    ADDR_STRIKE_LEVEL :  rdata   = 8'(strike_level);",
+    "    ADDR_DUTY_COUNT   :  rdata   = (duty_count);",
+    "    ADDR_PREV_PERIOD  :  rdata   = (prev_period);",
+    "    ADDR_FCOUNT_RUN   :  rdata   = 8'(fault_count_run);"
+   ],
+   "after": [
+    "    ADDR_STRIKE_LEVEL :  rdata   = 8'(fault_count_run);",
+    "    ADDR_DUTY_COUNT   :  rdata   = (duty_count);",
+    "    ADDR_PREV_PERIOD  :  rdata   = (prev_period);",
+    "    ADDR_FCOUNT_RUN   :  rdata   = 8'(strike_level);"
+   ],
+   "category": "field",
+   "description": "STRIKE_LEVEL and FCOUNT_RUN telemetry sources swapped at their addresses",
+   "reason": "A host reading 0x?? STRIKE_LEVEL gets the run-window fault counter and FCOUNT_RUN gets the live strike level, whenever the two values differ."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.549.AIM.203"
+ },
+ {
+  "proposal": {
+   "line": 638,
+   "before": [
+    "    temp_dirty <= 0;"
+   ],
+   "after": [
+    "    temp_dirty[7:0] <= '0;"
+   ],
+   "category": "reset_init",
+   "description": "The CLEAN_RUN dirty bits are not cleared at a transaction boundary, so a staged clean-run byte survives into later transactions",
+   "reason": "After a CLEAN_RUN write that was rejected or consumed, a later unrelated transaction sees clean_any set and can commit or reject using stale clean-run bytes, changing clean_run_target and write_rejected."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.638.AIM.204"
+ },
+ {
+  "proposal": {
+   "line": 924,
+   "before": [
+    "        if(&arm_timer) begin"
+   ],
+   "after": [
+    "        if(arm_timer[ARM_TIMEOUT_W-1]) begin"
+   ],
+   "category": "boundary",
+   "description": "The arm-expiry timeout fires when the timer's top bit sets (half the full count) instead of when it is all ones",
+   "reason": "An armed disable key or threshold unlock lapses in about half the intended time, so a transaction that arrives late in the allowed window finds the key gone and is rejected or ignored."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.924.AIM.205"
+ },
+ {
+  "proposal": {
+   "line": 854,
+   "before": [
+    "  else if (integrity_OK && |temp_dirty) begin"
+   ],
+   "after": [
+    "  else if (integrity_OK && |temp_dirty[7:0]) begin"
+   ],
+   "category": "missing_case",
+   "description": "The 'a threshold was written' test ignores the CLEAN_RUN dirty bits, so a CLEAN_RUN-only transaction is neither committed nor flagged",
+   "reason": "Writing only CLEAN_RUN_0..2 with the key armed leaves clean_run_target unchanged, and a rejected clean-run-only write never sets write_rejected."
+  },
+  "accepted": false,
+  "why": "the same edit as reg_file.854.AIM.26"
+ }
+]

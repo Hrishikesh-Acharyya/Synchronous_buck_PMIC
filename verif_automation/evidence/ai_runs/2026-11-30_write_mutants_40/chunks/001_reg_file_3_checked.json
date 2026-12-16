@@ -1,0 +1,53 @@
+[
+ {
+  "proposal": {
+   "line": 260,
+   "before": [
+    "  fault_reg_read_done = rd_byte_done && (addr == ADDR_FTIME_2);"
+   ],
+   "after": [
+    "  fault_reg_read_done = rd_byte_done && (addr == ADDR_FTIME_2) && !rd_first;"
+   ],
+   "category": "wrong_event",
+   "description": "The fault record is not cleared when 0x20 is the first byte of its read transaction, so a one-byte read of 0x20 alone no longer clears it",
+   "reason": "A host that begins a read transaction directly at 0x20 and reads just that byte must clear the record per the header. With the fault the record survives and fault_cause keeps the old episode instead of logging a new one."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.260.AIM.316"
+ },
+ {
+  "proposal": {
+   "line": 854,
+   "before": [
+    "  else if (integrity_OK && |temp_dirty) begin"
+   ],
+   "after": [
+    "  else if (integrity_OK && |temp_dirty && spi_enable) begin"
+   ],
+   "category": "other",
+   "description": "Staged threshold writes commit (or get flagged as rejected) only while the host has the converter enabled; with spi_enable low a validated threshold transaction is silently dropped",
+   "reason": "After a host disable through CONTROL, a CRC-valid threshold transaction with the unlock key would not change the threshold readbacks. write_rejected would also not be set or cleared for it."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.854.AIM.317"
+ },
+ {
+  "proposal": {
+   "line": 342,
+   "before": [
+    "    wd_expired = !spi_enable"
+   ],
+   "after": [
+    "    wd_expired = !spi_enable && !en_switch"
+   ],
+   "category": "missing_case",
+   "description": "The bus-silence watchdog cannot release the veto while the physical enable switch is high, though that is the situation it exists for",
+   "reason": "A host that disables the converter and then goes silent, with the board switch on, would never get the converter re-enabled. spi_enable stays low and wd_restored is never set after the timeout."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.342.AIM.318"
+ }
+]

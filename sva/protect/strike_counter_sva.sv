@@ -67,7 +67,11 @@ module strike_counter_sva
     input  wire logic [STRIKE_W-1:0]    max_strikes,
     input  wire logic [CLEAN_RUN_W-1:0] clean_run_target,
     input  wire logic [STRIKE_W-1:0]    strike_level,
-    input  wire logic                   latch_assert
+    input  wire logic                   latch_assert,
+    // DUT internals, for the reset-value checks: the clean-run streak count
+    // and the one-clock copy of pwm_sync
+    input  wire logic [CLEAN_RUN_W-1:0] dut_clean_counter,
+    input  wire logic                   dut_pwm_sync_d
 );
 
 // out_of_reset: low from an asynchronous reset until the first clock edge with
@@ -92,6 +96,7 @@ logic [CLEAN_RUN_W-1:0] clean_cycles;
 logic clean_run_due;
 
 always_ff @(posedge clk or negedge rst_n) begin
+
   /*
   Purpose:
   ---
@@ -99,6 +104,7 @@ always_ff @(posedge clk or negedge rst_n) begin
   asynchronously, so a reset pulse between two edges still disarms the
   two-edge claims at the second of them.
   */
+
   if (!rst_n) begin
 
     out_of_reset    <= 1'b0;
@@ -114,21 +120,26 @@ always_ff @(posedge clk or negedge rst_n) begin
     pwm_sync_q      <= pwm_sync;
 
   end
+
 end
 
 always_comb begin
+
   /*
   Purpose:
   ---
   One strike per hiccup, not per clock of it; one clean cycle per switching
   cycle, not per clock.
   */
+
   entry         = hiccup_active && !hiccup_active_q;
   fall          = pwm_sync_q && !pwm_sync;
   clean_run_due = (clean_cycles == clean_run_target);
+
 end
 
 always_ff @(posedge clk or negedge rst_n) begin
+
   /*
   Purpose:
   ---
@@ -136,6 +147,7 @@ always_ff @(posedge clk or negedge rst_n) begin
   with no window_trip, back to zero on either break, held once the target is
   reached.
   */
+
   if (!rst_n) begin
 
     clean_cycles <= '0;
@@ -153,6 +165,7 @@ always_ff @(posedge clk or negedge rst_n) begin
     clean_cycles <= clean_cycles + 1'b1;
 
   end
+
 end
 
 
@@ -539,6 +552,147 @@ c_reset_mid_streak: cover property (@(posedge clk) !rst_n && run_active && ($pas
 
 c_strikes_above_max: cover property (@(posedge clk) disable iff (!rst_n)
     entry && (strike_level >= max_strikes));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+// Gap closure: groups 1, 2, 3 of the strike_counter gap decisions
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 9 (gap group 1):
+         THE FIRST EDGE AFTER RESET STILL COUNTS AN ENTRY. When reset is
+         released with hiccup_active already high, the first edge sees a
+         hiccup entry (the delayed copy was cleared by reset), so the count
+         is 1 after it. A DUT whose hiccup_active delay flop was not cleared
+         by reset keeps the pre-reset high level, misses the entry and leaves
+         the count at 0. Needs a reset applied while hiccup_active is high.
+*/
+
+property p_entry_after_release;
+
+  @(posedge clk) disable iff (!rst_n)
+    (!out_of_reset && hiccup_active) |=> (out_of_reset -> (strike_level == STRIKE_W'(1)));
+
+endproperty
+
+a_entry_after_release: assert property (p_entry_after_release)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_entry_after_release: hiccup held through reset release, strike_level = %0d, expected 1",
+      strike_level));
+
+  end
+
+c_entry_after_release: cover property (@(posedge clk) disable iff (!rst_n)
+    !out_of_reset && hiccup_active);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 10 (gap group 2):
+         A CLEAN RUN DOES NOT UN-LATCH. On the edge a clean run completes with
+         strikes forgiven, latch_assert, if high, stays high: forgiveness
+         clears the count only, and reset alone clears the latch. Group 6
+         states the same hold in general; this one names the completion edge
+         and needs a clean run after the latch has tripped.
+*/
+
+property p_latch_survives_clean_run;
+
+  @(posedge clk) disable iff (!rst_n)
+    (latch_assert && run_active && clean_run_due) |=> (out_of_reset -> latch_assert);
+
+endproperty
+
+a_latch_survives_clean_run: assert property (p_latch_survives_clean_run)
+  else begin
+
+    sva_pkg::note_failure("a_latch_survives_clean_run: latch_assert fell when a clean run completed");
+
+  end
+
+c_latch_survives_clean_run: cover property (@(posedge clk) disable iff (!rst_n)
+    latch_assert && run_active && clean_run_due && (strike_level != '0));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 11 (gap group 3):
+         A TRIP ON THE COMPLETING CLOCK DOES NOT CANCEL THE FORGIVENESS. The
+         clean run had already reached its target when window_trip arrived on
+         that same clock, so the count still goes to zero after the edge. A
+         trip breaks a streak still in progress, not one already earned.
+*/
+
+property p_forgiven_despite_trip;
+
+  @(posedge clk) disable iff (!rst_n)
+    (run_active && window_trip && clean_run_due && !entry)
+      |=> (out_of_reset -> (strike_level == '0));
+
+endproperty
+
+a_forgiven_despite_trip: assert property (p_forgiven_despite_trip)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_forgiven_despite_trip: window_trip on the completing clock, strike_level still %0d",
+      strike_level));
+
+  end
+
+c_forgiven_despite_trip: cover property (@(posedge clk) disable iff (!rst_n)
+    run_active && window_trip && clean_run_due && !entry && (strike_level != '0));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+// Gap closure: group 1 of the strike_counter gap decisions (2026-12-03)
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 12 (gap group 1 of the
+         2026-12-03 decisions):
+         RESET CLEARS THE INTERNAL STATE. While rst_n is low the clean-run
+         streak count is zero and the one-clock copy of pwm_sync is low, so
+         the first clock after release neither sees a falling edge pwm_sync
+         never made nor resumes a streak from before the reset. A two-state
+         simulator holds 0 at time zero, so only a reset applied mid-run -
+         with the streak part-way and pwm_sync high - can show a flop that
+         reset fails to clear. Like group 1, no disable iff: reset is the
+         condition under test.
+
+         Two covers: any clock in reset (the antecedent), and the first clock
+         of a reset asserted after an edge that loaded pwm_sync high into the
+         copy - the case a reset value deleted from it shows in.
+*/
+
+property p_reset_clears_internals;
+
+  @(posedge clk)
+    !rst_n |-> (dut_clean_counter == '0) && !dut_pwm_sync_d;
+
+endproperty
+
+a_reset_clears_internals: assert property (p_reset_clears_internals)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_reset_clears_internals: in reset clean_counter = %0d, pwm_sync_d = %b",
+      dut_clean_counter, dut_pwm_sync_d));
+
+  end
+
+c_reset_clears_internals: cover property (@(posedge clk) !rst_n);
+
+c_reset_after_pwm_high: cover property (@(posedge clk)
+    !rst_n && $past(rst_n) && $past(pwm_sync));
 
 /*
 ////////////////////////////////////////////////////////////////////////////////

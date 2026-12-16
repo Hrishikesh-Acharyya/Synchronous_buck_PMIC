@@ -1,0 +1,14 @@
+[
+ {
+  "group": 1,
+  "missing": "JK chose a test: STATUS must show the debounced switch on the clock it changes, not one clock late",
+  "decision_run": 155,
+  "mutants": [
+   {
+    "id": "pmic_top.387.AIM.376",
+    "operator": "AIM",
+    "description": "STATUS's switch bit is taken from the edge detector's delayed copy instead of the debounced switch itself"
+   }
+  ]
+ }
+]

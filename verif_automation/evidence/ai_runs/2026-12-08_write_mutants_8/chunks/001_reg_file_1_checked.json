@@ -1,0 +1,53 @@
+[
+ {
+  "proposal": {
+   "line": 548,
+   "before": [
+    "    ADDR_FAULT_FLAGS  :  rdata   = {5'b0, cp_state, otp_state, uvlo_state};"
+   ],
+   "after": [
+    "    ADDR_FAULT_FLAGS  :  rdata   = {5'b0, cp_state, !otp_state, uvlo_state};"
+   ],
+   "category": "field",
+   "description": "FAULT_FLAGS bit 1 reports otp_state inverted, as if the over-temperature input were an active-low OT_N pin",
+   "reason": "A FAULT_FLAGS read returns bit 1 set when there is no over-temperature and clear during an OTP event, so the host sees the opposite of the thermal state."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.548.AIM.486"
+ },
+ {
+  "proposal": {
+   "line": 544,
+   "before": [
+    "                                       latch_state,      // [3]"
+   ],
+   "after": [
+    "                                       !latch_state,     // [3]"
+   ],
+   "category": "field",
+   "description": "STATUS bit 3 reports the SCR latch state inverted, as if latch_state were an active-low latch-ok signal",
+   "reason": "A STATUS read shows bit 3 set in normal operation and clear once the supervisor has latched off after too many strikes, so the host reads the latch backwards."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.544.AIM.487"
+ },
+ {
+  "proposal": {
+   "line": 540,
+   "before": [
+    "    ADDR_STATUS     : rdata = {write_rejected,           // [7]"
+   ],
+   "after": [
+    "    ADDR_STATUS     : rdata = {(write_rejected || threshold_reject), // [7]"
+   ],
+   "category": "field",
+   "description": "STATUS bit 7 ORs in the live threshold_reject verdict instead of reporting only the flag latched at the last threshold commit",
+   "reason": "Whenever no unlock key is armed (for example straight after reset, or after an accepted commit), threshold_reject is high, so STATUS bit 7 reads 1 even though no threshold write was rejected."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.540.AIM.488"
+ }
+]

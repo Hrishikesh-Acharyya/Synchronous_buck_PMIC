@@ -1,0 +1,41 @@
+[
+ {
+  "proposal": {
+   "line": 1006,
+   "before": [
+    "        wd_restored <= 1'b1;"
+   ],
+   "after": [
+    "        wd_restored <= !(en_pending && en_pending_val);"
+   ],
+   "category": "missing_case",
+   "description": "A watchdog release is not recorded in wd_restored when a host enable is already pending, as if the host had re-enabled it",
+   "reason": "If the bus-silence watchdog expires while a CONTROL enable is staged (long transaction), CONTROL bit 3 stays low instead of reporting that the watchdog released the veto."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.1006.AIM.355"
+ },
+ {
+  "proposal": {
+   "line": 958,
+   "before": [
+    "            en_pending     <= 1'b1;",
+    "            en_pending_val <= 1'b1;   // enable: no key needed, but still deferred",
+    "            disable_armed <= 0;"
+   ],
+   "after": [
+    "            en_pending     <= 1'b1;",
+    "            en_pending_val <= 1'b1;   // enable: no key needed, but still deferred",
+    "            disable_armed <= 0;",
+    "            wd_restored    <= 1'b0;"
+   ],
+   "category": "wrong_event",
+   "description": "wd_restored is cleared by a CONTROL enable write itself, before validation, instead of only by a committed host disable",
+   "reason": "After a watchdog release, a CONTROL enable write whose transaction then aborts on bad CRC (or is just seen in a later read) clears CONTROL bit 3, which should stay set until a committed host disable."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.960.AIM.356"
+ }
+]

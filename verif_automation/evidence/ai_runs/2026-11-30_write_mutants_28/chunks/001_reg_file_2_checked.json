@@ -1,0 +1,53 @@
+[
+ {
+  "proposal": {
+   "line": 866,
+   "before": [
+    "          write_rejected <= 1'b0;"
+   ],
+   "after": [
+    "          if (|temp_dirty[3:0]) write_rejected <= 1'b0;"
+   ],
+   "category": "missing_case",
+   "description": "write_rejected is cleared only by an accepted transaction that wrote a live threshold (TRIP/MAX), not by an accepted S_OFF-only write",
+   "reason": "After a rejection, a later accepted transaction that writes only hiccup_base, CYC_PER_STEP or clean_run_target leaves STATUS bit 7 set, though the header says any accepted commit clears it."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.866.AIM.200"
+ },
+ {
+  "proposal": {
+   "line": 985,
+   "before": [
+    "        if (scratch_pending) scratch_r  <= scratch_temp;"
+   ],
+   "after": [
+    "        if (scratch_pending && !(|temp_dirty && threshold_reject)) scratch_r  <= scratch_temp;"
+   ],
+   "category": "other",
+   "description": "A validated SCRATCH write is dropped when threshold writes in the same transaction are rejected, as if the rejection covered SCRATCH",
+   "reason": "With a SCRATCH write and a rejected threshold write (for example no unlock key) in one CRC-valid transaction, SCRATCH readback keeps its old value instead of the new one."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.985.AIM.201"
+ },
+ {
+  "proposal": {
+   "line": 956,
+   "before": [
+    "          if(wdata[0]) begin"
+   ],
+   "after": [
+    "          if(wdata[0] && !en_pending) begin"
+   ],
+   "category": "priority",
+   "description": "A CONTROL enable write is ignored as an enable request when a CONTROL change is already pending in the same transaction, so the first intent stands",
+   "reason": "Writing CONTROL twice in one transaction (an armed disable, then an enable) leaves the disable pending and the converter disabled at commit. The last write should win, so the enable should override it."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.956.AIM.202"
+ }
+]

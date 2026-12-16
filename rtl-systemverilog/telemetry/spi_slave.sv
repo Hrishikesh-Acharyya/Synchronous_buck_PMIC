@@ -75,89 +75,90 @@ module spi_slave
     output logic            txn_abort
 );
 
-    // sck_d / cs_n_d: delayed copies, one clk, for edge detection. sck is treated
-    //                 as ordinary data here.
-    logic sck_d, cs_n_d;
+// sck_d / cs_n_d: delayed copies, one clk, for edge detection. sck is treated
+//                 as ordinary data here.
+logic sck_d, cs_n_d;
 
-    // One-clock enable pulses derived from them.
-    logic sck_rise;   // master samples MISO here, so the slave shifts MOSI in here
-    logic sck_fall;   // slave changes MISO here, so it is stable across the rise
-    logic cs_fall;    // start of a transaction
-    logic cs_rise;    // end of a transaction - the only commit/discard decision point
-    // bit_count: bits received within the present byte, 0..7. Nonzero at cs_rise
-    //            means the master stopped mid-byte, which invalidates a write.
-    logic [2:0] bit_count;
+// One-clock enable pulses derived from them.
+logic sck_rise;   // master samples MISO here, so the slave shifts MOSI in here
+logic sck_fall;   // slave changes MISO here, so it is stable across the rise
+logic cs_fall;    // start of a transaction
+logic cs_rise;    // end of a transaction - the only commit/discard decision point
+// bit_count: bits received within the present byte, 0..7. Nonzero at cs_rise
+//            means the master stopped mid-byte, which invalidates a write.
+logic [2:0] bit_count;
 
-    // byte_count: bytes completed since cs_fall. Saturates rather than wrapping, so
-    //             a long transaction cannot roll it back under the length check.
-    //             Only the first few values are ever tested.
-    logic [3:0] byte_count;
+// byte_count: bytes completed since cs_fall. Saturates rather than wrapping, so
+//             a long transaction cannot roll it back under the length check.
+//             Only the first few values are ever tested.
+logic [3:0] byte_count;
 
-    // byte_done: one-clock pulse on the SCK rise that completes a byte
-    logic       byte_done;
-    // rx_byte: the byte completing on this rising edge. rx_shift holds the pre-edge
-    //          value, so the arriving bit must be appended here rather than read
-    //          from the register.
-    logic [7:0] rx_byte;
+// byte_done: one-clock pulse on the SCK rise that completes a byte
+logic       byte_done;
+// rx_byte: the byte completing on this rising edge. rx_shift holds the pre-edge
+//          value, so the arriving bit must be appended here rather than read
+//          from the register.
+logic [7:0] rx_byte;
 
-    // ==================================================================
-    // FSM states
-    // ==================================================================
-    // S_IDLE      : CS high, nothing happening
-    // S_CMD       : receiving the command byte
-    // S_WRITE     : receiving data bytes, then the CRC byte
-    // S_TURN      : read turnaround (dummy) byte; MISO held low
-    // S_READ      : shifting read data out
-    // S_DEAD      : transaction poisoned by an SCK timeout; wait for CS to rise,
-    //               commit nothing. An illegal length never reaches S_DEAD - it is
-    //               judged at cs_rise (BLOCK 9) and produces txn_abort.
+// ==================================================================
+// FSM states
+// ==================================================================
+// S_IDLE      : CS high, nothing happening
+// S_CMD       : receiving the command byte
+// S_WRITE     : receiving data bytes, then the CRC byte
+// S_TURN      : read turnaround (dummy) byte; MISO held low
+// S_READ      : shifting read data out
+// S_DEAD      : transaction poisoned by an SCK timeout; wait for CS to rise,
+//               commit nothing. An illegal length never reaches S_DEAD - it is
+//               judged at cs_rise (BLOCK 9) and produces txn_abort.
 
 
-    // Transaction states. Two bits would hold four, so three are needed for six.
-    typedef enum logic [2:0] {
+// Transaction states. Two bits would hold four, so three are needed for six.
+typedef enum logic [2:0] {
 
-      S_IDLE  = 3'b000,    // CS high, nothing happening
-      S_CMD   = 3'b001,    // receiving the command byte
-      S_WRITE = 3'b010,    // receiving data bytes, then the CRC byte
-      S_TURN  = 3'b011,    // read turnaround (dummy) byte; MISO held low
-      S_READ  = 3'b100,    // shifting read data out
-      S_DEAD  = 3'b101     // poisoned; wait for CS to rise, commit nothing
+  S_IDLE  = 3'b000,    // CS high, nothing happening
+  S_CMD   = 3'b001,    // receiving the command byte
+  S_WRITE = 3'b010,    // receiving data bytes, then the CRC byte
+  S_TURN  = 3'b011,    // read turnaround (dummy) byte; MISO held low
+  S_READ  = 3'b100,    // shifting read data out
+  S_DEAD  = 3'b101     // poisoned; wait for CS to rise, commit nothing
 
-    } spi_states_t;
+} spi_states_t;
 
-    spi_states_t spi_state,spi_state_next;
-     // rw: bit 7 of the command byte, 1 = read. Cleared on cs_fall, so a
-     //     transaction whose command byte never completes is a write - see
-     //     BLOCK 9 - and is never classified by the previous transaction.
-    logic rw;
-    // sck_timeout: one-clock pulse.
-    logic sck_timeout;
-    // rx_shift: receive staging register. Seven bits, not eight - rx_byte appends
-    //           the arriving bit to complete a byte, so an eighth bit here would
-    //           shift out unused.
-    logic [6:0] rx_shift;
-    // crc: running CRC-8 over every received bit. Polynomial 0x07, init 0x00, no
-    //      final XOR. The host must use the same parameters - a datasheet
-    //      requirement, since CRC-8 has no universal default.
-    logic [7:0] crc;
-    // held_data: one-byte delay line. A completed byte waits here until the NEXT
-    //            byte completes, which is the only moment it is known not to have
-    //            been the CRC.
-    logic [7:0] held_data;
-    // held_valid: the delay line holds a byte not yet released
-    logic       held_valid;
-    /* verilator lint_off UNUSEDSIGNAL */
-    // tx_shift: transmit shift register, MSB first. Bit 7 is written on load but
-    //           never read - sdio_out takes rdata[7] on the load and tx_shift[6] on
-    //           each shift, so the top bit is always one position ahead of what is
-    //           needed. Kept 8 bits so a load is a plain byte assignment.
-    logic [7:0] tx_shift;
-    /* verilator lint_on UNUSEDSIGNAL */
+spi_states_t spi_state,spi_state_next;
+ // rw: bit 7 of the command byte, 1 = read. Cleared on cs_fall, so a
+ //     transaction whose command byte never completes is a write - see
+ //     BLOCK 9 - and is never classified by the previous transaction.
+logic rw;
+// sck_timeout: one-clock pulse.
+logic sck_timeout;
+// rx_shift: receive staging register. Seven bits, not eight - rx_byte appends
+//           the arriving bit to complete a byte, so an eighth bit here would
+//           shift out unused.
+logic [6:0] rx_shift;
+// crc: running CRC-8 over every received bit. Polynomial 0x07, init 0x00, no
+//      final XOR. The host must use the same parameters - a datasheet
+//      requirement, since CRC-8 has no universal default.
+logic [7:0] crc;
+// held_data: one-byte delay line. A completed byte waits here until the NEXT
+//            byte completes, which is the only moment it is known not to have
+//            been the CRC.
+logic [7:0] held_data;
+// held_valid: the delay line holds a byte not yet released
+logic       held_valid;
+/* verilator lint_off UNUSEDSIGNAL */
+// tx_shift: transmit shift register, MSB first. Bit 7 is written on load but
+//           never read - sdio_out takes rdata[7] on the load and tx_shift[6] on
+//           each shift, so the top bit is always one position ahead of what is
+//           needed. Kept 8 bits so a load is a plain byte assignment.
+logic [7:0] tx_shift;
+/* verilator lint_on UNUSEDSIGNAL */
 
-    // ==================================================================
-    // BLOCK 1 - edge detection
-    // ==================================================================
-    always_ff @(posedge clk or negedge rst_n) begin
+// ==================================================================
+// BLOCK 1 - edge detection
+// ==================================================================
+always_ff @(posedge clk or negedge rst_n) begin
+
     /*
     Purpose:
     ---
@@ -167,7 +168,7 @@ module spi_slave
     */
 
     if(!rst_n) begin
-      
+  
       sck_d <= 0;
       cs_n_d <= 1;
 
@@ -179,9 +180,11 @@ module spi_slave
       cs_n_d <= cs_n;
 
     end
-    end
 
-    always_comb begin
+end
+
+always_comb begin
+
     /*
     Purpose:
     ---
@@ -193,13 +196,14 @@ module spi_slave
     cs_fall = cs_n_d & ~cs_n;
     cs_rise = ~cs_n_d & cs_n;
 
-    end
+end
 
 
-    // ==================================================================
-    // BLOCK 2 - transaction FSM
-    // ==================================================================
-    always_ff @(posedge clk or negedge rst_n) begin
+// ==================================================================
+// BLOCK 2 - transaction FSM
+// ==================================================================
+always_ff @(posedge clk or negedge rst_n) begin
+
     /*
     Purpose:
     ---
@@ -208,14 +212,20 @@ module spi_slave
     */
 
     if(!rst_n) begin
+
       spi_state <= S_IDLE;
+
     end
 
-    else
+    else begin
+
       spi_state <= spi_state_next;
+
     end
 
-    always_comb begin
+end
+
+always_comb begin
 
     /*
     Purpose:
@@ -241,11 +251,15 @@ module spi_slave
     spi_state_next = spi_state;
 
     if(cs_fall) begin
+
       spi_state_next = S_CMD;
+
     end
 
     else if (cs_rise) begin
+
       spi_state_next = S_IDLE;
+
     end
 
     else if (sck_timeout && (spi_state != S_IDLE)) begin
@@ -278,322 +292,368 @@ module spi_slave
 
     end
 
-    end
+end
 
 
-    // ==================================================================
-    // BLOCK 3 - bit and byte counters
-    // ==================================================================
+// ==================================================================
+// BLOCK 3 - bit and byte counters
+// ==================================================================
 
-    always_comb begin
-      /*
-    Purpose:
-    ---
-    Flag the rising edge that completes a byte. bit_count holds the PRE-edge value,
-    so the eighth bit of a byte arrives while bit_count reads 7.
-    */
+always_comb begin
 
-      byte_done = sck_rise & (bit_count == 3'd7);
+  /*
+Purpose:
+---
+Flag the rising edge that completes a byte. bit_count holds the PRE-edge value,
+so the eighth bit of a byte arrives while bit_count reads 7.
+*/
 
-    end
+  byte_done = sck_rise & (bit_count == 3'd7);
 
-    always_ff @ (posedge clk or negedge rst_n) begin
+end
 
-       /*
-    Purpose:
-    ---
-    Count bits within a byte and bytes within a transaction.
+always_ff @ (posedge clk or negedge rst_n) begin
 
-    cs_fall clears both, so a master that abandons a transaction and asserts CS again
-    starts from a clean count with no timeout needed. 
+   /*
+Purpose:
+---
+Count bits within a byte and bytes within a transaction.
 
-    bit_count wraps naturally at 8 because it is three bits wide - no comparison and
-    no reset term is needed on the count itself.
+cs_fall clears both, so a master that abandons a transaction and asserts CS again
+starts from a clean count with no timeout needed. 
 
-    byte_count saturates instead of wrapping. The length check at cs_rise only asks
-    whether at least three bytes arrived, so counting past the saturation point is
-    wasted, and a wrap could make a very long transaction look too short.
+bit_count wraps naturally at 8 because it is three bits wide - no comparison and
+no reset term is needed on the count itself.
 
-    Nothing here is gated on the FSM state: bits and bytes are counted identically
-    whether the transaction turns out to be a read or a write, and the FSM in BLOCK 2
-    is driven BY these counters rather than the other way round.
-    */
-      if(!rst_n) begin
+byte_count saturates instead of wrapping. The length check at cs_rise only asks
+whether at least three bytes arrived, so counting past the saturation point is
+wasted, and a wrap could make a very long transaction look too short.
 
-        bit_count <= 0;
-        byte_count <= 0;
+Nothing here is gated on the FSM state: bits and bytes are counted identically
+whether the transaction turns out to be a read or a write, and the FSM in BLOCK 2
+is driven BY these counters rather than the other way round.
+*/
 
-      end
+  if(!rst_n) begin
 
-      else if (cs_fall) begin
+    bit_count <= 0;
+    byte_count <= 0;
 
-        bit_count <= 0;
-        byte_count <= 0;
+  end
 
-      end
+  else if (cs_fall) begin
 
-      else if (sck_rise) begin
+    bit_count <= 0;
+    byte_count <= 0;
 
-        bit_count <= bit_count + 1;
-        
-        if(byte_done && !(&byte_count)) begin
+  end
 
-            byte_count <= byte_count + 1;
+  else if (sck_rise) begin
 
-        end
-
-      end
-
-    end
- 
-    // ==================================================================
-    // BLOCK 4 - receive shift, command capture and write delay line
-    // ==================================================================
-
+    bit_count <= bit_count + 1;
     
-    always_comb rx_byte = {rx_shift, sdio_in};
+    if(byte_done && !(&byte_count)) begin
 
-    always_ff @(posedge clk or negedge rst_n) begin
-    /*
-    Purpose:
-    ---
-    Shift MOSI in on each rising SCK edge, capture the command byte, and release data
-    bytes to reg_file one byte late.
-
-    Sampling on the RISING edge is Mode 0: the master changes MOSI on falling edges,
-    so by the rising edge the bit has had half a period to settle.
-
-    rx_shift is NOT cleared between bytes. Each byte pushes the previous one out and
-    only the eight most recent bits are ever read.
-
-    The DELAY LINE exists because a write frame carries no length field, so a
-    completed byte cannot be classified until the next one arrives. Each finished byte
-    goes into held_data, and the byte already held is released as wr_en only when the
-    FOLLOWING byte completes. At cs_rise whatever is still held is the CRC, and it is
-    discarded by doing nothing with it.
-
-    The command capture and the delay line share this block because both drive addr -
-    one loads it from the command byte, the other increments it per released byte.
-    Driving one variable from two always_ff blocks is illegal, and they are mutually
-    exclusive by state anyway.
-    */
-        if (!rst_n) begin
-            rx_shift   <= 7'h00;
-            rw         <= 1'b0;
-            addr       <= 7'h00;
-            held_data  <= 8'h00;
-            held_valid <= 1'b0;
-            wr_en      <= 1'b0;
-            wdata      <= 8'h00;
-        end
-        else begin
-
-            wr_en <= 1'b0;                      // one-clock pulse, default low
-
-            // Auto-increment on the clock AFTER the write strobe, so reg_file sees
-            // wr_en together with the address the byte belongs to. Incrementing on
-            // the same edge that raised wr_en put every write one address high.
-            if (wr_en) addr <= addr + 7'd1;
-
-            if (sck_rise) begin
-                rx_shift <= {rx_shift[5:0], sdio_in};
-            end
-
-            if (cs_fall) begin
-                held_valid <= 1'b0;             // nothing carries between transactions
-                rw         <= 1'b0;             // direction unknown until the command completes
-            end
-            else if (byte_done) begin
-
-                // ---- command byte: direction and starting address ----
-                if (spi_state == S_CMD) begin
-                    rw   <= rx_byte[7];
-                    addr <= rx_byte[6:0];
-                end
-
-                // ---- data byte: release the previous one, hold this one ----
-                else if (spi_state == S_WRITE) begin
-                    if (held_valid) begin
-                        wdata <= held_data;
-                        wr_en <= 1'b1;          // addr advances on the next clock
-                    end
-
-                    held_data  <= rx_byte;
-                    held_valid <= 1'b1;
-                end
-
-                else if (spi_state == S_READ) begin
-                    addr <= addr + 7'd1;
-                end
-
-            end
-
-        end
-    end
-
-    // ==================================================================
-    // BLOCK 6 - CRC-8
-    // ==================================================================
-    always_ff @(posedge clk or negedge rst_n) begin
-    /*
-    Purpose:
-    ---
-    Update a CRC-8 over every bit received while CS is low.
-
-    No byte awareness is needed, and none of the block is gated on the FSM state.
-    Running a CRC over a message followed by its own CRC leaves the register at zero,
-    so the check in BLOCK 9 is simply crc == 0. That property is why the CRC byte
-    does not have to be separated out here - it is just eight more bits.
-
-    The shift is the standard bitwise form: XOR the incoming bit with the MSB, shift
-    left, and XOR in the polynomial if that top bit was set. One XOR tree and eight
-    flops.
-
-    Reads also update the CRC. The result is simply ignored, because a read has
-    nothing to commit and the host is free to stop mid-byte.
-    */
-
-     if (!rst_n) begin
-            crc <= 8'h00;
-        end
-        else if (cs_fall) begin
-            crc <= 8'h00;          // init value, fresh for each transaction
-        end
-        else if (sck_rise) begin
-            if (crc[7] ^ sdio_in) crc <= (crc << 1) ^ 8'h07;
-            else                  crc <= (crc << 1);
-        end
+        byte_count <= byte_count + 1;
 
     end
 
+  end
 
-    // ==================================================================
-    // BLOCK 7 - transmit shift
-    // ==================================================================
-        always_ff @(posedge clk or negedge rst_n) begin
-    /*
-    Purpose:
-    ---
-    Load rdata into tx_shift and shift it out MSB first on FALLING SCK edges, so each
-    bit is stable across the rising edge where the master samples it - half a bit
-    period of setup, 500 ns at 1 MHz.
+end
+ 
+// ==================================================================
+// BLOCK 4 - receive shift, command capture and write delay line
+// ==================================================================
 
-    With CPHA = 0 there is no clock edge available
-    to launch the first bit of a byte: the first edge of the byte is a sampling edge,
-    not a shifting one. The first byte is therefore loaded on the LAST FALLING EDGE OF
-    THE TURNAROUND BYTE, before any of its own clocks arrive. Every byte after it is
-    loaded on the falling edge that follows its predecessor's eighth rising edge,
-    which exists and is free.
 
-    sdio_oe is asserted only in S_READ. During S_CMD, S_TURN, S_WRITE, S_DEAD and
-    S_IDLE MISO is held low, so nothing is sent while the master is still sending:
-    not during the command byte, not during the turnaround byte.
+/*
+Purpose:
+---
+The byte completing on this rising edge. rx_shift holds the pre-edge
+bits, so the arriving bit is appended here rather than read from the
+register.
+*/
+always_comb rx_byte = {rx_shift, sdio_in};
 
-    rd_first pulses on the load of the first read byte. reg_file uses it to snapshot
-    multi-byte values so a burst read cannot tear.
-    */
+always_ff @(posedge clk or negedge rst_n) begin
 
-        if (!rst_n) begin
-            tx_shift <= 8'h00;
-            sdio_out <= 1'b0;
-            sdio_oe  <= 1'b0;
-            
+/*
+Purpose:
+---
+Shift MOSI in on each rising SCK edge, capture the command byte, and release data
+bytes to reg_file one byte late.
+
+Sampling on the RISING edge is Mode 0: the master changes MOSI on falling edges,
+so by the rising edge the bit has had half a period to settle.
+
+rx_shift is NOT cleared between bytes. Each byte pushes the previous one out and
+only the eight most recent bits are ever read.
+
+The DELAY LINE exists because a write frame carries no length field, so a
+completed byte cannot be classified until the next one arrives. Each finished byte
+goes into held_data, and the byte already held is released as wr_en only when the
+FOLLOWING byte completes. At cs_rise whatever is still held is the CRC, and it is
+discarded by doing nothing with it.
+
+The command capture and the delay line share this block because both drive addr -
+one loads it from the command byte, the other increments it per released byte.
+Driving one variable from two always_ff blocks is illegal, and they are mutually
+exclusive by state anyway.
+*/
+
+    if (!rst_n) begin
+
+        rx_shift   <= 7'h00;
+        rw         <= 1'b0;
+        addr       <= 7'h00;
+        held_data  <= 8'h00;
+        held_valid <= 1'b0;
+        wr_en      <= 1'b0;
+        wdata      <= 8'h00;
+
+    end
+    else begin
+
+        wr_en <= 1'b0;                      // one-clock pulse, default low
+
+        // Auto-increment on the clock AFTER the write strobe, so reg_file sees
+        // wr_en together with the address the byte belongs to. Incrementing on
+        // the same edge that raised wr_en put every write one address high.
+        if (wr_en) addr <= addr + 7'd1;
+
+        if (sck_rise) begin
+
+            rx_shift <= {rx_shift[5:0], sdio_in};
+
         end
-        else begin
 
-            // ---- send exactly while spi_state is S_READ ----
-            // Registered from the NEXT state, so sdio_oe changes on the same
-            // edge as spi_state: MISO starts carrying data on the edge the slave
-            // enters S_READ and returns low on the edge it leaves - including
-            // the edge that sees CS rise - with no clock of overhang after the
-            // transaction ends. The first data bit is already on sdio_out at that
-            // edge, loaded on the last falling edge of the turnaround byte.
-            // The load below no longer sets it: a set in S_TURN was cleared on
-            // the next clock, because the state is still S_TURN until the
-            // eighth rising edge, and nothing set it again in S_READ - so no
-            // read ever sent its data.
-            sdio_oe <= (spi_state_next == S_READ);
+        if (cs_fall) begin
 
-            if (sck_fall) begin
+            held_valid <= 1'b0;             // nothing carries between transactions
+            rw         <= 1'b0;             // direction unknown until the command completes
 
-                // Last falling edge of the turnaround byte: load the FIRST read byte.
-                // MISO is not enabled here - it stays low for the whole turnaround
-                // byte; sdio_oe follows once the state reaches S_READ.
-                // bit_count is 7 here, the pre-edge value for the turnaround
-                // byte's eighth bit.
-                if ((spi_state == S_TURN) && (bit_count == 3'd7)) begin
+        end
+        else if (byte_done) begin
+
+            // ---- command byte: direction and starting address ----
+            if (spi_state == S_CMD) begin
+
+                rw   <= rx_byte[7];
+                addr <= rx_byte[6:0];
+
+            end
+
+            // ---- data byte: release the previous one, hold this one ----
+            else if (spi_state == S_WRITE) begin
+
+                if (held_valid) begin
+
+                    wdata <= held_data;
+                    wr_en <= 1'b1;          // addr advances on the next clock
+
+                end
+
+                held_data  <= rx_byte;
+                held_valid <= 1'b1;
+
+            end
+
+            else if (spi_state == S_READ) begin
+
+                addr <= addr + 7'd1;
+
+            end
+
+        end
+
+    end
+
+end
+
+// ==================================================================
+// BLOCK 6 - CRC-8
+// ==================================================================
+always_ff @(posedge clk or negedge rst_n) begin
+
+/*
+Purpose:
+---
+Update a CRC-8 over every bit received while CS is low.
+
+No byte awareness is needed, and none of the block is gated on the FSM state.
+Running a CRC over a message followed by its own CRC leaves the register at zero,
+so the check in BLOCK 9 is simply crc == 0. That property is why the CRC byte
+does not have to be separated out here - it is just eight more bits.
+
+The shift is the standard bitwise form: XOR the incoming bit with the MSB, shift
+left, and XOR in the polynomial if that top bit was set. One XOR tree and eight
+flops.
+
+Reads also update the CRC. The result is simply ignored, because a read has
+nothing to commit and the host is free to stop mid-byte.
+*/
+
+ if (!rst_n) begin
+
+        crc <= 8'h00;
+
+    end
+    else if (cs_fall) begin
+
+        crc <= 8'h00;          // init value, fresh for each transaction
+
+    end
+    else if (sck_rise) begin
+
+        if (crc[7] ^ sdio_in) crc <= (crc << 1) ^ 8'h07;
+        else                  crc <= (crc << 1);
+
+    end
+
+end
+
+
+// ==================================================================
+// BLOCK 7 - transmit shift
+// ==================================================================
+always_ff @(posedge clk or negedge rst_n) begin
+
+/*
+Purpose:
+---
+Load rdata into tx_shift and shift it out MSB first on FALLING SCK edges, so each
+bit is stable across the rising edge where the master samples it - half a bit
+period of setup, 500 ns at 1 MHz.
+
+With CPHA = 0 there is no clock edge available
+to launch the first bit of a byte: the first edge of the byte is a sampling edge,
+not a shifting one. The first byte is therefore loaded on the LAST FALLING EDGE OF
+THE TURNAROUND BYTE, before any of its own clocks arrive. Every byte after it is
+loaded on the falling edge that follows its predecessor's eighth rising edge,
+which exists and is free.
+
+sdio_oe is asserted only in S_READ. During S_CMD, S_TURN, S_WRITE, S_DEAD and
+S_IDLE MISO is held low, so nothing is sent while the master is still sending:
+not during the command byte, not during the turnaround byte.
+
+rd_first pulses on the load of the first read byte. reg_file uses it to snapshot
+multi-byte values so a burst read cannot tear.
+*/
+
+    if (!rst_n) begin
+
+        tx_shift <= 8'h00;
+        sdio_out <= 1'b0;
+        sdio_oe  <= 1'b0;
+        
+    end
+    else begin
+
+        // ---- send exactly while spi_state is S_READ ----
+        // Registered from the NEXT state, so sdio_oe changes on the same
+        // edge as spi_state: MISO starts carrying data on the edge the slave
+        // enters S_READ and returns low on the edge it leaves - including
+        // the edge that sees CS rise - with no clock of overhang after the
+        // transaction ends. The first data bit is already on sdio_out at that
+        // edge, loaded on the last falling edge of the turnaround byte.
+        // The load below no longer sets it: a set in S_TURN was cleared on
+        // the next clock, because the state is still S_TURN until the
+        // eighth rising edge, and nothing set it again in S_READ - so no
+        // read ever sent its data.
+        sdio_oe <= (spi_state_next == S_READ);
+
+        if (sck_fall) begin
+
+            // Last falling edge of the turnaround byte: load the FIRST read byte.
+            // MISO is not enabled here - it stays low for the whole turnaround
+            // byte; sdio_oe follows once the state reaches S_READ.
+            // bit_count is 7 here, the pre-edge value for the turnaround
+            // byte's eighth bit.
+            if ((spi_state == S_TURN) && (bit_count == 3'd7)) begin
+
+                tx_shift <= rdata;
+                sdio_out <= rdata[7];
+
+            end
+
+            else if (spi_state == S_READ) begin
+
+                // Byte boundary: the previous byte's eighth bit was sampled on
+                // the rising edge just passed, so addr has already advanced and
+                // rdata has settled. Load the next byte.
+                if (bit_count == 3'd0) begin
+
                     tx_shift <= rdata;
                     sdio_out <= rdata[7];
-                end
-
-                else if (spi_state == S_READ) begin
-
-                    // Byte boundary: the previous byte's eighth bit was sampled on
-                    // the rising edge just passed, so addr has already advanced and
-                    // rdata has settled. Load the next byte.
-                    if (bit_count == 3'd0) begin
-                        tx_shift <= rdata;
-                        sdio_out <= rdata[7];
-                    end
-
-                    // Within a byte: shift out the next bit.
-                    else begin
-                        tx_shift <= {tx_shift[6:0], 1'b0};
-                        sdio_out <= tx_shift[6];
-                    end
 
                 end
+
+                // Within a byte: shift out the next bit.
+                else begin
+
+                    tx_shift <= {tx_shift[6:0], 1'b0};
+                    sdio_out <= tx_shift[6];
+
+                end
+
             end
 
         end
-    end
-
-        always_comb begin
-    /*
-    Purpose:
-    ---
-    Flag the load of the first read byte, COMBINATIONALLY rather than as a
-    registered pulse.
-
-    reg_file uses this to snapshot the free-running millisecond counter. A
-    registered pulse arrives one clk after the load, so the first byte would be
-    served from the PREVIOUS transaction's snapshot while the rest came from this
-    one - stale by however long it had been since the last read. Asserting on the
-    same edge as the load lets reg_file present the live value for that byte and
-    the frozen copy for the rest, which are then the same value.
-    */
-
-        rd_first = sck_fall && (spi_state == S_TURN) && (bit_count == 3'd7);
 
     end
 
-        always_comb begin
-    /*
-    Purpose:
-    ---
-    Flag the completion of each READ data byte: its eighth rising SCK edge, which
-    is where the master samples the last bit. addr still names the byte that has
-    just gone out on this clock and advances on the edge that ends it, so a
-    consumer can tell exactly which address the host has finished reading.
+end
 
-    This is the only event that means "the host has read this byte". An address
-    change alone does not: addr also moves when a command byte loads it and when a
-    write releases a data byte, and reg_file must not mistake either for a read.
-    */
+always_comb begin
 
-        rd_byte_done = byte_done && (spi_state == S_READ);
+/*
+Purpose:
+---
+Flag the load of the first read byte, COMBINATIONALLY rather than as a
+registered pulse.
 
-    end
+reg_file uses this to snapshot the free-running millisecond counter. A
+registered pulse arrives one clk after the load, so the first byte would be
+served from the PREVIOUS transaction's snapshot while the rest came from this
+one - stale by however long it had been since the last read. Asserting on the
+same edge as the load lets reg_file present the live value for that byte and
+the frozen copy for the rest, which are then the same value.
+*/
 
-    // ==================================================================
-    // BLOCK 8 - SCK idle timeout
-    // ==================================================================
+    rd_first = sck_fall && (spi_state == S_TURN) && (bit_count == 3'd7);
 
-    // idle_counter: clocks since the last SCK edge, while CS is low. Sized for the
-    //               full timeout so it cannot wrap and re-arm.
-    logic [$clog2(SCK_IDLE_TIMEOUT_CLKS+1)-1:0] idle_counter;
+end
 
-    always_ff @(posedge clk or negedge rst_n) begin
+always_comb begin
+
+/*
+Purpose:
+---
+Flag the completion of each READ data byte: its eighth rising SCK edge, which
+is where the master samples the last bit. addr still names the byte that has
+just gone out on this clock and advances on the edge that ends it, so a
+consumer can tell exactly which address the host has finished reading.
+
+This is the only event that means "the host has read this byte". An address
+change alone does not: addr also moves when a command byte loads it and when a
+write releases a data byte, and reg_file must not mistake either for a read.
+*/
+
+    rd_byte_done = byte_done && (spi_state == S_READ);
+
+end
+
+// ==================================================================
+// BLOCK 8 - SCK idle timeout
+// ==================================================================
+
+// idle_counter: clocks since the last SCK edge, while CS is low. Sized for the
+//               full timeout so it cannot wrap and re-arm.
+logic [$clog2(SCK_IDLE_TIMEOUT_CLKS+1)-1:0] idle_counter;
+
+always_ff @(posedge clk or negedge rst_n) begin
+
     /*
     Purpose:
     ---
@@ -641,25 +701,28 @@ module spi_slave
       end
 
        else if (idle_counter == SCK_IDLE_TIMEOUT_CLKS[$bits(idle_counter)-1:0]) begin
+
                 sck_timeout  <= 1'b1;
                 idle_counter <= '0;
 
        end
 
        else begin
-        
+    
         idle_counter <= idle_counter + 1;
 
        end  
 
     end
-    end
+
+end
 
 
-    // ==================================================================
-    // BLOCK 9 - transaction end
-    // ==================================================================
-    always_ff @(posedge clk or negedge rst_n) begin
+// ==================================================================
+// BLOCK 9 - transaction end
+// ==================================================================
+always_ff @(posedge clk or negedge rst_n) begin
+
      /*
     Purpose:
     ---
@@ -709,18 +772,26 @@ module spi_slave
       txn_abort        <= 1'b0;
 
         if (cs_rise && !rw) begin
+
                 if ((spi_state != S_DEAD) &&
                     (bit_count == 3'd0)   &&
                     (byte_count >= 4'd3)  &&
-                    (crc == 8'h00))
-                    integrity_ok <= 1'b1;
-                else
+                    (crc == 8'h00)) begin
+
+                        integrity_ok <= 1'b1;
+
+                end
+                else begin
+
                     txn_abort        <= 1'b1;
-      
+
+                end
+  
       end
 
     end
-    end
+
+end
 
 
 endmodule

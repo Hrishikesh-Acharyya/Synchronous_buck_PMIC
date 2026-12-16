@@ -1,0 +1,38 @@
+[
+ {
+  "proposal": {
+   "line": 442,
+   "before": [
+    "                rw   <= rx_byte[7];",
+    "                addr <= rx_byte[6:0];"
+   ],
+   "after": [
+    "                rw   <= rx_byte[7];",
+    "                if (!rx_byte[7]) addr <= rx_byte[6:0];"
+   ],
+   "category": "missing_case",
+   "description": "The command byte's starting address is loaded only for write commands, so a read command leaves addr at its previous value",
+   "reason": "A read frame starts at the stale address left by the previous transaction instead of the address in the command byte. rdata and rd_first/rd_byte_done are tied to the wrong register for every read."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.443.AIM.50"
+ },
+ {
+  "proposal": {
+   "line": 697,
+   "before": [
+    "      else if (sck_rise || sck_fall) begin"
+   ],
+   "after": [
+    "      else if (sck || sck_fall) begin"
+   ],
+   "category": "wrong_event",
+   "description": "The SCK idle timeout is re-armed by SCK being high rather than by an SCK edge",
+   "reason": "A master that dies with SCK held high and CS low never times out, so the transaction is not poisoned. A write is then not aborted and a read keeps sdio_oe asserted indefinitely."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "spi_slave.697.AIM.51"
+ }
+]

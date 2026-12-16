@@ -1,0 +1,140 @@
+[
+ {
+  "proposal": {
+   "line": 697,
+   "before": [
+    "          temp_cyc_step <= wdata;",
+    "          temp_dirty[7] <= 1'b1;",
+    "",
+    "        end",
+    "",
+    "        ADDR_CLEAN_RUN_0: begin",
+    "",
+    "          temp_clean_0 <= wdata;"
+   ],
+   "after": [
+    "          temp_clean_0 <= wdata;",
+    "          temp_dirty[7] <= 1'b1;",
+    "",
+    "        end",
+    "",
+    "        ADDR_CLEAN_RUN_0: begin",
+    "",
+    "          temp_cyc_step <= wdata;"
+   ],
+   "category": "field",
+   "description": "CYC_PER_STEP and CLEAN_RUN_0 writes are staged into each other's temp register while their dirty bits stay put",
+   "reason": "A CYC_PER_STEP write lands in the clean-run low byte and a CLEAN_RUN_0 write in the ramp step temp, so the committed cycles_per_step and clean_run_target low byte read back swapped values after an accepted transaction."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.697.AIM.299"
+ },
+ {
+  "proposal": {
+   "line": 655,
+   "before": [
+    "          temp_trip_ss <= wdata;",
+    "",
+    "        end",
+    "",
+    "        ADDR_MAX_STRIKES: begin",
+    "",
+    "          temp_max_strk <= wdata;"
+   ],
+   "after": [
+    "          temp_max_strk <= wdata;",
+    "",
+    "        end",
+    "",
+    "        ADDR_MAX_STRIKES: begin",
+    "",
+    "          temp_trip_ss <= wdata;"
+   ],
+   "category": "field",
+   "description": "TRIP_SS and MAX_STRIKES writes are staged into each other's temp register (non-adjacent pair) while their dirty bits stay put",
+   "reason": "After an unlocked write of TRIP_SS and/or MAX_STRIKES, the committed trip_ss and max_strikes hold each other's clamped value, visible on readback and in strike/threshold behaviour."
+  },
+  "accepted": false,
+  "why": "the lines it replaces are not in the file"
+ },
+ {
+  "proposal": {
+   "line": 656,
+   "before": [
+    "          temp_dirty[1] <= 1'b1;",
+    "",
+    "        end",
+    "",
+    "        ADDR_MAX_STRIKES: begin",
+    "",
+    "          temp_max_strk <= wdata;",
+    "          temp_dirty[2] <= 1'b1;"
+   ],
+   "after": [
+    "          temp_dirty[2] <= 1'b1;",
+    "",
+    "        end",
+    "",
+    "        ADDR_MAX_STRIKES: begin",
+    "",
+    "          temp_max_strk <= wdata;",
+    "          temp_dirty[1] <= 1'b1;"
+   ],
+   "category": "wrong_event",
+   "description": "TRIP_SS write sets the MAX_STRIKES dirty bit and a MAX_STRIKES write sets the TRIP_SS dirty bit, while values go to the right temp registers",
+   "reason": "Writing only TRIP_SS commits max_strikes from a stale temp and leaves trip_ss unchanged (and vice versa); readback of the two thresholds shows the wrong register updated."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.656.AIM.300"
+ },
+ {
+  "proposal": {
+   "line": 691,
+   "before": [
+    "          temp_dirty[6] <= 1'b1;",
+    "",
+    "        end",
+    "",
+    "        ADDR_CYC_PER_STEP: begin",
+    "",
+    "          temp_cyc_step <= wdata;",
+    "          temp_dirty[7] <= 1'b1;"
+   ],
+   "after": [
+    "          temp_dirty[7] <= 1'b1;",
+    "",
+    "        end",
+    "",
+    "        ADDR_CYC_PER_STEP: begin",
+    "",
+    "          temp_cyc_step <= wdata;",
+    "          temp_dirty[6] <= 1'b1;"
+   ],
+   "category": "field",
+   "description": "HICCUP_2 and CYC_PER_STEP writes set each other's dirty bit, so hiccup_base never looks fully written",
+   "reason": "A full three-byte hiccup_base write now has dirty bits 4,5,7 set, so hiccup_all is false and the transaction is rejected as partial (write_rejected set); a lone CYC_PER_STEP write is seen as a partial hiccup write and rejected."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.691.AIM.301"
+ },
+ {
+  "proposal": {
+   "line": 952,
+   "before": [
+    "        ADDR_WRITE_KEY : unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID);"
+   ],
+   "after": [
+    "        ADDR_WRITE_KEY : unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID) && !en_pending;"
+   ],
+   "category": "priority",
+   "description": "The threshold unlock key cannot be armed once a CONTROL enable/disable change is already pending in the same transaction",
+   "reason": "A frame that writes CONTROL before WRITE_KEY (addresses are not forced to increment past the key) leaves the bank locked, so its threshold writes are rejected and write_rejected is set."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.952.AIM.302"
+ }
+]

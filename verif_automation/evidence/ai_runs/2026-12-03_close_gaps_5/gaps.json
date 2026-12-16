@@ -1,0 +1,36 @@
+[
+ {
+  "group": 1,
+  "missing": "counter reset value untested: reset only at time zero, where a two-state simulator holds 0; and the first qualification after reset is not timed to the clock",
+  "decision_run": 10,
+  "mutants": [
+   {
+    "id": "input_debounce.124.CSK.1",
+    "operator": "CSK",
+    "description": "if (!rst_n) -> if (1'b0): never taken"
+   },
+   {
+    "id": "input_debounce.126.SDL.1",
+    "operator": "SDL",
+    "description": "delete 'disagree_counter <= 0;'"
+   },
+   {
+    "id": "input_debounce.126.CST.1",
+    "operator": "CST",
+    "description": "0 -> 1"
+   }
+  ]
+ },
+ {
+  "group": 2,
+  "missing": "a reversal on the clock after a flip may qualify one clock early: the checker starts its hold count at 1 on the flip, so its lower bound is one clock loose in that case",
+  "decision_run": 11,
+  "mutants": [
+   {
+    "id": "input_debounce.139.CST.1",
+    "operator": "CST",
+    "description": "0 -> 1"
+   }
+  ]
+ }
+]

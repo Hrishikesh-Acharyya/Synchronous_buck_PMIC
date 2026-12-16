@@ -1,0 +1,73 @@
+[
+ {
+  "proposal": {
+   "line": 920,
+   "before": [
+    "      if(disable_armed || unlock_armed) begin"
+   ],
+   "after": [
+    "      if(disable_armed) begin"
+   ],
+   "category": "missing_case",
+   "description": "The arm-expiry timer runs only for an armed host disable, so an armed threshold unlock never times out",
+   "reason": "After a WRITE_KEY write with no following transaction the unlock should lapse when the shared timer saturates, which clears WRITE_KEY readback bit 0 and rejects later threshold commits. With the fault it stays armed indefinitely."
+  },
+  "accepted": false,
+  "why": "the same edit as reg_file.920.CTD.2"
+ },
+ {
+  "proposal": {
+   "line": 985,
+   "before": [
+    "        if (en_pending)      spi_enable <= en_pending_val;",
+    "        if (scratch_pending) scratch_r  <= scratch_temp;"
+   ],
+   "after": [
+    "        if (en_pending)      spi_enable <= en_pending_val;",
+    "        if (scratch_pending || en_pending) scratch_r  <= scratch_temp;"
+   ],
+   "category": "wrong_event",
+   "description": "A validated CONTROL change also commits scratch_temp into SCRATCH even when no SCRATCH write is pending",
+   "reason": "If a SCRATCH write was aborted (bad CRC) and a later valid transaction writes only CONTROL, SCRATCH readback takes the stale aborted value instead of keeping the old committed one."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.985.AIM.160"
+ },
+ {
+  "proposal": {
+   "line": 342,
+   "before": [
+    "    wd_expired = !spi_enable",
+    "               && ((timestamp_ms - wd_mark) >= TIMESTAMP_W'(WD_TIMEOUT_MS));"
+   ],
+   "after": [
+    "    wd_expired = !spi_enable && !integrity_OK",
+    "               && ((timestamp_ms - wd_mark) >= TIMESTAMP_W'(WD_TIMEOUT_MS));"
+   ],
+   "category": "sequencing",
+   "description": "The watchdog expiry is suppressed on the clock a CRC-valid write completes",
+   "reason": "If a validated write ends on the exact clock the timeout is reached, the veto stays held and wd_restored is not set at that moment, while the correct design releases the veto and sets wd_restored on that clock."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.342.AIM.161"
+ },
+ {
+  "proposal": {
+   "line": 991,
+   "before": [
+    "        unlock_armed   <= 1'b0;"
+   ],
+   "after": [
+    "        if (txn_abort || !(|temp_dirty) || !threshold_reject) unlock_armed <= 1'b0;"
+   ],
+   "category": "wrong_event",
+   "description": "The threshold unlock key survives a transaction whose threshold writes were rejected, and is consumed only by accepted or non-threshold transactions",
+   "reason": "After a rejected threshold write (e.g. a partial multi-byte write) WRITE_KEY readback still shows armed and a retry without rewriting the key would be accepted, whereas the key should be consumed by every validated transaction."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.991.AIM.162"
+ }
+]

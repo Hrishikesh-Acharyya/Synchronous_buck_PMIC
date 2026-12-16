@@ -132,15 +132,18 @@ soft_start dut_pkg (
     .max_on_counts(max_on_counts_pkg), .SS_done(SS_done_pkg));
 
 
-/*
-Purpose:
----
-Free-running clock. Generates the clock and nothing else - a second
-initial block assigning any signal this one touches is a race.
-*/
 initial begin
+
+    /*
+    Purpose:
+    ---
+    Free-running clock. Generates the clock and nothing else - a second
+    initial block assigning any signal this one touches is a race.
+    */
+
     clk = 1'b0;
     forever #(CLK_PERIOD_NS/2.0) clk = ~clk;
+
 end
 
 /*
@@ -154,49 +157,77 @@ initial $timeformat(-9, 1, " ns", 10);
 
 
 
-/*
-Purpose:
----
-Record a VCD only when asked, since the trace costs more than the run on
-a short testbench. Enabled by +WAVES, which the Makefile passes for
-WAVES=1.
-*/
 initial begin
+
+    /*
+    Purpose:
+    ---
+    Record a VCD only when asked, since the trace costs more than the run on
+    a short testbench. Enabled by +WAVES, which the Makefile passes for
+    WAVES=1.
+    */
+
     if ($test$plusargs("WAVES")) begin
+
         $dumpfile({TB_NAME, ".vcd"});
         $dumpvars(0, soft_start_tb);
+
     end
+
 end
 
 
-// check: procedural comparison, for claims no clocked property can see -
-//        here, the ramp length, whose expected value is computed.
 task automatic check(input bit condition, input string label);
+
+    /*
+    Purpose:
+    ---
+    check: procedural comparison, for claims no clocked property can see -
+    here, the ramp length, whose expected value is computed.
+    */
+
     checks_run++;
     if (!condition) begin
+
         checks_failed++;
         $display("[%0t] CHECK FAIL: %s", $time, label);
+
     end
+
 endtask
 
 
-// do_reset: asserts and releases reset with a genuine falling edge, so the
-//           DUT's async clear fires before any clock arrives. rst_n is
-//           driven high first for that reason even when already high.
 task automatic do_reset();
+
+    /*
+    Purpose:
+    ---
+    do_reset: asserts and releases reset with a genuine falling edge, so the
+    DUT's async clear fires before any clock arrives. rst_n is
+    driven high first for that reason even when already high.
+    */
+
     rst_n = 1'b1;
     #1;
     rst_n = 1'b0;
     repeat (RESET_CLKS) @(posedge clk);
+    #(DRIVE_OFFSET_NS);
     rst_n = 1'b1;
     repeat (RESET_CLKS) @(posedge clk);
+
 endtask
 
 
-// finish_run: single exit point for both the normal end and the watchdog,
-//             so a timeout reports a verdict instead of dying silently.
-//             Never $fatal - it exits before the tallies are printed.
 task automatic finish_run(input string reason);
+
+    /*
+    Purpose:
+    ---
+    finish_run: single exit point for both the normal end and the watchdog,
+    so a timeout reports a verdict instead of dying silently.
+    Never $fatal - it exits before the tallies are printed.
+    */
+
     bit passed;
     passed = (sva_pkg::sva_failures == 0) && (checks_failed == 0);
     $display("--------------------------------------------------");
@@ -208,11 +239,17 @@ task automatic finish_run(input string reason);
     $display("checks failed   : %s%0d%s",
              (checks_failed == 0) ? ANSI_GREEN : ANSI_RED,
              checks_failed, ANSI_RESET);
-    if (passed)
+    if (passed) begin
+
         $display("%s%s: PASS%s  (check cover hits before trusting this)",
                  ANSI_GREEN, TB_NAME, ANSI_RESET);
-    else
+
+    end
+    else begin
+
         $display("%s%s: FAIL%s", ANSI_RED, TB_NAME, ANSI_RESET);
+
+    end
     $display("--------------------------------------------------");
     // tally: one plain key=value line for the run scripts (run_tb.sh reads
     //        it for the summary card; the terminal filter hides it). Keep it
@@ -223,75 +260,145 @@ task automatic finish_run(input string reason);
     // Not $fatal - by this point the tallies are already printed.
     if (passed) $finish;
     else        $stop;
+
 endtask
 
 
-// drive_cycle: one pwm_sync switching cycle. The DUT counts falling edges, so
-//              the high and low widths are arbitrary - only the fall matters.
-//              Two clocks low after the fall let the step land before the
-//              caller looks.
 task automatic drive_cycle();
+
+    /*
+    Purpose:
+    ---
+    drive_cycle: one pwm_sync switching cycle. The DUT counts falling edges, so
+    the high and low widths are arbitrary - only the fall matters.
+    Two clocks low after the fall let the step land before the
+    caller looks.
+    */
+
     #(DRIVE_OFFSET_NS) pwm_sync = 1'b1;
     repeat (2) @(posedge clk);
     #(DRIVE_OFFSET_NS) pwm_sync = 1'b0;
     repeat (2) @(posedge clk);
+
 endtask
 
-// set_state: the supervisor's two flags, as one state change. Never both high
-//            (an input contract the checker asserts).
 task automatic set_state(input bit ss, input bit run);
+
+    /*
+    Purpose:
+    ---
+    set_state: the supervisor's two flags, as one state change. Never both high
+    (an input contract the checker asserts).
+    */
+
     @(posedge clk);
     #(DRIVE_OFFSET_NS);
     ss_active  = ss;
     run_active = run;
     @(posedge clk);
+
 endtask
 
-// go_idle: leave S_SS / S_RUN (off or hiccup) and let the floor land
 task automatic go_idle();
+
+    /*
+    Purpose:
+    ---
+    go_idle: leave S_SS / S_RUN (off or hiccup) and let the floor land
+    */
+
     set_state(1'b0, 1'b0);
     repeat (2) @(posedge clk);
+
 endtask
 
-// configure: new ramp settings, applied only while idle - reg_file accepts
-//            cycles_per_step in S_OFF only
 task automatic configure(input logic [CYC_STEP_W-1:0] step,
                          input logic [W_TB-1:0]       limit);
+
+    /*
+    Purpose:
+    ---
+    configure: new ramp settings, applied only while idle - reg_file accepts
+    cycles_per_step in S_OFF only
+    */
+
     @(posedge clk);
     #(DRIVE_OFFSET_NS);
     cycles_per_step = step;
     max_on_limit    = limit;
     @(posedge clk);
+
 endtask
 
-// set_limit: a live max_on_limit write, legal in any state
 task automatic set_limit(input logic [W_TB-1:0] limit);
+
+    /*
+    Purpose:
+    ---
+    set_limit: a live max_on_limit write, legal in any state
+    */
+
     @(posedge clk);
     #(DRIVE_OFFSET_NS) max_on_limit = limit;
+
 endtask
 
-// ramp_to_done: drives switching cycles until SS_done, up to max_cycles, and
-//               returns how many it took
 task automatic ramp_to_done(input int max_cycles, output int cycles);
+
+    /*
+    Purpose:
+    ---
+    ramp_to_done: drives switching cycles until SS_done, up to max_cycles, and
+    returns how many it took
+    */
+
     cycles = 0;
     while (!SS_done && (cycles < max_cycles)) begin
+
         drive_cycle();
         cycles++;
+
     end
+
+endtask
+
+task automatic reset_pwm_high();
+
+    /*
+    Purpose:
+    ---
+    reset_pwm_high: a reset applied while pwm_sync is high, with pwm_sync
+    dropped during the reset and still low at release. A pwm_sync history
+    flop that does not clear then holds 1 across the reset, and the first
+    clock after release reads a falling edge that never happened.
+    */
+
+    #(DRIVE_OFFSET_NS) pwm_sync = 1'b1;
+    repeat (2) @(posedge clk);
+    #(DRIVE_OFFSET_NS) rst_n = 1'b0;
+    @(posedge clk);
+    #(DRIVE_OFFSET_NS) pwm_sync = 1'b0;
+    repeat (2) @(posedge clk);
+    #(DRIVE_OFFSET_NS) rst_n = 1'b1;
+    repeat (RESET_CLKS) @(posedge clk);
+
 endtask
 
 
-/*
-Purpose:
----
-Bounds the run so a stalled testbench fails rather than hanging the
-simulator. Absolute delay, so it fires even if the clock stops. Counts as
-a failure so the verdict and the exit status both report it.
-*/
 initial begin
+
+    /*
+    Purpose:
+    ---
+    Bounds the run so a stalled testbench fails rather than hanging the
+    simulator. Absolute delay, so it fires even if the clock stops. Counts as
+    a failure so the verdict and the exit status both report it.
+    */
+
     #(WATCHDOG_NS);
     checks_failed++;
     finish_run("WATCHDOG - did not complete");
+
 end
 
 
@@ -300,6 +407,14 @@ end
 // ============================================================
 
 initial begin
+
+    /*
+    Purpose:
+    ---
+    The test sequence: the directed groups below in order, then the verdict.
+    Each group's comment names the claims it exercises.
+    */
+
     int cycles;
 
     $display("\n==== %s ====\n", TB_NAME);
@@ -510,7 +625,134 @@ initial begin
     repeat (2) drive_cycle();
     go_idle();
 
+    /*
+    Group 15: reset mid-window, step counter must clear.
+    ---
+    Gap group 1. Three cycles a step, two falls into the first window, then a
+    reset with ss_active still high. After it the ceiling must still be at
+    the floor: one fall is one fall into a fresh window, not the completing
+    one. A step counter that kept its count across the reset steps at once,
+    which a_ceiling_moves_by_known_path sees as a move with no completed
+    window.
+    */
+
+    configure(3, 7);
+    set_state(1'b1, 1'b0);
+    repeat (2) drive_cycle();
+    do_reset();
+    drive_cycle();
+    go_idle();
+
+    /*
+    Group 16: reset with SS_done high.
+    ---
+    Gap group 1. Ramp to done, then reset with ss_active still high. SS_done
+    must be low for as long as reset is held; a_reset_floor reads it on the
+    clocks inside the reset. Also takes the reset path in a state where it
+    changes something.
+    */
+
+    configure(1, 4);
+    set_state(1'b1, 1'b0);
+    ramp_to_done(20, cycles);
+    do_reset();
+    go_idle();
+
+    /*
+    Group 17: reset with pwm_sync high, released with it low.
+    ---
+    Gap group 1. A ramp at one cycle a step, pwm_sync high when reset hits
+    and low when it ends. No fall happened in the checker's view, so the
+    ceiling must stay at the floor; a pwm_sync history flop that kept its 1
+    through the reset reads a fall on the first clock and steps.
+    */
+
+    configure(1, 7);
+    set_state(1'b1, 1'b0);
+    reset_pwm_high();
+    repeat (2) drive_cycle();
+    go_idle();
+
+    /*
+    Group 18: a whole switching cycle inside a held reset.
+    ---
+    Gap group 1. Three cycles a step, one fall into the first window, then
+    reset held low across a complete switching cycle with ss_active high,
+    and one fall after release. Reset must hold the step counter and the
+    pwm_sync history at their reset values for as long as it is low, not
+    only on its falling edge: a counter that kept counting the fall inside
+    the reset reaches the window's end on the first fall after release and
+    steps, which a_ceiling_moves_by_known_path and a_step_waits_whole_window
+    see as a step with no completed window. a_reset_floor reads SS_done and
+    the ceiling on every clock of the reset.
+    */
+
+    configure(3, 7);
+    set_state(1'b1, 1'b0);
+    drive_cycle();
+    #(DRIVE_OFFSET_NS) rst_n = 1'b0;
+    drive_cycle();
+    #(DRIVE_OFFSET_NS) rst_n = 1'b1;
+    repeat (RESET_CLKS) @(posedge clk);
+    drive_cycle();
+    go_idle();
+
+    /*
+    Group 19: cycles_per_step lowered below a part-way window count.
+    ---
+    Gap group 2. From a clean reset, three cycles a step and two falls into
+    the first window, then the ramp is left part-way (a hiccup or disable)
+    and, while off, cycles_per_step is lowered to 2 - legal: reg_file
+    accepts it in S_OFF, and a_contract_step_stable binds only while
+    ss_active stays high (lights c_step_lowered_between_ramps). A window
+    count not cleared at the ramp end starts the new ramp at 2, past the new
+    terminal count of 1. One fall into the new ramp is never a whole window
+    of 2, so the ceiling must not move: a step test reading "at or past the
+    terminal count" steps here, which a_step_waits_whole_window and
+    a_ceiling_moves_by_known_path see. The ramp is left after that one fall,
+    before the checker's own window completes, and a reset follows so no
+    stale count reaches anything after this group.
+    */
+
+    do_reset();
+    configure(3, 7);
+    set_state(1'b1, 1'b0);
+    repeat (2) drive_cycle();
+    go_idle();
+    configure(2, 7);
+    set_state(1'b1, 1'b0);
+    drive_cycle();
+    go_idle();
+    do_reset();
+
+    /*
+    Group 20: pwm_sync falls on the clock reset is released.
+    ---
+    Gap group 1, by the designer (hand edit of the agent's run). One cycle a
+    step, ss_active high, pwm_sync held high through a reset and dropped
+    together with the release. The pwm_sync history must hold its reset
+    value (low) while rst_n is low, so the first clock after release sees no
+    fall and the ceiling stays at the floor. A history flop left out of the
+    reset follows pwm_sync through it, reads high-then-low on that first
+    clock, and steps the ceiling with no fall at the ports, which
+    a_ceiling_moves_by_known_path sees.
+    */
+
+    configure(1, 7);
+    set_state(1'b1, 1'b0);
+    #(DRIVE_OFFSET_NS) pwm_sync = 1'b1;
+    @(posedge clk);
+    #(DRIVE_OFFSET_NS) rst_n = 1'b0;
+    repeat (RESET_CLKS) @(posedge clk);
+    #(DRIVE_OFFSET_NS);
+    rst_n    = 1'b1;
+    pwm_sync = 1'b0;
+    repeat (4) @(posedge clk);
+    go_idle();
+    do_reset();
+
     finish_run("normal end");
+
 end
 
 endmodule

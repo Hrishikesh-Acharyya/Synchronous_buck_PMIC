@@ -1,0 +1,196 @@
+[
+ {
+  "proposal": {
+   "line": 561,
+   "before": [
+    "    ADDR_FTIME_1      :  rdata   = fault_time[15:8];",
+    "    ADDR_FTIME_2      :  rdata   = 8'(fault_time[TIMESTAMP_W-1:16]);"
+   ],
+   "after": [
+    "    ADDR_FTIME_1      :  rdata   = 8'(fault_time[TIMESTAMP_W-1:16]);",
+    "    ADDR_FTIME_2      :  rdata   = fault_time[15:8];"
+   ],
+   "category": "field",
+   "description": "Fault record timestamp middle and high bytes returned from each other's addresses",
+   "reason": "A host reading the fault timestamp at 0x1E/0x1F gets the middle and top bytes swapped whenever either is non-zero."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.561.AIM.60"
+ },
+ {
+  "proposal": {
+   "line": 583,
+   "before": [
+    "    ADDR_HICCUP_1     : rdata = hiccup_base[15:8];",
+    "    ADDR_HICCUP_2     : rdata = 8'(hiccup_base[HICCUP_BASE_W-1:16]);"
+   ],
+   "after": [
+    "    ADDR_HICCUP_1     : rdata = 8'(hiccup_base[HICCUP_BASE_W-1:16]);",
+    "    ADDR_HICCUP_2     : rdata = hiccup_base[15:8];"
+   ],
+   "category": "field",
+   "description": "HICCUP_1 and HICCUP_2 readbacks return each other's byte of hiccup_base",
+   "reason": "Reading back the cool-down base returns middle and top bytes swapped, so a read-modify-write of the bank writes a different value."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.583.AIM.61"
+ },
+ {
+  "proposal": {
+   "line": 586,
+   "before": [
+    "    ADDR_CLEAN_RUN_0  : rdata = clean_run_target[7:0];",
+    "    ADDR_CLEAN_RUN_1  : rdata = clean_run_target[15:8];"
+   ],
+   "after": [
+    "    ADDR_CLEAN_RUN_0  : rdata = clean_run_target[15:8];",
+    "    ADDR_CLEAN_RUN_1  : rdata = clean_run_target[7:0];"
+   ],
+   "category": "field",
+   "description": "CLEAN_RUN_0 and CLEAN_RUN_1 readbacks return each other's byte of clean_run_target",
+   "reason": "Low and middle bytes of the clean-run target read back swapped for any target whose bytes differ."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.586.AIM.62"
+ },
+ {
+  "proposal": {
+   "line": 578,
+   "before": [
+    "    ADDR_TRIP_RUN     : rdata = 8'(trip_run);",
+    "    ADDR_TRIP_SS      : rdata = 8'(trip_ss);"
+   ],
+   "after": [
+    "    ADDR_TRIP_RUN     : rdata = 8'(trip_ss);",
+    "    ADDR_TRIP_SS      : rdata = 8'(trip_run);"
+   ],
+   "category": "field",
+   "description": "TRIP_RUN and TRIP_SS readbacks return each other's committed threshold",
+   "reason": "At defaults (different run and soft-start thresholds) reading either address returns the other window's threshold."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.578.AIM.63"
+ },
+ {
+  "proposal": {
+   "line": 548,
+   "before": [
+    "    ADDR_FAULT_FLAGS  :  rdata   = {5'b0, cp_state, otp_state, uvlo_state};"
+   ],
+   "after": [
+    "    ADDR_FAULT_FLAGS  :  rdata   = {5'b0, otp_state, cp_state, uvlo_state};"
+   ],
+   "category": "field",
+   "description": "FAULT_FLAGS bits 2 and 1 carry otp_state and cp_state in swapped positions",
+   "reason": "When an over-temperature or charge-pump fault alone is active, the host sees the wrong flag bit set."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.548.AIM.64"
+ },
+ {
+  "proposal": {
+   "line": 533,
+   "before": [
+    "    ADDR_SCRATCH    :  rdata = scratch_r;"
+   ],
+   "after": [
+    "    ADDR_SCRATCH    :  rdata = scratch_temp;"
+   ],
+   "category": "field",
+   "description": "SCRATCH readback returns the staged scratch_temp rather than the committed scratch_r",
+   "reason": "After a bad-CRC (aborted) SCRATCH write, readback shows the discarded value instead of the unchanged committed one."
+  },
+  "accepted": false,
+  "why": "the same edit as reg_file.533.SIB.1"
+ },
+ {
+  "proposal": {
+   "line": 780,
+   "before": [
+    "    off_change = (temp_dirty[7] && (temp_cyc_step    != 8'(cycles_per_step)))"
+   ],
+   "after": [
+    "    off_change = (temp_dirty[7] && (temp_cyc_step    != 8'(CYCLES_PER_STEP_DEFAULT)))"
+   ],
+   "category": "field",
+   "description": "cycles_per_step write-back test compares against the default instead of the live register",
+   "reason": "Outside S_OFF, rewriting the live cycles_per_step is wrongly refused when it differs from the default, and a change to the default value is wrongly accepted."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.780.AIM.65"
+ },
+ {
+  "proposal": {
+   "line": 846,
+   "before": [
+    "      clean_run_target <= CLEAN_RUN_W'(CLEAN_RUN_CYCLES);"
+   ],
+   "after": [
+    "      clean_run_target <= CLEAN_RUN_W'(CLEAN_RUN_MIN_CYCLES);"
+   ],
+   "category": "reset_init",
+   "description": "clean_run_target resets to the minimum clean-run length instead of the default",
+   "reason": "After reset the CLEAN_RUN readback and strike-clearing interval use the minimum rather than the default."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.846.AIM.66"
+ },
+ {
+  "proposal": {
+   "line": 844,
+   "before": [
+    "      hiccup_base      <= HICCUP_BASE_W'(HICCUP_BASE_DEFAULT_CLKS);"
+   ],
+   "after": [
+    "      hiccup_base      <= HICCUP_BASE_W'(HICCUP_BASE_MAX_CLKS);"
+   ],
+   "category": "reset_init",
+   "description": "hiccup_base resets to the maximum cool-down instead of the default",
+   "reason": "After reset the HICCUP readback and the hiccup cool-down length use the maximum rather than the default."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.844.AIM.67"
+ },
+ {
+  "proposal": {
+   "line": 843,
+   "before": [
+    "      max_on_limit     <= ON_TIME_W'(MAX_ON_COUNTS_DEFAULT);"
+   ],
+   "after": [
+    "      max_on_limit     <= ON_TIME_W'(MIN_ON_COUNTS);"
+   ],
+   "category": "reset_init",
+   "description": "max_on_limit resets to the minimum on-time instead of the default ceiling",
+   "reason": "After reset the MAX_ON readback and the soft-start duty ceiling are the minimum rather than the default."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.843.AIM.68"
+ },
+ {
+  "proposal": {
+   "line": 569,
+   "before": [
+    "    ADDR_CONTROL : rdata = {4'b0, wd_restored, en_pending, disable_armed, spi_enable};"
+   ],
+   "after": [
+    "    ADDR_CONTROL : rdata = {4'b0, wd_restored, en_pending, spi_enable, disable_armed};"
+   ],
+   "category": "field",
+   "description": "CONTROL bits 1 and 0 carry disable_armed and spi_enable in swapped positions",
+   "reason": "CONTROL readback reports the live enable state in bit 1 and the armed flag in bit 0, so the host misreads enable versus armed."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.569.AIM.69"
+ }
+]

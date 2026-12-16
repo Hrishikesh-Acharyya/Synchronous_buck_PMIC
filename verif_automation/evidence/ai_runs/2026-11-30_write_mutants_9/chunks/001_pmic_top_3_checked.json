@@ -1,0 +1,36 @@
+[
+ {
+  "proposal": {
+   "line": 162,
+   "before": [
+    "    input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS), .RELEASE_CLKS(SPI_FILTER_CLKS), .RESET_VALUE(1'b1))"
+   ],
+   "after": [
+    "    input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS+1), .RELEASE_CLKS(SPI_FILTER_CLKS), .RESET_VALUE(1'b1))"
+   ],
+   "category": "boundary",
+   "description": "The CS_n glitch filter takes one clock longer to see chip select go high (deselect) than to see it go low, unlike the SCK and MOSI filters.",
+   "reason": "The end of every SPI transaction reaches spi_slave one clock late, so end-of-transaction effects (integrity_ok or abort strobes, MISO leaving the read phase) land one clock later at the ports."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.162.AIM.347"
+ },
+ {
+  "proposal": {
+   "line": 162,
+   "before": [
+    "    input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS), .RELEASE_CLKS(SPI_FILTER_CLKS), .RESET_VALUE(1'b1))"
+   ],
+   "after": [
+    "    input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS), .RELEASE_CLKS(SPI_FILTER_CLKS+1), .RESET_VALUE(1'b1))"
+   ],
+   "category": "boundary",
+   "description": "The CS_n glitch filter takes one clock longer to see chip select go low (select) than to see it go high, so selection is skewed against the SCK and MOSI filters.",
+   "reason": "The start of every SPI transaction is seen one clock late relative to the filtered SCK and MOSI. A host that starts clocking soon after CS falls could lose its first bit or have the first command bit mis-framed, which changes MISO and register writes."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.162.AIM.348"
+ }
+]

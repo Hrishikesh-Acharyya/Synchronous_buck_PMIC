@@ -1,0 +1,73 @@
+[
+ {
+  "proposal": {
+   "line": 991,
+   "before": [
+    "        unlock_armed   <= 1'b0;"
+   ],
+   "after": [
+    "        if (integrity_OK) unlock_armed <= 1'b0;"
+   ],
+   "category": "reset_init",
+   "description": "The threshold unlock key is consumed only by a validated transaction; an aborted (bad-CRC) transaction leaves it armed",
+   "reason": "After a bad-CRC write frame that followed a WRITE_KEY write, WRITE_KEY readback still shows 1 and the next frame's threshold writes commit without re-presenting the key, until the arm timer expires."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.991.AIM.70"
+ },
+ {
+  "proposal": {
+   "line": 990,
+   "before": [
+    "        disable_armed  <= 1'b0;"
+   ],
+   "after": [
+    "        if (integrity_OK) disable_armed <= 1'b0;"
+   ],
+   "category": "reset_init",
+   "description": "The disable arming is consumed only by a validated transaction; an aborted transaction leaves the disable key armed",
+   "reason": "After an aborted frame, DISABLE_KEY and CONTROL bit 1 still read armed, so a later CONTROL write clearing bit 0 is honoured as a disable without a fresh key."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.990.AIM.71"
+ },
+ {
+  "proposal": {
+   "line": 580,
+   "before": [
+    "    ADDR_MAX_STRIKES  : rdata = 8'(max_strikes);"
+   ],
+   "after": [
+    "    ADDR_MAX_STRIKES  : rdata = 8'(strike_level);"
+   ],
+   "category": "field",
+   "description": "MAX_STRIKES readback returns the live strike counter instead of the committed, clamped strike limit",
+   "reason": "Reading MAX_STRIKES returns the running strike count rather than the configured limit, which differs whenever strike_level differs from max_strikes (e.g. after a fault, or after writing a non-default limit)."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.580.AIM.72"
+ },
+ {
+  "proposal": {
+   "line": 1013,
+   "before": [
+    "    if(en_switch_rise) spi_enable <= 1'b1;"
+   ],
+   "after": [
+    "    if(en_switch_rise) begin",
+    "      spi_enable <= 1'b1;",
+    "      en_pending <= 1'b0;",
+    "    end"
+   ],
+   "category": "priority",
+   "description": "A physical enable-switch rise also cancels a pending host CONTROL change instead of leaving it to commit",
+   "reason": "If the switch rises between a CONTROL disable write and the frame's integrity_OK, the pending disable is dropped and the converter stays enabled, whereas the original design still applies the host disable at commit; CONTROL bit 2 also drops early."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.1013.AIM.73"
+ }
+]

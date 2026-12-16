@@ -1,0 +1,81 @@
+[
+ {
+  "proposal": {
+   "line": 683,
+   "before": [
+    "          temp_hiccup_1 <= wdata;",
+    "          temp_dirty[5] <= 1'b1;",
+    "",
+    "        end",
+    "",
+    "        ADDR_HICCUP_2: begin",
+    "",
+    "          temp_hiccup_2 <= wdata;"
+   ],
+   "after": [
+    "          temp_hiccup_2 <= wdata;",
+    "          temp_dirty[5] <= 1'b1;",
+    "",
+    "        end",
+    "",
+    "        ADDR_HICCUP_2: begin",
+    "",
+    "          temp_hiccup_1 <= wdata;"
+   ],
+   "category": "field",
+   "description": "HICCUP_1 and HICCUP_2 writes are staged into each other's byte of the hiccup temp, so the committed hiccup_base has its upper two bytes swapped",
+   "reason": "A full three-byte hiccup_base write commits with the middle and top bytes exchanged, so the HICCUP_1/HICCUP_2 readbacks and the cool-down length differ from what was written."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.683.AIM.194"
+ },
+ {
+  "proposal": {
+   "line": 704,
+   "before": [
+    "          temp_clean_0 <= wdata;",
+    "          temp_dirty[8] <= 1'b1;",
+    "",
+    "        end",
+    "",
+    "        ADDR_CLEAN_RUN_1: begin",
+    "",
+    "          temp_clean_1 <= wdata;"
+   ],
+   "after": [
+    "          temp_clean_1 <= wdata;",
+    "          temp_dirty[8] <= 1'b1;",
+    "",
+    "        end",
+    "",
+    "        ADDR_CLEAN_RUN_1: begin",
+    "",
+    "          temp_clean_0 <= wdata;"
+   ],
+   "category": "field",
+   "description": "CLEAN_RUN_0 and CLEAN_RUN_1 writes are staged into each other's byte of the clean-run temp, so the committed clean_run_target has its low two bytes swapped",
+   "reason": "A full three-byte clean_run_target write commits with the low and middle bytes exchanged, so CLEAN_RUN_0/1 readback and the strike-clearing length differ from what was written."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.704.AIM.195"
+ },
+ {
+  "proposal": {
+   "line": 951,
+   "before": [
+    "        ADDR_DISABLE_KEY : disable_armed <= (wdata == DISABLE_KEY_ID);"
+   ],
+   "after": [
+    "        ADDR_DISABLE_KEY : disable_armed <= (wdata == DISABLE_KEY_ID) && !en_pending;"
+   ],
+   "category": "missing_case",
+   "description": "The disable key cannot be armed while a CONTROL enable/disable change is already pending in the same transaction",
+   "reason": "A frame that writes CONTROL (enable) before DISABLE_KEY with the correct key leaves disable_armed low, visible in the CONTROL/STATUS readback and in a later CONTROL disable being ignored."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.951.AIM.196"
+ }
+]

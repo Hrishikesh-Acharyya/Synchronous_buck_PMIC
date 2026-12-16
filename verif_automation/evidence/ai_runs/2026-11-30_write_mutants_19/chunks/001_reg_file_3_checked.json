@@ -1,0 +1,75 @@
+[
+ {
+  "proposal": {
+   "line": 926,
+   "before": [
+    "            disable_armed <= 0;",
+    "            unlock_armed  <= 0;"
+   ],
+   "after": [
+    "            disable_armed <= 0;"
+   ],
+   "category": "missing_case",
+   "description": "Arm-expiry timeout disarms only the host disable, leaving the threshold unlock armed",
+   "reason": "When the shared arm timer wraps with WRITE_KEY armed, WRITE_KEY readback and threshold acceptance stay armed past the timeout, until a transaction ends."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.926.AIM.134"
+ },
+ {
+  "proposal": {
+   "line": 926,
+   "before": [
+    "            disable_armed <= 0;",
+    "            unlock_armed  <= 0;"
+   ],
+   "after": [
+    "            unlock_armed  <= 0;"
+   ],
+   "category": "missing_case",
+   "description": "Arm-expiry timeout drops only the threshold unlock, leaving the host disable armed",
+   "reason": "When the arm timer wraps with DISABLE_KEY armed, the disable stays armed (CONTROL bit 1, STATUS bit 6) and a later CONTROL clear is still honoured past the timeout."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.926.AIM.135"
+ },
+ {
+  "proposal": {
+   "line": 1003,
+   "before": [
+    "    if (wd_expired) begin"
+   ],
+   "after": [
+    "    if (wd_expired && !en_pending) begin"
+   ],
+   "category": "sequencing",
+   "description": "Watchdog release of the veto is deferred while a CONTROL change is pending",
+   "reason": "If the bus-silence timeout elapses while a CONTROL write is staged, spi_enable and wd_restored are not released on that clock, delaying the watchdog recovery."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.1003.AIM.136"
+ },
+ {
+  "proposal": {
+   "line": 1005,
+   "before": [
+    "        spi_enable  <= 1'b1;",
+    "        wd_restored <= 1'b1;"
+   ],
+   "after": [
+    "        spi_enable  <= 1'b1;",
+    "        wd_restored <= 1'b1;",
+    "        en_pending  <= 1'b0;"
+   ],
+   "category": "other",
+   "description": "A watchdog release also discards a pending CONTROL enable/disable intent",
+   "reason": "If the watchdog expires mid-transaction after a CONTROL write was staged, that write is silently dropped at commit instead of being applied, so en_pending in CONTROL reads 0 and a host disable is lost."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.1006.AIM.137"
+ }
+]

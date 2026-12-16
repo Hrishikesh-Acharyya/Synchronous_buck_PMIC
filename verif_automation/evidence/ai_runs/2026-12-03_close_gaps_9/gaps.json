@@ -1,0 +1,14 @@
+[
+ {
+  "group": 1,
+  "missing": "reset values of pwm_sync_d, cycle_counter and SS_done untested: reset only at time zero, where a two-state simulator holds 0; needs a reset applied mid-run",
+  "decision_run": 17,
+  "mutants": [
+   {
+    "id": "soft_start.62.CSK.1",
+    "operator": "CSK",
+    "description": "if (!rst_n) -> if (1'b0): never taken"
+   }
+  ]
+ }
+]

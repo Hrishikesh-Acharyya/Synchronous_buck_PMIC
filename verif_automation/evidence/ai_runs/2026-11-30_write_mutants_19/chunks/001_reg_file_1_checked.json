@@ -1,0 +1,70 @@
+[
+ {
+  "proposal": {
+   "line": 951,
+   "before": [
+    "        ADDR_DISABLE_KEY : disable_armed <= (wdata == DISABLE_KEY_ID);"
+   ],
+   "after": [
+    "        ADDR_DISABLE_KEY : begin disable_armed <= (wdata == DISABLE_KEY_ID); arm_timer <= '0; end"
+   ],
+   "category": "sequencing",
+   "description": "Writing DISABLE_KEY restarts the shared arm-expiry timer",
+   "reason": "Re-writing the disable key while the threshold unlock is already armed extends the unlock's lifetime, so an armed key that should have expired stays armed when the host only refreshes the disable key."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.951.AIM.120"
+ },
+ {
+  "proposal": {
+   "line": 935,
+   "before": [
+    "          arm_timer <= '0;"
+   ],
+   "after": [
+    "          arm_timer <= arm_timer;"
+   ],
+   "category": "reset_init",
+   "description": "The arm-expiry timer is held, not cleared, when nothing is armed",
+   "reason": "A key armed and consumed partway through the timeout leaves a stale count, so the next arming expires early and the unlock or disable drops sooner than the full timeout."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.935.AIM.121"
+ },
+ {
+  "proposal": {
+   "line": 458,
+   "before": [
+    "    else if(input_max_on< 8'(MIN_ON_COUNTS))          clamp_max_on = ON_TIME_W'(MIN_ON_COUNTS);"
+   ],
+   "after": [
+    "    else if(input_max_on< 8'd1)                       clamp_max_on = ON_TIME_W'(MIN_ON_COUNTS);"
+   ],
+   "category": "boundary",
+   "description": "MAX_ON lower clamp only catches a zero write, so values between 1 and MIN_ON_COUNTS-1 pass through unclamped",
+   "reason": "A MAX_ON write below the soft-start on-time floor but above zero is committed as written, and the MAX_ON readback returns that sub-floor value instead of MIN_ON_COUNTS."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.458.AIM.122"
+ },
+ {
+  "proposal": {
+   "line": 1012,
+   "before": [
+    "    if (integrity_OK && en_pending && !en_pending_val) wd_restored <= 1'b0;"
+   ],
+   "after": [
+    "    if (integrity_OK && en_pending && !en_pending_val && !wd_expired) wd_restored <= 1'b0;"
+   ],
+   "category": "priority",
+   "description": "On the clock the watchdog releases the veto, a committing host disable no longer clears wd_restored",
+   "reason": "When a validated disable commits on the same clock the watchdog expires, wd_restored stays set instead of being cleared, so the CONTROL readback bit 3 shows a watchdog restore after a fresh host-commanded disable."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.1012.AIM.123"
+ }
+]

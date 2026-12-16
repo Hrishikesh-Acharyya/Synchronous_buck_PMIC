@@ -1,0 +1,94 @@
+[
+ {
+  "proposal": {
+   "line": 1013,
+   "before": [
+    "    if(en_switch_rise) spi_enable <= 1'b1;"
+   ],
+   "after": [
+    "    if(en_switch_rise) begin",
+    "        spi_enable    <= 1'b1;",
+    "        disable_armed <= 1'b0;",
+    "    end"
+   ],
+   "category": "wrong_event",
+   "description": "A physical enable-switch rise also drops an armed host disable",
+   "reason": "Host writes DISABLE_KEY, then the enable switch rises before the CONTROL write: the armed flag (CONTROL bit 1, STATUS bit 6) clears and the following CONTROL disable is ignored."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.1013.AIM.182"
+ },
+ {
+  "proposal": {
+   "line": 1013,
+   "before": [
+    "    if(en_switch_rise) spi_enable <= 1'b1;"
+   ],
+   "after": [
+    "    if(en_switch_rise) begin",
+    "        spi_enable   <= 1'b1;",
+    "        unlock_armed <= 1'b0;",
+    "    end"
+   ],
+   "category": "wrong_event",
+   "description": "A physical enable-switch rise also drops an armed threshold unlock",
+   "reason": "An enable-switch edge between the WRITE_KEY write and the threshold writes clears the unlock, so the transaction's threshold writes are rejected and write_rejected is set."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.1013.AIM.183"
+ },
+ {
+  "proposal": {
+   "line": 960,
+   "before": [
+    "            disable_armed <= 0;"
+   ],
+   "after": [
+    "            disable_armed <= 0;",
+    "            unlock_armed  <= 0;"
+   ],
+   "category": "wrong_event",
+   "description": "A CONTROL enable write also drops the threshold unlock, not just the disable arming",
+   "reason": "A transaction that writes WRITE_KEY, then an enable to CONTROL, then thresholds, has its threshold writes rejected and the WRITE_KEY readback shows unlocked-off."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.960.AIM.184"
+ },
+ {
+  "proposal": {
+   "line": 781,
+   "before": [
+    "              || (hiccup_any    && (temp_hiccup_full != 24'(hiccup_base)))"
+   ],
+   "after": [
+    "              || (hiccup_any    && (temp_hiccup_full != 24'(HICCUP_BASE_DEFAULT_CLKS)))"
+   ],
+   "category": "boundary",
+   "description": "The hiccup_base change test compares the staged value with the reset default instead of the live register",
+   "reason": "After hiccup_base is changed in S_OFF, writing it back unchanged outside S_OFF is wrongly refused, while writing the default value back outside S_OFF is wrongly accepted as a non-change."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.781.AIM.185"
+ },
+ {
+  "proposal": {
+   "line": 782,
+   "before": [
+    "              || (clean_any     && (temp_clean_full  != 24'(clean_run_target)));"
+   ],
+   "after": [
+    "              || (clean_any     && (temp_clean_full  != 24'(CLEAN_RUN_CYCLES)));"
+   ],
+   "category": "boundary",
+   "description": "The clean_run_target change test compares the staged value with the reset default instead of the live register",
+   "reason": "After clean_run_target is changed in S_OFF, a write-back of the live value outside S_OFF is refused, and a write of the default is accepted outside S_OFF, changing a free-running-counter limit live."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.782.AIM.186"
+ }
+]

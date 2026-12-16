@@ -1,0 +1,19 @@
+[
+ {
+  "proposal": {
+   "line": 780,
+   "before": [
+    "    off_change = (temp_dirty[7] && (temp_cyc_step    != 8'(cycles_per_step)))"
+   ],
+   "after": [
+    "    off_change = (temp_dirty[7] && (temp_cyc_step    != 8'(max_on_limit)))"
+   ],
+   "category": "other",
+   "description": "The CYC_PER_STEP write-back test compares the staged ramp step with the neighbouring live duty ceiling (max_on_limit) instead of the live cycles_per_step",
+   "reason": "Outside S_OFF, a key-unlocked bank rewrite that writes back the value just read from CYC_PER_STEP is now rejected, so write_rejected gets set and nothing commits. A real change to CYC_PER_STEP whose value happens to equal MAX_ON is accepted and committed while the converter is running."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.780.AIM.510"
+ }
+]

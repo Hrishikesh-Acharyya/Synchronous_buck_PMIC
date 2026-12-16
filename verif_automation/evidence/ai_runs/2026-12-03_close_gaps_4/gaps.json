@@ -1,0 +1,24 @@
+[
+ {
+  "group": 1,
+  "missing": "pwm_sync_d reset untested: reset only at time zero with pwm_sync low; needs a reset released with pwm_sync high, which makes the first period one clock off",
+  "decision_run": 10,
+  "mutants": [
+   {
+    "id": "pwm_stats.84.CSK.1",
+    "operator": "CSK",
+    "description": "if (!rst_n) -> if (1'b0): never taken"
+   },
+   {
+    "id": "pwm_stats.86.CST.1",
+    "operator": "CST",
+    "description": "0 -> 1"
+   },
+   {
+    "id": "pwm_stats.86.SDL.1",
+    "operator": "SDL",
+    "description": "delete 'pwm_sync_d <= 0;'"
+   }
+  ]
+ }
+]

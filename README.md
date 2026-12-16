@@ -539,6 +539,11 @@ Synchronous_buck_PMIC/
 ├── tb/                                  # unit testbenches (*_tb.sv), template, pmic_top_tb.v
 ├── sva/                                 # bound assertion checkers for the unit testbenches
 │
+├── verif_automation/                    # verification beyond the handwritten suites
+│   ├── tools/                           # deterministic tools: lint now; mutation, contract, traceability planned
+│   ├── ai/                              # AI-assisted verification: agent tasks and run scripts
+│   └── evidence/                        # dated results, AI run ledger, RTL change requests
+│
 ├── sim/
 │   ├── Makefile                         # TESTBENCHES list; make help lists every target
 │   ├── mk/                              # the Makefile by topic

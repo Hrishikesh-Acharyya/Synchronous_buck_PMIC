@@ -1,0 +1,59 @@
+[
+ {
+  "group": 1,
+  "missing": "lines in the g_no_telemetry branch are elaborated only in the SPI-less build (TELEMETRY_EN=0); the mutation run uses tb_top, the TELEMETRY_EN=1 build, so tb_top_notel must be added to pmic_top's mutation target to test them",
+  "decision_run": 38,
+  "mutants": [
+   {
+    "id": "pmic_top.453.CST.1",
+    "operator": "CST",
+    "description": "1'b0 -> 1'b1"
+   },
+   {
+    "id": "pmic_top.454.CST.1",
+    "operator": "CST",
+    "description": "1'b1 -> 1'b0"
+   },
+   {
+    "id": "pmic_top.455.STK.1",
+    "operator": "STK",
+    "description": "trip_run stuck at all-zeros (was 'TRIP_W'(TRIP_RUN_DEFAULT)')"
+   },
+   {
+    "id": "pmic_top.455.STK.2",
+    "operator": "STK",
+    "description": "trip_run stuck at all-ones (was 'TRIP_W'(TRIP_RUN_DEFAULT)')"
+   },
+   {
+    "id": "pmic_top.455.VNG.1",
+    "operator": "VNG",
+    "description": "trip_run inverted (was 'TRIP_W'(TRIP_RUN_DEFAULT)')"
+   },
+   {
+    "id": "pmic_top.456.STK.1",
+    "operator": "STK",
+    "description": "trip_ss stuck at all-zeros (was 'TRIP_W'(TRIP_SS_DEFAULT)')"
+   },
+   {
+    "id": "pmic_top.456.STK.2",
+    "operator": "STK",
+    "description": "trip_ss stuck at all-ones (was 'TRIP_W'(TRIP_SS_DEFAULT)')"
+   },
+   {
+    "id": "pmic_top.456.VNG.1",
+    "operator": "VNG",
+    "description": "trip_ss inverted (was 'TRIP_W'(TRIP_SS_DEFAULT)')"
+   },
+   {
+    "id": "pmic_top.457.STK.1",
+    "operator": "STK",
+    "description": "max_strikes stuck at all-zeros (was 'STRIKE_W'(MAX_STRIKES_DEFAULT)')"
+   },
+   {
+    "id": "pmic_top.457.STK.2",
+    "operator": "STK",
+    "description": "max_strikes stuck at all-ones (was 'STRIKE_W'(MAX_STRIKES_DEFAULT)')"
+   }
+  ]
+ }
+]

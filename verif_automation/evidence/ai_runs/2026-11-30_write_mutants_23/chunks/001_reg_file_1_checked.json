@@ -1,0 +1,68 @@
+[
+ {
+  "proposal": {
+   "line": 636,
+   "before": [
+    "  else if (txn_abort || integrity_OK) begin"
+   ],
+   "after": [
+    "  else if (integrity_OK) begin"
+   ],
+   "category": "reset_init",
+   "description": "Staged-threshold dirty bits are consumed only on integrity_OK and survive a txn_abort",
+   "reason": "After an aborted (bad-CRC) write, the dirty bits stay set, so the next validated transaction, even a control-only one, commits or rejects the stale staged thresholds. This changes the threshold readbacks and STATUS bit 7."
+  },
+  "accepted": false,
+  "why": "the same edit as reg_file.636.CTD.1"
+ },
+ {
+  "proposal": {
+   "line": 636,
+   "before": [
+    "  else if (txn_abort || integrity_OK) begin"
+   ],
+   "after": [
+    "  else if (txn_abort) begin"
+   ],
+   "category": "reset_init",
+   "description": "Staged-threshold dirty bits are discarded only on txn_abort and are not consumed by a successful commit",
+   "reason": "After a validated threshold transaction the dirty bits stay set. The next validated write of any kind re-commits the stale temps, or sets write_rejected if the key is no longer armed."
+  },
+  "accepted": false,
+  "why": "the same edit as reg_file.636.CTD.2"
+ },
+ {
+  "proposal": {
+   "line": 802,
+   "before": [
+    "    threshold_reject = !unlock_armed"
+   ],
+   "after": [
+    "    threshold_reject = (!unlock_armed && |temp_dirty[10:4])"
+   ],
+   "category": "missing_case",
+   "description": "The write-access key is required only for the S_OFF-only registers, so the four live thresholds (TRIP_RUN, TRIP_SS, MAX_STRIKES, MAX_ON) commit without it",
+   "reason": "A transaction that writes only TRIP_RUN, TRIP_SS, MAX_STRIKES or MAX_ON with no WRITE_KEY armed commits and changes the readbacks. It should be rejected and set write_rejected."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.802.AIM.156"
+ },
+ {
+  "proposal": {
+   "line": 802,
+   "before": [
+    "    threshold_reject = !unlock_armed"
+   ],
+   "after": [
+    "    threshold_reject = !(unlock_armed || disable_armed)"
+   ],
+   "category": "wrong_event",
+   "description": "An armed host-disable key is accepted as the threshold write-access key",
+   "reason": "Writing the DISABLE_KEY magic byte and then thresholds, with no WRITE_KEY armed, commits the thresholds instead of rejecting them with write_rejected set."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.802.AIM.157"
+ }
+]

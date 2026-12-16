@@ -1,0 +1,94 @@
+[
+ {
+  "proposal": {
+   "line": 554,
+   "before": [
+    "    ADDR_TIME_0       :  rdata   = rd_first ? timestamp_ms[7:0]  : timestamp_snap[7:0];",
+    "    ADDR_TIME_1       :  rdata   = rd_first ? timestamp_ms[15:8] : timestamp_snap[15:8];",
+    "    ADDR_TIME_2       :  rdata   = rd_first ? 8'(timestamp_ms[TIMESTAMP_W-1:16])                                 : 8'(timestamp_snap[TIMESTAMP_W-1:16]);"
+   ],
+   "after": [
+    "    ADDR_TIME_2       :  rdata   = rd_first ? timestamp_ms[7:0]  : timestamp_snap[7:0];",
+    "    ADDR_TIME_1       :  rdata   = rd_first ? timestamp_ms[15:8] : timestamp_snap[15:8];",
+    "    ADDR_TIME_0       :  rdata   = rd_first ? 8'(timestamp_ms[TIMESTAMP_W-1:16])                                 : 8'(timestamp_snap[TIMESTAMP_W-1:16]);"
+   ],
+   "category": "field",
+   "description": "Millisecond timestamp low and top bytes are returned from each other's addresses (non-adjacent pair)",
+   "reason": "A host reading 0x18-0x1A gets the low byte at the top address and the top byte at the low address, so the reassembled timestamp is wrong whenever the low and top bytes differ."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.554.AIM.365"
+ },
+ {
+  "proposal": {
+   "line": 540,
+   "before": [
+    "    ADDR_STATUS     : rdata = {write_rejected,           // [7]",
+    "                                       disable_armed,    // [6]",
+    "                                       spi_enable,       // [5]"
+   ],
+   "after": [
+    "    ADDR_STATUS     : rdata = {spi_enable,           // [7]",
+    "                                       disable_armed,    // [6]",
+    "                                       write_rejected,       // [5]"
+   ],
+   "category": "field",
+   "description": "STATUS bits 7 and 5 carry write_rejected and spi_enable in swapped positions (non-adjacent pair)",
+   "reason": "After a rejected threshold commit or while the host veto is held, STATUS reads with the rejection flag and enable bit in each other's positions."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.540.AIM.366"
+ },
+ {
+  "proposal": {
+   "line": 542,
+   "before": [
+    "                                       spi_enable,       // [5]",
+    "                                       en_switch,        // [4]",
+    "                                       latch_state,      // [3]",
+    "                                       pgood,            // [2]"
+   ],
+   "after": [
+    "                                       pgood,       // [5]",
+    "                                       en_switch,        // [4]",
+    "                                       latch_state,      // [3]",
+    "                                       spi_enable,            // [2]"
+   ],
+   "category": "field",
+   "description": "STATUS bits 5 and 2 carry spi_enable and pgood in swapped positions (non-adjacent pair)",
+   "reason": "STATUS reads show the host enable state in the pgood position and vice versa whenever the two differ, e.g. while the converter starts up or the veto is held."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.542.AIM.367"
+ },
+ {
+  "proposal": {
+   "line": 580,
+   "before": [
+    "    ADDR_MAX_STRIKES  : rdata = 8'(max_strikes);",
+    "    ADDR_MAX_ON       : rdata = 8'(max_on_limit);",
+    "    ADDR_HICCUP_0     : rdata = hiccup_base[7:0];",
+    "    ADDR_HICCUP_1     : rdata = hiccup_base[15:8];",
+    "    ADDR_HICCUP_2     : rdata = 8'(hiccup_base[HICCUP_BASE_W-1:16]);",
+    "    ADDR_CYC_PER_STEP : rdata = 8'(cycles_per_step);"
+   ],
+   "after": [
+    "    ADDR_MAX_STRIKES  : rdata = 8'(cycles_per_step);",
+    "    ADDR_MAX_ON       : rdata = 8'(max_on_limit);",
+    "    ADDR_HICCUP_0     : rdata = hiccup_base[7:0];",
+    "    ADDR_HICCUP_1     : rdata = hiccup_base[15:8];",
+    "    ADDR_HICCUP_2     : rdata = 8'(hiccup_base[HICCUP_BASE_W-1:16]);",
+    "    ADDR_CYC_PER_STEP : rdata = 8'(max_strikes);"
+   ],
+   "category": "field",
+   "description": "MAX_STRIKES and CYC_PER_STEP readbacks return each other's committed value (non-adjacent pair)",
+   "reason": "Reading back the strike limit or ramp step length returns the other register's value whenever they differ, which breaks the read-modify-write of the bank."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.580.AIM.368"
+ }
+]

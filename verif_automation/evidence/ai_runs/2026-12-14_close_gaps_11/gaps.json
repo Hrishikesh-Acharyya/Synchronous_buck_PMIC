@@ -1,0 +1,66 @@
+[
+ {
+  "group": 1,
+  "missing": "fault log contents untested for: OTP and UVLO together, glitches shorter than the debounce, an overcurrent hiccup out of S_SS, a single CP excursion, and a switch off, switch press, aborted transaction or write to 0x1D that must not clear the record",
+  "decision_run": 47,
+  "mutants": [
+   {
+    "id": "pmic_top.429.AIM.293",
+    "operator": "AIM",
+    "description": "fault_cause records over-temperature only when UVLO is not also asserted, as if UVLO outranked OTP in the fault log"
+   },
+   {
+    "id": "pmic_top.430.AIM.366",
+    "operator": "AIM",
+    "description": "fault_cause records UVLO only when over-temperature is not also asserted, as if OTP outranked UVLO in the fault log"
+   }
+  ]
+ },
+ {
+  "group": 2,
+  "missing": "PGOOD qualification and drop are not checked to the cycle at pmic_top, and no test has CP, UVLO, a window trip, strikes outstanding or a latch while the rail is good in S_RUN, or checks PGOOD stays low in S_SS; switch_supply is not checked on a latch with the rail good",
+  "decision_run": 56,
+  "mutants": [
+   {
+    "id": "pmic_top.471.AIM.205",
+    "operator": "AIM",
+    "description": "pgood_gen gets the inverted modulator PWM, so it counts its qualifying cycles at high-side turn-on (the cycle boundary fault_arbiter uses) instead of at the end of each pulse"
+   },
+   {
+    "id": "pmic_top.471.AIM.262",
+    "operator": "AIM",
+    "description": "pgood_gen counts qualifying switching cycles on the raw asynchronous Osc_in pin instead of the synchronised PWM"
+   },
+   {
+    "id": "pmic_top.471.AIM.90",
+    "operator": "AIM",
+    "description": "pgood_gen counts its qualifying switching cycles on falling edges of the masked gate PWM_out instead of the synchronised modulator PWM"
+   },
+   {
+    "id": "pmic_top.472.AIM.201",
+    "operator": "AIM",
+    "description": "pgood_gen treats a live valley-current comparator as 'rail not good', so any CP_trig assertion in S_RUN clears the power-good qualification"
+   },
+   {
+    "id": "pmic_top.472.AIM.301",
+    "operator": "AIM",
+    "description": "pgood_gen's rail-in-window input is also masked by the debounced input UVLO, as if an input-rail collapse had to drop power-good itself."
+   },
+   {
+    "id": "pmic_top.473.AIM.294",
+    "operator": "AIM",
+    "description": "pgood_gen is qualified on S_SS as well as S_RUN, as if the rail should be handed over as soon as it is in window during soft start"
+   },
+   {
+    "id": "pmic_top.473.AIM.188",
+    "operator": "AIM",
+    "description": "pgood_gen's 'regulating' qualifier also drops on the RUN window trip. The aim is to hand the rail back the moment an overcurrent is detected, but PGOOD should follow the supervisor's exit from S_RUN."
+   },
+   {
+    "id": "pmic_top.526.AIM.302",
+    "operator": "AIM",
+    "description": "The housekeeping changeover drive is dropped whenever the CPLD's strike latch is set, as if a latched board should hand back the supply regardless of PGOOD"
+   }
+  ]
+ }
+]

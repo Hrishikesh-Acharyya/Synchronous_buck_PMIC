@@ -1,0 +1,41 @@
+[
+ {
+  "proposal": {
+   "line": 548,
+   "before": [
+    "    ADDR_FAULT_FLAGS  :  rdata   = {5'b0, cp_state, otp_state, uvlo_state};",
+    "    ADDR_STRIKE_LEVEL :  rdata   = 8'(strike_level);",
+    "    ADDR_DUTY_COUNT   :  rdata   = (duty_count);",
+    "    ADDR_PREV_PERIOD  :  rdata   = (prev_period);",
+    "    ADDR_FCOUNT_RUN   :  rdata   = 8'(fault_count_run);",
+    "    ADDR_FCOUNT_SS    :  rdata   = 8'(fault_count_ss);",
+    "    ADDR_TIME_0       :  rdata   = rd_first ? timestamp_ms[7:0]  : timestamp_snap[7:0];",
+    "    ADDR_TIME_1       :  rdata   = rd_first ? timestamp_ms[15:8] : timestamp_snap[15:8];",
+    "    ADDR_TIME_2       :  rdata   = rd_first ? 8'(timestamp_ms[TIMESTAMP_W-1:16])                                 : 8'(timestamp_snap[TIMESTAMP_W-1:16]);",
+    "    ADDR_BUS_ERR_L    :  rdata   = (bus_err_count[7:0]);",
+    "    ADDR_BUS_ERR_H    :  rdata   = (bus_err_count[15:8]);",
+    "    ADDR_FAULT_CAUSE  :  rdata   = 8'(fault_reg);"
+   ],
+   "after": [
+    "    ADDR_FAULT_FLAGS  :  rdata   = 8'(fault_reg);",
+    "    ADDR_STRIKE_LEVEL :  rdata   = 8'(strike_level);",
+    "    ADDR_DUTY_COUNT   :  rdata   = (duty_count);",
+    "    ADDR_PREV_PERIOD  :  rdata   = (prev_period);",
+    "    ADDR_FCOUNT_RUN   :  rdata   = 8'(fault_count_run);",
+    "    ADDR_FCOUNT_SS    :  rdata   = 8'(fault_count_ss);",
+    "    ADDR_TIME_0       :  rdata   = rd_first ? timestamp_ms[7:0]  : timestamp_snap[7:0];",
+    "    ADDR_TIME_1       :  rdata   = rd_first ? timestamp_ms[15:8] : timestamp_snap[15:8];",
+    "    ADDR_TIME_2       :  rdata   = rd_first ? 8'(timestamp_ms[TIMESTAMP_W-1:16])                                 : 8'(timestamp_snap[TIMESTAMP_W-1:16]);",
+    "    ADDR_BUS_ERR_L    :  rdata   = (bus_err_count[7:0]);",
+    "    ADDR_BUS_ERR_H    :  rdata   = (bus_err_count[15:8]);",
+    "    ADDR_FAULT_CAUSE  :  rdata   = {5'b0, cp_state, otp_state, uvlo_state};"
+   ],
+   "category": "field",
+   "description": "FAULT_FLAGS and FAULT_CAUSE addresses return each other's source: the packed uvlo/otp/cp state byte and the logged fault cause",
+   "reason": "Reading the fault-flags address returns the logged fault cause, and reading the fault-cause address returns the live protection state bits, so a host decoding either byte sees the wrong register."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.548.AIM.319"
+ }
+]

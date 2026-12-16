@@ -1,0 +1,94 @@
+[
+ {
+  "group": 1,
+  "missing": "synchroniser and filter reset values untested: reset is applied and released with every input at its idle level; needs a reset released with Osc_in, CP_trig, OTP_trig, UVLO_trig, latch_stat, SCK, CS_n and MOSI each in its opposite state, checking the first clocks after release",
+  "decision_run": 39,
+  "mutants": [
+   {
+    "id": "pmic_top.97.CST.1",
+    "operator": "CST",
+    "description": "u_cp_sync parameter RESET_VALUE: 1'b1 -> 1'b0"
+   },
+   {
+    "id": "pmic_top.165.CST.1",
+    "operator": "CST",
+    "description": "u_mosi_filt parameter RESET_VALUE: 1'b0 -> 1'b1"
+   }
+  ]
+ },
+ {
+  "group": 2,
+  "missing": "MISO driven z outside S_READ shows only in a 4-state simulator: the mutation run is Verilator (2-state), where z reads as 0; the Icarus flow's miso_xz monitor would see it, so the mutation target needs the iv_top flow too",
+  "decision_run": 41,
+  "mutants": [
+   {
+    "id": "pmic_top.350.AIM.107",
+    "operator": "AIM",
+    "description": "MISO is tri-stated outside the read-data phase, following the usual shared-bus SPI slave habit, instead of being driven low as a plain output"
+   }
+  ]
+ },
+ {
+  "group": 3,
+  "missing": "SCK idle timeout checked only by a pause longer than 2 ms; no transaction pauses SCK between a few microseconds and 2 ms and checks it is not aborted",
+  "decision_run": 42,
+  "mutants": [
+   {
+    "id": "pmic_top.352.AIM.129",
+    "operator": "AIM",
+    "description": "spi_slave's 2 ms dead-master SCK idle timeout is converted with ms_to_sw_cycles instead of ms_to_clks, so the slave, which counts clk ticks, times out after 900 clocks (18 us)"
+   }
+  ]
+ },
+ {
+  "group": 4,
+  "missing": "host access is untested while CONTROL.enable is clear or the strike latch is set: no register write or read-back in those states",
+  "decision_run": 43,
+  "mutants": [
+   {
+    "id": "pmic_top.374.AIM.299",
+    "operator": "AIM",
+    "description": "Host register writes are ignored once the CPLD's strike latch has tripped, as if a latched-off board were locked against configuration"
+   }
+  ]
+ },
+ {
+  "group": 5,
+  "missing": "multi-byte read snapshot untested: no burst read checks that every byte, at addresses outside the TIME bank too, comes from the snapshot taken at the first data byte, with the source changing during the read",
+  "decision_run": 44,
+  "mutants": [
+   {
+    "id": "pmic_top.369.AIM.225",
+    "operator": "AIM",
+    "description": "spi_slave's combinational rd_first is registered before reg_file as an ordinary strobe, so the read snapshot is taken one clock after the first read byte has already been loaded"
+   },
+   {
+    "id": "pmic_top.377.AIM.214",
+    "operator": "AIM",
+    "description": "reg_file's timestamp snapshot is only taken for reads that begin inside the TIME bank (0x18-0x1A), though rd_first must freeze it at the start of any read"
+   },
+   {
+    "id": "pmic_top.378.AIM.327",
+    "operator": "AIM",
+    "description": "reg_file is told a read data byte has been transferred at the first-byte strobe as well as after each byte is clocked out, so the transfer is counted one byte early"
+   }
+  ]
+ },
+ {
+  "group": 6,
+  "missing": "STATUS and FAULT_FLAGS bits are not compared with their sources over SPI: no read during a debounce window, in S_HICCUP, after a host disable, with the switch on but En low, with CP high while stopped, or with OTP and UVLO together",
+  "decision_run": 45,
+  "mutants": [
+   {
+    "id": "pmic_top.384.AIM.183",
+    "operator": "AIM",
+    "description": "reg_file is told the supervisor is in S_OFF whenever the gate driver is disabled, as if 'off' meant 'not switching', so S_HICCUP is reported and treated as S_OFF"
+   },
+   {
+    "id": "pmic_top.385.AIM.139",
+    "operator": "AIM",
+    "description": "reg_file's STATUS power-good bit is fed fault_LED's registered pgood_LED copy instead of PGOOD itself, so telemetry lags the changeover by a clock"
+   }
+  ]
+ }
+]

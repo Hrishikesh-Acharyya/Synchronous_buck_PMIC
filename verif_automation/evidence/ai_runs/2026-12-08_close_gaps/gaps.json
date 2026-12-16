@@ -1,0 +1,14 @@
+[
+ {
+  "group": 1,
+  "missing": "Real behavioural difference judged plausible (medium confidence): a threshold commit on the clock the arm-expiry timer saturates would be rejected although the unlock was still armed. A test timing the commit to that clock, and a checker, are still to be written.",
+  "decision_run": 200,
+  "mutants": [
+   {
+    "id": "reg_file.802.AIM.444",
+    "operator": "AIM",
+    "description": "The threshold unlock is treated as already lapsed on the clock the arm-expiry timer saturates, so a commit landing on that clock is rejected although the key is still armed"
+   }
+  ]
+ }
+]

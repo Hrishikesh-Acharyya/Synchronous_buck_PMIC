@@ -1,11 +1,12 @@
 #
 # Filename:         lint.mk
 #
-# File Description: Verilator lint of the RTL in both TELEMETRY_EN builds, and
-#                   a static check of the repository's own shell and Python
-#                   scripts.
+# File Description: Verilator lint of the RTL in both TELEMETRY_EN builds, and a
+#                   static check of the repository's own shell and Python
+#                   scripts. The house-style linter has its own Makefile in
+#                   verif_automation/.
 #
-# Global variables: None
+# Global variables: none
 
 ##@ Lint
 

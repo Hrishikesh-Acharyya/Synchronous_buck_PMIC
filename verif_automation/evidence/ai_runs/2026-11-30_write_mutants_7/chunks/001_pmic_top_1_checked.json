@@ -1,0 +1,121 @@
+[
+ {
+  "proposal": {
+   "line": 268,
+   "before": [
+    "                        .latch_state(latch_stat_sync_db),"
+   ],
+   "after": [
+    "                        .latch_state(latch_stat_sync_db & (sup_state != S_HICCUP)),"
+   ],
+   "category": "missing_case",
+   "description": "Supervisor ignores the SCR latch read-back while in S_HICCUP, as if the cool-down already holds everything off",
+   "reason": "If an external SCR latch (OVP) is set during the hiccup cool-down, the FSM no longer sees it, so it can retry into S_SS instead of staying off."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.268.AIM.311"
+ },
+ {
+  "proposal": {
+   "line": 270,
+   "before": [
+    "                        .window_trip_SS(window_trip_SS),"
+   ],
+   "after": [
+    "                        .window_trip_SS(window_trip_SS & (strike_level == '0)),"
+   ],
+   "category": "missing_case",
+   "description": "Soft-start overcurrent trip is honoured only on the first start (no strikes outstanding), forgetting retry ramps after a hiccup",
+   "reason": "On a retry soft start with strikes outstanding, a window_trip_SS no longer sends S_SS to S_HICCUP, so the retry ramp can run through an overcurrent."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.270.AIM.312"
+ },
+ {
+  "proposal": {
+   "line": 267,
+   "before": [
+    "                        .spi_enable(spi_enable),"
+   ],
+   "after": [
+    "                        .spi_enable(spi_enable | (sup_state == S_SS)),"
+   ],
+   "category": "missing_case",
+   "description": "Host CONTROL disable is ignored while the supervisor is in soft start and honoured in other states",
+   "reason": "A host write clearing CONTROL enable during S_SS no longer stops the ramp; it takes effect only after the FSM leaves S_SS."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.267.AIM.313"
+ },
+ {
+  "proposal": {
+   "line": 303,
+   "before": [
+    "                                .hiccup_active(hiccup_active),"
+   ],
+   "after": [
+    "                                .hiccup_active(ss_active),"
+   ],
+   "category": "wrong_event",
+   "description": "hiccup_timer is armed by the soft-start state instead of the hiccup state",
+   "reason": "The cool-down timer runs during S_SS and is idle in S_HICCUP, so hiccup_done is not produced for the cool-down and the retry timing/exit of S_HICCUP changes."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.303.AIM.314"
+ },
+ {
+  "proposal": {
+   "line": 274,
+   "before": [
+    "                        .hiccup_done(hiccup_done),"
+   ],
+   "after": [
+    "                        .hiccup_done(hiccup_done & ~OTP_sync_db),"
+   ],
+   "category": "sequencing",
+   "description": "The hiccup exit waits for debounced over-temperature to clear as well as the cool-down timer",
+   "reason": "With OTP asserted when hiccup_done fires, the FSM stays in S_HICCUP instead of retrying into S_SS, delaying En and the retry."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.274.AIM.315"
+ },
+ {
+  "proposal": {
+   "line": 266,
+   "before": [
+    "                        .en_SW(en_from_switch_sync_db),"
+   ],
+   "after": [
+    "                        .en_SW(en_from_switch_sync_db | (sup_state == S_HICCUP)),"
+   ],
+   "category": "missing_case",
+   "description": "The physical enable switch being turned off is ignored during the hiccup cool-down",
+   "reason": "Switching the enable off during S_HICCUP does not take the FSM to S_OFF; it retries into soft start despite the switch being off."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.266.AIM.316"
+ },
+ {
+  "proposal": {
+   "line": 310,
+   "before": [
+    "                                .max_strikes(max_strikes),"
+   ],
+   "after": [
+    "                                .max_strikes((max_strikes == '0) ? STRIKE_W'(1) : max_strikes),"
+   ],
+   "category": "boundary",
+   "description": "A host-written strike limit of zero is silently raised to one at the strike_counter",
+   "reason": "With MAX_STRIKES written as 0 the CPLD latches on the first strike limit of 1 rather than behaving per the zero value, changing STRIKE/latch behaviour for that legal write."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.310.AIM.317"
+ }
+]

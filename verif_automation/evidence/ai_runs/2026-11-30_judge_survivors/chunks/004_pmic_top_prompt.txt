@@ -1,0 +1,395 @@
+# Task: triage mutants
+
+You are helping with mutation testing of a hardware design written in
+SystemVerilog. A mutant is the design with one small edit made to one line.
+Before any mutant is simulated, you sort them: which edits can change what
+the module does, and which cannot.
+
+## What you are given
+
+- This file.
+- A list of mutants of **one module**, as JSON: for each, its `id`, the
+  `line` it is on, the `operator` that made it, a `description`, and the line
+  `before` and `after` the edit.
+- Read access to the RTL in `rtl-systemverilog/`. Read the module's own file
+  in full before judging anything. Read `pkg/pmic_types_pkg.sv` for constants
+  and types. You may read other RTL files when a mutant's meaning depends on
+  them.
+
+You cannot edit files, run commands or simulations, or reach the network, and
+you do not need to. The testbenches and checkers are deliberately not
+readable: your judgement is about the design, not about what the tests would
+catch.
+
+## The question, for each mutant
+
+Can this edit change the module's behaviour as seen at its **ports** - any
+output, on any clock edge, in any state the module can reach, for any input
+sequence the module's header does not rule out?
+
+- **`plausible`** - yes, or you are not certain it cannot. This is the
+  default. Every plausible mutant will be simulated.
+- **`equivalent`** - no. The edit changes nothing that can be observed. Use
+  this only when you can give the specific argument, for example:
+  - the edited code can never execute (say which condition is never true, and
+    why);
+  - the edited value is never used, or is overwritten before anything reads
+    it;
+  - the two forms are the same under an invariant of the module (state the
+    invariant and the lines that establish it).
+
+## Rules
+
+1. **When in doubt, `plausible`.** Calling a real behaviour change
+   "equivalent" hides a possible gap in the verification; calling an
+   equivalent mutant "plausible" only costs a simulation. The first mistake
+   is much worse than the second.
+2. Judge the module **as written, with the parameter values this design
+   uses** (the defaults in its header and the package). Do not assume
+   anything about the inputs beyond what the module's header states.
+3. An edit to a reset value, a counter bound, a comparison or a state
+   transition is almost always plausible. Do not argue such a mutant away
+   with "this case is unlikely" - unlikely is still reachable.
+4. `confidence` is how sure you are of the verdict: `high` only if you could
+   defend the argument line by line; otherwise `medium` or `low`. Only an
+   `equivalent` verdict with `high` confidence keeps a mutant out of
+   simulation - and those are audited by simulating them anyway.
+5. `reason` is one or two sentences, specific to this mutant, naming line
+   numbers. Not "this is a standard mutation".
+6. Give exactly one verdict for every `id` in the list, and no others.
+
+## Output
+
+Return only the structured result: a `verdicts` array, one object per mutant,
+with `id`, `verdict`, `confidence` and `reason`.
+
+## The module
+
+`pmic_top`, in `rtl-systemverilog/pmic_top.sv`.
+
+## The mutants
+
+```json
+[
+ {
+  "id": "pmic_top.389.AIM.104",
+  "line": 389,
+  "operator": "AIM",
+  "description": "The FAULT_FLAGS current-protection status bit is masked by the gate-driver enable, on the idea that the valley comparator only means something while the stage is switching",
+  "before": ".cp_state(CP_sync),",
+  "after": ".cp_state(CP_sync & En),"
+ },
+ {
+  "id": "pmic_top.389.AIM.198",
+  "line": 389,
+  "operator": "AIM",
+  "description": "The FAULT_FLAGS current-protection status bit is masked while the modulator PWM is high, on the idea that the valley comparator only means something during low-side conduction.",
+  "before": ".cp_state(CP_sync),",
+  "after": ".cp_state(CP_sync & ~Osc_sync),"
+ },
+ {
+  "id": "pmic_top.389.AIM.27",
+  "line": 389,
+  "operator": "AIM",
+  "description": "The FAULT_FLAGS register's current-protection bit reports the RUN overcurrent window trip instead of the live synchronised CP comparator",
+  "before": ".cp_state(CP_sync),",
+  "after": ".cp_state(window_trip),"
+ },
+ {
+  "id": "pmic_top.390.AIM.22",
+  "line": 390,
+  "operator": "AIM",
+  "description": "reg_file's over-temperature status bit takes the undebounced OTP flag, unlike the debounced one the supervisor acts on",
+  "before": ".otp_state(OTP_sync_db),",
+  "after": ".otp_state(OTP_sync),"
+ },
+ {
+  "id": "pmic_top.390.AIM.227",
+  "line": 390,
+  "operator": "AIM",
+  "description": "The FAULT_FLAGS over-temperature bit ORs in fault_cause's recorded OTP cause, making the live status flag sticky like the fault record",
+  "before": ".otp_state(OTP_sync_db),",
+  "after": ".otp_state(OTP_sync_db | fault_reg[2]),"
+ },
+ {
+  "id": "pmic_top.391.AIM.367",
+  "line": 391,
+  "operator": "AIM",
+  "description": "reg_file's live UVLO status bit is hidden while debounced over-temperature is asserted, as if OTP outranked UVLO in the status register",
+  "before": ".uvlo_state(UVLO_sync_db),",
+  "after": ".uvlo_state(UVLO_sync_db & ~OTP_sync_db),"
+ },
+ {
+  "id": "pmic_top.391.AIM.63",
+  "line": 391,
+  "operator": "AIM",
+  "description": "reg_file's UVLO status bit reports the undebounced synchronised UVLO flag instead of the debounced copy the supervisor acts on",
+  "before": ".uvlo_state(UVLO_sync_db),",
+  "after": ".uvlo_state(UVLO_sync),"
+ },
+ {
+  "id": "pmic_top.393.AIM.368",
+  "line": 393,
+  "operator": "AIM",
+  "description": "DUTY_COUNT telemetry is shown only while the gate driver is enabled",
+  "before": ".duty_count(duty_count),",
+  "after": ".duty_count(duty_count & {CNT_W{En}}),"
+ },
+ {
+  "id": "pmic_top.394.AIM.362",
+  "line": 394,
+  "operator": "AIM",
+  "description": "PREV_PERIOD telemetry is shown only while the supervisor is in S_RUN, though the measurement is meant to be readable in every state",
+  "before": ".prev_period(prev_period),",
+  "after": ".prev_period((sup_state == S_RUN) ? prev_period : '0),"
+ },
+ {
+  "id": "pmic_top.395.AIM.346",
+  "line": 395,
+  "operator": "AIM",
+  "description": "FCOUNT_RUN telemetry is shown only while the supervisor is in S_RUN, though the RUN window count must stay readable after the converter leaves S_RUN.",
+  "before": ".fault_count_run(fault_count_run),",
+  "after": ".fault_count_run(run_active ? fault_count_run : '0),"
+ },
+ {
+  "id": "pmic_top.396.AIM.193",
+  "line": 396,
+  "operator": "AIM",
+  "description": "reg_file's FCOUNT_SS telemetry is gated by S_SS, mirroring the way fault_arbiter gates window_trip_SS by its own state. But the soft-start count is meant to stay frozen, and readable, through S_RUN.",
+  "before": ".fault_count_ss(fault_count_ss),",
+  "after": ".fault_count_ss(ss_active ? fault_count_ss : '0),"
+ },
+ {
+  "id": "pmic_top.399.AIM.216",
+  "line": 399,
+  "operator": "AIM",
+  "description": "reg_file's FAULT_TIME registers are given the age of the episode (timestamp_ms minus the episode-start snapshot) instead of the episode-start time itself, reading 'timestamp of the fault' as 'time since the fault'",
+  "before": ".fault_time(fault_time),",
+  "after": ".fault_time(timestamp_ms - fault_time),"
+ },
+ {
+  "id": "pmic_top.399.AIM.234",
+  "line": 399,
+  "operator": "AIM",
+  "description": "fault_cause's episode-start time reaches reg_file byte-reversed, so FTIME_0 at 0x1E reports the most significant byte",
+  "before": ".fault_time(fault_time),",
+  "after": ".fault_time({fault_time[7:0], fault_time[15:8], fault_time[TIMESTAMP_W-1:16]}),"
+ },
+ {
+  "id": "pmic_top.420.AIM.247",
+  "line": 420,
+  "operator": "AIM",
+  "description": "pwm_stats is held in reset whenever the gate driver is disabled, so the duty and period measurements are cleared outside switching.",
+  "before": ".rst_n(rst_n),",
+  "after": ".rst_n(rst_n & En),"
+ },
+ {
+  "id": "pmic_top.420.AIM.282",
+  "line": 420,
+  "operator": "AIM",
+  "description": "pwm_stats is cleared and held in reset while the CPLD's strike latch is asserted",
+  "before": ".rst_n(rst_n),",
+  "after": ".rst_n(rst_n & ~latch_out),"
+ },
+ {
+  "id": "pmic_top.420.AIM.306",
+  "line": 420,
+  "operator": "AIM",
+  "description": "pwm_stats is cleared while the host CONTROL enable is clear, as if a host-disabled converter had no measurements worth keeping",
+  "before": ".rst_n(rst_n),",
+  "after": ".rst_n(rst_n & spi_enable),"
+ },
+ {
+  "id": "pmic_top.420.AIM.341",
+  "line": 420,
+  "operator": "AIM",
+  "description": "pwm_stats is cleared and held in reset throughout the S_HICCUP cool-down, as if the measurements were per-start-up",
+  "before": ".rst_n(rst_n),",
+  "after": ".rst_n(rst_n & ~hiccup_active),"
+ },
+ {
+  "id": "pmic_top.421.AIM.108",
+  "line": 421,
+  "operator": "AIM",
+  "description": "pwm_stats measures the synchronised modulator PWM only while the gate driver is enabled, though its block comment says it runs unconditionally because duty and period matter as much during a fault",
+  "before": ".pwm_sync(Osc_sync),",
+  "after": ".pwm_sync(Osc_sync & En),"
+ },
+ {
+  "id": "pmic_top.421.AIM.261",
+  "line": 421,
+  "operator": "AIM",
+  "description": "pwm_stats measures duty and period on the raw asynchronous Osc_in pin instead of the synchronised PWM",
+  "before": ".pwm_sync(Osc_sync),",
+  "after": ".pwm_sync(Osc_in),"
+ },
+ {
+  "id": "pmic_top.421.AIM.339",
+  "line": 421,
+  "operator": "AIM",
+  "description": "pwm_stats measures the modulator PWM only in S_SS and S_RUN, as if measurement only mattered while switching.",
+  "before": ".pwm_sync(Osc_sync),",
+  "after": ".pwm_sync(Osc_sync & (ss_active | run_active)),"
+ },
+ {
+  "id": "pmic_top.421.AIM.8",
+  "line": 421,
+  "operator": "AIM",
+  "description": "pwm_stats measures the masked PWM_out instead of the synchronised modulator PWM",
+  "before": ".pwm_sync(Osc_sync),",
+  "after": ".pwm_sync(PWM_out),"
+ },
+ {
+  "id": "pmic_top.421.AIM.93",
+  "line": 421,
+  "operator": "AIM",
+  "description": "pwm_stats measures the inverted modulator PWM, so DUTY_COUNT reports the low-side (off) time of each cycle instead of the high-side on-time",
+  "before": ".pwm_sync(Osc_sync),",
+  "after": ".pwm_sync(~Osc_sync),"
+ },
+ {
+  "id": "pmic_top.428.AIM.358",
+  "line": 428,
+  "operator": "AIM",
+  "description": "fault_cause is held in reset while the debounced enable switch is off, as if switching the board off ended the fault episode",
+  "before": ".rst_n(rst_n),",
+  "after": ".rst_n(rst_n & en_from_switch_sync_db),"
+ },
+ {
+  "id": "pmic_top.429.AIM.293",
+  "line": 429,
+  "operator": "AIM",
+  "description": "fault_cause records over-temperature only when UVLO is not also asserted, as if UVLO outranked OTP in the fault log",
+  "before": ".otp_state(OTP_sync_db),",
+  "after": ".otp_state(OTP_sync_db & ~UVLO_sync_db),"
+ },
+ {
+  "id": "pmic_top.429.AIM.65",
+  "line": 429,
+  "operator": "AIM",
+  "description": "fault_cause logs over-temperature from the undebounced synchronised OTP flag instead of the debounced copy the supervisor acts on",
+  "before": ".otp_state(OTP_sync_db),",
+  "after": ".otp_state(OTP_sync),"
+ },
+ {
+  "id": "pmic_top.430.AIM.366",
+  "line": 430,
+  "operator": "AIM",
+  "description": "fault_cause records UVLO only when over-temperature is not also asserted, as if OTP outranked UVLO in the fault log",
+  "before": ".uvlo_state(UVLO_sync_db),",
+  "after": ".uvlo_state(UVLO_sync_db & ~OTP_sync_db),"
+ },
+ {
+  "id": "pmic_top.430.AIM.49",
+  "line": 430,
+  "operator": "AIM",
+  "description": "fault_cause logs the undebounced synchronised UVLO flag instead of the debounced copy the supervisor acts on",
+  "before": ".uvlo_state(UVLO_sync_db),",
+  "after": ".uvlo_state(UVLO_sync),"
+ },
+ {
+  "id": "pmic_top.431.AIM.74",
+  "line": 431,
+  "operator": "AIM",
+  "description": "fault_cause infers OVP from the synchronised but undebounced SCR read-back instead of the debounced copy the supervisor and LEDs act on",
+  "before": ".latch_state(latch_stat_sync_db),",
+  "after": ".latch_state(latch_stat_sync),"
+ },
+ {
+  "id": "pmic_top.433.AIM.240",
+  "line": 433,
+  "operator": "AIM",
+  "description": "fault_cause's RUN overcurrent input also takes the soft-start window trip, so a soft-start overcurrent is logged as a RUN overcurrent as well",
+  "before": ".window_trip(window_trip),",
+  "after": ".window_trip(window_trip | window_trip_SS),"
+ },
+ {
+  "id": "pmic_top.433.AIM.51",
+  "line": 433,
+  "operator": "AIM",
+  "description": "fault_cause logs the overcurrent cause from the live synchronised CP comparator instead of fault_arbiter's RUN window trip, so a single valley-current excursion counts as an overcurrent fault",
+  "before": ".window_trip(window_trip),",
+  "after": ".window_trip(CP_sync),"
+ },
+ {
+  "id": "pmic_top.434.AIM.47",
+  "line": 434,
+  "operator": "AIM",
+  "description": "fault_cause's soft-start overcurrent cause is fed from the RUN window trip, so an overcurrent hiccup out of S_SS is not logged",
+  "before": ".window_trip_SS(window_trip_SS),",
+  "after": ".window_trip_SS(window_trip),"
+ },
+ {
+  "id": "pmic_top.433.ICS.1",
+  "line": 433,
+  "operator": "ICS",
+  "description": "u_fault_cause: .window_trip and .window_trip_SS swapped",
+  "before": ".window_trip(window_trip),",
+  "after": ".window_trip(window_trip_SS),"
+ },
+ {
+  "id": "pmic_top.435.ICS.1",
+  "line": 435,
+  "operator": "ICS",
+  "description": "u_fault_cause: .ss_active and .run_active swapped",
+  "before": ".ss_active(ss_active),",
+  "after": ".ss_active(run_active),"
+ },
+ {
+  "id": "pmic_top.437.AIM.115",
+  "line": 437,
+  "operator": "AIM",
+  "description": "fault_cause's clear-on-read also fires on spi_abort, as if any transaction that ended unvalidated also closed the fault-log read window, so a failed write wipes the fault record and its start time",
+  "before": ".fault_reg_read_done(fault_reg_read_done),",
+  "after": ".fault_reg_read_done(fault_reg_read_done | spi_abort),"
+ },
+ {
+  "id": "pmic_top.437.AIM.160",
+  "line": 437,
+  "operator": "AIM",
+  "description": "fault_cause's record is also cleared by a fresh press of the enable switch, taking an 'episode' to mean one power-on run instead of one host read window",
+  "before": ".fault_reg_read_done(fault_reg_read_done),",
+  "after": ".fault_reg_read_done(fault_reg_read_done | en_switch_rise),"
+ },
+ {
+  "id": "pmic_top.437.AIM.228",
+  "line": 437,
+  "operator": "AIM",
+  "description": "The fault record is also cleared by a write to FAULT_CAUSE (0x1D), applying the write-1-to-clear convention to a register that is read-only and clears on read",
+  "before": ".fault_reg_read_done(fault_reg_read_done),",
+  "after": ".fault_reg_read_done(fault_reg_read_done | (spi_wr_en && (spi_addr == 7'h1D))),"
+ },
+ {
+  "id": "pmic_top.453.CST.1",
+  "line": 453,
+  "operator": "CST",
+  "description": "1'b0 -> 1'b1",
+  "before": "assign MISO             = 1'b0;",
+  "after": "assign MISO             = 1'b1;"
+ },
+ {
+  "id": "pmic_top.454.CST.1",
+  "line": 454,
+  "operator": "CST",
+  "description": "1'b1 -> 1'b0",
+  "before": "assign spi_enable       = 1'b1;",
+  "after": "assign spi_enable       = 1'b0;"
+ },
+ {
+  "id": "pmic_top.455.STK.1",
+  "line": 455,
+  "operator": "STK",
+  "description": "trip_run stuck at all-zeros (was 'TRIP_W'(TRIP_RUN_DEFAULT)')",
+  "before": "assign trip_run         = TRIP_W'(TRIP_RUN_DEFAULT);",
+  "after": "assign trip_run         = '0;"
+ },
+ {
+  "id": "pmic_top.455.STK.2",
+  "line": 455,
+  "operator": "STK",
+  "description": "trip_run stuck at all-ones (was 'TRIP_W'(TRIP_RUN_DEFAULT)')",
+  "before": "assign trip_run         = TRIP_W'(TRIP_RUN_DEFAULT);",
+  "after": "assign trip_run         = '1;"
+ }
+]
+```

@@ -1,0 +1,59 @@
+[
+ {
+  "group": 1,
+  "missing": "threshold clamps are not checked at every region: a write of 0, values between the minimum and the default, between the default and the maximum, and a CLEAN_RUN raw value above the counter maximum, each read back",
+  "decision_run": 43,
+  "mutants": [
+   {
+    "id": "reg_file.489.AIM.216",
+    "operator": "AIM",
+    "description": "An under-range hiccup base saturates to the maximum cool-down instead of the minimum"
+   },
+   {
+    "id": "reg_file.489.AIM.249",
+    "operator": "AIM",
+    "description": "The hiccup lower clamp tests against the default cool-down instead of the minimum, so every base below the default collapses to the minimum"
+   },
+   {
+    "id": "reg_file.489.AIM.54",
+    "operator": "AIM",
+    "description": "An under-range hiccup base saturates to the default cool-down instead of the minimum"
+   },
+   {
+    "id": "reg_file.490.AIM.279",
+    "operator": "AIM",
+    "description": "The hiccup upper clamp tests against the default cool-down instead of the maximum, so any base above the default is forced up to the maximum"
+   },
+   {
+    "id": "reg_file.505.AIM.149",
+    "operator": "AIM",
+    "description": "The clean-run lower clamp only catches a zero write, so values between 1 and the minimum pass through"
+   },
+   {
+    "id": "reg_file.505.AIM.217",
+    "operator": "AIM",
+    "description": "An under-range clean-run target saturates to the counter maximum instead of the minimum"
+   },
+   {
+    "id": "reg_file.505.AIM.248",
+    "operator": "AIM",
+    "description": "The clean-run lower clamp tests against the default length instead of the minimum, so any target below the default is forced to the minimum"
+   },
+   {
+    "id": "reg_file.505.AIM.55",
+    "operator": "AIM",
+    "description": "An under-range clean-run target saturates to the default instead of the minimum"
+   },
+   {
+    "id": "reg_file.505.CSK.1",
+    "operator": "CSK",
+    "description": "if (raw < 24'(CLEAN_RUN_MIN_CYCLES)) -> if (1'b0): never taken"
+   },
+   {
+    "id": "reg_file.505.SDL.1",
+    "operator": "SDL",
+    "description": "delete 'clamp_clean_run = CLEAN_RUN_W'(CLEAN_RUN_MIN_CYCLES);'"
+   }
+  ]
+ }
+]

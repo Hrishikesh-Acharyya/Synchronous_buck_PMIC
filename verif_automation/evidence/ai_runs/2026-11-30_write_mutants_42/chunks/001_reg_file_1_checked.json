@@ -1,0 +1,36 @@
+[
+ {
+  "proposal": {
+   "line": 802,
+   "before": [
+    "    threshold_reject = !unlock_armed"
+   ],
+   "after": [
+    "    threshold_reject = (!unlock_armed && (temp_dirty[10:0] != 11'h008))"
+   ],
+   "category": "missing_case",
+   "description": "The write-access key is not required when MAX_ON is the only threshold written in the transaction",
+   "reason": "A transaction that writes only MAX_ON with no unlock key commits the duty ceiling and leaves write_rejected clear, though the key is mandatory for every threshold write. Visible on MAX_ON readback and STATUS bit 7."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.802.AIM.325"
+ },
+ {
+  "proposal": {
+   "line": 802,
+   "before": [
+    "    threshold_reject = !unlock_armed"
+   ],
+   "after": [
+    "    threshold_reject = (!unlock_armed && (temp_dirty[10:0] != 11'h001))"
+   ],
+   "category": "missing_case",
+   "description": "The write-access key is not required when TRIP_RUN is the only threshold written in the transaction",
+   "reason": "A keyless write of only TRIP_RUN is committed instead of rejected, so the TRIP_RUN readback changes and write_rejected stays clear, though the unlock is meant to gate every threshold."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.802.AIM.326"
+ }
+]

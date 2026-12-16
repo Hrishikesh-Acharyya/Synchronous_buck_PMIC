@@ -1,0 +1,19 @@
+[
+ {
+  "group": 1,
+  "missing": "Real behavioural differences judged plausible, high confidence: each key register would accept the other register's magic byte. A directed test writing the wrong key value to each register, and a checker, are still to be written.",
+  "decision_run": 216,
+  "mutants": [
+   {
+    "id": "reg_file.951.AIM.480",
+    "operator": "AIM",
+    "description": "DISABLE_KEY accepts either magic byte, so writing the threshold unlock value 0xA7 there also arms the host disable"
+   },
+   {
+    "id": "reg_file.952.AIM.481",
+    "operator": "AIM",
+    "description": "WRITE_KEY accepts either magic byte, so writing the disable key value 0xD1 there also unlocks the threshold bank"
+   }
+  ]
+ }
+]

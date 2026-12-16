@@ -1,0 +1,71 @@
+[
+ {
+  "group": 1,
+  "missing": "readbacks not checked bit by bit where the flags differ: STATUS, CONTROL and the key registers with one key armed and not the other or a change pending, first-byte TIME reads while the counter moves, BUS_ERR_H above 255, and a one-byte read of 0x20",
+  "decision_run": 37,
+  "mutants": [
+   {
+    "id": "reg_file.260.AIM.316",
+    "operator": "AIM",
+    "description": "The fault record is not cleared when 0x20 is the first byte of its read transaction, so a one-byte read of 0x20 alone no longer clears it"
+   },
+   {
+    "id": "reg_file.570.AIM.269",
+    "operator": "AIM",
+    "description": "WRITE_KEY readback also reports set when only the host disable is armed"
+   },
+   {
+    "id": "reg_file.571.CID.1",
+    "operator": "CID",
+    "description": "delete the case item 'ADDR_DISABLE_KEY': it takes the default branch"
+   },
+   {
+    "id": "reg_file.571.SDL.1",
+    "operator": "SDL",
+    "description": "delete 'rdata = {7'b0, disable_armed};'"
+   },
+   {
+    "id": "reg_file.571.STK.1",
+    "operator": "STK",
+    "description": "rdata stuck at all-zeros (was '{7'b0, disable_armed}')"
+   },
+   {
+    "id": "reg_file.571.CCS.1",
+    "operator": "CCS",
+    "description": "swap '7'b0' and 'disable_armed'"
+   }
+  ]
+ },
+ {
+  "group": 2,
+  "missing": "threshold staging and commit not checked per register: a transaction writing one threshold alone, bytes 1 or 2 of a multi-byte register alone, keyless or unchanged write-backs, a value that clamps to the live one, a change in the top byte only outside S_OFF, and a write strobe on the end-of-transaction clock",
+  "decision_run": 46,
+  "mutants": [
+   {
+    "id": "reg_file.636.AIM.226",
+    "operator": "AIM",
+    "description": "The end-of-transaction dirty-bit clear loses to a write strobe on the same clock, so the staging path wins over the clear"
+   },
+   {
+    "id": "reg_file.742.AIM.76",
+    "operator": "AIM",
+    "description": "The hiccup_base completeness check ignores byte 0 (HICCUP_0), so only the upper two bytes need to be written"
+   },
+   {
+    "id": "reg_file.743.AIM.112",
+    "operator": "AIM",
+    "description": "hiccup_any does not see a write to HICCUP_2 on its own"
+   },
+   {
+    "id": "reg_file.744.AIM.46",
+    "operator": "AIM",
+    "description": "CLEAN_RUN completeness check ignores byte 0, so only the upper two bytes need to be written"
+   },
+   {
+    "id": "reg_file.745.AIM.113",
+    "operator": "AIM",
+    "description": "clean_any does not see a write to CLEAN_RUN_2 on its own"
+   }
+  ]
+ }
+]

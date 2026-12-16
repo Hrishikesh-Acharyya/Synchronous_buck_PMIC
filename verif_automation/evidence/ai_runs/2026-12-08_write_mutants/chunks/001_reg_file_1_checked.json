@@ -1,0 +1,40 @@
+[
+ {
+  "proposal": {
+   "line": 988,
+   "before": [
+    "    if (txn_abort || integrity_OK) begin",
+    "",
+    "        disable_armed  <= 1'b0;"
+   ],
+   "after": [
+    "    if (txn_abort || integrity_OK) begin",
+    "",
+    "        if (en_pending) disable_armed  <= 1'b0;"
+   ],
+   "category": "reset_init",
+   "description": "The host-disable arming is consumed at the end of a transaction only if that transaction also staged a CONTROL change, so a transaction that writes only DISABLE_KEY leaves the disable armed",
+   "reason": "After a validated or aborted transaction that writes only DISABLE_KEY, STATUS bit 6 and the DISABLE_KEY readback stay 1. A CONTROL write clearing bit 0 in a later transaction is then honoured and turns spi_enable off, though the key should have lasted only one transaction. It stays armed until the arm timer expires."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.990.AIM.427"
+ },
+ {
+  "proposal": {
+   "line": 951,
+   "before": [
+    "        ADDR_DISABLE_KEY : disable_armed <= (wdata == DISABLE_KEY_ID);"
+   ],
+   "after": [
+    "        ADDR_DISABLE_KEY : disable_armed <= (wdata == DISABLE_KEY_ID) && !disable_armed;"
+   ],
+   "category": "other",
+   "description": "Writing the correct disable key while a disable is already armed toggles the arming off, as if DISABLE_KEY were a toggle rather than a level arm",
+   "reason": "If the host writes the correct DISABLE_KEY twice before CONTROL (for example a retried byte in one transaction), the second write disarms. STATUS bit 6 then reads 0, and the CONTROL write clearing bit 0 is ignored, so spi_enable stays high."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.951.AIM.428"
+ }
+]

@@ -1,0 +1,354 @@
+# Task: write mutants
+
+You are helping with mutation testing of a hardware design written in
+SystemVerilog. A mutant is the design with one small fault put into it on
+purpose. Each mutant is then simulated against the module's testbench: if the
+testbench still passes, the behaviour that fault broke is not being checked.
+
+A program already makes the mechanical mutants - one operator swapped, one
+constant changed, one statement deleted (the list is below). It cannot make a
+fault that needs an understanding of what the module is for. Those are yours
+to write.
+
+## What you are given
+
+- This file.
+- The name of **one module** and its file, and how many mutants are asked
+  for.
+- The mechanical operators, so that you do not repeat them.
+- The mutants already written for this module, and the proposals a program
+  has already refused (with the check each failed), so that you do not repeat
+  those either.
+- Read access to the RTL in `rtl-systemverilog/` and to the project's
+  documents. Read the module's own file in full first - its header states
+  what it must do, and every block has a Purpose comment. Read
+  `pkg/pmic_types_pkg.sv` for constants and types, and the modules that
+  drive or read this one when a fault's effect depends on them.
+
+You cannot edit files, run commands or simulations, or reach the network, and
+you do not need to: you return the mutants as data, and a program checks and
+stores them. The testbenches and checkers are deliberately not readable. A
+mutant is a fault a designer could have made, written from the design alone -
+not one aimed at what the tests happen to miss.
+
+## What a good mutant is
+
+A fault that:
+
+1. **a designer could really have made** while writing or changing this
+   module - a rule misremembered, one case forgotten, an event confused with
+   a similar one;
+2. **changes what the module does at its ports**, in some state it can
+   reach, for some input sequence its header allows - say which, in `reason`;
+3. **needs the design's meaning to write**. If one mechanical operator on
+   one token makes the same fault, do not write it;
+4. is still **legal code that lint accepts**: every signal still driven and
+   still used, no width changed, no latch made.
+
+Kinds of fault to look for - use these as `category`:
+
+| Category | The fault |
+|---|---|
+| `wrong_event` | something is captured, counted or cleared on the wrong event, or in the wrong state: a snapshot taken at the end of a transaction instead of its start, a counter cleared on entry instead of exit |
+| `missing_case` | a rule that forgets one state, one address, one mode or one source: a write-reject rule that lets one register through, a fault source left out of a summary bit |
+| `priority` | two conditions answered in the wrong order: an `if` / `else if` chain reordered, a later assignment that should lose winning |
+| `boundary` | a limit wrong for one case only: saturating one count early, wrapping instead of saturating, a threshold compared with the wrong one of two limits |
+| `protocol` | the serial interface's framing: bit order, which clock phase a bit is taken on, the bit or byte count that ends a field, what an aborted transaction leaves behind |
+| `field` | a register's contents mapped wrongly: bytes of a multi-byte value in the wrong order, a field read from the live value instead of the snapshot, a read-only bit made writable |
+| `sequencing` | right value, wrong clock: a flag raised one clock early or late, a stale value used, a handshake that does not wait |
+| `reset_init` | state that is not put back: a register missing from one of several clear conditions, a value that survives a re-entry it should not |
+| `other` | a design-aware fault that fits none of these |
+
+## What not to write
+
+- An edit that only changes a comment, spacing or a name.
+- An edit to the module's ports, its header parameters, or the width of any
+  declaration.
+- An edit that leaves a signal undriven or unused, or assigns a signal from
+  two blocks - lint rejects those before any test runs. Lint also rejects a
+  flop whose asynchronous reset is made synchronous, or dropped from its
+  sensitivity list.
+- An edit that one mechanical operator already makes, in any spelling. In
+  particular: replacing the whole value of one assignment by a constant 0 or
+  1 is STK, and inverting it is VNG - `x <= 1'b0` in place of `x <= y` is
+  STK's mutant even though STK writes it `'0`.
+- A different circuit. Replacing a synchroniser by an edge detector, a
+  latch or a filter is not a slip a designer makes while writing a
+  synchroniser; it is another design.
+- Two mutants that are the same fault written twice.
+- A fault that cannot change anything at the ports. If you cannot say what
+  changes and when, leave it out.
+
+## The form of a mutant
+
+One mutant is **one edit to one place**: some consecutive whole lines of the
+file replaced by other lines.
+
+- `line` - the number of the first line you replace, as the Read tool shows
+  it.
+- `before` - those lines, copied exactly from the file, one string per line,
+  in order. Whole lines. At most 12.
+- `after` - the lines that take their place. At most 16. Keep the house
+  layout: `begin` / `end` on every block, the same indentation as the lines
+  around it.
+- Change as little as the fault needs: at most 6 lines may differ between
+  `before` and `after`. Lines you include only for context must be identical
+  in both.
+- `description` - one line saying what the fault is, in the design's terms:
+  "FCOUNT_RUN is cleared by a write to FCOUNT_SS", not "changed line 512".
+- `reason` - one or two sentences: which behaviour at the ports changes, and
+  in which situation.
+
+## Rules
+
+1. Write the number of mutants asked for if the module has that many
+   distinct design-aware faults in it. A small module may not: fewer good
+   mutants are better than the number made up with weak ones.
+2. Spread them over the module - every block that holds a decision, not
+   five variations on one line.
+3. Each mutant stands alone: it is applied to the unmodified file, never on
+   top of another.
+4. Judge the module with the parameter values this design uses (the defaults
+   in its header and the package).
+5. Do not explain or summarise outside the structured answer.
+
+## The module
+
+`reg_file`, in `rtl-systemverilog/telemetry/reg_file.sv`. Write up to 10 mutants.
+
+## The mechanical operators
+
+These are already made for this module (1174 mutants). Do not write an edit that one of them makes.
+
+- ROR: relational: boundary (< <-> <=, > <-> >=), direction (< <-> >, <= <-> >=), equality (== <-> !=)
+- LCR: logical connective: && <-> ||, binary & <-> |, binary ^ -> |
+- CTD: a term dropped from a condition: a && b -> a, and -> b (also ||, and binary & and |)
+- CTN: a term of a condition negated: a && b -> !a && b, and a && !b (a polarity mix-up)
+- AOR: arithmetic: binary + <-> -
+- SHF: shift direction: << <-> >>
+- CND: negate an if condition: if (c) -> if (!(c))
+- CSK: an if condition stuck: if (c) -> if (1'b1), and -> if (1'b0)
+- UOD: drop a unary negation: !x -> x, ~x -> x
+- RDX: reduction swapped: &x <-> |x (all bits set <-> any bit set)
+- TRN: swap the branches of a ?: - c ? a : b -> c ? b : a
+- CST: constant: 1'b0 <-> 1'b1, '0 <-> '1, any other integer literal +1 and -1
+- ENM: an enum constant replaced by the next member of its enum (an FSM state, say)
+- DLY: a signal swapped with its one-clock-delayed copy: x <-> x_d
+- BSL: wrong bit or field: a constant select moved by one - x[3] -> x[2], x[6:4] -> x[7:5]
+- CIS: the labels of two adjacent case items swapped
+- CID: one case item deleted, so its value takes the default branch (a forgotten decode)
+- CCS: the first two elements of a concatenation swapped: {a, b} -> {b, a}
+- SIB: a signal swapped with a sibling of the same type whose name differs in one part: temp_0 <-> temp_1, trip_run <-> trip_ss (a copy-paste slip)
+- STK: an assignment's value stuck at all-zeros, and at all-ones
+- VNG: an assignment's value inverted: x <= y -> x <= ~(y)
+- EDG: a flop clocked on the other edge: posedge clk <-> negedge clk
+- BDL: a whole multi-statement block emptied (the body of an if, or of a case item)
+- SDL: delete one procedural assignment statement
+- EDL: delete an else branch
+- ICS: wrong wire: two same-type inputs, or two same-type outputs, of one instance swapped, or the same input of two instances of one module swapped
+
+## Mutants already written for this module
+
+- line 293: timestamp_snap is refreshed at the end of every read byte instead of once at the start of the read transaction
+- line 324: Watchdog proof-of-life is taken from any write strobe instead of a CRC-validated write (integrity_OK)
+- line 369: bus_err_count saturation tested on the low byte only, so it freezes at 0x00FF
+- line 544: STATUS bits 3 and 2 carry pgood and latch_state in swapped positions
+- line 569: CONTROL readback bits 3 and 2 swapped: wd_restored and en_pending
+- line 734: hiccup_base assembled big-endian from the three temp bytes instead of little-endian
+- line 735: clean_run_target middle and low bytes swapped when reassembled
+- line 952: WRITE_ACCESS_KEY is checked against the disable key magic byte
+- line 473: cycles_per_step upper clamp uses the default instead of the maximum
+- line 260: Fault record clear also fires on a write strobe at 0x20, not only on a read byte leaving 0x20
+- line 554: TIME_0 read has no first-byte bypass of the snapshot
+- line 555: TIME_1 read has no first-byte bypass of the snapshot
+- line 548: FAULT_FLAGS bits 1 and 0 carry uvlo_state and otp_state in swapped positions
+- line 542: STATUS bits 5 and 4 carry en_switch and spi_enable in swapped positions
+- line 560: Fault record timestamp low and middle bytes returned from each other's addresses
+- line 557: Bus error counter low and high bytes swapped at their addresses
+- line 951: A wrong key written to DISABLE_KEY no longer disarms an already armed disable
+- line 952: A wrong value written to WRITE_KEY no longer relocks the threshold bank
+- line 989: unlock_armed is cleared only on txn_abort, so it survives a successful commit
+- line 1013: Physical enable-switch rise is ignored while a CONTROL write is pending
+- line 869: trip_ss is committed through the run-window clamp (WINDOW_RUN) instead of the soft-start clamp (WINDOW_SS)
+- line 989: A pending CONTROL enable/disable intent is cleared only on integrity_OK, so it survives a txn_abort
+- line 993: scratch_pending is cleared only on integrity_OK, not on txn_abort
+- line 570: WRITE_KEY and DISABLE_KEY readbacks return each other's armed flag
+- line 556: TIME_2 read has no first-byte bypass of the snapshot
+- line 854: Commit and write_rejected update ignore the CLEAN_RUN dirty bits
+- line 956: A CONTROL write clearing bit 0 without an armed disable is treated as an enable request
+- line 581: MAX_ON readback returns the staged temp register instead of the committed, clamped max_on_limit
+- line 781: off_change compares only the low two bytes of hiccup_base, ignoring the top byte
+- line 751: S_OFF-only registers are also treated as changeable in S_HICCUP
+- line 802: The write-access key is only enforced outside S_OFF
+- line 1013: A host disable committing on the same clock beats the physical enable-switch rise
+- line 1003: A committing CONTROL write takes priority over the watchdog release on the same clock
+- line 1012: wd_restored is also cleared by the physical enable-switch rise
+- line 982: A SCRATCH write is committed on txn_abort as well as on integrity_OK
+- line 868: trip_run is committed through the soft-start clamp (WINDOW_SS) instead of the run-window clamp
+- line 742: hiccup_base completeness check ignores the top byte (HICCUP_2), so only two of the three bytes need to be written
+- line 569: CONTROL bit 0 reports the pending enable intent instead of the live spi_enable when a change is pending
+- line 947: A SCRATCH write also lands directly in scratch_r, bypassing the integrity_OK staging
+- line 956: A CONTROL enable write takes effect immediately on spi_enable instead of waiting for integrity_OK
+- line 804: The partial multi-byte hiccup_base rule is only enforced outside S_OFF
+- line 860: A rejected transaction still commits TRIP_RUN when the key is armed, breaking all-or-nothing
+- line 550: DUTY_COUNT and PREV_PERIOD telemetry sources swapped at their addresses
+- line 585: CYC_PER_STEP readback returns the staged temp register instead of the committed, clamped cycles_per_step
+- line 854: The 'a threshold was written' test ignores the TRIP_RUN dirty bit, so a TRIP_RUN-only transaction is neither committed nor flagged
+- line 744: CLEAN_RUN completeness check ignores byte 0, so only the upper two bytes need to be written
+- line 490: An over-range hiccup base saturates to the minimum cool-down instead of the maximum
+- line 429: A MAX_STRIKES write of zero saturates to the default strike limit instead of 1
+- line 845: cycles_per_step resets to the maximum ramp step length instead of the default
+- line 920: The arm-expiry timer also runs while a CONTROL change is pending, though nothing is armed
+- line 369: bus_err_count counts validated writes (integrity_OK) instead of failed transactions (txn_abort)
+- line 582: HICCUP_0 and HICCUP_1 readbacks return each other's byte of hiccup_base
+- line 587: CLEAN_RUN_1 and CLEAN_RUN_2 readbacks return each other's byte of clean_run_target
+- line 489: An under-range hiccup base saturates to the default cool-down instead of the minimum
+- line 505: An under-range clean-run target saturates to the default instead of the minimum
+- line 458: A too-small MAX_ON write saturates to the maximum duty ceiling instead of the minimum
+- line 782: off_change compares only the low two bytes of clean_run_target
+- line 324: Watchdog proof-of-life also accepted from an aborted (bad-CRC) write
+- line 552: FCOUNT_RUN and FCOUNT_SS read each other's fault counter
+- line 561: Fault record timestamp middle and high bytes returned from each other's addresses
+- line 583: HICCUP_1 and HICCUP_2 readbacks return each other's byte of hiccup_base
+- line 586: CLEAN_RUN_0 and CLEAN_RUN_1 readbacks return each other's byte of clean_run_target
+- line 578: TRIP_RUN and TRIP_SS readbacks return each other's committed threshold
+- line 548: FAULT_FLAGS bits 2 and 1 carry otp_state and cp_state in swapped positions
+- line 780: cycles_per_step write-back test compares against the default instead of the live register
+- line 846: clean_run_target resets to the minimum clean-run length instead of the default
+- line 844: hiccup_base resets to the maximum cool-down instead of the default
+- line 843: max_on_limit resets to the minimum on-time instead of the default ceiling
+- line 569: CONTROL bits 1 and 0 carry disable_armed and spi_enable in swapped positions
+- line 989: The threshold unlock key is consumed only by a validated transaction; an aborted (bad-CRC) transaction leaves it armed
+- line 989: The disable arming is consumed only by a validated transaction; an aborted transaction leaves the disable key armed
+- line 580: MAX_STRIKES readback returns the live strike counter instead of the committed, clamped strike limit
+- line 1013: A physical enable-switch rise also cancels a pending host CONTROL change instead of leaving it to commit
+- line 413: An over-range TRIP_SS saturates to the run-window depth (WINDOW_RUN) instead of the soft-start depth (WINDOW_SS)
+- line 398: The TRIP_RUN clamp uses the deeper soft-start window as its limit instead of the run window
+- line 742: The hiccup_base completeness check ignores byte 0 (HICCUP_0), so only the upper two bytes need to be written
+- line 744: The clean_run_target completeness check ignores the top byte (CLEAN_RUN_2), so only two of three bytes need to be written
+- line 472: A zero CYC_PER_STEP write saturates to the default ramp step length instead of the minimum of 1
+- line 506: An over-range clean-run target saturates to the default length instead of the counter maximum
+- line 412: A zero TRIP_SS write saturates to the default soft-start threshold instead of 1
+- line 260: The fault record is cleared when its first byte (cause) leaves, not when the top timestamp byte leaves
+- line 956: A CONTROL write is treated as an enable request for any non-zero value, not only when bit 0 is set
+- line 952: Writing WRITE_KEY also drops an armed host disable
+- line 860: A rejection caused by a missing unlock key is not reported in write_rejected
+- line 293: The timestamp snapshot is taken only when a read transaction starts at TIME_0, not at the start of any read
+- line 430: An over-range MAX_STRIKES write saturates to a single strike instead of the default limit
+- line 398: An over-range TRIP_RUN write saturates to the default run threshold instead of the window depth
+- line 854: The 'a threshold was written' test ignores the MAX_ON dirty bit, so a MAX_ON-only transaction is neither committed nor flagged
+- line 780: off_change compares the clamped CYC_PER_STEP value with the live register instead of the raw staged value
+- line 781: off_change compares the clamped hiccup_base with the live value instead of the raw staged bytes
+- line 782: off_change compares the clamped clean_run_target with the live value instead of the raw staged bytes
+- line 874: write_rejected is cleared by any validated transaction, including one that wrote no threshold
+- line 569: CONTROL bit 2 reports the pending enable value instead of the en_pending flag
+- line 397: A zero TRIP_RUN write saturates to the default run threshold instead of 1
+- line 457: An over-range MAX_ON write saturates to the minimum on-time instead of the safe maximum
+- line 343: Watchdog expiry compares the absolute time against mark plus timeout instead of using wrap-safe elapsed subtraction
+- line 842: max_strikes resets to a single strike instead of the default strike limit
+- line 560: Fault record timestamp low and high bytes returned from each other's addresses
+- line 548: FAULT_FLAGS bits 2 and 0 carry uvlo_state and cp_state in swapped positions
+- line 569: CONTROL readback bits 2 and 1 carry disable_armed and en_pending in swapped positions
+- line 580: MAX_STRIKES and MAX_ON readbacks return each other's committed value
+- line 854: Threshold commit/reject also runs on an aborted (bad-CRC) transaction
+- line 1012: wd_restored is cleared by any validated write, not only by a host-commanded disable
+- line 802: The write-access key is not required when MAX_STRIKES is the only threshold written in the transaction
+- line 780: The cycles_per_step change test also runs whenever a hiccup_base byte is written, comparing a stale cyc_step temp
+- line 874: write_rejected is also cleared by an aborted (bad-CRC) transaction, not only by an accepted threshold commit
+- line 951: Writing DISABLE_KEY also drops an armed threshold unlock
+- line 841: trip_ss resets to the run-window default threshold instead of the soft-start default
+- line 751: S_OFF-only registers (hiccup_base, cycles_per_step, clean_run_target) are also changeable during soft start
+- line 951: The disable key is matched on its upper nibble only
+- line 952: The threshold unlock key is matched on its upper nibble only
+- line 743: hiccup_any does not see a write to HICCUP_2 on its own
+- line 745: clean_any does not see a write to CLEAN_RUN_2 on its own
+- line 982: A pending CONTROL enable/disable is applied on txn_abort as well as on integrity_OK
+- line 952: Writing WRITE_KEY restarts the shared arm-expiry timer
+- line 324: Watchdog proof-of-life is also taken from the start of a read transaction, not only from a CRC-validated write
+- line 854: The 'a threshold was written' test ignores the HICCUP dirty bits, so a hiccup_base-only transaction is neither committed nor flagged
+- line 854: The 'a threshold was written' test ignores the CYC_PER_STEP dirty bit, so a CYC_PER_STEP-only transaction is neither committed nor flagged
+- line 854: The 'a threshold was written' test ignores the MAX_STRIKES dirty bit, so a MAX_STRIKES-only transaction is neither committed nor flagged
+- line 951: Writing DISABLE_KEY restarts the shared arm-expiry timer
+- line 933: The arm-expiry timer is held, not cleared, when nothing is armed
+- line 458: MAX_ON lower clamp only catches a zero write, so values between 1 and MIN_ON_COUNTS-1 pass through unclamped
+- line 1012: On the clock the watchdog releases the veto, a committing host disable no longer clears wd_restored
+- line 324: Watchdog proof-of-life is withheld from a CRC-valid write while the previous threshold rejection is still flagged in write_rejected
+- line 642: Threshold writes are staged only while the unlock key is armed, though the header says they are accepted regardless and checked at commit
+- line 964: An armed disable is honoured only when the CONTROL write value is exactly zero, not whenever bit 0 is clear
+- line 541: STATUS bits 6 and 5 carry spi_enable and disable_armed in swapped positions
+- line 543: STATUS bits 4 and 3 carry latch_state and en_switch in swapped positions
+- line 554: Millisecond timestamp low and middle bytes returned from each other's addresses
+- line 582: HICCUP_0 and HICCUP_2 readbacks return each other's byte of hiccup_base
+- line 586: CLEAN_RUN_0 and CLEAN_RUN_2 readbacks return each other's byte of clean_run_target
+- line 579: TRIP_SS and MAX_STRIKES readbacks return each other's committed value
+- line 569: CONTROL bits 3 and 1 carry disable_armed and wd_restored in swapped positions
+- line 926: Arm-expiry timeout disarms only the host disable, leaving the threshold unlock armed
+- line 926: Arm-expiry timeout drops only the threshold unlock, leaving the host disable armed
+- line 1003: Watchdog release of the veto is deferred while a CONTROL change is pending
+- line 1005: A watchdog release also discards a pending CONTROL enable/disable intent
+- line 751: S_OFF-only registers (hiccup_base, cycles_per_step, clean_run_target) are also changeable in S_RUN
+- line 989: The threshold unlock key is consumed only by a transaction that staged a threshold, so a key-only transaction leaves it armed
+- line 951: The disable key can only be armed while the converter is enabled
+- line 967: A CONTROL disable that consumes the disable arming also drops the threshold unlock
+- line 956: An enable write only becomes pending when the converter is currently disabled
+- line 546: STATUS reports the two sup_state bits in reversed order
+- line 802: The threshold unlock key is not required when the transaction only writes back the present values of S_OFF-only registers
+- line 854: The 'a threshold was written' test ignores the TRIP_SS dirty bit, so a TRIP_SS-only transaction is neither committed nor flagged
+- line 397: A zero TRIP_RUN write saturates to the window depth instead of 1
+- line 412: A zero TRIP_SS write saturates to the soft-start window depth instead of 1
+- line 473: An over-range CYC_PER_STEP write saturates to 1 (fastest ramp) instead of the maximum step length
+- line 505: The clean-run lower clamp only catches a zero write, so values between 1 and the minimum pass through
+- line 805: The partial multi-byte clean_run_target rule is only enforced outside S_OFF
+- line 956: With a disable armed, a CONTROL write that has bit 0 set is treated as the armed disable instead of as an enable request
+- line 840: trip_run resets to the soft-start default threshold instead of the run default
+- line 490: An over-range hiccup base saturates to the default cool-down instead of the maximum
+- line 489: The hiccup lower clamp only catches a zero write, so values between 1 and the minimum pass through unclamped
+- line 1013: A physical enable-switch rise is recorded in wd_restored as if the watchdog had released the veto
+- line 802: The write-access key is required only for the S_OFF-only registers, so the four live thresholds (TRIP_RUN, TRIP_SS, MAX_STRIKES, MAX_ON) commit without it
+- line 802: An armed host-disable key is accepted as the threshold write-access key
+- line 1005: A watchdog release of the veto also drops an armed host disable
+- line 1005: A watchdog release of the veto also drops an armed threshold unlock
+- line 984: A validated CONTROL change also commits scratch_temp into SCRATCH even when no SCRATCH write is pending
+- line 342: The watchdog expiry is suppressed on the clock a CRC-valid write completes
+- line 989: The threshold unlock key survives a transaction whose threshold writes were rejected, and is consumed only by accepted or non-threshold transactions
+- line 369: bus_err_count also counts a CRC-valid transaction whose threshold writes were rejected, not only aborted transactions
+- line 970: A CONTROL write with bit 0 clear and no disable armed cancels a pending enable instead of being silently ignored
+- line 922: The arm-expiry timer restarts on any write strobe, so bus activity keeps an armed key alive
+- line 545: STATUS bit 2 carries sup_state[1] and bit 1 carries pgood, swapped
+- line 964: An armed CONTROL disable is ignored when an enable is already pending in the same transaction, so the earlier enable wins
+- line 966: An armed CONTROL disable drops spi_enable at the write itself instead of waiting for integrity_OK
+- line 1012: wd_restored is cleared when the armed disable is written to CONTROL, not when the disable commits on integrity_OK
+- line 324: Watchdog proof-of-life is withheld from a CRC-valid transaction whose threshold writes are being rejected (threshold_reject)
+- line 984: The validated commit applies only a pending enable; a pending armed disable is never committed to spi_enable
+- line 804: The partial hiccup_base rule fires only when byte 0 was written, so a transaction writing only HICCUP_1 or HICCUP_2 is not seen as partial
+- line 805: The partial clean_run_target rule fires only when byte 0 was written, so a transaction writing only CLEAN_RUN_1 or CLEAN_RUN_2 is not seen as partial
+- line 648: TRIP_RUN and TRIP_SS writes are staged into each other's temp register while their dirty bits stay put
+- line 662: MAX_STRIKES and MAX_ON writes are staged into each other's temp register while their dirty bits stay put
+- line 676: HICCUP_0 and HICCUP_1 writes are staged into each other's byte of the hiccup temp, so the committed hiccup_base has its low two bytes swapped
+- line 711: CLEAN_RUN_1 and CLEAN_RUN_2 writes are staged into each other's byte of the clean-run temp, so the committed clean_run_target has its upper two bytes swapped
+
+## Proposals already refused for this module
+
+Do not write these again, in any wording. If the design-aware faults left are all of a kind that is refused, return fewer mutants.
+
+- TIME_1 is read from the live millisecond counter instead of the read-transaction snapshot - refused: make lint already catches it: make lint: UNUSEDSIGNAL
+- STATUS bits 7 and 6 carry disable_armed and write_rejected in swapped positions - refused: the same edit as reg_file.540.CCS.1
+- Watchdog elapsed time is measured from the read snapshot instead of the live millisecond counter - refused: the same edit as reg_file.343.SIB.1
+- A physical enable-switch rise clears wd_restored as if the host had re-commanded the state - refused: the same edit as reg_file.1013.AIM.34
+- A disable via CONTROL is honoured when the threshold unlock is armed rather than when the disable key is armed - refused: the same edit as reg_file.964.SIB.1
+- Partial-write rule for clean_run_target tests the hiccup completeness flag instead of the clean-run one - refused: the same edit as reg_file.805.SIB.4
+- SCRATCH readback returns the staged scratch_temp rather than the committed scratch_r - refused: the same edit as reg_file.533.SIB.1
+- A CONTROL enable write drops the threshold unlock instead of the disable arming - refused: the same edit as reg_file.960.SIB.1
+- MAX_STRIKES commit takes its value from the MAX_ON staging register - refused: the same edit as reg_file.870.SIB.1
+- STRIKE_LEVEL telemetry returns the committed strike limit instead of the live strike level - refused: make lint already catches it: make lint: UNUSEDSIGNAL
+- STATUS bit 6 reports the threshold unlock armed flag instead of the disable armed flag - refused: the same edit as reg_file.541.SIB.1
+- Fault record timestamp byte 0 is read from the millisecond snapshot instead of the frozen fault_time - refused: make lint already catches it: make lint: UNUSEDSIGNAL
+- An over-range hiccup base saturates to the minimum cool-down clocks instead of the maximum - refused: the same edit as reg_file.490.AIM.47
+- TRIP_RUN clamp tests the value truncated to the register width instead of the full written byte - refused: make lint already catches it: make lint: UNUSEDSIGNAL
+- MAX_STRIKES clamp tests the value truncated to the 2-bit strike width instead of the full written byte - refused: make lint already catches it: make lint: CMPCONST, UNUSEDSIGNAL
+- TRIP_SS clamp tests the value truncated to the register width instead of the full written byte - refused: make lint already catches it: make lint: UNUSEDSIGNAL
+- Staged-threshold dirty bits are consumed only on integrity_OK and survive a txn_abort - refused: the same edit as reg_file.636.CTD.1
+- Staged-threshold dirty bits are discarded only on txn_abort and are not consumed by a successful commit - refused: the same edit as reg_file.636.CTD.2
+- The arm-expiry timer runs only for an armed host disable, so an armed threshold unlock never times out - refused: the same edit as reg_file.920.CTD.2
+- The VERSION register returns the PMIC identity byte instead of the version byte - refused: the same edit as reg_file.531.SIB.1
+- wd_restored is cleared by any committing CONTROL change, including an enable, not only a host-commanded disable - refused: the same edit as reg_file.1012.CTD.3

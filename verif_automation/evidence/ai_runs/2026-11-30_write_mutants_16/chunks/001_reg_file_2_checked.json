@@ -1,0 +1,140 @@
+[
+ {
+  "proposal": {
+   "line": 472,
+   "before": [
+    "    if      (input_cyc_step < 8'd1)                       clamp_cyc_step = CYC_STEP_W'(1);"
+   ],
+   "after": [
+    "    if      (input_cyc_step < 8'd1)                       clamp_cyc_step = CYC_STEP_W'(CYCLES_PER_STEP_DEFAULT);"
+   ],
+   "category": "boundary",
+   "description": "A zero CYC_PER_STEP write saturates to the default ramp step length instead of the minimum of 1",
+   "reason": "Writing 0 to CYC_PER_STEP in S_OFF reads back 16 instead of 1, and the soft-start ramp runs slower."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.472.AIM.78"
+ },
+ {
+  "proposal": {
+   "line": 506,
+   "before": [
+    "    else if (raw > 24'((2**CLEAN_RUN_W)-1))    clamp_clean_run = CLEAN_RUN_W'((2**CLEAN_RUN_W)-1);"
+   ],
+   "after": [
+    "    else if (raw > 24'((2**CLEAN_RUN_W)-1))    clamp_clean_run = CLEAN_RUN_W'(CLEAN_RUN_CYCLES);"
+   ],
+   "category": "boundary",
+   "description": "An over-range clean-run target saturates to the default length instead of the counter maximum",
+   "reason": "A CLEAN_RUN write above the counter width reads back the 1 s default rather than the maximum, and the strike count clears sooner."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.506.AIM.79"
+ },
+ {
+  "proposal": {
+   "line": 412,
+   "before": [
+    "    if      (input_trip_ss<8'd1)           clamp_trip_ss = TRIP_W'(1);"
+   ],
+   "after": [
+    "    if      (input_trip_ss<8'd1)           clamp_trip_ss = TRIP_W'(TRIP_SS_DEFAULT);"
+   ],
+   "category": "boundary",
+   "description": "A zero TRIP_SS write saturates to the default soft-start threshold instead of 1",
+   "reason": "Writing 0 to TRIP_SS with the key armed reads back 28 instead of 1, so soft-start trips on far fewer over-current cycles than commanded."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.412.AIM.80"
+ },
+ {
+  "proposal": {
+   "line": 260,
+   "before": [
+    "  fault_reg_read_done = rd_byte_done && (addr == ADDR_FTIME_2);"
+   ],
+   "after": [
+    "  fault_reg_read_done = rd_byte_done && (addr == ADDR_FAULT_CAUSE);"
+   ],
+   "category": "wrong_event",
+   "description": "The fault record is cleared when its first byte (cause) leaves, not when the top timestamp byte leaves",
+   "reason": "A host that reads only the cause byte destroys the record, and a full four-byte sweep gets the record cleared before the timestamp bytes are delivered."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.260.AIM.81"
+ },
+ {
+  "proposal": {
+   "line": 956,
+   "before": [
+    "          if(wdata[0]) begin"
+   ],
+   "after": [
+    "          if(|wdata) begin"
+   ],
+   "category": "field",
+   "description": "A CONTROL write is treated as an enable request for any non-zero value, not only when bit 0 is set",
+   "reason": "Writing 0x02 to CONTROL with the disable armed becomes an enable request and drops the arming instead of disabling the converter."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.956.AIM.82"
+ },
+ {
+  "proposal": {
+   "line": 952,
+   "before": [
+    "        ADDR_WRITE_KEY : unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID);"
+   ],
+   "after": [
+    "        ADDR_WRITE_KEY : begin",
+    "          unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID);",
+    "          disable_armed <= 1'b0;",
+    "        end"
+   ],
+   "category": "other",
+   "description": "Writing WRITE_KEY also drops an armed host disable",
+   "reason": "After DISABLE_KEY is armed, a following write to 0x4F in the same transaction clears disable_armed, so a later CONTROL disable is ignored and the DISABLE_KEY and CONTROL bit 1 readbacks change."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.952.AIM.83"
+ },
+ {
+  "proposal": {
+   "line": 860,
+   "before": [
+    "          write_rejected <= 1'b1;"
+   ],
+   "after": [
+    "          write_rejected <= unlock_armed;"
+   ],
+   "category": "missing_case",
+   "description": "A rejection caused by a missing unlock key is not reported in write_rejected",
+   "reason": "A threshold write without the key leaves STATUS bit 7 clear, so the host cannot tell the locked write was refused; other rejections still set it."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.860.AIM.84"
+ },
+ {
+  "proposal": {
+   "line": 870,
+   "before": [
+    "          if (temp_dirty[2]) max_strikes      <= clamp_max_strikes(temp_max_strk);"
+   ],
+   "after": [
+    "          if (temp_dirty[2]) max_strikes      <= clamp_max_strikes(temp_max_on);"
+   ],
+   "category": "field",
+   "description": "MAX_STRIKES commit takes its value from the MAX_ON staging register",
+   "reason": "A MAX_STRIKES write commits the stale or other staged byte, so the MAX_STRIKES readback and the strike limit differ from the byte written."
+  },
+  "accepted": false,
+  "why": "the same edit as reg_file.870.SIB.1"
+ }
+]

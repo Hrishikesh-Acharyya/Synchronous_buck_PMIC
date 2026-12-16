@@ -1,0 +1,108 @@
+[
+ {
+  "group": 1,
+  "missing": "qualification time never measured from outside: the checker takes the cycle boundary and count from the module itself; needs PGOOD's rise timed in pwm_sync falling edges from the start of a good run (some of these qualify after one cycle)",
+  "decision_run": 13,
+  "mutants": [
+   {
+    "id": "pgood_gen.72.STK.2",
+    "operator": "STK",
+    "description": "pwm_sync_d stuck at all-ones (was 'pwm_sync')"
+   },
+   {
+    "id": "pgood_gen.72.VNG.1",
+    "operator": "VNG",
+    "description": "pwm_sync_d inverted (was 'pwm_sync')"
+   },
+   {
+    "id": "pgood_gen.89.AIM.1",
+    "operator": "AIM",
+    "description": "The cycle-boundary pulse fires on both PWM edges, so the qualifying counter advances twice per switching cycle"
+   },
+   {
+    "id": "pgood_gen.89.CTD.2",
+    "operator": "CTD",
+    "description": "drop the term '~pwm_sync'"
+   },
+   {
+    "id": "pgood_gen.89.CTN.1",
+    "operator": "CTN",
+    "description": "negate the term 'pwm_sync_d'"
+   },
+   {
+    "id": "pgood_gen.89.LCR.1",
+    "operator": "LCR",
+    "description": "& -> |"
+   },
+   {
+    "id": "pgood_gen.89.UOD.1",
+    "operator": "UOD",
+    "description": "drop the '~' before pwm_sync"
+   },
+   {
+    "id": "pgood_gen.89.VNG.1",
+    "operator": "VNG",
+    "description": "pwm_fall inverted (was 'pwm_sync_d & ~pwm_sync')"
+   },
+   {
+    "id": "pgood_gen.132.CSK.2",
+    "operator": "CSK",
+    "description": "if (qualify_counter == TARGET) -> if (1'b1): always taken"
+   },
+   {
+    "id": "pgood_gen.140.AOR.1",
+    "operator": "AOR",
+    "description": "+ -> -"
+   }
+  ]
+ },
+ {
+  "group": 2,
+  "missing": "a comparator dip or S_RUN exit on the same clock as pwm_fall is never tested; the count must restart, not advance",
+  "decision_run": 14,
+  "mutants": [
+   {
+    "id": "pgood_gen.124.AIM.7",
+    "operator": "AIM",
+    "description": "The cycle-boundary increment takes priority over the synchronous clear, so a bad rail or a departure from S_RUN on the clock that pwm_fall fires advances the qualifying counter instead of restarting it"
+   }
+  ]
+ },
+ {
+  "group": 3,
+  "missing": "reset values untested: reset only at time zero, where a two-state simulator holds 0; needs a reset applied mid-qualification and with pwm_sync high",
+  "decision_run": 15,
+  "mutants": [
+   {
+    "id": "pgood_gen.64.CSK.1",
+    "operator": "CSK",
+    "description": "if (!rst_n) -> if (1'b0): never taken"
+   },
+   {
+    "id": "pgood_gen.66.CST.1",
+    "operator": "CST",
+    "description": "0 -> 1"
+   },
+   {
+    "id": "pgood_gen.66.SDL.1",
+    "operator": "SDL",
+    "description": "delete 'pwm_sync_d<=0;'"
+   },
+   {
+    "id": "pgood_gen.114.CSK.1",
+    "operator": "CSK",
+    "description": "if (!rst_n) -> if (1'b0): never taken"
+   },
+   {
+    "id": "pgood_gen.116.CST.1",
+    "operator": "CST",
+    "description": "0 -> 1"
+   },
+   {
+    "id": "pgood_gen.116.SDL.1",
+    "operator": "SDL",
+    "description": "delete 'qualify_counter <= 0;'"
+   }
+  ]
+ }
+]

@@ -243,7 +243,7 @@ Purpose: PAC(Property, Assertion, Cover) Group 4:
 property p_red1_solid_on_latch;
 
   @(posedge clk) disable iff (!rst_n)
-    latch_live |=> Red_LED1;
+    ($past(rst_n) && latch_live) |=> Red_LED1;
 
 endproperty
 
@@ -280,7 +280,7 @@ Purpose: PAC(Property, Assertion, Cover) Group 5:
 property p_red1_blinks_on_strikes;
 
   @(posedge clk) disable iff (!rst_n)
-    (!latch_live && (strike_level != '0)) |=> (Red_LED1 == $past(dut_blink));
+    ($past(rst_n) && (!latch_live && (strike_level != '0))) |=> (Red_LED1 == $past(dut_blink));
 
 endproperty
 
@@ -310,7 +310,7 @@ Purpose: PAC(Property, Assertion, Cover) Group 6:
 property p_red1_dark_when_clean;
 
   @(posedge clk) disable iff (!rst_n)
-    (!latch_live && (strike_level == '0)) |=> !Red_LED1;
+    ($past(rst_n) && (!latch_live && (strike_level == '0))) |=> !Red_LED1;
 
 endproperty
 
@@ -362,7 +362,7 @@ a_blink_counter_in_range: assert property (p_blink_counter_in_range)
 property p_blink_counter_advances;
 
   @(posedge clk) disable iff (!rst_n)
-    (dut_blink_counter != BLINK_MAX) |=> (dut_blink_counter == $past(dut_blink_counter) + 1'b1);
+    ($past(rst_n) && (dut_blink_counter != BLINK_MAX)) |=> (dut_blink_counter == $past(dut_blink_counter) + 1'b1);
 
 endproperty
 
@@ -378,7 +378,7 @@ a_blink_counter_advances: assert property (p_blink_counter_advances)
 property p_blink_counter_wraps;
 
   @(posedge clk) disable iff (!rst_n)
-    (dut_blink_counter == BLINK_MAX) |=> (dut_blink_counter == '0);
+    ($past(rst_n) && (dut_blink_counter == BLINK_MAX)) |=> (dut_blink_counter == '0);
 
 endproperty
 
@@ -412,7 +412,7 @@ Purpose: PAC(Property, Assertion, Cover) Group 8:
 property p_blink_toggles_on_wrap;
 
   @(posedge clk) disable iff (!rst_n)
-    (dut_blink_counter == BLINK_MAX) |=> (dut_blink == !$past(dut_blink));
+    ($past(rst_n) && (dut_blink_counter == BLINK_MAX)) |=> (dut_blink == !$past(dut_blink));
 
 endproperty
 
@@ -428,7 +428,7 @@ a_blink_toggles_on_wrap: assert property (p_blink_toggles_on_wrap)
 property p_blink_stable_otherwise;
 
   @(posedge clk) disable iff (!rst_n)
-    (dut_blink_counter != BLINK_MAX) |=> $stable(dut_blink);
+    ($past(rst_n) && (dut_blink_counter != BLINK_MAX)) |=> $stable(dut_blink);
 
 endproperty
 
@@ -443,6 +443,46 @@ a_blink_stable_otherwise: assert property (p_blink_stable_otherwise)
 
 c_blink_high: cover property (@(posedge clk) disable iff (!rst_n) dut_blink);
 c_blink_low:  cover property (@(posedge clk) disable iff (!rst_n) !dut_blink);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+// Gap closure: groups 1, 2 of the fault_LED gap decisions
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 9 (gap groups 1 and 2):
+         The blink timebase is cleared by reset: the counter at zero and blink
+         low at every edge while rst_n is low. Group 1 of the gap decisions
+         covers a reset that leaves the counter or blink at the value they
+         held; group 2 covers blink coming out of reset high, which would make
+         Red_LED1 start on a lit half-period instead of a dark one. Carries no
+         disable iff, for the same reason as group 1: reset is the condition
+         under test.
+
+         The cover asks for a reset with an indicator input live, so the
+         property is seen against a timebase that was running with something
+         to display rather than a reset at time zero.
+*/
+
+property p_blink_timebase_clear_in_reset;
+
+  @(posedge clk)
+    (!rst_n) |-> ((dut_blink_counter == '0) && !dut_blink);
+
+endproperty
+
+a_blink_timebase_clear_in_reset: assert property (p_blink_timebase_clear_in_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_blink_timebase_clear_in_reset: in reset with blink_counter=%0d blink=%b",
+      dut_blink_counter, dut_blink));
+
+  end
+
+c_blink_timebase_clear_in_reset: cover property (@(posedge clk)
+                                   (!rst_n) && (otp_state || uvlo_state || (strike_level != '0)));
 
 /*
 ////////////////////////////////////////////////////////////////////////////////

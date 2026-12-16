@@ -1,0 +1,24 @@
+[
+ {
+  "group": 1,
+  "missing": "the switch press restoring spi_enable is not combined with a pending CONTROL change, an armed key, a pending SCRATCH write or a host disable committing on the same clock",
+  "decision_run": 51,
+  "mutants": [
+   {
+    "id": "reg_file.1013.AIM.327",
+    "operator": "AIM",
+    "description": "A physical enable-switch rise is ignored while a host disable is armed"
+   },
+   {
+    "id": "reg_file.1013.AIM.342",
+    "operator": "AIM",
+    "description": "A physical enable-switch rise also discards a pending SCRATCH write, which it should not touch"
+   },
+   {
+    "id": "reg_file.1013.AIM.73",
+    "operator": "AIM",
+    "description": "A physical enable-switch rise also cancels a pending host CONTROL change instead of leaving it to commit"
+   }
+  ]
+ }
+]

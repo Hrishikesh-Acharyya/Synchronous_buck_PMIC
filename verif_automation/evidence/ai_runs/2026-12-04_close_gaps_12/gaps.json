@@ -1,0 +1,59 @@
+[
+ {
+  "group": 1,
+  "missing": "threshold staging and commit not checked per register: a transaction writing one threshold alone, bytes 1 or 2 of a multi-byte register alone, keyless or unchanged write-backs, a value that clamps to the live one, a change in the top byte only outside S_OFF, and a write strobe on the end-of-transaction clock",
+  "decision_run": 46,
+  "mutants": [
+   {
+    "id": "reg_file.742.AIM.76",
+    "operator": "AIM",
+    "description": "The hiccup_base completeness check ignores byte 0 (HICCUP_0), so only the upper two bytes need to be written"
+   },
+   {
+    "id": "reg_file.743.AIM.112",
+    "operator": "AIM",
+    "description": "hiccup_any does not see a write to HICCUP_2 on its own"
+   },
+   {
+    "id": "reg_file.744.AIM.46",
+    "operator": "AIM",
+    "description": "CLEAN_RUN completeness check ignores byte 0, so only the upper two bytes need to be written"
+   },
+   {
+    "id": "reg_file.745.AIM.113",
+    "operator": "AIM",
+    "description": "clean_any does not see a write to CLEAN_RUN_2 on its own"
+   },
+   {
+    "id": "reg_file.781.AIM.29",
+    "operator": "AIM",
+    "description": "off_change compares only the low two bytes of hiccup_base, ignoring the top byte"
+   },
+   {
+    "id": "reg_file.781.AIM.90",
+    "operator": "AIM",
+    "description": "off_change compares the clamped hiccup_base with the live value instead of the raw staged bytes"
+   },
+   {
+    "id": "reg_file.781.SIB.1",
+    "operator": "SIB",
+    "description": "hiccup_any -> clean_any"
+   },
+   {
+    "id": "reg_file.781.CTD.3",
+    "operator": "CTD",
+    "description": "drop the term '(clean_any && (temp_clean_full != 24'(cl'"
+   },
+   {
+    "id": "reg_file.782.AIM.57",
+    "operator": "AIM",
+    "description": "off_change compares only the low two bytes of clean_run_target"
+   },
+   {
+    "id": "reg_file.782.AIM.91",
+    "operator": "AIM",
+    "description": "off_change compares the clamped clean_run_target with the live value instead of the raw staged bytes"
+   }
+  ]
+ }
+]

@@ -1,0 +1,64 @@
+[
+ {
+  "proposal": {
+   "line": 947,
+   "before": [
+    "          scratch_temp    <= wdata;",
+    "          scratch_pending <= 1'b1;     // committed on integrity_OK, dropped on txn_abort"
+   ],
+   "after": [
+    "          scratch_temp    <= wdata;",
+    "          scratch_pending <= 1'b1;     // committed on integrity_OK, dropped on txn_abort",
+    "          disable_armed   <= 1'b0;"
+   ],
+   "category": "wrong_event",
+   "description": "A SCRATCH write also drops an armed host disable, so the key is consumed by an unrelated write",
+   "reason": "Host writes DISABLE_KEY, then SCRATCH, then CONTROL=0 in one transaction: the disable is ignored and spi_enable stays high, and CONTROL/DISABLE_KEY readback bit shows disarmed early."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.948.AIM.285"
+ },
+ {
+  "proposal": {
+   "line": 947,
+   "before": [
+    "          scratch_temp    <= wdata;",
+    "          scratch_pending <= 1'b1;     // committed on integrity_OK, dropped on txn_abort"
+   ],
+   "after": [
+    "          scratch_temp    <= wdata;",
+    "          scratch_pending <= 1'b1;     // committed on integrity_OK, dropped on txn_abort",
+    "          unlock_armed    <= 1'b0;"
+   ],
+   "category": "wrong_event",
+   "description": "A SCRATCH write also drops the armed threshold unlock, so the write-access key is consumed by an unrelated write",
+   "reason": "Host writes WRITE_KEY, then SCRATCH, then a threshold in the same transaction: the commit is rejected (write_rejected set, thresholds unchanged) and WRITE_KEY readback drops to 0."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.948.AIM.286"
+ },
+ {
+  "proposal": {
+   "line": 970,
+   "before": [
+    "          end",
+    "          // A disable attempt with no arm is silently ignored here;"
+   ],
+   "after": [
+    "          end",
+    "          else begin",
+    "            unlock_armed <= 1'b0;",
+    "          end",
+    "          // A disable attempt with no arm is silently ignored here;"
+   ],
+   "category": "missing_case",
+   "description": "A CONTROL write that is ignored (bit 0 clear, no disable armed) also drops the threshold unlock",
+   "reason": "Host arms WRITE_KEY, writes CONTROL=0 without a disable key, then writes thresholds in the same transaction: the commit is rejected, whereas the ignored write should leave the unlock intact."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.971.AIM.287"
+ }
+]

@@ -1,0 +1,36 @@
+[
+ {
+  "proposal": {
+   "line": 272,
+   "before": [
+    "                        .latch_assert(latch_out),"
+   ],
+   "after": [
+    "                        .latch_assert(latch_out & ~ss_active),"
+   ],
+   "category": "missing_case",
+   "description": "Supervisor ignores the CPLD's own strike latch while in soft start, so the hard-fault rule is applied in every state except S_SS.",
+   "reason": "After the strike limit is reached and latch_out is set, the FSM retry into S_SS no longer sees the latch, so En can rise and soft start proceeds although the converter should stay latched off (when the SCR read-back has not yet followed)."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.272.AIM.345"
+ },
+ {
+  "proposal": {
+   "line": 395,
+   "before": [
+    "                          .fault_count_run(fault_count_run),"
+   ],
+   "after": [
+    "                          .fault_count_run(run_active ? fault_count_run : '0),"
+   ],
+   "category": "field",
+   "description": "FCOUNT_RUN telemetry is shown only while the supervisor is in S_RUN, though the RUN window count must stay readable after the converter leaves S_RUN.",
+   "reason": "After a RUN overcurrent trip sends the FSM to S_HICCUP, a host read of FCOUNT_RUN (0x15) returns 0 instead of the frozen window count that caused the trip."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "pmic_top.395.AIM.346"
+ }
+]

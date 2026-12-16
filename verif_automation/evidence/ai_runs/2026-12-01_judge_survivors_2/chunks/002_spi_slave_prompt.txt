@@ -1,0 +1,395 @@
+# Task: triage mutants
+
+You are helping with mutation testing of a hardware design written in
+SystemVerilog. A mutant is the design with one small edit made to one line.
+Before any mutant is simulated, you sort them: which edits can change what
+the module does, and which cannot.
+
+## What you are given
+
+- This file.
+- A list of mutants of **one module**, as JSON: for each, its `id`, the
+  `line` it is on, the `operator` that made it, a `description`, and the line
+  `before` and `after` the edit.
+- Read access to the RTL in `rtl-systemverilog/`. Read the module's own file
+  in full before judging anything. Read `pkg/pmic_types_pkg.sv` for constants
+  and types. You may read other RTL files when a mutant's meaning depends on
+  them.
+
+You cannot edit files, run commands or simulations, or reach the network, and
+you do not need to. The testbenches and checkers are deliberately not
+readable: your judgement is about the design, not about what the tests would
+catch.
+
+## The question, for each mutant
+
+Can this edit change the module's behaviour as seen at its **ports** - any
+output, on any clock edge, in any state the module can reach, for any input
+sequence the module's header does not rule out?
+
+- **`plausible`** - yes, or you are not certain it cannot. This is the
+  default. Every plausible mutant will be simulated.
+- **`equivalent`** - no. The edit changes nothing that can be observed. Use
+  this only when you can give the specific argument, for example:
+  - the edited code can never execute (say which condition is never true, and
+    why);
+  - the edited value is never used, or is overwritten before anything reads
+    it;
+  - the two forms are the same under an invariant of the module (state the
+    invariant and the lines that establish it).
+
+## Rules
+
+1. **When in doubt, `plausible`.** Calling a real behaviour change
+   "equivalent" hides a possible gap in the verification; calling an
+   equivalent mutant "plausible" only costs a simulation. The first mistake
+   is much worse than the second.
+2. Judge the module **as written, with the parameter values this design
+   uses** (the defaults in its header and the package). Do not assume
+   anything about the inputs beyond what the module's header states.
+3. An edit to a reset value, a counter bound, a comparison or a state
+   transition is almost always plausible. Do not argue such a mutant away
+   with "this case is unlikely" - unlikely is still reachable.
+4. `confidence` is how sure you are of the verdict: `high` only if you could
+   defend the argument line by line; otherwise `medium` or `low`. Only an
+   `equivalent` verdict with `high` confidence keeps a mutant out of
+   simulation - and those are audited by simulating them anyway.
+5. `reason` is one or two sentences, specific to this mutant, naming line
+   numbers. Not "this is a standard mutation".
+6. Give exactly one verdict for every `id` in the list, and no others.
+
+## Output
+
+Return only the structured result: a `verdicts` array, one object per mutant,
+with `id`, `verdict`, `confidence` and `reason`.
+
+## The module
+
+`spi_slave`, in `rtl-systemverilog/telemetry/spi_slave.sv`.
+
+## The mutants
+
+```json
+[
+ {
+  "id": "spi_slave.497.CSK.1",
+  "line": 497,
+  "operator": "CSK",
+  "description": "if (!rst_n) -> if (1'b0): never taken",
+  "before": "if (!rst_n) begin",
+  "after": "if (1'b0) begin"
+ },
+ {
+  "id": "spi_slave.499.SDL.1",
+  "line": 499,
+  "operator": "SDL",
+  "description": "delete 'crc <= 8'h00;'",
+  "before": "crc <= 8'h00;",
+  "after": ";"
+ },
+ {
+  "id": "spi_slave.499.CST.1",
+  "line": 499,
+  "operator": "CST",
+  "description": "8'h00 -> 8'h1",
+  "before": "crc <= 8'h00;",
+  "after": "crc <= 8'h1;"
+ },
+ {
+  "id": "spi_slave.502.SIB.1",
+  "line": 502,
+  "operator": "SIB",
+  "description": "cs_fall -> cs_n",
+  "before": "else if (cs_fall) begin",
+  "after": "else if (cs_n) begin"
+ },
+ {
+  "id": "spi_slave.502.SIB.2",
+  "line": 502,
+  "operator": "SIB",
+  "description": "cs_fall -> cs_rise",
+  "before": "else if (cs_fall) begin",
+  "after": "else if (cs_rise) begin"
+ },
+ {
+  "id": "spi_slave.544.CSK.1",
+  "line": 544,
+  "operator": "CSK",
+  "description": "if (!rst_n) -> if (1'b0): never taken",
+  "before": "if (!rst_n) begin",
+  "after": "if (1'b0) begin"
+ },
+ {
+  "id": "spi_slave.544.BDL.1",
+  "line": 544,
+  "operator": "BDL",
+  "description": "empty the 3-statement body of the if at line 544",
+  "before": "if (!rst_n) begin",
+  "after": "if (!rst_n) begin end"
+ },
+ {
+  "id": "spi_slave.546.SDL.1",
+  "line": 546,
+  "operator": "SDL",
+  "description": "delete 'tx_shift <= 8'h00;'",
+  "before": "tx_shift <= 8'h00;",
+  "after": ";"
+ },
+ {
+  "id": "spi_slave.546.CST.1",
+  "line": 546,
+  "operator": "CST",
+  "description": "8'h00 -> 8'h1",
+  "before": "tx_shift <= 8'h00;",
+  "after": "tx_shift <= 8'h1;"
+ },
+ {
+  "id": "spi_slave.547.SDL.1",
+  "line": 547,
+  "operator": "SDL",
+  "description": "delete 'sdio_out <= 1'b0;'",
+  "before": "sdio_out <= 1'b0;",
+  "after": ";"
+ },
+ {
+  "id": "spi_slave.547.SIB.1",
+  "line": 547,
+  "operator": "SIB",
+  "description": "assigns to sdio_oe instead of sdio_out",
+  "before": "sdio_out <= 1'b0;",
+  "after": "sdio_oe <= 1'b0;"
+ },
+ {
+  "id": "spi_slave.548.SDL.1",
+  "line": 548,
+  "operator": "SDL",
+  "description": "delete 'sdio_oe <= 1'b0;'",
+  "before": "sdio_oe  <= 1'b0;",
+  "after": ";"
+ },
+ {
+  "id": "spi_slave.548.SIB.1",
+  "line": 548,
+  "operator": "SIB",
+  "description": "assigns to sdio_out instead of sdio_oe",
+  "before": "sdio_oe  <= 1'b0;",
+  "after": "sdio_out  <= 1'b0;"
+ },
+ {
+  "id": "spi_slave.575.AIM.42",
+  "line": 575,
+  "operator": "AIM",
+  "description": "The first read byte, loaded at the end of the turnaround, is loaded pre-shifted",
+  "before": "tx_shift <= rdata;",
+  "after": "tx_shift <= {rdata[6:0], 1'b0};"
+ },
+ {
+  "id": "spi_slave.576.AIM.63",
+  "line": 576,
+  "operator": "AIM",
+  "description": "The first read byte's MSB on MISO is taken from the old tx_shift instead of the freshly loaded rdata",
+  "before": "sdio_out <= rdata[7];",
+  "after": "sdio_out <= tx_shift[7];"
+ },
+ {
+  "id": "spi_slave.573.CSK.1",
+  "line": 573,
+  "operator": "CSK",
+  "description": "if ((spi_state == S_TURN) && (bit_count == 3'd7)) -> if (1'b0): never taken",
+  "before": "if ((spi_state == S_TURN) && (bit_count == 3'd7)) begin",
+  "after": "if (1'b0) begin"
+ },
+ {
+  "id": "spi_slave.573.CTD.2",
+  "line": 573,
+  "operator": "CTD",
+  "description": "drop the term '(bit_count == 3'd7)'",
+  "before": "if ((spi_state == S_TURN) && (bit_count == 3'd7)) begin",
+  "after": "if ((spi_state == S_TURN)) begin"
+ },
+ {
+  "id": "spi_slave.573.CTN.2",
+  "line": 573,
+  "operator": "CTN",
+  "description": "negate the term '(bit_count == 3'd7)'",
+  "before": "if ((spi_state == S_TURN) && (bit_count == 3'd7)) begin",
+  "after": "if ((spi_state == S_TURN) && !((bit_count == 3'd7))) begin"
+ },
+ {
+  "id": "spi_slave.573.ROR.2",
+  "line": 573,
+  "operator": "ROR",
+  "description": "== -> !=",
+  "before": "if ((spi_state == S_TURN) && (bit_count == 3'd7)) begin",
+  "after": "if ((spi_state == S_TURN) && (bit_count != 3'd7)) begin"
+ },
+ {
+  "id": "spi_slave.573.CST.1",
+  "line": 573,
+  "operator": "CST",
+  "description": "3'd7 -> 3'd6",
+  "before": "if ((spi_state == S_TURN) && (bit_count == 3'd7)) begin",
+  "after": "if ((spi_state == S_TURN) && (bit_count == 3'd6)) begin"
+ },
+ {
+  "id": "spi_slave.573.BDL.1",
+  "line": 573,
+  "operator": "BDL",
+  "description": "empty the 2-statement body of the if at line 573",
+  "before": "if ((spi_state == S_TURN) && (bit_count == 3'd7)) begin",
+  "after": "if ((spi_state == S_TURN) && (bit_count == 3'd7)) begin end"
+ },
+ {
+  "id": "spi_slave.575.SDL.1",
+  "line": 575,
+  "operator": "SDL",
+  "description": "delete 'tx_shift <= rdata;'",
+  "before": "tx_shift <= rdata;",
+  "after": ";"
+ },
+ {
+  "id": "spi_slave.575.STK.1",
+  "line": 575,
+  "operator": "STK",
+  "description": "tx_shift stuck at all-zeros (was 'rdata')",
+  "before": "tx_shift <= rdata;",
+  "after": "tx_shift <= '0;"
+ },
+ {
+  "id": "spi_slave.575.STK.2",
+  "line": 575,
+  "operator": "STK",
+  "description": "tx_shift stuck at all-ones (was 'rdata')",
+  "before": "tx_shift <= rdata;",
+  "after": "tx_shift <= '1;"
+ },
+ {
+  "id": "spi_slave.575.VNG.1",
+  "line": 575,
+  "operator": "VNG",
+  "description": "tx_shift inverted (was 'rdata')",
+  "before": "tx_shift <= rdata;",
+  "after": "tx_shift <= ~(rdata);"
+ },
+ {
+  "id": "spi_slave.580.AIM.38",
+  "line": 580,
+  "operator": "AIM",
+  "description": "The MISO load/shift logic also runs during the turnaround byte, not only in S_READ",
+  "before": "else if (spi_state == S_READ) begin",
+  "after": "else if ((spi_state == S_READ) || (spi_state == S_TURN)) begin"
+ },
+ {
+  "id": "spi_slave.580.AIM.48",
+  "line": 580,
+  "operator": "AIM",
+  "description": "The MISO load/shift logic keeps running in the poisoned S_DEAD state as well as in S_READ.",
+  "before": "else if (spi_state == S_READ) begin",
+  "after": "else if ((spi_state == S_READ) || (spi_state == S_DEAD)) begin"
+ },
+ {
+  "id": "spi_slave.576.SDL.1",
+  "line": 576,
+  "operator": "SDL",
+  "description": "delete 'sdio_out <= rdata[7];'",
+  "before": "sdio_out <= rdata[7];",
+  "after": ";"
+ },
+ {
+  "id": "spi_slave.576.STK.1",
+  "line": 576,
+  "operator": "STK",
+  "description": "sdio_out stuck at all-zeros (was 'rdata[7]')",
+  "before": "sdio_out <= rdata[7];",
+  "after": "sdio_out <= '0;"
+ },
+ {
+  "id": "spi_slave.576.STK.2",
+  "line": 576,
+  "operator": "STK",
+  "description": "sdio_out stuck at all-ones (was 'rdata[7]')",
+  "before": "sdio_out <= rdata[7];",
+  "after": "sdio_out <= '1;"
+ },
+ {
+  "id": "spi_slave.576.VNG.1",
+  "line": 576,
+  "operator": "VNG",
+  "description": "sdio_out inverted (was 'rdata[7]')",
+  "before": "sdio_out <= rdata[7];",
+  "after": "sdio_out <= ~(rdata[7]);"
+ },
+ {
+  "id": "spi_slave.576.BSL.1",
+  "line": 576,
+  "operator": "BSL",
+  "description": "rdata[7] -> [6]",
+  "before": "sdio_out <= rdata[7];",
+  "after": "sdio_out <= rdata[6];"
+ },
+ {
+  "id": "spi_slave.580.CSK.2",
+  "line": 580,
+  "operator": "CSK",
+  "description": "if (spi_state == S_READ) -> if (1'b1): always taken",
+  "before": "else if (spi_state == S_READ) begin",
+  "after": "else if (1'b1) begin"
+ },
+ {
+  "id": "spi_slave.595.CST.1",
+  "line": 595,
+  "operator": "CST",
+  "description": "1'b0 -> 1'b1",
+  "before": "tx_shift <= {tx_shift[6:0], 1'b0};",
+  "after": "tx_shift <= {tx_shift[6:0], 1'b1};"
+ },
+ {
+  "id": "spi_slave.624.AIM.18",
+  "line": 624,
+  "operator": "AIM",
+  "description": "placeholder",
+  "before": "rd_first = sck_fall && (spi_state == S_TURN) && (bit_count == 3'd7);",
+  "after": "rd_first = sck_fall && (spi_state == S_TURN) && (bit_count == 3'd7) && !sck_timeout;"
+ },
+ {
+  "id": "spi_slave.680.CSK.1",
+  "line": 680,
+  "operator": "CSK",
+  "description": "if (!rst_n) -> if (1'b0): never taken",
+  "before": "if (!rst_n) begin",
+  "after": "if (1'b0) begin"
+ },
+ {
+  "id": "spi_slave.680.BDL.1",
+  "line": 680,
+  "operator": "BDL",
+  "description": "empty the 2-statement body of the if at line 680",
+  "before": "if (!rst_n) begin",
+  "after": "if (!rst_n) begin end"
+ },
+ {
+  "id": "spi_slave.682.SDL.1",
+  "line": 682,
+  "operator": "SDL",
+  "description": "delete 'idle_counter <= 0;'",
+  "before": "idle_counter <= 0;",
+  "after": ";"
+ },
+ {
+  "id": "spi_slave.682.CST.1",
+  "line": 682,
+  "operator": "CST",
+  "description": "0 -> 1",
+  "before": "idle_counter <= 0;",
+  "after": "idle_counter <= 1;"
+ },
+ {
+  "id": "spi_slave.683.SDL.1",
+  "line": 683,
+  "operator": "SDL",
+  "description": "delete 'sck_timeout <= 0;'",
+  "before": "sck_timeout <= 0;",
+  "after": ";"
+ }
+]
+```

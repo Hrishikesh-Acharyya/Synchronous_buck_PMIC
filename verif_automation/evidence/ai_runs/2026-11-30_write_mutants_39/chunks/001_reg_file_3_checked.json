@@ -1,0 +1,39 @@
+[
+ {
+  "proposal": {
+   "line": 951,
+   "before": [
+    "        ADDR_DISABLE_KEY : disable_armed <= (wdata == DISABLE_KEY_ID);"
+   ],
+   "after": [
+    "        ADDR_DISABLE_KEY : begin",
+    "          disable_armed <= (wdata == DISABLE_KEY_ID);",
+    "          wd_restored   <= 1'b0;",
+    "        end"
+   ],
+   "category": "wrong_event",
+   "description": "Writing DISABLE_KEY clears wd_restored, as if arming a disable were the host re-commanding the veto",
+   "reason": "After a watchdog release, CONTROL bit 3 should stay set until a host disable commits; here a mere key write to DISABLE_KEY (even a wrong key, even one later aborted) wipes the record, visible on a CONTROL readback."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.951.AIM.306"
+ },
+ {
+  "proposal": {
+   "line": 1003,
+   "before": [
+    "    if (wd_expired) begin"
+   ],
+   "after": [
+    "    if (wd_expired && !txn_abort) begin"
+   ],
+   "category": "sequencing",
+   "description": "The watchdog release of the veto is skipped on the clock a bad-CRC write aborts",
+   "reason": "If the bus-silence timeout elapses on the same clock as a txn_abort, spi_enable stays low and wd_restored is not set that clock, delaying the release by one clock. This is visible on CONTROL bit 0/bit 3 readback."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.1003.AIM.307"
+ }
+]

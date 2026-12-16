@@ -1,0 +1,53 @@
+[
+ {
+  "proposal": {
+   "line": 952,
+   "before": [
+    "        ADDR_WRITE_KEY : unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID);"
+   ],
+   "after": [
+    "        ADDR_WRITE_KEY : unlock_armed <= (wdata == WRITE_ACCESS_KEY_ID) && (sup_state == S_OFF);"
+   ],
+   "category": "missing_case",
+   "description": "The threshold unlock key can only be armed while the supervisor is in S_OFF",
+   "reason": "Writing the correct WRITE_KEY in S_SS, S_RUN or hiccup leaves unlock_armed low, so the four live thresholds (TRIP_RUN, TRIP_SS, MAX_STRIKES, MAX_ON) are rejected mid-run and WRITE_KEY reads back 0, though the header allows them to change in any state."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.952.AIM.191"
+ },
+ {
+  "proposal": {
+   "line": 506,
+   "before": [
+    "    else if (raw > 24'((2**CLEAN_RUN_W)-1))    clamp_clean_run = CLEAN_RUN_W'((2**CLEAN_RUN_W)-1);"
+   ],
+   "after": [
+    "    else if (raw > 24'((2**(CLEAN_RUN_W-1))-1))    clamp_clean_run = CLEAN_RUN_W'((2**(CLEAN_RUN_W-1))-1);"
+   ],
+   "category": "boundary",
+   "description": "The clean-run upper clamp saturates at half the counter range (one bit narrower) instead of the full counter maximum",
+   "reason": "A CLEAN_RUN write whose value is above half the counter range is saturated too early. The CLEAN_RUN readback and the strike-clearing run length then differ from the design's for large targets."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.506.AIM.192"
+ },
+ {
+  "proposal": {
+   "line": 1012,
+   "before": [
+    "    if (integrity_OK && en_pending && !en_pending_val) wd_restored <= 1'b0;"
+   ],
+   "after": [
+    "    if ((integrity_OK && en_pending && !en_pending_val) || txn_abort) wd_restored <= 1'b0;"
+   ],
+   "category": "wrong_event",
+   "description": "wd_restored is also cleared by an aborted (bad-CRC) write, not only by a committed host disable",
+   "reason": "After the watchdog has released the veto, a corrupted write transaction clears the wd_restored flag in CONTROL bit 3, so the board can no longer report that it recovered on its own."
+  },
+  "accepted": true,
+  "why": null,
+  "id": "reg_file.1012.AIM.193"
+ }
+]

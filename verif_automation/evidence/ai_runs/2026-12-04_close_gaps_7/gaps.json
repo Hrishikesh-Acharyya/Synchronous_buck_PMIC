@@ -1,0 +1,66 @@
+[
+ {
+  "group": 1,
+  "missing": "readbacks not checked bit by bit where the flags differ: STATUS, CONTROL and the key registers with one key armed and not the other or a change pending, first-byte TIME reads while the counter moves, BUS_ERR_H above 255, and a one-byte read of 0x20",
+  "decision_run": 37,
+  "mutants": [
+   {
+    "id": "reg_file.570.AIM.269",
+    "operator": "AIM",
+    "description": "WRITE_KEY readback also reports set when only the host disable is armed"
+   },
+   {
+    "id": "reg_file.571.CID.1",
+    "operator": "CID",
+    "description": "delete the case item 'ADDR_DISABLE_KEY': it takes the default branch"
+   },
+   {
+    "id": "reg_file.571.SDL.1",
+    "operator": "SDL",
+    "description": "delete 'rdata = {7'b0, disable_armed};'"
+   },
+   {
+    "id": "reg_file.571.STK.1",
+    "operator": "STK",
+    "description": "rdata stuck at all-zeros (was '{7'b0, disable_armed}')"
+   },
+   {
+    "id": "reg_file.571.CCS.1",
+    "operator": "CCS",
+    "description": "swap '7'b0' and 'disable_armed'"
+   }
+  ]
+ },
+ {
+  "group": 2,
+  "missing": "the bus-silence watchdog is tested only by a plain expiry with forced time: expiry on the clock of a valid write, an abort or a host disable, with a change pending or a key armed, and proof-of-life from rejected or aborted writes are untested",
+  "decision_run": 40,
+  "mutants": [
+   {
+    "id": "reg_file.1006.AIM.137",
+    "operator": "AIM",
+    "description": "A watchdog release also discards a pending CONTROL enable/disable intent"
+   },
+   {
+    "id": "reg_file.1006.AIM.158",
+    "operator": "AIM",
+    "description": "A watchdog release of the veto also drops an armed host disable"
+   },
+   {
+    "id": "reg_file.1006.AIM.159",
+    "operator": "AIM",
+    "description": "A watchdog release of the veto also drops an armed threshold unlock"
+   },
+   {
+    "id": "reg_file.1006.AIM.241",
+    "operator": "AIM",
+    "description": "A watchdog release of the veto also discards a pending SCRATCH write"
+   },
+   {
+    "id": "reg_file.1006.AIM.247",
+    "operator": "AIM",
+    "description": "A watchdog release of the veto also restarts the shared arm-expiry timer"
+   }
+  ]
+ }
+]
