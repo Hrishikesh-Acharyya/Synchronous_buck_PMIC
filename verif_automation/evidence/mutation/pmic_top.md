@@ -7,8 +7,8 @@
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | mechanical | 153 | 128 | 12 | 0 | 0 | 13 | 0 | 0 | 91.5% |
-| AI-written | 378 | 345 | 1 | 2 | 0 | 22 | 0 | 8 | 94.1% |
-| all | 531 | 473 | 13 | 2 | 0 | 35 | 0 | 8 | 93.3% |
+| AI-written | 380 | 345 | 1 | 2 | 0 | 22 | 0 | 10 | 94.1% |
+| all | 533 | 473 | 13 | 2 | 0 | 35 | 0 | 10 | 93.3% |
 
 Survivors: 35 - 22 decided equivalent, 1 accepted, 12 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 97.6%.
 
@@ -420,10 +420,11 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 148 | 2026-12-16 01:34 | aa31b64 | designer promoted the new checkers | scratch run 2026-12-16_013238_close_gaps:  |
 | 149 | 2026-12-16 01:34 | aa31b64 + | designer promoted the new checkers | scratch run 2026-12-16_013238_close_gaps: tb/top/pmic_top/test_pmic_top.py |
 | 150 | 2026-12-16 01:35 | aa31b64 + | mutation run - ids pmic_top.272.AIM.375 | 1 mutants: 1 killed; score 100.0% |
+| 151 | 2026-12-16 13:26 | c7e552f | AI wrote mutants | asked 12, proposed 2, accepted 2, rejected 0; `ai_runs/2026-12-16_write_mutants` |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
-## AI-written mutants (378)
+## AI-written mutants (380)
 
 | Key | Step | Category | The fault | Now | Killed by |
 |---:|---:|---|---|---|---|
@@ -805,6 +806,8 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 376 | 142 | sequencing | STATUS's switch bit is taken from the edge detector's delayed copy instead of the debounced switch itself | not run |  |
 | 377 | 142 | missing_case | DUTY_COUNT is reported only in S_RUN and reads 0 in every other state | not run |  |
 | 378 | 143 | field | reg_file's register address is masked to six bits, as if the SPI address field were 6 bits wide | not run |  |
+| 379 | 151 | sequencing | fault_cause's soft-start running flag is dropped on the very clock the soft-start overcurrent window trips, as if the capture gate were meant to freeze the log once the converter is shutting down | not run |  |
+| 380 | 151 | sequencing | fault_cause's run flag is dropped on the very clock the run overcurrent window trips, so the capture gate closes one clock too early | not run |  |
 
 Rejected by the gate in step 5 (1):
 
@@ -1285,6 +1288,8 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `pmic_top.433.ICS.1` | u_fault_cause: .window_trip and .window_trip_SS swapped | 30:survived |  |
 | `pmic_top.434.AIM.47` | fault_cause's soft-start overcurrent cause is fed from the RUN window trip, so an overcurrent hiccup out of S_SS is not logged | 30:survived 69:survived 95:killed | fault_log_soft_start_overcurrent |
 | `pmic_top.434.ICS.1` | u_fault_cause: .window_trip_SS and .ss_active swapped | 30:killed | 1 testbench checks |
+| `pmic_top.435.AIM.379` | fault_cause's soft-start running flag is dropped on the very clock the soft-start overcurrent window trips, as if the capture gate were meant to freeze the log once the converter is shutting down | not run |  |
+| `pmic_top.436.AIM.380` | fault_cause's run flag is dropped on the very clock the run overcurrent window trips, so the capture gate closes one clock too early | not run |  |
 | `pmic_top.435.AIM.111` | fault_cause's 'converter running' capture scope also covers S_HICCUP, as if the hiccup cool-down were part of the operating episode | 30:killed | 1 testbench checks |
 | `pmic_top.435.AIM.41` | fault_cause's episode scope is wired to hiccup_active instead of ss_active, so it counts S_HICCUP as running and leaves S_SS out | 30:killed | 1 testbench checks |
 | `pmic_top.435.AIM.91` | fault_cause's 'converter running' scope takes soft_start's SS_done ('ramp finished') instead of the supervisor's ss_active ('in S_SS'), so faults during the ramp are outside the episode | 30:killed | 1 testbench checks |
