@@ -2690,6 +2690,108 @@
    "rejected": [],
    "models": [],
    "run_record": "ai_runs/2026-12-15_write_mutants_2"
+  },
+  {
+   "n": 144,
+   "kind": "mutation",
+   "date": "2026-12-16",
+   "time": "01:31",
+   "commit": "aa31b64",
+   "uncommitted": false,
+   "scope": "ids pmic_top.272.AIM.375",
+   "mutants": 1,
+   "counts": {
+    "survived": 1
+   },
+   "score": "0.0%",
+   "seed": 1,
+   "sim_args": "TESTCASE=switch_off_and_on,switch_press_restores_host_enable_next_clock,switch_press_collides_with_host_disable,power_up_to_run_and_pgood,persistent_overcurrent_latches,b_latch_out_rises_one_clock_after_latching_entry,pgood_strikes_to_latch_with_rail_good,gate_pwm_through_overcurrent_to_latch,strikes_clear_after_clean_run,b_strike_clean_run_clear_exact_across_stops,pwm_passed_and_capped,max_on_lowered_while_running,g_ramp_end_handover_to_the_clock,gate_pwm_through_host_disable,status_switch_follows_debounced_level,counters_in_off_and_soft_start,a_telemetry_counters_off_and_soft_start,counters_readable_in_every_state,led_red1_solid_from_cpld_latch_out,analog_ovp_trip,window_thresholds_exact,max_strikes_lowered_live",
+   "baseline": {
+    "tb_top_cocotb": 1041.766857624054
+   }
+  },
+  {
+   "n": 145,
+   "kind": "decision",
+   "date": "2026-12-16",
+   "time": "01:32",
+   "commit": "aa31b64",
+   "uncommitted": false,
+   "decision": "gap",
+   "reason": "strike latch acting before the SCR read-back is untested: no test reads the supervisor state between latch_out rising and the debounced read-back; needs a STATUS read right after latch_out rises",
+   "mutants": [
+    "pmic_top.272.AIM.375"
+   ]
+  },
+  {
+   "n": 146,
+   "kind": "closure",
+   "date": "2026-12-16",
+   "time": "01:33",
+   "commit": "aa31b64",
+   "uncommitted": false,
+   "scratch_run": "2026-12-16_013238_close_gaps",
+   "groups": 1,
+   "models": [],
+   "written": 1,
+   "needs_stimulus": 0,
+   "gate_passed": true,
+   "problems": [],
+   "run_record": "ai_runs/2026-12-16_close_gaps"
+  },
+  {
+   "n": 147,
+   "kind": "closure_mutate",
+   "date": "2026-12-16",
+   "time": "01:33",
+   "commit": "aa31b64",
+   "uncommitted": false,
+   "scratch_run": "2026-12-16_013238_close_gaps",
+   "killed": [
+    "pmic_top.272.AIM.375"
+   ],
+   "alive": []
+  },
+  {
+   "n": 148,
+   "kind": "closure_promote",
+   "date": "2026-12-16",
+   "time": "01:34",
+   "commit": "aa31b64",
+   "uncommitted": false,
+   "scratch_run": "2026-12-16_013238_close_gaps",
+   "files": []
+  },
+  {
+   "n": 149,
+   "kind": "closure_promote",
+   "date": "2026-12-16",
+   "time": "01:34",
+   "commit": "aa31b64",
+   "uncommitted": true,
+   "scratch_run": "2026-12-16_013238_close_gaps",
+   "files": [
+    "tb/top/pmic_top/test_pmic_top.py"
+   ]
+  },
+  {
+   "n": 150,
+   "kind": "mutation",
+   "date": "2026-12-16",
+   "time": "01:35",
+   "commit": "aa31b64",
+   "uncommitted": true,
+   "scope": "ids pmic_top.272.AIM.375",
+   "mutants": 1,
+   "counts": {
+    "killed": 1
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "TESTCASE=j_latch_stops_the_supervisor_before_the_scr_readback",
+   "baseline": {
+    "tb_top_cocotb": 36.67141246795654
+   }
   }
  ],
  "mutants": {
@@ -19406,15 +19508,39 @@
    "written_in": 142
   },
   "AIM.375": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 144,
+     "status": "survived"
+    },
+    {
+     "run": 150,
+     "status": "killed",
+     "detail": "test j_latch_stops_the_supervisor_before_the_scr_readback",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "j_latch_stops_the_supervisor_before_the_scr_readback"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
-   "decisions": [],
+   "decisions": [
+    {
+     "run": 145,
+     "date": "2026-12-16",
+     "decision": "gap",
+     "reason": "strike latch acting before the SCR read-back is untested: no test reads the supervisor state between latch_out rising and the debounced read-back; needs a STATUS read right after latch_out rises"
+    }
+   ],
    "id": "pmic_top.272.AIM.375",
    "operator": "AIM",
-   "line": 271,
+   "line": 272,
    "description": "The supervisor acts on the strike latch only once the cool-down that earned it has ended",
-   "before": ".window_trip(window_trip), / .latch_assert(latch_out),",
-   "after": ".window_trip(window_trip), / .latch_assert(latch_out & ~hiccup_active),",
+   "before": ".latch_assert(latch_out),",
+   "after": ".latch_assert(latch_out & ~hiccup_active),",
    "category": "sequencing",
    "reason": "latch_out rises on a hiccup entry; with the mutant the supervisor stays in S_HICCUP for the whole cool-down and only then goes to S_OFF, so STATUS shows S_HICCUP where the design shows S_OFF, and the hiccup timer runs.",
    "written_in": 142

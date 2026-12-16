@@ -7,8 +7,8 @@
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | mechanical | 153 | 128 | 12 | 0 | 0 | 13 | 0 | 0 | 91.5% |
-| AI-written | 378 | 344 | 1 | 2 | 0 | 22 | 0 | 9 | 94.0% |
-| all | 531 | 472 | 13 | 2 | 0 | 35 | 0 | 9 | 93.3% |
+| AI-written | 378 | 345 | 1 | 2 | 0 | 22 | 0 | 8 | 94.1% |
+| all | 531 | 473 | 13 | 2 | 0 | 35 | 0 | 8 | 93.3% |
 
 Survivors: 35 - 22 decided equivalent, 1 accepted, 12 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 97.6%.
 
@@ -413,6 +413,13 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 141 | 2026-12-15 20:44 | 76c4d7f + | mutation run - ids pmic_top.421.AIM.261,pmic_top.140.AIM.105,pmic_top.288.AIM.356,pmic_top.315.AIM.268 | 4 mutants: 4 killed; score 100.0% |
 | 142 | 2026-12-15 21:56 | 20a0f17 | AI wrote mutants | asked 12, proposed 12, accepted 8, rejected 4; `ai_runs/2026-12-15_write_mutants` |
 | 143 | 2026-12-15 22:00 | 20a0f17 | AI wrote mutants | asked 12, proposed 1, accepted 1, rejected 0; `ai_runs/2026-12-15_write_mutants_2` |
+| 144 | 2026-12-16 01:31 | aa31b64 | mutation run - ids pmic_top.272.AIM.375 | 1 mutants: 1 survived; score 0.0% |
+| 145 | 2026-12-16 01:32 | aa31b64 | designer's decision: gap | pmic_top.272.AIM.375 - strike latch acting before the SCR read-back is untested: no test reads the supervisor state between latch_out rising and the debounced read-back; needs a STATUS read right after latch_out rises |
+| 146 | 2026-12-16 01:33 | aa31b64 | AI wrote checkers for the gaps | scratch run 2026-12-16_013238_close_gaps: 1 gap groups, 1 with a checker, 0 needing stimulus; gate passed; `ai_runs/2026-12-16_close_gaps` |
+| 147 | 2026-12-16 01:33 | aa31b64 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-16_013238_close_gaps: killed pmic_top.272.AIM.375; still alive none |
+| 148 | 2026-12-16 01:34 | aa31b64 | designer promoted the new checkers | scratch run 2026-12-16_013238_close_gaps:  |
+| 149 | 2026-12-16 01:34 | aa31b64 + | designer promoted the new checkers | scratch run 2026-12-16_013238_close_gaps: tb/top/pmic_top/test_pmic_top.py |
+| 150 | 2026-12-16 01:35 | aa31b64 + | mutation run - ids pmic_top.272.AIM.375 | 1 mutants: 1 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -794,7 +801,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 372 | 142 | sequencing | The supervisor sees the switch one clock after its debounced rise, to wait for the press pulse to restore the host enable first | not run |  |
 | 373 | 142 | missing_case | pwm_mask takes the soft-start ceiling only in S_SS and the host's MAX_ON limit in every other state, including S_OFF and S_HICCUP | not run |  |
 | 374 | 142 | field | fault_LED's strike-latch input also takes the SCR read-back, so an SCR set from outside shows the CPLD's own strike-latch pattern | not run |  |
-| 375 | 142 | sequencing | The supervisor acts on the strike latch only once the cool-down that earned it has ended | not run |  |
+| 375 | 142 | sequencing | The supervisor acts on the strike latch only once the cool-down that earned it has ended | killed | j_latch_stops_the_supervisor_before_the_scr_readback |
 | 376 | 142 | sequencing | STATUS's switch bit is taken from the edge detector's delayed copy instead of the debounced switch itself | not run |  |
 | 377 | 142 | missing_case | DUTY_COUNT is reported only in S_RUN and reads 0 in every other state | not run |  |
 | 378 | 143 | field | reg_file's register address is masked to six bits, as if the SPI address field were 6 bits wide | not run |  |
@@ -993,9 +1000,9 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `pmic_top.271.AIM.331` | The RUN overcurrent window trip is honoured only when no strikes are outstanding, forgetting retries after a hiccup | 30:killed | 8 testbench checks |
 | `pmic_top.271.AIM.70` | Supervisor's S_RUN overcurrent exit is wired to the soft-start window trip window_trip_SS, so a RUN window trip never sends the FSM from S_RUN to S_HICCUP | 30:killed | 33 testbench checks |
 | `pmic_top.271.ICS.1` | u_supervisor: .window_trip and .latch_assert swapped | 30:killed | 25 testbench checks |
-| `pmic_top.272.AIM.375` | The supervisor acts on the strike latch only once the cool-down that earned it has ended | not run |  |
 | `pmic_top.272.AIM.30` | Supervisor's latch_assert input is wired to the debounced SCR read-back instead of strike_counter's own trip latch_out, so the CPLD's strike latch is no longer a hard fault to the FSM | 30:killed | nothing named in the log |
 | `pmic_top.272.AIM.345` | Supervisor ignores the CPLD's own strike latch while in soft start, so the hard-fault rule is applied in every state except S_SS. | 30:survived |  |
+| `pmic_top.272.AIM.375` | The supervisor acts on the strike latch only once the cool-down that earned it has ended | 144:survived 150:killed | j_latch_stops_the_supervisor_before_the_scr_readback |
 | `pmic_top.272.ICS.1` | u_supervisor: .latch_assert and .UVLO swapped | 30:killed | nothing named in the log |
 | `pmic_top.273.AIM.219` | The supervisor ignores input undervoltage during soft start, as if input-rail sag from the start-up inrush were expected and had to be blanked | 30:killed | nothing named in the log |
 | `pmic_top.273.AIM.241` | The supervisor ignores input undervoltage while in S_RUN, on the idea that a running converter rides through input sag | 30:killed | 6 testbench checks |

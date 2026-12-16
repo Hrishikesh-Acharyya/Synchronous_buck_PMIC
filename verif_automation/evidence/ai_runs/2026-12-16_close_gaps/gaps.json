@@ -1,0 +1,14 @@
+[
+ {
+  "group": 1,
+  "missing": "strike latch acting before the SCR read-back is untested: no test reads the supervisor state between latch_out rising and the debounced read-back; needs a STATUS read right after latch_out rises",
+  "decision_run": 145,
+  "mutants": [
+   {
+    "id": "pmic_top.272.AIM.375",
+    "operator": "AIM",
+    "description": "The supervisor acts on the strike latch only once the cool-down that earned it has ended"
+   }
+  ]
+ }
+]

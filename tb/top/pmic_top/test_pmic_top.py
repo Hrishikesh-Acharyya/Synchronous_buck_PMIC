@@ -5531,3 +5531,39 @@ async def i_host_disable_on_the_run_trip_clock(dut):
         f"fault record {record:#04x} without the overcurrent bit: the window trip on the disable's clock was lost"
 
     await check_sva(dut, failures_before)
+
+
+# ---------------------------------------------------------------------------
+# Gap closure, pmic_top, 2026-12-16 (group 1 of this run)
+#   j_latch_stops_the_supervisor_before_the_scr_readback   272.AIM.375
+# ---------------------------------------------------------------------------
+@cocotb.test(skip=not TELEMETRY)
+async def j_latch_stops_the_supervisor_before_the_scr_readback(dut):
+
+    """
+    Purpose: The CPLD's own strike latch takes the supervisor to S_OFF on the
+             clock after latch_out rises, during the hiccup entry that earned
+             it, without waiting for the SCR read-back. A persistent
+             overcurrent from S_RUN reaches MAX_STRIKES; as soon as latch_out
+             rises, STATUS is read. The debounced SCR read-back is still
+             clear at that point (STATUS[3] = 0), so only latch_out can have
+             stopped the supervisor, and STATUS must show S_OFF, not
+             S_HICCUP. Then the settled latched state is checked against the
+             model.
+    """
+    model = SupervisorModel()
+    failures_before = await start(dut, model)
+    await bring_up(dut, model, pgood=False)
+
+    await set_knob(dut, model, "overcurrent", 1)
+    model.persistent_overcurrent()
+    await RisingEdge(dut.latch_out)
+    status = await read_register(dut, ADDR_STATUS)
+    assert (status >> 3) & 1 == 0, f"STATUS {status:#04x}: the SCR read-back already reads latched, so the read came too late"
+    assert status & 0x3 == S_OFF, \
+        f"STATUS state {status & 0x3} right after latch_out rose, wanted S_OFF ({S_OFF}): the strike latch did not stop the supervisor"
+
+    await wait_ms(dut, model, SETTLE_LATCH_MS)
+    await set_knob(dut, model, "overcurrent", 0)
+    await check(dut, model)
+    await check_sva(dut, failures_before)
