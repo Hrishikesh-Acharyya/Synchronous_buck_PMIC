@@ -2845,6 +2845,25 @@
    "baseline": {
     "tb_top_cocotb": 1023.9811782836914
    }
+  },
+  {
+   "n": 154,
+   "kind": "mutation",
+   "date": "2026-12-16",
+   "time": "14:38",
+   "commit": "b6e115f",
+   "uncommitted": false,
+   "scope": "ids pmic_top.311.AIM.370,pmic_top.323.AIM.371,pmic_top.266.AIM.372,pmic_top.373.AIM.378",
+   "mutants": 4,
+   "counts": {
+    "killed": 4
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "TESTCASE=switch_off_and_on,switch_press_restores_host_enable_next_clock,switch_press_collides_with_host_disable,power_up_to_run_and_pgood,persistent_overcurrent_latches,b_latch_out_rises_one_clock_after_latching_entry,pgood_strikes_to_latch_with_rail_good,gate_pwm_through_overcurrent_to_latch,strikes_clear_after_clean_run,b_strike_clean_run_clear_exact_across_stops,pwm_passed_and_capped,max_on_lowered_while_running,g_ramp_end_handover_to_the_clock,gate_pwm_through_host_disable,status_switch_follows_debounced_level,counters_in_off_and_soft_start,a_telemetry_counters_off_and_soft_start,counters_readable_in_every_state,led_red1_solid_from_cpld_latch_out,analog_ovp_trip,window_thresholds_exact,max_strikes_lowered_live",
+   "baseline": {
+    "tb_top_cocotb": 1008.0556900501251
+   }
   }
  ],
  "mutants": {
@@ -19491,7 +19510,21 @@
    "after": "assign switch_supply = ~(PGOOD);"
   },
   "AIM.370": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 154,
+     "status": "killed",
+     "detail": "test strikes_clear_after_clean_run +1",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "strikes_clear_after_clean_run",
+       "b_strike_clean_run_clear_exact_across_stops"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "pmic_top.311.AIM.370",
@@ -19505,21 +19538,49 @@
    "written_in": 142
   },
   "AIM.371": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 154,
+     "status": "killed",
+     "detail": "test pwm_passed_and_capped +2",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "pwm_passed_and_capped",
+       "max_on_lowered_while_running",
+       "counters_in_off_and_soft_start"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "pmic_top.323.AIM.371",
    "operator": "AIM",
-   "line": 321,
+   "line": 323,
    "description": "soft_start only treats the converter as running once PGOOD is qualified, as if the ceiling should be released only after power-good",
-   "before": ".pwm_sync(Osc_sync), / .ss_active(ss_active), / .run_active(run_active),",
-   "after": ".pwm_sync(Osc_sync), / .ss_active(ss_active), / .run_active(run_active & PGOOD),",
+   "before": ".run_active(run_active),",
+   "after": ".run_active(run_active & PGOOD),",
    "category": "sequencing",
    "reason": "Between SS_done and PGOOD qualifying, S_RUN keeps the soft-start ceiling handling instead of the run ceiling, so PWM_out's maximum on-time in early S_RUN differs from the design's.",
    "written_in": 142
   },
   "AIM.372": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 154,
+     "status": "killed",
+     "detail": "test switch_press_restores_host_enable_next_clock",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "switch_press_restores_host_enable_next_clock"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "pmic_top.266.AIM.372",
@@ -19663,15 +19724,35 @@
    "written_in": 142
   },
   "AIM.378": {
-   "outcomes": [],
+   "outcomes": [
+    {
+     "run": 154,
+     "status": "killed",
+     "detail": "test power_up_to_run_and_pgood +20",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "power_up_to_run_and_pgood",
+       "pwm_passed_and_capped",
+       "persistent_overcurrent_latches",
+       "analog_ovp_trip",
+       "switch_off_and_on",
+       "strikes_clear_after_clean_run",
+       "window_thresholds_exact",
+       "max_strikes_lowered_live"
+      ],
+      "checks": 0
+     }
+    }
+   ],
    "judgements": [],
    "decisions": [],
    "id": "pmic_top.373.AIM.378",
    "operator": "AIM",
-   "line": 372,
+   "line": 373,
    "description": "reg_file's register address is masked to six bits, as if the SPI address field were 6 bits wide",
-   "before": "// host access port / .addr(spi_addr),",
-   "after": "// host access port / .addr(spi_addr & 7'h3F),",
+   "before": ".addr(spi_addr),",
+   "after": ".addr(spi_addr & 7'h3F),",
    "category": "field",
    "reason": "Every register at 0x40 and above (the live thresholds from 0x50) aliases onto 0x00-0x3F, so host writes to TRIP_RUN, MAX_ON and the rest land in the ID/status bank instead and reads return the wrong register.",
    "written_in": 143
