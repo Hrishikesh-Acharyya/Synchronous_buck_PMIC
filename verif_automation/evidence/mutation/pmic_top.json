@@ -2645,6 +2645,51 @@
    "baseline": {
     "tb_top_cocotb": 153.42165279388428
    }
+  },
+  {
+   "n": 142,
+   "kind": "write_mutants",
+   "date": "2026-12-15",
+   "time": "21:56",
+   "commit": "20a0f17",
+   "uncommitted": false,
+   "asked": 12,
+   "proposed": 12,
+   "accepted": 8,
+   "rejected": [
+    {
+     "description": "fault_arbiter's soft-start window is given the RUN trip threshold instead of TRIP_SS, as if one host threshold served both windows",
+     "why": "make lint already catches it: make lint: UNUSEDSIGNAL"
+    },
+    {
+     "description": "fault_arbiter's run window is given the soft-start trip threshold instead of TRIP_RUN",
+     "why": "make lint already catches it: make lint: UNUSEDSIGNAL"
+    },
+    {
+     "description": "pwm_stats' two results are crossed at reg_file: DUTY_COUNT shows the period and PREV_PERIOD the on-time",
+     "why": "the same edit as pmic_top.393.ICS.1"
+    },
+    {
+     "description": "The two window counts are crossed at reg_file: FCOUNT_RUN shows the soft-start window and FCOUNT_SS the run window",
+     "why": "make lint already catches it: make lint: UNUSEDSIGNAL, WIDTHTRUNC"
+    }
+   ],
+   "models": [],
+   "run_record": "ai_runs/2026-12-15_write_mutants"
+  },
+  {
+   "n": 143,
+   "kind": "write_mutants",
+   "date": "2026-12-15",
+   "time": "22:00",
+   "commit": "20a0f17",
+   "uncommitted": false,
+   "asked": 12,
+   "proposed": 1,
+   "accepted": 1,
+   "rejected": [],
+   "models": [],
+   "run_record": "ai_runs/2026-12-15_write_mutants_2"
   }
  ],
  "mutants": {
@@ -19289,6 +19334,132 @@
    "description": "switch_supply inverted (was 'PGOOD')",
    "before": "assign switch_supply = PGOOD;",
    "after": "assign switch_supply = ~(PGOOD);"
+  },
+  "AIM.370": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "pmic_top.311.AIM.370",
+   "operator": "AIM",
+   "line": 311,
+   "description": "The clean run that clears the strikes is doubled for every strike held, as the hiccup cool-down is, instead of being one fixed length",
+   "before": ".clean_run_target(clean_run_target),",
+   "after": ".clean_run_target(clean_run_target << strike_level),",
+   "category": "boundary",
+   "reason": "With one strike outstanding the strikes clear after twice CLEAN_RUN switching cycles, with two after four times, so STRIKE_LEVEL and Red_LED1 stay up long after the design has cleared them.",
+   "written_in": 142
+  },
+  "AIM.371": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "pmic_top.323.AIM.371",
+   "operator": "AIM",
+   "line": 321,
+   "description": "soft_start only treats the converter as running once PGOOD is qualified, as if the ceiling should be released only after power-good",
+   "before": ".pwm_sync(Osc_sync), / .ss_active(ss_active), / .run_active(run_active),",
+   "after": ".pwm_sync(Osc_sync), / .ss_active(ss_active), / .run_active(run_active & PGOOD),",
+   "category": "sequencing",
+   "reason": "Between SS_done and PGOOD qualifying, S_RUN keeps the soft-start ceiling handling instead of the run ceiling, so PWM_out's maximum on-time in early S_RUN differs from the design's.",
+   "written_in": 142
+  },
+  "AIM.372": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "pmic_top.266.AIM.372",
+   "operator": "AIM",
+   "line": 266,
+   "description": "The supervisor sees the switch one clock after its debounced rise, to wait for the press pulse to restore the host enable first",
+   "before": ".en_SW(en_from_switch_sync_db),",
+   "after": ".en_SW(en_from_switch_sync_db & ~en_switch_rise),",
+   "category": "sequencing",
+   "reason": "On a switch-on the supervisor leaves S_OFF and En rises one clock later than in the design; with the host enable already set nothing else changes, so only the timing of En and of the state differ.",
+   "written_in": 142
+  },
+  "AIM.373": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "pmic_top.333.AIM.373",
+   "operator": "AIM",
+   "line": 332,
+   "description": "pwm_mask takes the soft-start ceiling only in S_SS and the host's MAX_ON limit in every other state, including S_OFF and S_HICCUP",
+   "before": ".pwm_sync(Osc_sync), / .max_on_counts(max_on_counts),",
+   "after": ".pwm_sync(Osc_sync), / .max_on_counts(ss_active ? max_on_counts : max_on_limit),",
+   "category": "missing_case",
+   "reason": "PWM_out is not gated by En in logic, so in S_OFF and S_HICCUP the modulator's pulses pass at up to MAX_ON instead of at the soft-start floor the design leaves in force there.",
+   "written_in": 142
+  },
+  "AIM.374": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "pmic_top.496.AIM.374",
+   "operator": "AIM",
+   "line": 491,
+   "description": "fault_LED's strike-latch input also takes the SCR read-back, so an SCR set from outside shows the CPLD's own strike-latch pattern",
+   "before": "fault_LED u_fault_LED       (   .clk(clk), / .rst_n(rst_n), / .otp_state(OTP_sync_db), / .uvlo_state(UVLO_sync_db), / .latch_state(latch_stat_sync_db), / .latch_assert(latch_out),",
+   "after": "fault_LED u_fault_LED       (   .clk(clk), / .rst_n(rst_n), / .otp_state(OTP_sync_db), / .uvlo_state(UVLO_sync_db), / .latch_state(latch_stat_sync_db), / .latch_assert(latch_out | latch_stat_sync_db),",
+   "category": "field",
+   "reason": "When latch_stat rises without the CPLD having latched (an external SCR trip), the red LEDs show the strike-latch indication instead of the external-latch one the design gives.",
+   "written_in": 142
+  },
+  "AIM.375": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "pmic_top.272.AIM.375",
+   "operator": "AIM",
+   "line": 271,
+   "description": "The supervisor acts on the strike latch only once the cool-down that earned it has ended",
+   "before": ".window_trip(window_trip), / .latch_assert(latch_out),",
+   "after": ".window_trip(window_trip), / .latch_assert(latch_out & ~hiccup_active),",
+   "category": "sequencing",
+   "reason": "latch_out rises on a hiccup entry; with the mutant the supervisor stays in S_HICCUP for the whole cool-down and only then goes to S_OFF, so STATUS shows S_HICCUP where the design shows S_OFF, and the hiccup timer runs.",
+   "written_in": 142
+  },
+  "AIM.376": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "pmic_top.387.AIM.376",
+   "operator": "AIM",
+   "line": 387,
+   "description": "STATUS's switch bit is taken from the edge detector's delayed copy instead of the debounced switch itself",
+   "before": ".en_switch(en_from_switch_sync_db),",
+   "after": ".en_switch(en_from_switch_sync_db_d),",
+   "category": "sequencing",
+   "reason": "The en_switch bit in STATUS changes one clock after the debounced switch does, so a read sampled on that clock reports the old switch state.",
+   "written_in": 142
+  },
+  "AIM.377": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "pmic_top.393.AIM.377",
+   "operator": "AIM",
+   "line": 392,
+   "description": "DUTY_COUNT is reported only in S_RUN and reads 0 in every other state",
+   "before": ".strike_level(strike_level), / .duty_count(duty_count),",
+   "after": ".strike_level(strike_level), / .duty_count(run_active ? duty_count : '0),",
+   "category": "missing_case",
+   "reason": "During soft start and in S_OFF the modulator is still measured, but DUTY_COUNT reads 0 instead of the last pulse width.",
+   "written_in": 142
+  },
+  "AIM.378": {
+   "outcomes": [],
+   "judgements": [],
+   "decisions": [],
+   "id": "pmic_top.373.AIM.378",
+   "operator": "AIM",
+   "line": 372,
+   "description": "reg_file's register address is masked to six bits, as if the SPI address field were 6 bits wide",
+   "before": "// host access port / .addr(spi_addr),",
+   "after": "// host access port / .addr(spi_addr & 7'h3F),",
+   "category": "field",
+   "reason": "Every register at 0x40 and above (the live thresholds from 0x50) aliases onto 0x00-0x3F, so host writes to TRIP_RUN, MAX_ON and the rest land in the ID/status bank instead and reads return the wrong register.",
+   "written_in": 143
   }
  }
 }

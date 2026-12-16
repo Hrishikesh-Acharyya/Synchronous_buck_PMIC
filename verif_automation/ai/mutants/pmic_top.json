@@ -6126,9 +6126,157 @@
     "                          .en_switch_rise(en_switch_rise & ~latch_stat_sync_db),"
    ],
    "run": "2026-11-30_write_mutants_11"
+  },
+  {
+   "key": 370,
+   "line": 311,
+   "category": "boundary",
+   "description": "The clean run that clears the strikes is doubled for every strike held, as the hiccup cool-down is, instead of being one fixed length",
+   "reason": "With one strike outstanding the strikes clear after twice CLEAN_RUN switching cycles, with two after four times, so STRIKE_LEVEL and Red_LED1 stay up long after the design has cleared them.",
+   "before": [
+    "                                .clean_run_target(clean_run_target),"
+   ],
+   "after": [
+    "                                .clean_run_target(clean_run_target << strike_level),"
+   ],
+   "run": "2026-12-15_write_mutants"
+  },
+  {
+   "key": 371,
+   "line": 321,
+   "category": "sequencing",
+   "description": "soft_start only treats the converter as running once PGOOD is qualified, as if the ceiling should be released only after power-good",
+   "reason": "Between SS_done and PGOOD qualifying, S_RUN keeps the soft-start ceiling handling instead of the run ceiling, so PWM_out's maximum on-time in early S_RUN differs from the design's.",
+   "before": [
+    "                                .pwm_sync(Osc_sync),",
+    "                                .ss_active(ss_active),",
+    "                                .run_active(run_active),"
+   ],
+   "after": [
+    "                                .pwm_sync(Osc_sync),",
+    "                                .ss_active(ss_active),",
+    "                                .run_active(run_active & PGOOD),"
+   ],
+   "run": "2026-12-15_write_mutants"
+  },
+  {
+   "key": 372,
+   "line": 266,
+   "category": "sequencing",
+   "description": "The supervisor sees the switch one clock after its debounced rise, to wait for the press pulse to restore the host enable first",
+   "reason": "On a switch-on the supervisor leaves S_OFF and En rises one clock later than in the design; with the host enable already set nothing else changes, so only the timing of En and of the state differ.",
+   "before": [
+    "                        .en_SW(en_from_switch_sync_db),"
+   ],
+   "after": [
+    "                        .en_SW(en_from_switch_sync_db & ~en_switch_rise),"
+   ],
+   "run": "2026-12-15_write_mutants"
+  },
+  {
+   "key": 373,
+   "line": 332,
+   "category": "missing_case",
+   "description": "pwm_mask takes the soft-start ceiling only in S_SS and the host's MAX_ON limit in every other state, including S_OFF and S_HICCUP",
+   "reason": "PWM_out is not gated by En in logic, so in S_OFF and S_HICCUP the modulator's pulses pass at up to MAX_ON instead of at the soft-start floor the design leaves in force there.",
+   "before": [
+    "                        .pwm_sync(Osc_sync),",
+    "                        .max_on_counts(max_on_counts),"
+   ],
+   "after": [
+    "                        .pwm_sync(Osc_sync),",
+    "                        .max_on_counts(ss_active ? max_on_counts : max_on_limit),"
+   ],
+   "run": "2026-12-15_write_mutants"
+  },
+  {
+   "key": 374,
+   "line": 491,
+   "category": "field",
+   "description": "fault_LED's strike-latch input also takes the SCR read-back, so an SCR set from outside shows the CPLD's own strike-latch pattern",
+   "reason": "When latch_stat rises without the CPLD having latched (an external SCR trip), the red LEDs show the strike-latch indication instead of the external-latch one the design gives.",
+   "before": [
+    "fault_LED u_fault_LED       (   .clk(clk),",
+    "                                .rst_n(rst_n),",
+    "                                .otp_state(OTP_sync_db),",
+    "                                .uvlo_state(UVLO_sync_db),",
+    "                                .latch_state(latch_stat_sync_db),",
+    "                                .latch_assert(latch_out),"
+   ],
+   "after": [
+    "fault_LED u_fault_LED       (   .clk(clk),",
+    "                                .rst_n(rst_n),",
+    "                                .otp_state(OTP_sync_db),",
+    "                                .uvlo_state(UVLO_sync_db),",
+    "                                .latch_state(latch_stat_sync_db),",
+    "                                .latch_assert(latch_out | latch_stat_sync_db),"
+   ],
+   "run": "2026-12-15_write_mutants"
+  },
+  {
+   "key": 375,
+   "line": 271,
+   "category": "sequencing",
+   "description": "The supervisor acts on the strike latch only once the cool-down that earned it has ended",
+   "reason": "latch_out rises on a hiccup entry; with the mutant the supervisor stays in S_HICCUP for the whole cool-down and only then goes to S_OFF, so STATUS shows S_HICCUP where the design shows S_OFF, and the hiccup timer runs.",
+   "before": [
+    "                        .window_trip(window_trip),",
+    "                        .latch_assert(latch_out),"
+   ],
+   "after": [
+    "                        .window_trip(window_trip),",
+    "                        .latch_assert(latch_out & ~hiccup_active),"
+   ],
+   "run": "2026-12-15_write_mutants"
+  },
+  {
+   "key": 376,
+   "line": 387,
+   "category": "sequencing",
+   "description": "STATUS's switch bit is taken from the edge detector's delayed copy instead of the debounced switch itself",
+   "reason": "The en_switch bit in STATUS changes one clock after the debounced switch does, so a read sampled on that clock reports the old switch state.",
+   "before": [
+    "                          .en_switch(en_from_switch_sync_db),"
+   ],
+   "after": [
+    "                          .en_switch(en_from_switch_sync_db_d),"
+   ],
+   "run": "2026-12-15_write_mutants"
+  },
+  {
+   "key": 377,
+   "line": 392,
+   "category": "missing_case",
+   "description": "DUTY_COUNT is reported only in S_RUN and reads 0 in every other state",
+   "reason": "During soft start and in S_OFF the modulator is still measured, but DUTY_COUNT reads 0 instead of the last pulse width.",
+   "before": [
+    "                          .strike_level(strike_level),",
+    "                          .duty_count(duty_count),          "
+   ],
+   "after": [
+    "                          .strike_level(strike_level),",
+    "                          .duty_count(run_active ? duty_count : '0),          "
+   ],
+   "run": "2026-12-15_write_mutants"
+  },
+  {
+   "key": 378,
+   "line": 372,
+   "category": "field",
+   "description": "reg_file's register address is masked to six bits, as if the SPI address field were 6 bits wide",
+   "reason": "Every register at 0x40 and above (the live thresholds from 0x50) aliases onto 0x00-0x3F, so host writes to TRIP_RUN, MAX_ON and the rest land in the ID/status bank instead and reads return the wrong register.",
+   "before": [
+    "                          // host access port",
+    "                          .addr(spi_addr),"
+   ],
+   "after": [
+    "                          // host access port",
+    "                          .addr(spi_addr & 7'h3F),"
+   ],
+   "run": "2026-12-15_write_mutants_2"
   }
  ],
  "unit": "pmic_top",
  "file": "rtl-systemverilog/pmic_top.sv",
- "last_key": 369
+ "last_key": 378
 }
