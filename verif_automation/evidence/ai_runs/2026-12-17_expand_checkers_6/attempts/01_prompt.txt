@@ -1,0 +1,207 @@
+# Rules for the checker-expansion agent
+
+These rules are part of every prompt the agent is given, and most of them are
+also enforced by the run script (`ai/scripts/expand_checkers.py`) and by the
+permission settings it generates - not only asked for. A run that breaks a rule
+the script can check is rejected and its output is not used.
+
+## What the agent may touch
+
+1. **RTL is never touched, read or quoted.** `rtl-systemverilog/` and
+   `rtl-verilog/` are not in the agent's workspace. It works from the module's
+   contract (`ref/contract/`), which holds the file header, the parameters and
+   the ports - never the module's body. If it believes the RTL or the contract
+   is wrong, it says so in `note`; the designer decides. Before and after every
+   run the script hashes the whole RTL tree, and any difference ends the run.
+2. **One module at a time.** The agent can read that module's contract, its
+   checker (`sva/.../<module>_sva.sv`), its testbench, and the shared checker
+   helpers (`sva_pkg.sv`, `template_sva.sv`, `bind_sva.sv`). It cannot read
+   any other module's files, the RTL, the mutation records or the repository.
+3. **It writes only in its `out/` folder**, and only these paths:
+   - `out/sva/<existing checker file name>` - a complete copy of the module's
+     existing checker with the new checks **added in a clearly marked
+     expansion section** (rule 5); never a separate checker file
+   - `out/pkg_request.md` - a request for a helper in `sva_pkg.sv` (rule 6),
+     or for a `dut_` port that needs a new line in `bind_sva.sv`
+   Every other path is refused by the permission settings. The testbench is
+   read-only in this task: a clause it never drives is reported as
+   `needs_stimulus`, not forced.
+4. **Nothing in the repository changes during the run.** Everything happens in
+   a scratch copy. Moving a result into the repository is a separate command
+   the designer runs (`make expand_promote`) after reading it.
+
+## What the agent may write
+
+5. **Addition only, in the existing checker file.** New assertions,
+   properties, covers and checker-local helper logic are added to the
+   module's existing checker, following its structure and layout, under one
+   comment line that reads
+   `// Contract expansion: clauses <ids> of the <module> contract`.
+   The agent never deletes, comments out, weakens or renames code that was
+   already written: every assertion, cover and property label must still be
+   there, and the script compares them by name. It adds no new `bind`: the
+   checker's own ports are all it can read. If a signal is needed that the
+   checker does not have, the clause is `needs_dut_port` and the request goes
+   in `out/pkg_request.md` (rule 6), not a workaround.
+6. **`sva_pkg.sv` and `bind_sva.sv` are the designer's.** The agent uses the
+   helpers that are there. If a new helper or port would really be needed, it
+   writes the request (name, signature, what it does, why nothing existing
+   will do) to `out/pkg_request.md` and does not write it anywhere else.
+7. **Changing an existing line is the exception.** It is allowed only to
+   improve the checker's quality - a rule that is vacuous, too weak to ever
+   fail, or has a wrong clock offset - and every such change is listed in the
+   answer with its reason. A run that changes existing lines is shown to the
+   designer as a diff and only promoted with `APPROVE_EDITS=1`.
+8. **The house layout.** The new code follows `template_sva.sv`: one PAC group
+   (property, assertion, cover) per clause, a `Purpose:` block above it that
+   states the clause and names its id, the assertion's failure reported
+   through `sva_pkg::note_failure`, and a cover on the assertion's antecedent.
+   Name the pair `a_<claim>` / `c_<claim>`; the gate pairs them by that name.
+9. **Contract claims only.** Each new property states a clause of the
+   contract - a sentence of the description, or a port or parameter
+   description that promises behaviour. It does not restate the RTL (it
+   cannot see it) or the testbench's stimulus, and it never weakens an
+   existing property to make room.
+10. **Independence.** Prefer what the ports show, and checker-owned models
+    built from them, to `dut_` internals: a clause proven only through the
+    design's own internal signal passes when the design and the checker agree
+    on the same mistake.
+
+## What every new checker must do
+
+11. **Pass on the real design.** It must compile, pass lint, and not fail
+    anywhere in the module's testbench run on the unmodified RTL. A checker
+    that fails the real design is rejected, not repaired by loosening it into
+    nothing.
+12. **Not be vacuous.** Every new assertion has a cover on its antecedent, and
+    the script reads each new cover's hit count from the run: a new cover at
+    zero hits rejects the run. A clause whose antecedent the testbench never
+    reaches is reported as `needs_stimulus`, not added.
+13. **Leave the old coverage as it was.** Every cover that was hit before is
+    still hit, and the number of assertions armed rises by exactly the number
+    added.
+14. **No simulator escapes.** `$finish`, `$fatal`, `$system`, file I/O,
+    `force`, `release`, `$deposit` and hierarchical writes to design signals
+    are refused by the script.
+
+## What decides
+
+15. **The simulator is the judge.** The agent's claim that a clause is checked
+    is worth nothing. A clause counts as added only when its assertion passed
+    on the real RTL and its cover was hit, and only counts for the repository
+    after the designer has promoted it.
+16. **The answer must match the file.** Every clause of the contract is listed
+    once, with its status. Every label the answer names as added is new in
+    the file, every new label is named by some clause, and every label named
+    as already checking a clause exists in the checker.
+17. **Everything is logged.** The prompt, the raw answer, every file written,
+    every check the gate ran and its result, and every rejection are kept in
+    `evidence/ai_runs/` - rejected runs the same as accepted ones.
+
+---
+
+# Task: expand one module's checker to cover its contract
+
+Each module of a hardware design states its contract in its file header and
+on its ports and parameters. Its checker (a SystemVerilog assertion module,
+bound to it) is meant to check that contract. Your job is to read the
+contract clause by clause, find which clauses the checker already checks,
+and **add the checks that are missing**.
+
+The rules above are binding. Read them first.
+
+## What you are given
+
+- Your working folder holds:
+  - `ref/contract/input_sync.json` and `input_sync.md` - the module's contract:
+    its description, parameters and ports, never its body.
+    `ref/contract/pmic_types_pkg.md` holds the package's constants.
+    Read-only.
+  - `ref/sva/` - the module's existing checker, the shared helpers
+    `sva_pkg.sv`, `template_sva.sv` and `bind_sva.sv`. Read-only.
+  - `ref/tb/` - the module's testbench. Read-only; use it to see what the
+    stimulus does and what it never drives.
+  - `ref/lint_RULES.md` - the house lint rules; the new file must pass them
+    (the gate runs the linter).
+  - `out/sva/input_sync_sva.sv` - a copy of the checker, the only file you extend.
+  - `out/` - the only place you may write.
+- You cannot see the RTL and you cannot run anything. The script that called
+  you builds and simulates what you write, and tells you if it fails.
+
+## What to do
+
+1. List the contract's clauses: each sentence of the description, and each
+   port or parameter description, that promises behaviour. Give each an id
+   (`C1`, `C2`, ...) and quote its text exactly. A description that only
+   names a signal ("synchronised raw PWM") is not a clause.
+2. For each clause, find the existing assertions that would fail if the
+   clause were broken. A clause is `already_checked` only when such an
+   assertion exists; name it.
+3. For each clause that is not checked, decide:
+   - `added` - you add one PAC group for it (rule 8) in the expansion
+     section, reading only the checker's ports;
+   - `needs_stimulus` - a check could be written, but the testbench never
+     reaches its antecedent, so its cover would stay at zero;
+   - `needs_dut_port` - the clause needs a signal the checker does not have;
+   - `scoreboard` - the checker's own header hands it to a scoreboard;
+   - `cross_module` - it is about another module, or about the wiring of
+     several, and belongs in another checker;
+   - `static` - it is an elaboration-time fact (widths, parameter limits);
+   - `untestable` - it cannot be checked by a clocked assertion here, with
+     the reason.
+4. Add the new groups to `out/sva/input_sync_sva.sv` - it is already a copy of the
+   checker: add to it in place with the Edit tool, do not retype it. Start
+   the section with exactly one comment line
+   `// Contract expansion: clauses <ids> of the input_sync contract`, below the
+   last existing group and above `endmodule`; the gate looks for it.
+5. Verilator warnings are errors here: no unused signal or unused bits.
+   Declare checker variables plainly and give them their reset value in the
+   reset branch of their `always` block - a declaration with an initial value
+   that an `always` block also assigns is PROCASSINIT, an error here. Keep the
+   checker's layout, comments and naming, and the house lint rules.
+6. If the checker already checks every clause, change nothing and say so:
+   every clause `already_checked` (or another status that is not `added`),
+   each naming the labels that check it.
+7. Answer in the structured form. Do not summarise outside it.
+
+## The module
+
+`input_sync`. Its checker is `ref/sva/input_sync_sva.sv`; its testbench is `ref/tb/input_sync_tb.sv`.
+
+## The contract
+
+# input_sync (module)
+
+Source: `rtl-systemverilog/inputs/input_sync.sv`
+
+## Description
+
+Two-flop synchronizer for a single asynchronous data
+input. rst_n gives both flops a known, defined value at
+power-up -- it does not represent or override the real
+state of async_in. Async clear is used (rather than a
+synchronous reset) so both flops reach a known state
+immediately, without waiting for a first clock edge that
+may be arbitrarily far away after power-on.
+
+## Parameters
+
+| Name | Kind | Type | Default | Description |
+|---|---|---|---|---|
+| `RESET_VALUE` | parameter | `logic` | `1'b0` | RESET_VALUE: Safe value on sync_out before a real sample has propagated through. For a fault input, set this to the value that means "fault asserted" -- assume the worst until a real reading proves otherwise. |
+
+## Ports
+
+| Name | Direction | Type | Description |
+|---|---|---|---|
+| `clk` | input | `wire logic` | - |
+| `rst_n` | input | `wire logic` | - |
+| `async_in` | input | `wire logic` | - |
+| `sync_out` | output | `logic` | - |
+
+## Gaps
+
+- port async_in: no description
+- port sync_out: no description
+
+

@@ -32,11 +32,17 @@ the script can check is rejected and its output is not used.
 
 ## What the agent may write
 
-5. **Addition only, in the existing checker file.** New assertions,
-   properties, covers and checker-local helper logic are added to the
-   module's existing checker, following its structure and layout, under one
-   comment line that reads
-   `// Contract expansion: clauses <ids> of the <module> contract`.
+5. **Addition only, in the existing checker file, in its own section.** New
+   assertions, properties, covers and checker-local helper logic are added
+   to the module's existing checker, following its structure and layout, in
+   one section kept apart from the designer's handwritten groups and from
+   the gap-closure groups: below the last existing group, directly above
+   `endmodule`, opened by the Contract-extracted checkers banner - a block
+   comment whose `Section: CONTRACT-EXTRACTED CHECKERS` title, with the
+   clause ids and the module, sits between two `////////` rule lines (the
+   form is in TASK.md). The gate checks that the banner is there once, in
+   that form, below every line the checker had, and that every new label is
+   below it.
    The agent never deletes, comments out, weakens or renames code that was
    already written: every assertion, cover and property label must still be
    there, and the script compares them by name. It adds no new `bind`: the
@@ -52,11 +58,19 @@ the script can check is rejected and its output is not used.
    fail, or has a wrong clock offset - and every such change is listed in the
    answer with its reason. A run that changes existing lines is shown to the
    designer as a diff and only promoted with `APPROVE_EDITS=1`.
-8. **The house layout.** The new code follows `template_sva.sv`: one PAC group
-   (property, assertion, cover) per clause, a `Purpose:` block above it that
-   states the clause and names its id, the assertion's failure reported
-   through `sva_pkg::note_failure`, and a cover on the assertion's antecedent.
-   Name the pair `a_<claim>` / `c_<claim>`; the gate pairs them by that name.
+8. **The house layout.** The new code follows `template_sva.sv` and the
+   checker's own groups: one PAC group (property, assertion, cover) per
+   clause, opened by a `Purpose: PAC(Property, Assertion, Cover) Group <n>
+   (contract clause <id>):` block that continues the file's numbering, leads
+   with the claim in capitals, quotes the clause and names its id, and says
+   what the covers show; the assertion's failure reported through
+   `sva_pkg::note_failure` with a message that starts with its own label; a
+   cover on the assertion's antecedent inside the same group; and the group
+   closed by a `////////` rule block, since the lint (rule N3) judges each
+   group between two rule lines. Name the pair `a_<claim>` / `c_<claim>`;
+   the gate pairs them by that name. Helpers are commented `// <name>: ...`
+   above their declaration, and every `always` block starts with its
+   `Purpose:` block, as in the existing checker.
 9. **Contract claims only.** Each new property states a clause of the
    contract - a sentence of the description, or a port or parameter
    description that promises behaviour. It does not restate the RTL (it

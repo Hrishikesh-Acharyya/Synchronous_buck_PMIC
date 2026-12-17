@@ -95,9 +95,11 @@ module promises? `tasks/expand_checkers/` (rules in
 never the body - with that module's checker, its testbench and the shared
 checker helpers, and never the RTL. The agent lists the contract's clauses,
 names for each the existing assertions that check it, and adds the missing
-ones to a copy of the checker, below one `// Contract expansion: clauses ...`
-comment, each as a property, an assertion and a cover on its antecedent, in
-the house layout of `sva/template_sva.sv`. A clause it cannot check from
+ones to a copy of the checker, in a section of its own below the handwritten
+and gap-closure groups, opened by a `Section: CONTRACT-EXTRACTED CHECKERS`
+banner between two `////////` rule lines, each as a PAC group - property,
+assertion and a cover on its antecedent - in the house layout of
+`sva/template_sva.sv` and the checker's own groups. A clause it cannot check from
 there is reported with its reason - `needs_stimulus`, `needs_dut_port`,
 `scoreboard`, `cross_module`, `static` or `untestable` - not forced. The
 testbench is read-only in this task.
@@ -116,7 +118,9 @@ and again with the new one, and the gate reads both runs' `result.tsv`,
 
 1. only the allowed paths were written, and the repository did not change;
 2. no escape constructs, every earlier assertion, cover and property is
-   still there, and the `Contract expansion` comment is present;
+   still there, and the Contract-extracted checkers banner is present once,
+   in the house form, below every existing group and above `endmodule`, with
+   every new label below it;
 3. the answer matches the file: every label it names as added is new, every
    new label belongs to a clause, every new assertion has a paired cover
    (`c_<name>` for `a_<name>`), and every label cited as already checking a
