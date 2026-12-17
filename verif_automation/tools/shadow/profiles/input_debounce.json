@@ -1,0 +1,10 @@
+{
+ "about": "input_debounce: ASSERT_CLKS cut to 8 and RELEASE_CLKS to 4 clocks (the real ones are 50000 and 10000) so both qualifications complete and break inside a seed, keeping the default's asymmetry; RESET_VALUE left at its default 1. flag_in a held level redrawn from 0 and 1 with probability 0.15 a clock (a toggle about one clock in thirteen), so stable stretches range from a single clock (a glitch) to tens of clocks, both sides of either threshold.",
+ "parameters": {"ASSERT_CLKS": 8, "RELEASE_CLKS": 4},
+ "seeds": 4,
+ "cycles": 3000,
+ "reset": {"cycles": [2, 5], "rate": 0.003, "length": [1, 4]},
+ "inputs": {
+  "flag_in": {"kind": "hold", "change": 0.15, "values": [0, 1]}
+ }
+}
