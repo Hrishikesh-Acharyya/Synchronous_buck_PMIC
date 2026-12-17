@@ -1,0 +1,38 @@
+{
+ "about": "hiccup_timer: base_clks held between 1 and 24 clocks (the real legal range starts at 1 ms) so the doubled interval, at most 24 << 3 = 192 clocks, ends inside a hiccup episode; hiccup_active held for about a hundred clocks at a time, so intervals both complete and are cut short; strike_level and base_clks change rarely, as registers do.",
+ "seeds": 4,
+ "cycles": 3000,
+ "reset": {
+  "cycles": [
+   2,
+   5
+  ],
+  "rate": 0.001,
+  "length": [
+   1,
+   4
+  ]
+ },
+ "inputs": {
+  "hiccup_active": {
+   "kind": "hold",
+   "change": 0.01,
+   "values": [
+    0,
+    1
+   ]
+  },
+  "strike_level": {
+   "kind": "hold",
+   "change": 0.002
+  },
+  "base_clks": {
+   "kind": "hold",
+   "change": 0.002,
+   "range": [
+    1,
+    24
+   ]
+  }
+ }
+}

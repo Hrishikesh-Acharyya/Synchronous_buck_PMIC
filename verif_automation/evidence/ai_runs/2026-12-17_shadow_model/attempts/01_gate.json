@@ -1,0 +1,40 @@
+{
+ "problems": [
+  "7. `PGOOD/model0_rtl1` (176 clocks, 12 episodes): not in the answer"
+ ],
+ "facts": {
+  "seeds": 4,
+  "cycles": 2000,
+  "first_seed": 1,
+  "unexplained": [
+   "PGOOD/model0_rtl1"
+  ],
+  "warnings": [],
+  "harness_ok": true,
+  "harness_secs": 5.8,
+  "compares": 7986,
+  "dont_care": 27,
+  "parameters": {
+   "PGOOD_DELAY_CYCLES": 4,
+   "PGOOD_DELAY_W": 3
+  },
+  "classes": {
+   "PGOOD/model0_rtl1": {
+    "output": "PGOOD",
+    "count": 176,
+    "episodes": 12,
+    "seeds": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "first": {
+     "seed": 1,
+     "clock": 789
+    }
+   }
+  },
+  "harness_dir": "harness/01"
+ }
+}
