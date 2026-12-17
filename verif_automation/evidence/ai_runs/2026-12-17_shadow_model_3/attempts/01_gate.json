@@ -1,0 +1,70 @@
+{
+ "problems": [
+  "7. `latch_assert/model0_rtl1` (1548 clocks, 14 episodes): not in the answer",
+  "7. `latch_assert/model1_rtl0` (20 clocks, 1 episodes): not in the answer",
+  "7. `strike_level/value` (943 clocks, 28 episodes): not in the answer"
+ ],
+ "facts": {
+  "seeds": 4,
+  "cycles": 3000,
+  "first_seed": 1,
+  "unexplained": [
+   "latch_assert/model0_rtl1",
+   "latch_assert/model1_rtl0",
+   "strike_level/value"
+  ],
+  "warnings": [],
+  "harness_ok": true,
+  "harness_secs": 6.3,
+  "compares": 22020,
+  "dont_care": 2002,
+  "parameters": {
+   "CLEAN_RUN_W": 19,
+   "STRIKE_W": 2
+  },
+  "classes": {
+   "strike_level/value": {
+    "output": "strike_level",
+    "count": 943,
+    "episodes": 28,
+    "seeds": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "first": {
+     "seed": 1,
+     "clock": 589
+    }
+   },
+   "latch_assert/model0_rtl1": {
+    "output": "latch_assert",
+    "count": 1548,
+    "episodes": 14,
+    "seeds": [
+     1,
+     2,
+     4
+    ],
+    "first": {
+     "seed": 1,
+     "clock": 598
+    }
+   },
+   "latch_assert/model1_rtl0": {
+    "output": "latch_assert",
+    "count": 20,
+    "episodes": 1,
+    "seeds": [
+     3
+    ],
+    "first": {
+     "seed": 3,
+     "clock": 254
+    }
+   }
+  },
+  "harness_dir": "harness/01"
+ }
+}

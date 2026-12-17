@@ -155,6 +155,94 @@ make expand_promote MODULE=pgood_gen       copy into sva/ (APPROVE_EDITS=1 if ex
 For `pmic_top`, whose checker only its cocotb suite binds, set
 `CLOSE_TARGET=tb_top_cocotb` in the environment, as for closing the gaps.
 
+### Shadow models
+
+A checker and a model written by the same hand from the same reading share
+its mistakes. `tasks/shadow_model/` (rules in `tasks/shadow_model/RULES.md`)
+has the agent write a **shadow model** of one module - a Python class that
+predicts every output on every clock - from the module's contract alone, as
+`make contract` extracts it, and the differential harness
+(`../tools/shadow/`) runs it beside the real RTL. The agent is given the
+contract, the package's constants, the model API (`tools/shadow/API.md`), the
+unit's interface as built (parameter values, port widths, clock and reset)
+and the stimulus profile. It is never given the RTL, the module's checker or
+its testbench: the run's permission settings deny every read of
+`rtl-systemverilog/`, `rtl-verilog/`, `sva/`, `tb/`, `sim/`, the repository's
+other folders, the other scratch runs and the run's own harness build, and
+the settings file is kept in the run record. It may write one file,
+`out/models/<unit>_model.py`, in a scratch folder
+(`verif_automation/build/shadow_model/`, git-ignored). The step refuses a
+contract that was not extracted at HEAD.
+
+The harness drives the unit's inputs with seeded constrained-random stimulus
+derived from the contract's ports - the reset held at the start of every
+seed and now and then in mid-run, every input changed on the falling edge -
+steps the model once per rising edge with the inputs the unit sampled, and
+compares every output the model does not leave undefined (`None`). Each
+difference is a divergence; divergences are grouped into classes (one per
+output, and for a single bit one per pair of values), and the report gives
+each class's clocks, its episodes and the clocks leading to its first
+episodes. The designer tunes the stimulus per unit in
+`tools/shadow/profiles/<unit>.json`: parameter overrides that make long
+counts reachable, a PWM generator for a PWM input, how often each input
+changes, the reset's length and rate, and the run's size.
+
+The gate is deterministic. After each request:
+
+1. only `out/models/<unit>_model.py` was written, and the RTL, checkers and
+   testbenches did not change;
+2. the model is plain computation: it imports only pure standard modules
+   and has no file I/O, process, `eval`/`exec`, dunder access or path into
+   the repository (`tools/shadow/model_check.py`);
+3. it imports, builds, resets and steps in a separate, isolated interpreter,
+   answering exactly the unit's outputs;
+4. every clause in the answer is quoted exactly from the contract.
+
+A request that passes is run in the harness, and then:
+
+5. the harness ran every configured seed for the configured clocks, and the
+   model never broke;
+6. every divergence class of the run is explained in the answer: a
+   `design_bug` citing the clause it breaks, quoted from the contract, or a
+   `contract_ambiguity` quoting the unclear words. A class the answer calls
+   a `model_error` must be gone on the next run; one still diverging, or not
+   named, is unexplained.
+
+A request that fails 1-4 is asked again, shown why; one that leaves classes
+unexplained is shown the divergences and asked to fix the model or classify
+them - up to four requests in all. A `design_bug` or `contract_ambiguity`
+is a **candidate change request**: the run's summary lists it for the
+designer, and nothing is changed because of it. The RTL is never edited; it
+stays the specification until the designer decides. There is no promote
+step: the model is evidence, kept with the run.
+
+| Step | Command | Who does it |
+|---|---|---|
+| 1. extract the contracts at HEAD | `make contract` | the tools, no AI |
+| 2. write the model; run it beside the RTL | `make shadow MODULE=<m>` | the agent writes and explains; the harness and the gate above decide |
+| 3. read the result | `make shadow_show MODULE=<m>` | the designer |
+| 4. decide each candidate change request | - | the designer |
+
+`make shadow_recheck` runs the gate and the harness again with no AI - after
+a hand edit of the scratch model, or with another `SEEDS=` or `CYCLES=` - and
+`make shadow_load FROM=<folder>` brings a run kept in `evidence/ai_runs/`
+back into scratch and checks it. Every run is kept in `evidence/ai_runs/`
+with a row in its ledger, rejected runs included: the command, the settings
+file, every prompt, response and gate result, each harness run's divergences
+report and summary, the model and the contract.
+
+```
+make contract                                  the contracts, at HEAD
+make shadow MODULE=pgood_gen DRY=1             write the prompt, the command and the settings, call nothing
+make shadow MODULE=pgood_gen                   the agent writes the model; the harness and the gate decide
+make shadow MODULE=pgood_gen SEEDS=8 CYCLES=5000   a longer run
+make shadow_show MODULE=pgood_gen              the clause table, the divergence classes and verdicts, the model
+make shadow_recheck MODULE=pgood_gen           the gate and the harness again, no AI
+```
+
+The harness drives one clock, so a unit with none, or with several, is
+refused until its profile names the clock.
+
 Every step is run a module at a time (`MODULE=`) and added to that module's
 record, `evidence/mutation/<module>.json` and `.md` - the mutants the agent
 wrote and the proposals the gate rejected, each mutant's outcome in every
@@ -386,6 +474,8 @@ mistake, `MODEL=opus` is the careful choice.
 | `tasks/triage_mutants/schema.json` | the shape its answer must have |
 | `scripts/triage_mutants.py` | the runner for both orders: selects the mutants, sends them a module chunk at a time through `claude -p`, checks each answer, writes the verdicts and the run record |
 | `scripts/settings_readonly.json` | the permission settings for a read-only task |
+| `tasks/shadow_model/` | the instructions, rules and answer schema for writing a shadow model |
+| `scripts/shadow_model.py` | the shadow-model runner: asks for the model, gates it, runs the differential harness (`../tools/shadow/`), asks again with the divergences, writes the run record |
 
 A run's record is written to `build/ai_runs/<date>_<time>_<task>/`. Every
 real run is also kept as evidence: its record is copied to
@@ -417,6 +507,5 @@ written into the run record.
 | Task | The agent's job | Gate |
 |---|---|---|
 | `kill_mutants` | write the property or test that kills a surviving mutant | the mutant is killed and the real RTL still passes |
-| `shadow_model` | write an independent model of a module from its contract alone, for differential testing | differences are explained, and each one is a model error or a design bug |
 | `close_coverage` | read the coverage holes and write tests or constraints to reach them | the bins are hit, and no existing test breaks |
 | `mine_traces` | judge candidate invariants from `verif_automation/tools/trace_mining` | accepted ones become properties that pass |
