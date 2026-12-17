@@ -106,7 +106,8 @@ WRITE_ARGS = $(if $(MODULE),--modules $(MODULE)) $(if $(COUNT),--count $(COUNT))
 
 .PHONY: help lint lint_report lint_evidence contract mutants mutants_check ai_check ai_mutants triage judge \
         mutate decide drop status setup_check check_scripts \
-        close_gaps close_load close_recheck close_mutate close_show close_promote
+        close_gaps close_load close_recheck close_mutate close_show close_promote \
+        expand expand_load expand_recheck expand_show expand_promote
 
 help:  ## list the commands
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z_]+:.*## / {printf "  %-21s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -228,6 +229,42 @@ close_mutate:  ## run the gap mutants against the scratch checkers, no AI (MODUL
 close_promote:  ## copy the scratch checkers into sva/ after you have read them (MODULE=, RUN=, APPROVE_EDITS=1)
 	@test -n "$(MODULE)" || { echo "MODULE=<module> is required"; exit 1; }
 	@$(PYTHON) ai/scripts/close_gaps.py promote $(CLOSE_ARGS) $(if $(APPROVE_EDITS),--approve-edits)
+
+# Checker expansion - the AI step that compares a module's checker against its
+#   extracted contract (make contract, at HEAD) and adds the checks that are
+#   missing. One module at a time (MODULE= is required). The agent works in a
+#   scratch folder (build/checker_expansion/) and changes nothing in the
+#   repository; the rules are ai/tasks/expand_checkers/RULES.md. In order:
+#     make contract        the contracts, at HEAD - the step refuses an older one
+#     make expand          the agent adds checks in scratch; a gate checks them
+#                          (lint, verdict PASS on the real RTL, every new cover
+#                          hit, no cover lost, the answer matches the file)
+#     make expand_load     FROM=<evidence/ai_runs folder>: a kept run back into
+#                          scratch - no AI
+#     make expand_recheck  the gate again, no AI, after you edit the scratch files
+#     make expand_show     read the clause table and the new checker
+#     make expand_promote  copy the result into sva/ - the designer's call
+#   Every run is logged to evidence/ai_runs/. The options are those of the
+#   gap-closure steps (CLOSE_ARGS).
+expand:  ## AI adds the checks a module's contract is missing to its checker, in scratch (MODULE=, MODEL=, EFFORT=, DRY=1)
+	@test -n "$(MODULE)" || { echo "MODULE=<module> is required"; exit 1; }
+	@$(PYTHON) ai/scripts/expand_checkers.py run --modules $(MODULE) $(AGENT_ARGS) $(if $(DRY),--dry-run) $(NO_RECORD)
+
+expand_show:  ## read the scratch run: clause table, new covers' hits, the new checker (MODULE=, RUN=)
+	@test -n "$(MODULE)" || { echo "MODULE=<module> is required"; exit 1; }
+	@$(PYTHON) ai/scripts/expand_checkers.py show $(CLOSE_ARGS)
+
+expand_load:  ## rebuild a scratch run from a kept run in evidence/ai_runs/ and gate it, no AI (MODULE=, FROM=<folder>)
+	@test -n "$(MODULE)" -a -n "$(FROM)" || { echo "MODULE=<module> FROM=<evidence/ai_runs folder> are required"; exit 1; }
+	@$(PYTHON) ai/scripts/expand_checkers.py load --modules $(MODULE) --from $(FROM) $(NO_RECORD)
+
+expand_recheck:  ## run the gate again on a scratch run, no AI - after a hand edit of its out/ files (MODULE=, RUN=)
+	@test -n "$(MODULE)" || { echo "MODULE=<module> is required"; exit 1; }
+	@$(PYTHON) ai/scripts/expand_checkers.py recheck $(CLOSE_ARGS)
+
+expand_promote:  ## copy the expanded checker into sva/ after you have read it (MODULE=, RUN=, APPROVE_EDITS=1)
+	@test -n "$(MODULE)" || { echo "MODULE=<module> is required"; exit 1; }
+	@$(PYTHON) ai/scripts/expand_checkers.py promote $(CLOSE_ARGS) $(if $(APPROVE_EDITS),--approve-edits)
 
 # status: each module's record in a few lines - the score, and the survivors
 #         still to be decided or closed

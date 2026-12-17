@@ -1,0 +1,82 @@
+{
+ "problems": [],
+ "facts": {
+  "sva_diff": [
+   "--- a/sva/status/pgood_gen_sva.sv",
+   "+++ b/sva/status/pgood_gen_sva.sv",
+   "@@ -403,4 +403,45 @@",
+   " ",
+   " ",
+   "+// Contract expansion: clauses C1 of the pgood_gen contract",
+   "+",
+   "+/*",
+   "+Purpose: PAC(Property, Assertion, Cover) Group 10 (contract clause C1):",
+   "+         The slow assert is also sufficient. The contract says PGOOD \"asserts",
+   "+         once the output comparator has reported a good rail continuously for",
+   "+         a qualifying period while the supervisor is regulating\". Groups 3",
+   "+         and 8 hold only the other direction - PGOOD high implies the period",
+   "+         was served - so a PGOOD stuck low passed every assertion and showed",
+   "+         only as a lost cover. Here, once the checker's own count of pwm_sync",
+   "+         falling edges (model_qual_count, group 7) has reached QUAL_CYCLES",
+   "+         while the rail is good and the supervisor is in S_RUN, PGOOD must be",
+   "+         high on that same edge: deassertion is immediate on either live",
+   "+         condition, so the qualified state with both conditions high leaves",
+   "+         no clock in which PGOOD may still be low.",
+   "+*/",
+   "+",
+   "+property p_pgood_asserts_when_qualified;",
+   "+",
+   "+  @(posedge clk) disable iff (!rst_n)",
+   "+    ((model_qual_count == QUAL_CYCLES) && pgood_comp && run_active) |-> PGOOD;",
+   "+",
+   "+endproperty",
+   "+",
+   "+a_pgood_asserts_when_qualified: assert property (p_pgood_asserts_when_qualified)",
+   "+  else begin",
+   "+",
+   "+    sva_pkg::note_failure($sformatf(",
+   "+     \"a_pgood_asserts_when_qualified: PGOOD low with %0d pwm_sync falling edges counted, pgood_comp = %b, run_active = %b\",",
+   "+     model_qual_count, pgood_comp, run_active));",
+   "+",
+   "+  end",
+   "+",
+   "+c_pgood_asserts_when_qualified: cover property (@(posedge clk) disable iff (!rst_n)",
+   "+  (model_qual_count == QUAL_CYCLES) && pgood_comp && run_active);",
+   "+",
+   "+/*",
+   "+////////////////////////////////////////////////////////////////////////////////",
+   "+*/",
+   "+",
+   "+",
+   " endmodule",
+   " "
+  ],
+  "sva_changed": 0,
+  "pkg_request": "",
+  "warnings": [],
+  "new_asserts": [
+   "a_pgood_asserts_when_qualified"
+  ],
+  "new_covers": [
+   "c_pgood_asserts_when_qualified"
+  ],
+  "pairs": {
+   "a_pgood_asserts_when_qualified": [
+    "c_pgood_asserts_when_qualified"
+   ]
+  },
+  "lint": " task and function has a Purpose block, inside it\n  S1   error         0  multi-line if / else use begin / end\n  S2   error         0  blank line after every block opener, and after a block's Purpose block\n  S3   error         0  blank line before every block closer\n  S4   warning       0  module body at the indentation of module / endmodule\n  S5   error         0  multi-line always / initial / loop bodies use begin / end\n  S6   error         0  every line inside a block sits deeper than its opening line\n  K1   error         0  parameters and localparams in ALL CAPS\n  N1   error         0  a_ / c_ / p_ naming in checkers\n  N2   error         0  every property used; a_X asserts p_X\n  N3   error         0  every PAC group with an assertion has a cover, or says why not\n  N4   error         0  assertions report through note_failure() with a label-first message\n  N5   error         0  no $error / $fatal in checkers, no $fatal in testbenches\n  P1   error         0  a property about reset has no disable iff\n  P2   error         0  no === / !== in checkers\n  P3   error         0  no $rose / $fell on multi-bit signals\n  P4   error         0  a property reaching back one edge is guarded by $past(rst_n) or an out-of-reset helper\n  B2   error         0  checkers reach DUT internals through dut_ ports, not hierarchical names\n  T1   error         0  testbench stimulus after a clock edge is offset by #(DRIVE_OFFSET_NS)\n  B1   error         0  every checker bound, every bind's checker exists",
+  "baseline": "survived",
+  "baseline_detail": "",
+  "verdict": "PASS",
+  "asserts_before": 9,
+  "asserts_after": 10,
+  "covers_before": 9,
+  "covers_total_before": 9,
+  "covers_after": 10,
+  "covers_total_after": 10,
+  "cover_hits": {
+   "c_pgood_asserts_when_qualified": 55
+  }
+ }
+}
