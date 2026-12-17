@@ -39,8 +39,12 @@
 #                     2. the real RTL, checkers and testbenches are unchanged
 #                     3. no escape constructs; every assertion / cover /
 #                        property the checker had is still there; the
-#                        Contract expansion banner is present; every changed
-#                        existing line is counted for the designer's approval
+#                        Contract-extracted checkers section banner is
+#                        present once, in the house banner form, below every
+#                        existing group (handwritten and gap closure) and
+#                        above endmodule, with every new assertion, cover and
+#                        property below it; every changed existing line is
+#                        counted for the designer's approval
 #                     4. the answer matches the file: every added label is new
 #                        in it, every new label is claimed by a clause, every
 #                        new assertion has a paired cover, every label cited as
@@ -66,7 +70,8 @@
 #                          expand_checkers.py promote --modules m [--run NAME] [--approve-edits]
 #
 # Global variables: REPO, TASK, WORK, CONTRACT, MAX_ATTEMPTS, THIN, BANNER,
-#                   ASSERT_LABEL, COVER_LABEL, STATUSES - see below
+#                   RULE_LINE, SECTION_BANNER, ASSERT_LABEL, COVER_LABEL,
+#                   STATUSES - see below
 
 import argparse
 import datetime
@@ -98,8 +103,15 @@ CONTRACT = REPO / "verif_automation" / "build" / "contract"
 MAX_ATTEMPTS = 3
 # THIN: a new cover hit fewer times than this is reported as thin (as run_tb.sh does)
 THIN = 10
-# BANNER: the comment that opens the added section
-BANNER = re.compile(r"contract[\s_-]*expansion", re.I)
+# BANNER: the title line of the section banner that opens the added section -
+#         a block comment framed by //////// rule lines, written out in
+#         SECTION_BANNER below
+BANNER = re.compile(r"^\s*Section:\s*contract[\s_-]*extracted\s+checkers\b", re.I)
+# RULE_LINE: a //////// rule line, as the PAC groups are separated by (lint N3)
+RULE_LINE = re.compile(r"^\s*/{16,}\s*$")
+# SECTION_BANNER: the banner the agent is told to copy, for the gate's messages
+SECTION_BANNER = ("/*\n" + "/" * 80 + "\n\nSection: CONTRACT-EXTRACTED CHECKERS\n"
+                  "         Clauses <ids> of the {module} contract ...\n\n" + "/" * 80 + "\n*/")
 # ASSERT_LABEL / COVER_LABEL: a labelled assertion / cover in code (comments blanked first)
 ASSERT_LABEL = re.compile(r"\b(\w+)\s*:\s*assert\b")
 COVER_LABEL = re.compile(r"\b(\w+)\s*:\s*cover\b")
@@ -343,6 +355,57 @@ def coverage(before, after, new_asserts, new_covers, pairs):
     return problems, warnings, hits
 
 
+def section_problems(module, allowed, old, new, ops, added_at):
+
+    """
+    Purpose: The section banner check (gate step 3). The added groups sit in
+             one section of their own, opened by the Contract-extracted
+             checkers banner: a block comment framed by //////// rule lines,
+             added once, below every line the checker already had (its
+             handwritten groups and any gap-closure groups) and above
+             endmodule. Every new assertion, cover and property sits below
+             it. Returns one problem per failed check.
+    """
+    where = f"3. out/{allowed}"
+    form = SECTION_BANNER.format(module=module)
+    hits = [n for n, l in enumerate(new) if BANNER.search(l)]
+    if not hits:
+        return [f"{where}: no Contract-extracted checkers section banner. Open the added section, below the last "
+                f"existing group and above endmodule, with this block comment:\n{form}"]
+    if len(hits) > 1:
+        return [f"{where}: the Contract-extracted checkers banner appears {len(hits)} times (lines "
+                f"{', '.join(str(n + 1) for n in hits)}); write it once, above every group you add"]
+    b = hits[0]
+    problems = []
+    if b not in added_at:
+        problems.append(f"{where} line {b + 1}: the section banner must be one you add, not an existing line")
+    above = [n for n in range(b - 1, -1, -1) if new[n].strip()]
+    below = [n for n in range(b + 1, len(new)) if new[n].strip()]
+    rule_below = next((n for n in below if RULE_LINE.match(new[n]) or "*/" in new[n]), None)
+    framed = (len(above) >= 2 and RULE_LINE.match(new[above[0]]) and new[above[1]].strip() == "/*"
+              and rule_below is not None and RULE_LINE.match(new[rule_below])
+              and next((new[n].strip() for n in below if n > rule_below), "") == "*/")
+    if not framed:
+        problems.append(f"{where} line {b + 1}: the section banner is not in the house form - a block comment "
+                        f"whose title line sits between two //////// rule lines:\n{form}")
+    kept = {j for t, i1, i2, j1, j2 in ops if t == "equal" for j in range(j1, j2)}
+    late = [n for n in sorted(kept) if n > b and new[n].strip()
+            and not re.match(r"\s*(endmodule\b|`default_nettype\b)", new[n])]
+    if late:
+        problems.append(f"{where} line {b + 1}: the section banner sits above existing lines (first: line "
+                        f"{late[0] + 1}, `{new[late[0]].strip()[:80]}`). It goes below the checker's last "
+                        "existing group - handwritten and gap closure alike - directly above endmodule")
+    if not any(re.match(r"\s*endmodule\b", new[n]) for n in range(b + 1, len(new))):
+        problems.append(f"{where} line {b + 1}: no endmodule below the section banner")
+    code = code_only("\n".join(new)).splitlines()
+    early = sorted({m.group(1) or m.group(2) for n, l in enumerate(code[:b]) if n in added_at
+                    for m in C.LABEL.finditer(l)} - C.labels_of("\n".join(old)))
+    if early:
+        problems.append(f"{where}: {', '.join(early)} added above the Contract-extracted checkers banner; every new "
+                        "assertion, cover and property goes in the section below it")
+    return problems
+
+
 def gate(module, agent, tree, sva, before_hash, before, answer):
 
     """
@@ -375,22 +438,18 @@ def gate(module, agent, tree, sva, before_hash, before, answer):
         problems, _ = check_answer(answer, old_text, set(), set())
         facts["nothing_added"] = True
         return problems, facts
-    # 3. the checker: the existing file with lines added in a marked section
+    # 3. the checker: the existing file with lines added in its own section
     old, new = C.restore_unchanged(old_text.splitlines(), f.read_text().splitlines())
     f.write_text("\n".join(new) + "\n")
     ops = difflib.SequenceMatcher(None, old, new, autojunk=False).get_opcodes()
     added_at = {j for t, i1, i2, j1, j2 in ops if t in ("insert", "replace") for j in range(j1, j2)}
-    added = [new[j] for j in sorted(added_at)]
     facts["sva_changed"] = sum(t in ("delete", "replace") for t, *_ in ops)
     lost = C.labels_of("\n".join(old)) - C.labels_of("\n".join(new))
     if lost:
         problems.append(f"3. the checker lost these assertions/covers/properties: {', '.join(sorted(lost))}. "
                         "Nothing may be removed or renamed: put them back exactly as they were")
     problems += C.escapes_in(f"out/{allowed}", new, added_at)
-    if not any(BANNER.search(l) and "//" in l for l in added):
-        problems.append(f"3. out/{allowed}: no added comment says 'Contract expansion'. Put one comment line, "
-                        f"`// Contract expansion: clauses <ids> of the {module} contract`, directly above the first "
-                        "block you add")
+    problems += section_problems(module, allowed, old, new, ops, added_at)
     facts["sva_diff"] = list(difflib.unified_diff(old, new, f"a/{sva}", f"b/{sva}", lineterm="", n=2))
     new_text = "\n".join(new)
     new_asserts = labels(new_text, ASSERT_LABEL) - labels(old_text, ASSERT_LABEL)

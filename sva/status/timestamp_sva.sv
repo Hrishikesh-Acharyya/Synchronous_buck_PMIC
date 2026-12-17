@@ -237,6 +237,104 @@ c_timestamp_stable_otherwise: cover property (@(posedge clk) disable iff (!rst_n
 ////////////////////////////////////////////////////////////////////////////////
 */
 
+/*
+////////////////////////////////////////////////////////////////////////////////
+
+Section: CONTRACT-EXTRACTED CHECKERS
+         Clauses C4, C5 of the timestamp contract, as make contract extracts
+         it from the module header, parameters and ports. Added by the
+         expand_checkers task; everything above this banner - the handwritten
+         groups 1 to 6 - is unchanged.
+
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+// model_clks: the checker's own count of clocks into the current tick, from 0
+//             at reset to PRESCALE_VAL-1 and back - built from clk and rst_n
+//             alone, never from dut_prescalar
+logic [PRESCALAR_W-1:0] model_clks;
+// model_ms: the checker's own count of whole PRESCALE_VAL-clock periods since
+//           reset, TIMESTAMP_W wide so it wraps where the contract says the
+//           port does
+logic [TIMESTAMP_W-1:0] model_ms;
+
+always_ff @(posedge clk or negedge rst_n) begin
+
+  /*
+  Purpose:
+  ---
+  The reference the port is measured against: elapsed time since reset, in
+  ticks of PRESCALE_VAL clocks. Cleared only by rst_n, asynchronously, as the
+  contract says the counter is; nothing else stops or clears it.
+  */
+
+  if (!rst_n) begin
+
+    model_clks <= '0;
+    model_ms   <= '0;
+
+  end
+  else if (model_clks == PRESCALE_MAX) begin
+
+    model_clks <= '0;
+    model_ms   <= model_ms + 1'b1;
+
+  end
+  else begin
+
+    model_clks <= model_clks + 1'b1;
+
+  end
+
+end
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 7 (contract clauses C4, C5):
+         timestamp_ms reads the elapsed ticks, measured at the port. The
+         contract makes PRESCALE_VAL "clocks per timestamp tick" (C4) and the
+         counter one that "free-runs in every supervisor state and wraps
+         naturally; it is cleared only by rst_n" (C5). Groups 3 to 6 time the
+         tick through dut_prescalar, so a prescaler that divided by the wrong
+         number, and agreed with itself, would show only where it crosses
+         PRESCALE_MAX.
+
+         Here the checker counts the clocks itself: at every edge out of
+         reset, timestamp_ms equals the number of whole PRESCALE_VAL-clock
+         periods since reset, modulo 2**TIMESTAMP_W. A wrong division ratio,
+         a skipped or doubled tick, a pause, a clear by anything but rst_n,
+         or a wrap anywhere but 2**TIMESTAMP_W fails it. A plain equality on
+         one edge: both sides are registered from the same reset, so neither
+         needs $past.
+
+         The cover is the first edge of a new tick with the count past zero -
+         the edge where the port has just moved and the equality has
+         something to check.
+*/
+
+property p_timestamp_counts_elapsed_ticks;
+
+  @(posedge clk) disable iff (!rst_n)
+    (timestamp_ms == model_ms);
+
+endproperty
+
+a_timestamp_counts_elapsed_ticks: assert property (p_timestamp_counts_elapsed_ticks)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_timestamp_counts_elapsed_ticks: timestamp_ms=%0d, but %0d ticks of %0d clocks have passed since reset (%0d clocks into the next)",
+      timestamp_ms, model_ms, PRESCALE_VAL, model_clks));
+
+  end
+
+c_timestamp_counts_elapsed_ticks: cover property (@(posedge clk) disable iff (!rst_n)
+                                      (model_clks == '0) && (model_ms != '0));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+
 endmodule
 
 `default_nettype wire

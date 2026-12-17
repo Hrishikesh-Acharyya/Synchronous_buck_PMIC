@@ -36,8 +36,8 @@ The rules above are binding. Read them first.
    clause were broken. A clause is `already_checked` only when such an
    assertion exists; name it.
 3. For each clause that is not checked, decide:
-   - `added` - you add one PAC group for it (rule 8) in the expansion
-     section, reading only the checker's ports;
+   - `added` - you add one PAC group for it (rule 8) in the
+     Contract-extracted checkers section, reading only the checker's ports;
    - `needs_stimulus` - a check could be written, but the testbench never
      reaches its antecedent, so its cover would stay at zero;
    - `needs_dut_port` - the clause needs a signal the checker does not have;
@@ -48,10 +48,58 @@ The rules above are binding. Read them first.
    - `untestable` - it cannot be checked by a clocked assertion here, with
      the reason.
 4. Add the new groups to `out/sva/{checker}` - it is already a copy of the
-   checker: add to it in place with the Edit tool, do not retype it. Start
-   the section with exactly one comment line
-   `// Contract expansion: clauses <ids> of the <module> contract`, below the
-   last existing group and above `endmodule`; the gate looks for it.
+   checker: add to it in place with the Edit tool, do not retype it. They go
+   in a section of their own, kept apart from the designer's handwritten
+   groups and from any gap-closure groups (the ones under a
+   `// Gap closure: ...` line): below the last existing group, whichever
+   kind it is, and directly above `endmodule`. Open the section with this
+   banner, once, and put every new helper, property, assertion and cover
+   below it; the gate looks for the banner, its form and its place:
+
+   ```
+   /*
+   ////////////////////////////////////////////////////////////////////////////////
+
+   Section: CONTRACT-EXTRACTED CHECKERS
+            Clauses <ids> of the <module> contract, as make contract extracts
+            it from the module header, parameters and ports. Added by the
+            expand_checkers task; everything above this banner - the
+            handwritten groups and the gap-closure groups - is unchanged.
+
+   ////////////////////////////////////////////////////////////////////////////////
+   */
+   ```
+
+   Write each group the way the checker's own groups are written (rule 8):
+   - a `Purpose: PAC(Property, Assertion, Cover) Group <n> (contract clause
+     <id>):` block, `<n>` continuing the file's numbering after its last
+     group, the text indented under `Purpose:`; it opens with the claim -
+     as a lead sentence in capitals (`TRIP DECODE.`) where the file's own
+     groups lead that way - quotes the clause, says which existing groups
+     miss it and how a wrong design fails it, and ends with what the covers
+     show;
+   - then `property p_<claim>;`, a blank line, the clocked body, a blank
+     line, `endproperty`; `a_<claim>: assert property (p_<claim>)` with an
+     `else begin` / `end` that calls
+     `sva_pkg::note_failure($sformatf("a_<claim>: <what was seen>", ...))`
+     with blank lines inside, as the file's own assertions do; the covers
+     after the assertions (`c_<claim>` on the antecedent);
+   - and a closing rule block (`/*`, 80 slashes, `*/`) after the group. The
+     lint's PAC group is the stretch between two rule lines, and each
+     assertion's cover must be inside its own group.
+   - One claim, one group: a clause gets its own group, and one assertion
+     that checks several clauses names them all in the heading. A second
+     clause that mirrors the first (the soft-start window beside the run
+     window) gets its own group that says so (`Group 9 for the soft-start
+     window: ...`), as the file's own groups do. Covers that only show a
+     scenario was reached, with no assertion, go in a cover-only group whose
+     Purpose says so.
+   - Checker-local helpers go at the top of the section, below the banner,
+     each declared under a `// <name>: <what it tracks, and why>` comment with
+     continuation lines aligned under the text, and every `always` block
+     starts with its `Purpose:` / `---` block. Use the file's own
+     indentation (two or four spaces) and naming (`model_...` for a
+     reference built from the ports).
 5. Verilator warnings are errors here: no unused signal or unused bits.
    Declare checker variables plainly and give them their reset value in the
    reset branch of their `always` block - a declaration with an initial value

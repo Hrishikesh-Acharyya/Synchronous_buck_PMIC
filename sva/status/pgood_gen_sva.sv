@@ -402,6 +402,62 @@ c_dip_on_cycle_boundary: cover property (@(posedge clk) disable iff (!rst_n)
 */
 
 
+/*
+////////////////////////////////////////////////////////////////////////////////
+
+Section: CONTRACT-EXTRACTED CHECKERS
+         Clause C1 of the pgood_gen contract, as make contract extracts it
+         from the module header, parameters and ports. Added by the
+         expand_checkers task; everything above this banner - the handwritten
+         groups 1 to 6 and the gap-closure groups 7 to 9 - is unchanged.
+
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 10 (contract clause C1):
+         QUALIFIED MEANS ASSERTED. The slow assert is also sufficient: the
+         contract says PGOOD "asserts once the output comparator has reported
+         a good rail continuously for a qualifying period while the
+         supervisor is regulating". Groups 3 and 8 hold only the other
+         direction - PGOOD high implies the period was served - so a PGOOD
+         stuck low passed every assertion and showed only as a lost cover.
+
+         Once the checker's own count of pwm_sync falling edges
+         (model_qual_count, group 7) has reached QUAL_CYCLES while the rail
+         is good and the supervisor is in S_RUN, PGOOD must be high on that
+         same edge. Deassertion is immediate on either live condition, so the
+         qualified state with both conditions high leaves no clock in which
+         PGOOD may still be low.
+
+         The cover is the antecedent: a qualified rail with both live
+         conditions high, the state the testbench must hold PGOOD in.
+*/
+
+property p_pgood_asserts_when_qualified;
+
+  @(posedge clk) disable iff (!rst_n)
+    ((model_qual_count == QUAL_CYCLES) && pgood_comp && run_active) |-> PGOOD;
+
+endproperty
+
+a_pgood_asserts_when_qualified: assert property (p_pgood_asserts_when_qualified)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+     "a_pgood_asserts_when_qualified: PGOOD low with %0d pwm_sync falling edges counted, pgood_comp = %b, run_active = %b",
+     model_qual_count, pgood_comp, run_active));
+
+  end
+
+c_pgood_asserts_when_qualified: cover property (@(posedge clk) disable iff (!rst_n)
+  (model_qual_count == QUAL_CYCLES) && pgood_comp && run_active);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+
 endmodule
 
 `default_nettype wire
