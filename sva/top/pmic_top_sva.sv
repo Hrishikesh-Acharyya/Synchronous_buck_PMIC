@@ -283,6 +283,105 @@ a_miso_silent_without_telemetry: assert property (p_miso_silent_without_telemetr
 ////////////////////////////////////////////////////////////////////////////////
 */
 
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+
+Section: CONTRACT-EXTRACTED CHECKERS
+         Clause C12 of the pmic_top contract, as make contract extracts it
+         from the module header, parameters and ports. Added by the
+         expand_checkers task; everything above this banner - the handwritten
+         groups 1 to 5 - is unchanged.
+
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+// model_pwm_on_clks: edges in a row, up to the one before, on which PWM_out
+//                    was high - the checker's own measure of the gate pulse
+//                    at the pin. ON_TIME_W bits hold MAX_ON_COUNTS_DEFAULT;
+//                    it saturates rather than wraps.
+logic [pmic_types_pkg::ON_TIME_W-1:0] model_pwm_on_clks;
+
+always_ff @(posedge clk or negedge rst_n) begin
+
+  /*
+  Purpose:
+  ---
+  Counts the clocks the gate pulse has been high at the pin, from PWM_out
+  alone, and restarts at every low clock.
+  */
+
+  if (!rst_n) begin
+
+    model_pwm_on_clks <= '0;
+
+  end
+  else if (!PWM_out) begin
+
+    model_pwm_on_clks <= '0;
+
+  end
+  else if (model_pwm_on_clks != '1) begin
+
+    model_pwm_on_clks <= model_pwm_on_clks + 1'b1;
+
+  end
+
+end
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 6 (contract clause C12):
+         THE GATE PULSE AT THE PIN IS MASKED. The contract calls PWM_out the
+         "masked PWM to the LM5106 IN pin". Group 3 holds only that the pin
+         never extends the modulator's pulse; a PWM_out wired to the
+         synchronised modulator itself, around pwm_mask, passes it, and a
+         modulator stuck high would then hold the gate on for as long as it
+         stays high.
+
+         The ceiling the mask enforces is at most the package's
+         MAX_ON_COUNTS_DEFAULT: soft_start's ramp ends at max_on_limit, which
+         reg_file only ever clamps downward from that value (and a build
+         without telemetry ties to it), and pwm_mask cuts a pulse one clock
+         after its count reaches the ceiling. So no gate pulse at the pin is
+         high for more than MAX_ON_COUNTS_DEFAULT + 1 clocks: once the
+         checker's own count shows MAX_ON_COUNTS_DEFAULT high edges behind a
+         pulse that is still high, that is its last allowed clock, and PWM_out
+         must be low on the next edge. The count rises one per high clock
+         from zero, so every longer pulse passes through that clock. A pin
+         that bypasses the mask, or a mask fed a ceiling above the package
+         maximum, fails here when the modulator asks for more. One edge
+         forward, so gated by out_of_reset, as group 3 is.
+
+         Cover: the antecedent, a gate pulse on its last allowed clock - the
+         ceiling reached at the pin, not only approached.
+*/
+
+property p_pwm_on_time_capped;
+
+  @(posedge clk) disable iff (!rst_n)
+    (out_of_reset && PWM_out &&
+     (model_pwm_on_clks == pmic_types_pkg::ON_TIME_W'(pmic_types_pkg::MAX_ON_COUNTS_DEFAULT)))
+      |=> !PWM_out;
+
+endproperty
+
+a_pwm_on_time_capped: assert property (p_pwm_on_time_capped)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_pwm_on_time_capped: PWM_out still high after %0d + 1 high clocks, the package ceiling",
+      pmic_types_pkg::MAX_ON_COUNTS_DEFAULT));
+
+  end
+
+c_pwm_on_time_capped: cover property (@(posedge clk) disable iff (!rst_n)
+                        out_of_reset && PWM_out &&
+                        (model_pwm_on_clks == pmic_types_pkg::ON_TIME_W'(pmic_types_pkg::MAX_ON_COUNTS_DEFAULT)));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
 endmodule
 
 `default_nettype wire
