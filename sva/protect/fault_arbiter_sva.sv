@@ -583,6 +583,186 @@ c_run_trip_at_window:      cover property (@(posedge clk) disable iff (!rst_n)
 ////////////////////////////////////////////////////////////////////////////////
 */
 
+/*
+////////////////////////////////////////////////////////////////////////////////
+
+Section: CONTRACT-EXTRACTED CHECKERS
+         Clauses C4, C5 of the fault_arbiter contract, as make contract
+         extracts it from the module header, parameters and ports. Added by
+         the expand_checkers task; everything above this banner - the
+         handwritten groups 1 to 8 and the directed-scenario covers - is
+         unchanged.
+
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+// run_count_q / ss_count_q: each count as it stood one edge earlier, so the
+//                           step a sample made is seen on the edge after it
+logic [$clog2(WINDOW_RUN+1)-1:0] run_count_q;
+logic [$clog2(WINDOW_SS+1)-1:0]  ss_count_q;
+// model_run_window / model_ss_window: the checker's own trailing window of
+//                                     each state, one bit per sample, newest
+//                                     at bit 0 and oldest at [WINDOW-1]. Each
+//                                     bit is the sample the count's step
+//                                     implies - the step plus the bit leaving.
+logic [WINDOW_RUN-1:0] model_run_window;
+logic [WINDOW_SS-1:0]  model_ss_window;
+// run_entering / ss_entering: read on the edge after a sample, the sample
+//                             that step implies: the count's step plus the
+//                             bit leaving the model window. 0 or 1 for a
+//                             window of exactly WINDOW samples; -1 or 2
+//                             means the count moved in a way no such window
+//                             can.
+int run_entering;
+int ss_entering;
+
+always_comb begin
+
+/*
+Purpose:
+---
+The sample each window took on the edge before, inferred from the count alone:
+a window of exactly WINDOW samples moves its count by the entering bit minus
+the leaving one, so the entering bit is the step plus the leaving bit.
+*/
+
+  run_entering = int'(fault_count_run_out) - int'(run_count_q) + int'(model_run_window[WINDOW_RUN-1]);
+  ss_entering  = int'(fault_count_ss_out) - int'(ss_count_q) + int'(model_ss_window[WINDOW_SS-1]);
+
+end
+
+always_ff @(posedge clk or negedge rst_n) begin
+
+/*
+Purpose:
+---
+The checker's own trailing windows, built from the ports. Both start empty at
+reset and at the clear (neither state active), where the header says a retry
+starts on a clean window; each shifts in its inferred sample on the edge after
+one of its own samples, and holds otherwise - the soft-start window through
+S_RUN as well.
+*/
+
+  if (!rst_n) begin
+
+    run_count_q      <= '0;
+    ss_count_q       <= '0;
+    model_run_window <= '0;
+    model_ss_window  <= '0;
+
+  end
+  else begin
+
+    run_count_q <= fault_count_run_out;
+    ss_count_q  <= fault_count_ss_out;
+
+    if (!run_active && !ss_active) begin
+
+      model_run_window <= '0;
+      model_ss_window  <= '0;
+
+    end
+    else begin
+
+      if (run_sample_q) model_run_window <= (model_run_window << 1) | WINDOW_RUN'(run_entering == 1);
+      if (ss_sample_q)  model_ss_window  <= (model_ss_window << 1) | WINDOW_SS'(ss_entering == 1);
+
+    end
+
+  end
+
+end
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 9 (contract clause C4):
+         THE RUN WINDOW IS EXACTLY WINDOW_RUN SAMPLES LONG. The contract
+         counts "the number of faulted cycles within the trailing window",
+         with WINDOW_RUN the "trailing switching cycles examined" while in
+         S_RUN. Groups 4 and 5 only bound the count and its step.
+
+         Here the checker keeps its own run window, from the ports alone:
+         from an empty window (reset or the clear) every step is the entering
+         sample minus the one leaving, so each sample can be read off the
+         step, and the sample that leaves is the one WINDOW_RUN samples back.
+         On the edge after each S_RUN sample the implied entering bit must be
+         0 or 1: a count that drops when no faulted sample is due to leave,
+         or rises when one is due to leave and none could enter, fails. So
+         does a window one sample too long or too short, a leaving bit that
+         is not removed, or a window not emptied by the clear. The value of
+         each sample - which comparator reading it took - needs cp_sync,
+         which is not a port here (clauses C1 and C6, and the testbench's
+         reference model).
+
+         Edge timing: run_sample_q is high on the edge after a sample, where
+         its step first shows; it is cleared asynchronously, so a reset
+         between the edges disarms the check.
+
+         The cover is a sample with a faulted bit due to leave the window -
+         the window's far edge, where its length is what is tested.
+*/
+
+property p_run_window_slides;
+
+  @(posedge clk) disable iff (!rst_n)
+    run_sample_q |-> ((run_entering == 0) || (run_entering == 1));
+
+endproperty
+
+a_run_window_slides: assert property (p_run_window_slides)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_run_window_slides: one S_RUN sample moved the run count %0d -> %0d with %0d faulted sample(s) due to leave the %0d-sample window: no window of that length moves so",
+      run_count_q, fault_count_run_out, model_run_window[WINDOW_RUN-1], WINDOW_RUN));
+
+  end
+
+c_run_window_slides: cover property (@(posedge clk) disable iff (!rst_n)
+  run_sample_q && model_run_window[WINDOW_RUN-1]);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 10 (contract clause C5):
+         THE SOFT-START WINDOW IS EXACTLY WINDOW_SS SAMPLES LONG. Group 9 for
+         the soft-start window: WINDOW_SS is the "trailing switching cycles
+         examined" while in S_SS, and groups 4 and 6 only bound its count and
+         step. The checker's own soft-start window is frozen through S_RUN
+         with the count and emptied by the clear; on the edge after each S_SS
+         sample the entering bit the step implies must be 0 or 1.
+
+         Edge timing as group 9, on ss_sample_q.
+
+         The cover is an S_SS sample with a faulted bit due to leave the
+         window - its far edge.
+*/
+
+property p_ss_window_slides;
+
+  @(posedge clk) disable iff (!rst_n)
+    ss_sample_q |-> ((ss_entering == 0) || (ss_entering == 1));
+
+endproperty
+
+a_ss_window_slides: assert property (p_ss_window_slides)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_ss_window_slides: one S_SS sample moved the soft-start count %0d -> %0d with %0d faulted sample(s) due to leave the %0d-sample window: no window of that length moves so",
+      ss_count_q, fault_count_ss_out, model_ss_window[WINDOW_SS-1], WINDOW_SS));
+
+  end
+
+c_ss_window_slides: cover property (@(posedge clk) disable iff (!rst_n)
+  ss_sample_q && model_ss_window[WINDOW_SS-1]);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+
 endmodule
 
 `default_nettype wire

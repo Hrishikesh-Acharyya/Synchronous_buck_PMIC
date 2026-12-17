@@ -1,0 +1,68 @@
+{
+ "clauses": [
+  {
+   "id": "C1",
+   "text": "Reset asserts asynchronously",
+   "source": "description",
+   "status": "already_checked",
+   "existing": [
+    "a_exit_low_in_reset",
+    "a_no_early_release"
+   ],
+   "added_asserts": [],
+   "added_covers": [],
+   "approach": "A held reset reads rst_n_exit low at every edge. A low pulse that falls between two edges restarts the checker's asynchronously cleared count (c_narrow_glitch), so a_no_early_release then needs rst_n_exit low at the next edge: a reset taken only at a clock edge misses that pulse and fails. A synchronous-reset version of the module fails both assertions on the real testbench."
+  },
+  {
+   "id": "C2",
+   "text": "the instant rst_n_enter falls",
+   "source": "description",
+   "status": "untestable",
+   "existing": [
+    "a_exit_low_in_reset"
+   ],
+   "added_asserts": [],
+   "added_covers": [],
+   "approach": "'The instant' is zero latency between rst_n_enter falling and rst_n_exit falling. A clocked assertion samples rst_n_exit only at clk edges, so any latency shorter than the time to the next edge looks the same as none; catching it needs sampling between edges, which the checker's house style (assertions clocked on clk, Verilator --assert) does not offer. The testbench checks it procedurally (rst_n_exit low at once, with no clock edge in between)."
+  },
+  {
+   "id": "C3",
+   "text": "and releases synchronously",
+   "source": "description",
+   "status": "untestable",
+   "existing": [
+    "a_no_early_release",
+    "a_release_on_time"
+   ],
+   "added_asserts": [],
+   "added_covers": [],
+   "approach": "That rst_n_exit rises at a clk edge and not between two: sampled only at the edges, a rise on the edge and a rise just after it read the same. The edge on which it is seen is pinned by C4's assertions; the exact instant is checked by the testbench procedurally (the rise time equals the last clock edge's)."
+  },
+  {
+   "id": "C4",
+   "text": "two clocks after rst_n_enter rises",
+   "source": "description",
+   "status": "already_checked",
+   "existing": [
+    "a_no_early_release",
+    "a_release_on_time"
+   ],
+   "added_asserts": [],
+   "added_covers": [],
+   "approach": "Counted by the checker's own edges_since_release: low at the first two edges after release, high from the second on and held."
+  },
+  {
+   "id": "C5",
+   "text": "so every flop clocked by clk comes out of reset on the same edge.",
+   "source": "description",
+   "status": "cross_module",
+   "existing": [],
+   "added_asserts": [],
+   "added_covers": [],
+   "approach": "About the flops rst_n_exit drives in other modules. Within this module, the one release edge is pinned by C4's assertions; that every consumer takes it from this one output is the wiring of pmic_top."
+  }
+ ],
+ "edits_to_existing": [],
+ "pkg_request": "",
+ "note": "Nothing added. The clauses a clocked assertion can see are checked; the two it cannot - assertion 'the instant' rst_n_enter falls, and a release exactly on the clock edge rather than just after it - need sampling between clock edges and are checked procedurally by the testbench. Both ports are undocumented in the contract."
+}

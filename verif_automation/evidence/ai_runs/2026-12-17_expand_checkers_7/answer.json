@@ -1,0 +1,140 @@
+{
+ "clauses": [
+  {
+   "id": "C1",
+   "text": "Measures the length of each switching period in clk counts and the length of the high phase within it, and exports both for the previous complete period.",
+   "source": "description",
+   "status": "added",
+   "existing": [
+    "a_prev_period_captures_on_rise",
+    "a_duty_count_captures_on_fall",
+    "a_counter_clears_on_rise",
+    "a_counter_advances_otherwise"
+   ],
+   "added_asserts": [
+    "a_prev_period_measured_at_port",
+    "a_duty_count_measured_at_port"
+   ],
+   "added_covers": [
+    "c_prev_period_measured_at_port",
+    "c_duty_count_measured_at_port"
+   ],
+   "approach": "The existing checks hold each output only against dut_period_counter, the design's own counter, so a counter that counted wrongly and was captured faithfully passed. The checker now counts clocks itself from pwm_sync (model_clks: 0 on each rise, +1 per clock, saturating at all-ones) and holds prev_period equal to its count at the rise, and duty_count equal to its count at the fall, on the edge after. Both read one below the clocks elapsed, the offset the checker's header documents."
+  },
+  {
+   "id": "C2",
+   "text": "prev_period: Stores the previous period length for calculations",
+   "source": "port:prev_period",
+   "status": "added",
+   "existing": [
+    "a_prev_period_captures_on_rise",
+    "a_prev_period_stable_otherwise"
+   ],
+   "added_asserts": [
+    "a_prev_period_measured_at_port"
+   ],
+   "added_covers": [
+    "c_prev_period_measured_at_port"
+   ],
+   "approach": "Group 8: on the edge after each rise, prev_period equals the checker's own count of the period just ended."
+  },
+  {
+   "id": "C3",
+   "text": "duty_count: keeps track of number of clock ticks the PWM was high for",
+   "source": "port:duty_count",
+   "status": "added",
+   "existing": [
+    "a_duty_count_captures_on_fall",
+    "a_duty_count_stable_otherwise"
+   ],
+   "added_asserts": [
+    "a_duty_count_measured_at_port"
+   ],
+   "added_covers": [
+    "c_duty_count_measured_at_port"
+   ],
+   "approach": "Group 9: on the edge after each fall, duty_count equals the checker's own count of the high phase."
+  },
+  {
+   "id": "C4",
+   "text": "Exports raw clock counts rather than a computed duty cycle.",
+   "source": "description",
+   "status": "already_checked",
+   "existing": [
+    "a_prev_period_captures_on_rise",
+    "a_duty_count_captures_on_fall"
+   ],
+   "added_asserts": [],
+   "added_covers": [],
+   "approach": "Both outputs equal a clock count at their capture edges; no quotient is exported."
+  },
+  {
+   "id": "C5",
+   "text": "Both outputs describe the previous complete period and are captured from the same counter run, so they are always consistent with each other.",
+   "source": "description",
+   "status": "already_checked",
+   "existing": [
+    "a_duty_within_period"
+   ],
+   "added_asserts": [],
+   "added_covers": [],
+   "approach": "Between a rise and the next fall both describe the same run, and duty_count never exceeds prev_period there."
+  },
+  {
+   "id": "C6",
+   "text": "Data is therefore one switching cycle old: the period is only known once it has ended.",
+   "source": "description",
+   "status": "already_checked",
+   "existing": [
+    "a_prev_period_captures_on_rise",
+    "a_prev_period_stable_otherwise"
+   ],
+   "added_asserts": [],
+   "added_covers": [],
+   "approach": "prev_period changes only on the edge after a rise, to the count of the period that has just ended."
+  },
+  {
+   "id": "C7",
+   "text": "The period counter saturates at all-ones rather than wrapping.",
+   "source": "description",
+   "status": "added",
+   "existing": [
+    "a_counter_never_wraps",
+    "a_counter_holds_at_ceiling"
+   ],
+   "added_asserts": [
+    "a_prev_period_measured_at_port"
+   ],
+   "added_covers": [
+    "c_prev_period_reads_saturated"
+   ],
+   "approach": "The existing checks hold the saturation on dut_period_counter. At the port, the checker's own count saturates at all-ones, so after a stall prev_period must read all-ones on the edge after the next rise (group 8); a counter that wrapped would capture a short period and fail it. The saturated capture is reached once in the testbench."
+  },
+  {
+   "id": "C8",
+   "text": "A stalled pwm_sync would otherwise roll it over and the next captured period would read short, which the host would take as a higher switching frequency. All-ones is a value a correct period can never produce, so it reads as out-of-range instead.",
+   "source": "description",
+   "status": "already_checked",
+   "existing": [
+    "a_counter_never_wraps",
+    "a_counter_holds_at_ceiling"
+   ],
+   "added_asserts": [],
+   "added_covers": [],
+   "approach": "The rationale for C7; the roll-over it describes fails a_counter_never_wraps and, at the port, group 8."
+  },
+  {
+   "id": "C9",
+   "text": "Telemetry only. Drives no control path and takes no part in any protection timing.",
+   "source": "description",
+   "status": "cross_module",
+   "existing": [],
+   "added_asserts": [],
+   "added_covers": [],
+   "approach": "A claim about the rest of the design (no control path reads these outputs); it belongs at pmic_top or in a structural review."
+  }
+ ],
+ "edits_to_existing": [],
+ "pkg_request": "",
+ "note": "Both outputs were checked only through dut_period_counter. C1-C3 and C7 add a checker-owned count from pwm_sync. Both outputs read one below the clocks elapsed, as the checker header documents; the contract text says 'the length of each switching period in clk counts' without that offset, so the designer may want the RTL header to state it."
+}

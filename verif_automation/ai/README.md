@@ -85,6 +85,76 @@ the agent cannot write there is reported as `needs_stimulus`, not forced.
 Nothing in steps 1 or 4 writes a checker or a test, and nothing the agent
 says changes a score: the score comes from step 3 alone.
 
+### Expanding the checkers
+
+Mutation testing finds what the checkers miss for the faults it tries. A
+second question needs no mutants: does each module's checker check what the
+module promises? `tasks/expand_checkers/` (rules in
+`tasks/expand_checkers/RULES.md`) gives the agent the module's contract as
+`make contract` extracts it - the file header, the parameters and the ports,
+never the body - with that module's checker, its testbench and the shared
+checker helpers, and never the RTL. The agent lists the contract's clauses,
+names for each the existing assertions that check it, and adds the missing
+ones to a copy of the checker, in a section of its own below the handwritten
+and gap-closure groups, opened by a `Section: CONTRACT-EXTRACTED CHECKERS`
+banner between two `////////` rule lines, each as a PAC group - property,
+assertion and a cover on its antecedent - in the house layout of
+`sva/template_sva.sv` and the checker's own groups. A clause it cannot check from
+there is reported with its reason - `needs_stimulus`, `needs_dut_port`,
+`scoreboard`, `cross_module`, `static` or `untestable` - not forced. The
+testbench is read-only in this task.
+
+It works in a scratch folder (`verif_automation/build/checker_expansion/`,
+git-ignored) and may write only `out/sva/<checker>` and `out/pkg_request.md`.
+The same rules as for closing the gaps hold: additions only, every earlier
+label kept, no `sva_pkg.sv` change without the designer's say, an edit to an
+existing line only with `APPROVE_EDITS=1`. The step refuses a contract that
+was not extracted at HEAD.
+
+The gate is deterministic, and it measures coverage label by label. The
+testbench is run once with the unchanged checker before the agent is asked,
+and again with the new one, and the gate reads both runs' `result.tsv`,
+`covers.tsv` and `asserts.tsv`:
+
+1. only the allowed paths were written, and the repository did not change;
+2. no escape constructs, every earlier assertion, cover and property is
+   still there, and the Contract-extracted checkers banner is present once,
+   in the house form, below every existing group and above `endmodule`, with
+   every new label below it;
+3. the answer matches the file: every label it names as added is new, every
+   new label belongs to a clause, every new assertion has a paired cover
+   (`c_<name>` for `a_<name>`), and every label cited as already checking a
+   clause exists;
+4. `make lint` accepts the checker;
+5. the module's testbench passes on the real RTL with verdict PASS - a zero-hit
+   cover makes a run INCONCLUSIVE, and that is not a pass here;
+6. every new cover is hit, every new assertion's cover is hit, no cover that
+   was hit before is now at zero, and the assertions armed rise by exactly
+   the number added.
+
+| Step | Command | Who does it |
+|---|---|---|
+| 1. extract the contracts at HEAD | `make contract` | the tools, no AI |
+| 2. add the missing checks in scratch | `make expand MODULE=<m>` | the agent; the gate above decides |
+| 3. read the result | `make expand_show MODULE=<m>` | the designer |
+| 4. copy into `sva/` | `make expand_promote MODULE=<m>` | the designer |
+
+`make expand_recheck` runs the gate again with no AI, after a hand edit of the
+scratch file, and `make expand_load FROM=<folder>` brings a run kept in
+`evidence/ai_runs/` back into scratch and gates it. Every run is kept in
+`evidence/ai_runs/` with a row in its ledger, rejected runs included.
+
+```
+make contract                              the contracts, at HEAD
+make expand MODULE=pgood_gen DRY=1         write the prompt and the command, call nothing
+make expand MODULE=pgood_gen               the agent adds checks; the gate decides
+make expand_show MODULE=pgood_gen          the clause table, the new covers' hits, the diff
+make expand_promote MODULE=pgood_gen       copy into sva/ (APPROVE_EDITS=1 if existing lines changed)
+```
+
+For `pmic_top`, whose checker only its cocotb suite binds, set
+`CLOSE_TARGET=tb_top_cocotb` in the environment, as for closing the gaps.
+
 Every step is run a module at a time (`MODULE=`) and added to that module's
 record, `evidence/mutation/<module>.json` and `.md` - the mutants the agent
 wrote and the proposals the gate rejected, each mutant's outcome in every
@@ -347,7 +417,6 @@ written into the run record.
 | Task | The agent's job | Gate |
 |---|---|---|
 | `kill_mutants` | write the property or test that kills a surviving mutant | the mutant is killed and the real RTL still passes |
-| `expand_checkers` | compare each module's checker against its extracted contract and add what is missing | new properties pass on the RTL and are covered |
 | `shadow_model` | write an independent model of a module from its contract alone, for differential testing | differences are explained, and each one is a model error or a design bug |
 | `close_coverage` | read the coverage holes and write tests or constraints to reach them | the bins are hit, and no existing test breaks |
 | `mine_traces` | judge candidate invariants from `verif_automation/tools/trace_mining` | accepted ones become properties that pass |

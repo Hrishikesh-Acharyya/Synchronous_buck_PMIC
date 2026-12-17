@@ -42,11 +42,11 @@ parse() {
         [[ -f $f ]] || continue
         awk -v file="$(basename "$f")" -v tsv="$DIR/covers.tsv" -v asr="$DIR/asserts.tsv" '
         # annotated line: optional "%" (below --annotate-min) or "~" (a
-        # line holding points with different counts), a six-digit
-        # count, then the source text; lines with no coverage point carry
-        # no count
+        # line holding points with different counts), a count of six
+        # or more digits, then the source text; lines with no coverage
+        # point carry no count
         function text_of(s) {
-            sub(/^[ \t]*[%~]?[0-9][0-9][0-9][0-9][0-9][0-9] /, "", s)
+            sub(/^[ \t]*[%~]?[0-9][0-9][0-9][0-9][0-9][0-9]+ /, "", s)
             sub(/^[ \t]+/, "", s)
             return s
         }
@@ -70,7 +70,7 @@ parse() {
             }
             if (t ~ /^\/\// ) next
             if (t ~ /assert property/ && t !~ /^\/\//) asserts++
-            if (t ~ /cover property/ && match(raw, /[%~]?[0-9][0-9][0-9][0-9][0-9][0-9] /)) {
+            if (t ~ /cover property/ && match(raw, /[%~]?[0-9][0-9][0-9][0-9][0-9][0-9]+ /)) {
                 c = substr(raw, RSTART, RLENGTH - 1)
                 sub(/[%~]/, "", c)
                 count = c + 0
