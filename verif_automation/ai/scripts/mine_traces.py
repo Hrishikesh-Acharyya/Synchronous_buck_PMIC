@@ -822,15 +822,17 @@ def do_run(args):
             header = {"date": datetime.date.today().isoformat(), "commit": C._commit(), "task": "mine_traces",
                       "agent": "the agent, non-interactive, read tools only, in a scratch folder",
                       "models": sorted(models)}
-            killed = (f"; {sum(bool(r['by_mined']) for r in mrows)} of {len(mrows)} surviving mutants killed by "
-                      "them" if mrows is not None else "")
+            killed = (f"; of {len(mrows)} surviving mutants rerun, {sum(bool(r['by_mined']) for r in mrows)} fail a "
+                      f"kept property, {sum(bool(r['by_mined']) and set(r['killers']) <= set(r['by_mined']) for r in mrows)} "
+                      "fail only kept ones" if mrows is not None else "")
+            kept = len(facts.get("kept") or [])
             dest = T.save_evidence(rec_dir, header,
                                    f"the {len(cands)} trace-mining candidates of `{module}` (mined at "
                                    f"{mrec.get('commit')}), its contract (extracted at {crec['extracted']['commit']}), "
                                    "checker, testbench and RTL, read-only",
                                    f"{len(cands)} verdicts: {n['intended']} intended, {n['already_checked']} already "
                                    f"checked, {n['coincidence']} coincidence, {n['looks_wrong']} looks wrong; "
-                                   f"{len(facts.get('kept') or [])} properties passed the gate{killed}; files in "
+                                   f"{kept} propert{'y' if kept == 1 else 'ies'} passed the gate{killed}; files in "
                                    f"scratch run {run_dir.name}",
                                    "deterministic: repository unchanged, every candidate judged once, cited labels "
                                    "exist, each property one expression in the checker's names with no escape and "
