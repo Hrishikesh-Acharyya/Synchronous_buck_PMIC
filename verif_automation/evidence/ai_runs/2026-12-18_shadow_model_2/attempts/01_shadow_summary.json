@@ -1,0 +1,83 @@
+{
+ "unit": "fault_LED",
+ "seeds_asked": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "cycles_asked": 4000,
+ "seeds_run": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "cycles_run": {
+  "1": 4000,
+  "2": 4000,
+  "3": 4000,
+  "4": 4000
+ },
+ "reset_cycles": {
+  "1": 5,
+  "2": 2,
+  "3": 5,
+  "4": 2
+ },
+ "compares": 79735,
+ "dont_care": 335,
+ "errors": [],
+ "parameters": {
+  "LED_BLINK_HALF_CLKS": 4,
+  "BLINK_W": 3
+ },
+ "classes": {
+  "Red_LED1/model0_rtl1": {
+   "output": "Red_LED1",
+   "count": 747,
+   "episodes": 747,
+   "seeds": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "first": {
+    "seed": 1,
+    "clock": 484
+   }
+  },
+  "Red_LED1/model1_rtl0": {
+   "output": "Red_LED1",
+   "count": 749,
+   "episodes": 749,
+   "seeds": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "first": {
+    "seed": 1,
+    "clock": 488
+   }
+  },
+  "Green_LED/model0_rtl1": {
+   "output": "Green_LED",
+   "count": 1343,
+   "episodes": 43,
+   "seeds": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "first": {
+    "seed": 1,
+    "clock": 741
+   }
+  }
+ },
+ "secs": 2.1
+}

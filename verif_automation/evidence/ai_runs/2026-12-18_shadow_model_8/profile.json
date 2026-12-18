@@ -1,0 +1,58 @@
+{
+ "about": "spi_slave: SCK_IDLE_TIMEOUT_CLKS overridden to 26 clocks so the idle timeout is reachable; sck a free-running clock of 6 to 40 clocks a period with a high share of 20 to 80%, so a slow period now and then (a few times a seed) leaves SCK silent past the timeout with CS low; cs_n held low about three quarters of the time in stretches of several hundred clocks (often 20 to 40 SCK rises, so frames pass the command byte, the turnaround byte and read data bytes 24, 32 and on, and end on and off byte boundaries) and high in stretches of a hundred clocks or more, so most frames start from idle; sdio_in (MOSI) changes often, so command bytes of both directions and every data value occur; rdata changes now and then. The generators are independent, so CS can fall while SCK is high, which a Mode 0 master would not do.",
+ "parameters": {
+  "SCK_IDLE_TIMEOUT_CLKS": 26
+ },
+ "seeds": 4,
+ "cycles": 20000,
+ "reset": {
+  "cycles": [
+   2,
+   5
+  ],
+  "rate": 0.0002,
+  "length": [
+   1,
+   4
+  ]
+ },
+ "inputs": {
+  "sck": {
+   "kind": "pwm",
+   "period": [
+    6,
+    40
+   ],
+   "high": [
+    0.2,
+    0.8
+   ]
+  },
+  "cs_n": {
+   "kind": "hold",
+   "change": 0.006,
+   "values": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "sdio_in": {
+   "kind": "hold",
+   "change": 0.3,
+   "values": [
+    0,
+    1
+   ]
+  },
+  "rdata": {
+   "kind": "hold",
+   "change": 0.02,
+   "range": [
+    0,
+    255
+   ]
+  }
+ }
+}

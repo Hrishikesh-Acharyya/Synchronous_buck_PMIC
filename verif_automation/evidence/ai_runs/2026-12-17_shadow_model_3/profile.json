@@ -1,0 +1,73 @@
+{
+ "about": "strike_counter: clean_run_target held between 1 and 8 switching cycles (the real floor is 100 ms) so a clean run completes inside a seed; pwm_sync a PWM of 6 to 14 clocks a period; hiccup_active in bursts of tens of clocks so entries accumulate; run_active and window_trip held for tens to hundreds of clocks; max_strikes 1 to 3 (writable downward only from 3), changed rarely. The generators are independent, so hiccup_active and run_active are sometimes high together, which no supervisor state does; mid-run resets are a little more frequent than the default so that a stretch after such a clock does not run to the end of the seed.",
+ "seeds": 4,
+ "cycles": 3000,
+ "reset": {
+  "cycles": [
+   2,
+   5
+  ],
+  "rate": 0.003,
+  "length": [
+   1,
+   4
+  ]
+ },
+ "inputs": {
+  "pwm_sync": {
+   "kind": "pwm",
+   "period": [
+    6,
+    14
+   ],
+   "high": [
+    0.2,
+    0.8
+   ]
+  },
+  "hiccup_active": {
+   "kind": "hold",
+   "change": 0.03,
+   "values": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "run_active": {
+   "kind": "hold",
+   "change": 0.01,
+   "values": [
+    0,
+    1
+   ]
+  },
+  "window_trip": {
+   "kind": "hold",
+   "change": 0.01,
+   "values": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "max_strikes": {
+   "kind": "hold",
+   "change": 0.001,
+   "range": [
+    1,
+    3
+   ]
+  },
+  "clean_run_target": {
+   "kind": "hold",
+   "change": 0.002,
+   "range": [
+    1,
+    8
+   ]
+  }
+ }
+}

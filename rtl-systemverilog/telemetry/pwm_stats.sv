@@ -27,6 +27,15 @@
 #                   always consistent with each other. Data is therefore one
 #                   switching cycle old: the period is only known once it
 #                   has ended.
+#                   Note: both values read one count below the true clock
+#                   counts, because the counter enters each period at zero;
+#                   the host can add one to each.
+#                   Note: they are a matched pair only from a pwm_sync rise
+#                   to the next fall. From a fall to the next rise duty_count
+#                   already holds the period in progress while prev_period
+#                   holds the one before; reg_file reads both live (DUTY_COUNT,
+#                   PREV_PERIOD) with no snapshot, so a host read can pair
+#                   values from different periods.
 #
 #                   The period counter saturates at all-ones rather than
 #                   wrapping. A stalled pwm_sync would otherwise roll it over

@@ -1,0 +1,38 @@
+{
+ "unit": "fault_arbiter",
+ "clock": "clk",
+ "reset": {
+  "cycles": [
+   2,
+   5
+  ],
+  "rate": 0.0003,
+  "length": [
+   1,
+   4
+  ],
+  "port": "rst_n",
+  "active": 0
+ },
+ "inputs": {
+  "rst_n": 1,
+  "pwm_sync": 1,
+  "cp_sync": 1,
+  "ss_active": 1,
+  "run_active": 1,
+  "trip_run": 6,
+  "trip_ss": 6
+ },
+ "outputs": {
+  "window_trip": 1,
+  "window_trip_SS": 1,
+  "fault_count_run_out": 3,
+  "fault_count_ss_out": 4
+ },
+ "parameters": {
+  "WINDOW_RUN": 6,
+  "WINDOW_SS": 10,
+  "BLANK_CLKS": 3
+ },
+ "parameters_unread": []
+}

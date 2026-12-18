@@ -1,0 +1,10 @@
+{
+ "about": "input_sync: RESET_VALUE overridden to 1, the fault-input setting its description names, so the reset value differs from the input's usual value; async_in changes about every five clocks, so the two-flop delay is seen on single-clock pulses as well as long levels, and mid-run resets about every two hundred clocks show the reset value on sync_out during reset and until a real sample has passed both flops after it.",
+ "parameters": {"RESET_VALUE": 1},
+ "seeds": 4,
+ "cycles": 4000,
+ "reset": {"cycles": [2, 5], "rate": 0.005, "length": [1, 4]},
+ "inputs": {
+  "async_in": {"kind": "hold", "change": 0.2, "values": [0, 1]}
+ }
+}

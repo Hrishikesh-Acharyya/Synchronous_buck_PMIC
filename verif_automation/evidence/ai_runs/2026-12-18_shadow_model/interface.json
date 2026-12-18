@@ -1,0 +1,29 @@
+{
+ "unit": "timestamp",
+ "clock": "clk",
+ "reset": {
+  "cycles": [
+   2,
+   5
+  ],
+  "rate": 0.0005,
+  "length": [
+   1,
+   4
+  ],
+  "port": "rst_n",
+  "active": 0
+ },
+ "inputs": {
+  "rst_n": 1
+ },
+ "outputs": {
+  "timestamp_ms": 6
+ },
+ "parameters": {
+  "PRESCALE_VAL": 5,
+  "TIMESTAMP_W": 6,
+  "PRESCALAR_W": 3
+ },
+ "parameters_unread": []
+}

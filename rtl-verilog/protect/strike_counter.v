@@ -10,6 +10,16 @@
 #                    sustained fault-free period in S_RUN clears the count,
 #                    so unrelated transients separated in time cannot
 #                    accumulate into a permanent shutdown.
+#                    The clean run counts pwm_sync falling edges from the
+#                    first clock of a fault-free stretch in S_RUN (run_active
+#                    high, window_trip low), so the partial first cycle counts
+#                    (intended); the strikes clear once it equals clean_run_target.
+#                    clean_run_target changes only in S_OFF (reg_file), where
+#                    run_active is low and the count is held at 0, so the
+#                    equality compare can never be passed over.
+#                    latch_assert is set-only: once high it stays high until
+#                    rst_n. rst_n_pin is wired to the latch's manual drain
+#                    button, so the SCR and latch_assert always clear together.
 
 #                   Verilog-2005, converted from rtl-systemverilog/protect/strike_counter.sv by sv2v,
 #                   with the comments restored by hand from the source.

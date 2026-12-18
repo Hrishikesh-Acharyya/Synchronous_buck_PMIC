@@ -1,0 +1,79 @@
+{
+ "unit": "strike_counter",
+ "seeds_asked": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "cycles_asked": 3000,
+ "seeds_run": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "cycles_run": {
+  "1": 3000,
+  "2": 3000,
+  "3": 3000,
+  "4": 3000
+ },
+ "reset_cycles": {
+  "1": 3,
+  "2": 4,
+  "3": 2,
+  "4": 2
+ },
+ "compares": 22020,
+ "dont_care": 2002,
+ "errors": [],
+ "parameters": {
+  "CLEAN_RUN_W": 19,
+  "STRIKE_W": 2
+ },
+ "classes": {
+  "strike_level/value": {
+   "output": "strike_level",
+   "count": 943,
+   "episodes": 28,
+   "seeds": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "first": {
+    "seed": 1,
+    "clock": 589
+   }
+  },
+  "latch_assert/model0_rtl1": {
+   "output": "latch_assert",
+   "count": 1548,
+   "episodes": 14,
+   "seeds": [
+    1,
+    2,
+    4
+   ],
+   "first": {
+    "seed": 1,
+    "clock": 598
+   }
+  },
+  "latch_assert/model1_rtl0": {
+   "output": "latch_assert",
+   "count": 20,
+   "episodes": 1,
+   "seeds": [
+    3
+   ],
+   "first": {
+    "seed": 3,
+    "clock": 254
+   }
+  }
+ },
+ "secs": 1.9
+}

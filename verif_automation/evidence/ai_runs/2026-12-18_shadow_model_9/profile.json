@@ -1,0 +1,94 @@
+{
+ "about": "reg_file: addr drawn over the whole 7-bit space and changed every few clocks, so writes and reads land on every address, the fixed identifier bytes and every control register included; wr_en high about a third of the time and wdata over the full byte with its corners, so every register (the key bytes among the values) is written often; integrity_OK a one-clock pulse every 300 to 3000 clocks and txn_abort one every 200 to 2000, so a long stretch after each reset sees writes with no transaction yet validated, and later ones see writes validated and discarded; rd_first and rd_byte_done one-clock pulses every 20 to 200 clocks; sup_state held for hundreds of clocks over all four encodings, so validated writes fall both in and out of S_OFF; mid-run resets about once in a thousand clocks, so the reset values are seen many times; the telemetry inputs keep the default generator.",
+ "seeds": 4,
+ "cycles": 8000,
+ "reset": {
+  "cycles": [
+   2,
+   5
+  ],
+  "rate": 0.001,
+  "length": [
+   1,
+   4
+  ]
+ },
+ "inputs": {
+  "addr": {
+   "kind": "hold",
+   "change": 0.3,
+   "range": [
+    0,
+    127
+   ]
+  },
+  "wr_en": {
+   "kind": "random",
+   "values": [
+    0,
+    0,
+    1
+   ]
+  },
+  "wdata": {
+   "kind": "hold",
+   "change": 0.3,
+   "range": [
+    0,
+    255
+   ]
+  },
+  "integrity_OK": {
+   "kind": "pwm",
+   "period": [
+    300,
+    3000
+   ],
+   "high": [
+    0.0,
+    0.0
+   ]
+  },
+  "txn_abort": {
+   "kind": "pwm",
+   "period": [
+    200,
+    2000
+   ],
+   "high": [
+    0.0,
+    0.0
+   ]
+  },
+  "rd_first": {
+   "kind": "pwm",
+   "period": [
+    20,
+    200
+   ],
+   "high": [
+    0.0,
+    0.0
+   ]
+  },
+  "rd_byte_done": {
+   "kind": "pwm",
+   "period": [
+    20,
+    200
+   ],
+   "high": [
+    0.0,
+    0.0
+   ]
+  },
+  "sup_state": {
+   "kind": "hold",
+   "change": 0.004,
+   "range": [
+    0,
+    3
+   ]
+  }
+ }
+}

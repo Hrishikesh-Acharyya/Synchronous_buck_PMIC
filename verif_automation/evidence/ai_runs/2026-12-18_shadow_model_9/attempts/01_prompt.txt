@@ -1,0 +1,481 @@
+# Rules for the shadow-model agent
+
+These rules are part of every prompt the agent is given, and most of them are
+also enforced by the run script (`ai/scripts/shadow_model.py`), by the
+permission settings it generates and by the model checks
+(`tools/shadow/model_check.py`) - not only asked for. A run that breaks a rule
+the script can check is rejected and its output is not used.
+
+## What the agent may see
+
+1. **The contract, and nothing of the design.** The agent is given the
+   module's contract as `make contract` extracts it - the file header, the
+   parameters and the ports, never the body - the package's constants, the
+   harness API (`ref/API.md`), the unit's interface as the harness built it
+   (`ref/interface.json`: parameter values, port widths, clock and reset) and
+   the stimulus profile. It is **not** given the RTL, the module's checker or
+   its testbench, so the model it writes is independent of them and cannot
+   copy their mistakes. The permission settings deny every read of
+   `rtl-systemverilog/`, `rtl-verilog/`, `sva/`, `tb/`, `sim/`, the
+   repository's other folders, the other scratch runs and this run's own
+   harness build (which holds code generated from the RTL). The run script
+   writes the settings file for each run; it is kept in the run record.
+2. **One module at a time.** Only that module's contract is in the workspace.
+
+## What the agent may write
+
+3. **One file: `out/models/<unit>_model.py`.** Every other path is refused by
+   the permission settings, and the gate refuses a run that wrote anything
+   else.
+4. **The model is plain computation.** It defines `ShadowModel` with the API
+   in `ref/API.md`, imports only `math`, `itertools`, `collections`,
+   `dataclasses`, `enum`, `typing`, `functools` or `operator`, and does no
+   file or network I/O, starts no process, evaluates no text as code, uses no
+   dunder name or attribute but `__init__`, and names no path into the
+   repository. The gate parses the file and refuses any of these; it then
+   imports the model in a separate, isolated interpreter and steps it before
+   the harness runs it.
+5. **Nothing in the repository changes during the run.** Everything happens
+   in a scratch folder. The script hashes the RTL, checkers and testbenches
+   before the first request and after every one; any difference ends the
+   run. **The RTL is never edited**, not even to fix a bug the model finds:
+   it stays the specification until the designer decides.
+
+## What the model must be
+
+6. **From the contract alone.** Each behaviour the model computes comes from
+   a clause of the contract - a sentence of the description, or a port or
+   parameter description that promises behaviour - and the answer lists
+   every clause it modelled with its exact text. Where the contract leaves an
+   output undefined (a value during reset that it never states, a cycle it
+   leaves open), the model returns `None` for that output on that clock,
+   and the clause is listed as `left_undefined`; it does not guess.
+7. **Cycle-accurate at the ports.** The model is stepped once per rising
+   clock edge with the inputs the unit sampled at that edge, and returns
+   every output as the unit shows it just after that edge (`ref/API.md`,
+   "Timing"). Every output it does not return as `None` is compared on every
+   clock.
+
+## What decides
+
+8. **The simulator is the judge.** The harness runs the model beside the real
+   RTL for the configured seeds and clocks, compares every output on every
+   clock, and reports every difference - a divergence - grouped into classes.
+9. **Every divergence is explained.** After a run, each divergence class is
+   one of:
+   - `model_error` - the model is wrong: the agent fixes the model, and the
+     class must be gone on the next run;
+   - `design_bug` - the RTL breaks a clause of the contract: the agent cites
+     the clause (its id and exact text) and says how the RTL's values break
+     it;
+   - `contract_ambiguity` - the contract can be read both ways: the agent
+     quotes the unclear text exactly and says which reading the RTL took.
+   A class that is still diverging and is not classified `design_bug` or
+   `contract_ambiguity` fails the gate. A `design_bug` or
+   `contract_ambiguity` is a candidate change request for the designer,
+   listed in the run's summary; nothing is changed because of it.
+10. **The answer must match the run.** Clause texts are quoted exactly from
+    the contract; a cited clause exists in the answer; a quoted ambiguity is
+    in the contract. The gate checks each of these.
+11. **Everything is logged.** The prompt, the raw answer, the model, every
+    harness run's divergences and every gate result are kept in
+    `evidence/ai_runs/` - rejected runs the same as accepted ones.
+
+---
+
+# Task: write an independent model of one module from its contract
+
+A hardware module states its contract in its file header and on its ports
+and parameters. Your job is to write a **shadow model** of the module: a
+small Python class that predicts, clock by clock, every output the module
+shows, computed from the contract alone. A harness runs your model beside
+the real design with constrained-random stimulus and compares every output
+on every clock. Where they differ, one of the two is wrong, and finding out
+which is the point.
+
+The rules above are binding. Read them first.
+
+## What you are given
+
+- Your working folder holds:
+  - `ref/contract/reg_file.json` and `reg_file.md` - the module's contract: its
+    description, parameters and ports, never its body.
+    `ref/contract/pmic_types_pkg.md` holds the package's constants.
+  - `ref/API.md` - the model API and the harness's timing. Follow it exactly.
+  - `ref/interface.json` - the unit as the harness builds it: the parameter
+    values your model's constructor will be given, the width of every input
+    and output, the clock (never passed to the model) and the reset.
+  - `ref/profile.json` - the stimulus profile: how the harness drives each
+    input (empty when the unit has none).
+  - after a harness run: `ref/divergences.md` - every class of divergence
+    with examples, and `ref/previous_answer.json` - your last answer.
+  - `out/` - the only place you may write.
+- You cannot see the RTL, the checker or the testbench, and you cannot run
+  anything. The script that called you runs the model and tells you what
+  happened.
+
+## What to do
+
+1. List the contract's clauses: each sentence of the description, and each
+   port or parameter description, that promises behaviour. Give each an id
+   (`C1`, `C2`, ...) and quote its text exactly as it is in the contract.
+   A description that only names a signal ("synchronised raw PWM") is not a
+   clause.
+2. For each clause, decide:
+   - `modelled` - the model computes it; say how in `how`;
+   - `left_undefined` - the contract leaves the behaviour open, so the model
+     returns `None` for the outputs and clocks concerned; say which;
+   - `not_modelled` - it is not visible at the ports on a clock edge (an
+     elaboration fact, a timing or analog claim), with the reason.
+3. Write `out/models/reg_file_model.py`: the class `ShadowModel` of
+   `ref/API.md`, with a file header in the house style (`# Filename:`,
+   `# File Description:` saying it was written from the contract alone,
+   `# Global variables:`) and a `Purpose:` docstring on the class and every
+   method. Comment each piece of state with the clause it serves.
+4. Leave `divergences` empty on the first request. When you are shown a
+   harness run, give one entry for **every** divergence class in
+   `ref/divergences.md`:
+   - `model_error` - your model is wrong. Fix the model in `out/` with Edit;
+     the class must be gone on the next run.
+   - `design_bug` - the RTL breaks a clause: `clause` is its id,
+     `contract_text` its exact text, and `explanation` says which values,
+     on which clocks, break it.
+   - `contract_ambiguity` - the contract can be read both ways:
+     `contract_text` quotes the unclear words exactly, `clause` the clause
+     they belong to, and `explanation` gives both readings and the one the
+     RTL took.
+   Never change the model only to agree with the RTL: a model that copies
+   whatever the RTL did tests nothing. Change it when the contract, read
+   again, says the model was wrong.
+5. Every answer replaces the one before: list every clause again, and every
+   divergence class of the last run.
+6. Answer in the structured form. Do not summarise outside it.
+
+## The unit
+
+`reg_file`.
+
+## The model API
+
+# The shadow-model API
+
+A shadow model is one Python file holding one class, `ShadowModel`. The
+differential harness (`shadow_harness.py`) imports it, builds one instance
+per seed, and steps it once per clock beside the real module.
+
+```python
+class ShadowModel():
+
+    def __init__(self, params):
+        # params: {parameter name: int} - every parameter of the contract,
+        # with the value the module was built with (see interface.json);
+        # None for one the harness could not read
+
+    def reset(self):
+        # called once, before the first step of every seed: the state at
+        # power-up, before any clock
+
+    def step(self, inputs):
+        # inputs: {input port name: int} - every input but the clock, the
+        #         reset included, as the module sampled them at this rising
+        #         edge
+        # returns {output port name: int or None} - every output, exactly
+        #         the module's outputs, each as the module shows it just
+        #         after this edge; None where the contract leaves it undefined
+```
+
+## Timing
+
+The harness drives every input on the falling edge of the clock, so each
+value is stable across the following rising edge. On each rising edge `k`:
+
+1. the module samples the inputs `I_k` and updates its registers;
+2. the harness reads every output just after the edge, while `I_k` is still
+   applied, giving `O_k`;
+3. the harness calls `step(I_k)` and compares its answer with `O_k`.
+
+So a registered output that changes at edge `k` is returned by step `k`, and
+an output that follows an input combinationally is computed from `I_k`. The
+model is never told the time; it counts clocks itself, one per `step()`.
+
+## Reset
+
+The reset is an ordinary input in `inputs` (`interface.json` names it and
+whether it is active low or high). The harness holds it asserted for a few
+clocks at the start of every seed, and may assert it again for a few clocks
+in mid-run (the profile's `rate`). The model sees it on every step and must
+handle it as the contract says. An output whose value in reset the contract
+never states is returned as `None` during reset.
+
+## Values
+
+Every value is an unsigned integer: a 1-bit port is 0 or 1, a vector its
+bits as an unsigned number. An output the module drives as unknown (`x`)
+never equals a number, so it diverges unless the model returns `None`.
+
+## What the model may use
+
+Plain computation only: the imports `math`, `itertools`, `collections`,
+`dataclasses`, `enum`, `typing`, `functools`, `operator`; no file or network
+I/O, no process, no `eval`/`exec`, no dunder names or attributes but
+`__init__`, no path into the repository (`model_check.py` lists every rule).
+The model may keep any state it likes in its instance.
+
+## What a divergence is
+
+On every clock, every output the model does not return as `None` is
+compared. A difference is a divergence. Divergences are grouped into
+classes: for a 1-bit output one class per pair of values
+(`PGOOD/model0_rtl1`), for a vector one class per output (`count/value`). An
+episode is a run of consecutive diverging clocks in one class; the report
+(`divergences.md`) gives each class's clocks and episodes and the onset of
+its first episodes, each with the clocks before it.
+
+
+## The unit as built
+
+```json
+{
+ "unit": "reg_file",
+ "clock": "clk",
+ "reset": {
+  "cycles": [
+   2,
+   5
+  ],
+  "rate": 0.001,
+  "length": [
+   1,
+   4
+  ],
+  "port": "rst_n",
+  "active": 0
+ },
+ "inputs": {
+  "rst_n": 1,
+  "addr": 7,
+  "wr_en": 1,
+  "wdata": 8,
+  "rd_first": 1,
+  "rd_byte_done": 1,
+  "integrity_OK": 1,
+  "txn_abort": 1,
+  "sup_state": 2,
+  "pgood": 1,
+  "latch_state": 1,
+  "en_switch": 1,
+  "en_switch_rise": 1,
+  "cp_state": 1,
+  "otp_state": 1,
+  "uvlo_state": 1,
+  "strike_level": 2,
+  "duty_count": 8,
+  "prev_period": 8,
+  "fault_count_run": 5,
+  "fault_count_ss": 6,
+  "fault_reg": 5,
+  "fault_time": 24,
+  "timestamp_ms": 24
+ },
+ "outputs": {
+  "rdata": 8,
+  "spi_enable": 1,
+  "trip_run": 6,
+  "trip_ss": 6,
+  "max_strikes": 2,
+  "max_on_limit": 7,
+  "hiccup_base": 20,
+  "cycles_per_step": 7,
+  "clean_run_target": 19,
+  "fault_reg_read_done": 1
+ },
+ "parameters": {
+  "PMIC_ID": 181,
+  "VERSION_ID": 1,
+  "DISABLE_KEY_ID": 209,
+  "WRITE_ACCESS_KEY_ID": 167,
+  "ARM_TIMEOUT_W": 16
+ },
+ "parameters_unread": []
+}
+```
+
+## The stimulus profile
+
+```json
+{
+ "about": "reg_file: addr drawn over the whole 7-bit space and changed every few clocks, so writes and reads land on every address, the fixed identifier bytes and every control register included; wr_en high about a third of the time and wdata over the full byte with its corners, so every register (the key bytes among the values) is written often; integrity_OK a one-clock pulse every 300 to 3000 clocks and txn_abort one every 200 to 2000, so a long stretch after each reset sees writes with no transaction yet validated, and later ones see writes validated and discarded; rd_first and rd_byte_done one-clock pulses every 20 to 200 clocks; sup_state held for hundreds of clocks over all four encodings, so validated writes fall both in and out of S_OFF; mid-run resets about once in a thousand clocks, so the reset values are seen many times; the telemetry inputs keep the default generator.",
+ "seeds": 4,
+ "cycles": 8000,
+ "reset": {
+  "cycles": [
+   2,
+   5
+  ],
+  "rate": 0.001,
+  "length": [
+   1,
+   4
+  ]
+ },
+ "inputs": {
+  "addr": {
+   "kind": "hold",
+   "change": 0.3,
+   "range": [
+    0,
+    127
+   ]
+  },
+  "wr_en": {
+   "kind": "random",
+   "values": [
+    0,
+    0,
+    1
+   ]
+  },
+  "wdata": {
+   "kind": "hold",
+   "change": 0.3,
+   "range": [
+    0,
+    255
+   ]
+  },
+  "integrity_OK": {
+   "kind": "pwm",
+   "period": [
+    300,
+    3000
+   ],
+   "high": [
+    0.0,
+    0.0
+   ]
+  },
+  "txn_abort": {
+   "kind": "pwm",
+   "period": [
+    200,
+    2000
+   ],
+   "high": [
+    0.0,
+    0.0
+   ]
+  },
+  "rd_first": {
+   "kind": "pwm",
+   "period": [
+    20,
+    200
+   ],
+   "high": [
+    0.0,
+    0.0
+   ]
+  },
+  "rd_byte_done": {
+   "kind": "pwm",
+   "period": [
+    20,
+    200
+   ],
+   "high": [
+    0.0,
+    0.0
+   ]
+  },
+  "sup_state": {
+   "kind": "hold",
+   "change": 0.004,
+   "range": [
+    0,
+    3
+   ]
+  }
+ }
+}
+```
+
+## The contract
+
+# reg_file (module)
+
+Source: `rtl-systemverilog/telemetry/reg_file.sv`
+
+## Description
+
+Register map for the PMIC supervisor. Presents a
+byte-addressable view of supervisor status to a host, and holds the
+writable control bits and protection thresholds..
+
+## Parameters
+
+| Name | Kind | Type | Default | Description |
+|---|---|---|---|---|
+| `PMIC_ID` | parameter | `logic [7:0]` | `8'hB5` | PMIC_ID: fixed identifier byte; lets the host confirm it is talking to this device rather than another slave answering on the same select |
+| `VERSION_ID` | parameter | `logic [7:0]` | `8'h01` | VERSION_ID: {major[3:0], minor[3:0]} revision of the REGISTER MAP, not the RTL. Bump it when an address changes meaning, so firmware can refuse a map it does not understand |
+| `DISABLE_KEY_ID` | parameter | `logic [7:0]` | `8'hD1` | DISABLE_KEY_ID: magic byte arming a host-commanded disable |
+| `WRITE_ACCESS_KEY_ID` | parameter | `logic [7:0]` | `8'hA7` | WRITE_ACCESS_KEY_ID: magic byte unlocking the threshold bank |
+| `ARM_TIMEOUT_W` | parameter | `int` | `16` | ARM_TIMEOUT_W: width of the arm expiry counter. At 50 MHz, 16 bits is about 1.3 ms - far longer than any legal transaction, far shorter than a human notices. |
+
+## Ports
+
+| Name | Direction | Type | Description |
+|---|---|---|---|
+| `clk` | input | `wire logic` | - |
+| `rst_n` | input | `wire logic` | - |
+| `addr` | input | `wire logic [6:0]` | addr: 7 bit address |
+| `wr_en` | input | `wire logic` | wr_en: Indicates write command |
+| `wdata` | input | `wire logic [7:0]` | wdata: host -> supervisor. Data that is to be written into supervisor by MCU |
+| `rdata` | output | `logic [7:0]` | rdata: supervisor -> host. Data that supervisor gives |
+| `rd_first` | input | `wire logic` | rd_first : first data byte of a read  -> triggers snapshot |
+| `rd_byte_done` | input | `wire logic` | rd_byte_done : the read data byte at addr has just been clocked out to the host |
+| `integrity_OK` | input | `wire logic` | integrity_OK   : write transaction passed length check and CRC |
+| `txn_abort` | input | `wire logic` | txn_abort    : transaction ended unvalidated -> discard temporary flop data. |
+| `sup_state` | input | `state_t` | sup_state: supervisor FSM state. Telemetry, and ALSO the gate on hiccup_base, cycles_per_step and clean_run_target - those never change outside S_OFF (writing back their present value is allowed in any state) |
+| `pgood` | input | `wire logic` | - |
+| `latch_state` | input | `wire logic` | - |
+| `en_switch` | input | `wire logic` | - |
+| `en_switch_rise` | input | `wire logic` | - |
+| `cp_state` | input | `wire logic` | - |
+| `otp_state` | input | `wire logic` | - |
+| `uvlo_state` | input | `wire logic` | - |
+| `strike_level` | input | `wire logic [STRIKE_W-1:0]` | - |
+| `duty_count` | input | `wire logic [CNT_W-1:0]` | - |
+| `prev_period` | input | `wire logic [CNT_W-1:0]` | - |
+| `fault_count_run` | input | `wire logic [4:0]` | - |
+| `fault_count_ss` | input | `wire logic [5:0]` | - |
+| `fault_reg` | input | `wire logic [FAULT_CAUSE_W-1:0]` | - |
+| `fault_time` | input | `wire logic [TIMESTAMP_W-1:0]` | - |
+| `timestamp_ms` | input | `wire logic [TIMESTAMP_W-1:0]` | timestamp_ms: free-running millisecond counter; timestamp source for the fault log |
+| `spi_enable` | output | `logic` | ---------------- control out ---------------- What registers the MCU can write |
+| `trip_run` | output | `logic [TRIP_W-1:0]` | ---------------- control out ---------------- What registers the MCU can write |
+| `trip_ss` | output | `logic [TRIP_W-1:0]` | ---------------- control out ---------------- What registers the MCU can write |
+| `max_strikes` | output | `logic [STRIKE_W-1:0]` | ---------------- control out ---------------- What registers the MCU can write |
+| `max_on_limit` | output | `logic [ON_TIME_W-1:0]` | ---------------- control out ---------------- What registers the MCU can write |
+| `hiccup_base` | output | `logic [HICCUP_BASE_W-1:0]` | hiccup_base: strike-level-0 cool-down in clk counts, not milliseconds |
+| `cycles_per_step` | output | `logic [CYC_STEP_W-1:0]` | cycles_per_step: switching cycles per soft-start ramp step |
+| `clean_run_target` | output | `logic [CLEAN_RUN_W-1:0]` | clean_run_target: fault-free switching cycles in S_RUN that clear the strike count |
+| `fault_reg_read_done` | output | `logic` | fault_reg_read_done: Indicated that the fault_register was read |
+
+## Gaps
+
+- port pgood: no description
+- port latch_state: no description
+- port en_switch: no description
+- port en_switch_rise: no description
+- port cp_state: no description
+- port otp_state: no description
+- port uvlo_state: no description
+- port strike_level: no description
+- port duty_count: no description
+- port prev_period: no description
+- port fault_count_run: no description
+- port fault_count_ss: no description
+- port fault_reg: no description
+- port fault_time: no description
+
+

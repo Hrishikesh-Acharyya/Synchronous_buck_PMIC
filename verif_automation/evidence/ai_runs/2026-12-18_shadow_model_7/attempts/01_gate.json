@@ -1,0 +1,52 @@
+{
+ "problems": [
+  "7. `fault_count_run_out/value` (33 clocks, 2 episodes): not in the answer",
+  "7. `window_trip/model1_rtl0` (11 clocks, 1 episodes): not in the answer"
+ ],
+ "facts": {
+  "seeds": 4,
+  "cycles": 8000,
+  "first_seed": 1,
+  "unexplained": [
+   "fault_count_run_out/value",
+   "window_trip/model1_rtl0"
+  ],
+  "warnings": [],
+  "harness_ok": true,
+  "harness_secs": 11.6,
+  "compares": 62956,
+  "dont_care": 65088,
+  "parameters": {
+   "WINDOW_RUN": 6,
+   "WINDOW_SS": 10,
+   "BLANK_CLKS": 3
+  },
+  "classes": {
+   "window_trip/model1_rtl0": {
+    "output": "window_trip",
+    "count": 11,
+    "episodes": 1,
+    "seeds": [
+     3
+    ],
+    "first": {
+     "seed": 3,
+     "clock": 3271
+    }
+   },
+   "fault_count_run_out/value": {
+    "output": "fault_count_run_out",
+    "count": 33,
+    "episodes": 2,
+    "seeds": [
+     3
+    ],
+    "first": {
+     "seed": 3,
+     "clock": 3321
+    }
+   }
+  },
+  "harness_dir": "harness/01"
+ }
+}

@@ -1,0 +1,37 @@
+{
+ "unit": "hiccup_timer",
+ "seeds_asked": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "cycles_asked": 3000,
+ "seeds_run": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "cycles_run": {
+  "1": 3000,
+  "2": 3000,
+  "3": 3000,
+  "4": 3000
+ },
+ "reset_cycles": {
+  "1": 5,
+  "2": 4,
+  "3": 5,
+  "4": 2
+ },
+ "compares": 10390,
+ "dont_care": 1626,
+ "errors": [],
+ "parameters": {
+  "STRIKE_W": 2,
+  "TIMER_W": 22
+ },
+ "classes": {},
+ "secs": 1.5
+}

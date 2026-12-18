@@ -1,0 +1,63 @@
+{
+ "unit": "reg_file",
+ "clock": "clk",
+ "reset": {
+  "cycles": [
+   2,
+   5
+  ],
+  "rate": 0.001,
+  "length": [
+   1,
+   4
+  ],
+  "port": "rst_n",
+  "active": 0
+ },
+ "inputs": {
+  "rst_n": 1,
+  "addr": 7,
+  "wr_en": 1,
+  "wdata": 8,
+  "rd_first": 1,
+  "rd_byte_done": 1,
+  "integrity_OK": 1,
+  "txn_abort": 1,
+  "sup_state": 2,
+  "pgood": 1,
+  "latch_state": 1,
+  "en_switch": 1,
+  "en_switch_rise": 1,
+  "cp_state": 1,
+  "otp_state": 1,
+  "uvlo_state": 1,
+  "strike_level": 2,
+  "duty_count": 8,
+  "prev_period": 8,
+  "fault_count_run": 5,
+  "fault_count_ss": 6,
+  "fault_reg": 5,
+  "fault_time": 24,
+  "timestamp_ms": 24
+ },
+ "outputs": {
+  "rdata": 8,
+  "spi_enable": 1,
+  "trip_run": 6,
+  "trip_ss": 6,
+  "max_strikes": 2,
+  "max_on_limit": 7,
+  "hiccup_base": 20,
+  "cycles_per_step": 7,
+  "clean_run_target": 19,
+  "fault_reg_read_done": 1
+ },
+ "parameters": {
+  "PMIC_ID": 181,
+  "VERSION_ID": 1,
+  "DISABLE_KEY_ID": 209,
+  "WRITE_ACCESS_KEY_ID": 167,
+  "ARM_TIMEOUT_W": 16
+ },
+ "parameters_unread": []
+}

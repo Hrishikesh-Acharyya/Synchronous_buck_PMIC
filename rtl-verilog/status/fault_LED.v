@@ -9,9 +9,17 @@
 #
 #                   Indicator map:
 #                     Green_LED  solid while the converter is running unfaulted
+#                                Note: running means S_SS or S_RUN (ss_active or
+#                                run_active), with no OTP, UVLO, latch_state or
+#                                latch_assert.
 #                     pgood_LED  follows the power-good comparator
 #                     Red_LED1   solid on a latched trip, blinking while strikes
 #                                are outstanding
+#                                Note: the blink timebase is free-running from
+#                                reset and starts low; the blink on Red_LED1 rises
+#                                on the (LED_BLINK_HALF_CLKS+1)-th clock edge that
+#                                samples rst_n high, then toggles every
+#                                LED_BLINK_HALF_CLKS clocks.
 #                     Red_LED2   over-temperature
 #                     Red_LED3   input undervoltage
 #

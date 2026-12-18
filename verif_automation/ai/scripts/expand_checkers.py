@@ -195,15 +195,16 @@ def seed_out(agent, sva):
         shutil.copy2(REPO / sva, agent / "out" / "sva" / sva.name)
 
 
-def agent_command(model, effort, settings):
+def agent_command(model, effort, settings, task=None):
 
     """
     Purpose: The agent command for one request: the same as the other AI
              steps (triage_mutants.command, whose environment variable
-             names the command), with this task's schema, the tools to
-             write into out/ and this run's own settings file.
+             names the command), with the task's schema (this task's, or
+             the task folder given - shadow_model.py uses it too), the
+             tools to write into out/ and this run's own settings file.
     """
-    cmd = T.command(model, TASK, effort)
+    cmd = T.command(model, task or TASK, effort)
     cmd[cmd.index("--tools") + 1] = "Read,Grep,Glob,Write,Edit"
     cmd[cmd.index("--settings") + 1] = str(settings)
     return cmd

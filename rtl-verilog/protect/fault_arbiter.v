@@ -51,6 +51,13 @@ module fault_arbiter (
 	//                        and the faulted count that trips window_trip
 	localparam signed [31:0] pmic_types_pkg_WINDOW_RUN = 16;
 	// WINDOW_RUN: trailing switching cycles examined while in S_RUN
+	//             A window entered from idle (neither state active) starts
+	//             on the cleared cp_delay, so a pwm_rise within BLANK_CLKS
+	//             clocks of the entry takes an unfaulted sample whatever
+	//             cp_sync was. The supervisor enters S_RUN only from S_SS on
+	//             the same edge, so cp_delay is not cleared there and the first
+	//             S_RUN sample reads the live comparator; only S_SS entry from
+	//             S_OFF or S_HICCUP sees this, and loses at most one sample.
 	parameter signed [31:0] WINDOW_RUN = pmic_types_pkg_WINDOW_RUN;
 	// WINDOW_SS / TRIP_SS: the same for S_SS, more tolerant
 	localparam signed [31:0] pmic_types_pkg_WINDOW_SS = 32;

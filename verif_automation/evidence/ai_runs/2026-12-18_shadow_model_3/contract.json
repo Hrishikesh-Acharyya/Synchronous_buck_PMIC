@@ -1,0 +1,36 @@
+{
+  "unit": "reset_sync",
+  "kind": "module",
+  "file": "rtl-systemverilog/clk_rst/reset_sync.sv",
+  "description": "Two-flop synchronizer for the supervisor clock domain.\nReset asserts asynchronously the instant rst_n_enter\nfalls, and releases synchronously two clocks after\nrst_n_enter rises, so every flop clocked by clk comes\nout of reset on the same edge.",
+  "global_variables": "None",
+  "parameters": [],
+  "ports": [
+    {
+      "name": "clk",
+      "direction": "input",
+      "type": "wire logic",
+      "description": ""
+    },
+    {
+      "name": "rst_n_enter",
+      "direction": "input",
+      "type": "wire logic",
+      "description": ""
+    },
+    {
+      "name": "rst_n_exit",
+      "direction": "output",
+      "type": "logic",
+      "description": ""
+    }
+  ],
+  "gaps": [
+    "port rst_n_enter: no description",
+    "port rst_n_exit: no description"
+  ],
+  "extracted": {
+    "date": "2026-12-18",
+    "commit": "347e487"
+  }
+}

@@ -27,6 +27,87 @@
 #                   shared data line it also gave the master eight clocks to release
 #                   the line before the slave drove it; with separate MOSI and MISO
 #                   it is simply the dummy byte a host clocks before read data.
+#
+#                   ---- Frame detail (added; every byte MSB first) ----
+#                   Command byte: bit 7 = R/W (1 = read, 0 = write), bits 6:0 = start
+#                   address; no other field. The address steps by one per data byte in
+#                   both directions and wraps 0x7F -> 0x00. No length field: CS ends a frame.
+#                   Write: [cmd] [data 0] ... [data N-1] [CRC]; data k goes to addr + k.
+#                   CRC byte = CRC-8 over the cmd and data bytes: polynomial 0x07, init
+#                   0x00, MSB first, no reflection, no final XOR. The slave runs the same
+#                   CRC over every bit from CS falling, CRC byte included, and needs 0.
+#                   Read: [cmd] [turnaround] [data from addr] [addr + 1] ... for as long
+#                   as the host clocks; no CRC, no length rule. Turnaround MOSI is ignored.
+#
+#                   ---- Timing (added), in clk cycles of this module ----
+#                   No synchroniser inside: in pmic_top each pin passes a 2-flop
+#                   input_sync and an SPI_FILTER_CLKS (8) input_debounce, so a pin edge
+#                   reaches sck / cs_n / sdio_in about 10 clks later, equally on all three.
+#                   Here a port edge is detected at the first clk edge that sees the new
+#                   level (compared with the one-clk delayed copy sck_d / cs_n_d). Every
+#                   registered output (addr, wr_en, wdata, sdio_out, sdio_oe,
+#                   integrity_ok, txn_abort) changes AT that clk edge; rd_first and
+#                   rd_byte_done are combinational, high only in the clk cycle that ends
+#                   at it. MOSI is sdio_in sampled at a detected SCK rise; MISO changes
+#                   only at a detected SCK fall.
+#                   Command: at its 8th rise addr <= cmd[6:0]; rw <= cmd[7].
+#                   wr_en: data byte k is held until the NEXT byte (data k+1 or the CRC)
+#                   completes. At that byte's 8th rise wr_en goes high for one clk with
+#                   wdata = data k and addr = start + k; addr increments on the next clk.
+#                   So N data bytes give N wr_en pulses, the CRC byte none, all of them
+#                   BEFORE CS rises and before the frame is judged: the consumer must
+#                   stage them until integrity_ok / txn_abort. wdata and addr hold their
+#                   last value between frames (reset 0x00); cs_fall does not clear addr.
+#                   Read: rd_first is high for one clk at the 7th SCK fall of the
+#                   turnaround byte, where sdio_out <= rdata[7] (byte at addr) is first
+#                   loaded. At every SCK fall in S_READ with no bits yet in the byte
+#                   (including the fall after the turnaround's 8th rise) the shifter
+#                   reloads from rdata and sdio_out <= rdata[7]; at the next seven falls
+#                   it shifts out bits 6..0. At each data byte's 8th rise rd_byte_done is
+#                   high (addr = that byte) and addr increments, so the next byte is
+#                   loaded from rdata for addr + 1 at the following fall.
+#                   sdio_oe: 1 from the clk edge that detects the turnaround's 8th rise
+#                   (entry to S_READ) until the edge that detects CS rising or that
+#                   enters S_DEAD; 0 at all other times, including the whole cmd and
+#                   turnaround bytes and every write. sdio_out is only meaningful while
+#                   sdio_oe = 1: it is not cleared when a read ends.
+#                   End of frame, at the clk edge that detects CS rising: one-clk pulse
+#                   on integrity_ok OR txn_abort, only when rw = 0 (a write, or a cmd
+#                   byte that never completed - rw is cleared at CS falling). integrity_ok
+#                   needs ALL of: not S_DEAD, bit count 0 (no partial byte), at least 3
+#                   whole bytes (cmd + data + CRC; the count saturates at 15), CRC
+#                   remainder 0. Otherwise txn_abort. A read (cmd bit 7 = 1, completed)
+#                   gives neither pulse, even if it stopped mid-byte or timed out.
+#                   CS rising mid-byte: the partial byte is dropped, a write gets
+#                   txn_abort, state returns to S_IDLE, sdio_oe falls. CS falling starts
+#                   a new frame from any state (bit/byte count, CRC, rw and held byte
+#                   cleared).
+#                   SCK idle timeout: idle_counter is held at 0 while cs_n is high and
+#                   on every detected SCK edge, else counts each clk. When it equals
+#                   SCK_IDLE_TIMEOUT_CLKS (100000 = 2 ms at 50 MHz) a one-clk
+#                   sck_timeout fires (about N + 1 clks after the last SCK edge) and the
+#                   next clk enters S_DEAD unless idle. S_DEAD releases no held byte,
+#                   drops sdio_oe, stops addr and rd_byte_done, and lasts until CS rises;
+#                   a timed-out write then gets txn_abort whatever its length and CRC.
+#                   Timeout boundary (added), N = SCK_IDLE_TIMEOUT_CLKS. Let L be the clk edge
+#                   that detects an SCK edge (idle_counter <= 0); after edge L + k it holds k.
+#                   At L + N + 1 it reads N. An SCK edge detected at that same clk edge wins:
+#                   the counter restarts, sck_timeout stays 0 and the frame goes on. So SCK may
+#                   be silent for exactly N clks (no SCK edge detected at L + 1 .. L + N) with
+#                   no effect. Otherwise sck_timeout is high in the clk ending at L + N + 2,
+#                   the edge that enters S_DEAD. An SCK edge detected at L + N + 2 (silent
+#                   N + 1 clks) does not undo the timeout, but what that edge does is still
+#                   decided from the OLD state: a fall in S_READ still loads or shifts sdio_out
+#                   while sdio_oe drops to 0 on the same edge, so that bit is never driven; the
+#                   turnaround's 7th fall still loads the shifter and pulses rd_first; a byte-
+#                   completing rise in S_WRITE still releases the held byte (wr_en with wdata,
+#                   addr + 1 on the next clk, already in S_DEAD), in S_READ still pulses
+#                   rd_byte_done and steps addr, in S_CMD still captures rw and addr (a read
+#                   command completing there then gives neither pulse at CS rising). Bit and
+#                   byte count, CRC and rx_shift update as on any edge; idle_counter restarts
+#                   at 0. A write is still poisoned and ends in txn_abort at CS rising. CS
+#                   rising detected at L + N + 2 instead beats the timeout: the state goes to
+#                   S_IDLE, never S_DEAD, and the frame is judged as if no timeout had fired.
 
 # Global variables: None
 
@@ -56,15 +137,25 @@ module spi_slave
     //           MISO = sdio_out only then and holds it low at every other time.
     //           The sdio_ names are kept from the original 3-wire bus.
     output logic            sdio_out,
+    // sdio_oe: 1 exactly from entry to S_READ until CS rises or S_DEAD;
+    //          0 otherwise (header Timing notes)
     output logic            sdio_oe,
 
     // ---------------- reg_file side ----------------
+    // addr: register address. cmd[6:0] at the cmd byte's 8th SCK rise, then
+    //       +1 the clk after each wr_en and at each read byte's 8th rise;
+    //       wraps 0x7F -> 0x00; held between frames
     output logic [6:0]      addr,
     // wr_en: one pulse per DATA byte. Never pulses for the command byte or the CRC
     //        byte - see BLOCK 5.
     output logic            wr_en,
+    // wdata: the released data byte; valid while wr_en is high, held after
     output logic [7:0]      wdata,
+    // rdata: reg_file's byte at addr; loaded into the shifter at SCK falls
+    //        in S_TURN (7th) and S_READ (byte boundary)
     input  wire logic [7:0] rdata,
+    // rd_first: combinational, high for one clk at the turnaround byte's 7th
+    //           SCK fall, the clk the first read byte is loaded from rdata
     output logic            rd_first,
     // rd_byte_done: one-clock pulse when a READ data byte has been fully clocked out,
     //               on its eighth rising SCK edge, while addr still names that byte

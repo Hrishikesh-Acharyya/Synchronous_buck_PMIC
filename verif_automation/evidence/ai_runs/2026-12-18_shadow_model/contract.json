@@ -1,0 +1,55 @@
+{
+  "unit": "timestamp",
+  "kind": "module",
+  "file": "rtl-systemverilog/status/timestamp.sv",
+  "description": "Free-running millisecond counter. Sole purpose is to supply a\ntimestamp to the fault log, so an entry records WHEN a cause\noccurred and not merely that it did.\n\nCounts milliseconds rather than switching cycles, which was the\nalternative. A switching-cycle count stops advancing in S_HICCUP\nand S_LATCHED, because the power stage is disabled and there are\nno cycle boundaries - precisely the states in which elapsed time\nis most worth knowing. It would also wrap in about 37 seconds at\n450 kHz over TIMESTAMP_W bits, against 4.66 hours here.\n\nThe counter free-runs in every supervisor state and wraps\nnaturally; it is cleared only by rst_n. A host reading a\ntimestamp older than one wrap period cannot distinguish it from a\nrecent one, which is a documented limitation rather than a bug -\nthe fault log is read during a debug session, not weeks later.\n\nTelemetry only. Drives no control path; removing this module\nleaves the converter functionally identical.",
+  "global_variables": "None",
+  "parameters": [
+    {
+      "name": "PRESCALE_VAL",
+      "kind": "parameter",
+      "type": "int",
+      "default": "pmic_types_pkg::PRESCALE_VAL",
+      "description": "PRESCALE_VAL: clocks per timestamp tick. Defaults to the package value,\nwhich divides CLK_HZ down to PRESCALAR_HZ. Overridden far\nbelow it in simulation: at the default one tick costs a\nmillisecond of simulated time and a counter wrap costs\n4.66 hours, so neither is reachable in a testbench.\n\nThe package is referenced explicitly rather than wildcard-\nimported: an import would put these same three names in\nscope and every parameter below would shadow one."
+    },
+    {
+      "name": "TIMESTAMP_W",
+      "kind": "parameter",
+      "type": "int",
+      "default": "pmic_types_pkg::TIMESTAMP_W",
+      "description": "TIMESTAMP_W: width of the millisecond counter. Also overridden down, so\nthe natural wrap at 2**TIMESTAMP_W can be reached."
+    },
+    {
+      "name": "PRESCALAR_W",
+      "kind": "parameter",
+      "type": "int",
+      "default": "$clog2(PRESCALE_VAL + 1)",
+      "description": "PRESCALAR_W: derived from PRESCALE_VAL rather than taken independently,\nso an override cannot leave the two disagreeing."
+    }
+  ],
+  "ports": [
+    {
+      "name": "clk",
+      "direction": "input",
+      "type": "wire logic",
+      "description": ""
+    },
+    {
+      "name": "rst_n",
+      "direction": "input",
+      "type": "wire logic",
+      "description": ""
+    },
+    {
+      "name": "timestamp_ms",
+      "direction": "output",
+      "type": "logic [TIMESTAMP_W-1:0]",
+      "description": "timestamp_ms: the free-running millisecond counter"
+    }
+  ],
+  "gaps": [],
+  "extracted": {
+    "date": "2026-12-18",
+    "commit": "347e487"
+  }
+}

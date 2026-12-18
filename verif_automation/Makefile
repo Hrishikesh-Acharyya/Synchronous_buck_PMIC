@@ -11,7 +11,7 @@
 # Global variables: PYTHON, SV_LINT, CONTRACT, MUTATION, EVIDENCE, RULES, FILES,
 #                   MODULE, OPERATORS, SAMPLE, SEED, JOBS, IDS, SIM_ARGS,
 #                   TRIAGE, AUDIT, CHUNK, MODEL, EFFORT, RESUME, DRY, COUNT,
-#                   RECORD, AS, WHY - see below
+#                   RECORD, AS, WHY, SEEDS, CYCLES - see below
 
 # PYTHON: the interpreter for the tools (standard library only)
 PYTHON   ?= python3
@@ -84,6 +84,13 @@ RUN       ?=
 APPROVE_EDITS ?=
 # FROM: for make close_load - a closure run's folder in evidence/ai_runs/
 FROM      ?=
+# SEEDS / CYCLES: for the shadow-model steps - the differential harness's
+#           seeds and clocks per seed (default: the unit's stimulus profile,
+#           tools/shadow/profiles/<unit>.json, else 4 seeds x 2000 clocks)
+SEEDS     ?=
+CYCLES    ?=
+# SHADOW_SIZE: the harness size as script options
+SHADOW_SIZE = $(if $(SEEDS),--seeds $(SEEDS)) $(if $(CYCLES),--cycles $(CYCLES))
 # CLOSE_ARGS: the gap-closure settings as script options
 CLOSE_ARGS = --modules $(MODULE) $(if $(RUN),--run $(RUN)) $(NO_RECORD)
 # NO_RECORD: the option that leaves a run out of the records
@@ -107,7 +114,8 @@ WRITE_ARGS = $(if $(MODULE),--modules $(MODULE)) $(if $(COUNT),--count $(COUNT))
 .PHONY: help lint lint_report lint_evidence contract mutants mutants_check ai_check ai_mutants triage judge \
         mutate decide drop status setup_check check_scripts \
         close_gaps close_load close_recheck close_mutate close_show close_promote \
-        expand expand_load expand_recheck expand_show expand_promote
+        expand expand_load expand_recheck expand_show expand_promote \
+        shadow shadow_load shadow_recheck shadow_show
 
 help:  ## list the commands
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z_]+:.*## / {printf "  %-21s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -265,6 +273,39 @@ expand_recheck:  ## run the gate again on a scratch run, no AI - after a hand ed
 expand_promote:  ## copy the expanded checker into sva/ after you have read it (MODULE=, RUN=, APPROVE_EDITS=1)
 	@test -n "$(MODULE)" || { echo "MODULE=<module> is required"; exit 1; }
 	@$(PYTHON) ai/scripts/expand_checkers.py promote $(CLOSE_ARGS) $(if $(APPROVE_EDITS),--approve-edits)
+
+# Shadow model - the AI step that writes an independent model of a module
+#   from its extracted contract alone (make contract, at HEAD) and runs it
+#   beside the real RTL in the differential harness (tools/shadow). One
+#   module at a time (MODULE= is required). The agent works in a scratch
+#   folder (build/shadow_model/), never sees the RTL, the checker or the
+#   testbench, and changes nothing in the repository; the rules are
+#   ai/tasks/shadow_model/RULES.md. In order:
+#     make contract        the contracts, at HEAD - the step refuses an older one
+#     make shadow          the agent writes the model; a gate checks it; the
+#                          harness compares it with the RTL; the agent fixes
+#                          or explains every divergence (SEEDS=, CYCLES=)
+#     make shadow_load     FROM=<evidence/ai_runs folder>: a kept run back into
+#                          scratch, checked at once - no AI
+#     make shadow_recheck  the gate and the harness again, no AI, after you
+#                          edit the scratch model
+#     make shadow_show     read the summary, the model and the divergences
+#   Every run is logged to evidence/ai_runs/ (RECORD=0 leaves it out).
+shadow:  ## AI writes a module's shadow model from its contract; the harness compares it with the RTL, in scratch (MODULE=, SEEDS=, CYCLES=, MODEL=, EFFORT=, DRY=1)
+	@test -n "$(MODULE)" || { echo "MODULE=<module> is required"; exit 1; }
+	@$(PYTHON) ai/scripts/shadow_model.py run --modules $(MODULE) $(SHADOW_SIZE) $(AGENT_ARGS) $(if $(DRY),--dry-run) $(NO_RECORD)
+
+shadow_show:  ## read the scratch run: clause table, divergence classes and verdicts, the model (MODULE=, RUN=)
+	@test -n "$(MODULE)" || { echo "MODULE=<module> is required"; exit 1; }
+	@$(PYTHON) ai/scripts/shadow_model.py show $(CLOSE_ARGS)
+
+shadow_load:  ## rebuild a scratch run from a kept run in evidence/ai_runs/ and check it, no AI (MODULE=, FROM=<folder>, SEEDS=, CYCLES=)
+	@test -n "$(MODULE)" -a -n "$(FROM)" || { echo "MODULE=<module> FROM=<evidence/ai_runs folder> are required"; exit 1; }
+	@$(PYTHON) ai/scripts/shadow_model.py load --modules $(MODULE) --from $(FROM) $(SHADOW_SIZE) $(NO_RECORD)
+
+shadow_recheck:  ## run the gate and the harness again on a scratch run, no AI - after a hand edit of its model (MODULE=, RUN=, SEEDS=, CYCLES=)
+	@test -n "$(MODULE)" || { echo "MODULE=<module> is required"; exit 1; }
+	@$(PYTHON) ai/scripts/shadow_model.py recheck $(CLOSE_ARGS) $(SHADOW_SIZE)
 
 # status: each module's record in a few lines - the score, and the survivors
 #         still to be decided or closed

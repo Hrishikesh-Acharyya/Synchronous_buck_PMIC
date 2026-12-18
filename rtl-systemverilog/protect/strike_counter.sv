@@ -10,6 +10,16 @@
 #                    sustained fault-free period in S_RUN clears the count,
 #                    so unrelated transients separated in time cannot
 #                    accumulate into a permanent shutdown.
+#                    The clean run counts pwm_sync falling edges from the
+#                    first clock of a fault-free stretch in S_RUN (run_active
+#                    high, window_trip low), so the partial first cycle counts
+#                    (intended); the strikes clear once it equals clean_run_target.
+#                    clean_run_target changes only in S_OFF (reg_file), where
+#                    run_active is low and the count is held at 0, so the
+#                    equality compare can never be passed over.
+#                    latch_assert is set-only: once high it stays high until
+#                    rst_n. rst_n_pin is wired to the latch's manual drain
+#                    button, so the SCR and latch_assert always clear together.
 
 # Global variables: None
 
@@ -172,6 +182,8 @@ always_ff @(posedge clk or negedge rst_n) begin
   // only rst_n is in the sensitivity list, so run_active and pgood_comp
   // cannot share that branch without making synthesis infer them as
   // asynchronous resets too.
+  // Note: in this module the conditions are run_active and window_trip;
+  // there is no pgood_comp input here.
 
   else if (!run_active || window_trip) begin  
 
