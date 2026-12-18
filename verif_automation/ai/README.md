@@ -243,6 +243,78 @@ make shadow_recheck MODULE=pgood_gen           the gate and the harness again, n
 The harness drives one clock, so a unit with none, or with several, is
 refused until its profile names the clock.
 
+### Trace-mined checkers
+
+`make mine` (`../tools/trace_mining/`, no AI) records every signal of a
+module at every clock of its passing runs - its own testbench and the shadow
+harness's random stimulus - and lists the rules from a fixed set of templates
+that no sampled clock broke: candidate invariants. A candidate is not a fact:
+a rule a weak stimulus never broke can be a coincidence. `tasks/mine_traces/`
+(rules in `tasks/mine_traces/RULES.md`) gives the agent the candidates, the
+module's contract as `make contract` extracts it, its checker and the shared
+helpers, its testbench, and a read-only copy of its RTL file - the
+specification, read to understand the module and never to be corrected. The
+agent gives every candidate one verdict, with the reason:
+
+- `intended` - the module promises it and no existing assertion checks it:
+  the agent writes the property (or, when the checker cannot see a signal
+  it names, reports that it needs a `dut_` port);
+- `already_checked` - existing assertions, named, would fail if it broke;
+- `coincidence` - not promised; it held because the stimulus never did
+  something legal. Listed in the summary as a test-weakness note;
+- `looks_wrong` - the contract or the comments say otherwise, so the traces
+  may show a fault. Listed as a bug candidate for human review.
+
+Neither of the last two is acted on. The agent has the read tools only and
+writes no file: the script renders each property as a PAC group in the house
+form, with a one-line `// mined:` note giving its template and support, in a
+section of its own below every existing line of a scratch copy of the
+checker, opened by a `Section: TRACE-MINED CHECKERS` banner. The gate is
+deterministic:
+
+1. the repository did not change during the run;
+2. every candidate is judged once, with a reason; cited labels exist; only an
+   intended candidate the checker can express carries a property - a failed
+   answer is asked for again, once;
+3. per property: its labels are new; the property and cover are single
+   expressions in the checker's own names, with no escape construct; one
+   that spans two edges reads `$past(rst_n)`; with whitespace, parentheses
+   and that guard ignored, it is no existing property's body and no other
+   kept one's;
+4. `make lint` accepts the checker;
+5. the module's testbench passes on the real RTL with verdict PASS;
+6. every kept cover is hit, no cover hit before drops to zero, and the
+   assertions armed rise by exactly the number kept.
+
+A property that fails steps 3 to 6 is dropped and listed with the reason; the
+rest are kept, and steps 4 to 6 run again until none is dropped. With
+`MUTANTS=1` the module's surviving mutants (its mutation record) are then run
+against the new checker, and each kill is recorded with every assertion that
+failed, so a kill that only a kept property makes can be told from one the
+checker already made.
+
+| Step | Command | Who does it |
+|---|---|---|
+| 1. extract the contracts at HEAD | `make contract` | the tools, no AI |
+| 2. mine the candidates | `make mine MODULE=<m>` | the tools, no AI |
+| 3. judge them and write the properties | `make mine_traces MODULE=<m>` | the agent; the gate above decides |
+| 4. read the result | `make mine_traces_show MODULE=<m>` | the designer |
+| 5. copy into `sva/` | `make mine_traces_promote MODULE=<m>` | the designer |
+
+`make mine_traces_recheck` runs the gate again on the kept answer, with no
+AI. The step refuses a contract not extracted at HEAD, and candidates mined
+before the module's RTL file or checker last changed. Every run is kept in
+`evidence/ai_runs/` with a row in its ledger.
+
+```
+make contract                                   the contracts, at HEAD
+make mine MODULE=pgood_gen                      the candidates, in build/trace_mining/pgood_gen/
+make mine_traces MODULE=pgood_gen DRY=1         write the prompt, the command and the settings, call nothing
+make mine_traces MODULE=pgood_gen MUTANTS=1     the verdicts and properties; the gate decides; the survivors rerun
+make mine_traces_show MODULE=pgood_gen          the verdict table, the notes, the new section
+make mine_traces_promote MODULE=pgood_gen       copy into sva/
+```
+
 Every step is run a module at a time (`MODULE=`) and added to that module's
 record, `evidence/mutation/<module>.json` and `.md` - the mutants the agent
 wrote and the proposals the gate rejected, each mutant's outcome in every
@@ -476,6 +548,8 @@ mistake, `MODEL=opus` is the careful choice.
 | `scripts/settings_readonly.json` | the permission settings for a read-only task |
 | `tasks/shadow_model/` | the instructions, rules and answer schema for writing a shadow model |
 | `scripts/shadow_model.py` | the shadow-model runner: asks for the model, gates it, runs the differential harness (`../tools/shadow/`), asks again with the divergences, writes the run record |
+| `tasks/mine_traces/` | the instructions, rules and answer schema for judging trace-mined candidates |
+| `scripts/mine_traces.py` | the trace-mining judge: asks for a verdict on every candidate, renders and gates the intended properties, reruns the surviving mutants, writes the run record |
 
 A run's record is written to `build/ai_runs/<date>_<time>_<task>/`. Every
 real run is also kept as evidence: its record is copied to
@@ -508,4 +582,3 @@ written into the run record.
 |---|---|---|
 | `kill_mutants` | write the property or test that kills a surviving mutant | the mutant is killed and the real RTL still passes |
 | `close_coverage` | read the coverage holes and write tests or constraints to reach them | the bins are hit, and no existing test breaks |
-| `mine_traces` | judge candidate invariants from `verif_automation/tools/trace_mining` | accepted ones become properties that pass |
