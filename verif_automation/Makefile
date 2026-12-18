@@ -11,7 +11,7 @@
 # Global variables: PYTHON, SV_LINT, CONTRACT, MUTATION, EVIDENCE, RULES, FILES,
 #                   MODULE, OPERATORS, SAMPLE, SEED, JOBS, IDS, SIM_ARGS,
 #                   TRIAGE, AUDIT, CHUNK, MODEL, EFFORT, RESUME, DRY, COUNT,
-#                   RECORD, AS, WHY, SEEDS, CYCLES, SHADOW, MINE_OPTS - see below
+#                   RECORD, AS, WHY, SEEDS, CYCLES, SHADOW, MINE_OPTS, MUTANTS - see below
 
 # PYTHON: the interpreter for the tools (standard library only)
 PYTHON   ?= python3
@@ -97,6 +97,10 @@ SHADOW_SIZE = $(if $(SEEDS),--seeds $(SEEDS)) $(if $(CYCLES),--cycles $(CYCLES))
 #           MINE_OPTS="--min-support 20 --max-delay 16" (tools/trace_mining/README.md)
 SHADOW    ?= 1
 MINE_OPTS ?=
+# MUTANTS: for make mine_traces - MUTANTS=1 also runs the module's surviving
+#           mutants (its mutation record) against the checker with the kept
+#           properties, and records which they kill
+MUTANTS   ?=
 # CLOSE_ARGS: the gap-closure settings as script options
 CLOSE_ARGS = --modules $(MODULE) $(if $(RUN),--run $(RUN)) $(NO_RECORD)
 # NO_RECORD: the option that leaves a run out of the records
@@ -122,7 +126,7 @@ WRITE_ARGS = $(if $(MODULE),--modules $(MODULE)) $(if $(COUNT),--count $(COUNT))
         close_gaps close_load close_recheck close_mutate close_show close_promote \
         expand expand_load expand_recheck expand_show expand_promote \
         shadow shadow_load shadow_recheck shadow_show \
-        mine mine_again
+        mine mine_again mine_traces mine_traces_recheck mine_traces_show mine_traces_promote
 
 help:  ## list the commands
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z_]+:.*## / {printf "  %-21s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -330,6 +334,42 @@ mine:  ## capture a module's passing runs as VCD and mine candidate invariants, 
 mine_again:  ## mine the traces already captured again, no AI - other thresholds (MODULE=, MINE_OPTS=)
 	@test -n "$(MODULE)" || { echo "MODULE=<module> is required"; exit 1; }
 	@$(PYTHON) tools/trace_mining/mine.py --module $(MODULE) $(MINE_OPTS)
+
+# Trace-mined checkers - the AI step that judges a module's mined candidates
+#   (make mine) against its contract, checker, testbench and RTL: each one is
+#   intended, already_checked, coincidence or looks_wrong, and an intended one
+#   gets a property. The agent reads only and changes nothing; the script
+#   renders the properties into a scratch copy of the checker
+#   (build/mine_traces/), in a section of their own, and keeps those that
+#   pass lint, the module's testbench on the real RTL and the cover checks.
+#   Coincidences are reported as test weaknesses and looks_wrong as bug
+#   candidates; neither is acted on. The rules are
+#   ai/tasks/mine_traces/RULES.md. In order:
+#     make contract              the contracts, at HEAD - the step refuses an older one
+#     make mine                  the candidates
+#     make mine_traces           the agent judges them; the gate checks each
+#                                property (MUTANTS=1: and runs the surviving
+#                                mutants against the result)
+#     make mine_traces_recheck   the gate again on the kept answer, no AI
+#     make mine_traces_show      read the verdicts and the new section
+#     make mine_traces_promote   copy the result into sva/ - the designer's call
+#   Every run is logged to evidence/ai_runs/ (RECORD=0 leaves it out).
+mine_traces:  ## AI judges a module's mined candidates and writes the intended ones as properties, gated in scratch (MODULE=, MODEL=, EFFORT=, MUTANTS=1, DRY=1)
+	@test -n "$(MODULE)" || { echo "MODULE=<module> is required"; exit 1; }
+	@$(PYTHON) ai/scripts/mine_traces.py run --modules $(MODULE) $(AGENT_ARGS) $(if $(MUTANTS),--mutants) \
+	    $(if $(DRY),--dry-run) $(NO_RECORD)
+
+mine_traces_recheck:  ## run the gate again on a scratch run's kept answer, no AI (MODULE=, RUN=, MUTANTS=1)
+	@test -n "$(MODULE)" || { echo "MODULE=<module> is required"; exit 1; }
+	@$(PYTHON) ai/scripts/mine_traces.py recheck --modules $(MODULE) $(if $(RUN),--run $(RUN)) $(if $(MUTANTS),--mutants)
+
+mine_traces_show:  ## read the scratch run: the verdicts, the kept and refused properties, the new section (MODULE=, RUN=)
+	@test -n "$(MODULE)" || { echo "MODULE=<module> is required"; exit 1; }
+	@$(PYTHON) ai/scripts/mine_traces.py show --modules $(MODULE) $(if $(RUN),--run $(RUN))
+
+mine_traces_promote:  ## copy the checker with the kept properties into sva/ after you have read it (MODULE=, RUN=)
+	@test -n "$(MODULE)" || { echo "MODULE=<module> is required"; exit 1; }
+	@$(PYTHON) ai/scripts/mine_traces.py promote --modules $(MODULE) $(if $(RUN),--run $(RUN))
 
 # status: each module's record in a few lines - the score, and the survivors
 #         still to be decided or closed
