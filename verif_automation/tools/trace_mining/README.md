@@ -1,9 +1,10 @@
 # tools/trace_mining
 
 Trace mining: it reads the waveforms of a module's passing runs and lists
-**candidate invariants** - rules that no sampled clock of any run broke. No
-AI is involved here: the same traces and thresholds give the same list every
-time. Judging the list is someone else's job - the designer's, or the
+**candidate invariants** - rules that no sampled clock of any run broke - and
+**anomalies** - rules that held on a large support but broke a few times,
+each break kept with a window of the signals around it. No AI is involved
+here: the same traces and thresholds give the same lists every time. Judging the list is someone else's job - the designer's, or the
 `mine_traces` AI task (`ai/tasks/mine_traces/`, `make mine_traces`), whose
 accepted rules become properties only after a deterministic gate.
 
@@ -13,11 +14,19 @@ happened never to change while a counter sat at 3, a gap between two pulses
 that the testbench always made the same length. The miner cannot tell the
 two apart; it only says how often each rule was put to the test.
 
+An anomaly is the other side of the same idea. A shape that "should not
+change" - a signal that is quiet but for one pulse, a counter that steps by
+one but once by two, a value that moved with no input moving, a state
+transition seen once in a hundred thousand clocks - is where a legal corner
+case, a property nobody checks, or a fault shows. The miner cannot tell
+which; it shows the break.
+
 | File | What it is |
 |---|---|
 | `vcd.py` | a small streaming reader for the VCD files Verilator writes: the scope tree, and every variable's value at each rising clock edge as an assertion samples it |
-| `capture.py` | runs the module's passing simulations with a VCD dumped and writes `traces.json`, the manifest the miner reads |
-| `mine.py` | the miner: the templates over every trace, the pruning, the drafted properties; writes `candidates.json` and `candidates.md` |
+| `capture.py` | runs the module's passing simulations with a VCD dumped, in rounds until the traces saturate, and writes `traces.json` (the manifest the miner reads), `quality.json` and `quality.md` |
+| `quality.py` | the trace-quality measure: what each signal and state register reached, which features each round added, what the traces cannot speak about |
+| `mine.py` | the miner: the templates over every trace, the near-rules and their breaks, the pruning, the drafted properties; writes `candidates.json` and `candidates.md` |
 
 ## Where the traces come from
 
@@ -39,6 +48,42 @@ harness with every seed run. A module with a cocotb testbench (`reg_file`,
 The traces may be built with different parameter values - the harness's
 profile often cuts a count shorter than the testbench does. The miner keeps
 every trace's own values, and a rule must hold in each.
+
+## How long the traces are: saturation
+
+A rule mined from too little stimulus is a coincidence. So `capture.py`
+runs in rounds: the testbench once (again each round, with a new seed, when
+its stimulus is random), then the shadow stimulus with the profile's own
+seeds and length, then fresh seeds with twice the clocks per seed each round
+(up to `max_seed_cycles`). After each round it counts the **features** the
+traces reached: every value of each signal of up to 4 bits and of each state
+register, the smallest and largest value of a wider one, every rise and fall
+of each bit, every step of each register, every pair of values of two 1-bit
+signals, every value of a register beside every value of a 1-bit signal, and
+every rise and fall of a 1-bit signal at every value of a register. It stops
+when `patience` rounds in a row add no feature, or at `rounds` shadow
+rounds, or at `max_clocks` in all, and records which and when.
+
+| Option (`CAPTURE_OPTS=` from make) | Default | Meaning |
+|---|---:|---|
+| `--rounds` | 8 | most shadow rounds |
+| `--patience` | 2 | rounds in a row with no new feature that stop it |
+| `--grow` | 2 | each round's clocks per seed, times the last round's |
+| `--max-seed-cycles` | 32000 | most clocks per seed |
+| `--max-clocks` | 600000 | most clocks in all |
+| `--no-saturate` | | one round of each, as before |
+
+`quality.md` then says, per module: the clocks per trace and in all, the
+resets in mid-run, every signal's values, changes and change rate per trace,
+every state register (found from an enum type, a name like `state`, or a
+small register of a few values) with the values and steps it reached and the
+declared states it never reached, each round's new features, and **what the
+traces cannot speak about**: signals that never toggled, bits stuck, states
+never reached, an input that never rose or fell while a register held a
+value it reached otherwise, inputs the shadow stimulus never moved, and
+what only the testbench reached. A rule that holds only because of such a
+gap is the coincidence the judge looks for; the gap is also where a shadow
+profile is too weak.
 
 ## What is sampled
 
@@ -69,15 +114,33 @@ asks of every property that spans two edges.
 | `implies` | `a |-> b` on the same clock | two literals on different signals |
 | `mutex` | `!(a && b)` | two 1-bit signals |
 | `next` | `$past(rst_n) && a |=> b` | two literals; b not an input |
-| `bounded_response` | `a |-> ##[1:N] b`, N the longest wait seen | two literals, each true on at most half the clocks; b not an input |
+| `bounded_response` | `a |-> ##[1:N] b`, N the longest wait seen (the loosest bound), drafted as a `$past` chain | two literals, each true on at most half the clocks; b not an input |
+| `not_before` | b never within N-1 clocks of a, N the shortest wait (the tightest), beside a bounded response of the same pair | the same |
+| `eventually` | every a met its b before the reset or the trace's end, some waits past `max_delay`; not drafted past 16 clocks | the same; b not an input's copy or edge |
 | `sticky` | `$past(rst_n) && a |=> a`: once true, true until reset | a literal |
+| `holds_until` | `$past(rst_n) && a && !b |=> a`: a ends only on the clock after b | a 1-bit signal that is not an input, or its negation, and a literal |
 | `changes_only_when` | `$past(rst_n) && !y |=> $stable(x)`: x changes only on the clock after y | a signal that is not an input, and a literal |
 | `changes_with` | `($past(rst_n) && $changed(x)) |-> y` | the same |
-| `counter_step` | every step of x is a hold, a +1 (wrapping) or a clear to 0 | a vector that is not an input |
+| `changes_need_input` | x changes only within D clocks of a change of some input, D the smallest that holds | a signal that is not an input |
+| `past` | `x == $past(y)`, `$rose(y)`, `$fell(y)` or `$changed(y)`: a registered copy or an edge detect | a signal that is not an input, and another of its width |
+| `pulse_width` | x is high at most N clocks at a time, or at least M (N, M up to `max_delay`) | a 1-bit signal that is not an input |
+| `min_gap` | x stays low at least M clocks between pulses | the same |
+| `onehot_group` | `$onehot0({a, b, c})`, or `$onehot` when one is always high | three or more 1-bit signals, pairwise mutex |
+| `encoding` | `v inside {...}`: the values a state register took, when they are not a run | a state register |
+| `counter_step` | every step of x is one of hold, +1, -1, clear to 0 - the set seen | a vector that is not an input |
+| `counter_bound` | from its largest value (a parameter, where one names it) the count only holds or clears: it saturates | a counting vector |
+| `transitions` | a state register moves only along the steps seen | a state register that is not a counter |
 
 A **literal** is a 1-bit signal, its negation, or `(v == S)` for a vector
 `v` that takes at most `max_state_values` values - a state, or a small
-count.
+count - or a **threshold** against a parameter, `(v < P - d)` for d 0 to 2
+or `(v >= P - d)` for d 1 and 2, for a vector that is not an input and whose
+largest value is the parameter `P` in every trace (a count's bound). So a
+rule that holds while a count is below its bound comes out in the
+parameter's terms (`(qualify_counter < PGOOD_DELAY_CYCLES - 1) |=> !PGOOD`),
+and the same rule on the count's fixed values - which holds only for the
+parameter values the traces were built with - is pruned as implied through
+it.
 
 A constant is written as a parameter or localparam name when it is one: when
 the traces were built with different parameter values and the constant
@@ -100,9 +163,54 @@ All are options of `mine.py` (`MINE_OPTS="--min-support 20"` from `make`):
 | `max_delay` | 8 | the longest wait of a bounded-response rule |
 | `max_causes` | 2 | causes listed for one stability rule, the rarest first |
 | `max_density` | 0.5 | a bounded-response literal true on more clocks than this share is too common to mean anything |
+| `near_max_breaks` | 3 | the most break episodes (runs of consecutive broken clocks) a near-rule may have; 0 turns anomalies off |
+| `near_max_rate` | 0.01 | the largest share of a near-rule's support its break episodes may be |
+| `near_min_support` | 50 | the least support a near-rule needs |
+| `window` | 8 | clocks shown before and after each break |
+| `reset_window` | 2 | a break this many clocks or fewer after a reset release is marked right after reset |
+| `max_anomalies` | 60 | the most anomalies listed, the most telling first |
+| `near_per_event` | 8 | the most anomalies listed for one event |
 
 Each candidate carries its support - over all traces, and per trace - so a
 rule that held on 12 clocks is not read like one that held on 8,000.
+
+## Anomalies
+
+Every template above is also tested as a **near-rule**: when its rule
+breaks on at most `near_max_breaks` episodes, at a rate below
+`near_max_rate`, with a support of at least `near_min_support`, it is kept
+as an anomaly instead of dropped. For a same-clock implication the
+antecedent must have held, and the consequent failed, often enough
+elsewhere that the breaks stand out. The shapes that matter most are the
+"should not change" ones, and they are listed first:
+
+- a signal quiet but for a few pulses or glitches (`constant`);
+- a change with no cause - a value that moved without the cause it has
+  everywhere else (`changes_only_when`, `changes_with`, `holds_until`), or
+  with no input moving for `max_delay` clocks before (`changes_need_input`);
+- a sticky signal that fell out of reset;
+- a counter step outside its usual set - a step of more than one, a load, a
+  rare -1 (`counter_step`), a step out of its bound (`counter_bound`);
+- a state step seen only once or twice (`transitions`: "never steps a ->
+  b");
+- a registered copy or edge detect that disagreed once (`past`);
+- a pulse longer, or a gap shorter, than all the rest;
+- then equalities, one-hot, mutexes, next-clock rules, implications and
+  bounded responses broken a few times.
+
+Every break is kept: its trace, clock, VCD time and how many clocks after
+the last reset release. Breaks of different near-rules within two clocks of
+each other are one **event**, and each event has a **window**: every
+signal of the module (or, past 16 signals, those involved, the state
+registers and the inputs), `window` clocks before to `window` clocks after,
+the break at `*0`, `R` on clocks in reset. A near-rule broken only within
+`reset_window` clocks of a reset release says so. A same-clock candidate
+also tested on the clocks inside reset (with no signal at x) says how many
+of them broke it.
+
+The drafted property of an anomaly is the rule as mined - the one the break
+fails. It is never a property to add as it stands: the judge reads the
+window and writes the property the break shows, if there is one.
 
 ## What is pruned
 
@@ -121,7 +229,17 @@ Not listed, and counted in the output by reason:
 - a next rule a |=> b when a -> b holds and b is sticky, or when it follows
   through a same-clock implication and another next rule;
 - a bounded rule that is already a same-clock or next rule;
-- a cause of a stability rule implied by a rarer cause already listed.
+- a cause of a stability rule implied by a rarer cause already listed;
+- a rule over an input and its registered copies and edge detects alone (a
+  `past` relation and the stimulus imply it), the relation itself kept;
+- a numeric rule on a count's fixed value implied through a threshold rule;
+- an implication whose consequent is weaker than that of another listed
+  implication with the same antecedent;
+- a holds-until rule that a listed changes-only-when rule already says;
+- a mutex inside a listed one-hot group;
+- a not-before rule with no bounded response beside it, a pulse's least
+  width or a gap's least length past `max_delay` (the stimulus's pace);
+- an anomaly past `max_anomalies`, or past `near_per_event` on its events.
 
 The pruning is simple on purpose: it removes what is plainly implied by
 another listed rule, not everything a solver would.
@@ -132,10 +250,22 @@ Each candidate carries its rule as a property body - what follows
 `@(posedge clk) disable iff (!rst_n)` - and a cover, drafted mechanically
 in the names the module's checker uses: the `.dut_x(x)` connections and
 `.*` of its bind in `sva/bind_sva.sv`, and the parameter map of that bind.
-A candidate over a signal the checker has no port for is listed as **not
-expressible**, with the names it lacks: it cannot become a property without
-a new `dut_` port, and adding ports to a checker is the designer's call,
-never this flow's.
+A signal the checker has no port for but which is a registered copy of one
+it has (`pwm_sync_d == $past(pwm_sync)`) is written as `$past` of that one,
+with a `$past(rst_n)` guard, in every other rule over it; the candidate's
+note says so. Any other candidate over a signal the checker has no port for
+is listed as **not expressible**, with the names it lacks: it cannot become
+a property as drafted without a new `dut_` port, and adding ports to a
+checker is the designer's call, never this flow's (the judge may still
+restate it over the ports the checker has).
+
+Every drafted property is in what the checkers' simulator, Verilator 5,
+accepts in a concurrent assertion: `|->`, `|=>`, `$past(x, n)` of an
+expression, `$stable`, `$changed`, `$rose`, `$fell`, `$onehot`, `$onehot0`
+and `inside`. It does not accept `##N` or `##[a:b]` delays, `[*N]`
+repetition, `until` or `s_eventually`, so a wait over several clocks is a
+`$past` chain, guarded by `$past(rst_n, k)` for each clock it reaches back,
+and an unbounded `eventually` past 16 clocks is not drafted at all.
 
 ## Commands
 
@@ -158,9 +288,12 @@ python3 tools/trace_mining/vcd.py <file.vcd> [--scope a.b]
 ```
 
 Output goes to `verif_automation/build/trace_mining/<module>/` (git-ignored):
-`tb/` and `shadow/` (the builds and their VCDs), `traces.json`,
-`candidates.json` and `candidates.md`. A capture and a mining of `pgood_gen`
-take about 10 seconds.
+`tb/` and `shadow/` (the builds and their VCDs, one per round), `traces.json`,
+`quality.json` and `quality.md`, `candidates.json` and `candidates.md`. A
+saturated capture of `pgood_gen` (5 traces, 120,000 clocks) takes about 40
+seconds and its mining 2; `supervisor` (6 traces, 380,000 clocks) about
+2 minutes and 15 seconds. `python3 tools/trace_mining/quality.py --module m`
+measures the traces already captured again.
 
 ## What it does not do
 
@@ -169,7 +302,19 @@ take about 10 seconds.
   gives no rule, and a rule that holds only because a state was never
   entered is listed like any other - that is the coincidence the judge
   looks for.
-- It tests a fixed set of templates over one or two signals; a rule over
-  three signals at once, or over a window longer than `max_delay`, is not
-  found.
-- It reads Verilator's VCD only, at the edges of one clock.
+- It tests a fixed set of templates over one or two signals (a one-hot
+  group and an input-change rule excepted); a rule over three signals at
+  once - `a && b |=> c` - or over a window longer than `max_delay`, is not
+  found, and neither is a relation through arithmetic (`x == y + z`), a
+  `$past` relation more than one clock back, or a property that needs a
+  model (a count of events since a point).
+- It cannot tell a near-rule's legal break from a fault, and it lists a
+  near-rule only when its breaks are few; a fault the stimulus hits often
+  is not an anomaly, it is a failing rule - the testbench's job.
+- Saturation is measured on its own feature set. A round that adds no
+  feature is not proof the stimulus is complete: a case the features do not
+  name (a sequence of three inputs, a value of a wide vector in between)
+  can stay unreached. `quality.md` lists what it can see is missing, and the
+  shadow profile is where to add it.
+- It reads Verilator's VCD only, at the edges of one clock, one module at a
+  time; cross-module rules are out of scope.

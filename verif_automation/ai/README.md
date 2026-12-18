@@ -247,25 +247,44 @@ refused until its profile names the clock.
 
 `make mine` (`../tools/trace_mining/`, no AI) records every signal of a
 module at every clock of its passing runs - its own testbench and the shadow
-harness's random stimulus - and lists the rules from a fixed set of templates
-that no sampled clock broke: candidate invariants. A candidate is not a fact:
-a rule a weak stimulus never broke can be a coincidence. `tasks/mine_traces/`
-(rules in `tasks/mine_traces/RULES.md`) gives the agent the candidates, the
-module's contract as `make contract` extracts it, its checker and the shared
-helpers, its testbench, and a read-only copy of its RTL file - the
-specification, read to understand the module and never to be corrected. The
-agent gives every candidate one verdict, with the reason:
+harness's random stimulus, captured in rounds of more seeds and longer runs
+until a round adds nothing new to what the traces reached - and lists the
+rules from a fixed set of templates that no sampled clock broke: candidate
+invariants. A candidate is not a fact: a rule a weak stimulus never broke can
+be a coincidence. It also lists **anomalies**: rules that held on a large
+support but broke a few times - a quiet signal that pulsed once, a value
+that changed with nothing to change it, a counter's odd step, a state step
+seen once - each break with a window of the module's signals around it.
+`tasks/mine_traces/` (rules in `tasks/mine_traces/RULES.md`) gives the agent
+the candidates and anomalies, the trace-quality report (`quality.md`: what
+the traces reached and what they cannot speak about), the module's contract
+as `make contract` extracts it, its checker and the shared helpers, its
+testbench, and a read-only copy of its RTL file - the specification, read to
+understand the module and never to be corrected. The agent gives every
+candidate one verdict, with the reason:
 
 - `intended` - the module promises it and no existing assertion checks it:
   the agent writes the property (or, when the checker cannot see a signal
-  it names, reports that it needs a `dut_` port);
+  it names, restates it over the checker's own ports and `$past` where it
+  can - a registered copy is `$past` of its source - and otherwise reports
+  that it needs a `dut_` port);
 - `already_checked` - existing assertions, named, would fail if it broke;
 - `coincidence` - not promised; it held because the stimulus never did
   something legal. Listed in the summary as a test-weakness note;
 - `looks_wrong` - the contract or the comments say otherwise, so the traces
   may show a fault. Listed as a bug candidate for human review.
 
-Neither of the last two is acted on. The agent has the read tools only and
+and every anomaly one verdict, after reading the window of each break:
+
+- `legal_corner_case` - the break is legal and the mined rule too strong;
+  the agent may give the weaker property that does hold;
+- `unchecked_property` - the break shows a promise no assertion checks; the
+  agent gives that property (never the mined rule the break fails);
+- `bug_candidate` - the break looks like a fault. Listed for human review
+  with the window of each break; no property is given.
+
+Neither `coincidence`, `looks_wrong` nor `bug_candidate` is acted on. The
+agent has the read tools only and
 writes no file: the script renders each property as a PAC group in the house
 form, with a one-line `// mined:` note giving its template and support, in a
 section of its own below every existing line of a scratch copy of the
@@ -273,9 +292,11 @@ checker, opened by a `Section: TRACE-MINED CHECKERS` banner. The gate is
 deterministic:
 
 1. the repository did not change during the run;
-2. every candidate is judged once, with a reason; cited labels exist; only an
-   intended candidate the checker can express carries a property - a failed
-   answer is asked for again, once;
+2. every candidate and every anomaly is judged once, with a reason; cited
+   labels exist; an intended candidate the checker can express carries a
+   property, one it cannot may carry a restated one, an unchecked-property
+   anomaly carries one, a legal corner case may, nothing else does - a
+   failed answer is asked for again, once;
 3. per property: its labels are new; the property and cover are single
    expressions in the checker's own names, with no escape construct; one
    that spans two edges reads `$past(rst_n)`; with whitespace, parentheses
@@ -301,6 +322,21 @@ checker already made.
 | 4. read the result | `make mine_traces_show MODULE=<m>` | the designer |
 | 5. copy into `sva/` | `make mine_traces_promote MODULE=<m>` | the designer |
 
+The summary lists the candidates by verdict, then the anomalies: a table of
+every near-rule with where it broke and its verdict, the bug candidates with
+each event's window, the unchecked properties and the legal corner cases.
+The ledger row counts both sets of verdicts.
+
+Limits. The miner's templates are over one or two signals, its windows at
+most `max_delay` (8) clocks, and the drafted properties use only what
+Verilator 5 accepts - no `##` delays, repetition, `until` or `s_eventually`,
+so a wait is a `$past` chain. A rule that needs a model, three signals, or
+arithmetic between signals is not mined; a near-rule broken often is not an
+anomaly. A module with a cocotb testbench (`reg_file`, `spi_slave`,
+`pmic_top`) has only its shadow-harness trace, and one with no shadow
+profile only its testbench trace; where the profile's stimulus is weak,
+`quality.md` names what it never did.
+
 `make mine_traces_recheck` runs the gate again on the kept answer, with no
 AI. The step refuses a contract not extracted at HEAD, and candidates mined
 before the module's RTL file or checker last changed. Every run is kept in
@@ -308,7 +344,8 @@ before the module's RTL file or checker last changed. Every run is kept in
 
 ```
 make contract                                   the contracts, at HEAD
-make mine MODULE=pgood_gen                      the candidates, in build/trace_mining/pgood_gen/
+make mine MODULE=pgood_gen                      the candidates, anomalies and quality report, in build/trace_mining/pgood_gen/
+make mine MODULE=pgood_gen CAPTURE_OPTS="--rounds 4"   fewer capture rounds
 make mine_traces MODULE=pgood_gen DRY=1         write the prompt, the command and the settings, call nothing
 make mine_traces MODULE=pgood_gen MUTANTS=1     the verdicts and properties; the gate decides; the survivors rerun
 make mine_traces_show MODULE=pgood_gen          the verdict table, the notes, the new section
