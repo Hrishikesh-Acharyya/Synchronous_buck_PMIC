@@ -1,0 +1,36 @@
+{
+ "unit": "fault_cause",
+ "clock": "clk",
+ "reset": {
+  "cycles": [
+   2,
+   5
+  ],
+  "rate": 0.001,
+  "length": [
+   1,
+   4
+  ],
+  "port": "rst_n",
+  "active": 0
+ },
+ "inputs": {
+  "rst_n": 1,
+  "otp_state": 1,
+  "uvlo_state": 1,
+  "latch_state": 1,
+  "latch_assert": 1,
+  "window_trip": 1,
+  "window_trip_SS": 1,
+  "ss_active": 1,
+  "run_active": 1,
+  "fault_reg_read_done": 1,
+  "timestamp_ms": 24
+ },
+ "outputs": {
+  "fault_time": 24,
+  "fault_reg": 5
+ },
+ "parameters": {},
+ "parameters_unread": []
+}

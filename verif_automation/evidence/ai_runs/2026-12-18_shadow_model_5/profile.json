@@ -1,0 +1,181 @@
+{
+ "about": "fault_cause: ss_active and run_active each high about a third of the time and held for tens of clocks, so the converter is stopped, soft-starting, running or (the generators being independent) both; otp_state, uvlo_state, latch_state, latch_assert, window_trip and window_trip_SS each high about one tenth of the time, held for tens of clocks, so every cause is seen alone, overlapping and with latch_state high both with and without latch_assert, inside and outside an episode; fault_reg_read_done a one-clock pulse about every forty clocks, so the register is read while empty, while accumulating and on the same clock a new cause arrives; and timestamp_ms taking a new 24-bit value about every other clock, so every latched fault_time is distinguishable.",
+ "seeds": 4,
+ "cycles": 4000,
+ "reset": {
+  "cycles": [
+   2,
+   5
+  ],
+  "rate": 0.001,
+  "length": [
+   1,
+   4
+  ]
+ },
+ "inputs": {
+  "otp_state": {
+   "kind": "hold",
+   "change": 0.03,
+   "values": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "uvlo_state": {
+   "kind": "hold",
+   "change": 0.03,
+   "values": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "latch_state": {
+   "kind": "hold",
+   "change": 0.03,
+   "values": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "latch_assert": {
+   "kind": "hold",
+   "change": 0.03,
+   "values": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "window_trip": {
+   "kind": "hold",
+   "change": 0.03,
+   "values": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "window_trip_SS": {
+   "kind": "hold",
+   "change": 0.03,
+   "values": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "ss_active": {
+   "kind": "hold",
+   "change": 0.03,
+   "values": [
+    0,
+    0,
+    1
+   ]
+  },
+  "run_active": {
+   "kind": "hold",
+   "change": 0.03,
+   "values": [
+    0,
+    0,
+    1
+   ]
+  },
+  "fault_reg_read_done": {
+   "kind": "random",
+   "values": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "timestamp_ms": {
+   "kind": "hold",
+   "change": 0.5
+  }
+ }
+}
