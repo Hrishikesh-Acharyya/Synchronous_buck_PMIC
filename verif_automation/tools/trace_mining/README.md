@@ -53,7 +53,9 @@ A clock is **counted** only when the reset is not asserted and no signal of
 the module reads x or z. A next-clock rule is tested only on pairs of
 counted clocks, as an assertion with `disable iff` on the reset is; a rule
 that reads `$past` gets a `$past(rst_n)` guard in its drafted property for
-the same reason.
+the same reason. A rule that looks one clock ahead (`|=>`: `next`, `sticky`,
+`changes_only_when`) gets the same guard on its antecedent, as lint rule P4
+asks of every property that spans two edges.
 
 ## The templates
 
@@ -66,10 +68,10 @@ the same reason.
 | `le` | `x <= y` | two vectors |
 | `implies` | `a |-> b` on the same clock | two literals on different signals |
 | `mutex` | `!(a && b)` | two 1-bit signals |
-| `next` | `a |=> b` | two literals; b not an input |
+| `next` | `$past(rst_n) && a |=> b` | two literals; b not an input |
 | `bounded_response` | `a |-> ##[1:N] b`, N the longest wait seen | two literals, each true on at most half the clocks; b not an input |
-| `sticky` | `a |=> a`: once true, true until reset | a literal |
-| `changes_only_when` | `!y |=> $stable(x)`: x changes only on the clock after y | a signal that is not an input, and a literal |
+| `sticky` | `$past(rst_n) && a |=> a`: once true, true until reset | a literal |
+| `changes_only_when` | `$past(rst_n) && !y |=> $stable(x)`: x changes only on the clock after y | a signal that is not an input, and a literal |
 | `changes_with` | `($past(rst_n) && $changed(x)) |-> y` | the same |
 | `counter_step` | every step of x is a hold, a +1 (wrapping) or a clear to 0 | a vector that is not an input |
 

@@ -832,17 +832,19 @@ def draft(m, c, tmpl, names, params):
     if tmpl == "mutex":
         return (f"never {s[0]} and {s[1]} together", f"!({n(s[0])} && {n(s[1])})", f"{n(s[0])} || {n(s[1])}")
     if tmpl == "next":
-        return (f"{c['a'].text({}, {})} |=> {c['b'].text({}, {})}", f"{lit(c['a'])} |=> {lit(c['b'])}", lit(c["a"]))
+        return (f"{c['a'].text({}, {})} |=> {c['b'].text({}, {})}", f"{past}{lit(c['a'])} |=> {lit(c['b'])}",
+                lit(c["a"]))
     if tmpl == "bounded_response":
         return (f"{c['a'].text({}, {})} |-> ##[1:{c['delay']}] {c['b'].text({}, {})}",
                 f"{lit(c['a'])} |-> ##[1:{c['delay']}] {lit(c['b'])}", lit(c["a"]))
     if tmpl == "sticky":
-        return (f"{c['a'].text({}, {})} stays true until reset", f"{lit(c['a'])} |=> {lit(c['a'])}", lit(c["a"]))
+        return (f"{c['a'].text({}, {})} stays true until reset", f"{past}{lit(c['a'])} |=> {lit(c['a'])}",
+                lit(c["a"]))
     if tmpl == "changes_only_when":
         y = c["y"]
         ny = f"!{lit(y)}" if y.kind != "nbit" else n(y.signal)
         return (f"{c['x']} changes only on the clock after {y.text({}, {})}",
-                f"{ny} |=> $stable({n(c['x'])})", f"{past}$changed({n(c['x'])})")
+                f"{past}{ny} |=> $stable({n(c['x'])})", f"{past}$changed({n(c['x'])})")
     if tmpl == "changes_with":
         y = c["y"]
         return (f"{c['x']} changes only on a clock where {y.text({}, {})}",
