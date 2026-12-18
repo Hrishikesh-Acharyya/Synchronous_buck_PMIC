@@ -72,6 +72,42 @@
 #                     transitions       a state register moves only along the
 #                                       steps seen (as a near-rule: a step
 #                                       seen only once or twice)
+#                     encoding          a state register takes only the values
+#                                       seen: v inside {...}
+#                     onehot_group      $onehot0 / $onehot over three or more
+#                                       1-bit signals never high together
+#                     past              x == $past(y), $rose(y), $fell(y) or
+#                                       $changed(y): a registered copy or an
+#                                       edge detect. A copy the checker has no
+#                                       port for is restated as $past(y) in
+#                                       every other rule over it
+#                     not_before        b never within N-1 clocks of a, beside
+#                                       a bounded_response (the window's
+#                                       tightest end)
+#                     eventually        a is followed by b within its run,
+#                                       some waits past max_delay
+#                     holds_until       a 1-bit signal, once at a value, keeps
+#                                       it until the clock after b
+#                     pulse_width       a pulse is at most N clocks, or at
+#                                       least M (as a near-rule: a few longer
+#                                       pulses)
+#                     min_gap           at least M clocks low between pulses
+#                                       (as a near-rule: a few shorter gaps)
+#                     counter_bound     a count that saturates at its bound
+#
+#                   A threshold literal (v < P - d), (v >= P - d) is mined for
+#                   a vector whose largest value is a parameter P in every
+#                   trace, so a rule that holds below a count's bound comes out
+#                   in the parameter's terms; the same rule on the count's fixed
+#                   values is pruned as implied through it. A rule over an input
+#                   and its copies and edge detects alone is pruned: it follows
+#                   from the past relation and the stimulus.
+#
+#                   Every drafted property is in what the checkers' simulator
+#                   (Verilator 5) accepts: no ## delay, no [*N] repetition, no
+#                   until, no s_eventually; a wait over several clocks is a
+#                   $past chain, guarded by $past(rst_n, k) for each clock it
+#                   reaches back.
 #
 #                   A constant K is written as a parameter or localparam
 #                   when it is one: when the traces were built with different
@@ -133,9 +169,10 @@ REPO = capture.REPO
 # OUT: where capture.py left the traces, and where the candidates go
 OUT = capture.OUT
 # TEMPLATES: every template, in the order candidates are listed
-TEMPLATES = ("constant", "range", "onehot", "onehot0", "eq", "neq", "le", "implies", "mutex", "next",
-             "bounded_response", "sticky", "changes_only_when", "changes_with", "changes_need_input", "counter_step",
-             "transitions")
+TEMPLATES = ("constant", "range", "encoding", "onehot", "onehot0", "onehot_group", "eq", "neq", "le", "past",
+             "implies", "mutex", "next", "bounded_response", "not_before", "eventually", "sticky", "holds_until",
+             "changes_only_when", "changes_with", "changes_need_input", "pulse_width", "min_gap", "counter_step",
+             "counter_bound", "transitions")
 # DEFAULTS: the thresholds (each a command-line option):
 #   min_support       times the antecedent (or the literal, the relation's
 #                     strict case, the counter's +1 step) must hold, over all
@@ -169,8 +206,9 @@ IDENT = re.compile(r"(?<![$\w'])[A-Za-z_]\w*")
 # PRIORITY: the order anomalies are kept in when there are too many - the
 #           "should not change" shapes first: a quiet signal that pulsed, a
 #           change with no cause, a counter's odd step, a rare transition
-PRIORITY = ("constant", "changes_only_when", "changes_with", "changes_need_input", "sticky", "counter_step",
-            "transitions", "eq", "neq", "onehot", "onehot0", "mutex", "next", "implies", "bounded_response", "le")
+PRIORITY = ("constant", "changes_only_when", "changes_with", "changes_need_input", "sticky", "holds_until", "past",
+            "pulse_width", "min_gap", "counter_step", "counter_bound", "transitions", "eq", "neq", "onehot", "onehot0",
+            "onehot_group", "mutex", "next", "implies", "bounded_response", "le", "encoding")
 
 
 def bits(flags):
@@ -260,13 +298,17 @@ class Literal():
 
     """
     Purpose: A condition on one signal, evaluated per trace: a 1-bit
-             signal, its negation, or (v == S) for a vector, S a number or
-             a parameter name (its value taken per trace).
+             signal, its negation, (v == S) for a vector, S a number or
+             a parameter name (its value taken per trace), or a threshold
+             against a parameter, (v < P - d) or (v >= P - d), d the value.
     """
 
     def __init__(self, signal, kind, value=None, names=None):
 
-        """Purpose: kind is bit, nbit or eq; value is the number, names the parameter names it stands for."""
+        """
+        Purpose: kind is bit, nbit, eq, lt or ge; value is the number (for lt
+                 and ge, the offset d), names the parameter names it stands for.
+        """
         self.signal, self.kind, self.value, self.names = signal, kind, value, names or []
         self.masks, self.lists, self.rmasks = {}, {}, {}
 
@@ -278,6 +320,8 @@ class Literal():
             return self.signal
         if self.kind == "nbit":
             return "!" + self.signal
+        if self.kind in ("lt", "ge"):
+            return f"{self.signal}{'<' if self.kind == 'lt' else '>='}{self.names[0]}-{self.value}"
         return f"{self.signal}=={self.names[0] if self.names else self.value}"
 
     def text(self, names, params):
@@ -291,6 +335,9 @@ class Literal():
             return s
         if self.kind == "nbit":
             return f"!{s}"
+        if self.kind in ("lt", "ge"):
+            k = pick_name(self.names, params) + (f" - {self.value}" if self.value else "")
+            return f"({s} {'<' if self.kind == 'lt' else '>='} {k})"
         if self.names:
             return f"({s} == {pick_name(self.names, params)})"
         return f"({s} == {self.width}'d{self.value})"
@@ -309,6 +356,10 @@ class Literal():
                 flags = [v == 1 for v in vals]
             elif self.kind == "nbit":
                 flags = [v == 0 for v in vals]
+            elif self.kind in ("lt", "ge"):
+                k = t.params.get(self.names[0])
+                k = None if k is None else k - self.value
+                flags = [k is not None and v is not None and ((v < k) if self.kind == "lt" else (v >= k)) for v in vals]
             else:
                 k = t.params.get(self.names[0]) if self.names else self.value
                 flags = [k is not None and v == k for v in vals]
@@ -507,7 +558,14 @@ class Miner():
                  (v == S) for each vector with at most max_state_values
                  values, S each value seen - written as a parameter where
                  the traces' parameters differ and S follows one of them,
-                 else as the number.
+                 else as the number. And for a vector that is not an input
+                 and whose largest value is a parameter P in every trace
+                 (a count's bound), the thresholds (v < P - d) for d 0 to 2
+                 and (v >= P - d) for d 1 and 2: a rule over a count that
+                 holds below its bound is then mined in the parameter's
+                 terms, and the same rule on the count's fixed values (which
+                 hold only for the parameter values the traces were built
+                 with) is pruned as implied through it.
         """
         lits = []
         for s in self.signals:
@@ -517,6 +575,17 @@ class Miner():
                 continue
             per = {t.name: sorted({v for v, ok in zip(t.values[s], t.valid) if ok}) for t in self.traces}
             allv = sorted({v for vs in per.values() for v in vs})
+            if allv and not self.is_input(s):
+                hi = {t.name: max(per[t.name]) for t in self.traces if per[t.name]}
+                bound = [n for n in self.consts if all(t.params.get(n) == hi.get(t.name, t.params.get(n))
+                                                       and t.params.get(n) is not None for t in self.traces)]
+                bound.sort(key=lambda n: (self.roles.get(n) != "parameter", n))
+                if bound:
+                    for d in range(3):
+                        if all(t.params[bound[0]] - d > min(per[t.name] or [0]) for t in self.traces):
+                            lits.append(Literal(s, "lt", value=d, names=bound))
+                            if d:
+                                lits.append(Literal(s, "ge", value=d, names=bound))
             if not allv or len(allv) > self.cfg["max_state_values"]:
                 continue
             symbolic = set()
@@ -565,11 +634,18 @@ class Miner():
         self.lits = lits
         self.same_clock(lits)
         self.next_clock(lits)
+        self.past_relations(sigs)
         self.bounded(lits)
         self.stability(sigs, lits)
         self.need_input(sigs)
         self.counters(sigs)
         self.transitions(sigs)
+        self.pulses(sigs)
+        self.holds_until(lits)
+        self.groups()
+        self.encodings(sigs)
+        self.prune_families()
+        self.prune_weaker()
 
     def constants(self, varying):
 
@@ -733,11 +809,14 @@ class Miner():
         """
         cfg = self.cfg
         bykey = {x.key: x for x in lits}
-        self.imp = set()
+        self.imp, self.simp = set(), set()
         near = {}
         for a in lits:
             for b in lits:
                 if a.signal == b.signal:
+                    # between two literals of one vector (a value and a threshold): kept apart, for pruning
+                    if a.key != b.key and a.kind not in ("bit", "nbit") and self.implies(a, b):
+                        self.simp.add((a.key, b.key))
                     continue
                 brk = {t.name: a.masks[t.name] & ~b.masks[t.name] & t.V for t in self.traces}
                 nb = popcount(brk)
@@ -786,7 +865,8 @@ class Miner():
         for a, b, n in found:
             via = [m for m in lits if m.signal not in (a.signal, b.signal) and (a.key, m.key) in listable
                    and (m.key, b.key) in listable and not self.equivalent(m, a) and not self.equivalent(m, b)]
-            if via:
+            if via or any(m.signal == a.signal and (a.key, m.key) in self.simp and (m.key, b.key) in listable
+                          and not self.equivalent(m, a) for m in lits):
                 self.drop("implied through another listed implication")
                 continue
             # a -> b is the contrapositive of a listed !b -> c when a and c never hold together
@@ -827,7 +907,8 @@ class Miner():
     def equivalent(self, x, y):
 
         """Purpose: True when two literals imply each other on the same clock."""
-        return (x.key, y.key) in self.imp and (y.key, x.key) in self.imp
+        both = self.imp | self.simp
+        return (x.key, y.key) in both and (y.key, x.key) in both
 
     def next_clock(self, lits):
 
@@ -860,7 +941,7 @@ class Miner():
                     if (a.key, b.key) in self.nxt:
                         self.drop("a next or bounded rule whose consequent is an input")
                     continue
-                if a.signal == b.signal and a.kind != "eq":
+                if a.signal == b.signal and not (a.kind == "eq" and b.kind == "eq"):
                     continue
                 n = sum((a.masks[t.name] & t.P).bit_count() for t in self.traces)
                 if (a.key, b.key) in near:
@@ -874,69 +955,110 @@ class Miner():
                 if (a.key, b.key) in self.imp and b.key in sticky:
                     self.drop("a next rule implied by a same-clock rule and a sticky one")
                     continue
-                if any((a.key, m.key) in self.imp and (m.key, b.key) in self.nxt and not self.equivalent(m, a)
+                imp = self.imp | self.simp
+                if any((a.key, m.key) in imp and (m.key, b.key) in self.nxt and not self.equivalent(m, a)
                        for m in lits if m.key != a.key) or \
-                        any((a.key, m.key) in self.nxt and (m.key, b.key) in self.imp and not self.equivalent(m, b)
+                        any((a.key, m.key) in self.nxt and (m.key, b.key) in imp and not self.equivalent(m, b)
                             for m in lits if m.key != b.key):
                     self.drop("implied through another listed implication")
                     continue
                 self.emit("next", {"a": a, "b": b, "signals": sorted({a.signal, b.signal})}, {}, n)
 
+    def waits(self, a, b):
+
+        """
+        Purpose: For every clock where a holds, the wait to the first later
+                 clock where b holds. Returns (waits, open, late): waits as
+                 {trace: [(clock, wait)]} for every wait that ended inside
+                 the run of counted clocks it started in; open, the count of
+                 waits the trace ended before; a wait cut by the reset is
+                 dropped, as `disable iff` drops it.
+        """
+        out, open_ = {}, 0
+        for t in self.traces:
+            al, bl = a.lists[t.name], b.lists[t.name]
+            nxt, end = [None] * (t.n + 1), [None] * (t.n + 1)
+            nb, ne = None, None
+            for i in range(t.n - 1, -1, -1):
+                nxt[i] = nb
+                end[i] = ne
+                if bl[i]:
+                    nb = i
+                if not t.valid[i]:
+                    ne = i
+            ws = []
+            for i in range(t.n):
+                if not al[i]:
+                    continue
+                j, e = nxt[i], end[i]
+                if j is not None and (e is None or j < e):
+                    ws.append((i, j - i))
+                elif e is None:
+                    open_ += 1
+            out[t.name] = ws
+        return out, open_
+
     def bounded(self, lits):
 
         """
-        Purpose: bounded_response: a |-> ##[1:N] b, N the longest wait seen,
-                 2 <= N <= max_delay. Each clock where a holds starts a wait
-                 that ends at the first later clock where b holds; a wait cut
-                 by the reset is dropped, as `disable iff` drops it; a wait
-                 still open at the end of a trace is counted as open, and a
-                 rule with open waits is still listed (the trace ended, the
-                 design did not break it), with the count. Every wait that
-                 ran past max_delay is a break; a few of them make a
-                 near-rule, N then the longest wait of the rest.
+        Purpose: Response shapes between a literal a and a later literal b,
+                 both true on at most max_density of the counted clocks, b's
+                 signal not an input and not a's:
+                   bounded_response  a |-> ##[1:N] b, N the longest wait
+                                     seen, 2 <= N <= max_delay (the loosest
+                                     bound the traces allow)
+                   not_before        b never within the first N-1 clocks
+                                     after a, N the shortest wait seen, when
+                                     it is 2 or more (the tightest), listed
+                                     only beside a bounded_response of the
+                                     same pair: together the window
+                   eventually        every a was followed by b before the
+                                     reset or the trace's end, though some
+                                     waits ran past max_delay; the longest
+                                     wait is given. Not for a b of an
+                                     input's family (an input's copy or
+                                     edge: the stimulus decides when it
+                                     comes)
+                 Each clock where a holds starts a wait that ends at the
+                 first later clock where b holds; a wait cut by the reset is
+                 dropped, as `disable iff` drops it; a wait still open at the
+                 end of a trace is counted as open, and a rule with open
+                 waits is still listed (the trace ended, the design did not
+                 break it), with the count. As a near-rule: a few waits ran
+                 past max_delay while the rest did not.
         """
         cfg = self.cfg
         cand = [lit for lit in lits if 0 < self.density(lit) <= cfg["max_density"]]
         cap = 16 * cfg["near_max_breaks"]
+        imp = self.imp | self.simp
         for a in cand:
             for b in cand:
                 if a.signal == b.signal or self.is_input(b.signal):
                     continue
-                if (a.key, b.key) in self.imp or (a.key, b.key) in self.nxt:
+                if (a.key, b.key) in imp or (a.key, b.key) in self.nxt:
                     continue
-                waits, open_, brk, nb = [], 0, {}, 0
-                for t in self.traces:
-                    al, bl = a.lists[t.name], b.lists[t.name]
-                    late = []
-                    for i in range(t.n):
-                        if not al[i]:
-                            continue
-                        d = 1
-                        while True:
-                            j = i + d
-                            if j >= t.n:
-                                open_ += 1
-                                break
-                            if not t.valid[j]:
-                                break
-                            if bl[j]:
-                                waits.append(d)
-                                break
-                            d += 1
-                            if d > cfg["max_delay"]:
-                                late.append(i + d - 1)
-                                break
-                        if len(late) + nb > cap:
-                            break
-                    nb += len(late)
-                    brk[t.name] = sum(1 << p for p in late)
-                    if nb > cap:
-                        break
-                if nb > cap or len(waits) < cfg["min_support"] or not waits or max(waits) < 2:
+                ws, open_ = self.waits(a, b)
+                flat = [w for v in ws.values() for _, w in v]
+                if len(flat) < cfg["min_support"]:
                     continue
-                self.emit("bounded_response", {"a": a, "b": b, "signals": [a.signal, b.signal], "delay": max(waits),
-                                               "open": open_, "median": sorted(waits)[len(waits) // 2]},
-                          brk, len(waits))
+                late = {t.name: sum(1 << (i + cfg["max_delay"]) for i, w in ws[t.name] if w > cfg["max_delay"])
+                        for t in self.traces}
+                nlate = popcount(late)
+                within = [w for w in flat if w <= cfg["max_delay"]]
+                rec = {"a": a, "b": b, "signals": [a.signal, b.signal], "open": open_,
+                       "median": sorted(flat)[len(flat) // 2]}
+                got = None
+                if not nlate:
+                    if max(flat) >= 2:
+                        got = self.emit("bounded_response", dict(rec, delay=max(flat)), {}, len(flat))
+                elif nlate <= cap and within and max(within) >= 2:
+                    self.emit("bounded_response", dict(rec, delay=max(within)), late, len(flat))
+                elif nlate > cap and not open_ and a.kind != "nbit" and b.kind != "nbit" and \
+                        not any(b.signal in f for f in self.family.values()) and self.density(b) <= 0.1:
+                    # every a met its b, some long after: eventually
+                    self.emit("eventually", dict(rec, delay=max(flat)), {}, len(flat), near=False)
+                if got == "rule" and min(flat) >= 2 and (a.key, neg(b) or "") not in imp:
+                    self.emit("not_before", dict(rec, delay=min(flat)), {}, len(flat), near=False)
 
     def stability(self, sigs, lits):
 
@@ -1054,46 +1176,69 @@ class Miner():
     def counters(self, sigs):
 
         """
-        Purpose: counter_step: every step of a vector is a hold, +1
-                 (wrapping) or a clear to 0. As a near-rule: all but a few
-                 steps are - a step other than the counter's usual set.
+        Purpose: counter_step: every step of a vector is one of the steps
+                 the counter takes - hold, +1 (wrapping), -1, clear to 0 -
+                 the set seen, with +1 or -1 seen at least min_support times.
+                 counter_bound: a counting vector that reaches its largest
+                 value (a parameter where one names it) and, from there,
+                 only holds or clears - it saturates. As near-rules: a few
+                 steps outside the usual set (a step of more than one, a
+                 load), and a few steps out of the bound other than hold or
+                 clear.
         """
         cfg = self.cfg
         cap = 16 * cfg["near_max_breaks"]
         for s in sigs:
-            w = self.widths[s]
-            if w < 2 or self.is_input(s):
+            if self.widths[s] < 2 or self.is_input(s):
                 continue
-            kinds = {"hold": 0, "inc": 0, "clear": 0}
-            brk = {}
-            odd = 0
+            kinds = {"hold": 0, "inc": 0, "dec": 0, "clear": 0}
+            steps = {}
+            odd = {t.name: [] for t in self.traces}
+            his = {t.name: max([v for v, ok in zip(t.values[s], t.valid) if ok], default=None) for t in self.traces}
+            from_hi = {}
             for t in self.traces:
                 vals, w = t.values[s], t.widths[s]
-                bad = []
-                for i in range(t.n - 1):
-                    if not (t.valid[i] and t.valid[i + 1]):
-                        continue
+                for i in positions(t.P):
                     a, b = vals[i], vals[i + 1]
+                    if a == his[t.name]:
+                        from_hi.setdefault("hold" if b == a else "clear" if b == 0 else "other", []).append((t.name, i))
                     if b == a:
-                        kinds["hold"] += 1
+                        k = "hold"
                     elif b == (a + 1) % (1 << w):
-                        kinds["inc"] += 1
+                        k = "inc"
                     elif b == 0:
-                        kinds["clear"] += 1
+                        k = "clear"
+                    elif b == (a - 1) % (1 << w):
+                        k = "dec"
                     else:
-                        bad.append(i)
-                        if odd + len(bad) > cap:
-                            break
-                odd += len(bad)
-                brk[t.name] = sum(1 << p for p in bad)
-                if odd > cap:
-                    break
-            if odd > cap:
+                        odd[t.name].append(i)
+                        continue
+                    kinds[k] += 1
+                    steps.setdefault(k, []).append((t.name, i))
+            if sum(map(len, odd.values())) > cap:
                 continue
-            if kinds["inc"] >= cfg["min_support"]:
-                self.emit("counter_step", {"signals": [s], "steps": kinds}, brk, kinds["inc"], at=1)
-            elif not odd:
-                self.drop("below the support threshold")
+            move = max(kinds["inc"], kinds["dec"])
+            if move < cfg["min_support"]:
+                continue
+            # a rare kind of step (a few -1 in an up counter) is an anomaly, not part of the set
+            rare = [k for k in ("inc", "dec", "clear") if 0 < kinds[k] <= cfg["near_max_breaks"]
+                    and kinds[k] * 50 < move]
+            brk = {t.name: sum(1 << p for p in odd[t.name]) for t in self.traces}
+            for k in rare:
+                for tn, i in steps[k]:
+                    brk[tn] |= 1 << i
+                kinds[k] = 0
+            self.emit("counter_step", {"signals": [s], "steps": dict(kinds)}, brk, move, at=1)
+            if kinds["inc"] < cfg["min_support"] or all(his[t.name] == (1 << t.widths[s]) - 1 for t in self.traces):
+                continue
+            held = len(from_hi.get("hold", []))
+            other = from_hi.get("other", [])
+            names = self.const_names(his)
+            bad = {t.name: sum(1 << i for tn, i in other if tn == t.name) for t in self.traces}
+            if held >= cfg["min_support"]:
+                self.emit("counter_bound", {"signals": [s], "value": max(v for v in his.values() if v is not None),
+                                            "names": names, "per_trace": his, "held": held,
+                                            "cleared": len(from_hi.get("clear", []))}, bad, held, at=1)
 
     def transitions(self, sigs):
 
@@ -1131,6 +1276,266 @@ class Miner():
                               brk, total, at=1)
 
 
+    def past_relations(self, sigs):
+
+        """
+        Purpose: past: a signal that is not an input and is, on every
+                 counted pair of clocks, a function of another signal's last
+                 value: a registered copy, x == $past(y), or an edge detect,
+                 x == $rose(y), $fell(y) or $changed(y). Each is listed (or,
+                 broken a few times, a near-rule). A copy x of a y the
+                 checker can see lets every other rule over x be drafted
+                 with $past(y) in x's place (self.restate). And every rule
+                 over such an x and its y alone, y an input, is a
+                 consequence of the relation and the stimulus, and is pruned
+                 once collected (self.family).
+        """
+        cfg = self.cfg
+        self.restate, self.family = {}, {}
+        ports = self.view["signals"]
+        bm = {}
+        for s in self.signals:
+            if self.widths[s] == 1:
+                bm[s] = {t.name: bits([v == 1 for v in t.values[s]]) & t.V for t in self.traces}
+        for x in sigs:
+            if self.is_input(x) or self.changes(x) < cfg["min_changes"]:
+                continue
+            for y in self.signals:
+                if y == x or self.widths[y] != self.widths[x] or len(set(self.counted(y))) < 2:
+                    continue
+                n = sum(t.P.bit_count() for t in self.traces)
+                tried = []
+                if self.widths[x] == 1:
+                    for kind in ("copy", "rise", "fall", "toggle"):
+                        brk = {}
+                        for t in self.traces:
+                            X, Y = bm[x][t.name], bm[y][t.name]
+                            f = {"copy": Y, "rise": ~Y & (Y >> 1), "fall": Y & ~(Y >> 1), "toggle": Y ^ (Y >> 1)}[kind]
+                            brk[t.name] = ((X >> 1) ^ f) & t.P
+                        tried.append((kind, brk))
+                else:
+                    brk = {t.name: sum(1 << i for i in positions(t.P) if t.values[x][i + 1] != t.values[y][i])
+                           for t in self.traces}
+                    tried.append(("copy", brk))
+                for kind, brk in tried:
+                    got = self.emit("past", {"x": x, "y": y, "kind": kind, "signals": [x, y]}, brk, n, at=1)
+                    if got == "rule":
+                        if kind == "copy" and x not in ports and y in ports:
+                            self.restate[x] = y
+                        if self.is_input(y):
+                            self.family.setdefault(y, {y}).add(x)
+                        break
+
+    def pulses(self, sigs):
+
+        """
+        Purpose: pulse_width and min_gap, for a 1-bit signal that is not an
+                 input. A pulse is a run of clocks it is high; pulse_width
+                 lists that every pulse is at most N clocks long (N the
+                 longest seen, when it is at most max_delay) and, when the
+                 shortest pulse is 2 to max_delay, at least M; min_gap that
+                 the signal stays low at least M clocks between two pulses
+                 (M the shortest gap, 2 to max_delay: a longer shortest gap
+                 is the stimulus's pace, not a rule to write out). A
+                 pulse or gap that the reset or the trace's end cut short
+                 counts toward the longest, never the shortest. As
+                 near-rules: a few pulses longer than the rest, or a few
+                 gaps shorter.
+        """
+        cfg = self.cfg
+        k = cfg["near_max_breaks"]
+        for x in sigs:
+            if self.widths[x] != 1 or self.is_input(x):
+                continue
+            runs = {1: [], 0: []}
+            for t in self.traces:
+                vals = t.values[x]
+                for a, b in t.segments:
+                    i = a
+                    while i <= b:
+                        j = i
+                        while j < b and vals[j + 1] == vals[i]:
+                            j += 1
+                        whole = i > a and j < b
+                        runs[vals[i]].append((j - i + 1, whole, t.name, i))
+                        i = j + 1
+            hi = runs[1]
+            if len(hi) >= cfg["min_changes"]:
+                longest = max(r[0] for r in hi)
+                whole = [r[0] for r in hi if r[1]]
+                shortest = min(whole) if whole else None
+                if longest <= cfg["max_delay"]:
+                    self.emit("pulse_width", {"signals": [x], "most": longest, "pulses": len(hi)}, {}, len(hi))
+                if shortest and 2 <= shortest <= cfg["max_delay"]:
+                    self.emit("pulse_width", {"signals": [x], "least": shortest, "pulses": len(hi)}, {}, len(hi))
+                bound = min(b for b in sorted({r[0] for r in hi}) if sum(r[0] > b for r in hi) <= k)
+                over = [r for r in hi if r[0] > bound]
+                if over and bound <= cfg["max_delay"] and len(hi) >= cfg["near_min_support"]:
+                    brk = {t.name: sum(1 << (i + bound) for _, _, tn, i in over if tn == t.name) for t in self.traces}
+                    self.emit("pulse_width", {"signals": [x], "most": bound, "pulses": len(hi)}, brk, len(hi))
+            lo = [r for r in runs[0] if r[1]]
+            if len(lo) >= cfg["min_changes"]:
+                shortest = min(r[0] for r in lo)
+                if 2 <= shortest <= cfg["max_delay"]:
+                    self.emit("min_gap", {"signals": [x], "least": shortest, "gaps": len(lo)}, {}, len(lo))
+                best = max(b for b in {r[0] for r in lo} if sum(r[0] < b for r in lo) <= k)
+                under = [r for r in lo if r[0] < best]
+                if under and 2 <= best <= cfg["max_delay"] and len(lo) >= cfg["near_min_support"]:
+                    brk = {t.name: sum(1 << (i + ln) for ln, _, tn, i in under if tn == t.name) for t in self.traces}
+                    self.emit("min_gap", {"signals": [x], "least": best, "gaps": len(lo)}, brk, len(lo))
+
+    def holds_until(self, lits):
+
+        """
+        Purpose: holds_until: once a 1-bit signal that is not an input
+                 (or its negation) holds, it keeps holding until the clock
+                 after b - it ends only on the clock after b (b on another
+                 signal). Up to max_causes b are listed for each a, the
+                 rarest first, and not where a changes_only_when rule of a's
+                 signal on b, or on a literal that implies b, is listed
+                 (that already says it). As a near-rule: a few
+                 ends with no b before them.
+        """
+        cfg = self.cfg
+        listed = [(c["x"], c["y"].key) for c in self.found["changes_only_when"]]
+        imp = self.imp | self.simp
+        for a in lits:
+            if a.kind not in ("bit", "nbit") or self.is_input(a.signal) or a.key in self.sticky_keys or \
+                    self.density(a) > 0.9:
+                continue
+            ends = {t.name: a.masks[t.name] & t.P & ~(a.masks[t.name] >> 1) for t in self.traces}
+            nends = popcount(ends)
+            if nends < cfg["min_changes"]:
+                continue
+            exact, nears = [], []
+            for b in lits:
+                if b.signal == a.signal or self.density(b) > 0.9 or \
+                        any(x == a.signal and (y == b.key or (y, b.key) in imp) for x, y in listed):
+                    continue
+                if (a.key, b.key) in self.imp:
+                    continue
+                brk = {t.name: ends[t.name] & ~b.masks[t.name] for t in self.traces}
+                nb = popcount(brk)
+                if not nb:
+                    exact.append(b)
+                elif nb <= cfg["near_max_breaks"]:
+                    nears.append((b, brk))
+            exact.sort(key=lambda b: (self.fires(b), b.key))
+            kept = []
+            for b in exact:
+                if any(self.implies(k, b) for k in kept) or len(kept) >= cfg["max_causes"]:
+                    self.drop("a weaker cause of a listed stability rule")
+                    continue
+                kept.append(b)
+                self.emit("holds_until", {"a": a, "b": b, "signals": [a.signal, b.signal], "ends": nends}, {},
+                          self.fires(a))
+            if not exact:
+                nears.sort(key=lambda p: (popcount(p[1]), self.fires(p[0]), p[0].key))
+                for b, brk in nears[:1]:
+                    self.emit("holds_until", {"a": a, "b": b, "signals": [a.signal, b.signal], "ends": nends}, brk,
+                              self.fires(a), at=1)
+
+    def groups(self):
+
+        """
+        Purpose: onehot_group: three or more 1-bit signals, not inputs, no
+                 two of them ever high together - $onehot0 over the group,
+                 or $onehot when one of them is always high. The pairwise
+                 mutexes inside a listed group are pruned.
+        """
+        cfg = self.cfg
+        pairs = {tuple(c["signals"]) for c in self.found["mutex"]}
+        nodes = sorted({s for p in pairs for s in p if not self.is_input(s)})
+        adj = {s: {t for p in pairs for t in p if s in p and t != s and not self.is_input(t)} for s in nodes}
+        cliques = []
+
+        def grow(r, p, x):
+
+            """Purpose: Bron-Kerbosch: every maximal clique of the mutex graph."""
+            if not p and not x:
+                if len(r) >= 3:
+                    cliques.append(sorted(r))
+                return
+            for v in sorted(p):
+                grow(r | {v}, p & adj[v], x & adj[v])
+                p = p - {v}
+                x = x | {v}
+
+        grow(set(), set(nodes), set())
+        for g in cliques:
+            ones_ = {t.name: 0 for t in self.traces}
+            for s in g:
+                for t in self.traces:
+                    ones_[t.name] |= bits([v == 1 for v in t.values[s]]) & t.V
+            full = all(ones_[t.name] == t.V for t in self.traces)
+            n = sum(t.V.bit_count() for t in self.traces)
+            self.emit("onehot_group", {"signals": g, "full": full}, {}, n)
+            inside = [c for c in self.found["mutex"] if set(c["signals"]) <= set(g)]
+            self.found["mutex"] = [c for c in self.found["mutex"] if c not in inside]
+            self.drop("a mutex inside a listed one-hot group", len(inside))
+
+    def encodings(self, sigs):
+
+        """
+        Purpose: encoding: a state register (quality.state_registers) that
+                 takes only some of the values its width allows, and not a
+                 run from its smallest to its largest (a range rule says
+                 that): v inside {the values seen}.
+        """
+        cfg = self.cfg
+        for reg in self.states:
+            s = reg["name"]
+            if s not in sigs or self.is_input(s):
+                continue
+            vals = self.counted(s)
+            seen = sorted(set(vals))
+            if len(seen) < 2 or seen == list(range(seen[0], seen[-1] + 1)):
+                continue
+            if len(vals) >= cfg["min_support"]:
+                self.emit("encoding", {"signals": [s], "values": seen, "state_names": reg.get("states")}, {}, len(vals))
+
+    def prune_families(self):
+
+        """
+        Purpose: Drop every rule (and near-rule) whose signals are all of one
+                 input's family - the input and the signals that are a
+                 registered copy or an edge detect of it: such a rule
+                 follows from the past relations and the stimulus, and says
+                 nothing of the design. The past relations themselves stay.
+        """
+        for fam in self.family.values():
+            for store in (self.found, self.near):
+                for tmpl in TEMPLATES:
+                    if tmpl == "past":
+                        continue
+                    keep = []
+                    for c in store[tmpl]:
+                        subj = {c["x"]} if tmpl == "changes_need_input" else set(c["signals"])
+                        if subj <= fam:
+                            if store is self.found:
+                                self.drop("follows from a past relation over an input and the stimulus")
+                            continue
+                        keep.append(c)
+                    store[tmpl] = keep
+
+    def prune_weaker(self):
+
+        """
+        Purpose: Drop an implication a -> b when a -> c is listed, c on b's
+                 signal and c implying b (a value and a threshold it
+                 passes): it is the weaker of the two.
+        """
+        found = self.found["implies"]
+        keep = []
+        for c in found:
+            if any(o is not c and o["a"].key == c["a"].key and o["b"].signal == c["b"].signal
+                   and (o["b"].key, c["b"].key) in self.simp for o in found):
+                self.drop("a weaker consequent of a listed implication")
+                continue
+            keep.append(c)
+        self.found["implies"] = keep
+
+
 def neg(lit):
 
     """Purpose: The key of a literal's negation, for a 1-bit literal; None for a state literal."""
@@ -1139,6 +1544,16 @@ def neg(lit):
     if lit.kind == "nbit":
         return lit.signal
     return None
+
+
+def negate(lit, text):
+
+    """Purpose: A literal's negation as written in a property: !x for x, x for !x, !(...) for a vector's."""
+    if lit.kind == "bit":
+        return f"!{text}"
+    if lit.kind == "nbit":
+        return text[1:]
+    return f"!{text}"
 
 
 def state_text(m, s, v, names):
@@ -1217,11 +1632,70 @@ def draft(m, c, tmpl, names, params):
                 f"({guard}$changed({x})) |-> ({' || '.join(terms)})", f"{past}$changed({x})")
     if tmpl == "counter_step":
         x = n(s[0])
-        allowed = [f"({x} == $past({x}))", f"({x} == $past({x}) + 1'b1)"] + ([f"({x} == '0)"] if c["steps"]["clear"]
-                                                                            else [])
-        return (f"{s[0]} steps by hold, +1{' or clear to 0' if c['steps']['clear'] else ''}",
-                f"{past.rstrip(' &')} |-> ({' || '.join(allowed)})" if past else " || ".join(allowed),
-                f"{x} == $past({x}) + 1'b1")
+        ways = {"hold": f"({x} == $past({x}))", "inc": f"({x} == $past({x}) + 1'b1)",
+                "dec": f"({x} == $past({x}) - 1'b1)", "clear": f"({x} == '0)"}
+        words = {"hold": "hold", "inc": "+1", "dec": "-1", "clear": "clear to 0"}
+        kinds = [k for k in ways if c["steps"].get(k)]
+        body = " || ".join(ways[k] for k in kinds)
+        return (f"{s[0]} steps only by {', '.join(words[k] for k in kinds)}",
+                f"{past.rstrip(' &')} |-> ({body})" if past else body,
+                ways["inc"] if c["steps"].get("inc") else ways["dec"])
+    if tmpl == "counter_bound":
+        x = n(s[0])
+        k = pick_name(c["names"], params) if c["names"] else f"{m.widths[s[0]]}'d{c['value']}"
+        stay = f"({x} == {k})" + (f" || ({x} == '0)" if c["cleared"] else "")
+        return (f"{s[0]} saturates at {c['names'][0] if c['names'] else c['value']}: from there it only holds"
+                + (" or clears" if c["cleared"] else ""), f"({past}($past({x}) == {k})) |-> ({stay})",
+                f"{past}($past({x}) == {k}) && ({x} == {k})")
+    if tmpl == "past":
+        x, y = n(c["x"]), n(c["y"])
+        f = {"copy": f"$past({y})", "rise": f"$rose({y})", "fall": f"$fell({y})", "toggle": f"$changed({y})"}
+        g = {"copy": f"$past({c['y']})", "rise": f"$rose({c['y']})", "fall": f"$fell({c['y']})",
+             "toggle": f"$changed({c['y']})"}
+        return (f"{c['x']} == {g[c['kind']]}", f"{past.rstrip(' &')} |-> ({x} == {f[c['kind']]})",
+                f"{past}$changed({x})")
+    if tmpl == "not_before":
+        a, b, d = c["a"], c["b"], c["delay"]
+        guard = past + "".join(pastk(k) for k in range(2, d))
+        seen = " || ".join(f"$past({lit(a)})" if k == 1 else f"$past({lit(a)}, {k})" for k in range(1, d))
+        return (f"after {a.text({}, {})}, {b.text({}, {})} not before {d} clocks",
+                f"({guard}({seen})) |-> {negate(b, lit(b))}", lit(a))
+    if tmpl == "pulse_width":
+        x = n(s[0])
+        if "most" in c:
+            k = c["most"]
+            guard = past + "".join(pastk(j) for j in range(2, k + 1))
+            high = " && ".join(f"$past({x})" if j == 1 else f"$past({x}, {j})" for j in range(1, k + 1))
+            return (f"{s[0]} is high at most {k} clock{'s' if k > 1 else ''} at a time",
+                    f"({guard}{high}) |-> !{x}", f"$fell({x})")
+        k = c["least"]
+        guard = past + "".join(pastk(j) for j in range(2, k + 1))
+        high = " && ".join(f"$past({x}, {j})" for j in range(2, k + 1))
+        return (f"{s[0]} is high at least {k} clocks at a time", f"({guard}$fell({x})) |-> ({high})", f"$fell({x})")
+    if tmpl == "min_gap":
+        x, k = n(s[0]), c["least"]
+        guard = past + "".join(pastk(j) for j in range(2, k + 1))
+        low = " && ".join(f"!$past({x}, {j})" for j in range(2, k + 1))
+        return (f"{s[0]} stays low at least {k} clocks between pulses", f"({guard}$rose({x})) |-> ({low})",
+                f"$rose({x})")
+    if tmpl == "holds_until":
+        a, b = c["a"], c["b"]
+        return (f"{a.text({}, {})}, once true, ends only on the clock after {b.text({}, {})}",
+                f"{past}{lit(a)} && {negate(b, lit(b))} |=> {lit(a)}", f"{past}{lit(a)} && {lit(b)}")
+    if tmpl == "onehot_group":
+        fn = "$onehot" if c["full"] else "$onehot0"
+        return (f"{fn}({{{', '.join(s)}}})", f"{fn}({{{', '.join(n(x) for x in s)}}})", " || ".join(n(x) for x in s))
+    if tmpl == "encoding":
+        x, st = n(s[0]), c.get("state_names")
+        return (f"{s[0]} takes only {', '.join(map(str, c['values']))}",
+                f"{x} inside {{{', '.join(state_text(m, s[0], v, st) for v in c['values'])}}}", f"$changed({x})")
+    if tmpl == "eventually":
+        a, b, d = c["a"], c["b"], c["delay"]
+        text = f"{a.text({}, {})} is followed by {b.text({}, {})} within the run (longest wait {d})"
+        if d > 16:
+            return text, None, lit(a)
+        c = dict(c)
+        return (text,) + draft(m, c, "bounded_response", names, params)[1:]
     if tmpl == "transitions":
         x, st = n(s[0]), c.get("state_names")
         if "never" in c:
@@ -1254,22 +1728,42 @@ def record(m, c, tmpl, names, params, view):
 
     """Purpose: One raw candidate or near-rule as an output record: its rule in both namings, support, roles."""
     text, body_dut, cov_dut = draft(m, c, tmpl, {}, {})
-    _, body, cov = draft(m, c, tmpl, names, params)
+    # a signal the checker has no port for, but which is a registered copy of one it has, is written as
+    # $past of that one - with $past(rst_n) in the guard, so the copy's first clock out of reset is left out
+    restated = {x: f"$past({names[y]})" for x, y in getattr(m, "restate", {}).items()
+                if x in c["signals"] and tmpl != "past" and y in names}
+    names2 = dict(names, **restated)
+    _, body, cov = draft(m, c, tmpl, names2, params)
+    rst = names.get(m.reset["port"], m.reset["port"]) if m.reset else None
+    if body and restated and rst and f"$past({rst})" not in body:
+        body = f"$past({rst}) && {body}" if ("|->" in body or "|=>" in body) else f"$past({rst}) |-> ({body})"
+    why = None
+    if body is None:
+        why = f"the longest wait ({c['delay']} clocks) is too long to write out with $past, and the checkers' " \
+              "simulator has no s_eventually"
+        body = ""
     used = set(c["signals"]) | ({m.reset["port"]} if m.reset and "$past" in body else set())
-    missing = sorted(s for s in used if s not in names)
+    missing = sorted(s for s in used if s not in names2)
     cmissing = sorted({w for w in IDENT.findall(re.sub(r"\w+::\w+", "", body + " " + cov))} - set(names.values())
                       - set(params.values()) - set(view.get("params_declared") or []))
+    bad = bool(missing or cmissing or why)
     rec = {"template": tmpl, "signals": c["signals"], "rule": text, "sva_dut": body_dut,
-           "sva": None if missing or cmissing else body, "cover": None if missing or cmissing else cov,
-           "expressible": not (missing or cmissing),
+           "sva": None if bad else body, "cover": None if bad else cov,
+           "expressible": not bad,
            "missing_in_checker": missing or cmissing,
            "roles": {s: m.roles.get(s) for s in c["signals"]},
            "support": c["support"], "per_trace": per_trace_support(m, c, tmpl)}
     for k in ("value", "names", "op", "distinct", "at_bound", "strict", "delay", "open", "median", "steps",
-              "rises", "both", "in_reset", "never"):
+              "rises", "both", "in_reset", "never", "kind", "most", "least", "shortest", "pulses", "gaps", "held",
+              "cleared", "values", "full", "ends"):
         if k in c:
             rec[k] = c[k]
-    if tmpl in ("implies", "next", "bounded_response"):
+    if why:
+        rec["why_not"] = why
+    if restated:
+        rec["restated"] = {x: v for x, v in restated.items()}
+        rec["note"] = "restated: " + ", ".join(f"{x} as {v}" for x, v in restated.items())
+    if tmpl in ("implies", "next", "bounded_response", "not_before", "eventually", "holds_until"):
         rec["antecedent"], rec["consequent"] = c["a"].key, c["b"].key
     if tmpl == "range" and m.mixed and not c["names"]:
         rec["note"] = "numeric bound over traces built with different parameters"
@@ -1277,6 +1771,8 @@ def record(m, c, tmpl, names, params, view):
         same = [n for n in m.consts if all(t.params.get(n) == c["per_trace"][t.name] for t in m.traces)]
         if same and not c["names"]:
             rec["note"] = f"the bound equals {', '.join(same)} in every trace"
+    if tmpl in ("range", "counter_bound") and m.mixed and not c.get("names"):
+        rec["note"] = "numeric bound over traces built with different parameters"
     if c.get("in_reset", {}).get("breaks"):
         rec["note"] = ((rec.get("note") + "; ") if rec.get("note") else "") + \
             f"broken inside reset on {c['in_reset']['breaks']} of {c['in_reset']['clocks']} in-reset clocks"
@@ -1434,7 +1930,7 @@ def extra_text(c):
 
     """Purpose: The details a candidate or anomaly carries beside its support, as a parenthesis."""
     extra = []
-    for k in ("delay", "open", "distinct", "strict", "rises"):
+    for k in ("delay", "open", "distinct", "strict", "rises", "pulses", "gaps", "shortest", "held", "ends"):
         if k in c:
             extra.append(f"{k} {c[k]}")
     if "steps" in c and isinstance(c["steps"], dict):
@@ -1449,6 +1945,8 @@ def prop_text(c):
     """Purpose: A record's drafted property for the tables, or why there is none."""
     if c["sva"]:
         return f"`{c['sva']}`"
+    if c.get("why_not"):
+        return f"not expressible as drafted: {c['why_not']}"
     return f"not expressible: the checker has no {', '.join(c['missing_in_checker'])}"
 
 
