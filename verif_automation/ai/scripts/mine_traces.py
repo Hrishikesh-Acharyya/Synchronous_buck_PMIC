@@ -886,8 +886,8 @@ def do_run(args):
         for attempt in range(1, MAX_ATTEMPTS + 1):
             prompt = prompt_for(module, agent, sva, rtl, failures)
             (rec_dir / "attempts" / f"{attempt:02d}_prompt.txt").write_text(prompt)
-            print(f"{module}: asking for a verdict on {len(cands)} candidates and {len(anoms)} anomalies "
-                  f"(attempt {attempt}) ...", flush=True)
+            print(f"{module}: asking for a verdict on {len(cands)} candidates and {len(anoms)} "
+                  f"anomal{'y' if len(anoms) == 1 else 'ies'} (attempt {attempt}) ...", flush=True)
             try:
                 p = subprocess.run(cmd, input=prompt, capture_output=True, text=True, cwd=agent, timeout=3600)
             except FileNotFoundError:
@@ -937,12 +937,14 @@ def do_run(args):
                       "fail only kept ones" if mrows is not None else "")
             kept = len(facts.get("kept") or [])
             dest = T.save_evidence(rec_dir, header,
-                                   f"the {len(cands)} trace-mining candidates and {len(anoms)} anomalies of `{module}` "
+                                   f"the {len(cands)} trace-mining candidates and {len(anoms)} "
+                                   f"anomal{'y' if len(anoms) == 1 else 'ies'} of `{module}` "
                                    f"(mined at {mrec.get('commit')}), its trace-quality report, contract (extracted at "
                                    f"{crec['extracted']['commit']}), checker, testbench and RTL, read-only",
                                    f"{len(cands)} candidate verdicts: {n['intended']} intended, {n['already_checked']} "
                                    f"already checked, {n['coincidence']} coincidence, {n['looks_wrong']} looks wrong; "
-                                   f"{len(anoms)} anomaly verdicts: {na['legal_corner_case']} legal corner case, "
+                                   f"{len(anoms)} anomaly verdict{'' if len(anoms) == 1 else 's'}: "
+                                   f"{na['legal_corner_case']} legal corner case, "
                                    f"{na['unchecked_property']} unchecked property, {na['bug_candidate']} bug "
                                    f"candidate (for human review); "
                                    f"{kept} propert{'y' if kept == 1 else 'ies'} passed the gate{killed}; files in "
