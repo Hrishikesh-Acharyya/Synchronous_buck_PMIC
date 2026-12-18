@@ -40,15 +40,38 @@
 #                   built with. Child scopes (a bound checker, a submodule)
 #                   are left out: the miner works on the module's own names.
 #
+#                   Saturation. One run of the shadow stimulus is rarely
+#                   enough to show everything the module does, so the
+#                   capture runs in rounds: the testbench first, then the
+#                   shadow stimulus with the profile's seeds and length, then
+#                   round after round with fresh seeds and longer runs (each
+#                   round's clocks per seed GROW times the last, up to
+#                   MAX_SEED_CYCLES), measuring after each round what the
+#                   traces reached (quality.py: the values of every small
+#                   signal and state register, the rise and fall of every
+#                   bit, the range of every vector, every step of a state
+#                   or small register, every pair of values of two 1-bit
+#                   signals). It stops when PATIENCE rounds in a row add
+#                   nothing new (saturated), or at the round cap, or at the
+#                   clock cap, and records when and why. A testbench that
+#                   draws random numbers ($urandom, $random, randomize) is
+#                   run again with a new RANDOM_SEED in every round too; a
+#                   directed one gives the same trace every time and is run
+#                   once.
+#
 #                   Output, under verif_automation/build/trace_mining/<module>/:
-#                     tb/ and shadow/  the builds, each with its VCD
+#                     tb/ and shadow/  the builds, each round's VCD
 #                     traces.json      the manifest the miner reads
+#                     quality.json     the trace-quality report (quality.py),
+#                     quality.md       with the saturation history
 #
 #                   Usage: capture.py --module pgood_gen [--no-shadow] [--seed N]
-#                                     [--seeds N] [--cycles N]
+#                                     [--seeds N] [--cycles N] [--rounds N]
+#                                     [--patience N] [--grow N] [--max-seed-cycles N]
+#                                     [--max-clocks N] [--no-saturate]
 #
-# Global variables: HERE, REPO, OUT, CONTRACT, SHADOW, LOCALPARAM, NULL_MODEL
-#                   - see below
+# Global variables: HERE, REPO, OUT, CONTRACT, SHADOW, LOCALPARAM, NULL_MODEL,
+#                   SATURATION, TB_RANDOM - see below
 
 import argparse
 import json
@@ -64,6 +87,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "shadow"))
 sys.path.insert(0, str(HERE.parent / "mutation"))
 import vcd as V  # noqa: E402
+import quality as Q  # noqa: E402
 import run_shadow as RS  # noqa: E402
 import stimulus  # noqa: E402
 import run_mutation as R  # noqa: E402
@@ -78,6 +102,15 @@ CONTRACT = REPO / "verif_automation" / "build" / "contract"
 SHADOW = HERE.parent / "shadow"
 # LOCALPARAM: a localparam's name in the RTL text (comments blanked first)
 LOCALPARAM = re.compile(r"\blocalparam\b[^;=]*?\b([A-Za-z_]\w*)\s*=")
+# SATURATION: the saturation loop's defaults (each a command-line option):
+#   rounds           the most shadow rounds (the first is the profile's own size)
+#   patience         rounds in a row that add no new feature before it stops
+#   grow             each round's clocks per seed, times the last round's
+#   max_seed_cycles  the most clocks per seed in a round
+#   max_clocks       the most clocks over every trace together
+SATURATION = {"rounds": 8, "patience": 2, "grow": 2, "max_seed_cycles": 32000, "max_clocks": 600000}
+# TB_RANDOM: a testbench that draws random numbers, so another seed gives another trace
+TB_RANDOM = re.compile(r"\$urandom|\$random\b|\brandomize\s*\(|\$dist_")
 # NULL_MODEL: the stand-in shadow model for a stimulus-only run - every output
 #             left undefined, so the harness drives the inputs and compares
 #             nothing. {outputs} is the dict literal of the unit's outputs.
@@ -215,12 +248,23 @@ def reset_of(contract):
     return {"port": r["port"], "active": int(r["active"])} if r else None
 
 
-def tb_trace(module, out, seed):
+def tb_random(module):
+
+    """Purpose: True when the module's SystemVerilog testbench draws random numbers, so a new seed gives a new trace."""
+    _, top = R.target_of(module)
+    files = sorted((REPO / "tb").rglob(f"{top}.sv"))
+    return bool(files) and bool(TB_RANDOM.search(re.sub(r"/\*.*?\*/|//[^\n]*", " ",
+                                                         files[0].read_text(errors="replace"), flags=re.S)))
+
+
+def tb_trace(module, out, seed, label="testbench"):
 
     """
     Purpose: Run the module's own testbench with WAVES=1 into out/tb and
              return the trace's record (None, with the reason, when the
              module has no SystemVerilog testbench or the run did not pass).
+             The VCD is moved to out/tb/<label>.vcd, so a later seed's run
+             does not overwrite it.
     """
     target, top = R.target_of(module)
     if target != f"tb_{module}":
@@ -239,18 +283,25 @@ def tb_trace(module, out, seed):
         return None, f"the testbench run gave verdict {verdict}: not mined"
     if not vcd.exists():
         return None, f"the testbench ran but wrote no VCD ({vcd.name}): does it honour +WAVES?"
-    return {"name": "testbench", "kind": "testbench", "target": target, "vcd": str(vcd.relative_to(REPO)),
+    kept = build / f"{label}.vcd"
+    vcd.replace(kept)
+    vcd = kept
+    return {"name": label, "kind": "testbench", "target": target, "vcd": str(vcd.relative_to(REPO)),
             "verdict": verdict, "seed": seed, "secs": round(time.time() - start, 1),
             "command": f"make -C sim {target} WAVES=1 (RANDOM_SEED={seed})"}, ""
 
 
-def shadow_trace(module, out, contract_file, contract, seeds, cycles):
+def shadow_trace(module, out, contract_file, contract, seeds, cycles, first=None, label="shadow"):
 
     """
     Purpose: Run the shadow harness's stimulus for the module, with a model
              that compares nothing, into out/shadow with a VCD dumped, and
              return the trace's record (None, with the reason, when the
              module has no stimulus profile or the run did not finish).
+             seeds, cycles and first override the profile's size; the VCD
+             and the harness summary are kept as out/shadow/<label>.vcd and
+             <label>_summary.json, so the next round's run (the same build,
+             other seeds) does not overwrite them.
     """
     ppath, profile = RS.profile_of(module)
     if ppath is None:
@@ -259,7 +310,7 @@ def shadow_trace(module, out, contract_file, contract, seeds, cycles):
         stimulus.clock_and_reset(contract, profile)
     except ValueError as e:
         return None, f"the shadow harness cannot drive it: {e}"
-    n_seeds, n_cycles, first = RS.size(profile, seeds, cycles)
+    n_seeds, n_cycles, first = RS.size(profile, seeds, cycles, first)
     sh = out / "shadow"
     sh.mkdir(parents=True, exist_ok=True)
     outputs = {p["name"]: None for p in contract["ports"] if p["direction"] == "output"}
@@ -272,6 +323,7 @@ def shadow_trace(module, out, contract_file, contract, seeds, cycles):
                SHADOW_FIRST_SEED=str(first), SUITE_VARS=f"SHADOW_UNIT={module} VERILATOR_TRACE=1",
                QUIET="1", NOFAIL="1", PYTHONDONTWRITEBYTECODE="1")
     (build / "dump.vcd").unlink(missing_ok=True)
+    (sh / "shadow_summary.json").unlink(missing_ok=True)
     start = time.time()
     cmd = ["bash", str(RS.RUNNER), str(build), "shadow", f"{module}_shadow", str(SHADOW), flags, *RS.rtl_sources()]
     try:
@@ -280,48 +332,149 @@ def shadow_trace(module, out, contract_file, contract, seeds, cycles):
         return None, "the shadow harness ran out of time"
     summary = sh / "shadow_summary.json"
     s = json.loads(summary.read_text()) if summary.exists() else {}
+    summary.unlink(missing_ok=True)
     if not s or s.get("errors") or len(s.get("seeds_run", [])) != n_seeds:
         return None, f"the shadow harness did not run every seed: {', '.join(s.get('errors') or []) or 'no summary'}"
     if not (build / "dump.vcd").exists():
         return None, "the shadow harness ran but wrote no dump.vcd"
-    return {"name": "shadow", "kind": "shadow", "vcd": str((build / "dump.vcd").relative_to(REPO)),
+    kept = sh / f"{label}.vcd"
+    (build / "dump.vcd").replace(kept)
+    (sh / f"{label}_summary.json").write_text(json.dumps(s, indent=1) + "\n")
+    return {"name": label, "kind": "shadow", "vcd": str(kept.relative_to(REPO)),
             "verdict": "ran", "seeds": s["seeds_run"], "cycles": n_cycles,
             "profile": str(ppath.relative_to(REPO)), "parameters_asked": profile.get("parameters") or {},
             "secs": round(time.time() - start, 1),
             "command": f"tools/shadow harness, null model, SUITE_VARS=\"SHADOW_UNIT={module} VERILATOR_TRACE=1\""}, ""
 
 
-def capture(module, shadow=True, seed=1, seeds=None, cycles=None):
+def feature_text(f):
+
+    """Purpose: One saturation feature as a few words, for the round table."""
+    kind, s, *rest = f
+    if kind == "value":
+        return f"{s}={rest[0]}"
+    if kind in ("rise", "fall"):
+        return f"{s}[{rest[0]}] {kind}"
+    if kind in ("min", "max"):
+        return f"{s} {kind} {rest[0]}"
+    if kind == "step":
+        return f"{s} {rest[0]}->{rest[1]}"
+    if kind == "pair":
+        return f"{s}={rest[1]} with {rest[0]}={rest[2]}"
+    return " ".join(map(str, f))
+
+
+def capture(module, shadow=True, seed=1, seeds=None, cycles=None, sat=None):
 
     """
-    Purpose: Capture every trace of the module and write the manifest
-             traces.json. Returns the manifest.
+    Purpose: Capture every trace of the module, round by round until the
+             traces stop reaching anything new (the saturation loop in the
+             file header), and write the manifest traces.json and the
+             quality report quality.json and quality.md. sat holds the
+             loop's settings (SATURATION's keys); rounds 1 is a single round,
+             the capture without the loop. Returns the manifest.
     """
+    sat = dict(SATURATION, **(sat or {}))
     contract_file, contract = contract_of(module)
     out = OUT / module
     out.mkdir(parents=True, exist_ok=True)
-    traces, skipped = [], []
-    for name, fn in (("testbench", lambda: tb_trace(module, out, seed)),
-                     ("shadow", lambda: shadow_trace(module, out, contract_file, contract, seeds, cycles))):
-        if name == "shadow" and not shadow:
-            skipped.append({"trace": name, "why": "left out (--no-shadow)"})
-            continue
-        print(f"{module}: capturing the {name} trace ...", flush=True)
-        rec, why = fn()
-        if rec is None:
-            skipped.append({"trace": name, "why": why})
-            print(f"    skipped: {why}", flush=True)
-            continue
+    for old in list((out / "shadow").glob("*.vcd")) + list((out / "tb").glob("*.vcd")) if out.exists() else []:
+        old.unlink()
+    traces, skipped, rounds = [], [], []
+    clock, reset = clock_of(contract), reset_of(contract)
+    q = None
+    start = time.time()
+
+    def keep(rec, rnd, seeds_text, cyc):
+
+        """Purpose: Describe a captured trace, add it, and measure what it reached that no earlier trace had."""
+        nonlocal q
         rec.update(describe(REPO / rec["vcd"], contract))
         traces.append(rec)
-        print(f"    {rec['vcd']} (scope {rec['scope']}, {rec['secs']} s)", flush=True)
+        if q is None:
+            sig = Q.module_signals({"traces": [rec], "clock": clock, "reset": reset})
+            rtl, pkgs = Q.rtl_texts(REPO, contract["file"])
+            q = Q.Quality(module, sig, clock, reset, Q.state_registers(rtl, pkgs, sig), REPO)
+        new = q.add(rec)
+        rounds.append({"round": rnd, "trace": rec["name"], "seeds_text": seeds_text, "cycles": cyc,
+                       "clocks": q.runs[-1].n, "new": len(new), "total": len(q.feats),
+                       "examples": [feature_text(f) for f in sorted(new, key=str)[:4]]})
+        print(f"    {rec['vcd']} (scope {rec['scope']}, {rec['secs']} s): {q.runs[-1].n} clocks, "
+              f"{len(new)} new feature(s), {len(q.feats)} in all", flush=True)
+        return len(new)
+
+    print(f"{module}: capturing the testbench trace ...", flush=True)
+    rec, why = tb_trace(module, out, seed)
+    if rec is None:
+        skipped.append({"trace": "testbench", "why": why})
+        print(f"    skipped: {why}", flush=True)
+    else:
+        keep(rec, 0, str(seed), None)
+    tb_more = rec is not None and tb_random(module)
+    ppath, profile = RS.profile_of(module)
+    n_seeds, base_cycles, first = RS.size(profile or {}, seeds, cycles)
+    stopped, quiet, nxt = None, 0, first
+    if not shadow:
+        skipped.append({"trace": "shadow", "why": "left out (--no-shadow)"})
+    for rnd in range(1, sat["rounds"] + 1):
+        if not shadow and not tb_more:
+            stopped = "no shadow stimulus and a directed testbench: one trace, nothing more to run"
+            break
+        total = sum(r["clocks"] for r in rounds)
+        if total >= sat["max_clocks"]:
+            stopped = f"the clock cap: {total} clocks captured, max_clocks {sat['max_clocks']}"
+            break
+        added = 0
+        if shadow:
+            cyc = min(int(base_cycles * sat["grow"] ** (rnd - 1)), max(base_cycles, sat["max_seed_cycles"]))
+            label = "shadow" if rnd == 1 else f"shadow_r{rnd}"
+            print(f"{module}: shadow round {rnd}: seeds {nxt}-{nxt + n_seeds - 1}, {cyc} clocks each ...", flush=True)
+            rec, why = shadow_trace(module, out, contract_file, contract, n_seeds, cyc, nxt, label)
+            if rec is None:
+                skipped.append({"trace": label, "why": why})
+                print(f"    skipped: {why}", flush=True)
+                if rnd == 1:
+                    shadow = False
+                    if not tb_more:
+                        stopped = f"no shadow stimulus ({why}) and a directed testbench: one trace"
+                        break
+                else:
+                    stopped = f"round {rnd} did not run: {why}"
+                    break
+            else:
+                added += keep(rec, rnd, f"{nxt}-{nxt + n_seeds - 1}", cyc)
+                nxt += n_seeds
+        if tb_more and rnd > 1:
+            rec, why = tb_trace(module, out, seed + rnd - 1, f"testbench_s{seed + rnd - 1}")
+            if rec is not None:
+                added += keep(rec, rnd, str(seed + rnd - 1), None)
+        quiet = 0 if added else quiet + 1
+        if rnd > 1 and quiet >= sat["patience"]:
+            stopped = (f"saturated: {sat['patience']} round(s) in a row added no new feature "
+                       f"(stopped after round {rnd})")
+            break
+    else:
+        stopped = f"the round cap: {sat['rounds']} round(s), the last still adding features" if quiet == 0 else \
+            f"the round cap: {sat['rounds']} round(s)"
     manifest = {"module": module, "contract": str(contract_file.relative_to(REPO)),
                 "commit": subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=REPO, capture_output=True,
                                          text=True).stdout.strip(),
-                "clock": clock_of(contract), "reset": reset_of(contract), "traces": traces, "skipped": skipped}
-    (out / "traces.json").write_text(json.dumps(manifest, indent=1) + "\n")
+                "clock": clock, "reset": reset, "traces": traces, "skipped": skipped}
     if not traces:
+        (out / "traces.json").write_text(json.dumps(manifest, indent=1) + "\n")
         sys.exit(f"{module}: no trace captured - nothing to mine")
+    secs = round(time.time() - start, 1)
+    summary = (f"Stopped: {stopped}. {len(traces)} trace(s), {sum(r['clocks'] for r in rounds)} clocks, "
+               f"{len(q.feats)} features, in {secs} s. Stop rule: {sat['patience']} round(s) in a row with no new "
+               f"feature; at most {sat['rounds']} shadow round(s) and {sat['max_clocks']} clocks; each round's clocks "
+               f"per seed x{sat['grow']} the last, at most {sat['max_seed_cycles']}.")
+    saturation = {"settings": sat, "rounds": rounds, "stopped": stopped, "secs": secs, "summary": summary}
+    manifest["saturation"] = {"stopped": stopped, "rounds": len(rounds), "secs": secs}
+    (out / "traces.json").write_text(json.dumps(manifest, indent=1) + "\n")
+    res = q.result(saturation)
+    (out / "quality.json").write_text(json.dumps(res, indent=1) + "\n")
+    (out / "quality.md").write_text(Q.report_md(res))
+    print(f"{module}: {summary}", flush=True)
     return manifest
 
 
@@ -332,11 +485,19 @@ def main():
     ap.add_argument("--module", required=True)
     ap.add_argument("--no-shadow", action="store_true", help="the testbench trace only")
     ap.add_argument("--seed", type=int, default=1, help="the testbench's RANDOM_SEED (default 1)")
-    ap.add_argument("--seeds", type=int, help="shadow stimulus seeds (default: the profile's)")
-    ap.add_argument("--cycles", type=int, help="shadow stimulus clocks per seed (default: the profile's)")
+    ap.add_argument("--seeds", type=int, help="shadow stimulus seeds per round (default: the profile's)")
+    ap.add_argument("--cycles", type=int, help="shadow stimulus clocks per seed in the first round (default: the "
+                                                "profile's)")
+    for k, v in SATURATION.items():
+        ap.add_argument("--" + k.replace("_", "-"), type=type(v), default=v)
+    ap.add_argument("--no-saturate", action="store_true", help="one round only: the capture without the loop")
     a = ap.parse_args()
-    m = capture(a.module, not a.no_shadow, a.seed, a.seeds, a.cycles)
-    print(f"{a.module}: {len(m['traces'])} trace(s); manifest {(OUT / a.module / 'traces.json').relative_to(REPO)}")
+    sat = {k: getattr(a, k) for k in SATURATION}
+    if a.no_saturate:
+        sat["rounds"] = 1
+    m = capture(a.module, not a.no_shadow, a.seed, a.seeds, a.cycles, sat)
+    print(f"{a.module}: {len(m['traces'])} trace(s); manifest {(OUT / a.module / 'traces.json').relative_to(REPO)}, "
+          f"quality report {(OUT / a.module / 'quality.md').relative_to(REPO)}")
 
 
 if __name__ == "__main__":
