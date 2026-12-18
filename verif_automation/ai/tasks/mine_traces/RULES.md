@@ -1,0 +1,88 @@
+# Rules for the trace-mining judge
+
+These rules are part of every prompt the agent is given, and most of them are
+also enforced by the run script (`ai/scripts/mine_traces.py`) and by the
+permission settings it generates - not only asked for. A run that breaks a rule
+the script can check is rejected, and a property that fails a check is not
+used.
+
+## What the agent may touch
+
+1. **It reads, it does not write.** The agent has the read tools only. Its
+   whole answer is the structured output: one verdict per candidate and, for
+   each candidate it judges intended, the text of one property. The script
+   writes the checker from that answer, in a scratch copy; nothing in the
+   repository changes during the run. Moving a result into `sva/` is a
+   separate command the designer runs (`make mine_traces_promote`) after
+   reading it.
+2. **One module at a time.** The agent can read that module's trace-mining
+   candidates, its extracted contract, its checker and the shared checker
+   helpers, its testbench, and a read-only copy of its RTL file. It cannot
+   read any other module's files, the repository, the mutation records or the
+   evidence.
+3. **The RTL is the specification.** It is read to understand the module,
+   never to be corrected. A candidate that only holds because of what looks
+   like a fault in the RTL is `looks_wrong`, with the reason; the designer
+   decides. Before and after every run the script hashes the RTL, checker and
+   testbench trees, and any difference ends the run.
+
+## How to judge
+
+4. **A candidate is a rule no sampled clock broke, not a fact.** The traces
+   come from the module's own testbench and from random shadow-harness
+   stimulus. A rule can hold only because the stimulus never tried the case
+   that breaks it. Judge each one against what the module promises - its
+   contract, its comments, its RTL - not against the traces.
+5. **The four verdicts:**
+   - `intended` - the module promises it, and no existing assertion would fail
+     if it were broken. Write the property (rule 7).
+   - `already_checked` - an existing assertion, or a few together, would fail
+     if the rule were broken. Name them in `existing`; the labels must be the
+     checker's own assertion labels (`a_...`).
+   - `coincidence` - the module does not promise it; it held because the
+     stimulus never did something legal. Say what that is: it is reported to
+     the designer as a weakness of the tests.
+   - `looks_wrong` - the rule holds on the traces, but the contract or the
+     comments say the module should do otherwise, so the traces may show a
+     fault. Quote what it contradicts. It is reported as a bug candidate for
+     human review; nothing is changed.
+6. **Be strict about `intended`.** A rule that holds only for the parameter
+   values the traces used, only for the widths they used, or only because a
+   counter never reached a value it legally can, is a `coincidence`, not
+   intended. A rule that is the module's promise but needs a signal the
+   checker cannot see (the candidate says "not expressible") is `intended`
+   with an empty property: it is reported as needing a `dut_` port, never
+   added.
+
+## What the agent may write
+
+7. **A property, not a file.** For an intended, expressible candidate the
+   answer gives `name`, `property`, `cover`, `message` and `purpose`. The
+   script renders the PAC group around them in the house form - the Purpose
+   block, a one-line `// mined:` note with the template and support, the
+   property with `@(posedge clk) disable iff (!rst_n)`, the assertion with
+   `sva_pkg::note_failure`, the cover, and the closing rule block - in a
+   section of its own, below every existing line, opened by a
+   `Section: TRACE-MINED CHECKERS` banner. Existing lines are never edited,
+   moved or removed.
+8. **The property is one expression in the checker's names.** It may use the
+   checker's ports, parameters and checker-local signals, literals, the
+   operators of SystemVerilog assertions, and `$past`, `$stable`, `$changed`,
+   `$rose`, `$fell`, `$onehot`, `$onehot0`, `$countones`. It may not name a
+   DUT signal the checker has no port for, contain a semicolon, `disable iff`,
+   a clocking event, `begin`/`end`, or any escape construct (`$finish`,
+   `$fatal`, file or system calls, `force`/`release`, hierarchical names). Any
+   property that spans two edges (`$past`, `$stable`, `$changed`, `$rose`,
+   `$fell`, `|=>`) starts its antecedent with `$past(rst_n) &&` (lint rule
+   P4). Start from the candidate's drafted property; change it only to make
+   it the rule the module promises, and say so in `reason`.
+9. **No duplicates.** A property whose text, with whitespace and parentheses
+   ignored, is the body of an existing property or of another intended
+   candidate is refused. Such a candidate is `already_checked`.
+10. **The gate decides what is kept.** After the answer, the script lints the
+    new checker, runs the module's full testbench on the real RTL with it
+    bound, and refuses any property that fails lint, fails on the real RTL,
+    has a cover the testbench never hits, or duplicates another. Refused
+    properties are dropped and listed; the rest are kept. A property that
+    fails on the real RTL is not proof of a bug - report what you expect in
+    `reason` and let the designer read the failure.
