@@ -48,6 +48,18 @@ in mid-run (the profile's `rate`). The model sees it on every step and must
 handle it as the contract says. An output whose value in reset the contract
 never states is returned as `None` during reset.
 
+## Inputs driven as SPI frames
+
+A profile may drive three 1-bit inputs together with the `spi_frames` kind
+(see `README.md`): CS, SCK and MOSI then carry whole Mode 0 frames - a
+command byte, then data and a CRC-8 that is right unless the profile
+corrupts it, or a turnaround and read data - separated by gaps with CS high,
+with a small, profile-set share of frames carrying a deliberate protocol
+error (CS rising mid-byte, a stalled SCK phase, an extra or a missing bit).
+The model still gets them one clock at a time in `inputs`, exactly as the
+module samples them; it is told nothing about frames and must find them
+itself, as the module does.
+
 ## Values
 
 Every value is an unsigned integer: a 1-bit port is 0 or 1, a vector its

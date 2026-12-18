@@ -36,6 +36,12 @@
 #                   turnaround - and turns each into one (sck, cs_n, MOSI)
 #                   sample per clock. python3 stimulus.py runs its self-check.
 #
+#                   An input entry of kind "spi_frames" is a frame GROUP: it
+#                   drives the three 1-bit ports its "ports" field names
+#                   (sck, cs_n, mosi) together, one whole frame after another,
+#                   from its own random stream. The entry sits under one of
+#                   those ports; the other two must have no entry of their own.
+#
 # Global variables: CLOCK_NAME, RESET_LOW, RESET_HIGH, DEFAULT_CHANGE,
 #                   DEFAULT_CORNERS, DEFAULT_SEEDS, DEFAULT_CYCLES,
 #                   DEFAULT_RESET, GENERATORS - see below
@@ -70,7 +76,10 @@ DEFAULT_RESET = {"cycles": [2, 5], "rate": 0.001, "length": [1, 4]}
 #   const   {"value": v}
 #   pwm     {"period": [lo, hi], "high": [lo, hi]} - a 1-bit square wave,
 #           each period drawn from the range and its high share from "high"
-GENERATORS = ("hold", "random", "const", "pwm")
+#   spi_frames {"ports": {"sck": port, "cs_n": port, "mosi": port}, and the
+#              fields of SPI_DEFAULTS} - whole SPI frames on three 1-bit
+#              ports; see SpiFrames
+GENERATORS = ("hold", "random", "const", "pwm", "spi_frames")
 # SPI_ROLES: the three 1-bit lines an SPI frame group drives together, in
 #            the order of a SpiFrames sample
 SPI_ROLES = ("sck", "cs_n", "mosi")
@@ -149,17 +158,49 @@ class Stimulus():
 
         """Purpose: The seed's random stream, every input at its first value, the reset asserted."""
         self.rng = random.Random(seed)
+        self.seed = seed
         self.widths = widths
         self.spec = profile.get("inputs") or {}
         self.reset = reset
         self.state = {}
         self.values = {}
+        self.groups, self.members = self._groups()
         for name in widths:
             if reset and name == reset["port"]:
                 continue
             self.values[name] = self._first(name)
         self.reset_left = self.rng.randint(*reset["cycles"]) if reset else 0
         self._apply_reset()
+
+    def _groups(self):
+
+        """
+        Purpose: The spi_frames groups: ({entry's port: SpiFrames},
+                 {driven port: (entry's port, role index)}). Raises
+                 ValueError on a port that is not a 1-bit input here, the
+                 reset, a port in two groups or one with its own entry.
+                 Uses no draw from the seed's main stream, so every other
+                 input's values are the same with or without a group.
+        """
+        groups, members = {}, {}
+        for name, g in self.spec.items():
+            if (g or {}).get("kind") != "spi_frames":
+                continue
+            s = spi_settings(g)
+            if name not in s["ports"].values():
+                raise ValueError(f"input {name}: an spi_frames entry must sit under one of the ports it drives")
+            for i, role in enumerate(SPI_ROLES):
+                port = s["ports"][role]
+                if port not in self.widths or (self.reset and port == self.reset["port"]):
+                    raise ValueError(f"input {name}: spi_frames {role} = {port} is not a driven input")
+                if self.widths[port] != 1:
+                    raise ValueError(f"input {name}: spi_frames {role} = {port} is not 1 bit wide")
+                if port in members or (port != name and port in self.spec):
+                    raise ValueError(f"input {port}: driven by the spi_frames group under {name}; "
+                                     "it can have no other entry")
+                members[port] = (name, i)
+            groups[name] = SpiFrames(self.seed, name, g)
+        return groups, members
 
     def _gen(self, name):
 
@@ -187,6 +228,9 @@ class Stimulus():
     def _first(self, name):
 
         """Purpose: The input's value for the first clock."""
+        if name in self.members:
+            leader, i = self.members[name]
+            return self.groups[leader].sample[i]
         g = self._gen(name)
         if g["kind"] == "const":
             return int(g["value"])
@@ -221,8 +265,14 @@ class Stimulus():
                  A reset in progress counts down; a new one starts with the
                  profile's rate.
         """
+        for group in self.groups.values():
+            group.next()
         for name in self.values:
             if self.reset and name == self.reset["port"]:
+                continue
+            if name in self.members:
+                leader, i = self.members[name]
+                self.values[name] = self.groups[leader].sample[i]
                 continue
             g = self._gen(name)
             if g["kind"] == "pwm":
