@@ -52,7 +52,8 @@ used.
    intended. A rule that is the module's promise but needs a signal the
    checker cannot see (the candidate says "not expressible") is `intended`
    with an empty property: it is reported as needing a `dut_` port, never
-   added.
+   added - unless it can be restated over what the checker does see
+   (rule 11).
 
 ## What the agent may write
 
@@ -86,3 +87,47 @@ used.
     properties are dropped and listed; the rest are kept. A property that
     fails on the real RTL is not proof of a bug - report what you expect in
     `reason` and let the designer read the failure.
+
+## Restated candidates and anomalies
+
+11. **Restate before you drop.** A candidate over a signal the checker has no
+    port for can often be said over the ports it has: a registered copy
+    (`x == $past(y)`, listed as a `past` candidate) is `$past(y)`, an edge
+    detect is `$rose`/`$fell` of its source. The miner restates a copy
+    itself where it can (the candidate's `note` says so). Where it did not
+    and you can, give the restated property with the intended verdict and
+    say in `reason` what stands for what. Never invent a signal or a
+    checker-local model; if the rule cannot be said over the checker's
+    ports and `$past`, leave the property empty.
+12. **An anomaly is a near-rule and its breaks.** Each anomaly (`N1`, ...) is
+    a rule that held on a large support but was broken on a few clocks; its
+    `breaks` name the events (`E1`, ...), and each event has a window of the
+    module's signals around the break in `ref/candidates.md`. Read every
+    window. Judge what happened at the break against the module's promise,
+    not against the mined rule. Three verdicts:
+    - `legal_corner_case` - the break is legal behaviour; the mined rule is
+      too strong. If a weaker rule does hold and the module promises it,
+      you may give it as the property (with its fields); otherwise leave
+      them empty, or name in `existing` the assertions that already check
+      the weaker rule.
+    - `unchecked_property` - the break shows something the module promises
+      that no existing assertion checks (often what the module does in the
+      break's case, not the mined rule). Give that property - never the
+      mined rule the break fails, which the gate's testbench run would
+      refuse when the testbench reaches the case.
+    - `bug_candidate` - the break looks like a fault: the contract, the
+      comments or the RTL's own intent say the module should not do what
+      the window shows. Quote what it contradicts and name the event. It is
+      listed for human review with the window; nothing is changed. Give no
+      property. Be sure first: read the RTL path the window exercises, and
+      prefer `legal_corner_case` when the behaviour follows from a documented
+      choice.
+13. **A break right after reset is still a break.** The anomaly says when
+    every break is within a few clocks of a reset release; judge whether the
+    module promises the rule from the first clock out of reset, and if not,
+    the weaker property guards it (for instance with `$past(rst_n, 2)`).
+14. **The trace-quality report says what the traces never did.**
+    `ref/quality.md` lists signals that never toggled, states never reached
+    and input changes never seen in some state. A candidate that holds only
+    because of such a gap is a `coincidence`; name the gap.
+
