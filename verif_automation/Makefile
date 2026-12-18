@@ -91,12 +91,16 @@ SEEDS     ?=
 CYCLES    ?=
 # SHADOW_SIZE: the harness size as script options
 SHADOW_SIZE = $(if $(SEEDS),--seeds $(SEEDS)) $(if $(CYCLES),--cycles $(CYCLES))
-# SHADOW / MINE_OPTS: for the trace-mining steps - SHADOW=0 captures the
-#           module's testbench trace only, not the shadow harness's stimulus;
-#           MINE_OPTS passes thresholds to the miner, e.g.
-#           MINE_OPTS="--min-support 20 --max-delay 16" (tools/trace_mining/README.md)
+# SHADOW / MINE_OPTS / CAPTURE_OPTS: for the trace-mining steps - SHADOW=0
+#           captures the module's testbench trace only, not the shadow
+#           harness's stimulus; MINE_OPTS passes thresholds to the miner, e.g.
+#           MINE_OPTS="--min-support 20 --max-delay 16"; CAPTURE_OPTS passes
+#           the capture's saturation settings, e.g. CAPTURE_OPTS="--rounds 4
+#           --patience 1", or CAPTURE_OPTS=--no-saturate for one round
+#           (tools/trace_mining/README.md)
 SHADOW    ?= 1
 MINE_OPTS ?=
+CAPTURE_OPTS ?=
 # MUTANTS: for make mine_traces - MUTANTS=1 also runs the module's surviving
 #           mutants (its mutation record) against the checker with the kept
 #           properties, and records which they kill
@@ -323,12 +327,16 @@ shadow_recheck:  ## run the gate and the harness again on a scratch run, no AI -
 #   VCD, and a fixed set of templates is tested over every sampled clock: a
 #   candidate is kept only if no counted clock broke it and it has enough
 #   support. Candidates, not facts - the mine_traces AI step, or the
-#   designer, judges them. Output in build/trace_mining/<module>/.
+#   designer, judges them. The capture runs in rounds, with fresh seeds and
+#   longer runs, until the traces stop reaching anything new, and writes a
+#   trace-quality report (quality.md) of what they cannot speak about.
+#   Output in build/trace_mining/<module>/.
 #     make mine        capture the traces, then mine them
 #     make mine_again  mine the captured traces again (other MINE_OPTS)
-mine:  ## capture a module's passing runs as VCD and mine candidate invariants, no AI (MODULE=, SHADOW=0, SEEDS=, CYCLES=, MINE_OPTS=)
+mine:  ## capture a module's passing runs as VCD until they saturate, then mine candidate invariants, no AI (MODULE=, SHADOW=0, SEEDS=, CYCLES=, CAPTURE_OPTS=, MINE_OPTS=)
 	@test -n "$(MODULE)" || { echo "MODULE=<module> is required"; exit 1; }
-	@$(PYTHON) tools/trace_mining/capture.py --module $(MODULE) $(if $(filter 0,$(SHADOW)),--no-shadow) $(SHADOW_SIZE)
+	@$(PYTHON) tools/trace_mining/capture.py --module $(MODULE) $(if $(filter 0,$(SHADOW)),--no-shadow) $(SHADOW_SIZE) \
+	    $(CAPTURE_OPTS)
 	@$(PYTHON) tools/trace_mining/mine.py --module $(MODULE) $(MINE_OPTS)
 
 mine_again:  ## mine the traces already captured again, no AI - other thresholds (MODULE=, MINE_OPTS=)
