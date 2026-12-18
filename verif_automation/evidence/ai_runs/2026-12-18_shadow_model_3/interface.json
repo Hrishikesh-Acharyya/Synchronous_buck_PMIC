@@ -1,0 +1,13 @@
+{
+ "unit": "reset_sync",
+ "clock": "clk",
+ "reset": null,
+ "inputs": {
+  "rst_n_enter": 1
+ },
+ "outputs": {
+  "rst_n_exit": 1
+ },
+ "parameters": {},
+ "parameters_unread": []
+}
