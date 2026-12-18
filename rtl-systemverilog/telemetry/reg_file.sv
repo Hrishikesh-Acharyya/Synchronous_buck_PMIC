@@ -469,6 +469,10 @@ function automatic logic [CYC_STEP_W-1:0] clamp_cyc_step (input logic [7:0] inpu
     clamp_cyc_step: ramp rate. Zero would make the step condition never match.
     */
 
+    // Note: zero would not hang. cycles_per_step - 1'b1 wraps to 127 in
+    // soft_start's 7-bit compare, giving a 128-cycle step; this clamp
+    // still keeps zero out.
+
     if      (input_cyc_step < 8'd1)                       clamp_cyc_step = CYC_STEP_W'(1);
     else if (input_cyc_step > 8'(CYCLES_PER_STEP_MAX))    clamp_cyc_step = CYC_STEP_W'(CYCLES_PER_STEP_MAX);
     else                                                  clamp_cyc_step = input_cyc_step[CYC_STEP_W-1:0];

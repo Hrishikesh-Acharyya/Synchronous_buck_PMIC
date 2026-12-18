@@ -578,6 +578,9 @@ module reg_file (
 	/*
 	clamp_cyc_step: ramp rate. Zero would make the step condition never match.
 	*/
+	// Note: zero would not hang. cycles_per_step - 1'b1 wraps to 127 in
+	// soft_start's 7-bit compare, giving a 128-cycle step; this clamp
+	// still keeps zero out.
 	function automatic [6:0] clamp_cyc_step;
 		input reg [7:0] input_cyc_step;
 		if (input_cyc_step < 8'd1)
