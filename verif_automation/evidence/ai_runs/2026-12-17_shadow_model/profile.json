@@ -1,0 +1,40 @@
+{
+ "about": "pgood_gen: PGOOD_DELAY_CYCLES cut to 4 switching cycles so PGOOD can assert inside a run; pwm_sync a PWM of 6 to 20 clocks a period (the real one is about 111); the rail and run_active held for tens of clocks, so qualifying periods both complete and break.",
+ "parameters": {
+  "PGOOD_DELAY_CYCLES": 4
+ },
+ "seeds": 4,
+ "cycles": 2000,
+ "reset": {
+  "cycles": [
+   2,
+   5
+  ],
+  "rate": 0.001,
+  "length": [
+   1,
+   4
+  ]
+ },
+ "inputs": {
+  "pwm_sync": {
+   "kind": "pwm",
+   "period": [
+    6,
+    20
+   ],
+   "high": [
+    0.2,
+    0.8
+   ]
+  },
+  "pgood_comp": {
+   "kind": "hold",
+   "change": 0.01
+  },
+  "run_active": {
+   "kind": "hold",
+   "change": 0.005
+  }
+ }
+}

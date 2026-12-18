@@ -1,0 +1,140 @@
+{
+ "clauses": [
+  {
+   "id": "C1",
+   "source": "description",
+   "status": "modelled",
+   "text": "Counts hiccup retries and gives up after MAX_STRIKES.",
+   "how": "strike_level counts entries into S_HICCUP (C2); giving up is latch_assert (C3)."
+  },
+  {
+   "id": "C2",
+   "source": "description",
+   "status": "modelled",
+   "text": "Each entry into the hiccup state is one strike",
+   "how": "A clock that samples hiccup_active high after one that sampled it low adds one to strike_level just after that edge; the first clock after a reset counts as coming from outside S_HICCUP. A strike past the top of the strike_level bus is not covered by the contract, so both outputs are None from then until a clean run or a reset."
+  },
+  {
+   "id": "C3",
+   "source": "description",
+   "status": "modelled",
+   "text": "reaching MAX_STRIKES asserts latch_assert to trip the SCR protection latch",
+   "how": "latch_assert is 1 on every clock on which strike_level is at or above max_strikes, 0 otherwise."
+  },
+  {
+   "id": "C4",
+   "source": "description",
+   "status": "not_modelled",
+   "text": "the strike level sets the cool-down interval in hiccup_timer",
+   "how": "What hiccup_timer does with strike_level; outside this module."
+  },
+  {
+   "id": "C5",
+   "source": "description",
+   "status": "modelled",
+   "text": "A sustained fault-free period in S_RUN clears the count",
+   "how": "A clean run is a stretch of clocks with run_active high, hiccup_active low and window_trip low; it counts switching cycles boundary to boundary (pwm_sync falling, C7), and the boundary that completes clean_run_target whole cycles sets strike_level to 0 on that clock. Any clock that breaks the clean run starts the count again."
+  },
+  {
+   "id": "C6",
+   "source": "description",
+   "status": "not_modelled",
+   "text": "so unrelated transients separated in time cannot accumulate into a permanent shutdown.",
+   "how": "The reason for C5; nothing further at the ports."
+  },
+  {
+   "id": "C7",
+   "source": "port:pwm_sync",
+   "status": "modelled",
+   "text": "synchronised raw PWM, for the cycle boundary",
+   "how": "A cycle boundary is a falling edge of pwm_sync: 1 at the previous rising clock edge, 0 at this one (the package says counters re-reference to pwm_fall). No boundary is seen on the first clock after reset."
+  },
+  {
+   "id": "C8",
+   "source": "param:CLEAN_RUN_W",
+   "status": "not_modelled",
+   "text": "fault-free switching cycle counter width;",
+   "how": "An elaboration fact; it confirms that the clean run counts switching cycles, as C5 models."
+  },
+  {
+   "id": "C9",
+   "source": "param:STRIKE_W",
+   "status": "modelled",
+   "text": "width of the strike level bus, must match hiccup_timer",
+   "how": "Sets the largest strike_level the bus can show, 2**STRIKE_W - 1 (see C2 for a strike beyond it)."
+  },
+  {
+   "id": "C10",
+   "source": "port:hiccup_active",
+   "status": "modelled",
+   "text": "high only while the supervisor is in S_HICCUP",
+   "how": "Its rising edge, as sampled, is the entry of C2. A clock with hiccup_active and run_active both high is no supervisor state, so the contract does not cover it: from such a clock both outputs are None until a reset or a completed clean run (C5) makes the count a known 0 again."
+  },
+  {
+   "id": "C11",
+   "source": "port:run_active",
+   "status": "modelled",
+   "text": "high only while the supervisor is in S_RUN",
+   "how": "High is 'in S_RUN' for the clean run of C5; both high with hiccup_active is handled as in C10."
+  },
+  {
+   "id": "C12",
+   "source": "port:window_trip",
+   "status": "modelled",
+   "text": "running fault window exceeded",
+   "how": "High is a fault: it breaks the clean run of C5."
+  },
+  {
+   "id": "C13",
+   "source": "port:max_strikes",
+   "status": "modelled",
+   "text": "hiccup entries permitted before latch assertion",
+   "how": "The threshold of C3, as sampled on each clock."
+  },
+  {
+   "id": "C14",
+   "source": "port:clean_run_target",
+   "status": "modelled",
+   "text": "How many cycles no strikes",
+   "how": "The length of the clean run of C5, in whole switching cycles. The contract does not say what a target changed during a clean run does, so a non-zero strike count is unknown (outputs None) from such a change, and the clean run is counted again from it against the new target."
+  },
+  {
+   "id": "C15",
+   "source": "port:strike_level",
+   "status": "modelled",
+   "text": "strikes accumulated, sets the cool-down",
+   "how": "The count of C2, cleared by C5."
+  },
+  {
+   "id": "C16",
+   "source": "port:latch_assert",
+   "status": "modelled",
+   "text": "MAX_STRIKES reached, trip the latch",
+   "how": "As C3."
+  }
+ ],
+ "divergences": [
+  {
+   "class": "strike_level/value",
+   "verdict": "design_bug",
+   "clause": "C5",
+   "contract_text": "A sustained fault-free period in S_RUN clears the count",
+   "explanation": "Two RTL behaviours, both at the clean-run clear. (1) A fault-free period in S_RUN does not clear the count at all once clean_run_target is lowered below the cycles already counted: seed 3, run_active high and window_trip low from clock 1843 with clean_run_target 7, pwm_sync falling at 1850, 1862, 1872, 1885, 1896; the target is written to 1 at 1898; the run stays clean through falls at 1912, 1921, 1930, 1939, 1946, 1961, 1968, 1976 and the RTL keeps strike_level=1 for 60 clocks (1921 to 1980, about eight switching cycles at target 1) until the reset at 1981. The model clears at 1921, one whole cycle after the change. The RTL behaves as if it compares its running count for equality with the target, so a count already past a lowered target never matches until the counter wraps; at the real widths (CLEAN_RUN_W 19) that can add about a second before the strikes clear. (2) In the other 5 episodes (seeds 1 and 4, 37 clocks) the RTL clears early: it counts pwm_sync falls from the first clock of the clean run, the partial first cycle and a fall on that very clock included, and clears on the clock after the clean_run_target-th fall. Seed 4: run_active rises at 196 on the same clock as a pwm_sync fall, clean_run_target is 1, and the RTL shows strike_level 1 -> 0 at 197, after 2 clocks in S_RUN rather than a switching cycle ('How many cycles no strikes', C14); seed 1: clean from 566, target 3, falls at 570, 577, 588, RTL clears at 589 after 2 whole cycles plus a part. (2) alone is a question of how C14 counts cycles - the same convention as the pgood_gen finding - but (1) breaks C5 outright. The round-1 run of this class also held episodes on clocks with hiccup_active and run_active both high, which the model predicted through: that part was a model error, fixed in this round by leaving those stretches undefined."
+  },
+  {
+   "class": "latch_assert/model0_rtl1",
+   "verdict": "contract_ambiguity",
+   "clause": "C3",
+   "contract_text": "reaching MAX_STRIKES asserts latch_assert",
+   "explanation": "The contract says reaching MAX_STRIKES asserts latch_assert, and that a clean run clears the count (C5), but not whether latch_assert falls again when the count is cleared below max_strikes. Reading 1 (the model): latch_assert is 'MAX_STRIKES reached' (C16) as a level, strike_level >= max_strikes, so it drops when the count is cleared. Reading 2 (the RTL): once asserted it is held until reset, which fits 'gives up after MAX_STRIKES' (C1) and a latch trip. Seed 1: max_strikes 1, strike_level 3, the clean run clears the count (RTL at 589, model at 598) and the RTL keeps latch_assert=1 with strike_level=0 until the next reset; 12 episodes, 1064 clocks, seeds 1, 2 and 4, every one with strike_level cleared and latch_assert still 1."
+  },
+  {
+   "class": "latch_assert/model1_rtl0",
+   "verdict": "model_error",
+   "clause": "C10",
+   "contract_text": "",
+   "explanation": "Round 1, seed 3, clock 254: the model predicted latch_assert=1 on a clock with hiccup_active and run_active both high (a strike on top of a count the RTL had already cleared early, see strike_level/value). No supervisor state has both high, so the contract does not cover that clock; the model now returns None from such a clock until a reset or a completed clean run, and the class is gone."
+  }
+ ],
+ "note": "Written from the contract alone. The contract never states either output's value in reset, so the model returns None for both on every clock that samples rst_n low, and starts from strike_level 0 after it. Readings taken where the contract is not exact: an entry is hiccup_active sampled high after low; the clean run counts whole switching cycles (pwm_sync falling to falling) with run_active high, window_trip low and no strike, and clears strike_level on the boundary that completes clean_run_target cycles; latch_assert is strike_level >= max_strikes; a strike past the top of the bus leaves both outputs None until cleared or reset. Also not covered by the contract, and left undefined (None) until a reset or a completed clean run: any clock that samples hiccup_active and run_active both high, which no supervisor state does (the profile's generators are independent), and a clean_run_target changed during a clean run with strikes outstanding. Round 2: the model leaves those stretches undefined; two classes remain, a design_bug against C5 and a contract_ambiguity in C3."
+}

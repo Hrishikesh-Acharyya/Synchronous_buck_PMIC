@@ -1,0 +1,467 @@
+# Rules for the shadow-model agent
+
+These rules are part of every prompt the agent is given, and most of them are
+also enforced by the run script (`ai/scripts/shadow_model.py`), by the
+permission settings it generates and by the model checks
+(`tools/shadow/model_check.py`) - not only asked for. A run that breaks a rule
+the script can check is rejected and its output is not used.
+
+## What the agent may see
+
+1. **The contract, and nothing of the design.** The agent is given the
+   module's contract as `make contract` extracts it - the file header, the
+   parameters and the ports, never the body - the package's constants, the
+   harness API (`ref/API.md`), the unit's interface as the harness built it
+   (`ref/interface.json`: parameter values, port widths, clock and reset) and
+   the stimulus profile. It is **not** given the RTL, the module's checker or
+   its testbench, so the model it writes is independent of them and cannot
+   copy their mistakes. The permission settings deny every read of
+   `rtl-systemverilog/`, `rtl-verilog/`, `sva/`, `tb/`, `sim/`, the
+   repository's other folders, the other scratch runs and this run's own
+   harness build (which holds code generated from the RTL). The run script
+   writes the settings file for each run; it is kept in the run record.
+2. **One module at a time.** Only that module's contract is in the workspace.
+
+## What the agent may write
+
+3. **One file: `out/models/<unit>_model.py`.** Every other path is refused by
+   the permission settings, and the gate refuses a run that wrote anything
+   else.
+4. **The model is plain computation.** It defines `ShadowModel` with the API
+   in `ref/API.md`, imports only `math`, `itertools`, `collections`,
+   `dataclasses`, `enum`, `typing`, `functools` or `operator`, and does no
+   file or network I/O, starts no process, evaluates no text as code, uses no
+   dunder name or attribute but `__init__`, and names no path into the
+   repository. The gate parses the file and refuses any of these; it then
+   imports the model in a separate, isolated interpreter and steps it before
+   the harness runs it.
+5. **Nothing in the repository changes during the run.** Everything happens
+   in a scratch folder. The script hashes the RTL, checkers and testbenches
+   before the first request and after every one; any difference ends the
+   run. **The RTL is never edited**, not even to fix a bug the model finds:
+   it stays the specification until the designer decides.
+
+## What the model must be
+
+6. **From the contract alone.** Each behaviour the model computes comes from
+   a clause of the contract - a sentence of the description, or a port or
+   parameter description that promises behaviour - and the answer lists
+   every clause it modelled with its exact text. Where the contract leaves an
+   output undefined (a value during reset that it never states, a cycle it
+   leaves open), the model returns `None` for that output on that clock,
+   and the clause is listed as `left_undefined`; it does not guess.
+7. **Cycle-accurate at the ports.** The model is stepped once per rising
+   clock edge with the inputs the unit sampled at that edge, and returns
+   every output as the unit shows it just after that edge (`ref/API.md`,
+   "Timing"). Every output it does not return as `None` is compared on every
+   clock.
+
+## What decides
+
+8. **The simulator is the judge.** The harness runs the model beside the real
+   RTL for the configured seeds and clocks, compares every output on every
+   clock, and reports every difference - a divergence - grouped into classes.
+9. **Every divergence is explained.** After a run, each divergence class is
+   one of:
+   - `model_error` - the model is wrong: the agent fixes the model, and the
+     class must be gone on the next run;
+   - `design_bug` - the RTL breaks a clause of the contract: the agent cites
+     the clause (its id and exact text) and says how the RTL's values break
+     it;
+   - `contract_ambiguity` - the contract can be read both ways: the agent
+     quotes the unclear text exactly and says which reading the RTL took.
+   A class that is still diverging and is not classified `design_bug` or
+   `contract_ambiguity` fails the gate. A `design_bug` or
+   `contract_ambiguity` is a candidate change request for the designer,
+   listed in the run's summary; nothing is changed because of it.
+10. **The answer must match the run.** Clause texts are quoted exactly from
+    the contract; a cited clause exists in the answer; a quoted ambiguity is
+    in the contract. The gate checks each of these.
+11. **Everything is logged.** The prompt, the raw answer, the model, every
+    harness run's divergences and every gate result are kept in
+    `evidence/ai_runs/` - rejected runs the same as accepted ones.
+
+---
+
+# Task: write an independent model of one module from its contract
+
+A hardware module states its contract in its file header and on its ports
+and parameters. Your job is to write a **shadow model** of the module: a
+small Python class that predicts, clock by clock, every output the module
+shows, computed from the contract alone. A harness runs your model beside
+the real design with constrained-random stimulus and compares every output
+on every clock. Where they differ, one of the two is wrong, and finding out
+which is the point.
+
+The rules above are binding. Read them first.
+
+## What you are given
+
+- Your working folder holds:
+  - `ref/contract/spi_slave.json` and `spi_slave.md` - the module's contract: its
+    description, parameters and ports, never its body.
+    `ref/contract/pmic_types_pkg.md` holds the package's constants.
+  - `ref/API.md` - the model API and the harness's timing. Follow it exactly.
+  - `ref/interface.json` - the unit as the harness builds it: the parameter
+    values your model's constructor will be given, the width of every input
+    and output, the clock (never passed to the model) and the reset.
+  - `ref/profile.json` - the stimulus profile: how the harness drives each
+    input (empty when the unit has none).
+  - after a harness run: `ref/divergences.md` - every class of divergence
+    with examples, and `ref/previous_answer.json` - your last answer.
+  - `out/` - the only place you may write.
+- You cannot see the RTL, the checker or the testbench, and you cannot run
+  anything. The script that called you runs the model and tells you what
+  happened.
+
+## What to do
+
+1. List the contract's clauses: each sentence of the description, and each
+   port or parameter description, that promises behaviour. Give each an id
+   (`C1`, `C2`, ...) and quote its text exactly as it is in the contract.
+   A description that only names a signal ("synchronised raw PWM") is not a
+   clause.
+2. For each clause, decide:
+   - `modelled` - the model computes it; say how in `how`;
+   - `left_undefined` - the contract leaves the behaviour open, so the model
+     returns `None` for the outputs and clocks concerned; say which;
+   - `not_modelled` - it is not visible at the ports on a clock edge (an
+     elaboration fact, a timing or analog claim), with the reason.
+3. Write `out/models/spi_slave_model.py`: the class `ShadowModel` of
+   `ref/API.md`, with a file header in the house style (`# Filename:`,
+   `# File Description:` saying it was written from the contract alone,
+   `# Global variables:`) and a `Purpose:` docstring on the class and every
+   method. Comment each piece of state with the clause it serves.
+4. Leave `divergences` empty on the first request. When you are shown a
+   harness run, give one entry for **every** divergence class in
+   `ref/divergences.md`:
+   - `model_error` - your model is wrong. Fix the model in `out/` with Edit;
+     the class must be gone on the next run.
+   - `design_bug` - the RTL breaks a clause: `clause` is its id,
+     `contract_text` its exact text, and `explanation` says which values,
+     on which clocks, break it.
+   - `contract_ambiguity` - the contract can be read both ways:
+     `contract_text` quotes the unclear words exactly, `clause` the clause
+     they belong to, and `explanation` gives both readings and the one the
+     RTL took.
+   Never change the model only to agree with the RTL: a model that copies
+   whatever the RTL did tests nothing. Change it when the contract, read
+   again, says the model was wrong.
+5. Every answer replaces the one before: list every clause again, and every
+   divergence class of the last run.
+6. Answer in the structured form. Do not summarise outside it.
+
+## The unit
+
+`spi_slave`.
+
+## The model API
+
+# The shadow-model API
+
+A shadow model is one Python file holding one class, `ShadowModel`. The
+differential harness (`shadow_harness.py`) imports it, builds one instance
+per seed, and steps it once per clock beside the real module.
+
+```python
+class ShadowModel():
+
+    def __init__(self, params):
+        # params: {parameter name: int} - every parameter of the contract,
+        # with the value the module was built with (see interface.json);
+        # None for one the harness could not read
+
+    def reset(self):
+        # called once, before the first step of every seed: the state at
+        # power-up, before any clock
+
+    def step(self, inputs):
+        # inputs: {input port name: int} - every input but the clock, the
+        #         reset included, as the module sampled them at this rising
+        #         edge
+        # returns {output port name: int or None} - every output, exactly
+        #         the module's outputs, each as the module shows it just
+        #         after this edge; None where the contract leaves it undefined
+```
+
+## Timing
+
+The harness drives every input on the falling edge of the clock, so each
+value is stable across the following rising edge. On each rising edge `k`:
+
+1. the module samples the inputs `I_k` and updates its registers;
+2. the harness reads every output just after the edge, while `I_k` is still
+   applied, giving `O_k`;
+3. the harness calls `step(I_k)` and compares its answer with `O_k`.
+
+So a registered output that changes at edge `k` is returned by step `k`, and
+an output that follows an input combinationally is computed from `I_k`. The
+model is never told the time; it counts clocks itself, one per `step()`.
+
+## Reset
+
+The reset is an ordinary input in `inputs` (`interface.json` names it and
+whether it is active low or high). The harness holds it asserted for a few
+clocks at the start of every seed, and may assert it again for a few clocks
+in mid-run (the profile's `rate`). The model sees it on every step and must
+handle it as the contract says. An output whose value in reset the contract
+never states is returned as `None` during reset.
+
+## Values
+
+Every value is an unsigned integer: a 1-bit port is 0 or 1, a vector its
+bits as an unsigned number. An output the module drives as unknown (`x`)
+never equals a number, so it diverges unless the model returns `None`.
+
+## What the model may use
+
+Plain computation only: the imports `math`, `itertools`, `collections`,
+`dataclasses`, `enum`, `typing`, `functools`, `operator`; no file or network
+I/O, no process, no `eval`/`exec`, no dunder names or attributes but
+`__init__`, no path into the repository (`model_check.py` lists every rule).
+The model may keep any state it likes in its instance.
+
+## What a divergence is
+
+On every clock, every output the model does not return as `None` is
+compared. A difference is a divergence. Divergences are grouped into
+classes: for a 1-bit output one class per pair of values
+(`PGOOD/model0_rtl1`), for a vector one class per output (`count/value`). An
+episode is a run of consecutive diverging clocks in one class; the report
+(`divergences.md`) gives each class's clocks and episodes and the onset of
+its first episodes, each with the clocks before it.
+
+
+## The unit as built
+
+```json
+{
+ "unit": "spi_slave",
+ "clock": "clk",
+ "reset": {
+  "cycles": [
+   2,
+   5
+  ],
+  "rate": 5e-05,
+  "length": [
+   1,
+   4
+  ],
+  "port": "rst_n",
+  "active": 0
+ },
+ "inputs": {
+  "rst_n": 1,
+  "sck": 1,
+  "cs_n": 1,
+  "sdio_in": 1,
+  "rdata": 8
+ },
+ "outputs": {
+  "sdio_out": 1,
+  "sdio_oe": 1,
+  "addr": 7,
+  "wr_en": 1,
+  "wdata": 8,
+  "rd_first": 1,
+  "rd_byte_done": 1,
+  "integrity_ok": 1,
+  "txn_abort": 1
+ },
+ "parameters": {
+  "SCK_IDLE_TIMEOUT_CLKS": 22
+ },
+ "parameters_unread": []
+}
+```
+
+## The stimulus profile
+
+```json
+{
+ "about": "spi_slave: the generators cannot build a proper SPI frame - SCK is a free-running square wave and CS changes on its own, so CS edges are not aligned to byte boundaries (about one frame in eight ends on one), CS may fall or rise while SCK is high or on the same clock as an SCK edge, and MOSI is not given a valid CRC byte. The profile does the best the generator kinds allow: SCK_IDLE_TIMEOUT_CLKS is overridden to 22 clocks and sck is a square wave of 6 to 30 clocks a period with a high share of 20 to 80%, so the longest SCK phases (up to 24 clocks) pass the timeout in about one frame in five and the rest of the frames run untimed; cs_n is low four fifths of the time in stretches of several hundred clocks (often 20 to 60 SCK rises, past the command byte, the turnaround byte and several data bytes) and high in stretches of a few dozen to a few hundred clocks; sdio_in (MOSI) is held for long stretches, low three quarters of the time, so command bytes of both directions occur, data bytes are mostly 0x00, 0xFF or a single run of ones, and the odd frame whose bits are all zero (command 0x00, data 0x00, CRC 0x00) and that ends on a byte boundary passes the CRC and the length check; rdata changes now and then; mid-run resets are rare (about two a seed), since a reset with CS low leaves the next frame's start unseen. 8 seeds of 40000 clocks.",
+ "parameters": {
+  "SCK_IDLE_TIMEOUT_CLKS": 22
+ },
+ "seeds": 8,
+ "cycles": 40000,
+ "reset": {
+  "cycles": [
+   2,
+   5
+  ],
+  "rate": 5e-05,
+  "length": [
+   1,
+   4
+  ]
+ },
+ "inputs": {
+  "sck": {
+   "kind": "pwm",
+   "period": [
+    6,
+    30
+   ],
+   "high": [
+    0.2,
+    0.8
+   ]
+  },
+  "cs_n": {
+   "kind": "hold",
+   "change": 0.006,
+   "values": [
+    0,
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "sdio_in": {
+   "kind": "hold",
+   "change": 0.006,
+   "values": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "rdata": {
+   "kind": "hold",
+   "change": 0.02,
+   "range": [
+    0,
+    255
+   ]
+  }
+ }
+}
+```
+
+## The contract
+
+# spi_slave (module)
+
+Source: `rtl-systemverilog/telemetry/spi_slave.sv`
+
+## Description
+
+SPI slave front end for the PMIC supervisor. Converts
+bus transactions into addr / wr_en / wdata / rdata accesses on
+reg_file.
+
+Mode 0 (CPOL = 0, CPHA = 0), MSB first, 4-wire: data arrives on
+MOSI (port sdio_in) and leaves on MISO (sdio_out, enabled by
+sdio_oe, which pmic_top gates onto the pin). Frames are half
+duplex - the slave never sends while it receives - the framing of
+the original 3-wire bus, kept so the host protocol did not change
+when the data line was split. SCK, CS and MOSI are oversampled in
+the supervisor clock domain rather than SCK being used as a clock: that keeps
+the design in one clock domain, keeps SCK off the global clock
+network, and is what makes digital filtering of SCK possible at
+all. Filtering required as a 450 kHz half-bridge large voltage swings
+sits a few centimetres away for the life of the board.
+
+Write frame:  [cmd] [data ...] [CRC]
+Read frame:   [cmd] [turnaround] [data ...]
+
+The turnaround BYTE, rather than a single dummy bit, exists
+because MCU hardware SPI peripherals clock whole 8- or 16-bit
+frames and cannot generate a lone 9th clock. On the original
+shared data line it also gave the master eight clocks to release
+the line before the slave drove it; with separate MOSI and MISO
+it is simply the dummy byte a host clocks before read data.
+
+---- Frame detail (added; every byte MSB first) ----
+Command byte: bit 7 = R/W (1 = read, 0 = write), bits 6:0 = start
+address; no other field. The address steps by one per data byte in
+both directions and wraps 0x7F -> 0x00. No length field: CS ends a frame.
+Write: [cmd] [data 0] ... [data N-1] [CRC]; data k goes to addr + k.
+CRC byte = CRC-8 over the cmd and data bytes: polynomial 0x07, init
+0x00, MSB first, no reflection, no final XOR. The slave runs the same
+CRC over every bit from CS falling, CRC byte included, and needs 0.
+Read: [cmd] [turnaround] [data from addr] [addr + 1] ... for as long
+as the host clocks; no CRC, no length rule. Turnaround MOSI is ignored.
+
+---- Timing (added), in clk cycles of this module ----
+No synchroniser inside: in pmic_top each pin passes a 2-flop
+input_sync and an SPI_FILTER_CLKS (8) input_debounce, so a pin edge
+reaches sck / cs_n / sdio_in about 10 clks later, equally on all three.
+Here a port edge is detected at the first clk edge that sees the new
+level (compared with the one-clk delayed copy sck_d / cs_n_d). Every
+registered output (addr, wr_en, wdata, sdio_out, sdio_oe,
+integrity_ok, txn_abort) changes AT that clk edge; rd_first and
+rd_byte_done are combinational, high only in the clk cycle that ends
+at it. MOSI is sdio_in sampled at a detected SCK rise; MISO changes
+only at a detected SCK fall.
+Command: at its 8th rise addr <= cmd[6:0]; rw <= cmd[7].
+wr_en: data byte k is held until the NEXT byte (data k+1 or the CRC)
+completes. At that byte's 8th rise wr_en goes high for one clk with
+wdata = data k and addr = start + k; addr increments on the next clk.
+So N data bytes give N wr_en pulses, the CRC byte none, all of them
+BEFORE CS rises and before the frame is judged: the consumer must
+stage them until integrity_ok / txn_abort. wdata and addr hold their
+last value between frames (reset 0x00); cs_fall does not clear addr.
+Read: rd_first is high for one clk at the 7th SCK fall of the
+turnaround byte, where sdio_out <= rdata[7] (byte at addr) is first
+loaded. At every SCK fall in S_READ with no bits yet in the byte
+(including the fall after the turnaround's 8th rise) the shifter
+reloads from rdata and sdio_out <= rdata[7]; at the next seven falls
+it shifts out bits 6..0. At each data byte's 8th rise rd_byte_done is
+high (addr = that byte) and addr increments, so the next byte is
+loaded from rdata for addr + 1 at the following fall.
+sdio_oe: 1 from the clk edge that detects the turnaround's 8th rise
+(entry to S_READ) until the edge that detects CS rising or that
+enters S_DEAD; 0 at all other times, including the whole cmd and
+turnaround bytes and every write. sdio_out is only meaningful while
+sdio_oe = 1: it is not cleared when a read ends.
+End of frame, at the clk edge that detects CS rising: one-clk pulse
+on integrity_ok OR txn_abort, only when rw = 0 (a write, or a cmd
+byte that never completed - rw is cleared at CS falling). integrity_ok
+needs ALL of: not S_DEAD, bit count 0 (no partial byte), at least 3
+whole bytes (cmd + data + CRC; the count saturates at 15), CRC
+remainder 0. Otherwise txn_abort. A read (cmd bit 7 = 1, completed)
+gives neither pulse, even if it stopped mid-byte or timed out.
+CS rising mid-byte: the partial byte is dropped, a write gets
+txn_abort, state returns to S_IDLE, sdio_oe falls. CS falling starts
+a new frame from any state (bit/byte count, CRC, rw and held byte
+cleared).
+SCK idle timeout: idle_counter is held at 0 while cs_n is high and
+on every detected SCK edge, else counts each clk. When it equals
+SCK_IDLE_TIMEOUT_CLKS (100000 = 2 ms at 50 MHz) a one-clk
+sck_timeout fires (about N + 1 clks after the last SCK edge) and the
+next clk enters S_DEAD unless idle. S_DEAD releases no held byte,
+drops sdio_oe, stops addr and rd_byte_done, and lasts until CS rises;
+a timed-out write then gets txn_abort whatever its length and CRC.
+
+## Parameters
+
+| Name | Kind | Type | Default | Description |
+|---|---|---|---|---|
+| `SCK_IDLE_TIMEOUT_CLKS` | parameter | `int` | `ms_to_clks(2)` | SCK_IDLE_TIMEOUT_CLKS: SCK silent this long with CS still low means the master died mid-transaction. Without this the slave can sit waiting forever, and on a read it would keep MISO active. |
+
+## Ports
+
+| Name | Direction | Type | Description |
+|---|---|---|---|
+| `clk` | input | `wire logic` | - |
+| `rst_n` | input | `wire logic` | - |
+| `sck` | input | `wire logic` | ---------------- bus side ---------------- Already synchronised AND filtered in pmic_top. This module never sees a raw pin, and all three lines must use IDENTICAL filter settings - unequal delay between sck and sdio_in (MOSI) shifts the data relative to the clock. |
+| `cs_n` | input | `wire logic` | ---------------- bus side ---------------- Already synchronised AND filtered in pmic_top. This module never sees a raw pin, and all three lines must use IDENTICAL filter settings - unequal delay between sck and sdio_in (MOSI) shifts the data relative to the clock. |
+| `sdio_in` | input | `wire logic` | MOSI, synchronised and filtered |
+| `sdio_out` | output | `logic` | sdio_out: MISO data. sdio_oe: high exactly while in S_READ; pmic_top drives MISO = sdio_out only then and holds it low at every other time. The sdio_ names are kept from the original 3-wire bus. |
+| `sdio_oe` | output | `logic` | sdio_oe: 1 exactly from entry to S_READ until CS rises or S_DEAD; 0 otherwise (header Timing notes) |
+| `addr` | output | `logic [6:0]` | ---------------- reg_file side ---------------- addr: register address. cmd[6:0] at the cmd byte's 8th SCK rise, then +1 the clk after each wr_en and at each read byte's 8th rise; wraps 0x7F -> 0x00; held between frames |
+| `wr_en` | output | `logic` | wr_en: one pulse per DATA byte. Never pulses for the command byte or the CRC byte - see BLOCK 5. |
+| `wdata` | output | `logic [7:0]` | wdata: the released data byte; valid while wr_en is high, held after |
+| `rdata` | input | `wire logic [7:0]` | rdata: reg_file's byte at addr; loaded into the shifter at SCK falls in S_TURN (7th) and S_READ (byte boundary) |
+| `rd_first` | output | `logic` | rd_first: combinational, high for one clk at the turnaround byte's 7th SCK fall, the clk the first read byte is loaded from rdata |
+| `rd_byte_done` | output | `logic` | rd_byte_done: one-clock pulse when a READ data byte has been fully clocked out, on its eighth rising SCK edge, while addr still names that byte |
+| `integrity_ok` | output | `logic` | integrity_ok: CS rose on a byte boundary, length was legal, CRC checked out |
+| `txn_abort` | output | `logic` | txn_abort: write transaction ended any other way |
+
+

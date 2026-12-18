@@ -1,0 +1,123 @@
+{
+ "about": "fault_LED: LED_BLINK_HALF_CLKS overridden to 4 clocks, as its parameter description says simulation does, so Red_LED1 blinks with an 8-clock period; run_active high about half the time and ss_active about a quarter, strike_level held at 0 about half the time and at 1 to 3 otherwise, pgood toggling every few tens of clocks, and otp_state, uvlo_state, latch_state and latch_assert each high about one tenth of the time, all held for tens to hundreds of clocks, so every indicator is reached in every combination: running unfaulted with and without strikes (Green and the blinking Red_LED1 together), each fault alone and overlapping, and a latched trip over outstanding strikes. The generators are independent, so ss_active and run_active are sometimes high together, which the contract does not forbid.",
+ "parameters": {
+  "LED_BLINK_HALF_CLKS": 4
+ },
+ "seeds": 4,
+ "cycles": 4000,
+ "reset": {
+  "cycles": [
+   2,
+   5
+  ],
+  "rate": 0.001,
+  "length": [
+   1,
+   4
+  ]
+ },
+ "inputs": {
+  "otp_state": {
+   "kind": "hold",
+   "change": 0.02,
+   "values": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "uvlo_state": {
+   "kind": "hold",
+   "change": 0.02,
+   "values": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "latch_state": {
+   "kind": "hold",
+   "change": 0.02,
+   "values": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "latch_assert": {
+   "kind": "hold",
+   "change": 0.02,
+   "values": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "strike_level": {
+   "kind": "hold",
+   "change": 0.01,
+   "values": [
+    0,
+    0,
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  "ss_active": {
+   "kind": "hold",
+   "change": 0.02,
+   "values": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "run_active": {
+   "kind": "hold",
+   "change": 0.02,
+   "values": [
+    0,
+    1
+   ]
+  },
+  "pgood": {
+   "kind": "hold",
+   "change": 0.03,
+   "values": [
+    0,
+    1
+   ]
+  }
+ }
+}

@@ -245,6 +245,10 @@ package pmic_types_pkg;
     // PGOOD_DELAY_W: width of the qualifying counter. As above it saturates
     //                at all-ones, so the realised delay is 2**PGOOD_DELAY_W
     //                cycles - about 9.1 ms.
+    //                Note: pgood_gen now compares against PGOOD_DELAY_CYCLES
+    //                (its TARGET) rather than saturating at all-ones, so the
+    //                realised delay is PGOOD_DELAY_CYCLES = 450 * 9 = 4050
+    //                cycles, 9.0 ms, less up to one partial first cycle.
     localparam int PGOOD_DELAY_W      = $clog2(PGOOD_DELAY_CYCLES + 1);
 
 

@@ -1,0 +1,36 @@
+{
+ "unit": "spi_slave",
+ "seeds_asked": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "cycles_asked": 20000,
+ "seeds_run": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "cycles_run": {
+  "1": 20000,
+  "2": 20000,
+  "3": 20000,
+  "4": 20000
+ },
+ "reset_cycles": {
+  "1": 5,
+  "2": 4,
+  "3": 2,
+  "4": 5
+ },
+ "compares": 110242,
+ "dont_care": 609902,
+ "errors": [],
+ "parameters": {
+  "SCK_IDLE_TIMEOUT_CLKS": 26
+ },
+ "classes": {},
+ "secs": 20.0
+}

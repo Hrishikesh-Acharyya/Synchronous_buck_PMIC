@@ -1,0 +1,10 @@
+{
+ "about": "pwm_stats: CNT_W overridden to 5 bits, so the period counter saturates at 31 clocks; pwm_sync a PWM of 4 to 48 clocks a period (the real one is about 111 against a counter that saturates at 255) with a high share of 10 to 90%, so periods and high phases from a single clock up to well past saturation are measured, and mid-run resets land in both phases of the PWM.",
+ "parameters": {"CNT_W": 5},
+ "seeds": 4,
+ "cycles": 4000,
+ "reset": {"cycles": [2, 5], "rate": 0.001, "length": [1, 4]},
+ "inputs": {
+  "pwm_sync": {"kind": "pwm", "period": [4, 48], "high": [0.1, 0.9]}
+ }
+}

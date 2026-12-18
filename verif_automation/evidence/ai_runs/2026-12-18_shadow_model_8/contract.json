@@ -1,0 +1,118 @@
+{
+  "unit": "spi_slave",
+  "kind": "module",
+  "file": "rtl-systemverilog/telemetry/spi_slave.sv",
+  "description": "SPI slave front end for the PMIC supervisor. Converts\nbus transactions into addr / wr_en / wdata / rdata accesses on\nreg_file.\n\nMode 0 (CPOL = 0, CPHA = 0), MSB first, 4-wire: data arrives on\nMOSI (port sdio_in) and leaves on MISO (sdio_out, enabled by\nsdio_oe, which pmic_top gates onto the pin). Frames are half\nduplex - the slave never sends while it receives - the framing of\nthe original 3-wire bus, kept so the host protocol did not change\nwhen the data line was split. SCK, CS and MOSI are oversampled in\nthe supervisor clock domain rather than SCK being used as a clock: that keeps\nthe design in one clock domain, keeps SCK off the global clock\nnetwork, and is what makes digital filtering of SCK possible at\nall. Filtering required as a 450 kHz half-bridge large voltage swings\nsits a few centimetres away for the life of the board.\n\nWrite frame:  [cmd] [data ...] [CRC]\nRead frame:   [cmd] [turnaround] [data ...]\n\nThe turnaround BYTE, rather than a single dummy bit, exists\nbecause MCU hardware SPI peripherals clock whole 8- or 16-bit\nframes and cannot generate a lone 9th clock. On the original\nshared data line it also gave the master eight clocks to release\nthe line before the slave drove it; with separate MOSI and MISO\nit is simply the dummy byte a host clocks before read data.",
+  "global_variables": "None",
+  "parameters": [
+    {
+      "name": "SCK_IDLE_TIMEOUT_CLKS",
+      "kind": "parameter",
+      "type": "int",
+      "default": "ms_to_clks(2)",
+      "description": "SCK_IDLE_TIMEOUT_CLKS: SCK silent this long with CS still low means the master\ndied mid-transaction. Without this the slave can sit\nwaiting forever, and on a read it would keep MISO active."
+    }
+  ],
+  "ports": [
+    {
+      "name": "clk",
+      "direction": "input",
+      "type": "wire logic",
+      "description": ""
+    },
+    {
+      "name": "rst_n",
+      "direction": "input",
+      "type": "wire logic",
+      "description": ""
+    },
+    {
+      "name": "sck",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "---------------- bus side ----------------\nAlready synchronised AND filtered in pmic_top. This module never sees a raw\npin, and all three lines must use IDENTICAL filter settings - unequal delay\nbetween sck and sdio_in (MOSI) shifts the data relative to the clock."
+    },
+    {
+      "name": "cs_n",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "---------------- bus side ----------------\nAlready synchronised AND filtered in pmic_top. This module never sees a raw\npin, and all three lines must use IDENTICAL filter settings - unequal delay\nbetween sck and sdio_in (MOSI) shifts the data relative to the clock."
+    },
+    {
+      "name": "sdio_in",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "MOSI, synchronised and filtered"
+    },
+    {
+      "name": "sdio_out",
+      "direction": "output",
+      "type": "logic",
+      "description": "sdio_out: MISO data. sdio_oe: high exactly while in S_READ; pmic_top drives\nMISO = sdio_out only then and holds it low at every other time.\nThe sdio_ names are kept from the original 3-wire bus."
+    },
+    {
+      "name": "sdio_oe",
+      "direction": "output",
+      "type": "logic",
+      "description": ""
+    },
+    {
+      "name": "addr",
+      "direction": "output",
+      "type": "logic [6:0]",
+      "description": "---------------- reg_file side ----------------"
+    },
+    {
+      "name": "wr_en",
+      "direction": "output",
+      "type": "logic",
+      "description": "wr_en: one pulse per DATA byte. Never pulses for the command byte or the CRC\nbyte - see BLOCK 5."
+    },
+    {
+      "name": "wdata",
+      "direction": "output",
+      "type": "logic [7:0]",
+      "description": ""
+    },
+    {
+      "name": "rdata",
+      "direction": "input",
+      "type": "wire logic [7:0]",
+      "description": ""
+    },
+    {
+      "name": "rd_first",
+      "direction": "output",
+      "type": "logic",
+      "description": ""
+    },
+    {
+      "name": "rd_byte_done",
+      "direction": "output",
+      "type": "logic",
+      "description": "rd_byte_done: one-clock pulse when a READ data byte has been fully clocked out,\non its eighth rising SCK edge, while addr still names that byte"
+    },
+    {
+      "name": "integrity_ok",
+      "direction": "output",
+      "type": "logic",
+      "description": "integrity_ok: CS rose on a byte boundary, length was legal, CRC checked out"
+    },
+    {
+      "name": "txn_abort",
+      "direction": "output",
+      "type": "logic",
+      "description": "txn_abort: write transaction ended any other way"
+    }
+  ],
+  "gaps": [
+    "port sdio_oe: no description",
+    "port wdata: no description",
+    "port rdata: no description",
+    "port rd_first: no description"
+  ],
+  "extracted": {
+    "date": "2026-12-18",
+    "commit": "2765ce3"
+  }
+}

@@ -1,0 +1,18 @@
+{
+ "about": "supervisor: en_SW and spi_enable high about four fifths of the time and OTP, UVLO, latch_state and latch_assert each high about one twentieth, all changing rarely, so the converter is enabled with no hard fault about half the time in stretches of hundreds of clocks and is forced to S_OFF every couple of hundred clocks; SS_done, hiccup_done and the two window trips change every few tens of clocks, so S_SS, S_RUN and S_HICCUP are all reached and left in every stretch. The generators are independent, so SS_done, hiccup_done and the window trips also move in states where their source would hold them low, which the contract's port descriptions do not cover.",
+ "seeds": 4,
+ "cycles": 4000,
+ "reset": {"cycles": [2, 5], "rate": 0.001, "length": [1, 4]},
+ "inputs": {
+  "en_SW": {"kind": "hold", "change": 0.01, "values": [1, 1, 1, 1, 0]},
+  "spi_enable": {"kind": "hold", "change": 0.01, "values": [1, 1, 1, 1, 0]},
+  "OTP": {"kind": "hold", "change": 0.005, "values": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]},
+  "UVLO": {"kind": "hold", "change": 0.005, "values": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]},
+  "latch_state": {"kind": "hold", "change": 0.005, "values": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]},
+  "latch_assert": {"kind": "hold", "change": 0.005, "values": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]},
+  "SS_done": {"kind": "hold", "change": 0.03, "values": [0, 0, 1]},
+  "window_trip_SS": {"kind": "hold", "change": 0.02, "values": [0, 0, 0, 1]},
+  "window_trip": {"kind": "hold", "change": 0.02, "values": [0, 0, 0, 1]},
+  "hiccup_done": {"kind": "hold", "change": 0.03, "values": [0, 0, 1]}
+ }
+}

@@ -5,6 +5,90 @@
 # File Description: Register map for the PMIC supervisor. Presents a
 #                   byte-addressable view of supervisor status to a host, and holds the
 #                   writable control bits and protection thresholds..
+#
+#                   ---- Register map (added). Values at the 50 MHz pmic_types_pkg build ----
+#                   Every address not listed reads 0x00 and ignores writes: 0x04-0x0F,
+#                   0x17, 0x21-0x3F, 0x42-0x4E, 0x5B-0x7F. R = read only (writes ignored).
+#                   Multi-byte values are little endian (byte 0 = bits 7:0); narrow fields
+#                   read zero-extended.
+#                   Addr       Name           Acc  Reset      Read value
+#                   0x00       PMIC_ID        R    -          PMIC_ID parameter (0xB5)
+#                   0x01       VERSION        R    -          VERSION_ID parameter (0x01)
+#                   0x02       CAPABILITY     R    -          0x3D
+#                   0x03       SCRATCH        RW   0x00       last committed SCRATCH write
+#                   0x10       STATUS         R    -          {write_rejected, disable_armed,
+#                                                             spi_enable, en_switch, latch_state,
+#                                                             pgood, sup_state[1:0]}
+#                   0x11       FAULT_FLAGS    R    -          {5'b0, cp_state, otp_state, uvlo_state}
+#                   0x12       STRIKE_LEVEL   R    -          strike_level (2 bits)
+#                   0x13       DUTY_COUNT     R    -          duty_count (CNT_W = 8 bits)
+#                   0x14       PREV_PERIOD    R    -          prev_period (8 bits)
+#                   0x15       FCOUNT_RUN     R    -          fault_count_run (5 bits)
+#                   0x16       FCOUNT_SS      R    -          fault_count_ss (6 bits)
+#                   0x18-0x1A  TIME_0..2      R    -          timestamp_ms bytes; the live value
+#                                                             while rd_first = 1, else timestamp_snap
+#                   0x1B-0x1C  BUS_ERR_L/H    R    0x0000     bus_err_count
+#                   0x1D       FAULT_CAUSE    R    -          fault_reg (5 bits)
+#                   0x1E-0x20  FTIME_0..2     R    -          fault_time bytes
+#                   0x40       DISABLE_KEY    RW*  0          {7'b0, disable_armed}
+#                   0x41       CONTROL        RW*  0x01       {4'b0, wd_restored, en_pending,
+#                                                             disable_armed, spi_enable}
+#                   0x4F       WRITE_KEY      RW*  0          {7'b0, unlock_armed}
+#                   0x50       TRIP_RUN       RW   12         trip_run, clamp 1..WINDOW_RUN (16)
+#                   0x51       TRIP_SS        RW   28         trip_ss, clamp 1..WINDOW_SS (32)
+#                   0x52       MAX_STRIKES    RW   3          max_strikes, clamp 1..3
+#                   0x53       MAX_ON         RW   83         max_on_limit, clamp MIN_ON_COUNTS
+#                                                             (12)..MAX_ON_COUNTS_DEFAULT (83)
+#                   0x54-0x56  HICCUP_0..2    RW#  250000     hiccup_base (20 bits), clamp
+#                                                  (0x03D090) 50000..1000000 (1 ms..20 ms)
+#                   0x57       CYC_PER_STEP   RW#  16         cycles_per_step, clamp 1..64
+#                   0x58-0x5A  CLEAN_RUN_0..2 RW#  450000     clean_run_target (19 bits), clamp
+#                                                  (0x06DDD0) 45000..524287 (2^19 - 1)
+#                   RW* = read value is state, not the byte written (see below).
+#                   RW# = S_OFF-only: changeable only while sup_state == S_OFF.
+#                   Reset 1 for spi_enable; 0 for write_rejected, wd_restored, keys.
+#                   sup_state encoding (pmic_types_pkg::state_t): S_OFF = 2'b00,
+#                   S_SS = 2'b01, S_RUN = 2'b10, S_HICCUP = 2'b11.
+#
+#                   ---- Access timing (added) ----
+#                   Read: rdata is combinational from addr - no strobe, no latency. Reads
+#                   have no side effect except: at a clk edge with rd_first = 1,
+#                   timestamp_snap <= timestamp_ms; and fault_reg_read_done =
+#                   rd_byte_done && (addr == 0x20), combinational (clears the fault record
+#                   in fault_cause once its top byte has been read).
+#                   Write, step 1 - at a clk edge with wr_en = 1, wdata is staged by addr:
+#                   SCRATCH -> scratch_temp; 0x50-0x5A -> a temp byte and its dirty bit;
+#                   CONTROL -> en_pending (below). The KEY addresses act at once:
+#                   disable_armed / unlock_armed <= (wdata == DISABLE_KEY_ID 0xD1 /
+#                   WRITE_ACCESS_KEY_ID 0xA7), so a wrong byte disarms.
+#                   CONTROL write uses bit 0 only: 1 = pending enable (no key needed; also
+#                   disarms the disable key); 0 = pending disable only if disable_armed,
+#                   which it consumes; 0 with no arm is ignored.
+#                   Step 2 - at a clk edge with integrity_OK = 1 the staged values commit
+#                   (visible from the next cycle). At integrity_OK OR txn_abort every
+#                   dirty bit, scratch_pending, en_pending, disable_armed and unlock_armed
+#                   is cleared, so a key lives for one frame: unlock_armed must still be 1
+#                   when integrity_OK arrives (a frame from 0x4F auto-increments into
+#                   0x50), and disable_armed must already be 1 when CONTROL is written
+#                   (0x40 then 0x41). arm_timer counts every clk while either key is armed
+#                   and disarms both 2^ARM_TIMEOUT_W clks after it started.
+#                   Threshold commit (only when the frame wrote a threshold): the whole set
+#                   is rejected - nothing changes, write_rejected <= 1 - if unlock_armed is
+#                   0 at the commit, or a HICCUP or CLEAN_RUN group was written partly (all
+#                   three bytes or none), or sup_state != S_OFF and the RAW staged
+#                   CYC_PER_STEP / HICCUP / CLEAN_RUN value differs from the live value
+#                   (rewriting the present value is allowed in any state). Otherwise each
+#                   written register takes its clamped value and write_rejected <= 0.
+#                   Clamps saturate, never reject. A frame with no threshold write leaves
+#                   write_rejected unchanged.
+#                   spi_enable: takes the pending value at integrity_OK; then the watchdog
+#                   (while spi_enable = 0 and timestamp_ms - wd_mark >= 5000 ms, 24-bit
+#                   unsigned: spi_enable <= 1, wd_restored <= 1) and last en_switch_rise
+#                   (spi_enable <= 1) override. wd_mark follows timestamp_ms every clk
+#                   while spi_enable = 1 and at each integrity_OK. A committed disable
+#                   clears wd_restored.
+#                   bus_err_count: +1 per txn_abort, saturating at 0xFFFF, reset only by
+#                   rst_n.
 
 #                   Verilog-2005, converted from rtl-systemverilog/telemetry/reg_file.sv by sv2v,
 #                   with the comments restored by hand from the source.
@@ -96,12 +180,19 @@ module reg_file (
 	// encoding (state_t in the source): 2'b00 S_OFF, 2'b01 S_SS, 2'b10 S_RUN,
 	// 2'b11 S_HICCUP
 	input wire [1:0] sup_state;
+	// pgood: read at STATUS (0x10) bit 2
 	input wire pgood;
+	// latch_state: read at STATUS (0x10) bit 3
 	input wire latch_state;
+	// en_switch: read at STATUS (0x10) bit 4
 	input wire en_switch;
+	// en_switch_rise: one-clk pulse; sets spi_enable to 1, overriding all else
 	input wire en_switch_rise;
+	// cp_state: read at FAULT_FLAGS (0x11) bit 2
 	input wire cp_state;
+	// otp_state: read at FAULT_FLAGS (0x11) bit 1
 	input wire otp_state;
+	// uvlo_state: read at FAULT_FLAGS (0x11) bit 0
 	input wire uvlo_state;
 	// Package constants used here, inlined by the conversion from
 	// pmic_types_pkg.sv. Each is evaluated at elaboration; none is hardware.
@@ -115,6 +206,7 @@ module reg_file (
 	// STRIKE_W: width of the strike level bus, shared by strike_counter and
 	//           hiccup_timer
 	localparam signed [31:0] pmic_types_pkg_STRIKE_W = 2;
+	// strike_level: read at 0x12, zero-extended
 	input wire [1:0] strike_level;
 	// CLK_HZ: supervisor clock, from the external oscillator
 	localparam signed [31:0] pmic_types_pkg_CLK_HZ = 50000000;
@@ -127,17 +219,23 @@ module reg_file (
 	localparam signed [31:0] pmic_types_pkg_CLKS_PER_SW = pmic_types_pkg_CLK_HZ / pmic_types_pkg_CONVERTOR_HZ;
 	// CNT_W: width of a counter that must hold one full switching period in clk counts
 	localparam signed [31:0] pmic_types_pkg_CNT_W = $clog2(pmic_types_pkg_CLKS_PER_SW + 1) + 1;
+	// duty_count: read at 0x13
 	input wire [pmic_types_pkg_CNT_W - 1:0] duty_count;
+	// prev_period: read at 0x14
 	input wire [pmic_types_pkg_CNT_W - 1:0] prev_period;
+	// fault_count_run: read at 0x15, zero-extended
 	input wire [4:0] fault_count_run;
+	// fault_count_ss: read at 0x16, zero-extended
 	input wire [5:0] fault_count_ss;
 	//FAULT_CAUSE_W: Width of the fault_cause reg in fault_cause.sv
 	//                Also the number of faults
 	localparam signed [31:0] pmic_types_pkg_FAULT_CAUSE_W = 5;
+	// fault_reg: read at FAULT_CAUSE (0x1D), zero-extended
 	input wire [4:0] fault_reg;
 	//TIMESTAMP_W: Width of timestamp generstor register. Arbitrary. Gives ~4.6 hours of timestamping
 	//              before resetting.
 	localparam signed [31:0] pmic_types_pkg_TIMESTAMP_W = 24;
+	// fault_time: read at 0x1E-0x20, low byte first
 	input wire [23:0] fault_time;
 	// timestamp_ms: free-running millisecond counter; timestamp source for the fault log
 	input wire [23:0] timestamp_ms;
@@ -578,6 +676,9 @@ module reg_file (
 	/*
 	clamp_cyc_step: ramp rate. Zero would make the step condition never match.
 	*/
+	// Note: zero would not hang. cycles_per_step - 1'b1 wraps to 127 in
+	// soft_start's 7-bit compare, giving a 128-cycle step; this clamp
+	// still keeps zero out.
 	function automatic [6:0] clamp_cyc_step;
 		input reg [7:0] input_cyc_step;
 		if (input_cyc_step < 8'd1)

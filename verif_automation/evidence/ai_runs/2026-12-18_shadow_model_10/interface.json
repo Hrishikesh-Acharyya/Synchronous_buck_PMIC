@@ -1,0 +1,39 @@
+{
+ "unit": "spi_slave",
+ "clock": "clk",
+ "reset": {
+  "cycles": [
+   2,
+   5
+  ],
+  "rate": 5e-05,
+  "length": [
+   1,
+   4
+  ],
+  "port": "rst_n",
+  "active": 0
+ },
+ "inputs": {
+  "rst_n": 1,
+  "sck": 1,
+  "cs_n": 1,
+  "sdio_in": 1,
+  "rdata": 8
+ },
+ "outputs": {
+  "sdio_out": 1,
+  "sdio_oe": 1,
+  "addr": 7,
+  "wr_en": 1,
+  "wdata": 8,
+  "rd_first": 1,
+  "rd_byte_done": 1,
+  "integrity_ok": 1,
+  "txn_abort": 1
+ },
+ "parameters": {
+  "SCK_IDLE_TIMEOUT_CLKS": 22
+ },
+ "parameters_unread": []
+}

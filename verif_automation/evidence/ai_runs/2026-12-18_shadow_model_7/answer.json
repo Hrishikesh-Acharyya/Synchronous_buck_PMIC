@@ -1,0 +1,133 @@
+{
+ "clauses": [
+  {
+   "id": "C1",
+   "source": "description",
+   "status": "modelled",
+   "text": "Rolling-window overcurrent detector.",
+   "how": "A summary of C2."
+  },
+  {
+   "id": "C2",
+   "source": "description",
+   "status": "modelled",
+   "text": "Samples the current-protection flag at the valley, one sample per switching cycle taken at the rising edge of pwm_sync, and asserts window_trip / window_trip_SS when the number of faulted cycles within the trailing window reaches the threshold for the present state.",
+   "how": "On the edge that sees pwm_sync rise, one sample (cp_sync after the lookback of C6) enters the window of the present state; each trip is its window's faulted count >= its threshold (trip_run, trip_ss)."
+  },
+  {
+   "id": "C3",
+   "source": "description",
+   "status": "not_modelled",
+   "text": "Two thresholds are used because elevated current during soft start is expected as the output capacitor charges, whereas sustained overcurrent in S_RUN is a real load fault.",
+   "how": "Rationale; the thresholds are inputs."
+  },
+  {
+   "id": "C4",
+   "source": "description",
+   "status": "modelled",
+   "text": "Each trip is asserted only while its own state is active: window_trip only in S_RUN, window_trip_SS only in S_SS.",
+   "how": "window_trip is 0 on any edge that does not sample S_RUN, window_trip_SS on any edge that does not sample S_SS."
+  },
+  {
+   "id": "C5",
+   "source": "description",
+   "status": "modelled",
+   "text": "The soft-start count is not cleared on the S_SS -> S_RUN transition - it holds through S_RUN for telemetry",
+   "how": "In S_RUN the soft-start window takes no samples and keeps its count; fault_count_ss_out shows it."
+  },
+  {
+   "id": "C6",
+   "source": "param:BLANK_CLKS",
+   "status": "modelled",
+   "text": "BLANK_CLKS: clocks of lookback applied to cp_sync, so the sample taken at pwm_rise reads the comparator as it was before high-side turn-on rather than during the switch-node slew.",
+   "how": "The sample taken on a rise edge is cp_sync as sampled BLANK_CLKS edges earlier."
+  },
+  {
+   "id": "C7",
+   "source": "param:WINDOW_RUN",
+   "status": "modelled",
+   "text": "WINDOW_RUN: trailing switching cycles examined while in S_RUN",
+   "how": "The run window holds the last WINDOW_RUN samples taken in S_RUN; unknown outside S_RUN until refilled, since what it holds there is never stated."
+  },
+  {
+   "id": "C8",
+   "source": "param:WINDOW_SS",
+   "status": "modelled",
+   "text": "WINDOW_SS: trailing switching cycles examined while in S_SS",
+   "how": "The soft-start window holds the last WINDOW_SS samples taken in S_SS; unknown after an edge in neither state until refilled."
+  },
+  {
+   "id": "C9",
+   "source": "port:ss_active",
+   "status": "modelled",
+   "text": "high only while the supervisor is in S_SS",
+   "how": "S_SS is ss_active high with run_active low; both high is ruled out by C9 and C10, and every output is None there."
+  },
+  {
+   "id": "C10",
+   "source": "port:run_active",
+   "status": "modelled",
+   "text": "high only while the supervisor is in S_RUN",
+   "how": "S_RUN is run_active high with ss_active low."
+  },
+  {
+   "id": "C11",
+   "source": "port:trip_run",
+   "status": "modelled",
+   "text": "TRIP_RUN: faulted cycles within WINDOW_RUN that assert window_trip",
+   "how": "window_trip is 1 in S_RUN when the run count >= trip_run as sampled at this edge."
+  },
+  {
+   "id": "C12",
+   "source": "port:trip_ss",
+   "status": "modelled",
+   "text": "TRIP_SS: faulted cycles within WINDOW_SS that assert window_trip_SS",
+   "how": "window_trip_SS is 1 in S_SS when the soft-start count >= trip_ss as sampled at this edge."
+  },
+  {
+   "id": "C13",
+   "source": "port:window_trip",
+   "status": "modelled",
+   "text": "fault window exceeded while running",
+   "how": "As C4 and C11."
+  },
+  {
+   "id": "C14",
+   "source": "port:window_trip_SS",
+   "status": "modelled",
+   "text": "fault window exceeded during soft start",
+   "how": "As C4 and C12."
+  },
+  {
+   "id": "C15",
+   "source": "port:fault_count_run_out",
+   "status": "modelled",
+   "text": "telemetry output",
+   "how": "The faulted count of the run window, None while any of its samples is unknown."
+  },
+  {
+   "id": "C16",
+   "source": "port:fault_count_ss_out",
+   "status": "modelled",
+   "text": "telemetry output",
+   "how": "The faulted count of the soft-start window, None while any of its samples is unknown."
+  }
+ ],
+ "divergences": [
+  {
+   "class": "fault_count_run_out/value",
+   "verdict": "contract_ambiguity",
+   "clause": "C7",
+   "contract_text": "trailing switching cycles examined while in S_RUN",
+   "explanation": "Two episodes (33 clocks), each one PWM period long, starting at the rise that fills the model's run window (seed 3, clocks 3321 and 7571): the model counts 4 and 6, the RTL 3 and 5. Seed 3 only, at clocks 3216 and 7487: in both, run_active had been sampled low until 0 or 2 clocks before a rise of pwm_sync (run_active first high at 3214 with the rise at 3216; first high on the rise edge itself at 7487), and cp_sync had been high on every clock for over a hundred clocks around it, so that cycle was faulted whatever the lookback. The model takes that rise's sample into the run window; the RTL's count shows it never counted it: once the model's window is full of samples taken in S_RUN its count is one above the RTL's, and the two agree again at the next rise, when that first sample leaves the model's window. Every other run-window count and trip agrees, and no rise further into S_RUN was missed. The contract does not say whether a cycle whose rise falls within the BLANK_CLKS lookback of entering S_RUN - whose sample reads the comparator as it was before S_RUN - is one of the cycles 'examined while in S_RUN'. The model took it to be; the RTL took it not to be (it counts it as unfaulted, or takes no sample for it). The parameter description could say which cycle is the first one examined after entering S_RUN."
+  },
+  {
+   "class": "window_trip/model1_rtl0",
+   "verdict": "contract_ambiguity",
+   "clause": "C7",
+   "contract_text": "trailing switching cycles examined while in S_RUN",
+   "explanation": "One episode of 11 clocks (seed 3, clock 3271), the same cause as fault_count_run_out/value: trip_run fell to 3 while the model had three faulted samples taken in S_RUN (from the rises at 3216, 3239 and 3260) and the RTL's count was 2, so the model asserts window_trip and the RTL does not. Seed 3 only, at clocks 3216 and 7487: in both, run_active had been sampled low until 0 or 2 clocks before a rise of pwm_sync (run_active first high at 3214 with the rise at 3216; first high on the rise edge itself at 7487), and cp_sync had been high on every clock for over a hundred clocks around it, so that cycle was faulted whatever the lookback. The model takes that rise's sample into the run window; the RTL's count shows it never counted it: once the model's window is full of samples taken in S_RUN its count is one above the RTL's, and the two agree again at the next rise, when that first sample leaves the model's window. Every other run-window count and trip agrees, and no rise further into S_RUN was missed. The contract does not say whether a cycle whose rise falls within the BLANK_CLKS lookback of entering S_RUN - whose sample reads the comparator as it was before S_RUN - is one of the cycles 'examined while in S_RUN'. The model took it to be; the RTL took it not to be (it counts it as unfaulted, or takes no sample for it). The parameter description could say which cycle is the first one examined after entering S_RUN."
+  }
+ ],
+ "note": "Written from the contract alone. Readings taken where the contract is not exact: a rise is seen on the edge that samples pwm_sync high after low; its sample is cp_sync from BLANK_CLKS edges earlier; S_RUN and S_SS are run_active and ss_active alone; each window keeps the last samples taken in its own state, the soft-start one holding through S_RUN; counts are registered, trips compare the count after the edge with the threshold at the edge (>=) and are gated by the state at the edge. Left undefined (None): every output in reset and with both states high; the run window outside S_RUN and the soft-start window after an edge in neither state, until refilled, since what they hold there is never stated; a count while any of its samples is unknown, and a trip where those samples could decide it. After the first run: the model is unchanged; the two divergence classes both come from the first rise after entering S_RUN, which the RTL does not count as a faulted cycle examined in S_RUN although cp_sync was high throughout - a place where the contract does not say which cycle is the first one examined in S_RUN."
+}

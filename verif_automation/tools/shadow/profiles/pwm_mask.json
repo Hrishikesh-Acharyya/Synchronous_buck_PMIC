@@ -1,0 +1,10 @@
+{
+ "about": "pwm_mask: pwm_sync a PWM of 8 to 40 clocks a period with a high share of 10 to 90% (the real one is about 111 clocks), so pulses run both shorter and longer than the ceiling; max_on_counts held between 1 and 30 counts (the real ceiling is 12 to 83) and changed rarely, as soft_start's ceiling is, so most pulses see a steady ceiling and a few see it change.",
+ "seeds": 4,
+ "cycles": 4000,
+ "reset": {"cycles": [2, 5], "rate": 0.001, "length": [1, 4]},
+ "inputs": {
+  "pwm_sync": {"kind": "pwm", "period": [8, 40], "high": [0.1, 0.9]},
+  "max_on_counts": {"kind": "hold", "change": 0.003, "range": [1, 30]}
+ }
+}

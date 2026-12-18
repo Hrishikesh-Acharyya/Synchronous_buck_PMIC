@@ -1,0 +1,13 @@
+{
+ "about": "soft_start: pwm_sync a PWM of 6 to 14 clocks a period (the real one is about 111); cycles_per_step held between 1 and 4 switching cycles and max_on_limit between 13 and 24 counts (the real ramp, 12 to 83 counts at 16 cycles a step, is thousands of switching cycles) so a ramp completes inside a stay in S_SS; ss_active held for a few hundred clocks at a time and run_active for longer, so ramps both complete and are cut short, the ceiling is held in S_RUN and drops to the floor outside both; cycles_per_step and max_on_limit change rarely, as registers do. The generators are independent, so ss_active and run_active are sometimes high together, and S_RUN is sometimes entered without a ramp, which no supervisor sequence does.",
+ "seeds": 4,
+ "cycles": 4000,
+ "reset": {"cycles": [2, 5], "rate": 0.001, "length": [1, 4]},
+ "inputs": {
+  "pwm_sync": {"kind": "pwm", "period": [6, 14], "high": [0.2, 0.8]},
+  "ss_active": {"kind": "hold", "change": 0.004, "values": [0, 1]},
+  "run_active": {"kind": "hold", "change": 0.004, "values": [0, 0, 1]},
+  "cycles_per_step": {"kind": "hold", "change": 0.001, "range": [1, 4]},
+  "max_on_limit": {"kind": "hold", "change": 0.001, "range": [13, 24]}
+ }
+}

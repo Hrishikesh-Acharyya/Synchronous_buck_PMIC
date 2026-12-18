@@ -1,0 +1,79 @@
+{
+ "unit": "soft_start",
+ "seeds_asked": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "cycles_asked": 4000,
+ "seeds_run": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "cycles_run": {
+  "1": 4000,
+  "2": 4000,
+  "3": 4000,
+  "4": 4000
+ },
+ "reset_cycles": {
+  "1": 5,
+  "2": 4,
+  "3": 2,
+  "4": 2
+ },
+ "compares": 14393,
+ "dont_care": 17633,
+ "errors": [],
+ "parameters": {
+  "MIN_ON_COUNTS": 12,
+  "ON_TIME_W": 7
+ },
+ "classes": {
+  "max_on_counts/value": {
+   "output": "max_on_counts",
+   "count": 1178,
+   "episodes": 57,
+   "seeds": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "first": {
+    "seed": 1,
+    "clock": 2400
+   }
+  },
+  "SS_done/model1_rtl0": {
+   "output": "SS_done",
+   "count": 439,
+   "episodes": 1,
+   "seeds": [
+    2
+   ],
+   "first": {
+    "seed": 2,
+    "clock": 2765
+   }
+  },
+  "SS_done/model0_rtl1": {
+   "output": "SS_done",
+   "count": 87,
+   "episodes": 10,
+   "seeds": [
+    2,
+    3,
+    4
+   ],
+   "first": {
+    "seed": 2,
+    "clock": 3446
+   }
+  }
+ },
+ "secs": 2.6
+}

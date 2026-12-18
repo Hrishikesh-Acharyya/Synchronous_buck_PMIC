@@ -1,0 +1,21 @@
+{
+ "about": "timestamp: PRESCALE_VAL overridden to 5 clocks a tick and TIMESTAMP_W to 6 bits, as the contract's parameter descriptions say simulation does, so a tick lands every few clocks and the counter wraps at 64 every 320 clocks; with mid-run resets about every two thousand clocks each seed sees many ticks, several natural wraps, and resets landing at every phase of the prescaler and at every count.",
+ "parameters": {
+  "PRESCALE_VAL": 5,
+  "TIMESTAMP_W": 6
+ },
+ "seeds": 4,
+ "cycles": 4000,
+ "reset": {
+  "cycles": [
+   2,
+   5
+  ],
+  "rate": 0.0005,
+  "length": [
+   1,
+   4
+  ]
+ },
+ "inputs": {}
+}

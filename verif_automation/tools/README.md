@@ -16,6 +16,7 @@ it. They never replace it.
 | `common/` | `svparse.py`: the SystemVerilog reader the other tools share - tokens, headers, parameters and ports with their comments, a statement tree of every procedural block, and every module instance with its connections | in use |
 | `contract/` | `extract_contract.py`: each module's contract - header, parameters, ports, never its body - as JSON and Markdown in `build/contract/`, with the gaps (anything undescribed) | in use |
 | `mutation/` | `mutants.py` finds the mutation sites (operators in `mutation/OPERATORS.md`); `run_mutation.py` makes each mutant in a scratch copy of the RTL (never the real files), runs the module's own testbench and checker on it, and reports what survived | in use |
+| `shadow/` | the differential harness: runs a shadow model of one module - written from its contract by the `shadow_model` AI task, or by hand - beside the real RTL with seeded constrained-random stimulus, and reports every clock they disagree on (`shadow/README.md`) | in use |
 | `traceability/` | traceability matrix: contract clause, then the property or cover that checks it, then the test that exercises it | planned |
 | `trace_mining/` | trace mining: reads the waveforms of passing runs and lists candidate invariants for a person to judge | planned |
 

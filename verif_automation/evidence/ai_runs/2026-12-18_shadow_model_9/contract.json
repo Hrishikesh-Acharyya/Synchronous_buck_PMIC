@@ -1,0 +1,276 @@
+{
+  "unit": "reg_file",
+  "kind": "module",
+  "file": "rtl-systemverilog/telemetry/reg_file.sv",
+  "description": "Register map for the PMIC supervisor. Presents a\nbyte-addressable view of supervisor status to a host, and holds the\nwritable control bits and protection thresholds..",
+  "global_variables": "None",
+  "parameters": [
+    {
+      "name": "PMIC_ID",
+      "kind": "parameter",
+      "type": "logic [7:0]",
+      "default": "8'hB5",
+      "description": "PMIC_ID: fixed identifier byte; lets the host confirm it is talking to this\ndevice rather than another slave answering on the same select"
+    },
+    {
+      "name": "VERSION_ID",
+      "kind": "parameter",
+      "type": "logic [7:0]",
+      "default": "8'h01",
+      "description": "VERSION_ID: {major[3:0], minor[3:0]} revision of the REGISTER MAP, not the RTL.\nBump it when an address changes meaning, so firmware can refuse a\nmap it does not understand"
+    },
+    {
+      "name": "DISABLE_KEY_ID",
+      "kind": "parameter",
+      "type": "logic [7:0]",
+      "default": "8'hD1",
+      "description": "DISABLE_KEY_ID: magic byte arming a host-commanded disable"
+    },
+    {
+      "name": "WRITE_ACCESS_KEY_ID",
+      "kind": "parameter",
+      "type": "logic [7:0]",
+      "default": "8'hA7",
+      "description": "WRITE_ACCESS_KEY_ID: magic byte unlocking the threshold bank"
+    },
+    {
+      "name": "ARM_TIMEOUT_W",
+      "kind": "parameter",
+      "type": "int",
+      "default": "16",
+      "description": "ARM_TIMEOUT_W: width of the arm expiry counter. At 50 MHz, 16 bits is about\n1.3 ms - far longer than any legal transaction, far shorter\nthan a human notices."
+    }
+  ],
+  "ports": [
+    {
+      "name": "clk",
+      "direction": "input",
+      "type": "wire logic",
+      "description": ""
+    },
+    {
+      "name": "rst_n",
+      "direction": "input",
+      "type": "wire logic",
+      "description": ""
+    },
+    {
+      "name": "addr",
+      "direction": "input",
+      "type": "wire logic [6:0]",
+      "description": "addr: 7 bit address"
+    },
+    {
+      "name": "wr_en",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "wr_en: Indicates write command"
+    },
+    {
+      "name": "wdata",
+      "direction": "input",
+      "type": "wire logic [7:0]",
+      "description": "wdata: host -> supervisor. Data that is to be written into supervisor by MCU"
+    },
+    {
+      "name": "rdata",
+      "direction": "output",
+      "type": "logic [7:0]",
+      "description": "rdata: supervisor -> host. Data that supervisor gives"
+    },
+    {
+      "name": "rd_first",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "rd_first : first data byte of a read  -> triggers snapshot"
+    },
+    {
+      "name": "rd_byte_done",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "rd_byte_done : the read data byte at addr has just been clocked out to the host"
+    },
+    {
+      "name": "integrity_OK",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "integrity_OK   : write transaction passed length check and CRC"
+    },
+    {
+      "name": "txn_abort",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "txn_abort    : transaction ended unvalidated -> discard temporary flop data."
+    },
+    {
+      "name": "sup_state",
+      "direction": "input",
+      "type": "state_t",
+      "description": "sup_state: supervisor FSM state. Telemetry, and ALSO the gate on hiccup_base,\ncycles_per_step and clean_run_target - those never change\noutside S_OFF (writing back their present value is allowed\nin any state)"
+    },
+    {
+      "name": "pgood",
+      "direction": "input",
+      "type": "wire logic",
+      "description": ""
+    },
+    {
+      "name": "latch_state",
+      "direction": "input",
+      "type": "wire logic",
+      "description": ""
+    },
+    {
+      "name": "en_switch",
+      "direction": "input",
+      "type": "wire logic",
+      "description": ""
+    },
+    {
+      "name": "en_switch_rise",
+      "direction": "input",
+      "type": "wire logic",
+      "description": ""
+    },
+    {
+      "name": "cp_state",
+      "direction": "input",
+      "type": "wire logic",
+      "description": ""
+    },
+    {
+      "name": "otp_state",
+      "direction": "input",
+      "type": "wire logic",
+      "description": ""
+    },
+    {
+      "name": "uvlo_state",
+      "direction": "input",
+      "type": "wire logic",
+      "description": ""
+    },
+    {
+      "name": "strike_level",
+      "direction": "input",
+      "type": "wire logic [STRIKE_W-1:0]",
+      "description": ""
+    },
+    {
+      "name": "duty_count",
+      "direction": "input",
+      "type": "wire logic [CNT_W-1:0]",
+      "description": ""
+    },
+    {
+      "name": "prev_period",
+      "direction": "input",
+      "type": "wire logic [CNT_W-1:0]",
+      "description": ""
+    },
+    {
+      "name": "fault_count_run",
+      "direction": "input",
+      "type": "wire logic [4:0]",
+      "description": ""
+    },
+    {
+      "name": "fault_count_ss",
+      "direction": "input",
+      "type": "wire logic [5:0]",
+      "description": ""
+    },
+    {
+      "name": "fault_reg",
+      "direction": "input",
+      "type": "wire logic [FAULT_CAUSE_W-1:0]",
+      "description": ""
+    },
+    {
+      "name": "fault_time",
+      "direction": "input",
+      "type": "wire logic [TIMESTAMP_W-1:0]",
+      "description": ""
+    },
+    {
+      "name": "timestamp_ms",
+      "direction": "input",
+      "type": "wire logic [TIMESTAMP_W-1:0]",
+      "description": "timestamp_ms: free-running millisecond counter; timestamp source for the fault log"
+    },
+    {
+      "name": "spi_enable",
+      "direction": "output",
+      "type": "logic",
+      "description": "---------------- control out ----------------\nWhat registers the MCU can write"
+    },
+    {
+      "name": "trip_run",
+      "direction": "output",
+      "type": "logic [TRIP_W-1:0]",
+      "description": "---------------- control out ----------------\nWhat registers the MCU can write"
+    },
+    {
+      "name": "trip_ss",
+      "direction": "output",
+      "type": "logic [TRIP_W-1:0]",
+      "description": "---------------- control out ----------------\nWhat registers the MCU can write"
+    },
+    {
+      "name": "max_strikes",
+      "direction": "output",
+      "type": "logic [STRIKE_W-1:0]",
+      "description": "---------------- control out ----------------\nWhat registers the MCU can write"
+    },
+    {
+      "name": "max_on_limit",
+      "direction": "output",
+      "type": "logic [ON_TIME_W-1:0]",
+      "description": "---------------- control out ----------------\nWhat registers the MCU can write"
+    },
+    {
+      "name": "hiccup_base",
+      "direction": "output",
+      "type": "logic [HICCUP_BASE_W-1:0]",
+      "description": "hiccup_base: strike-level-0 cool-down in clk counts, not milliseconds"
+    },
+    {
+      "name": "cycles_per_step",
+      "direction": "output",
+      "type": "logic [CYC_STEP_W-1:0]",
+      "description": "cycles_per_step: switching cycles per soft-start ramp step"
+    },
+    {
+      "name": "clean_run_target",
+      "direction": "output",
+      "type": "logic [CLEAN_RUN_W-1:0]",
+      "description": "clean_run_target: fault-free switching cycles in S_RUN that clear the\nstrike count"
+    },
+    {
+      "name": "fault_reg_read_done",
+      "direction": "output",
+      "type": "logic",
+      "description": "fault_reg_read_done: Indicated that the fault_register was read"
+    }
+  ],
+  "gaps": [
+    "port pgood: no description",
+    "port latch_state: no description",
+    "port en_switch: no description",
+    "port en_switch_rise: no description",
+    "port cp_state: no description",
+    "port otp_state: no description",
+    "port uvlo_state: no description",
+    "port strike_level: no description",
+    "port duty_count: no description",
+    "port prev_period: no description",
+    "port fault_count_run: no description",
+    "port fault_count_ss: no description",
+    "port fault_reg: no description",
+    "port fault_time: no description"
+  ],
+  "extracted": {
+    "date": "2026-12-18",
+    "commit": "2765ce3"
+  }
+}

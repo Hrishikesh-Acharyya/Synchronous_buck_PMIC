@@ -52,6 +52,10 @@ module pgood_gen (
 	// PGOOD_DELAY_CYCLES: switching cycles the rail must be continuously good
 	//                     before PGOOD asserts. Overridden far below the
 	//                     default in simulation.
+	//                     PGOOD rises on the PGOOD_DELAY_CYCLES-th pwm_sync
+	//                     falling edge of an unbroken run with pgood_comp and
+	//                     run_active high, so the partial cycle in which the run
+	//                     began counts as the first (intended; up to one cycle short).
 	parameter signed [31:0] PGOOD_DELAY_CYCLES = pmic_types_pkg_PGOOD_DELAY_CYCLES;
 	// PGOOD_DELAY_W: width of the qualifying counter, derived so a call-site
 	//                override cannot truncate it

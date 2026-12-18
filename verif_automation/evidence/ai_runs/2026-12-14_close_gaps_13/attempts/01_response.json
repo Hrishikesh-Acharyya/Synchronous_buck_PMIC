@@ -1,5 +1,5 @@
 {
- "written_by": "Claude cloud session (Claude Code in Anthropic's cloud), acting as the close_gaps agent for batch E (batch 10 of the pmic_top closure): claude -p could not be run in that container. It was given the same prompt (attempts/01_prompt.txt) and the same agent/ folder, read no RTL and no mutant code, and - unlike claude -p - could run its own new tests on the real RTL before this gate.",
+ "written_by": "A cloud agent session, acting as the close_gaps agent for batch E (batch 10 of the pmic_top closure): claude -p could not be run in that container. It was given the same prompt (attempts/01_prompt.txt) and the same agent/ folder, read no RTL and no mutant code, and - unlike claude -p - could run its own new tests on the real RTL before this gate.",
  "structured_output": {
   "groups": [
    {

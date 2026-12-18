@@ -1,0 +1,8 @@
+{
+ "about": "reset_sync: the unit has no reset of its own, since rst_n_enter is the reset it synchronizes, so rst_n_enter is driven as a data input: held high about three quarters of the time and changing every ten to twenty clocks, so it falls and rises hundreds of times a seed, with low pulses and high stretches as short as one clock as well as long ones, which reaches the asynchronous assertion, the two-clock release, and a reassertion that lands during the release.",
+ "seeds": 4,
+ "cycles": 4000,
+ "inputs": {
+  "rst_n_enter": {"kind": "hold", "change": 0.08, "values": [0, 1, 1, 1]}
+ }
+}

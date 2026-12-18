@@ -1,0 +1,31 @@
+{
+ "unit": "hiccup_timer",
+ "clock": "clk",
+ "reset": {
+  "cycles": [
+   2,
+   5
+  ],
+  "rate": 0.001,
+  "length": [
+   1,
+   4
+  ],
+  "port": "rst_n",
+  "active": 0
+ },
+ "inputs": {
+  "rst_n": 1,
+  "hiccup_active": 1,
+  "strike_level": 2,
+  "base_clks": 20
+ },
+ "outputs": {
+  "hiccup_done": 1
+ },
+ "parameters": {
+  "STRIKE_W": 2,
+  "TIMER_W": 22
+ },
+ "parameters_unread": []
+}
