@@ -11,7 +11,7 @@
 # Global variables: PYTHON, SV_LINT, CONTRACT, MUTATION, EVIDENCE, RULES, FILES,
 #                   MODULE, OPERATORS, SAMPLE, SEED, JOBS, IDS, SIM_ARGS,
 #                   TRIAGE, AUDIT, CHUNK, MODEL, EFFORT, RESUME, DRY, COUNT,
-#                   RECORD, AS, WHY, SEEDS, CYCLES - see below
+#                   RECORD, AS, WHY, SEEDS, CYCLES, SHADOW, MINE_OPTS - see below
 
 # PYTHON: the interpreter for the tools (standard library only)
 PYTHON   ?= python3
@@ -91,6 +91,12 @@ SEEDS     ?=
 CYCLES    ?=
 # SHADOW_SIZE: the harness size as script options
 SHADOW_SIZE = $(if $(SEEDS),--seeds $(SEEDS)) $(if $(CYCLES),--cycles $(CYCLES))
+# SHADOW / MINE_OPTS: for the trace-mining steps - SHADOW=0 captures the
+#           module's testbench trace only, not the shadow harness's stimulus;
+#           MINE_OPTS passes thresholds to the miner, e.g.
+#           MINE_OPTS="--min-support 20 --max-delay 16" (tools/trace_mining/README.md)
+SHADOW    ?= 1
+MINE_OPTS ?=
 # CLOSE_ARGS: the gap-closure settings as script options
 CLOSE_ARGS = --modules $(MODULE) $(if $(RUN),--run $(RUN)) $(NO_RECORD)
 # NO_RECORD: the option that leaves a run out of the records
@@ -115,7 +121,8 @@ WRITE_ARGS = $(if $(MODULE),--modules $(MODULE)) $(if $(COUNT),--count $(COUNT))
         mutate decide drop status setup_check check_scripts \
         close_gaps close_load close_recheck close_mutate close_show close_promote \
         expand expand_load expand_recheck expand_show expand_promote \
-        shadow shadow_load shadow_recheck shadow_show
+        shadow shadow_load shadow_recheck shadow_show \
+        mine mine_again
 
 help:  ## list the commands
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z_]+:.*## / {printf "  %-21s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -306,6 +313,23 @@ shadow_load:  ## rebuild a scratch run from a kept run in evidence/ai_runs/ and 
 shadow_recheck:  ## run the gate and the harness again on a scratch run, no AI - after a hand edit of its model (MODULE=, RUN=, SEEDS=, CYCLES=)
 	@test -n "$(MODULE)" || { echo "MODULE=<module> is required"; exit 1; }
 	@$(PYTHON) ai/scripts/shadow_model.py recheck $(CLOSE_ARGS) $(SHADOW_SIZE)
+
+# Trace mining - no AI. The module's passing runs (its own testbench, and the
+#   shadow harness's stimulus where it has a profile) are captured with a
+#   VCD, and a fixed set of templates is tested over every sampled clock: a
+#   candidate is kept only if no counted clock broke it and it has enough
+#   support. Candidates, not facts - the mine_traces AI step, or the
+#   designer, judges them. Output in build/trace_mining/<module>/.
+#     make mine        capture the traces, then mine them
+#     make mine_again  mine the captured traces again (other MINE_OPTS)
+mine:  ## capture a module's passing runs as VCD and mine candidate invariants, no AI (MODULE=, SHADOW=0, SEEDS=, CYCLES=, MINE_OPTS=)
+	@test -n "$(MODULE)" || { echo "MODULE=<module> is required"; exit 1; }
+	@$(PYTHON) tools/trace_mining/capture.py --module $(MODULE) $(if $(filter 0,$(SHADOW)),--no-shadow) $(SHADOW_SIZE)
+	@$(PYTHON) tools/trace_mining/mine.py --module $(MODULE) $(MINE_OPTS)
+
+mine_again:  ## mine the traces already captured again, no AI - other thresholds (MODULE=, MINE_OPTS=)
+	@test -n "$(MODULE)" || { echo "MODULE=<module> is required"; exit 1; }
+	@$(PYTHON) tools/trace_mining/mine.py --module $(MODULE) $(MINE_OPTS)
 
 # status: each module's record in a few lines - the score, and the survivors
 #         still to be decided or closed
