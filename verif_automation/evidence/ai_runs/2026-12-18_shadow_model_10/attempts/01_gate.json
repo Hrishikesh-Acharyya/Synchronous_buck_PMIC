@@ -1,0 +1,19 @@
+{
+ "problems": [],
+ "facts": {
+  "seeds": 8,
+  "cycles": 40000,
+  "first_seed": 1,
+  "unexplained": [],
+  "warnings": [],
+  "harness_ok": true,
+  "harness_secs": 59.8,
+  "compares": 2471943,
+  "dont_care": 408309,
+  "parameters": {
+   "SCK_IDLE_TIMEOUT_CLKS": 22
+  },
+  "classes": {},
+  "harness_dir": "harness/01"
+ }
+}

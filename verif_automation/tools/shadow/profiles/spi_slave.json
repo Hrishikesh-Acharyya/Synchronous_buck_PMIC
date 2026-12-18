@@ -1,16 +1,16 @@
 {
- "about": "spi_slave: SCK_IDLE_TIMEOUT_CLKS overridden to 26 clocks so the idle timeout is reachable; sck a free-running clock of 6 to 40 clocks a period with a high share of 20 to 80%, so a slow period now and then (a few times a seed) leaves SCK silent past the timeout with CS low; cs_n held low about three quarters of the time in stretches of several hundred clocks (often 20 to 40 SCK rises, so frames pass the command byte, the turnaround byte and read data bytes 24, 32 and on, and end on and off byte boundaries) and high in stretches of a hundred clocks or more, so most frames start from idle; sdio_in (MOSI) changes often, so command bytes of both directions and every data value occur; rdata changes now and then. The generators are independent, so CS can fall while SCK is high, which a Mode 0 master would not do.",
+ "about": "spi_slave: the generators cannot build a proper SPI frame - SCK is a free-running square wave and CS changes on its own, so CS edges are not aligned to byte boundaries (about one frame in eight ends on one), CS may fall or rise while SCK is high or on the same clock as an SCK edge, and MOSI is not given a valid CRC byte. The profile does the best the generator kinds allow: SCK_IDLE_TIMEOUT_CLKS is overridden to 22 clocks and sck is a square wave of 6 to 30 clocks a period with a high share of 20 to 80%, so the longest SCK phases (up to 24 clocks) pass the timeout in about one frame in five and the rest of the frames run untimed; cs_n is low four fifths of the time in stretches of several hundred clocks (often 20 to 60 SCK rises, past the command byte, the turnaround byte and several data bytes) and high in stretches of a few dozen to a few hundred clocks; sdio_in (MOSI) is held for long stretches, low three quarters of the time, so command bytes of both directions occur, data bytes are mostly 0x00, 0xFF or a single run of ones, and the odd frame whose bits are all zero (command 0x00, data 0x00, CRC 0x00) and that ends on a byte boundary passes the CRC and the length check; rdata changes now and then; mid-run resets are rare (about two a seed), since a reset with CS low leaves the next frame's start unseen. 8 seeds of 40000 clocks.",
  "parameters": {
-  "SCK_IDLE_TIMEOUT_CLKS": 26
+  "SCK_IDLE_TIMEOUT_CLKS": 22
  },
- "seeds": 4,
- "cycles": 20000,
+ "seeds": 8,
+ "cycles": 40000,
  "reset": {
   "cycles": [
    2,
    5
   ],
-  "rate": 0.0002,
+  "rate": 5e-05,
   "length": [
    1,
    4
@@ -21,7 +21,7 @@
    "kind": "pwm",
    "period": [
     6,
-    40
+    30
    ],
    "high": [
     0.2,
@@ -35,13 +35,16 @@
     0,
     0,
     0,
+    0,
     1
    ]
   },
   "sdio_in": {
    "kind": "hold",
-   "change": 0.3,
+   "change": 0.006,
    "values": [
+    0,
+    0,
     0,
     1
    ]
