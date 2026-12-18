@@ -14,6 +14,16 @@
 #                    at the next ramp, not under the running loop; the held
 #                    ceiling passed reg_file's downward-only clamp when it was
 #                    reached, so it is never above the safe maximum.
+#                    The ceiling widens on every cycles_per_step-th pwm_sync
+#                    falling edge counted from the first clock of S_SS, so the
+#                    partial first cycle counts toward the first step.
+#                    cycles_per_step changes only in S_OFF (reg_file), and
+#                    S_SS is entered only from S_OFF or S_HICCUP, where the
+#                    step count is cleared, so it is stable through a ramp.
+#                    SS_done is held with the ceiling through S_RUN; in reset
+#                    and in any state other than S_SS and S_RUN it is 0 and
+#                    the ceiling is MIN_ON_COUNTS. A max_on_limit lowered below
+#                    the ceiling during S_SS clamps it and ends the ramp.
 
 # Global variables: None
 
