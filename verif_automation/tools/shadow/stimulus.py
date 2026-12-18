@@ -30,10 +30,19 @@
 #                   from the corners (0, 1, max-1, max) a quarter of the time
 #                   and uniformly otherwise.
 #
+#                   The SPI frame core at the end of the file (crc8,
+#                   spi_settings, spi_frame, spi_schedule, SpiFrames) builds
+#                   whole spi_slave frames - command, data, CRC-8 or
+#                   turnaround - and turns each into one (sck, cs_n, MOSI)
+#                   sample per clock. python3 stimulus.py runs its self-check.
+#
 # Global variables: CLOCK_NAME, RESET_LOW, RESET_HIGH, DEFAULT_CHANGE,
 #                   DEFAULT_CORNERS, DEFAULT_SEEDS, DEFAULT_CYCLES,
 #                   DEFAULT_RESET, GENERATORS - see below
+#                   SPI_ROLES, SPI_ERRORS, SPI_DEFAULTS - the SPI frame
+#                   core's, see below
 
+import collections
 import json
 import pathlib
 import random
@@ -62,6 +71,32 @@ DEFAULT_RESET = {"cycles": [2, 5], "rate": 0.001, "length": [1, 4]}
 #   pwm     {"period": [lo, hi], "high": [lo, hi]} - a 1-bit square wave,
 #           each period drawn from the range and its high share from "high"
 GENERATORS = ("hold", "random", "const", "pwm")
+# SPI_ROLES: the three 1-bit lines an SPI frame group drives together, in
+#            the order of a SpiFrames sample
+SPI_ROLES = ("sck", "cs_n", "mosi")
+# SPI_ERRORS: the deliberate protocol errors a frame may carry
+#   cs_mid_byte  CS rises 1 to 7 bits into a byte; the rest of the frame is dropped
+#   stall        one SCK phase is held for "stall" clocks instead of a half period
+#   extra_bit    one extra random bit inserted at a random place
+#   missing_bit  one bit removed from a random place
+SPI_ERRORS = ("cs_mid_byte", "stall", "extra_bit", "missing_bit")
+# SPI_DEFAULTS: a frame group's fields when its profile entry leaves them out.
+#   read         chance a frame is a read
+#   length       data bytes per frame, [lo, hi]: written before the CRC, or
+#                clocked out after the turnaround
+#   bad_crc      chance a write's CRC byte is corrupted (a nonzero XOR mask)
+#   address      start address range, [lo, hi], 0..127
+#   data         write data byte range, [lo, hi]
+#   half_period  SCK low and high time in clocks, [lo, hi], drawn per frame
+#   gap          clocks with CS high before each frame, [lo, hi]
+#   lead         clocks with CS low and SCK low before the first bit's own
+#                low half period, [lo, hi]
+#   errors       {"rate": chance a frame carries one error,
+#                 "weights": {error: relative weight} - SPI_ERRORS,
+#                 "stall": [lo, hi] clocks of a stalled SCK phase}
+SPI_DEFAULTS = {"read": 0.5, "length": [1, 4], "bad_crc": 0.1, "address": [0, 127], "data": [0, 255],
+                "half_period": [2, 6], "gap": [4, 40], "lead": [1, 4],
+                "errors": {"rate": 0.05, "weights": {k: 1 for k in SPI_ERRORS}, "stall": [64, 128]}}
 
 
 def load_profile(path):
@@ -208,3 +243,195 @@ class Stimulus():
 
         """Purpose: True while the reset is asserted."""
         return bool(self.reset) and self.reset_left > 0
+
+
+# ==================================================================
+# SPI frames - the frame core of the spi_frames generator
+# ==================================================================
+
+def crc8(data, crc=0):
+
+    """
+    Purpose: CRC-8 of a byte sequence as spi_slave checks it: polynomial
+             0x07, init 0x00, MSB first, no reflection, no final XOR (the
+             parameters known as CRC-8/SMBUS). crc continues an earlier run.
+
+    >>> hex(crc8(b"123456789"))
+    '0xf4'
+    >>> crc8([0x05, 0xA5, crc8([0x05, 0xA5])])
+    0
+    """
+    for byte in data:
+        for i in range(7, -1, -1):
+            if (crc >> 7) ^ ((byte >> i) & 1):
+                crc = ((crc << 1) ^ 0x07) & 0xFF
+            else:
+                crc = (crc << 1) & 0xFF
+    return crc
+
+
+def spi_settings(g):
+
+    """
+    Purpose: A frame group's profile entry merged over SPI_DEFAULTS, errors
+             merged field by field, with its ports and error names checked.
+             Raises ValueError on a missing role or an unknown error.
+    """
+    s = dict(SPI_DEFAULTS, **{k: v for k, v in g.items() if k != "errors"})
+    s["errors"] = dict(SPI_DEFAULTS["errors"], **(g.get("errors") or {}))
+    ports = s.get("ports") or {}
+    missing = [r for r in SPI_ROLES if r not in ports]
+    if missing:
+        raise ValueError(f"spi_frames: ports names no port for {', '.join(missing)} (needs {', '.join(SPI_ROLES)})")
+    unknown = [k for k in s["errors"]["weights"] if k not in SPI_ERRORS]
+    if unknown:
+        raise ValueError(f"spi_frames: unknown error {', '.join(unknown)} (one of {', '.join(SPI_ERRORS)})")
+    return s
+
+
+def spi_frame(rng, s):
+
+    """
+    Purpose: One frame, drawn from rng with the settings s, as a dict:
+             read (bool), bytes (the bytes on MOSI, MSB first: command, then
+             data and CRC for a write, or the turnaround and read-time bytes
+             for a read), crc_ok (a write's CRC is right; None for a read),
+             error (one of SPI_ERRORS or None), bits (the bits clocked, after
+             the error), and stall (bit index, phase 0 low / 1 high, clocks)
+             or None.
+    """
+    read = rng.random() < s["read"]
+    cmd = (0x80 if read else 0x00) | (rng.randint(*s["address"]) & 0x7F)
+    n = rng.randint(*s["length"])
+    if read:
+        # turnaround and read-time MOSI: ignored by the slave, still clocked
+        body, crc_ok = [cmd] + [rng.randint(0, 255) for _ in range(n + 1)], None
+    else:
+        data = [rng.randint(*s["data"]) & 0xFF for _ in range(n)]
+        crc = crc8([cmd] + data)
+        crc_ok = rng.random() >= s["bad_crc"]
+        if not crc_ok:
+            crc ^= rng.randint(1, 255)
+        body = [cmd] + data + [crc]
+    bits = [(b >> i) & 1 for b in body for i in range(7, -1, -1)]
+    e, error, stall = s["errors"], None, None
+    kinds = [k for k in SPI_ERRORS if e["weights"].get(k, 0) > 0]
+    if kinds and rng.random() < e["rate"]:
+        error = rng.choices(kinds, weights=[e["weights"][k] for k in kinds])[0]
+    if error == "cs_mid_byte":
+        del bits[8 * rng.randrange(len(body)) + rng.randint(1, 7):]
+    elif error == "extra_bit":
+        bits.insert(rng.randint(0, len(bits)), rng.randint(0, 1))
+    elif error == "missing_bit":
+        del bits[rng.randrange(len(bits))]
+    elif error == "stall":
+        stall = (rng.randrange(len(bits)), rng.randint(0, 1), rng.randint(*e["stall"]))
+    return {"read": read, "bytes": body, "crc_ok": crc_ok, "error": error, "bits": bits, "stall": stall}
+
+
+def spi_schedule(rng, s, frame):
+
+    """
+    Purpose: The frame as (sck, cs_n, mosi) samples, one per clock, Mode 0:
+             a gap with CS high and SCK low, CS falling, a lead with SCK
+             low, then per bit a low half period (MOSI takes the bit as SCK
+             falls) and a high half period (SCK rises with MOSI stable),
+             and one more low half period before CS rises. The half period
+             is drawn once per frame; a stall stretches one phase.
+    """
+    h = rng.randint(*s["half_period"])
+    idle = rng.randint(0, 1)
+    bits = frame["bits"]
+    out = [(0, 1, idle)] * rng.randint(*s["gap"])
+    out += [(0, 0, bits[0] if bits else idle)] * rng.randint(*s["lead"])
+    for i, b in enumerate(bits):
+        lo = hi = h
+        if frame["stall"] and frame["stall"][0] == i:
+            if frame["stall"][1]:
+                hi = frame["stall"][2]
+            else:
+                lo = frame["stall"][2]
+        out += [(0, 0, b)] * lo + [(1, 0, b)] * hi
+    out += [(0, 0, bits[-1] if bits else idle)] * h
+    return out
+
+
+class SpiFrames():
+
+    """
+    Purpose: An spi_frames group's stream: frame after frame from its own
+             random stream, seeded from the seed and the group's name, so it
+             is the same for a seed whatever else the profile drives. next()
+             gives the next (sck, cs_n, mosi) sample; frames lists the frames
+             begun so far.
+    """
+
+    def __init__(self, seed, name, g):
+
+        """Purpose: The group's stream at its first clock: CS high, SCK and MOSI low."""
+        self.rng = random.Random(f"spi_frames/{seed}/{name}")
+        self.s = spi_settings(g)
+        self.queue = collections.deque()
+        self.sample = (0, 1, 0)
+        self.frames = []
+
+    def next(self):
+
+        """Purpose: Advance one clock; the sample to drive, a new frame scheduled when the last one is used up."""
+        if not self.queue:
+            frame = spi_frame(self.rng, self.s)
+            self.frames.append(frame)
+            self.queue.extend(spi_schedule(self.rng, self.s, frame))
+        self.sample = self.queue.popleft()
+        return self.sample
+
+
+def spi_decode(samples):
+
+    """
+    Purpose: The bits a Mode 0 slave would take from samples: MOSI at each
+             SCK rise while CS is low, one list per CS-low stretch.
+    """
+    frames, cur, prev = [], None, (0, 1, 0)
+    for sck, cs_n, mosi in samples:
+        if cs_n == 0 and prev[1] == 1:
+            cur = []
+        if cs_n == 0 and cur is not None and sck == 1 and prev[0] == 0:
+            cur.append(mosi)
+        if cs_n == 1 and prev[1] == 0 and cur is not None:
+            frames.append(cur)
+            cur = None
+        prev = (sck, cs_n, mosi)
+    return frames
+
+
+def spi_self_check():
+
+    """
+    Purpose: Check the frame core: the CRC's published check value and its
+             zero remainder over a message and its CRC, and frames decoded
+             back from their schedule bit for bit, a good write's bytes
+             leaving remainder 0. Raises AssertionError on a fault.
+    """
+    assert crc8(b"123456789") == 0xF4, "CRC-8/SMBUS check value"
+    for msg in ([0x00], [0x05, 0xA5], list(range(16)), [0xFF] * 9):
+        assert crc8(msg + [crc8(msg)]) == 0, f"remainder of {msg}"
+    for rate in (0.0, 1.0):
+        s = spi_settings({"ports": {r: r for r in SPI_ROLES}, "errors": {"rate": rate, "stall": [3, 5]}})
+        rng = random.Random(7)
+        for _ in range(200):
+            f = spi_frame(rng, s)
+            got = spi_decode(spi_schedule(rng, s, f) + [(0, 1, 0)])     # CS rises in the next gap
+            assert got == [f["bits"]], f"schedule of {f}"
+            if f["crc_ok"] and not f["error"]:
+                assert crc8(f["bytes"]) == 0, f"CRC of {f['bytes']}"
+            if f["crc_ok"] is False:
+                assert crc8(f["bytes"]) != 0, f"bad CRC of {f['bytes']}"
+
+
+if __name__ == "__main__":
+    import doctest
+    spi_self_check()
+    fails = doctest.testmod().failed
+    print("stimulus.py self-check:", "FAILED" if fails else "ok")
+    raise SystemExit(1 if fails else 0)
