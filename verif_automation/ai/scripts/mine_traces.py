@@ -33,8 +33,22 @@
 #                   escape check, lint and the testbench run with its
 #                   per-label cover counts.
 #
-#                   What the agent sees: the module's candidates
-#                   (candidates.json and .md), the trace-mining README, its
+#                   The miner also lists anomalies: near-rules that held on a
+#                   large support but broke a few times, each break with a
+#                   window of the signals around it. The agent gives each
+#                   anomaly one verdict too - legal_corner_case (the rule is
+#                   too strong; it may give the weaker property that holds),
+#                   unchecked_property (the break shows a promise nothing
+#                   checks; it gives that property) or bug_candidate (the
+#                   break looks like a fault; listed with its window for
+#                   human review, never acted on). An intended candidate the
+#                   checker cannot see as drafted may be restated over the
+#                   checker's own ports and $past. Every property, from a
+#                   candidate or an anomaly, goes through the same gate.
+#
+#                   What the agent sees: the module's candidates and
+#                   anomalies (candidates.json and .md), the trace-quality
+#                   report (quality.md), the trace-mining README, its
 #                   contract, its checker and the shared checker helpers,
 #                   its testbench, and a read-only copy of its RTL file. It
 #                   has the read tools only.
@@ -42,12 +56,17 @@
 #                   The gate (deterministic, run after the agent answers):
 #                     1. the repository's RTL, checkers and testbenches did
 #                        not change during the run
-#                     2. the answer judges every candidate exactly once, with
-#                        a known verdict and a reason; an already_checked
-#                        candidate names existing assertion labels; an
-#                        intended candidate the checker can express gives a
-#                        name, property, cover, message and purpose, every
-#                        other candidate leaves them empty
+#                     2. the answer judges every candidate and every anomaly
+#                        exactly once, with a known verdict and a reason; an
+#                        already_checked candidate names existing assertion
+#                        labels; an intended candidate the checker can express
+#                        gives a name, property, cover, message and purpose,
+#                        an intended one it cannot may give all five (a
+#                        restatement) or none, every other candidate leaves
+#                        them empty; an unchecked_property anomaly gives all
+#                        five, a legal_corner_case all five or none, a
+#                        bug_candidate none; labels in existing are the
+#                        checker's own
 #                   A failed step 2 gives the agent another attempt, shown the
 #                   failures (MAX_ATTEMPTS in all). Then, per property - a
 #                   property that fails is dropped and listed, the rest go on:
@@ -78,8 +97,10 @@
 #                   assertions that made it.
 #
 #                   coincidence candidates are listed in the summary as
-#                   test-weakness notes, looks_wrong ones as bug candidates
-#                   for human review; neither is acted on.
+#                   test-weakness notes, looks_wrong candidates and
+#                   bug_candidate anomalies as bug candidates for human review
+#                   (an anomaly with the window of each of its breaks); none
+#                   of them is acted on.
 #
 #                   Usage: mine_traces.py run     --modules m [--model N] [--effort E]
 #                                                 [--mutants] [--dry-run] [--no-record]
@@ -124,6 +145,10 @@ MINED = MINE.OUT
 MAX_ATTEMPTS = 2
 # VERDICTS: the verdicts a candidate may get
 VERDICTS = ("intended", "already_checked", "coincidence", "looks_wrong")
+# ANOMALY_VERDICTS: the verdicts an anomaly may get
+ANOMALY_VERDICTS = ("legal_corner_case", "unchecked_property", "bug_candidate")
+# FIELDS: what a property is given as
+FIELDS = ("name", "property", "cover", "message", "purpose")
 # BANNER: the title line of the banner that opens the added section
 BANNER = re.compile(r"^\s*Section:\s*trace[\s_-]*mined\s+checkers\b", re.I)
 # SECTION_TITLE: the title written on that line
@@ -193,8 +218,9 @@ def prepare(module, run_dir, contract, crec, mined):
     ref = agent / "ref"
     for d in ("sva", "tb", "contract", "rtl"):
         (ref / d).mkdir(parents=True, exist_ok=True)
-    for name in ("candidates.json", "candidates.md"):
-        shutil.copy2(mined / name, ref / name)
+    for name in ("candidates.json", "candidates.md", "quality.md"):
+        if (mined / name).exists():
+            shutil.copy2(mined / name, ref / name)
     shutil.copy2(MINE.HERE / "README.md", ref / "trace_mining_README.md")
     shutil.copy2(REPO / sva, ref / "sva" / sva.name)
     for f in C.FILES_SHARED:
@@ -311,48 +337,58 @@ def names_of(module, text):
     return {n for n in names if n and not n[0].isdigit()}
 
 
-def check_answer(answer, cands, old_text):
+def check_answer(answer, cands, old_text, anoms=()):
 
     """
-    Purpose: Gate step 2: the answer as a whole - every candidate judged once,
-             with a known verdict and a reason, the fields each verdict needs
-             and no others. Returns the problems.
+    Purpose: Gate step 2: the answer as a whole - every candidate and every
+             anomaly judged once, with a known verdict and a reason, the
+             fields each verdict needs and no others. Returns the problems.
     """
     problems = []
-    got = (answer or {}).get("candidates") or []
-    ids = [c.get("id") for c in got]
-    want = [c["id"] for c in cands]
-    for i in sorted({i for i in ids if ids.count(i) > 1}):
-        problems.append(f"2. candidate {i} is judged more than once")
-    for i in [i for i in want if i not in ids]:
-        problems.append(f"2. candidate {i} is not judged: give every candidate one verdict")
-    for i in [i for i in ids if i not in want]:
-        problems.append(f"2. {i} is not a candidate of this run")
     asserts = E.labels(old_text, E.ASSERT_LABEL)
-    by_id = {c["id"]: c for c in cands}
-    for c in got:
-        i, v = c.get("id"), c.get("verdict")
-        if v not in VERDICTS:
-            problems.append(f"2. candidate {i}: verdict `{v}` is not one of {', '.join(VERDICTS)}")
-            continue
-        if not str(c.get("reason", "")).strip():
-            problems.append(f"2. candidate {i}: no reason")
-        if v == "already_checked":
-            if not c.get("existing"):
+    for kind, rows, verdicts in (("candidate", cands, VERDICTS), ("anomaly", anoms, ANOMALY_VERDICTS)):
+        got = (answer or {}).get("candidates" if kind == "candidate" else "anomalies") or []
+        ids = [c.get("id") for c in got]
+        want = [c["id"] for c in rows]
+        for i in sorted({i for i in ids if ids.count(i) > 1}):
+            problems.append(f"2. {kind} {i} is judged more than once")
+        for i in [i for i in want if i not in ids]:
+            problems.append(f"2. {kind} {i} is not judged: give every {kind} one verdict")
+        for i in [i for i in ids if i not in want]:
+            problems.append(f"2. {i} is not {'a candidate' if kind == 'candidate' else 'an anomaly'} of this run")
+        by_id = {c["id"]: c for c in rows}
+        for c in got:
+            i, v = c.get("id"), c.get("verdict")
+            if v not in verdicts:
+                problems.append(f"2. {kind} {i}: verdict `{v}` is not one of {', '.join(verdicts)}")
+                continue
+            if not str(c.get("reason", "")).strip():
+                problems.append(f"2. {kind} {i}: no reason")
+            if v == "already_checked" and not c.get("existing"):
                 problems.append(f"2. candidate {i} is `already_checked` but names no existing assertion")
             bad = [x for x in c.get("existing") or [] if x not in asserts]
             if bad:
-                problems.append(f"2. candidate {i} cites {', '.join(bad)}, which are not assertion labels of the "
+                problems.append(f"2. {kind} {i} cites {', '.join(bad)}, which are not assertion labels of the "
                                 "checker (cite the a_ labels)")
-        fields = [k for k in ("name", "property", "cover", "message", "purpose") if str(c.get(k, "")).strip()]
-        expressible = (by_id.get(i) or {}).get("expressible")
-        if v == "intended" and expressible:
-            missing = [k for k in ("name", "property", "cover", "message", "purpose") if k not in fields]
-            if missing:
-                problems.append(f"2. candidate {i} is `intended` and expressible but gives no {', '.join(missing)}")
-        elif fields:
-            problems.append(f"2. candidate {i} is `{v}`{' and not expressible' if v == 'intended' else ''} but gives "
-                            f"{', '.join(fields)}: only an intended, expressible candidate gets a property")
+            fields = [k for k in FIELDS if str(c.get(k, "")).strip()]
+            missing = [k for k in FIELDS if k not in fields]
+            expressible = (by_id.get(i) or {}).get("expressible")
+            if kind == "candidate":
+                need = v == "intended" and expressible
+                may = v == "intended" and not expressible
+            else:
+                need = v == "unchecked_property"
+                may = v == "legal_corner_case"
+            if need and missing:
+                problems.append(f"2. {kind} {i} is `{v}`{' and expressible' if kind == 'candidate' else ''} but "
+                                f"gives no {', '.join(missing)}")
+            elif may and fields and missing:
+                problems.append(f"2. {kind} {i} is `{v}` and gives {', '.join(fields)} but no {', '.join(missing)}: "
+                                "give all five for a restated or weaker property, or none")
+            elif not need and not may and fields:
+                problems.append(f"2. {kind} {i} is `{v}` but gives {', '.join(fields)}: "
+                                + ("only an intended candidate gets a property" if kind == "candidate" else
+                                   "a bug candidate gets no property"))
     return problems
 
 
@@ -416,12 +452,15 @@ def render(module, kept, cand_by_id, first_group, clock, reset):
              section, counted from 0.
     """
     rule = "/" * 80
-    ids = ", ".join(c["id"] for c in kept)
+    ms = [c["id"] for c in kept if c["id"].startswith("M")]
+    ns = [c["id"] for c in kept if c["id"].startswith("N")]
+    what = " and ".join(x for x in (
+        f"candidate{'s' if len(ms) > 1 else ''} {', '.join(ms)} (judged intended)" if ms else "",
+        f"anomal{'ies' if len(ns) > 1 else 'y'} {', '.join(ns)} (the property each break shows)" if ns else "") if x)
     lines = ["/*", rule, "", SECTION_TITLE]
-    lines += wrap(f"Candidate{'s' if len(kept) > 1 else ''} {ids} of the {module} trace-mining run (make mine), "
-                  "judged intended by the "
-                  "mine_traces task and passed by its gate: lint clean, the module's testbench passing on the "
-                  "real RTL, every cover hit. Everything above this banner is unchanged.", "         ", "         ")
+    lines += wrap(f"From {what} of the {module} trace-mining run (make mine), by the mine_traces task, passed by "
+                  "its gate: lint clean, the module's testbench passing on the real RTL, every cover hit. Everything "
+                  "above this banner is unchanged.", "         ", "         ")
     lines += ["", rule, "*/", ""]
     spans = {}
     guard = f"disable iff ({'!' if reset['active'] == 0 else ''}{reset['port']})"
@@ -430,14 +469,23 @@ def render(module, kept, cand_by_id, first_group, clock, reset):
         start = len(lines)
         name = c["name"].strip()
         per = ", ".join(f"{k} {v}" for k, v in (m.get("per_trace") or {}).items())
-        per = (f"tested on {per} clocks" if m["template"] not in ("implies", "next", "sticky", "bounded_response")
+        per = (f"tested on {per} clocks" if m["template"] not in ("implies", "next", "sticky", "bounded_response",
+                                                                         "not_before", "eventually", "holds_until")
                else f"antecedent held on {per} clocks")
         lines += ["/*"]
-        lines += wrap(f"PAC(Property, Assertion, Cover) Group {first_group + n} (trace-mined candidate {c['id']}):",
+        kind = "candidate" if c["id"].startswith("M") else "anomaly"
+        lines += wrap(f"PAC(Property, Assertion, Cover) Group {first_group + n} (trace-mined {kind} {c['id']}):",
                       "Purpose: ", "         ")
         lines += wrap(c["purpose"], "         ", "         ")
         lines += ["*/", ""]
-        lines += wrap(f"mined: {m['template']} `{m['rule']}`, support {m['support']} ({per})", "// ", "// ")
+        if kind == "candidate":
+            lines += wrap(f"mined: {m['template']} `{m['rule']}`, support {m['support']} ({per})"
+                          + (f"; restated: {m['note']}" if "restated" in (m.get("note") or "") else ""), "// ", "// ")
+        else:
+            at = ", ".join(f"{b['event']} ({b['trace']} clock {b['clock']})" for b in m.get("breaks") or [])
+            lines += wrap(f"mined: near-rule {m['template']} `{m['rule']}`, support {m['support']}, broken at {at}; "
+                          f"{c['verdict'].replace('_', ' ')}: this is the property the break shows, not the mined "
+                          "rule", "// ", "// ")
         lines += ["", f"property p_{name};", "", f"  @(posedge {clock}) {guard}",
                   f"    {' '.join(c['property'].split())};", "", "endproperty", "",
                   f"a_{name}: assert property (p_{name})", "  else begin", "",
@@ -508,15 +556,17 @@ def gate(module, agent, tree, sva, before_hash, before, answer, cands):
     if C.sha_tree("rtl-systemverilog", "sva", "tb") != before_hash:                         # 1
         return ["1. the repository's RTL, checkers or testbenches changed during the run"], facts
     old_text = (REPO / sva).read_text()
-    problems = check_answer(answer, cands, old_text)                                          # 2
+    rec = json.loads((agent / "ref" / "candidates.json").read_text())
+    anoms = rec.get("anomalies") or []
+    problems = check_answer(answer, cands, old_text, anoms)                                   # 2
     if problems:
         return problems, facts
-    cand_by_id = {c["id"]: c for c in cands}
+    cand_by_id = {c["id"]: c for c in list(cands) + list(anoms)}
     allowed = names_of(module, old_text)
     bodies = existing_bodies(old_text)
     groups, taken = [], set()
-    for c in answer["candidates"]:                                                            # 3
-        if c["verdict"] != "intended" or not cand_by_id[c["id"]].get("expressible"):
+    for c in list(answer["candidates"]) + list(answer.get("anomalies") or []):               # 3
+        if not str(c.get("property", "")).strip():
             continue
         why = check_property(c, allowed, old_text, bodies, taken)
         if why:
@@ -527,7 +577,6 @@ def gate(module, agent, tree, sva, before_hash, before, answer, cands):
         groups.append(c)
     old = old_text.replace("\r\n", "\n").splitlines()
     first_group = max([int(g) for g in re.findall(r"PAC\(Property, Assertion, Cover\) Group (\d+)", old_text)] or [0]) + 1
-    rec = json.loads((agent / "ref" / "candidates.json").read_text())
     clock = MINE.checker_view(module)["signals"].get(rec["clock"], rec["clock"])
     reset = dict(rec["reset"], port=MINE.checker_view(module)["signals"].get(rec["reset"]["port"], rec["reset"]["port"]))
     out = agent / "out" / "sva" / sva.name
@@ -644,14 +693,63 @@ def latest(module, name=None):
     return runs[-1]
 
 
-def counts(answer):
+def counts(answer, key="candidates"):
 
-    """Purpose: The number of candidates per verdict."""
-    got = (answer or {}).get("candidates") or []
-    return {v: sum(c.get("verdict") == v for c in got) for v in VERDICTS}
+    """Purpose: The number of candidates (or, with key anomalies, anomalies) per verdict."""
+    got = (answer or {}).get(key) or []
+    return {v: sum(c.get("verdict") == v for c in got) for v in (VERDICTS if key == "candidates" else ANOMALY_VERDICTS)}
 
 
-def finish(module, run_dir, rec_dir, answer, cands, facts, failures, passed, models, before, mrows, sva):
+def anomaly_part(answer, mrec, kept, refused):
+
+    """
+    Purpose: The summary's anomaly part: one row per anomaly with its verdict
+             and what became of its property, then the bug candidates with
+             the window of every event they name, the unchecked properties
+             and the legal corner cases. Returns lines.
+    """
+    anoms = (mrec or {}).get("anomalies") or []
+    if not anoms:
+        return ["", "## Anomalies", "", "The miner listed no anomaly (no near-rule)."]
+    by_id = {c["id"]: c for c in (answer or {}).get("anomalies") or []}
+    events = {e["id"]: e for e in (mrec or {}).get("events") or []}
+    order = [x["name"] for x in (mrec or {}).get("signals") or []]
+    lines = ["", "## Anomalies", "",
+             "Near-rules: rules that held on a large support but broke a few times. The property kept for one is "
+             "the property its break shows, never the mined rule.", "",
+             "| Id | Template | Rule as mined | Support | Broken at | Verdict | Existing | Property |",
+             "|---|---|---|---:|---|---|---|---|"]
+    for m in anoms:
+        a = by_id.get(m["id"], {})
+        at = ", ".join(f"{b['event']}" + (" (after reset)" if b.get("after_reset") else "") for b in m["breaks"])
+        prop = ("kept: a_" + a["name"].strip() if m["id"] in kept else
+                "refused by the gate" if m["id"] in refused else "-")
+        lines.append(f"| {m['id']} | {m['template']} | `{m['rule']}` | {m['support']} | {at} | "
+                     f"{a.get('verdict', '-')} | {', '.join(a.get('existing') or []) or '-'} | {prop} |")
+    lines += ["", "Anomaly verdicts: " + ", ".join(f"{k} {v}" for k, v in counts(answer, "anomalies").items())]
+    for title, verdict, what in (
+            ("Bug candidates for human review (bug_candidate anomalies) - nothing is changed", "bug_candidate",
+             "the break looks like a fault; read the window and the reason"),
+            ("Unchecked properties the breaks show", "unchecked_property", ""),
+            ("Legal corner cases", "legal_corner_case", "the mined rule is too strong; the break is legal")):
+        rows = [m for m in anoms if by_id.get(m["id"], {}).get("verdict") == verdict]
+        if not rows:
+            continue
+        lines += ["", f"### {title}", ""] + ([what, ""] if what else [])
+        for m in rows:
+            lines += [f"- {m['id']} `{m['rule']}` (support {m['support']}, broken {m['episodes']} time"
+                      f"{'s' if m['episodes'] > 1 else ''}): {' '.join(by_id[m['id']]['reason'].split())}"]
+            if verdict == "bug_candidate":
+                for e in sorted({b["event"] for b in m["breaks"]}, key=lambda x: int(x[1:])):
+                    ev = events.get(e)
+                    if ev:
+                        lines += ["", f"  {e}: trace `{ev['trace']}`, clock {ev['clock']} (VCD time {ev['time']})",
+                                  "", "  ```", *("  " + x for x in MINE.window_text(ev, order).splitlines()),
+                                  "  ```", ""]
+    return lines
+
+
+def finish(module, run_dir, rec_dir, answer, cands, facts, failures, passed, models, before, mrows, sva, mrec=None):
 
     """
     Purpose: Write the run's summary.md and gate.json, and the state file the
@@ -673,6 +771,11 @@ def finish(module, run_dir, rec_dir, answer, cands, facts, failures, passed, mod
         lines.append(f"| {m['id']} | {m['template']} | `{m['rule']}` | {m['support']} | {a.get('verdict', '-')} | "
                      f"{', '.join(a.get('existing') or []) or '-'} | {prop} |")
     lines += ["", "Verdicts: " + ", ".join(f"{k} {v}" for k, v in counts(answer).items())]
+    restated = [m["id"] for m in cands if by_id.get(m["id"], {}).get("verdict") == "intended"
+                and not m.get("expressible") and str(by_id[m["id"]].get("property", "")).strip()]
+    if restated:
+        lines += ["", "Restated by the judge over the checker's own ports and $past (not expressible as drafted): "
+                  + ", ".join(restated) + "."]
     for title, verdict, what in (("Intended", "intended", ""),
                                  ("Test-weakness notes (coincidence) - nothing is changed", "coincidence",
                                   "the stimulus never broke it, but the module does not promise it"),
@@ -684,6 +787,7 @@ def finish(module, run_dir, rec_dir, answer, cands, facts, failures, passed, mod
             lines += ["", f"## {title}", ""] + ([what, ""] if what else [])
             lines += [f"- {m['id']} `{m['rule']}` (support {m['support']}): {' '.join(by_id[m['id']]['reason'].split())}"
                       for m in rows]
+    lines += anomaly_part(answer, mrec, kept, refused)
     if refused:
         lines += ["", "## Refused by the gate - not added", ""]
         for i, why in refused.items():
@@ -730,7 +834,8 @@ def finish(module, run_dir, rec_dir, answer, cands, facts, failures, passed, mod
     (run_dir / "state.json").write_text(json.dumps(
         {"module": module, "gate_passed": passed, "sva_sha": E.sha_file(sva), "kept": kept,
          "refused": sorted(refused), "mutants": mrows}, indent=1) + "\n")
-    head = lines[:4] + ["Verdicts: " + ", ".join(f"{k} {v}" for k, v in counts(answer).items())]
+    head = lines[:4] + ["Verdicts: " + ", ".join(f"{k} {v}" for k, v in counts(answer).items()),
+                        "Anomaly verdicts: " + ", ".join(f"{k} {v}" for k, v in counts(answer, "anomalies").items())]
     nxt = (f"next: make mine_traces_show MODULE={module}, then make mine_traces_promote MODULE={module}"
            if passed and kept else "nothing to promote" if passed else
            f"the gate failed: the problems are in {rec_dir / 'summary.md'} (Gate failures)")
@@ -751,8 +856,9 @@ def do_run(args):
         contract, crec = E.contract_of(module)
         mined, mrec = candidates_of(module, crec["file"])
         cands = mrec["candidates"]
-        if not cands:
-            print(f"{module}: make mine found no candidates - nothing to judge")
+        anoms = mrec.get("anomalies") or []
+        if not cands and not anoms:
+            print(f"{module}: make mine found no candidates and no anomalies - nothing to judge")
             continue
         stamp = datetime.datetime.now().strftime("%Y-%m-%d_%H%M%S")
         run_dir = WORK / module / f"{stamp}_mine_traces"
@@ -761,8 +867,9 @@ def do_run(args):
         (rec_dir / "attempts").mkdir(parents=True)
         write_settings(agent / "settings.json", agent)
         shutil.copy2(agent / "settings.json", rec_dir / "settings.json")
-        for name in ("candidates.json", "candidates.md"):
-            shutil.copy2(mined / name, rec_dir / name)
+        for name in ("candidates.json", "candidates.md", "quality.md"):
+            if (mined / name).exists():
+                shutil.copy2(mined / name, rec_dir / name)
         cmd = agent_command(args.model, args.effort, agent / "settings.json")
         (rec_dir / "command.txt").write_text(" ".join(c if " " not in c and "{" not in c else repr(c) for c in cmd)
                                              + f"   < attempts/NN_prompt.txt   (run in {agent})\n")
@@ -779,7 +886,8 @@ def do_run(args):
         for attempt in range(1, MAX_ATTEMPTS + 1):
             prompt = prompt_for(module, agent, sva, rtl, failures)
             (rec_dir / "attempts" / f"{attempt:02d}_prompt.txt").write_text(prompt)
-            print(f"{module}: asking for a verdict on {len(cands)} candidates (attempt {attempt}) ...", flush=True)
+            print(f"{module}: asking for a verdict on {len(cands)} candidates and {len(anoms)} anomalies "
+                  f"(attempt {attempt}) ...", flush=True)
             try:
                 p = subprocess.run(cmd, input=prompt, capture_output=True, text=True, cwd=agent, timeout=3600)
             except FileNotFoundError:
@@ -816,9 +924,11 @@ def do_run(args):
         facts["spend"] = spend
         passed = answer is not None and not failures
         mrows = measure_mutants(module, run_dir, tree, facts) if passed and args.mutants and facts.get("kept") else None
-        summary = finish(module, run_dir, rec_dir, answer, cands, facts, failures, passed, models, before, mrows, sva)
+        summary = finish(module, run_dir, rec_dir, answer, cands, facts, failures, passed, models, before, mrows, sva,
+                         mrec)
         if keep:
             n = counts(answer)
+            na = counts(answer, "anomalies")
             header = {"date": datetime.date.today().isoformat(), "commit": C._commit(), "task": "mine_traces",
                       "agent": "the agent, non-interactive, read tools only, in a scratch folder",
                       "models": sorted(models)}
@@ -827,11 +937,14 @@ def do_run(args):
                       "fail only kept ones" if mrows is not None else "")
             kept = len(facts.get("kept") or [])
             dest = T.save_evidence(rec_dir, header,
-                                   f"the {len(cands)} trace-mining candidates of `{module}` (mined at "
-                                   f"{mrec.get('commit')}), its contract (extracted at {crec['extracted']['commit']}), "
-                                   "checker, testbench and RTL, read-only",
-                                   f"{len(cands)} verdicts: {n['intended']} intended, {n['already_checked']} already "
-                                   f"checked, {n['coincidence']} coincidence, {n['looks_wrong']} looks wrong; "
+                                   f"the {len(cands)} trace-mining candidates and {len(anoms)} anomalies of `{module}` "
+                                   f"(mined at {mrec.get('commit')}), its trace-quality report, contract (extracted at "
+                                   f"{crec['extracted']['commit']}), checker, testbench and RTL, read-only",
+                                   f"{len(cands)} candidate verdicts: {n['intended']} intended, {n['already_checked']} "
+                                   f"already checked, {n['coincidence']} coincidence, {n['looks_wrong']} looks wrong; "
+                                   f"{len(anoms)} anomaly verdicts: {na['legal_corner_case']} legal corner case, "
+                                   f"{na['unchecked_property']} unchecked property, {na['bug_candidate']} bug "
+                                   f"candidate (for human review); "
                                    f"{kept} propert{'y' if kept == 1 else 'ies'} passed the gate{killed}; files in "
                                    f"scratch run {run_dir.name}",
                                    "deterministic: repository unchanged, every candidate judged once, cited labels "
@@ -862,13 +975,15 @@ def do_recheck(args):
     if not (rec_dir / "answer.json").exists():
         sys.exit(f"{run_dir.name} has no answer to check")
     answer = json.loads((rec_dir / "answer.json").read_text())
-    cands = json.loads((rec_dir / "candidates.json").read_text())["candidates"]
+    mrec = json.loads((rec_dir / "candidates.json").read_text())
+    cands = mrec["candidates"]
     agent, tree, sva, _ = C.prepare_tree(module, run_dir)
     before = E.before_run(module, run_dir, tree)
     problems, facts = gate(module, agent, tree, sva, C.sha_tree("rtl-systemverilog", "sva", "tb"), before, answer,
                            cands)
     mrows = measure_mutants(module, run_dir, tree, facts) if not problems and args.mutants and facts.get("kept") else None
-    print(finish(module, run_dir, rec_dir, answer, cands, facts, problems, not problems, set(), before, mrows, sva))
+    print(finish(module, run_dir, rec_dir, answer, cands, facts, problems, not problems, set(), before, mrows, sva,
+                 mrec))
 
 
 def do_show(args):

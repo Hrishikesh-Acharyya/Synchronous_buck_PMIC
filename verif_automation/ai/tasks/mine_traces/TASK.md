@@ -4,10 +4,15 @@
 shadow-model harness, recorded every signal at every clock, and listed the
 rules that no sampled clock broke: candidate invariants. Each comes from a
 fixed template (a range, an implication, a next-clock rule, a counter step,
-...). Your job is to judge every candidate - is it something the module
-promises, something the checker already checks, a coincidence of the
-stimulus, or a sign of a fault - and to write the property for each one that
-the module promises and the checker does not yet check.
+a past relation, a pulse width, ...). Your job is to judge every candidate -
+is it something the module promises, something the checker already checks, a
+coincidence of the stimulus, or a sign of a fault - and to write the property
+for each one that the module promises and the checker does not yet check.
+
+It also listed anomalies: rules that held on a large support but were broken
+on a few clocks, each break with a window of the signals around it. A break
+of a rule that nearly always holds is where a legal corner case, a property
+nobody checks, or a fault shows. Judge every anomaly too.
 
 The rules above are binding. Read them first.
 
@@ -18,7 +23,13 @@ The rules above are binding. Read them first.
     an id (`M1`, ...), its template, the rule in the module's names, its
     support (the clocks on which it was tested and held, per trace), and a
     drafted property in the checker's names (`sva`, with its `cover`), or
-    `expressible: false` with the signals the checker cannot see.
+    `expressible: false` with the signals the checker cannot see. After
+    the candidates come the anomalies (`N1`, ...) with their breaks, and
+    the events (`E1`, ...) with a window of the signals around each break
+    (`*0` is the break's clock, `R` a clock in reset).
+  - `ref/quality.md` - the trace-quality report: how long the traces were,
+    when the capture stopped adding stimulus, what each signal and state
+    register reached, and what the traces cannot speak about.
   - `ref/trace_mining_README.md` - how the traces were taken, what each
     template means and how candidates were pruned.
   - `ref/contract/` - the module's contract as `make contract` extracts it:
@@ -48,8 +59,16 @@ The rules above are binding. Read them first.
 3. For every `intended` candidate the checker can express, give the group's
    `name`, the `property` body, the `cover`, the failure `message` and the
    `purpose` text (rules 7 and 8). Leave all five empty for every other
-   candidate, and for an intended one the checker cannot see.
-4. Use `note` for anything else the designer should know: a pattern across
+   candidate, and for an intended one the checker cannot see - unless you
+   can restate it over the checker's own ports and `$past` (rule 11): then
+   give the five for the restated property.
+4. For every anomaly, in order, read the window of each event it names and
+   give one verdict - `legal_corner_case`, `unchecked_property` or
+   `bug_candidate` - with the reason (rules 12 and 13). For
+   `unchecked_property` give the property the break shows (name, property,
+   cover, message, purpose); for `legal_corner_case` you may give the
+   weaker property that does hold; for `bug_candidate` give none.
+5. Use `note` for anything else the designer should know: a pattern across
    candidates, a gap in the testbench the coincidences point to.
 
 ## The candidates
