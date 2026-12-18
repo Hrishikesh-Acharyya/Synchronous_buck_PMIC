@@ -1,10 +1,10 @@
 {
- "about": "spi_slave: the generators cannot build a proper SPI frame - SCK is a free-running square wave and CS changes on its own, so CS edges are not aligned to byte boundaries (about one frame in eight ends on one), CS may fall or rise while SCK is high or on the same clock as an SCK edge, and MOSI is not given a valid CRC byte. The profile does the best the generator kinds allow: SCK_IDLE_TIMEOUT_CLKS is overridden to 22 clocks and sck is a square wave of 6 to 30 clocks a period with a high share of 20 to 80%, so the longest SCK phases (up to 24 clocks) pass the timeout in about one frame in five and the rest of the frames run untimed; cs_n is low four fifths of the time in stretches of several hundred clocks (often 20 to 60 SCK rises, past the command byte, the turnaround byte and several data bytes) and high in stretches of a few dozen to a few hundred clocks; sdio_in (MOSI) is held for long stretches, low three quarters of the time, so command bytes of both directions occur, data bytes are mostly 0x00, 0xFF or a single run of ones, and the odd frame whose bits are all zero (command 0x00, data 0x00, CRC 0x00) and that ends on a byte boundary passes the CRC and the length check; rdata changes now and then; mid-run resets are rare (about two a seed), since a reset with CS low leaves the next frame's start unseen. 8 seeds of 40000 clocks.",
+ "about": "spi_slave: SCK, CS and MOSI are driven together by one spi_frames group, so the slave sees whole Mode 0 frames one after another: a command byte (bit 7 R/W, bits 6:0 a start address drawn from the whole 0..127 range, so the address wrap 0x7F -> 0x00 is reached), then for a write 0 to 5 data bytes and a CRC-8 (poly 0x07, init 0) over command and data, or for a read the turnaround byte and 0 to 5 data bytes clocked out. Two frames in five are reads. A write's CRC byte is corrupted one time in ten, and a write of length 0 (command and CRC only) fails the length rule, so most writes end in integrity_ok and the rest in txn_abort. SCK runs at a half period of 1 to 6 clocks, drawn per frame, CS is high for 2 to 40 clocks between frames and falls 1 to 4 clocks before the first bit's low half period. About one frame in eight carries one deliberate protocol error: CS rising 1 to 7 bits into a byte (weight 1), one SCK phase stalled for 21 to 40 clocks (weight 2), one extra bit (weight 1) or one missing bit (weight 1). SCK_IDLE_TIMEOUT_CLKS is overridden to 22, so a normal frame never goes more than 10 clocks without an SCK edge and never times out, while a stalled phase of 21 to 23 clocks (SCK silent 20 to 22 clocks) does not time out, one of 24 clocks (silent 23 clocks, N + 1) puts the next SCK edge on the very clock that enters S_DEAD, and one of 25 to 40 clocks times out before the next edge, so both sides of the timeout boundary are driven. rdata, the register file's byte, is held and changes about once every 20 clocks, so most read bytes are loaded from a new value. Mid-run resets are rare (about three a seed) and may cut a frame. 8 seeds of 60000 clocks: about 200 frames a seed.",
  "parameters": {
   "SCK_IDLE_TIMEOUT_CLKS": 22
  },
  "seeds": 8,
- "cycles": 40000,
+ "cycles": 60000,
  "reset": {
   "cycles": [
    2,
@@ -18,40 +18,55 @@
  },
  "inputs": {
   "sck": {
-   "kind": "pwm",
-   "period": [
-    6,
-    30
+   "kind": "spi_frames",
+   "ports": {
+    "sck": "sck",
+    "cs_n": "cs_n",
+    "mosi": "sdio_in"
+   },
+   "read": 0.4,
+   "length": [
+    0,
+    5
    ],
-   "high": [
-    0.2,
-    0.8
-   ]
-  },
-  "cs_n": {
-   "kind": "hold",
-   "change": 0.006,
-   "values": [
+   "bad_crc": 0.1,
+   "address": [
     0,
+    127
+   ],
+   "data": [
     0,
-    0,
-    0,
-    1
-   ]
-  },
-  "sdio_in": {
-   "kind": "hold",
-   "change": 0.006,
-   "values": [
-    0,
-    0,
-    0,
-    1
-   ]
+    255
+   ],
+   "half_period": [
+    1,
+    6
+   ],
+   "gap": [
+    2,
+    40
+   ],
+   "lead": [
+    1,
+    4
+   ],
+   "errors": {
+    "rate": 0.12,
+    "stall": [
+     21,
+     40
+    ],
+    "weights": {
+     "cs_mid_byte": 1,
+     "stall": 2,
+     "extra_bit": 1,
+     "missing_bit": 1
+    }
+   }
   },
   "rdata": {
    "kind": "hold",
-   "change": 0.02,
+   "change": 0.05,
    "range": [
     0,
     255
