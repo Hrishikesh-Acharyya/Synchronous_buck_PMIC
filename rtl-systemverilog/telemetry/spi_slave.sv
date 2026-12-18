@@ -89,6 +89,25 @@
 #                   next clk enters S_DEAD unless idle. S_DEAD releases no held byte,
 #                   drops sdio_oe, stops addr and rd_byte_done, and lasts until CS rises;
 #                   a timed-out write then gets txn_abort whatever its length and CRC.
+#                   Timeout boundary (added), N = SCK_IDLE_TIMEOUT_CLKS. Let L be the clk edge
+#                   that detects an SCK edge (idle_counter <= 0); after edge L + k it holds k.
+#                   At L + N + 1 it reads N. An SCK edge detected at that same clk edge wins:
+#                   the counter restarts, sck_timeout stays 0 and the frame goes on. So SCK may
+#                   be silent for exactly N clks (no SCK edge detected at L + 1 .. L + N) with
+#                   no effect. Otherwise sck_timeout is high in the clk ending at L + N + 2,
+#                   the edge that enters S_DEAD. An SCK edge detected at L + N + 2 (silent
+#                   N + 1 clks) does not undo the timeout, but what that edge does is still
+#                   decided from the OLD state: a fall in S_READ still loads or shifts sdio_out
+#                   while sdio_oe drops to 0 on the same edge, so that bit is never driven; the
+#                   turnaround's 7th fall still loads the shifter and pulses rd_first; a byte-
+#                   completing rise in S_WRITE still releases the held byte (wr_en with wdata,
+#                   addr + 1 on the next clk, already in S_DEAD), in S_READ still pulses
+#                   rd_byte_done and steps addr, in S_CMD still captures rw and addr (a read
+#                   command completing there then gives neither pulse at CS rising). Bit and
+#                   byte count, CRC and rx_shift update as on any edge; idle_counter restarts
+#                   at 0. A write is still poisoned and ends in txn_abort at CS rising. CS
+#                   rising detected at L + N + 2 instead beats the timeout: the state goes to
+#                   S_IDLE, never S_DEAD, and the frame is judged as if no timeout had fired.
 
 # Global variables: None
 
