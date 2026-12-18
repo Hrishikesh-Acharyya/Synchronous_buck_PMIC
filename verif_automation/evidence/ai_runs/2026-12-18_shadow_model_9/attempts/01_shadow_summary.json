@@ -1,0 +1,40 @@
+{
+ "unit": "reg_file",
+ "seeds_asked": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "cycles_asked": 8000,
+ "seeds_run": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "cycles_run": {
+  "1": 8000,
+  "2": 8000,
+  "3": 8000,
+  "4": 8000
+ },
+ "reset_cycles": {
+  "1": 2,
+  "2": 5,
+  "3": 4,
+  "4": 4
+ },
+ "compares": 72444,
+ "dont_care": 247706,
+ "errors": [],
+ "parameters": {
+  "PMIC_ID": 181,
+  "VERSION_ID": 1,
+  "DISABLE_KEY_ID": 209,
+  "WRITE_ACCESS_KEY_ID": 167,
+  "ARM_TIMEOUT_W": 16
+ },
+ "classes": {},
+ "secs": 9.5
+}
