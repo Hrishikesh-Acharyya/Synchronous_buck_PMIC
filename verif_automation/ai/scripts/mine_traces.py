@@ -723,7 +723,8 @@ def anomaly_part(answer, mrec, kept, refused):
              "|---|---|---|---:|---|---|---|---|"]
     for m in anoms:
         a = by_id.get(m["id"], {})
-        at = ", ".join(f"{b['event']}" + (" (after reset)" if b.get("after_reset") else "") for b in m["breaks"])
+        at = ", ".join(f"{b['event']}" + (" (after reset)" if b.get("after_reset") else "")
+                       + (" (after an unsampled pulse)" if b.get("after_pulse") else "") for b in m["breaks"])
         prop = ("kept: a_" + a["name"].strip() if m["id"] in kept else
                 "refused by the gate" if m["id"] in refused else "-")
         lines.append(f"| {m['id']} | {m['template']} | `{m['rule']}` | {m['support']} | {at} | "

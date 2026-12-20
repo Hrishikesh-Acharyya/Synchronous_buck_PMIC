@@ -87,7 +87,7 @@ def strip_comments(text):
     return re.sub(r"/\*.*?\*/|//[^\n]*", " ", text, flags=re.S)
 
 
-def sample(vcd_path, scope, clock, signals, reset=None):
+def sample(vcd_path, scope, clock, signals, reset=None, watch=(), pulses=None):
 
     """
     Purpose: Read one VCD: the chosen signals of a scope at every rising edge
@@ -95,7 +95,12 @@ def sample(vcd_path, scope, clock, signals, reset=None):
              values, in_reset): the VCD time of each edge, {signal: [int or
              None for x/z]}, and per edge whether the reset was asserted (or
              unknown, which counts as asserted). The reset is read but not
-             returned among the values.
+             returned among the values. When a list pulses is given, every
+             pulse of a signal named in watch (the reset among them, if
+             named) that starts and ends between two rising edges - a pulse
+             no edge samples - is appended to it as {"signal", "start",
+             "end", "value", "edge"}: its VCD times, the value it took and
+             the index of the first edge after it.
     """
     vcd = V.Vcd(vcd_path)
     by_name = {v.name: v for v in vcd.scopes()[scope]}
@@ -103,8 +108,10 @@ def sample(vcd_path, scope, clock, signals, reset=None):
     want = {s: by_name[s] for s in signals}
     rvar = by_name[reset["port"]] if reset else None
     codes = [v.code for v in want.values()] + ([rvar.code] if rvar else [])
+    wvars = {by_name[s].code: by_name[s] for s in watch if s in by_name}
+    found = [] if pulses is not None else None
     times, values, in_reset = [], {s: [] for s in want}, []
-    for t, smp in vcd.samples(clk, codes):
+    for t, smp in vcd.samples(clk, codes, list(wvars), found):
         times.append(t)
         for s, v in want.items():
             values[s].append(V.to_int(smp[v.code], v.width))
@@ -113,6 +120,10 @@ def sample(vcd_path, scope, clock, signals, reset=None):
             in_reset.append(r is None or r == reset["active"])
         else:
             in_reset.append(False)
+    for p in found or []:
+        v = wvars[p["code"]]
+        pulses.append({"signal": v.name, "start": p["start"], "end": p["end"], "value": V.to_int(p["value"], v.width),
+                       "edge": p["edge"]})
     return times, values, in_reset
 
 
@@ -212,17 +223,24 @@ class Run():
 
     """
     Purpose: One trace's samples for the quality measure: its record, the
-             signals' widths in its build, their values at each edge, and
-             which edges count (out of reset, no x or z on any signal).
+             signals' widths in its build, their values at each edge, which
+             edges count (out of reset, no x or z on any signal), and the
+             pulses of the inputs and the reset that started and ended
+             between two edges, which no sample shows.
     """
 
-    def __init__(self, rec, signals, clock, reset, root):
+    def __init__(self, rec, signals, clock, reset, root, watch=()):
 
-        """Purpose: Sample the trace's VCD (rec["vcd"], relative to root)."""
+        """
+        Purpose: Sample the trace's VCD (rec["vcd"], relative to root), and
+                 keep the pulses of the signals in watch that no edge sampled.
+        """
         self.rec, self.name, self.kind = rec, rec["name"], rec["kind"]
         # each trace's own widths: a width set by a parameter differs between builds
         self.widths = {v["name"]: v["width"] for v in rec.get("variables") or []}
-        self.times, self.values, self.in_reset = sample(root / rec["vcd"], rec["scope"], clock, signals, reset)
+        self.pulses = []
+        self.times, self.values, self.in_reset = sample(root / rec["vcd"], rec["scope"], clock, signals, reset, watch,
+                                                        self.pulses)
         self.n = len(self.times)
         xs = [any(self.values[s][i] is None for s in signals) for i in range(self.n)]
         self.valid = [not (self.in_reset[i] or xs[i]) for i in range(self.n)]
@@ -258,7 +276,9 @@ class Quality():
                  no earlier trace had.
         """
         names = list(self.signals)
-        run = Run(rec, names, self.clock, self.reset, self.root)
+        watch = [s for s, i in self.signals.items() if i["role"] == "input"]
+        watch += [self.reset["port"]] if self.reset else []
+        run = Run(rec, names, self.clock, self.reset, self.root, watch)
         self.runs.append(run)
         f = self.features_of(run)
         new = f - self.feats
@@ -326,7 +346,8 @@ class Quality():
             traces.append({"name": r.name, "kind": r.kind, "clocks": r.n, "counted": sum(r.valid),
                            "in_reset": sum(r.in_reset), "x_clocks": r.x_clocks, "mid_run_resets": r.mid_resets,
                            "seeds": r.rec.get("seeds") or ([r.rec["seed"]] if "seed" in r.rec else []),
-                           "cycles_per_seed": r.rec.get("cycles"), "parameters": r.rec.get("parameters") or {}})
+                           "cycles_per_seed": r.rec.get("cycles"), "parameters": r.rec.get("parameters") or {},
+                           "unsampled_pulses": r.pulses})
         sigs = {}
         for s, info in self.signals.items():
             sigs[s] = self.signal_report(s, info)
@@ -583,6 +604,18 @@ def report_md(q):
             for k, vs in r["reached_by_kind"].items():
                 lines.append(f"Reached in the {k} traces: {', '.join(vs)}.")
             lines.append("")
+    pulses = [(t["name"], p) for t in q["traces"] for p in t.get("unsampled_pulses") or []]
+    if pulses:
+        lines += ["## Pulses no clock edge sampled", "",
+                  "An input or the reset that moved and came back between two rising edges: every sample, and so "
+                  "every mined rule, misses it, and the design may still have acted on it (an asynchronous reset "
+                  "does). The miner marks an anomaly's break that follows one within its window.", "",
+                  "| Trace | Signal | To | VCD time | Before clock |", "|---|---|---:|---|---:|"]
+        lines += [f"| {n} | `{p['signal']}` | {p['value']} | {p['start']}-{p['end']} | {p['edge']} |"
+                  for n, p in pulses[:60]]
+        if len(pulses) > 60:
+            lines.append(f"| ... | {len(pulses) - 60} more | | | |")
+        lines.append("")
     g = q["gaps"]
     lines += ["## What the traces cannot speak about", ""]
     items = []

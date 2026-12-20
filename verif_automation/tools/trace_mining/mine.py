@@ -155,7 +155,7 @@
 #                                  [--reset-window N] [--max-anomalies N] [--near-per-event N]
 #
 # Global variables: HERE, REPO, OUT, TEMPLATES, DEFAULTS, WIDTH_NAME,
-#                   IDENT, SV_BUILTIN, PRIORITY, SELF_CHECK_PORTS,
+#                   IDENT, SV_BUILTIN, PULSES_LISTED, PRIORITY, SELF_CHECK_PORTS,
 #                   SELF_CHECK_NAMES - see below
 
 import argparse
@@ -214,6 +214,8 @@ IDENT = re.compile(r"(?<![$\w'])[A-Za-z_]\w*")
 #             unsigned'(x), logic'(x)) and the keywords that stand in an expression (inside)
 SV_BUILTIN = {"int", "integer", "shortint", "longint", "byte", "bit", "logic", "reg", "signed", "unsigned", "inside",
               "dist", "type", "const"}
+# PULSES_LISTED: the most unsampled pulses listed per trace in candidates.json and .md (all are counted)
+PULSES_LISTED = 20
 # PRIORITY: the order anomalies are kept in when there are too many - the
 #           "should not change" shapes first: a quiet signal that pulsed, a
 #           change with no cause, a counter's odd step, a rare transition
@@ -257,18 +259,24 @@ class Trace():
     Purpose: One trace, sampled: the module's signals at every rising edge
              of its clock (int, or None for x/z), which clocks count (out of
              reset, no x), which are in reset with every signal known, the
-             parameter values it was built with, and for each counted clock
+             parameter values it was built with, for each counted clock
              how many clocks it is after the start of its run of counted
-             clocks.
+             clocks, and the pulses of the inputs and the reset that no
+             edge sampled (they started and ended between two edges).
     """
 
-    def __init__(self, rec, signals, clock, reset):
+    def __init__(self, rec, signals, clock, reset, watch=()):
 
-        """Purpose: Read the VCD and build the samples and masks."""
+        """
+        Purpose: Read the VCD and build the samples and masks; watch names
+                 the signals whose unsampled pulses are kept.
+        """
         self.name, self.kind, self.params = rec["name"], rec["kind"], rec.get("parameters") or {}
         self.widths = {v["name"]: v["width"] for v in rec["variables"]}
         self.seeds = rec.get("seeds") or ([rec["seed"]] if "seed" in rec else [])
-        self.times, self.values, in_reset = Q.sample(REPO / rec["vcd"], rec["scope"], clock, signals, reset)
+        self.pulses = []
+        self.times, self.values, in_reset = Q.sample(REPO / rec["vcd"], rec["scope"], clock, signals, reset, watch,
+                                                     self.pulses)
         self.n = len(self.times)
         xs = [any(self.values[s][i] is None for s in signals) for i in range(self.n)]
         self.in_reset = in_reset
@@ -566,7 +574,9 @@ class Miner():
             signals.append(v["name"])
         self.signals = signals
         self.inputs = [s for s in signals if self.roles.get(s) == "input"]
-        self.traces = [Trace(r, signals, self.clock, self.reset) for r in recs]
+        # the inputs and the reset are watched for pulses between two edges, which sampling cannot see
+        watch = self.inputs + ([self.reset["port"]] if self.reset else [])
+        self.traces = [Trace(r, signals, self.clock, self.reset, watch) for r in recs]
         self.consts = sorted({n for t in self.traces for n in t.params if not WIDTH_NAME.search(n)})
         self.mixed = len({json.dumps(t.params, sort_keys=True) for t in self.traces}) > 1
         self.found = {t: [] for t in TEMPLATES}
@@ -1998,6 +2008,24 @@ def anomalies(m):
         events.append(e)
         return e
 
+    def pulse_before(trace, clock):
+
+        """
+        Purpose: The latest pulse no edge sampled (an input or the reset
+                 that moved and came back between two edges) whose next edge
+                 is at most window clocks before the clock given, or None.
+        """
+        best = None
+        for p in by_trace[trace].pulses:
+            if p["edge"] <= clock and clock - p["edge"] <= cfg["window"] and (best is None or p["edge"] > best["edge"]):
+                best = p
+        return best
+
+    def pulse_text(p):
+
+        """Purpose: A pulse as the mark on a break or an event."""
+        return f"after an unsampled pulse on {p['signal']} at VCD time {p['start']}"
+
     for _, _, _, tmpl, c in raw:
         if len(kept) >= cfg["max_anomalies"]:
             m.drop("an anomaly past max_anomalies")
@@ -2014,11 +2042,15 @@ def anomalies(m):
             near_reset = t.after_reset[b["clock"]] and sr is not None and sr <= cfg["reset_window"]
             brks.append({"trace": b["trace"], "clock": b["clock"], "clocks": b["clocks"], "time": t.times[b["clock"]],
                          "since_release": sr, "after_reset": near_reset, "_event": e})
+            p = pulse_before(b["trace"], b["clock"])
+            if p:
+                brks[-1]["after_pulse"] = pulse_text(p)
             per_event[id(e)] = per_event.get(id(e), 0) + 1
             e["signals"] |= set(c["signals"])
         rec["breaks"] = brks
         rec["episodes"] = len(brks)
         rec["only_after_reset"] = all(b["after_reset"] for b in brks)
+        rec["after_pulse"] = sum(1 for b in brks if b.get("after_pulse"))
         kept.append(rec)
     events = sorted((e for e in events if per_event.get(id(e))), key=lambda e: (e["trace"] != m.traces[0].name,
                                                                                  e["trace"], e["clock"]))
@@ -2037,6 +2069,9 @@ def anomalies(m):
         show = list(m.signals) if len(m.signals) <= 16 else \
             [s for s in m.signals if s in e["signals"] or s in regs or s in m.inputs][:20]
         lo, hi = max(0, e["clock"] - cfg["window"]), min(t.n - 1, e["clock"] + cfg["window"])
+        p = pulse_before(e["trace"], e["clock"])
+        if p:
+            e["after_pulse"] = pulse_text(p)
         e["window"] = {"first": lo, "break_at": e["clock"] - lo,
                        "reset": [1 if t.in_reset[i] else 0 for i in range(lo, hi + 1)],
                        "rows": {s: t.values[s][lo:hi + 1] for s in show}}
@@ -2058,7 +2093,8 @@ def mine(module, cfg):
     anoms, events = anomalies(m)
     traces = [{"name": t.name, "kind": t.kind, "vcd": r["vcd"], "scope": r["scope"], "verdict": r.get("verdict"),
                "seeds": t.seeds, "clocks": t.n, "counted": t.V.bit_count(), "in_reset": t.reset_clocks,
-               "x_clocks": t.x_clocks, "parameters": t.params, "command": r.get("command")}
+               "x_clocks": t.x_clocks, "parameters": t.params, "command": r.get("command"),
+               "unsampled_pulses": len(t.pulses), "pulses": t.pulses[:PULSES_LISTED]}
               for t, r in zip(m.traces, manifest["traces"])]
     qf = OUT / module / "quality.json"
     qual = json.loads(qf.read_text()) if qf.exists() else None
@@ -2152,6 +2188,14 @@ def report(res, date):
                      f"{', '.join(f'{k}={v}' for k, v in t['parameters'].items()) or '-'} |")
     for s in r["skipped_traces"]:
         lines.append(f"\nNot captured: {s['trace']} - {s['why']}")
+    pulses = [(t["name"], p) for t in r["traces"] for p in t.get("pulses") or []]
+    if pulses:
+        lines += ["", "Pulses no clock edge sampled - an input or the reset that moved and came back between two "
+                      "rising edges, which every rule here, sampled at the edges, cannot see; a break within "
+                      f"{r['thresholds']['window']} clocks after one is marked: " + "; ".join(
+                          f"`{p['signal']}` to {p['value']} in {n} at {p['start']}-{p['end']} "
+                          f"(before clock {p['edge']})" for n, p in pulses[:PULSES_LISTED])
+                  + ("; ..." if len(pulses) > PULSES_LISTED else "") + "."]
     if r.get("saturation"):
         lines += ["", f"Capture: {r['saturation']['stopped']}. The trace-quality report (quality.md) says what the "
                       "traces reached and what they cannot speak about."]
@@ -2184,7 +2228,9 @@ def report(res, date):
         for a in r["anomalies"]:
             where = ", ".join(sorted({b["event"] for b in a["breaks"]}, key=lambda e: int(e[1:])))
             brk = f"{a['episodes']} time{'s' if a['episodes'] > 1 else ''}" + \
-                (", only right after reset" if a["only_after_reset"] else "")
+                (", only right after reset" if a["only_after_reset"] else "") + \
+                ((", only after an unsampled pulse" if a["after_pulse"] == a["episodes"] else
+                  f", {a['after_pulse']} after an unsampled pulse") if a.get("after_pulse") else "")
             lines.append(f"| {a['id']} | {a['template']} | `{a['rule']}` | {a['support']}{extra_text(a)} | {brk} | "
                          f"{where} | {prop_text(a)} |")
         lines += ["", "### Events", "",
@@ -2195,7 +2241,9 @@ def report(res, date):
         for e in r["events"]:
             lines += ["", f"**{e['id']}** - trace `{e['trace']}`, clock {e['clock']} (VCD time {e['time']}), "
                           f"{e['since_release']} clocks into its run of counted clocks"
-                          + (" after a reset" if e["after_reset"] else "") + f"; breaks {', '.join(e['anomalies'])}.",
+                          + (" after a reset" if e["after_reset"] else "")
+                          + (f", {e['after_pulse']}" if e.get("after_pulse") else "")
+                          + f"; breaks {', '.join(e['anomalies'])}.",
                       "", "```", window_text(e, order), "```"]
     return "\n".join(lines) + "\n"
 
@@ -2247,6 +2295,19 @@ def self_check():
     want = {"cur": ("localparam", True), "count": ("small", False), "fsm_q": ("name", True)}
     if got != want:
         fails.append(f"state_registers() gave {got}, not {want}")
+    # a reset pulse a quarter period after an edge, back before the next: no edge samples it
+    import tempfile
+    vcd = ("$timescale 1ps $end\n$scope module t $end\n$var wire 1 ! clk $end\n$var wire 1 \" rst_n $end\n"
+           "$upscope $end\n$enddefinitions $end\n#0\n0!\n1\"\n#10\n1!\n#15\n0\"\n#18\n1\"\n#20\n0!\n#30\n1!\n"
+           "#40\n0!\n#50\n1!\n")
+    with tempfile.NamedTemporaryFile("w", suffix=".vcd", delete=False) as f:
+        f.write(vcd)
+    found = []
+    times, _, _ = Q.sample(pathlib.Path(f.name), "t", "clk", [], None, ["rst_n"], found)
+    pathlib.Path(f.name).unlink()
+    want = [{"signal": "rst_n", "start": 15, "end": 18, "value": 0, "edge": 1}]
+    if times != [10, 30, 50] or found != want:
+        fails.append(f"sample() found the edges {times} and the pulses {found}, not [10, 30, 50] and {want}")
     for expr, want in SELF_CHECK_NAMES:
         got = names_in(expr)
         if got != want:

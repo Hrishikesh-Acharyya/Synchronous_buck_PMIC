@@ -214,7 +214,7 @@ class Vcd():
         if block:
             yield time, block
 
-    def samples(self, clock, codes):
+    def samples(self, clock, codes, watch=(), pulses=None):
 
         """
         Purpose: Stream the sampled values at every rising edge of the
@@ -224,9 +224,20 @@ class Vcd():
                  force before that timestamp's changes - what an assertion
                  samples - so a register written on the edge is seen at the
                  next one.
+
+                 Edge sampling cannot see a pulse that starts and ends
+                 between two rising edges: both edges sample the same value.
+                 For the codes in watch, every such pulse is appended to the
+                 list pulses as {"code", "start", "end", "value", "edge"}:
+                 the VCD times it left and came back to the sampled value,
+                 the value it took, and the index of the edge after it (the
+                 first edge that sampled the value it came back to). A
+                 change written in the same timestamp as an edge belongs to
+                 the period after that edge, as the sample does.
         """
         want = set(codes)
-        cur = {}
+        watch = set(watch) if pulses is not None else set()
+        cur, moves, edges = {}, {}, 0
         for time, block in self.changes():
             before = cur.get(clock.code)
             after = before
@@ -234,8 +245,18 @@ class Vcd():
                 if code == clock.code:
                     after = val
             if before == "0" and after == "1":
+                for code, mv in moves.items():
+                    # a pulse no edge saw: the signal moved in this period and is back at the value the
+                    # last edge sampled (mv[0] holds that value, then each change's time and value)
+                    if len(mv) > 1 and cur.get(code) == mv[0][1] and edges:
+                        pulses.append({"code": code, "start": mv[1][0], "end": mv[-1][0], "value": mv[1][1],
+                                       "edge": edges})
+                moves = {c: [(time, cur.get(c))] for c in watch}
+                edges += 1
                 yield time, {c: cur.get(c) for c in want}
             for code, val in block:
+                if code in watch and edges and val != cur.get(code):
+                    moves.setdefault(code, [(time, cur.get(code))]).append((time, val))
                 cur[code] = val
 
 
