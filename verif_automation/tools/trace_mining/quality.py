@@ -456,7 +456,9 @@ class Quality():
                  the testbench and the shadow stimulus were captured - the
                  signals, states and steps the testbench reached that the
                  shadow stimulus never did (the profile is too weak to reach
-                 them) and the inputs the shadow stimulus never moved.
+                 them) and the inputs the shadow stimulus never moved; and
+                 the values and steps one kind of trace reached and no trace
+                 of the other kind did (only_in()).
         """
         g = {"never_toggled": [s for s, r in sigs.items() if r["changes"] == 0],
              "bits_stuck": {s: {"never_rose": r["bits_never_rose"], "never_fell": r["bits_never_fell"]}
@@ -478,9 +480,46 @@ class Quality():
                 if tb - sh:
                     g["shadow_never_reached_states"][r["name"]] = sorted(tb - sh, key=str)
             tbf, shf = self.per_kind.get("testbench", set()), self.per_kind.get("shadow", set())
-            only = sorted((f for f in tbf - shf if f[0] in ("value", "step", "max", "min")), key=str)
-            g["testbench_only_features"] = [" ".join(map(str, f)) for f in only]
+            g["testbench_only_features"] = self.only_in("testbench", tbf - shf)
+            g["shadow_only_features"] = self.only_in("shadow", shf - tbf)
         return g
+
+    def only_in(self, kind, feats):
+
+        """
+        Purpose: Of the features one kind of trace reached and the other did
+                 not, the values and steps truly absent from every trace of
+                 the other kind, as text. Each is checked against the other
+                 kind's samples themselves, not its features (which depend
+                 on each build's widths): a value, or a smallest or largest
+                 value (min, max), is listed only when no counted clock of
+                 the other kind holds it, and a step only when no pair of
+                 counted clocks makes it - an extreme of one kind that lies
+                 inside the other's range (the testbench's least
+                 clean_run_target 5, reached by the shadow stimulus too) is
+                 not something only one kind reached.
+        """
+        other = [r for r in self.runs if ("testbench" if r.kind == "testbench" else "shadow") != kind]
+        values, steps = {}, {}
+
+        def reached(f):
+
+            """Purpose: True when a trace of the other kind holds the feature's value, or makes its step."""
+            s = f[1]
+            if f[0] == "step":
+                if s not in steps:
+                    steps[s] = {(r.values[s][i], r.values[s][i + 1]) for r in other for i in range(r.n - 1)
+                                if r.valid[i] and r.valid[i + 1]}
+                return (f[2], f[3]) in steps[s]
+            if s not in values:
+                values[s] = {r.values[s][i] for r in other for i in range(r.n) if r.valid[i]}
+            return f[2] in values[s]
+
+        out = []
+        for f in sorted((f for f in feats if f[0] in ("value", "step", "max", "min")), key=str):
+            if not reached(f):
+                out.append(" ".join(map(str, f)))
+        return out
 
 
 def report_md(q):
@@ -568,10 +607,10 @@ def report_md(q):
                      + ", ".join(f"`{s}`" for s in g["shadow_never_toggled"]) + ".")
     for s, st in (g.get("shadow_never_reached_states") or {}).items():
         items.append(f"`{s}`: values the testbench reached and the shadow stimulus never did: {', '.join(map(str, st))}.")
-    if g.get("testbench_only_features"):
-        items.append(f"Reached only by the testbench ({len(g['testbench_only_features'])}): "
-                     + "; ".join(g["testbench_only_features"][:12])
-                     + ("; ..." if len(g["testbench_only_features"]) > 12 else "") + ".")
+    for key, who in (("testbench_only_features", "the testbench"), ("shadow_only_features", "the shadow stimulus")):
+        if g.get(key):
+            items.append(f"Reached only by {who}, in no trace of the other kind ({len(g[key])}): "
+                         + "; ".join(g[key][:12]) + ("; ..." if len(g[key]) > 12 else "") + ".")
     lines += [f"- {x}" for x in items] or ["- Nothing found: every signal changed and every declared state was reached."]
     return "\n".join(lines) + "\n"
 
