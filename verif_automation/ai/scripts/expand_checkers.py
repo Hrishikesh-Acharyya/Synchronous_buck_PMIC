@@ -78,6 +78,7 @@ import datetime
 import difflib
 import hashlib
 import json
+import os
 import pathlib
 import re
 import shutil
@@ -467,8 +468,11 @@ def gate(module, agent, tree, sva, before_hash, before, answer):
         f.write_bytes(f.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
     # 5. lint and 6. the testbench, on a scratch tree with the real RTL
     C.overlay(tree, agent, module, sva)
+    # the scratch tree sits inside the repository: without a ceiling, sv_lint's
+    # git rev-parse finds the real repository and lints its checker, not this one
     lint = subprocess.run([sys.executable, "verif_automation/tools/lint/sv_lint.py", str(sva)], cwd=tree,
-                          capture_output=True, text=True)
+                          capture_output=True, text=True,
+                          env={**os.environ, "GIT_CEILING_DIRECTORIES": str(tree.parent)})
     facts["lint"] = (lint.stdout + lint.stderr).strip()[-1500:]
     if lint.returncode:
         hits = [l.strip() for l in (lint.stdout + lint.stderr).splitlines()

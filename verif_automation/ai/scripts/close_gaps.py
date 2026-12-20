@@ -73,6 +73,7 @@ import datetime
 import difflib
 import hashlib
 import json
+import os
 import pathlib
 import re
 import shutil
@@ -569,8 +570,11 @@ def gate(module, agent, tree, sva, before, tb=None):
     files = ([str(sva)] if allowed_sva in written else []) + \
             ([str(ext)] if allowed_tb in written and ext.suffix in (".sv", ".v") else [])
     if files:
+        # the scratch tree sits inside the repository: without a ceiling, sv_lint's
+        # git rev-parse finds the real repository and lints its checker, not this one
         lint = subprocess.run([sys.executable, "verif_automation/tools/lint/sv_lint.py", *files], cwd=tree,
-                              capture_output=True, text=True)
+                              capture_output=True, text=True,
+                              env={**os.environ, "GIT_CEILING_DIRECTORIES": str(tree.parent)})
         facts["lint"] = (lint.stdout + lint.stderr).strip()[-1500:]
         if lint.returncode:
             # only the findings and the rules that fired, not the whole rule table
