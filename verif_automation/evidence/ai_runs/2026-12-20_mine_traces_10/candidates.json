@@ -1,0 +1,746 @@
+{
+ "module": "fault_cause",
+ "date": "2026-12-20",
+ "commit": "3d2780c",
+ "clock": "clk",
+ "reset": {
+  "port": "rst_n",
+  "active": 0
+ },
+ "checker": "sva/telemetry/fault_cause_sva.sv",
+ "thresholds": {
+  "min_support": 10,
+  "min_changes": 5,
+  "min_distinct": 3,
+  "max_state_values": 8,
+  "max_delay": 8,
+  "max_causes": 2,
+  "max_density": 0.5,
+  "near_max_breaks": 3,
+  "near_max_rate": 0.01,
+  "near_min_support": 50,
+  "window": 8,
+  "reset_window": 2,
+  "max_anomalies": 60,
+  "near_per_event": 8
+ },
+ "signals": [
+  {
+   "name": "otp_state",
+   "role": "input",
+   "width": 1
+  },
+  {
+   "name": "uvlo_state",
+   "role": "input",
+   "width": 1
+  },
+  {
+   "name": "latch_state",
+   "role": "input",
+   "width": 1
+  },
+  {
+   "name": "latch_assert",
+   "role": "input",
+   "width": 1
+  },
+  {
+   "name": "window_trip",
+   "role": "input",
+   "width": 1
+  },
+  {
+   "name": "window_trip_SS",
+   "role": "input",
+   "width": 1
+  },
+  {
+   "name": "ss_active",
+   "role": "input",
+   "width": 1
+  },
+  {
+   "name": "run_active",
+   "role": "input",
+   "width": 1
+  },
+  {
+   "name": "fault_reg_read_done",
+   "role": "input",
+   "width": 1
+  },
+  {
+   "name": "timestamp_ms",
+   "role": "input",
+   "width": 24
+  },
+  {
+   "name": "fault_time",
+   "role": "output",
+   "width": 24
+  },
+  {
+   "name": "fault_reg",
+   "role": "output",
+   "width": 5
+  },
+  {
+   "name": "convertor_running",
+   "role": "internal",
+   "width": 1
+  },
+  {
+   "name": "ovp",
+   "role": "internal",
+   "width": 1
+  },
+  {
+   "name": "episode_start",
+   "role": "internal",
+   "width": 1
+  }
+ ],
+ "state_registers": [],
+ "aliases": {},
+ "traces": [
+  {
+   "name": "testbench",
+   "kind": "testbench",
+   "vcd": "verif_automation/build/trace_mining/fault_cause/tb/testbench.vcd",
+   "scope": "fault_cause_tb.dut",
+   "verdict": "PASS",
+   "seeds": [
+    1
+   ],
+   "clocks": 504,
+   "counted": 498,
+   "in_reset": 6,
+   "x_clocks": 0,
+   "parameters": {
+    "BIT_OVP": 4,
+    "BIT_LATCH": 3,
+    "BIT_OTP": 2,
+    "BIT_UVLO": 1,
+    "BIT_OC": 0
+   },
+   "command": "make -C sim tb_fault_cause WAVES=1 (RANDOM_SEED=1)"
+  },
+  {
+   "name": "shadow",
+   "kind": "shadow",
+   "vcd": "verif_automation/build/trace_mining/fault_cause/shadow/shadow.vcd",
+   "scope": "fault_cause",
+   "verdict": "ran",
+   "seeds": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "clocks": 16016,
+   "counted": 15963,
+   "in_reset": 53,
+   "x_clocks": 0,
+   "parameters": {
+    "BIT_OVP": 4,
+    "BIT_LATCH": 3,
+    "BIT_OTP": 2,
+    "BIT_UVLO": 1,
+    "BIT_OC": 0
+   },
+   "command": "tools/shadow harness, null model, SUITE_VARS=\"SHADOW_UNIT=fault_cause VERILATOR_TRACE=1\""
+  },
+  {
+   "name": "shadow_r2",
+   "kind": "shadow",
+   "vcd": "verif_automation/build/trace_mining/fault_cause/shadow/shadow_r2.vcd",
+   "scope": "fault_cause",
+   "verdict": "ran",
+   "seeds": [
+    5,
+    6,
+    7,
+    8
+   ],
+   "clocks": 32014,
+   "counted": 31931,
+   "in_reset": 83,
+   "x_clocks": 0,
+   "parameters": {
+    "BIT_OVP": 4,
+    "BIT_LATCH": 3,
+    "BIT_OTP": 2,
+    "BIT_UVLO": 1,
+    "BIT_OC": 0
+   },
+   "command": "tools/shadow harness, null model, SUITE_VARS=\"SHADOW_UNIT=fault_cause VERILATOR_TRACE=1\""
+  },
+  {
+   "name": "shadow_r3",
+   "kind": "shadow",
+   "vcd": "verif_automation/build/trace_mining/fault_cause/shadow/shadow_r3.vcd",
+   "scope": "fault_cause",
+   "verdict": "ran",
+   "seeds": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "clocks": 64010,
+   "counted": 63834,
+   "in_reset": 176,
+   "x_clocks": 0,
+   "parameters": {
+    "BIT_OVP": 4,
+    "BIT_LATCH": 3,
+    "BIT_OTP": 2,
+    "BIT_UVLO": 1,
+    "BIT_OC": 0
+   },
+   "command": "tools/shadow harness, null model, SUITE_VARS=\"SHADOW_UNIT=fault_cause VERILATOR_TRACE=1\""
+  },
+  {
+   "name": "shadow_r4",
+   "kind": "shadow",
+   "vcd": "verif_automation/build/trace_mining/fault_cause/shadow/shadow_r4.vcd",
+   "scope": "fault_cause",
+   "verdict": "ran",
+   "seeds": [
+    13,
+    14,
+    15,
+    16
+   ],
+   "clocks": 128014,
+   "counted": 127690,
+   "in_reset": 324,
+   "x_clocks": 0,
+   "parameters": {
+    "BIT_OVP": 4,
+    "BIT_LATCH": 3,
+    "BIT_OTP": 2,
+    "BIT_UVLO": 1,
+    "BIT_OC": 0
+   },
+   "command": "tools/shadow harness, null model, SUITE_VARS=\"SHADOW_UNIT=fault_cause VERILATOR_TRACE=1\""
+  }
+ ],
+ "skipped_traces": [],
+ "saturation": {
+  "stopped": "saturated: 2 round(s) in a row added no new feature (stopped after round 4)",
+  "rounds": 5,
+  "secs": 76.0
+ },
+ "quality_gaps": {
+  "never_toggled": [],
+  "bits_stuck": {},
+  "states_never_reached": {},
+  "undeclared_state_values": {},
+  "events_never_seen": [],
+  "shadow_never_moved_inputs": [],
+  "shadow_never_toggled": [],
+  "shadow_never_reached_states": {},
+  "testbench_only_features": [
+   "max fault_reg 24"
+  ]
+ },
+ "mixed_parameters": false,
+ "dropped": {
+  "over inputs alone (stimulus, not design)": 1,
+  "a contrapositive twin": 5
+ },
+ "counts": {
+  "constant": 0,
+  "range": 0,
+  "encoding": 0,
+  "onehot": 0,
+  "onehot0": 0,
+  "onehot_group": 0,
+  "eq": 0,
+  "neq": 0,
+  "le": 0,
+  "past": 0,
+  "implies": 4,
+  "mutex": 1,
+  "next": 0,
+  "bounded_response": 0,
+  "not_before": 0,
+  "eventually": 0,
+  "sticky": 0,
+  "holds_until": 0,
+  "changes_only_when": 0,
+  "changes_with": 0,
+  "changes_need_input": 5,
+  "pulse_width": 1,
+  "min_gap": 0,
+  "counter_step": 0,
+  "counter_bound": 0,
+  "transitions": 0
+ },
+ "anomaly_counts": {
+  "constant": 0,
+  "range": 0,
+  "encoding": 0,
+  "onehot": 0,
+  "onehot0": 0,
+  "onehot_group": 0,
+  "eq": 0,
+  "neq": 0,
+  "le": 0,
+  "past": 0,
+  "implies": 0,
+  "mutex": 0,
+  "next": 0,
+  "bounded_response": 0,
+  "not_before": 0,
+  "eventually": 0,
+  "sticky": 0,
+  "holds_until": 0,
+  "changes_only_when": 0,
+  "changes_with": 0,
+  "changes_need_input": 0,
+  "pulse_width": 0,
+  "min_gap": 0,
+  "counter_step": 0,
+  "counter_bound": 0,
+  "transitions": 0
+ },
+ "candidates": [
+  {
+   "template": "implies",
+   "signals": [
+    "ss_active",
+    "convertor_running"
+   ],
+   "rule": "ss_active -> convertor_running",
+   "sva_dut": "ss_active |-> convertor_running",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "convertor_running"
+   ],
+   "roles": {
+    "ss_active": "input",
+    "convertor_running": "internal"
+   },
+   "support": 81414,
+   "per_trace": {
+    "testbench": 68,
+    "shadow": 5426,
+    "shadow_r2": 10246,
+    "shadow_r3": 22059,
+    "shadow_r4": 43615
+   },
+   "in_reset": {
+    "clocks": 642,
+    "breaks": 0
+   },
+   "antecedent": "ss_active",
+   "consequent": "convertor_running",
+   "id": "M1"
+  },
+  {
+   "template": "implies",
+   "signals": [
+    "run_active",
+    "convertor_running"
+   ],
+   "rule": "run_active -> convertor_running",
+   "sva_dut": "run_active |-> convertor_running",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "convertor_running"
+   ],
+   "roles": {
+    "run_active": "input",
+    "convertor_running": "internal"
+   },
+   "support": 80495,
+   "per_trace": {
+    "testbench": 331,
+    "shadow": 5550,
+    "shadow_r2": 11912,
+    "shadow_r3": 21426,
+    "shadow_r4": 41276
+   },
+   "in_reset": {
+    "clocks": 642,
+    "breaks": 0
+   },
+   "antecedent": "run_active",
+   "consequent": "convertor_running",
+   "id": "M2"
+  },
+  {
+   "template": "implies",
+   "signals": [
+    "ovp",
+    "latch_state"
+   ],
+   "rule": "ovp -> latch_state",
+   "sva_dut": "ovp |-> latch_state",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "ovp"
+   ],
+   "roles": {
+    "ovp": "internal",
+    "latch_state": "input"
+   },
+   "support": 20719,
+   "per_trace": {
+    "testbench": 29,
+    "shadow": 1316,
+    "shadow_r2": 2628,
+    "shadow_r3": 5867,
+    "shadow_r4": 10879
+   },
+   "in_reset": {
+    "clocks": 642,
+    "breaks": 0
+   },
+   "antecedent": "ovp",
+   "consequent": "latch_state",
+   "id": "M3"
+  },
+  {
+   "template": "implies",
+   "signals": [
+    "episode_start",
+    "convertor_running"
+   ],
+   "rule": "episode_start -> convertor_running",
+   "sva_dut": "episode_start |-> convertor_running",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "convertor_running",
+    "episode_start"
+   ],
+   "roles": {
+    "episode_start": "internal",
+    "convertor_running": "internal"
+   },
+   "support": 3109,
+   "per_trace": {
+    "testbench": 60,
+    "shadow": 188,
+    "shadow_r2": 431,
+    "shadow_r3": 805,
+    "shadow_r4": 1625
+   },
+   "in_reset": {
+    "clocks": 642,
+    "breaks": 0
+   },
+   "antecedent": "episode_start",
+   "consequent": "convertor_running",
+   "id": "M4"
+  },
+  {
+   "template": "mutex",
+   "signals": [
+    "latch_assert",
+    "ovp"
+   ],
+   "rule": "never latch_assert and ovp together",
+   "sva_dut": "!(latch_assert && ovp)",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "ovp"
+   ],
+   "roles": {
+    "latch_assert": "input",
+    "ovp": "internal"
+   },
+   "support": 20719,
+   "per_trace": {
+    "testbench": 498,
+    "shadow": 15963,
+    "shadow_r2": 31931,
+    "shadow_r3": 63834,
+    "shadow_r4": 127690
+   },
+   "both": [
+    25103,
+    20719
+   ],
+   "in_reset": {
+    "clocks": 642,
+    "breaks": 0
+   },
+   "id": "M5"
+  },
+  {
+   "template": "changes_need_input",
+   "signals": [
+    "fault_time",
+    "otp_state",
+    "uvlo_state",
+    "latch_state",
+    "latch_assert",
+    "window_trip",
+    "window_trip_SS",
+    "ss_active",
+    "run_active",
+    "fault_reg_read_done",
+    "timestamp_ms"
+   ],
+   "rule": "fault_time changes only within 1 clock of a change of an input",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $changed(fault_time)) |-> ($changed(otp_state) || $changed(uvlo_state) || $changed(latch_state) || $changed(latch_assert) || $changed(window_trip) || $changed(window_trip_SS) || $changed(ss_active) || $changed(run_active) || $changed(fault_reg_read_done) || $changed(timestamp_ms) || ($past(otp_state, 1) != $past(otp_state, 2)) || ($past(uvlo_state, 1) != $past(uvlo_state, 2)) || ($past(latch_state, 1) != $past(latch_state, 2)) || ($past(latch_assert, 1) != $past(latch_assert, 2)) || ($past(window_trip, 1) != $past(window_trip, 2)) || ($past(window_trip_SS, 1) != $past(window_trip_SS, 2)) || ($past(ss_active, 1) != $past(ss_active, 2)) || ($past(run_active, 1) != $past(run_active, 2)) || ($past(fault_reg_read_done, 1) != $past(fault_reg_read_done, 2)) || ($past(timestamp_ms, 1) != $past(timestamp_ms, 2)))",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $changed(fault_time)) |-> ($changed(otp_state) || $changed(uvlo_state) || $changed(latch_state) || $changed(latch_assert) || $changed(window_trip) || $changed(window_trip_SS) || $changed(ss_active) || $changed(run_active) || $changed(fault_reg_read_done) || $changed(timestamp_ms) || ($past(otp_state, 1) != $past(otp_state, 2)) || ($past(uvlo_state, 1) != $past(uvlo_state, 2)) || ($past(latch_state, 1) != $past(latch_state, 2)) || ($past(latch_assert, 1) != $past(latch_assert, 2)) || ($past(window_trip, 1) != $past(window_trip, 2)) || ($past(window_trip_SS, 1) != $past(window_trip_SS, 2)) || ($past(ss_active, 1) != $past(ss_active, 2)) || ($past(run_active, 1) != $past(run_active, 2)) || ($past(fault_reg_read_done, 1) != $past(fault_reg_read_done, 2)) || ($past(timestamp_ms, 1) != $past(timestamp_ms, 2)))",
+   "cover": "$past(rst_n) && $changed(fault_time)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "fault_time": "output",
+    "otp_state": "input",
+    "uvlo_state": "input",
+    "latch_state": "input",
+    "latch_assert": "input",
+    "window_trip": "input",
+    "window_trip_SS": "input",
+    "ss_active": "input",
+    "run_active": "input",
+    "fault_reg_read_done": "input",
+    "timestamp_ms": "input"
+   },
+   "support": 5547,
+   "per_trace": {
+    "testbench": 498,
+    "shadow": 15963,
+    "shadow_r2": 31931,
+    "shadow_r3": 63834,
+    "shadow_r4": 127690
+   },
+   "delay": 1,
+   "id": "M6"
+  },
+  {
+   "template": "changes_need_input",
+   "signals": [
+    "fault_reg",
+    "otp_state",
+    "uvlo_state",
+    "latch_state",
+    "latch_assert",
+    "window_trip",
+    "window_trip_SS",
+    "ss_active",
+    "run_active",
+    "fault_reg_read_done",
+    "timestamp_ms"
+   ],
+   "rule": "fault_reg changes only within 1 clock of a change of an input",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $changed(fault_reg)) |-> ($changed(otp_state) || $changed(uvlo_state) || $changed(latch_state) || $changed(latch_assert) || $changed(window_trip) || $changed(window_trip_SS) || $changed(ss_active) || $changed(run_active) || $changed(fault_reg_read_done) || $changed(timestamp_ms) || ($past(otp_state, 1) != $past(otp_state, 2)) || ($past(uvlo_state, 1) != $past(uvlo_state, 2)) || ($past(latch_state, 1) != $past(latch_state, 2)) || ($past(latch_assert, 1) != $past(latch_assert, 2)) || ($past(window_trip, 1) != $past(window_trip, 2)) || ($past(window_trip_SS, 1) != $past(window_trip_SS, 2)) || ($past(ss_active, 1) != $past(ss_active, 2)) || ($past(run_active, 1) != $past(run_active, 2)) || ($past(fault_reg_read_done, 1) != $past(fault_reg_read_done, 2)) || ($past(timestamp_ms, 1) != $past(timestamp_ms, 2)))",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $changed(fault_reg)) |-> ($changed(otp_state) || $changed(uvlo_state) || $changed(latch_state) || $changed(latch_assert) || $changed(window_trip) || $changed(window_trip_SS) || $changed(ss_active) || $changed(run_active) || $changed(fault_reg_read_done) || $changed(timestamp_ms) || ($past(otp_state, 1) != $past(otp_state, 2)) || ($past(uvlo_state, 1) != $past(uvlo_state, 2)) || ($past(latch_state, 1) != $past(latch_state, 2)) || ($past(latch_assert, 1) != $past(latch_assert, 2)) || ($past(window_trip, 1) != $past(window_trip, 2)) || ($past(window_trip_SS, 1) != $past(window_trip_SS, 2)) || ($past(ss_active, 1) != $past(ss_active, 2)) || ($past(run_active, 1) != $past(run_active, 2)) || ($past(fault_reg_read_done, 1) != $past(fault_reg_read_done, 2)) || ($past(timestamp_ms, 1) != $past(timestamp_ms, 2)))",
+   "cover": "$past(rst_n) && $changed(fault_reg)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "fault_reg": "output",
+    "otp_state": "input",
+    "uvlo_state": "input",
+    "latch_state": "input",
+    "latch_assert": "input",
+    "window_trip": "input",
+    "window_trip_SS": "input",
+    "ss_active": "input",
+    "run_active": "input",
+    "fault_reg_read_done": "input",
+    "timestamp_ms": "input"
+   },
+   "support": 6917,
+   "per_trace": {
+    "testbench": 498,
+    "shadow": 15963,
+    "shadow_r2": 31931,
+    "shadow_r3": 63834,
+    "shadow_r4": 127690
+   },
+   "delay": 1,
+   "id": "M7"
+  },
+  {
+   "template": "changes_need_input",
+   "signals": [
+    "convertor_running",
+    "otp_state",
+    "uvlo_state",
+    "latch_state",
+    "latch_assert",
+    "window_trip",
+    "window_trip_SS",
+    "ss_active",
+    "run_active",
+    "fault_reg_read_done",
+    "timestamp_ms"
+   ],
+   "rule": "convertor_running changes only within 0 clocks of a change of an input",
+   "sva_dut": "($past(rst_n) && $changed(convertor_running)) |-> ($changed(otp_state) || $changed(uvlo_state) || $changed(latch_state) || $changed(latch_assert) || $changed(window_trip) || $changed(window_trip_SS) || $changed(ss_active) || $changed(run_active) || $changed(fault_reg_read_done) || $changed(timestamp_ms))",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "convertor_running"
+   ],
+   "roles": {
+    "convertor_running": "internal",
+    "otp_state": "input",
+    "uvlo_state": "input",
+    "latch_state": "input",
+    "latch_assert": "input",
+    "window_trip": "input",
+    "window_trip_SS": "input",
+    "ss_active": "input",
+    "run_active": "input",
+    "fault_reg_read_done": "input",
+    "timestamp_ms": "input"
+   },
+   "support": 4316,
+   "per_trace": {
+    "testbench": 498,
+    "shadow": 15963,
+    "shadow_r2": 31931,
+    "shadow_r3": 63834,
+    "shadow_r4": 127690
+   },
+   "delay": 0,
+   "id": "M8"
+  },
+  {
+   "template": "changes_need_input",
+   "signals": [
+    "ovp",
+    "otp_state",
+    "uvlo_state",
+    "latch_state",
+    "latch_assert",
+    "window_trip",
+    "window_trip_SS",
+    "ss_active",
+    "run_active",
+    "fault_reg_read_done",
+    "timestamp_ms"
+   ],
+   "rule": "ovp changes only within 0 clocks of a change of an input",
+   "sva_dut": "($past(rst_n) && $changed(ovp)) |-> ($changed(otp_state) || $changed(uvlo_state) || $changed(latch_state) || $changed(latch_assert) || $changed(window_trip) || $changed(window_trip_SS) || $changed(ss_active) || $changed(run_active) || $changed(fault_reg_read_done) || $changed(timestamp_ms))",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "ovp"
+   ],
+   "roles": {
+    "ovp": "internal",
+    "otp_state": "input",
+    "uvlo_state": "input",
+    "latch_state": "input",
+    "latch_assert": "input",
+    "window_trip": "input",
+    "window_trip_SS": "input",
+    "ss_active": "input",
+    "run_active": "input",
+    "fault_reg_read_done": "input",
+    "timestamp_ms": "input"
+   },
+   "support": 1336,
+   "per_trace": {
+    "testbench": 498,
+    "shadow": 15963,
+    "shadow_r2": 31931,
+    "shadow_r3": 63834,
+    "shadow_r4": 127690
+   },
+   "delay": 0,
+   "id": "M9"
+  },
+  {
+   "template": "changes_need_input",
+   "signals": [
+    "episode_start",
+    "otp_state",
+    "uvlo_state",
+    "latch_state",
+    "latch_assert",
+    "window_trip",
+    "window_trip_SS",
+    "ss_active",
+    "run_active",
+    "fault_reg_read_done",
+    "timestamp_ms"
+   ],
+   "rule": "episode_start changes only within 1 clock of a change of an input",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $changed(episode_start)) |-> ($changed(otp_state) || $changed(uvlo_state) || $changed(latch_state) || $changed(latch_assert) || $changed(window_trip) || $changed(window_trip_SS) || $changed(ss_active) || $changed(run_active) || $changed(fault_reg_read_done) || $changed(timestamp_ms) || ($past(otp_state, 1) != $past(otp_state, 2)) || ($past(uvlo_state, 1) != $past(uvlo_state, 2)) || ($past(latch_state, 1) != $past(latch_state, 2)) || ($past(latch_assert, 1) != $past(latch_assert, 2)) || ($past(window_trip, 1) != $past(window_trip, 2)) || ($past(window_trip_SS, 1) != $past(window_trip_SS, 2)) || ($past(ss_active, 1) != $past(ss_active, 2)) || ($past(run_active, 1) != $past(run_active, 2)) || ($past(fault_reg_read_done, 1) != $past(fault_reg_read_done, 2)) || ($past(timestamp_ms, 1) != $past(timestamp_ms, 2)))",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "episode_start"
+   ],
+   "roles": {
+    "episode_start": "internal",
+    "otp_state": "input",
+    "uvlo_state": "input",
+    "latch_state": "input",
+    "latch_assert": "input",
+    "window_trip": "input",
+    "window_trip_SS": "input",
+    "ss_active": "input",
+    "run_active": "input",
+    "fault_reg_read_done": "input",
+    "timestamp_ms": "input"
+   },
+   "support": 5934,
+   "per_trace": {
+    "testbench": 498,
+    "shadow": 15963,
+    "shadow_r2": 31931,
+    "shadow_r3": 63834,
+    "shadow_r4": 127690
+   },
+   "delay": 1,
+   "id": "M10"
+  },
+  {
+   "template": "pulse_width",
+   "signals": [
+    "episode_start"
+   ],
+   "rule": "episode_start is high at most 2 clocks at a time",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(episode_start) && $past(episode_start, 2)) |-> !episode_start",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "episode_start"
+   ],
+   "roles": {
+    "episode_start": "internal"
+   },
+   "support": 3050,
+   "per_trace": {
+    "testbench": 498,
+    "shadow": 15963,
+    "shadow_r2": 31931,
+    "shadow_r3": 63834,
+    "shadow_r4": 127690
+   },
+   "most": 2,
+   "pulses": 3050,
+   "id": "M11"
+  }
+ ],
+ "anomalies": [],
+ "events": []
+}
