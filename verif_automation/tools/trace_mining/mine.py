@@ -93,12 +93,14 @@
 #                                       pulses)
 #                     min_gap           at least M clocks low between pulses
 #                                       (as a near-rule: a few shorter gaps)
-#                     counter_bound     a count that only holds, clears or
-#                                       returns to its least value from its
-#                                       bound: saturating (it holds there on a
-#                                       clock it would have counted) or
-#                                       wrapping (it leaves on every such
-#                                       clock), told apart
+#                     counter_bound     a count that saturates at its bound
+#                                       - since told apart from one that
+#                                       wraps there: from its bound it only
+#                                       holds, clears or returns to its least
+#                                       value; saturating when it holds there
+#                                       on a clock it would have counted,
+#                                       wrapping when it leaves on every such
+#                                       clock
 #
 #                   A threshold literal (v < P - d), (v >= P - d) is mined for
 #                   a vector whose largest value is a parameter P in every
@@ -259,10 +261,11 @@ class Trace():
     Purpose: One trace, sampled: the module's signals at every rising edge
              of its clock (int, or None for x/z), which clocks count (out of
              reset, no x), which are in reset with every signal known, the
-             parameter values it was built with, for each counted clock
+             parameter values it was built with, and for each counted clock
              how many clocks it is after the start of its run of counted
-             clocks, and the pulses of the inputs and the reset that no
-             edge sampled (they started and ended between two edges).
+             clocks. It also keeps the pulses of the inputs and the reset
+             that no edge sampled (they started and ended between two
+             edges).
     """
 
     def __init__(self, rec, signals, clock, reset, watch=()):
@@ -551,8 +554,12 @@ class Miner():
         skip = {self.clock} | ({self.reset["port"]} if self.reset else set())
         var = {v["name"]: v for v in first["variables"]}
         self.roles = {n: v["role"] for n, v in var.items()}
-        # a width set by a parameter can differ between the traces' builds (a 3-bit count in the
-        # testbench, a 7-bit one in the shadow build): every template uses each trace's own widths,
+        # the widths a property is drafted with: the first trace's (the testbench's, where it was
+        # captured - the build the checker is bound in); a width set by a parameter can differ in
+        # another trace, and every template uses each trace's own widths
+        # - widths per build since: a width set by a parameter can differ between the traces' builds
+        # (a 3-bit count in the testbench, a 7-bit one in the shadow build): every template uses each
+        # trace's own widths,
         # self.widths_per keeps them all, and self.widths is the widest seen - a property drafted for
         # a signal whose width varies writes its constants unsized (number()), so none is too wide
         # for the narrower build or too narrow for a value only the wider one reached
@@ -1301,15 +1308,17 @@ class Miner():
                  the set seen, with +1 or -1 seen at least min_support times.
                  counter_bound: a counting vector that reaches its largest
                  value (a parameter where one names it) and, from there,
-                 only holds, clears to 0 or returns to its smallest value.
-                 How it leaves tells a saturating count from a wrapping
-                 one (bound_kind()): one that holds at the bound on a clock
-                 where it would otherwise have counted saturates; one that
-                 leaves the bound for 0 or its least value on every such
-                 clock - or steps past an all-ones bound to 0 by +1 - wraps.
-                 As near-rules: a few steps outside the usual set (a step of
-                 more than one, a load), and a few steps out of the bound
-                 other than hold, clear or return.
+                 only holds or clears - it saturates. As near-rules: a few
+                 steps outside the usual set (a step of more than one, a
+                 load), and a few steps out of the bound other than hold or
+                 clear.
+                 Since: from its bound it may also return to its smallest
+                 value (a step there is no break), and how it leaves tells
+                 a saturating count from a wrapping one (bound_kind()): one
+                 that holds at the bound on a clock where it would
+                 otherwise have counted saturates; one that leaves the
+                 bound for 0 or its least value on every such clock - or
+                 steps past an all-ones bound to 0 by +1 - wraps.
         """
         cfg = self.cfg
         cap = 16 * cfg["near_max_breaks"]
@@ -1410,12 +1419,13 @@ class Miner():
     def transitions(self, sigs):
 
         """
-        Purpose: transitions: a state register (quality.state_registers'
-                 state machines: an enum, a signal assigned the module's
-                 localparams, or one named as a state - never a register
-                 found only by its size - that is not a counter) moves only
-                 along the steps the traces show.
-                 Listed when it moved at least min_changes times along at
+        Purpose: transitions: a state register (quality.state_registers: an
+                 enum, a signal named as a state, or a small register that is
+                 not a counter) moves only along the steps the traces show.
+                 Since, only quality.state_registers' state machines are
+                 read: an enum, a signal assigned the module's localparams,
+                 or one named as a state - never a register found only by
+                 its size. Listed when it moved at least min_changes times along at
                  most 16 steps. As a near-rule, one per step: a step seen on
                  only a few occasions, among many - each occasion a break of
                  "the register never makes that step".

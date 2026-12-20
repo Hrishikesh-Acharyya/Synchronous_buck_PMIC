@@ -22,17 +22,19 @@
 #                                         signal declared with an enum type
 #                                         (in the module or in the package),
 #                                         with every declared state; a signal
-#                                         assigned two or more of the
-#                                         module's localparams (its states'
-#                                         names); a signal named as a state
-#                                         (state, st, fsm, next_state); and
-#                                         the small registers (2 to 4 bits,
-#                                         not inputs), whose values and steps
-#                                         are reported the same way, states
-#                                         or counts - only the first three
-#                                         are state machines (fsm true), the
-#                                         ones the miner's transitions and
-#                                         encoding templates read
+#                                         named as a state (state, fsm, mode,
+#                                         phase); and the small registers
+#                                         (2 to 4 bits, not inputs), whose
+#                                         values and steps are reported the
+#                                         same way, states or counts. Since:
+#                                         also a signal assigned two or more
+#                                         of the module's localparams (its
+#                                         states' names); the names are now
+#                                         state, st, fsm, next_state; and
+#                                         only the enum, localparam and name
+#                                         ones are state machines (fsm true),
+#                                         the ones the miner's transitions
+#                                         and encoding templates read
 #                     Quality             the measure over a set of traces:
 #                                         clocks, resets in mid-run, every
 #                                         signal's values, toggles and range,
@@ -64,7 +66,9 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import vcd as V  # noqa: E402
 
-# STATE_NAME: a signal named as a state register (state, st, fsm, next_state, cur_st, ...)
+# STATE_NAME: a signal named as a state register
+#             (state, st, fsm, next_state, cur_st, ...; mode and phase, once in it, are left
+#             out - a mode or phase can as well be a data register)
 STATE_NAME = re.compile(r"(^|_)(state|st|fsm)(_|$)", re.I)
 # LOCALPARAM: one localparam declaration, up to its semicolon (it may declare several names)
 LOCALPARAM = re.compile(r"\blocalparam\b([^;]*);")
@@ -167,18 +171,19 @@ def state_registers(rtl_text, pkg_texts, signals):
     """
     Purpose: The module's state registers among its sampled signals.
              signals maps each name to {"width", "role"}. Returns a list of
-             {"name", "source", "states", "fsm"}: source is "enum" (declared
-             with an enum type - states maps every declared value to its
-             name, the package's name prefixed where the type is the
-             package's), "localparam" (assigned two or more of the module's
-             localparams - states maps their values to their names), "name"
+             {"name", "source", "states"}: source is "enum" (declared with an
+             enum type - states maps every declared value to its name, the
+             package's name prefixed where the type is the package's), "name"
              (named as a state) or "small" (a register of 2 to 4 bits that is
-             not an input); states is None when not declared. fsm is true
-             for the first three - a state machine - and false for a small
-             register, which may as well be a count or a data register: its
-             values and steps are measured, but the miner reads no state
-             machine rule into it. An input is listed only when it is
-             declared with an enum type.
+             not an input); states is None when not declared. An input is
+             listed only when it is declared with an enum type.
+             Since: each entry also carries "fsm", and source may be
+             "localparam" (assigned two or more of the module's localparams
+             - states maps their values to their names). fsm is true for
+             "enum", "localparam" and "name" - a state machine - and false
+             for a small register, which may as well be a count or a data
+             register: its values and steps are measured, but the miner
+             reads no state machine rule into it.
     """
     enums = {}
     for pkg, text in pkg_texts.items():
@@ -223,10 +228,11 @@ class Run():
 
     """
     Purpose: One trace's samples for the quality measure: its record, the
-             signals' widths in its build, their values at each edge, which
-             edges count (out of reset, no x or z on any signal), and the
-             pulses of the inputs and the reset that started and ended
-             between two edges, which no sample shows.
+             signals' values at each edge, and which edges count (out of
+             reset, no x or z on any signal). Since, also the signals'
+             widths in its build, and the pulses of the inputs and the
+             reset that started and ended between two edges, which no
+             sample shows.
     """
 
     def __init__(self, rec, signals, clock, reset, root, watch=()):
