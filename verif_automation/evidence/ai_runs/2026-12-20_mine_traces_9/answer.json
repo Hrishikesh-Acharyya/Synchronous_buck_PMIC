@@ -1,0 +1,254 @@
+{
+ "candidates": [
+  {
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": "",
+   "id": "M1",
+   "verdict": "coincidence",
+   "reason": "74 is not a bound of the module: the count passed every clean_run_target (1 to 8) only because the shadow stimulus changes clean_run_target at random while run_active is high, which reg_file never does (header: clean_run_target changes only in S_OFF, where run_active is low and the count is held at 0, so the equality compare can never be passed over; checker input contract a_contract_target_stable). Once the target drops below a running count the counter counts on past it, which is how 9 to 74 were reached. Under the input contract the count stays at or below clean_run_target; the testbench's own maximum is 5, its constant target. The drafted 4'd74 does not even fit the testbench build's CLEAN_RUN_W of 4. The count's real bound is said by the model match given under M5."
+  },
+  {
+   "existing": [
+    "a_strike_per_entry",
+    "a_level_moves_by_known_path",
+    "a_entry_after_release"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": "",
+   "id": "M2",
+   "verdict": "already_checked",
+   "reason": "hiccup_active_d is the stored half of the hiccup entry detector. Its only effect is hiccup_entry, and every hiccup_entry adds one to strike_level on that edge (the first branch of the strike block, with no other condition). A copy that was not the one-clock delay of hiccup_active would give an entry where hiccup_active did not rise, or miss one where it did, and strike_level would step without the checker's own entry (a_level_moves_by_known_path) or fail to step on it (a_strike_per_entry); its reset value is checked by a_entry_after_release. Over the checker's ports the rule itself reads $past(hiccup_active) == $past(hiccup_active), which says nothing."
+  },
+  {
+   "existing": [
+    "a_strike_per_entry",
+    "a_level_moves_by_known_path"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": "",
+   "id": "M3",
+   "verdict": "already_checked",
+   "reason": "hiccup_entry restated over the ports is $rose(hiccup_active), which is the checker's own entry. Every hiccup_entry adds exactly one strike on its edge, so an entry pulse that differed from the checker's entry shows as a strike step without entry (a_level_moves_by_known_path) or a missing step on one (a_strike_per_entry)."
+  },
+  {
+   "existing": [],
+   "name": "pwm_sync_d_is_last_pwm_sync",
+   "property": "$past(rst_n) && out_of_reset |-> (dut_pwm_sync_d == $past(pwm_sync))",
+   "cover": "$past(rst_n) && out_of_reset && dut_pwm_sync_d && !pwm_sync",
+   "message": "pwm_sync_d is not the value pwm_sync had on the previous clock",
+   "purpose": "pwm_sync_d, the stored half of the cycle-boundary detector, holds the value pwm_sync had on the previous clock on every clock out of reset, in every supervisor state. A copy that froze outside S_RUN, or lagged, would start a run comparing against a stale level and add or drop a clean cycle; group 12 checks only its reset value. Trace mining found the relation on every counted clock pair of eight traces (648,760).",
+   "id": "M4",
+   "verdict": "intended",
+   "reason": "pwm_sync_d is documented as pwm_sync delayed one clk, used to detect the cycle boundary. No assertion checks it out of reset: group 12 checks only its reset value, and its effect (pwm_fall, then the clean-run count) reaches strike_level only while strikes are held and only in the clock a clean run completes, so a copy that is stale - for instance one updated only in S_RUN, which leaves a level from the last run in place at the start of the next - shifts the clear by a cycle at most and passes groups 7 and 8. The drafted property is kept, with the checker's out_of_reset added beside $past(rst_n) as its other two-edge groups use, so a reset pulse between edges cannot read as a failure."
+  },
+  {
+   "existing": [],
+   "name": "clean_counter_matches_model",
+   "property": "dut_clean_counter == clean_cycles",
+   "cover": "run_active && !window_trip && fall && clean_run_due",
+   "message": "clean_counter differs from the checker count of fault-free switching cycles",
+   "purpose": "The DUT's clean-run count equals the checker's own count of pwm_sync falling edges seen in S_RUN with no window_trip, cleared on either break and held at clean_run_target, on every clock. This checks the cycle-boundary pulse pwm_fall and the counter it drives, which the strike groups see only on the clock a clean run completes with strikes held: a spurious or missing boundary, a boundary that wins over the streak break, or a count that does not hold at its target fails here at once. Restated from the trace-mined pwm_fall == $fell(pwm_sync) (648,760 clock pairs), which has no checker port.",
+   "id": "M5",
+   "verdict": "intended",
+   "reason": "pwm_fall is the one-clk pulse marking the end of a switching cycle, the falling edge of pwm_sync. The checker has no port for it, and its only effect is the clean-run counter's +1 step. Restated over what the checker sees: the checker already detects the same edge with its own copy (fall) and counts exactly those edges in clean_cycles, with the RTL's documented clears (leaving S_RUN, window_trip) and saturation at clean_run_target, so the DUT's clean_counter must equal clean_cycles on every clock. A pulse that fired without a fall, missed one, or outranked the streak break would move the count away from clean_cycles; no group compares the two today (group 12 checks the count at reset only, and groups 7 and 8 see the count only through a strike clear). The equality holds by construction even when clean_run_target is moved mid-run, since both use the same compare."
+  },
+  {
+   "existing": [
+    "a_last_strike_trips",
+    "a_latch_held",
+    "a_level_moves_by_known_path"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": "",
+   "id": "M6",
+   "verdict": "already_checked",
+   "reason": "With STRIKE_W 2, max_strikes is at most 3, so the entry that takes strike_level from 2 to 3 always satisfies level + 1 >= max_strikes and must raise latch_assert on that edge (a_last_strike_trips); latch_assert then stays high (a_latch_held), and level 3 is reachable only by that entry (a_level_moves_by_known_path). The rule is a consequence of those groups at this width, not a promise of its own: at a wider STRIKE_W the all-ones level would not mean the latch."
+  },
+  {
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": "",
+   "id": "M7",
+   "verdict": "coincidence",
+   "reason": "max_strikes at 1 followed by a second strike within the run is a property of the shadow stimulus, whose hiccup_active bursts (change rate 0.03) make entries every few hundred clocks; nothing in the module makes a strike follow a value of max_strikes. A run whose stimulus made no further hiccup after max_strikes was set to 1, or reset first, breaks it legally."
+  },
+  {
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": "",
+   "id": "M8",
+   "verdict": "coincidence",
+   "reason": "max_strikes at 1 followed by a third strike within the run is a property of the shadow stimulus, whose hiccup_active bursts (change rate 0.03) make entries every few hundred clocks; nothing in the module makes a strike follow a value of max_strikes. A run whose stimulus made no further hiccup after max_strikes was set to 1, or reset first, breaks it legally."
+  },
+  {
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": "",
+   "id": "M9",
+   "verdict": "coincidence",
+   "reason": "clean_run_target at 6 being followed by strike_level 2 within the run is a property of the shadow stimulus's dense hiccup bursts, not of the module; clean_run_target sets only when strikes are forgiven. A run with fewer hiccups, or one that completes the clean run first, breaks it legally."
+  },
+  {
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": "",
+   "id": "M10",
+   "verdict": "coincidence",
+   "reason": "clean_run_target at 8 being followed by strike_level 2 within the run is a property of the shadow stimulus's dense hiccup bursts, not of the module; clean_run_target sets only when strikes are forgiven. A run with fewer hiccups, or one that completes the clean run first, breaks it legally."
+  },
+  {
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": "",
+   "id": "M11",
+   "verdict": "coincidence",
+   "reason": "clean_run_target at 8 being followed by strike_level 3 within the run is a property of the shadow stimulus's dense hiccup bursts, not of the module; clean_run_target sets only when strikes are forgiven. A run with fewer hiccups, or one that completes the clean run first, breaks it legally."
+  },
+  {
+   "existing": [
+    "a_latch_held"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": "",
+   "id": "M12",
+   "verdict": "already_checked",
+   "reason": "latch_assert is set-only until reset: exactly group 6."
+  },
+  {
+   "existing": [
+    "a_latch_earned",
+    "a_latch_held"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": "",
+   "id": "M13",
+   "verdict": "already_checked",
+   "reason": "Restated over the ports, latch_assert changes only on the clock after the checker's entry. It can only rise (a_latch_held forbids a fall without reset), and a rise must follow an entry (a_latch_earned checks $past(entry))."
+  },
+  {
+   "existing": [
+    "a_latch_earned",
+    "a_latch_held"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": "",
+   "id": "M14",
+   "verdict": "already_checked",
+   "reason": "The restated rule ($past(hiccup_active) on a change of latch_assert) is weaker than M13: a rise needs $past(entry), which implies $past(hiccup_active) (a_latch_earned), and there is no fall (a_latch_held)."
+  },
+  {
+   "existing": [
+    "a_level_moves_by_known_path",
+    "a_clean_run_clears",
+    "a_contract_states_exclusive"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": "",
+   "id": "M15",
+   "verdict": "already_checked",
+   "reason": "Every change of strike_level is either +1 on the edge after an entry, which is a rise of hiccup_active one clock earlier, or a clear on the edge after the clean run is due with no entry (a_level_moves_by_known_path); due first becomes true on the edge after a pwm_sync fall or a target change (both input changes, two clocks back at most), and the first due clock clears any held strike (a_clean_run_clears), so later due clocks change nothing unless an entry lands in S_RUN, which a_contract_states_exclusive forbids. The groups together imply the rule; on its own it says little more than they do."
+  },
+  {
+   "existing": [
+    "a_latch_earned",
+    "a_latch_held"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": "",
+   "id": "M16",
+   "verdict": "already_checked",
+   "reason": "latch_assert changes only by rising on the edge after an entry, a rise of hiccup_active one clock earlier (a_latch_earned), and never falls out of reset (a_latch_held)."
+  },
+  {
+   "existing": [],
+   "name": "clean_counter_moves_on_cause",
+   "property": "($past(rst_n) && out_of_reset && $changed(dut_clean_counter)) |-> $past(fall || !run_active || window_trip)",
+   "cover": "$past(rst_n) && out_of_reset && $changed(dut_clean_counter) && (dut_clean_counter != '0)",
+   "message": "clean_counter changed without a switching-cycle boundary or a streak break",
+   "purpose": "The clean-run count changes only on the clock after a pwm_sync falling edge (a counted cycle) or after a streak break (run_active low or window_trip high, which clear it). A count that moved with no boundary, counted clocks, or stepped on its own would forgive strikes on a run that was not clean. Trace mining found every one of 10,395 changes of the count within a clock of an input change.",
+   "id": "M17",
+   "verdict": "intended",
+   "reason": "The RTL changes clean_counter only in two ways out of reset: to 0 on a clock with run_active low or window_trip high, and by +1 (or hold at target) on a pwm_fall. Restated in those terms rather than as any input change within a clock: the count changes only on the clock after a cycle boundary or a streak break, both seen with the checker's own signals (fall is its edge detector). No group checks the counter out of reset. It is implied by the model match given under M5; it is kept as its own group because it names the two causes directly and fails on the first spurious step even where the model and the DUT happen to agree in value."
+  },
+  {
+   "existing": [
+    "a_level_moves_by_known_path"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": "",
+   "id": "M18",
+   "verdict": "already_checked",
+   "reason": "strike_level moves only by +1 on an entry, to 0 on a clean run, or by reset: group 3 lists exactly those paths."
+  },
+  {
+   "existing": [],
+   "name": "clean_counter_steps",
+   "property": "$past(rst_n) && out_of_reset |-> ((dut_clean_counter == $past(dut_clean_counter)) || (dut_clean_counter == $past(dut_clean_counter) + 1'b1) || (dut_clean_counter == '0))",
+   "cover": "$past(rst_n) && out_of_reset && (dut_clean_counter == $past(dut_clean_counter) + 1'b1)",
+   "message": "clean_counter stepped by something other than hold, plus one or a clear",
+   "purpose": "The clean-run count only holds, adds one on a counted cycle, or clears to zero on a streak break; it never loads, skips or counts down. A step of more than one would forgive strikes early. Trace mining found 8,916 increments and 1,479 clears and no other step over eight traces.",
+   "id": "M19",
+   "verdict": "intended",
+   "reason": "The counter counts consecutive fault-free cycles, saturating at the terminal value rather than wrapping, and clears synchronously on a streak break (RTL Purpose of the counter block): its only steps are hold, +1 and clear to 0. No group checks the counter's steps. The drafted property is kept, with out_of_reset beside $past(rst_n) as the checker's other two-edge groups have."
+  },
+  {
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": "",
+   "id": "M20",
+   "verdict": "coincidence",
+   "reason": "The saturation value 74 is the shadow stimulus's, reached only because clean_run_target was moved below a running count in S_RUN, which reg_file never does (a_contract_target_stable). The module's documented saturation is at clean_run_target, and it is checked by the model match under M5, which holds the count at the checker's clean_cycles, itself held at the target. The drafted 4'd74 does not fit the testbench build's CLEAN_RUN_W of 4."
+  }
+ ],
+ "anomalies": [],
+ "note": "Twenty candidates, no anomaly. The handwritten groups and their gap closures check every port behaviour; what nothing checked was the clean-run counter and its cycle-boundary detector out of reset, which reach a port only on the clock a clean run completes with strikes held. Four properties are added for them: the pwm_sync copy (M4), the counter equal to the checker's own clean-cycle count (M5, restated from pwm_fall), the counter's causes (M17) and its steps (M19); they overlap on purpose, the model match being the strongest. Stimulus notes from the trace-quality report: the testbench never changes clean_run_target (constant 5), and the shadow profile changes it at random in S_RUN and drives hiccup_active and run_active high together, both of which the input contracts forbid - so the counts of 9 to 74 and the long eventually rules come from illegal stimulus, and a shadow profile that moved clean_run_target only while run_active is low would mine the legal bound. The shadow stimulus also never raised hiccup_active or dropped run_active while the count was above 17 or so; with targets of 1 to 8 that is expected. The testbench drives pwm_sync only in S_RUN (drive_cycle is called from run_cycles and inside resets), so a cycle boundary outside S_RUN, or on the clock S_RUN is left, is never built: a pwm_sync copy that froze outside S_RUN, or a boundary that won over the streak break, would pass groups 13 and 14 here. A few switching cycles driven during a hiccup or in S_OFF would close that."
+}
