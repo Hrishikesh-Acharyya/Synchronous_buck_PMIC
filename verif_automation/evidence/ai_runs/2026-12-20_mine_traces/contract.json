@@ -1,0 +1,117 @@
+{
+  "unit": "supervisor",
+  "kind": "module",
+  "file": "rtl-systemverilog/supervisor.sv",
+  "description": "Supervisory state machine for the buck converter. Decides\nwhen the power stage may run, sequences soft start into\nregulation, sends a faulting converter into a hiccup\ncool-down, and shuts it off on any hard fault. Four states:\n\nS_OFF     disabled; leaves only when enabled and no\nfault is present\nS_SS      enabled, ramping the duty ceiling; to S_RUN\non SS_done, to S_HICCUP on window_trip_SS\nS_RUN     enabled, regulating; to S_HICCUP on\nwindow_trip\nS_HICCUP  disabled for the cool-down; back to S_SS on\nhiccup_done - a retry always re-ramps, never\nre-enables straight into S_RUN\n\nOTP, UVLO, the latch read-back, latch_assert and losing\nthe enable force S_OFF from every state. The analog OVP\ncomparator needs no input here: it trips the shared\nprotection latch directly, and the latch is seen on\nlatch_state at once.\n\nen, the Gate Driver enable, is gated combinationally by the\nfault inputs as well as by the state, so a trip pulls the\ngate drive low on the same clock rather than waiting for\nthe next state to register.",
+  "global_variables": "None",
+  "parameters": [],
+  "ports": [
+    {
+      "name": "clk",
+      "direction": "input",
+      "type": "wire logic",
+      "description": ""
+    },
+    {
+      "name": "rst_n",
+      "direction": "input",
+      "type": "wire logic",
+      "description": ""
+    },
+    {
+      "name": "en_SW",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "physical on/off switch, synchronised and debounced"
+    },
+    {
+      "name": "spi_enable",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "host enable over SPI (tied high without telemetry)"
+    },
+    {
+      "name": "OTP",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "over-temperature, debounced"
+    },
+    {
+      "name": "UVLO",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "input undervoltage, debounced"
+    },
+    {
+      "name": "latch_state",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "SCR protection latch read back, debounced"
+    },
+    {
+      "name": "latch_assert",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "strike_counter's trip into the latch"
+    },
+    {
+      "name": "SS_done",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "soft_start: the ramp has reached its target"
+    },
+    {
+      "name": "window_trip_SS",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "fault_arbiter: overcurrent window exceeded in S_SS"
+    },
+    {
+      "name": "window_trip",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "fault_arbiter: overcurrent window exceeded in S_RUN"
+    },
+    {
+      "name": "hiccup_done",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "hiccup_timer: the cool-down has elapsed"
+    },
+    {
+      "name": "en",
+      "direction": "output",
+      "type": "logic",
+      "description": "LM5106 enable"
+    },
+    {
+      "name": "ss_active",
+      "direction": "output",
+      "type": "logic",
+      "description": "high only in S_SS"
+    },
+    {
+      "name": "run_active",
+      "direction": "output",
+      "type": "logic",
+      "description": "high only in S_RUN"
+    },
+    {
+      "name": "hiccup_active",
+      "direction": "output",
+      "type": "logic",
+      "description": "high only in S_HICCUP"
+    },
+    {
+      "name": "state_out",
+      "direction": "output",
+      "type": "state_t",
+      "description": "present state, for telemetry"
+    }
+  ],
+  "gaps": [],
+  "extracted": {
+    "date": "2026-12-20",
+    "commit": "ac29bab"
+  }
+}
