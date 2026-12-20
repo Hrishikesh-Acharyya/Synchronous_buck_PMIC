@@ -93,7 +93,12 @@
 #                                       pulses)
 #                     min_gap           at least M clocks low between pulses
 #                                       (as a near-rule: a few shorter gaps)
-#                     counter_bound     a count that saturates at its bound
+#                     counter_bound     a count that only holds, clears or
+#                                       returns to its least value from its
+#                                       bound: saturating (it holds there on a
+#                                       clock it would have counted) or
+#                                       wrapping (it leaves on every such
+#                                       clock), told apart
 #
 #                   A threshold literal (v < P - d), (v >= P - d) is mined for
 #                   a vector whose largest value is a parameter P in every
@@ -1286,10 +1291,15 @@ class Miner():
                  the set seen, with +1 or -1 seen at least min_support times.
                  counter_bound: a counting vector that reaches its largest
                  value (a parameter where one names it) and, from there,
-                 only holds or clears - it saturates. As near-rules: a few
-                 steps outside the usual set (a step of more than one, a
-                 load), and a few steps out of the bound other than hold or
-                 clear.
+                 only holds, clears to 0 or returns to its smallest value.
+                 How it leaves tells a saturating count from a wrapping
+                 one (bound_kind()): one that holds at the bound on a clock
+                 where it would otherwise have counted saturates; one that
+                 leaves the bound for 0 or its least value on every such
+                 clock - or steps past an all-ones bound to 0 by +1 - wraps.
+                 As near-rules: a few steps outside the usual set (a step of
+                 more than one, a load), and a few steps out of the bound
+                 other than hold, clear or return.
         """
         cfg = self.cfg
         cap = 16 * cfg["near_max_breaks"]
@@ -1300,13 +1310,15 @@ class Miner():
             steps = {}
             odd = {t.name: [] for t in self.traces}
             his = {t.name: max([v for v, ok in zip(t.values[s], t.valid) if ok], default=None) for t in self.traces}
+            los = {t.name: min([v for v, ok in zip(t.values[s], t.valid) if ok], default=None) for t in self.traces}
             from_hi = {}
             for t in self.traces:
                 vals, w = t.values[s], t.widths[s]
                 for i in positions(t.P):
                     a, b = vals[i], vals[i + 1]
                     if a == his[t.name]:
-                        from_hi.setdefault("hold" if b == a else "clear" if b == 0 else "other", []).append((t.name, i))
+                        k = "hold" if b == a else "clear" if b == 0 else "low" if b == los[t.name] else "other"
+                        from_hi.setdefault(k, []).append((t.name, i))
                     if b == a:
                         k = "hold"
                     elif b == (a + 1) % (1 << w):
@@ -1341,9 +1353,49 @@ class Miner():
             names = self.const_names(his)
             bad = {t.name: sum(1 << i for tn, i in other if tn == t.name) for t in self.traces}
             if held >= cfg["min_support"]:
-                self.emit("counter_bound", {"signals": [s], "value": max(v for v in his.values() if v is not None),
-                                            "names": names, "per_trace": his, "held": held,
-                                            "cleared": len(from_hi.get("clear", []))}, bad, held, at=1)
+                low = {t.name: los[t.name] for t in self.traces if los[t.name]}
+                rec = {"signals": [s], "value": max(v for v in his.values() if v is not None), "names": names,
+                       "per_trace": his, "held": held, "cleared": len(from_hi.get("clear", [])),
+                       "returned": len(from_hi.get("low", []))}
+                if rec["returned"]:
+                    rec["low"] = max(low.values())
+                    rec["low_names"] = self.const_names({t.name: los[t.name] for t in self.traces})
+                rec["bound_kind"] = self.bound_kind(s, steps.get("inc", []), his, from_hi)
+                self.emit("counter_bound", rec, bad, held, at=1)
+
+    def bound_kind(self, s, incs, his, from_hi):
+
+        """
+        Purpose: How a count leaves its largest value: "wrap", "saturate" or
+                 "bound" (the traces cannot tell). The clocks it counted on
+                 are its +1 steps; the conditions true on every one of them
+                 (1-bit signals at a value) are its count condition. At the
+                 bound, a clock with the count condition that holds is a
+                 saturation; one that goes to 0 or the least value is a wrap.
+                 With no such clock, or both, a leave from an all-ones bound
+                 to 0 is the +1 overflow, a wrap; anything else is "bound".
+        """
+        by = {t.name: t for t in self.traces}
+        ones = [x for x in self.signals if self.widths[x] == 1 and x != s]
+        cond = []
+        for x in ones:
+            for v in (0, 1):
+                if incs and all(by[tn].values[x][i] == v for tn, i in incs):
+                    cond.append((x, v))
+        sat = wrap = 0
+        if cond:
+            for k, n in (("hold", "sat"), ("clear", "wrap"), ("low", "wrap")):
+                hits = sum(1 for tn, i in from_hi.get(k, []) if all(by[tn].values[x][i] == v for x, v in cond))
+                if n == "sat":
+                    sat += hits
+                else:
+                    wrap += hits
+        if wrap and not sat:
+            return "wrap"
+        if sat and not wrap:
+            return "saturate"
+        full = from_hi.get("clear") and all(his[tn] == (1 << by[tn].widths[s]) - 1 for tn, _ in from_hi["clear"])
+        return "wrap" if full and not from_hi.get("low") else "bound"
 
     def transitions(self, sigs):
 
@@ -1750,9 +1802,18 @@ def draft(m, c, tmpl, names, params):
     if tmpl == "counter_bound":
         x = n(s[0])
         k = pick_name(c["names"], params) if c["names"] else number(m, s[0], c["value"])
-        stay = f"({x} == {k})" + (f" || ({x} == '0)" if c["cleared"] else "")
-        return (f"{s[0]} saturates at {c['names'][0] if c['names'] else c['value']}: from there it only holds"
-                + (" or clears" if c["cleared"] else ""), f"({past}($past({x}) == {k})) |-> ({stay})",
+        lo = None
+        if c.get("returned"):
+            lo = pick_name(c["low_names"], params) if c.get("low_names") else number(m, s[0], c["low"])
+        stay = f"({x} == {k})" + (f" || ({x} == '0)" if c["cleared"] else "") + (f" || ({x} == {lo})" if lo else "")
+        kname = c["names"][0] if c["names"] else c["value"]
+        kind = c.get("bound_kind", "saturate")
+        ways = " or ".join(w for w in ("holds", ("steps to 0" if kind == "wrap" else "clears") if c["cleared"] else "",
+                                       f"returns to {c['low_names'][0] if c.get('low_names') else c['low']}"
+                                       if lo else "") if w)
+        head = {"saturate": f"saturates at {kname}", "wrap": f"wraps at {kname}",
+                "bound": f"tops out at {kname}"}[kind]
+        return (f"{s[0]} {head}: from there it only {ways}", f"({past}($past({x}) == {k})) |-> ({stay})",
                 f"{past}($past({x}) == {k}) && ({x} == {k})")
     if tmpl == "past":
         x, y = n(c["x"]), n(c["y"])
@@ -1862,7 +1923,7 @@ def record(m, c, tmpl, names, params, view):
            "support": c["support"], "per_trace": per_trace_support(m, c, tmpl)}
     for k in ("value", "names", "op", "distinct", "at_bound", "strict", "delay", "open", "median", "steps",
               "rises", "both", "in_reset", "never", "kind", "most", "least", "shortest", "pulses", "gaps", "held",
-              "cleared", "values", "full", "ends"):
+              "cleared", "returned", "low", "bound_kind", "values", "full", "ends"):
         if k in c:
             rec[k] = c[k]
     if why:
