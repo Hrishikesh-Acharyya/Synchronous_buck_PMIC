@@ -301,7 +301,12 @@ deterministic:
    expressions in the checker's own names, with no escape construct; one
    that spans two edges reads `$past(rst_n)`; with whitespace, parentheses
    and that guard ignored, it is no existing property's body and no other
-   kept one's;
+   kept one's. SystemVerilog's own words - casts such as `int'(x)`,
+   `unsigned'(x)`, `logic'(x)` and width casts, and `inside` - pass the name
+   check, which still refuses any other name the checker does not declare;
+   the `$past` guard is asked for only when the module has a reset, in the
+   checker's name for it (a module with none, `reset_sync`, is left to lint
+   P4 in step 4 and its out-of-reset helper);
 4. `make lint` accepts the checker;
 5. the module's testbench passes on the real RTL with verdict PASS;
 6. every kept cover is hit, no cover hit before drops to zero, and the
@@ -325,6 +330,9 @@ checker already made.
 The summary lists the candidates by verdict, then the anomalies: a table of
 every near-rule with where it broke and its verdict, the bug candidates with
 each event's window, the unchecked properties and the legal corner cases.
+A break that follows, within the miner's window, an input or reset pulse
+no clock edge sampled (it started and ended between two edges) is marked
+"after an unsampled pulse" there, as in the miner's own report.
 The ledger row counts both sets of verdicts.
 
 Limits. The miner's templates are over one or two signals, its windows at

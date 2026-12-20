@@ -77,6 +77,14 @@ used.
    `$fell`, `|=>`) starts its antecedent with `$past(rst_n) &&` (lint rule
    P4). Start from the candidate's drafted property; change it only to make
    it the rule the module promises, and say so in `reason`.
+   SystemVerilog's own words are not names the checker must declare: casts
+   (`int'(x)`, `unsigned'(x)`, `signed'(x)`, `logic'(x)`, a width cast
+   `N'(x)` with `N` a number or a parameter the checker has) and `inside`
+   may be used. A module with no reset (`reset_sync`; the candidates'
+   `reset` is null) has no `rst_n` to read: there the `$past(rst_n)` guard
+   is not asked for - guard a two-edge property as its checker already does
+   (an out-of-reset helper such as `edges_since_release`), which lint P4
+   accepts.
 9. **No duplicates.** A property whose text, with whitespace and parentheses
    ignored, is the body of an existing property or of another intended
    candidate is refused. Such a candidate is `already_checked`.
@@ -126,6 +134,13 @@ used.
     every break is within a few clocks of a reset release; judge whether the
     module promises the rule from the first clock out of reset, and if not,
     the weaker property guards it (for instance with `$past(rst_n, 2)`).
+    A break (and its event) marked "after an unsampled pulse on <signal> at
+    VCD time <t>" follows an input or reset pulse that started and ended
+    between two clock edges: no sample shows it, so the window looks as if
+    the module moved with no cause, while the design may have acted on the
+    pulse (an asynchronous reset does). `ref/quality.md` lists every such
+    pulse. Judge the break with the pulse in mind; it is usually a
+    `legal_corner_case` of the sampling, not a fault.
 14. **The trace-quality report says what the traces never did.**
     `ref/quality.md` lists signals that never toggled, states never reached
     and input changes never seen in some state. A candidate that holds only

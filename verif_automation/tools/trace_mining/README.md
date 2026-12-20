@@ -48,6 +48,12 @@ harness with every seed run. A module with a cocotb testbench (`reg_file`,
 The traces may be built with different parameter values - the harness's
 profile often cuts a count shorter than the testbench does. The miner keeps
 every trace's own values, and a rule must hold in each.
+A parameter can also set a signal's width (`max_on_counts` is 3 bits in
+`soft_start`'s testbench build and 7 in its shadow build): every template
+reads each trace's own widths, `quality.md`'s Width column and
+`candidates.md`'s signal list give every build's width, and a drafted
+property writes a constant of such a signal unsized (`24`, not `3'd24`) -
+never a sized literal too narrow for its value.
 
 ## How long the traces are: saturation
 
@@ -81,7 +87,18 @@ declared states it never reached, each round's new features, and **what the
 traces cannot speak about**: signals that never toggled, bits stuck, states
 never reached, an input that never rose or fell while a register held a
 value it reached otherwise, inputs the shadow stimulus never moved, and
-what only the testbench reached. A rule that holds only because of such a
+what only the testbench reached.
+Of those registers only the state machines - an enum, a register assigned
+two or more of the module's localparams, or a name like `state`, `st`,
+`fsm`, `next_state` - get the miner's `transitions` and `encoding`
+templates; a small register found only by its size (a count such as
+`max_on_counts`, a data register) is measured here but read as no state
+machine, so its ordinary steps are not transition anomalies. What only the
+testbench reached, and what only the shadow stimulus reached, lists only a
+value, extreme or step that no trace of the other kind holds at all,
+checked against that kind's samples - an extreme inside the other kind's
+range is not listed. `quality.md` also lists every **pulse no clock edge
+sampled** (below). A rule that holds only because of such a
 gap is the coincidence the judge looks for; the gap is also where a shadow
 profile is too weak.
 
@@ -98,7 +115,17 @@ A clock is **counted** only when the reset is not asserted and no signal of
 the module reads x or z. A next-clock rule is tested only on pairs of
 counted clocks, as an assertion with `disable iff` on the reset is; a rule
 that reads `$past` gets a `$past(rst_n)` guard in its drafted property for
-the same reason. A rule that looks one clock ahead (`|=>`: `next`, `sticky`,
+the same reason.
+
+Edge sampling cannot see a pulse that starts and ends between two rising
+edges: both edges sample the same value. The supervisor and reset_sync
+testbenches pulse `rst_n` a quarter-period after an edge on purpose. The VCD
+reader therefore watches the module's inputs and its reset between edges
+and keeps every such pulse - its signal, the value it took, its VCD times
+and the clock after it. `quality.md` and `candidates.md` list them, and an
+anomaly's break or event within `window` clocks after one is marked "after
+an unsampled pulse on <signal> at VCD time <t>": the window then shows a
+change with no sampled cause that the pulse may explain. A rule that looks one clock ahead (`|=>`: `next`, `sticky`,
 `changes_only_when`) gets the same guard on its antecedent, as lint rule P4
 asks of every property that spans two edges.
 
@@ -126,10 +153,10 @@ asks of every property that spans two edges.
 | `pulse_width` | x is high at most N clocks at a time, or at least M (N, M up to `max_delay`) | a 1-bit signal that is not an input |
 | `min_gap` | x stays low at least M clocks between pulses | the same |
 | `onehot_group` | `$onehot0({a, b, c})`, or `$onehot` when one is always high | three or more 1-bit signals, pairwise mutex |
-| `encoding` | `v inside {...}`: the values a state register took, when they are not a run | a state register |
+| `encoding` | `v inside {...}`: the values a state register took, when they are not a run | a state register (a state machine, as above) |
 | `counter_step` | every step of x is one of hold, +1, -1, clear to 0 - the set seen | a vector that is not an input |
-| `counter_bound` | from its largest value (a parameter, where one names it) the count only holds or clears: it saturates | a counting vector |
-| `transitions` | a state register moves only along the steps seen | a state register that is not a counter |
+| `counter_bound` | from its largest value (a parameter, where one names it) the count only holds or clears: it saturates (since also: or returns to its least value; and the rule says whether it **saturates** - it holds at the bound on a clock it would otherwise have counted - **wraps** - it leaves for 0 or its least value on every such clock, or steps past an all-ones bound to 0 by +1 - or only **tops out**, when the traces cannot tell) | a counting vector |
+| `transitions` | a state register moves only along the steps seen | a state register that is not a counter (a state machine, as above) |
 
 A **literal** is a 1-bit signal, its negation, or `(v == S)` for a vector
 `v` that takes at most `max_state_values` values - a state, or a small
@@ -199,7 +226,9 @@ elsewhere that the breaks stand out. The shapes that matter most are the
   bounded responses broken a few times.
 
 Every break is kept: its trace, clock, VCD time and how many clocks after
-the last reset release. Breaks of different near-rules within two clocks of
+the last reset release - and, when it comes within `window` clocks after a
+pulse no edge sampled, that pulse ("after an unsampled pulse on rst_n at
+VCD time 3295000"). Breaks of different near-rules within two clocks of
 each other are one **event**, and each event has a **window**: every
 signal of the module (or, past 16 signals, those involved, the state
 registers and the inputs), `window` clocks before to `window` clocks after,
@@ -258,6 +287,11 @@ is listed as **not expressible**, with the names it lacks: it cannot become
 a property as drafted without a new `dut_` port, and adding ports to a
 checker is the designer's call, never this flow's (the judge may still
 restate it over the ports the checker has).
+The checker's ports are read from its header whatever their type - `logic`,
+a packed width, `wire` or `var`, or a user-defined type such as
+`state_t` (`supervisor`'s `state_out`) - and SystemVerilog's own words in a
+drafted property (`inside`, a cast such as `int'(x)`) are never counted as
+names the checker lacks.
 
 Every drafted property is in what the checkers' simulator, Verilator 5,
 accepts in a concurrent assertion: `|->`, `|=>`, `$past(x, n)` of an
@@ -270,6 +304,11 @@ and an unbounded `eventually` past 16 clocks is not drafted at all.
 ## Commands
 
 From `verif_automation/`:
+
+`python3 tools/trace_mining/mine.py --self-check` checks the readers that
+take SystemVerilog and VCD text apart (the checker's ports, the names a
+property uses, the sized numbers, the state registers, the pulses between
+edges) against small fixed examples.
 
 ```
 make contract                          the contracts (the ports and parameters capture reads)
@@ -289,7 +328,10 @@ python3 tools/trace_mining/vcd.py <file.vcd> [--scope a.b]
 
 Output goes to `verif_automation/build/trace_mining/<module>/` (git-ignored):
 `tb/` and `shadow/` (the builds and their VCDs, one per round), `traces.json`,
-`quality.json` and `quality.md`, `candidates.json` and `candidates.md`. A
+`quality.json` and `quality.md`, `candidates.json` and `candidates.md`.
+`candidates.json` holds nothing of the wall clock - the capture's time stays
+in `traces.json` and `quality.json`, the day mined in `candidates.md`'s
+title - so a recapture of the same design gives it byte for byte. A
 saturated capture of `pgood_gen` (5 traces, 120,000 clocks) takes about 40
 seconds and its mining 2; `supervisor` (6 traces, 380,000 clocks) about
 2 minutes and 15 seconds. `python3 tools/trace_mining/quality.py --module m`
