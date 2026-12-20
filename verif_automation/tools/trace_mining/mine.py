@@ -570,8 +570,11 @@ class Miner():
         self.view = checker_view(self.module)
         contract = json.loads((REPO / manifest["contract"]).read_text())
         rtl, pkgs = Q.rtl_texts(REPO, contract["file"])
-        sig = {s: {"width": self.widths_per[s][first["name"]], "role": self.roles[s]} for s in signals}
-        self.states = Q.state_registers(rtl, pkgs, sig)
+        sig = {s: {"width": self.widths[s], "role": self.roles[s]} for s in signals}
+        # the state machines only - an enum, a register assigned the module's localparams, one named as a
+        # state; a small register of a few bits (a count, a data register) is no state machine, and reading
+        # transitions into it lists every ordinary step of a ramp as an anomaly
+        self.states = [r for r in Q.state_registers(rtl, pkgs, sig) if r.get("fsm")]
         self.chg = {s: {t.name: t.changed(s) for t in self.traces} for s in signals}
 
     def drop(self, why, n=1):
@@ -1345,9 +1348,11 @@ class Miner():
     def transitions(self, sigs):
 
         """
-        Purpose: transitions: a state register (quality.state_registers: an
-                 enum, a signal named as a state, or a small register that is
-                 not a counter) moves only along the steps the traces show.
+        Purpose: transitions: a state register (quality.state_registers'
+                 state machines: an enum, a signal assigned the module's
+                 localparams, or one named as a state - never a register
+                 found only by its size - that is not a counter) moves only
+                 along the steps the traces show.
                  Listed when it moved at least min_changes times along at
                  most 16 steps. As a near-rule, one per step: a step seen on
                  only a few occasions, among many - each occasion a break of
@@ -2088,7 +2093,7 @@ def report(res):
     lines += ["", "Thresholds: " + ", ".join(f"{k} {v}" for k, v in r["thresholds"].items()) + ".", "",
               "Signals: " + ", ".join(f"`{s['name']}` ({s['role']}, {width_text(s)} bit)" for s in r["signals"]) + "."]
     if r.get("state_registers"):
-        lines += ["", "State and small registers: " + ", ".join(f"`{s['name']}` ({s['source']})"
+        lines += ["", "State registers: " + ", ".join(f"`{s['name']}` ({s['source']})"
                                                                for s in r["state_registers"]) + "."]
     if r["aliases"]:
         lines += ["", "Left out as another name of the same value: " + ", ".join(
@@ -2167,6 +2172,16 @@ def self_check():
     for args, want in (((3, 5), "3'd5"), ((3, 24), "24"), ((4, 74), "74"), ((None, 7), "7"), ((1, 1), "1'd1")):
         if sized(*args) != want:
             fails.append(f"sized{args} gave {sized(*args)}, not {want}")
+    rtl = ("localparam logic [1:0] IDLE = 2'd0, RUN = 2'd1; localparam int LIMIT = 9;\n"
+           "always_ff @(posedge clk) begin cur <= IDLE; if (go) cur <= RUN; count <= count + 1'b1; "
+           "max_on <= LIMIT; end")
+    sig = {"cur": {"width": 2, "role": "internal"}, "count": {"width": 3, "role": "internal"},
+           "max_on": {"width": 7, "role": "output"}, "fsm_q": {"width": 3, "role": "internal"},
+           "go": {"width": 1, "role": "input"}}
+    got = {r["name"]: (r["source"], r["fsm"]) for r in Q.state_registers(rtl, {}, sig)}
+    want = {"cur": ("localparam", True), "count": ("small", False), "fsm_q": ("name", True)}
+    if got != want:
+        fails.append(f"state_registers() gave {got}, not {want}")
     for expr, want in SELF_CHECK_NAMES:
         got = names_in(expr)
         if got != want:

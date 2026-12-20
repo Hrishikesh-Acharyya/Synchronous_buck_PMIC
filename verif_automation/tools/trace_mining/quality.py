@@ -22,11 +22,17 @@
 #                                         signal declared with an enum type
 #                                         (in the module or in the package),
 #                                         with every declared state; a signal
-#                                         named as a state (state, fsm, mode,
-#                                         phase); and the small registers
-#                                         (2 to 4 bits, not inputs), whose
-#                                         values and steps are reported the
-#                                         same way, states or counts
+#                                         assigned two or more of the
+#                                         module's localparams (its states'
+#                                         names); a signal named as a state
+#                                         (state, st, fsm, next_state); and
+#                                         the small registers (2 to 4 bits,
+#                                         not inputs), whose values and steps
+#                                         are reported the same way, states
+#                                         or counts - only the first three
+#                                         are state machines (fsm true), the
+#                                         ones the miner's transitions and
+#                                         encoding templates read
 #                     Quality             the measure over a set of traces:
 #                                         clocks, resets in mid-run, every
 #                                         signal's values, toggles and range,
@@ -45,8 +51,8 @@
 #
 #                   Usage: quality.py --module pgood_gen      measure the traces already captured again
 #
-# Global variables: HERE, STATE_NAME, ENUM, ENUM_DECL, SMALL_MAX_W,
-#                   VALUE_CAP, PAIR_MAX - see below
+# Global variables: HERE, STATE_NAME, LOCALPARAM, ENUM, ENUM_DECL,
+#                   SMALL_MAX_W, VALUE_CAP, PAIR_MAX - see below
 
 import argparse
 import json
@@ -58,8 +64,10 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import vcd as V  # noqa: E402
 
-# STATE_NAME: a signal named as a state register
-STATE_NAME = re.compile(r"(^|_)(state|fsm|mode|phase)(_|$)", re.I)
+# STATE_NAME: a signal named as a state register (state, st, fsm, next_state, cur_st, ...)
+STATE_NAME = re.compile(r"(^|_)(state|st|fsm)(_|$)", re.I)
+# LOCALPARAM: one localparam declaration, up to its semicolon (it may declare several names)
+LOCALPARAM = re.compile(r"\blocalparam\b([^;]*);")
 # ENUM: a typedef'd enum: its base type, its members and its type name
 ENUM = re.compile(r"\btypedef\s+enum\s*(?:logic|bit|reg)?\s*(?:\[\s*(\d+)\s*:\s*(\d+)\s*\])?\s*\{(.*?)\}\s*(\w+)\s*;",
                   re.S)
@@ -148,12 +156,18 @@ def state_registers(rtl_text, pkg_texts, signals):
     """
     Purpose: The module's state registers among its sampled signals.
              signals maps each name to {"width", "role"}. Returns a list of
-             {"name", "source", "states"}: source is "enum" (declared with an
-             enum type - states maps every declared value to its name, the
-             package's name prefixed where the type is the package's), "name"
+             {"name", "source", "states", "fsm"}: source is "enum" (declared
+             with an enum type - states maps every declared value to its
+             name, the package's name prefixed where the type is the
+             package's), "localparam" (assigned two or more of the module's
+             localparams - states maps their values to their names), "name"
              (named as a state) or "small" (a register of 2 to 4 bits that is
-             not an input); states is None when not declared. An input is
-             listed only when it is declared with an enum type.
+             not an input); states is None when not declared. fsm is true
+             for the first three - a state machine - and false for a small
+             register, which may as well be a count or a data register: its
+             values and steps are measured, but the miner reads no state
+             machine rule into it. An input is listed only when it is
+             declared with an enum type.
     """
     enums = {}
     for pkg, text in pkg_texts.items():
@@ -167,17 +181,30 @@ def state_registers(rtl_text, pkg_texts, signals):
             for m in re.finditer(ENUM_DECL.format(t=re.escape(n)), code):
                 for s in re.split(r"\s*,\s*", m.group(1)):
                     typed[s.strip()] = t
+    # the module's localparams with a number for a value, and the ones each signal is assigned
+    lps = {}
+    for m in LOCALPARAM.finditer(code):
+        for n, v in re.findall(r"\b(\w+)\s*=\s*([^,=]+)", m.group(1)):
+            if literal_value(v) is not None:
+                lps[n] = literal_value(v)
+    assigned = {}
+    for m in re.finditer(r"\b(\w+)\s*(?:\[[^\]]*\]\s*)?<?=\s*(\w+)\s*;", code):
+        if m.group(2) in lps:
+            assigned.setdefault(m.group(1), set()).add(m.group(2))
     out = []
     for s, info in signals.items():
         if s in typed:
             e = enums[typed[s]]
             pre = f"{e['package']}::" if e["package"] else ""
-            out.append({"name": s, "source": "enum", "type": typed[s],
+            out.append({"name": s, "source": "enum", "type": typed[s], "fsm": True,
                         "states": {v: pre + n for v, n in sorted(e["members"].items())}, "local": not e["package"]})
+        elif info["role"] not in ("input", "parameter", "localparam") and len(assigned.get(s, ())) >= 2:
+            out.append({"name": s, "source": "localparam", "fsm": True,
+                        "states": {lps[n]: n for n in sorted(assigned[s], key=lambda n: lps[n])}})
         elif info["role"] != "input" and 2 <= info["width"] <= 8 and STATE_NAME.search(s):
-            out.append({"name": s, "source": "name", "states": None})
+            out.append({"name": s, "source": "name", "states": None, "fsm": True})
         elif info["role"] not in ("input", "parameter", "localparam") and 2 <= info["width"] <= SMALL_MAX_W:
-            out.append({"name": s, "source": "small", "states": None})
+            out.append({"name": s, "source": "small", "states": None, "fsm": False})
     return out
 
 
@@ -504,6 +531,7 @@ def report_md(q):
         lines += ["", "## State registers and small registers", ""]
         for r in q["state_registers"]:
             what = {"enum": f"declared with the enum type `{r['type']}`", "name": "named as a state",
+                    "localparam": "assigned the module's localparams (its states)",
                     "small": "a small register (a state or a count)"}[r["source"]]
             lines += [f"### `{r['name']}` - {what}", "",
                       "Reached (clocks in each): " + ", ".join(f"{k} {v}" for k, v in r["reached"].items()) + "."]
