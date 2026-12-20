@@ -185,14 +185,16 @@ class Run():
 
     """
     Purpose: One trace's samples for the quality measure: its record, the
-             signals' values at each edge, and which edges count (out of
-             reset, no x or z on any signal).
+             signals' widths in its build, their values at each edge, and
+             which edges count (out of reset, no x or z on any signal).
     """
 
     def __init__(self, rec, signals, clock, reset, root):
 
         """Purpose: Sample the trace's VCD (rec["vcd"], relative to root)."""
         self.rec, self.name, self.kind = rec, rec["name"], rec["kind"]
+        # each trace's own widths: a width set by a parameter differs between builds
+        self.widths = {v["name"]: v["width"] for v in rec.get("variables") or []}
         self.times, self.values, self.in_reset = sample(root / rec["vcd"], rec["scope"], clock, signals, reset)
         self.n = len(self.times)
         xs = [any(self.values[s][i] is None for s in signals) for i in range(self.n)]
@@ -258,7 +260,7 @@ class Quality():
         steps = [i for i in range(run.n - 1) if run.valid[i] and run.valid[i + 1]]
         for s, info in self.signals.items():
             vals = run.values[s]
-            w = info["width"]
+            w = run.widths.get(s, info["width"])
             if w <= SMALL_MAX_W or s in regs:
                 out |= {("value", s, vals[i]) for i in idx}
             if 1 < w <= 16 and idx:
@@ -320,7 +322,9 @@ class Quality():
                  never rose or never fell, and per kind of trace whether it
                  changed at all.
         """
-        w = info["width"]
+        # the widest build's width for the bits; every build's width is reported
+        widths = {r.name: r.widths.get(s, info["width"]) for r in self.runs}
+        w = max(list(widths.values()) + [info["width"]])
         seen, changes, per, rises, falls = set(), 0, {}, 0, 0
         up = down = 0
         by_kind = {}
@@ -344,7 +348,8 @@ class Quality():
             changes += c
             k = "testbench" if r.kind == "testbench" else "shadow"
             by_kind[k] = by_kind.get(k, 0) + c
-        out = {"role": info["role"], "width": w, "values_seen": len(seen) if len(seen) < VALUE_CAP else f">={VALUE_CAP}",
+        out = {"role": info["role"], "width": w, "widths": sorted(set(widths.values())),
+               "values_seen": len(seen) if len(seen) < VALUE_CAP else f">={VALUE_CAP}",
                "min": min(seen) if seen else None, "max": max(seen) if seen else None, "changes": changes,
                "per_trace": per, "changes_by_kind": by_kind}
         if w == 1:
@@ -483,12 +488,17 @@ def report_md(q):
         for r in sat["rounds"]:
             lines.append(f"| {r['round']} | {r['trace']} | {r.get('seeds_text', '-')} | {r.get('cycles') or '-'} | "
                          f"{r['new']} | {r['total']} | {'; '.join(r['examples']) or '-'} |")
-    lines += ["", "## Signals", "",
-              "| Signal | Role | Width | Values seen | Min | Max | Changes | Changes per counted clock, per trace |",
-              "|---|---|---:|---:|---:|---:|---:|---|"]
+    varied = [s for s, r in q["signals"].items() if len(r.get("widths") or []) > 1]
+    lines += ["", "## Signals", ""]
+    if varied:
+        lines += ["The traces' builds give " + ", ".join(f"`{s}`" for s in varied) + " different widths: the "
+                  "Width column shows each build's width, and the bits below are those of the widest.", ""]
+    lines += ["| Signal | Role | Width | Values seen | Min | Max | Changes | Changes per counted clock, per trace |",
+              "|---|---|---|---:|---:|---:|---:|---|"]
     for s, r in q["signals"].items():
         rates = ", ".join(f"{k} {v['rate']}" for k, v in r["per_trace"].items())
-        lines.append(f"| `{s}` | {r['role']} | {r['width']} | {r['values_seen']} | {r['min']} | {r['max']} | "
+        width = ", ".join(map(str, r.get("widths") or [r["width"]]))
+        lines.append(f"| `{s}` | {r['role']} | {width} | {r['values_seen']} | {r['min']} | {r['max']} | "
                      f"{r['changes']} | {rates} |")
     if q["state_registers"]:
         lines += ["", "## State registers and small registers", ""]

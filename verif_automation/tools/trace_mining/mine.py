@@ -346,14 +346,17 @@ class Literal():
             return f"({s} {'<' if self.kind == 'lt' else '>='} {k})"
         if self.names:
             return f"({s} == {pick_name(self.names, params)})"
-        return f"({s} == {self.width}'d{self.value})"
+        return f"({s} == {sized(self.width, self.value)})"
 
     def evaluate(self, traces, width):
 
         """
         Purpose: The literal's truth at every clock of every trace: as a list
                  and a mask over the counted clocks, and as a mask over the
-                 clocks in reset with every signal known.
+                 clocks in reset with every signal known. width is the
+                 signal's width for a sized number in text(), or None when
+                 the width differs between the traces' builds (the number is
+                 then written unsized).
         """
         self.width = width
         for t in traces:
@@ -373,6 +376,28 @@ class Literal():
             self.rmasks[t.name] = raw & t.R
             self.masks[t.name] = raw & t.V
             self.lists[t.name] = [f and ok for f, ok in zip(flags, t.valid)]
+
+
+def sized(width, value):
+
+    """
+    Purpose: A number as written in a property: sized to the width given
+             (3'd5) when it fits, else unsized (24) - never a sized literal
+             too narrow for its value. width None asks for unsized.
+    """
+    if width and 0 <= value < (1 << width):
+        return f"{width}'d{value}"
+    return str(value)
+
+
+def number(m, s, v):
+
+    """
+    Purpose: A value of signal s as written in a property: sized to s's
+             width, or unsized when s's width differs between the traces'
+             builds (sized() does the rest).
+    """
+    return sized(None if s in m.width_varies else m.widths[s], v)
 
 
 def pick_name(names, params):
@@ -513,10 +538,17 @@ class Miner():
         skip = {self.clock} | ({self.reset["port"]} if self.reset else set())
         var = {v["name"]: v for v in first["variables"]}
         self.roles = {n: v["role"] for n, v in var.items()}
-        # the widths a property is drafted with: the first trace's (the testbench's, where it was
-        # captured - the build the checker is bound in); a width set by a parameter can differ in
-        # another trace, and every template uses each trace's own widths
-        self.widths = {n: v["width"] for n, v in var.items()}
+        # a width set by a parameter can differ between the traces' builds (a 3-bit count in the
+        # testbench, a 7-bit one in the shadow build): every template uses each trace's own widths,
+        # self.widths_per keeps them all, and self.widths is the widest seen - a property drafted for
+        # a signal whose width varies writes its constants unsized (number()), so none is too wide
+        # for the narrower build or too narrow for a value only the wider one reached
+        self.widths_per = {}
+        for r in recs:
+            for v in r["variables"]:
+                self.widths_per.setdefault(v["name"], {})[r["name"]] = v["width"]
+        self.widths = {n: max(ws.values()) for n, ws in self.widths_per.items()}
+        self.width_varies = {n for n, ws in self.widths_per.items() if len(set(ws.values())) > 1}
         seen_codes, self.aliases = {}, {}
         signals = []
         for v in first["variables"]:
@@ -538,7 +570,7 @@ class Miner():
         self.view = checker_view(self.module)
         contract = json.loads((REPO / manifest["contract"]).read_text())
         rtl, pkgs = Q.rtl_texts(REPO, contract["file"])
-        sig = {s: {"width": self.widths[s], "role": self.roles[s]} for s in signals}
+        sig = {s: {"width": self.widths_per[s][first["name"]], "role": self.roles[s]} for s in signals}
         self.states = Q.state_registers(rtl, pkgs, sig)
         self.chg = {s: {t.name: t.changed(s) for t in self.traces} for s in signals}
 
@@ -673,7 +705,7 @@ class Miner():
             for k in allv:
                 lits.append(Literal(s, "eq", value=k))
         for lit in lits:
-            lit.evaluate(self.traces, self.widths[lit.signal])
+            lit.evaluate(self.traces, None if lit.signal in self.width_varies else self.widths[lit.signal])
         # a literal that never holds, or holds on every counted clock, says nothing
         keep = []
         for lit in lits:
@@ -1632,7 +1664,7 @@ def state_text(m, s, v, names):
     st = (names or {}).get(v)
     if st and "::" in st:
         return st
-    return f"{m.widths[s]}'d{v}"
+    return number(m, s, v)
 
 
 def draft(m, c, tmpl, names, params):
@@ -1654,10 +1686,10 @@ def draft(m, c, tmpl, names, params):
                        f"!$past({n(rst)}, {k}) && ") if rst else ""
     s = c["signals"]
     if tmpl == "constant":
-        v = f"{m.widths[s[0]]}'d{c['value']}"
+        v = number(m, s[0], c["value"])
         return f"{s[0]} is always {c['value']}", f"{n(s[0])} == {v}", f"{n(s[0])} != {v}"
     if tmpl == "range":
-        k = pick_name(c["names"], params) if c["names"] else f"{m.widths[s[0]]}'d{c['value']}"
+        k = pick_name(c["names"], params) if c["names"] else number(m, s[0], c["value"])
         return (f"{s[0]} {c['op']} {c['names'][0] if c['names'] else c['value']}", f"{n(s[0])} {c['op']} {k}",
                 f"{n(s[0])} == {k}")
     if tmpl in ("onehot", "onehot0"):
@@ -1712,7 +1744,7 @@ def draft(m, c, tmpl, names, params):
                 ways["inc"] if c["steps"].get("inc") else ways["dec"])
     if tmpl == "counter_bound":
         x = n(s[0])
-        k = pick_name(c["names"], params) if c["names"] else f"{m.widths[s[0]]}'d{c['value']}"
+        k = pick_name(c["names"], params) if c["names"] else number(m, s[0], c["value"])
         stay = f"({x} == {k})" + (f" || ({x} == '0)" if c["cleared"] else "")
         return (f"{s[0]} saturates at {c['names'][0] if c['names'] else c['value']}: from there it only holds"
                 + (" or clears" if c["cleared"] else ""), f"({past}($past({x}) == {k})) |-> ({stay})",
@@ -1966,7 +1998,8 @@ def mine(module, cfg):
     qual = json.loads(qf.read_text()) if qf.exists() else None
     res = {"module": module, "date": datetime.date.today().isoformat(), "commit": manifest.get("commit"),
            "clock": m.clock, "reset": m.reset, "checker": m.view["checker"], "thresholds": cfg,
-           "signals": [{"name": s, "role": m.roles[s], "width": m.widths[s]} for s in m.signals],
+           "signals": [dict({"name": s, "role": m.roles[s], "width": m.widths[s]},
+                            **({"widths": m.widths_per[s]} if s in m.width_varies else {})) for s in m.signals],
            "state_registers": [{"name": r["name"], "source": r["source"]} for r in m.states],
            "aliases": {**m.aliases, **m.canon}, "traces": traces, "skipped_traces": manifest.get("skipped", []),
            "saturation": manifest.get("saturation"), "quality_gaps": (qual or {}).get("gaps"),
@@ -1977,6 +2010,13 @@ def mine(module, cfg):
     (OUT / module / "candidates.json").write_text(json.dumps(res, indent=1) + "\n")
     (OUT / module / "candidates.md").write_text(report(res))
     return res
+
+
+def width_text(sig):
+
+    """Purpose: A signal record's width for the report: one number, or the range when the builds differ."""
+    ws = sorted(set((sig.get("widths") or {}).values()))
+    return f"{ws[0]} to {ws[-1]}" if len(ws) > 1 else str(sig["width"])
 
 
 def window_text(e, sig_order):
@@ -2046,7 +2086,7 @@ def report(res):
         lines += ["", f"Capture: {r['saturation']['stopped']}. The trace-quality report (quality.md) says what the "
                       "traces reached and what they cannot speak about."]
     lines += ["", "Thresholds: " + ", ".join(f"{k} {v}" for k, v in r["thresholds"].items()) + ".", "",
-              "Signals: " + ", ".join(f"`{s['name']}` ({s['role']}, {s['width']} bit)" for s in r["signals"]) + "."]
+              "Signals: " + ", ".join(f"`{s['name']}` ({s['role']}, {width_text(s)} bit)" for s in r["signals"]) + "."]
     if r.get("state_registers"):
         lines += ["", "State and small registers: " + ", ".join(f"`{s['name']}` ({s['source']})"
                                                                for s in r["state_registers"]) + "."]
@@ -2124,6 +2164,9 @@ def self_check():
         got = port_names(head)
         if got != want:
             fails.append(f"port_names({head!r}) gave {got}, not {want}")
+    for args, want in (((3, 5), "3'd5"), ((3, 24), "24"), ((4, 74), "74"), ((None, 7), "7"), ((1, 1), "1'd1")):
+        if sized(*args) != want:
+            fails.append(f"sized{args} gave {sized(*args)}, not {want}")
     for expr, want in SELF_CHECK_NAMES:
         got = names_in(expr)
         if got != want:
