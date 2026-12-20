@@ -1,0 +1,485 @@
+{
+ "module": "timestamp",
+ "date": "2026-12-20",
+ "commit": "b7a9621",
+ "clock": "clk",
+ "reset": {
+  "port": "rst_n",
+  "active": 0
+ },
+ "checker": "sva/status/timestamp_sva.sv",
+ "thresholds": {
+  "min_support": 10,
+  "min_changes": 5,
+  "min_distinct": 3,
+  "max_state_values": 8,
+  "max_delay": 8,
+  "max_causes": 2,
+  "max_density": 0.5,
+  "near_max_breaks": 3,
+  "near_max_rate": 0.01,
+  "near_min_support": 50,
+  "window": 8,
+  "reset_window": 2,
+  "max_anomalies": 60,
+  "near_per_event": 8
+ },
+ "signals": [
+  {
+   "name": "timestamp_ms",
+   "role": "output",
+   "width": 4
+  },
+  {
+   "name": "prescalar",
+   "role": "internal",
+   "width": 3
+  }
+ ],
+ "state_registers": [
+  {
+   "name": "timestamp_ms",
+   "source": "small"
+  },
+  {
+   "name": "prescalar",
+   "source": "small"
+  }
+ ],
+ "aliases": {},
+ "traces": [
+  {
+   "name": "testbench",
+   "kind": "testbench",
+   "vcd": "verif_automation/build/trace_mining/timestamp/tb/testbench.vcd",
+   "scope": "timestamp_tb.u_dut",
+   "verdict": "PASS",
+   "seeds": [
+    1
+   ],
+   "clocks": 156,
+   "counted": 147,
+   "in_reset": 9,
+   "x_clocks": 0,
+   "parameters": {
+    "PRESCALE_VAL": 5,
+    "TIMESTAMP_W": 4,
+    "PRESCALAR_W": 3
+   },
+   "command": "make -C sim tb_timestamp WAVES=1 (RANDOM_SEED=1)"
+  },
+  {
+   "name": "shadow",
+   "kind": "shadow",
+   "vcd": "verif_automation/build/trace_mining/timestamp/shadow/shadow.vcd",
+   "scope": "timestamp",
+   "verdict": "ran",
+   "seeds": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "clocks": 16010,
+   "counted": 15983,
+   "in_reset": 27,
+   "x_clocks": 0,
+   "parameters": {
+    "PRESCALE_VAL": 5,
+    "TIMESTAMP_W": 6,
+    "PRESCALAR_W": 3
+   },
+   "command": "tools/shadow harness, null model, SUITE_VARS=\"SHADOW_UNIT=timestamp VERILATOR_TRACE=1\""
+  },
+  {
+   "name": "shadow_r2",
+   "kind": "shadow",
+   "vcd": "verif_automation/build/trace_mining/timestamp/shadow/shadow_r2.vcd",
+   "scope": "timestamp",
+   "verdict": "ran",
+   "seeds": [
+    5,
+    6,
+    7,
+    8
+   ],
+   "clocks": 32012,
+   "counted": 31947,
+   "in_reset": 65,
+   "x_clocks": 0,
+   "parameters": {
+    "PRESCALE_VAL": 5,
+    "TIMESTAMP_W": 6,
+    "PRESCALAR_W": 3
+   },
+   "command": "tools/shadow harness, null model, SUITE_VARS=\"SHADOW_UNIT=timestamp VERILATOR_TRACE=1\""
+  },
+  {
+   "name": "shadow_r3",
+   "kind": "shadow",
+   "vcd": "verif_automation/build/trace_mining/timestamp/shadow/shadow_r3.vcd",
+   "scope": "timestamp",
+   "verdict": "ran",
+   "seeds": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "clocks": 64016,
+   "counted": 63947,
+   "in_reset": 69,
+   "x_clocks": 0,
+   "parameters": {
+    "PRESCALE_VAL": 5,
+    "TIMESTAMP_W": 6,
+    "PRESCALAR_W": 3
+   },
+   "command": "tools/shadow harness, null model, SUITE_VARS=\"SHADOW_UNIT=timestamp VERILATOR_TRACE=1\""
+  }
+ ],
+ "skipped_traces": [],
+ "saturation": {
+  "stopped": "saturated: 2 round(s) in a row added no new feature (stopped after round 3)",
+  "rounds": 4,
+  "secs": 32.4
+ },
+ "quality_gaps": {
+  "never_toggled": [],
+  "bits_stuck": {},
+  "states_never_reached": {},
+  "undeclared_state_values": {},
+  "events_never_seen": [],
+  "shadow_never_moved_inputs": [],
+  "shadow_never_toggled": [],
+  "shadow_never_reached_states": {},
+  "testbench_only_features": [
+   "max timestamp_ms 15",
+   "step timestamp_ms 15 0"
+  ]
+ },
+ "mixed_parameters": true,
+ "dropped": {},
+ "counts": {
+  "constant": 0,
+  "range": 1,
+  "encoding": 0,
+  "onehot": 0,
+  "onehot0": 0,
+  "onehot_group": 0,
+  "eq": 0,
+  "neq": 0,
+  "le": 0,
+  "past": 0,
+  "implies": 0,
+  "mutex": 0,
+  "next": 5,
+  "bounded_response": 0,
+  "not_before": 0,
+  "eventually": 0,
+  "sticky": 0,
+  "holds_until": 0,
+  "changes_only_when": 1,
+  "changes_with": 1,
+  "changes_need_input": 0,
+  "pulse_width": 0,
+  "min_gap": 0,
+  "counter_step": 2,
+  "counter_bound": 0,
+  "transitions": 0
+ },
+ "anomaly_counts": {
+  "constant": 0,
+  "range": 0,
+  "encoding": 0,
+  "onehot": 0,
+  "onehot0": 0,
+  "onehot_group": 0,
+  "eq": 0,
+  "neq": 0,
+  "le": 0,
+  "past": 0,
+  "implies": 0,
+  "mutex": 0,
+  "next": 0,
+  "bounded_response": 0,
+  "not_before": 0,
+  "eventually": 0,
+  "sticky": 0,
+  "holds_until": 0,
+  "changes_only_when": 0,
+  "changes_with": 0,
+  "changes_need_input": 0,
+  "pulse_width": 0,
+  "min_gap": 0,
+  "counter_step": 0,
+  "counter_bound": 0,
+  "transitions": 0
+ },
+ "candidates": [
+  {
+   "template": "range",
+   "signals": [
+    "prescalar"
+   ],
+   "rule": "prescalar <= 4",
+   "sva_dut": "prescalar <= 3'd4",
+   "sva": "dut_prescalar <= 3'd4",
+   "cover": "dut_prescalar == 3'd4",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "prescalar": "internal"
+   },
+   "support": 112024,
+   "per_trace": {
+    "testbench": 147,
+    "shadow": 15983,
+    "shadow_r2": 31947,
+    "shadow_r3": 63947
+   },
+   "value": 4,
+   "names": [],
+   "op": "<=",
+   "distinct": 5,
+   "at_bound": 22379,
+   "note": "numeric bound over traces built with different parameters",
+   "id": "M1"
+  },
+  {
+   "template": "next",
+   "signals": [
+    "prescalar"
+   ],
+   "rule": "(prescalar == 3'd0) |=> (prescalar == 3'd1)",
+   "sva_dut": "$past(rst_n) && (prescalar == 3'd0) |=> (prescalar == 3'd1)",
+   "sva": "$past(rst_n) && (dut_prescalar == 3'd0) |=> (dut_prescalar == 3'd1)",
+   "cover": "(dut_prescalar == 3'd0)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "prescalar": "internal"
+   },
+   "support": 22413,
+   "per_trace": {
+    "testbench": 30,
+    "shadow": 3198,
+    "shadow_r2": 6393,
+    "shadow_r3": 12792
+   },
+   "antecedent": "prescalar==0",
+   "consequent": "prescalar==1",
+   "id": "M2"
+  },
+  {
+   "template": "next",
+   "signals": [
+    "prescalar"
+   ],
+   "rule": "(prescalar == 3'd1) |=> (prescalar == 3'd2)",
+   "sva_dut": "$past(rst_n) && (prescalar == 3'd1) |=> (prescalar == 3'd2)",
+   "sva": "$past(rst_n) && (dut_prescalar == 3'd1) |=> (dut_prescalar == 3'd2)",
+   "cover": "(dut_prescalar == 3'd1)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "prescalar": "internal"
+   },
+   "support": 22409,
+   "per_trace": {
+    "testbench": 30,
+    "shadow": 3198,
+    "shadow_r2": 6391,
+    "shadow_r3": 12790
+   },
+   "antecedent": "prescalar==1",
+   "consequent": "prescalar==2",
+   "id": "M3"
+  },
+  {
+   "template": "next",
+   "signals": [
+    "prescalar"
+   ],
+   "rule": "(prescalar == 3'd2) |=> (prescalar == 3'd3)",
+   "sva_dut": "$past(rst_n) && (prescalar == 3'd2) |=> (prescalar == 3'd3)",
+   "sva": "$past(rst_n) && (dut_prescalar == 3'd2) |=> (dut_prescalar == 3'd3)",
+   "cover": "(dut_prescalar == 3'd2)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "prescalar": "internal"
+   },
+   "support": 22394,
+   "per_trace": {
+    "testbench": 29,
+    "shadow": 3194,
+    "shadow_r2": 6385,
+    "shadow_r3": 12786
+   },
+   "antecedent": "prescalar==2",
+   "consequent": "prescalar==3",
+   "id": "M4"
+  },
+  {
+   "template": "next",
+   "signals": [
+    "prescalar"
+   ],
+   "rule": "(prescalar == 3'd3) |=> (prescalar == 3'd4)",
+   "sva_dut": "$past(rst_n) && (prescalar == 3'd3) |=> (prescalar == 3'd4)",
+   "sva": "$past(rst_n) && (dut_prescalar == 3'd3) |=> (dut_prescalar == 3'd4)",
+   "cover": "(dut_prescalar == 3'd3)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "prescalar": "internal"
+   },
+   "support": 22379,
+   "per_trace": {
+    "testbench": 28,
+    "shadow": 3191,
+    "shadow_r2": 6379,
+    "shadow_r3": 12781
+   },
+   "antecedent": "prescalar==3",
+   "consequent": "prescalar==4",
+   "id": "M5"
+  },
+  {
+   "template": "next",
+   "signals": [
+    "prescalar"
+   ],
+   "rule": "(prescalar == 3'd4) |=> (prescalar == 3'd0)",
+   "sva_dut": "$past(rst_n) && (prescalar == 3'd4) |=> (prescalar == 3'd0)",
+   "sva": "$past(rst_n) && (dut_prescalar == 3'd4) |=> (dut_prescalar == 3'd0)",
+   "cover": "(dut_prescalar == 3'd4)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "prescalar": "internal"
+   },
+   "support": 22365,
+   "per_trace": {
+    "testbench": 27,
+    "shadow": 3190,
+    "shadow_r2": 6375,
+    "shadow_r3": 12773
+   },
+   "antecedent": "prescalar==4",
+   "consequent": "prescalar==0",
+   "id": "M6"
+  },
+  {
+   "template": "changes_only_when",
+   "signals": [
+    "timestamp_ms",
+    "prescalar"
+   ],
+   "rule": "timestamp_ms changes only on the clock after (prescalar == 3'd4)",
+   "sva_dut": "$past(rst_n) && !(prescalar == 3'd4) |=> $stable(timestamp_ms)",
+   "sva": "$past(rst_n) && !(dut_prescalar == 3'd4) |=> $stable(timestamp_ms)",
+   "cover": "$past(rst_n) && $changed(timestamp_ms)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "timestamp_ms": "output",
+    "prescalar": "internal"
+   },
+   "support": 22365,
+   "per_trace": {
+    "testbench": 147,
+    "shadow": 15983,
+    "shadow_r2": 31947,
+    "shadow_r3": 63947
+   },
+   "id": "M7"
+  },
+  {
+   "template": "changes_with",
+   "signals": [
+    "timestamp_ms",
+    "prescalar"
+   ],
+   "rule": "timestamp_ms changes only on a clock where (prescalar == 3'd0)",
+   "sva_dut": "($past(rst_n) && $changed(timestamp_ms)) |-> (prescalar == 3'd0)",
+   "sva": "($past(rst_n) && $changed(timestamp_ms)) |-> (dut_prescalar == 3'd0)",
+   "cover": "$past(rst_n) && $changed(timestamp_ms)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "timestamp_ms": "output",
+    "prescalar": "internal"
+   },
+   "support": 22365,
+   "per_trace": {
+    "testbench": 147,
+    "shadow": 15983,
+    "shadow_r2": 31947,
+    "shadow_r3": 63947
+   },
+   "id": "M8"
+  },
+  {
+   "template": "counter_step",
+   "signals": [
+    "timestamp_ms"
+   ],
+   "rule": "timestamp_ms steps only by hold, +1",
+   "sva_dut": "$past(rst_n) |-> ((timestamp_ms == $past(timestamp_ms)) || (timestamp_ms == $past(timestamp_ms) + 1'b1))",
+   "sva": "$past(rst_n) |-> ((timestamp_ms == $past(timestamp_ms)) || (timestamp_ms == $past(timestamp_ms) + 1'b1))",
+   "cover": "(timestamp_ms == $past(timestamp_ms) + 1'b1)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "timestamp_ms": "output"
+   },
+   "support": 22365,
+   "per_trace": {
+    "testbench": 147,
+    "shadow": 15983,
+    "shadow_r2": 31947,
+    "shadow_r3": 63947
+   },
+   "steps": {
+    "hold": 89595,
+    "inc": 22365,
+    "dec": 0,
+    "clear": 0
+   },
+   "id": "M9"
+  },
+  {
+   "template": "counter_step",
+   "signals": [
+    "prescalar"
+   ],
+   "rule": "prescalar steps only by +1, clear to 0",
+   "sva_dut": "$past(rst_n) |-> ((prescalar == $past(prescalar) + 1'b1) || (prescalar == '0))",
+   "sva": "$past(rst_n) |-> ((dut_prescalar == $past(dut_prescalar) + 1'b1) || (dut_prescalar == '0))",
+   "cover": "(dut_prescalar == $past(dut_prescalar) + 1'b1)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "prescalar": "internal"
+   },
+   "support": 89595,
+   "per_trace": {
+    "testbench": 147,
+    "shadow": 15983,
+    "shadow_r2": 31947,
+    "shadow_r3": 63947
+   },
+   "steps": {
+    "hold": 0,
+    "inc": 89595,
+    "dec": 0,
+    "clear": 22365
+   },
+   "id": "M10"
+  }
+ ],
+ "anomalies": [],
+ "events": []
+}
