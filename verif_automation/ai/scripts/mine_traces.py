@@ -75,7 +75,10 @@
 #                        clocking, disable iff or escape construct, naming
 #                        only the checker's own ports, parameters and local
 #                        signals and the allowed system functions; one that
-#                        spans two edges reads $past(rst_n); its text, with
+#                        spans two edges reads $past(rst_n) (when the module
+#                        has a reset - a module with none, reset_sync, has no
+#                        rst_n to read, and lint P4 in step 4 judges its
+#                        guard, an out-of-reset helper); its text, with
 #                        whitespace, parentheses and the $past(rst_n) guard
 #                        ignored, is no existing property's body and no other
 #                        kept property's
@@ -392,13 +395,16 @@ def check_answer(answer, cands, old_text, anoms=()):
     return problems
 
 
-def check_property(c, allowed, old_text, bodies, taken):
+def check_property(c, allowed, old_text, bodies, taken, reset=None):
 
     """
     Purpose: Gate step 3 for one intended candidate: its labels, its two
              expressions, the names they use, the reset guard and the
              duplicate check. Returns the reasons it is refused (empty when
-             it is kept).
+             it is kept). reset is the module's reset as {"port", "active"}
+             in the checker's names, or None for a module with no reset -
+             then no $past guard is asked for (there is no reset to read),
+             and lint P4 in step 4 judges the property's guard.
     """
     out = []
     name = c["name"].strip()
@@ -425,8 +431,9 @@ def check_property(c, allowed, old_text, bodies, taken):
         unknown = sorted({n for n in MINE.names_in(e) if n not in allowed and n not in SV_WORDS})
         if unknown:
             out.append(f"the {what} names {', '.join(unknown)}, which the checker does not declare")
-    if SPANS.search(c["property"]) and not re.search(r"\$past\s*\(\s*rst_n\s*\)", c["property"]):
-        out.append("the property spans two edges but does not read $past(rst_n) (lint P4)")
+    port = reset["port"] if reset else None
+    if port and SPANS.search(c["property"]) and not re.search(rf"\$past\s*\(\s*{re.escape(port)}\s*\)", c["property"]):
+        out.append(f"the property spans two edges but does not read $past({port}) (lint P4)")
     key = norm(c["property"])
     same = [lab for lab, b in bodies.items() if norm(b) == key]
     if same:
@@ -563,13 +570,16 @@ def gate(module, agent, tree, sva, before_hash, before, answer, cands):
     if problems:
         return problems, facts
     cand_by_id = {c["id"]: c for c in list(cands) + list(anoms)}
+    # the reset in the checker's names, or None for a module with no reset (the $past guard of step 3)
+    cmap = MINE.checker_view(module)["signals"]
+    reset = dict(rec["reset"], port=cmap.get(rec["reset"]["port"], rec["reset"]["port"])) if rec.get("reset") else None
     allowed = names_of(module, old_text)
     bodies = existing_bodies(old_text)
     groups, taken = [], set()
     for c in list(answer["candidates"]) + list(answer.get("anomalies") or []):               # 3
         if not str(c.get("property", "")).strip():
             continue
-        why = check_property(c, allowed, old_text, bodies, taken)
+        why = check_property(c, allowed, old_text, bodies, taken, reset)
         if why:
             facts["refused"][c["id"]] = ["3. " + w for w in why]
             continue
