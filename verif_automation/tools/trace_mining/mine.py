@@ -383,6 +383,57 @@ def pick_name(names, params):
     return names[0]
 
 
+def port_names(head):
+
+    """
+    Purpose: The port names of a module header (the text after the module's
+             name, up to the port list's closing parenthesis, with or
+             without it; comments already blanked): the last identifier of
+             each declaration in the port list, whatever comes before it - a
+             direction, wire or
+             var, logic or a user-defined type such as state_t or a
+             package's pkg::state_t, signed, packed widths - and with any
+             unpacked dimension or default value after it left out. A
+             declaration that only continues the one before (input logic a,
+             b) gives its name too. The port list is the parenthesis left
+             open at the header's end, so a parameter list #(...) before it
+             is skipped.
+    """
+    head = re.sub(r"\)\s*;?\s*$", "", head)
+    end = len(head)
+    depth, start = 0, None
+    for i in range(end - 1, -1, -1):
+        c = head[i]
+        if c in ")]}":
+            depth += 1
+        elif c in "([{":
+            if depth == 0 and c == "(":
+                start = i + 1
+                break
+            depth -= 1
+    body = head[start:end] if start is not None else head[:end]
+    items, depth, cur = [], 0, ""
+    for c in body:
+        if c in "([{":
+            depth += 1
+        elif c in ")]}":
+            depth -= 1
+        if c == "," and depth == 0:
+            items.append(cur)
+            cur = ""
+        else:
+            cur += c
+    items.append(cur)
+    out = []
+    for it in items:
+        it = it.split("=", 1)[0]
+        it = re.sub(r"(\s*\[[^\]]*\])+\s*$", "", it.strip())
+        m = re.search(r"([A-Za-z_]\w*)\s*$", it)
+        if m and m.group(1) not in ("input", "output", "inout", "wire", "var", "logic", "signed", "unsigned"):
+            out.append(m.group(1))
+    return out
+
+
 def checker_view(module):
 
     """
@@ -400,7 +451,7 @@ def checker_view(module):
     text = strip(sva[0].read_text(errors="replace"))
     head = re.search(rf"\bmodule\s+{re.escape(module)}_sva\b(.*?)\)\s*;", text, re.S)
     head = head.group(1) if head else ""
-    ports = re.findall(r"\b(?:input|output)\s+(?:wire\s+)?(?:logic\s*)?(?:signed\s*)?(?:\[[^\]]*\]\s*)?(\w+)", head)
+    ports = port_names(head)
     cparams = re.findall(r"\bparameter\s+(?:int\s+|logic\s*(?:\[[^\]]*\])?\s*)?(\w+)\s*=", head)
     locs = re.findall(r"^\s*(?:logic|bit|int|wire)\s*(?:signed\s*)?(?:\[[^\]]*\]\s*)?(\w+)\s*[;=,]", text, re.M)
     bind = strip((REPO / "sva" / "bind_sva.sv").read_text(errors="replace"))
@@ -2020,14 +2071,52 @@ def report(res):
     return "\n".join(lines) + "\n"
 
 
+# SELF_CHECK_PORTS: module headers and the port names port_names() must find in each
+SELF_CHECK_PORTS = (
+    ("(input wire logic clk, input wire logic rst_n, input wire state_t state_out", ["clk", "rst_n", "state_out"]),
+    ("#(parameter int W = 4, parameter logic [1:0] M = 2'd1) (input logic [W-1:0] a, b, output logic y);",
+     ["a", "b", "y"]),
+    ("import pkg::*; (input wire logic [pkg::TRIP_W-1:0] trip, input pkg::state_t st, input logic signed [3:0] s)",
+     ["trip", "st", "s"]),
+    ("(input wire clk, input var logic q, input logic [3:0] mem [0:7], input logic [1:0][3:0] packed2)",
+     ["clk", "q", "mem", "packed2"]),
+    ("(input state_t cur_state, next_state, input logic [$clog2(N)-1:0] idx)", ["cur_state", "next_state", "idx"]),
+)
+
+
+def self_check():
+
+    """
+    Purpose: Check the pieces of this file that read SystemVerilog text
+             against small fixed examples, so a change to them that breaks
+             one is seen at once. Returns the failures (empty when every
+             check holds).
+    """
+    fails = []
+    for head, want in SELF_CHECK_PORTS:
+        got = port_names(head)
+        if got != want:
+            fails.append(f"port_names({head!r}) gave {got}, not {want}")
+    return fails
+
+
 def main():
 
     """Purpose: The command line in the file header."""
     ap = argparse.ArgumentParser(description="mine candidate invariants and anomalies from a module's captured traces")
-    ap.add_argument("--module", required=True)
+    ap.add_argument("--module")
+    ap.add_argument("--self-check", action="store_true", help="check the SystemVerilog readers and exit")
     for k, v in DEFAULTS.items():
         ap.add_argument("--" + k.replace("_", "-"), type=type(v), default=v)
     a = ap.parse_args()
+    if a.self_check:
+        fails = self_check()
+        for f in fails:
+            print("    " + f)
+        print("mine.py self-check:", "FAILED" if fails else "ok")
+        sys.exit(1 if fails else 0)
+    if not a.module:
+        ap.error("--module is required")
     cfg = {k: getattr(a, k) for k in DEFAULTS}
     res = mine(a.module, cfg)
     print(f"{a.module}: {len(res['candidates'])} candidate(s) - " + ", ".join(
