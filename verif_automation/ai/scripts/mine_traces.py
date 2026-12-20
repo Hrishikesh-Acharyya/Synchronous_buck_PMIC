@@ -463,7 +463,8 @@ def render(module, kept, cand_by_id, first_group, clock, reset):
                   "above this banner is unchanged.", "         ", "         ")
     lines += ["", rule, "*/", ""]
     spans = {}
-    guard = f"disable iff ({'!' if reset['active'] == 0 else ''}{reset['port']})"
+    # a module with no reset (reset_sync) gets its properties with no disable iff
+    guard = f"disable iff ({'!' if reset['active'] == 0 else ''}{reset['port']})" if reset else ""
     for n, c in enumerate(kept):
         m = cand_by_id[c["id"]]
         start = len(lines)
@@ -578,7 +579,8 @@ def gate(module, agent, tree, sva, before_hash, before, answer, cands):
     old = old_text.replace("\r\n", "\n").splitlines()
     first_group = max([int(g) for g in re.findall(r"PAC\(Property, Assertion, Cover\) Group (\d+)", old_text)] or [0]) + 1
     clock = MINE.checker_view(module)["signals"].get(rec["clock"], rec["clock"])
-    reset = dict(rec["reset"], port=MINE.checker_view(module)["signals"].get(rec["reset"]["port"], rec["reset"]["port"]))
+    reset = (dict(rec["reset"], port=MINE.checker_view(module)["signals"].get(rec["reset"]["port"], rec["reset"]["port"]))
+             if rec.get("reset") else None)
     out = agent / "out" / "sva" / sva.name
     out.parent.mkdir(parents=True, exist_ok=True)
     while groups:                                                                             # 4 - 6
