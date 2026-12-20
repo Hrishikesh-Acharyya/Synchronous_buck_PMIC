@@ -1,0 +1,508 @@
+{
+ "module": "pwm_mask",
+ "date": "2026-12-20",
+ "commit": "92ef47a",
+ "clock": "clk",
+ "reset": {
+  "port": "rst_n",
+  "active": 0
+ },
+ "checker": "sva/protect/pwm_mask_sva.sv",
+ "thresholds": {
+  "min_support": 10,
+  "min_changes": 5,
+  "min_distinct": 3,
+  "max_state_values": 8,
+  "max_delay": 8,
+  "max_causes": 2,
+  "max_density": 0.5,
+  "near_max_breaks": 3,
+  "near_max_rate": 0.01,
+  "near_min_support": 50,
+  "window": 8,
+  "reset_window": 2,
+  "max_anomalies": 60,
+  "near_per_event": 8
+ },
+ "signals": [
+  {
+   "name": "pwm_sync",
+   "role": "input",
+   "width": 1
+  },
+  {
+   "name": "max_on_counts",
+   "role": "input",
+   "width": 7
+  },
+  {
+   "name": "pwm_out",
+   "role": "output",
+   "width": 1
+  },
+  {
+   "name": "run_counter",
+   "role": "internal",
+   "width": 7
+  },
+  {
+   "name": "pulse_allowed",
+   "role": "internal",
+   "width": 1
+  }
+ ],
+ "state_registers": [],
+ "aliases": {},
+ "traces": [
+  {
+   "name": "testbench",
+   "kind": "testbench",
+   "vcd": "verif_automation/build/trace_mining/pwm_mask/tb/testbench.vcd",
+   "scope": "pwm_mask_tb.dut",
+   "verdict": "PASS",
+   "seeds": [
+    1
+   ],
+   "clocks": 294,
+   "counted": 285,
+   "in_reset": 9,
+   "x_clocks": 0,
+   "parameters": {
+    "ON_TIME_W": 7
+   },
+   "command": "make -C sim tb_pwm_mask WAVES=1 (RANDOM_SEED=1)"
+  },
+  {
+   "name": "shadow",
+   "kind": "shadow",
+   "vcd": "verif_automation/build/trace_mining/pwm_mask/shadow/shadow.vcd",
+   "scope": "pwm_mask",
+   "verdict": "ran",
+   "seeds": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "clocks": 16014,
+   "counted": 15962,
+   "in_reset": 52,
+   "x_clocks": 0,
+   "parameters": {
+    "ON_TIME_W": 7
+   },
+   "command": "tools/shadow harness, null model, SUITE_VARS=\"SHADOW_UNIT=pwm_mask VERILATOR_TRACE=1\""
+  },
+  {
+   "name": "shadow_r2",
+   "kind": "shadow",
+   "vcd": "verif_automation/build/trace_mining/pwm_mask/shadow/shadow_r2.vcd",
+   "scope": "pwm_mask",
+   "verdict": "ran",
+   "seeds": [
+    5,
+    6,
+    7,
+    8
+   ],
+   "clocks": 32013,
+   "counted": 31926,
+   "in_reset": 87,
+   "x_clocks": 0,
+   "parameters": {
+    "ON_TIME_W": 7
+   },
+   "command": "tools/shadow harness, null model, SUITE_VARS=\"SHADOW_UNIT=pwm_mask VERILATOR_TRACE=1\""
+  },
+  {
+   "name": "shadow_r3",
+   "kind": "shadow",
+   "vcd": "verif_automation/build/trace_mining/pwm_mask/shadow/shadow_r3.vcd",
+   "scope": "pwm_mask",
+   "verdict": "ran",
+   "seeds": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "clocks": 64017,
+   "counted": 63856,
+   "in_reset": 161,
+   "x_clocks": 0,
+   "parameters": {
+    "ON_TIME_W": 7
+   },
+   "command": "tools/shadow harness, null model, SUITE_VARS=\"SHADOW_UNIT=pwm_mask VERILATOR_TRACE=1\""
+  }
+ ],
+ "skipped_traces": [],
+ "saturation": {
+  "stopped": "saturated: 2 round(s) in a row added no new feature (stopped after round 3)",
+  "rounds": 4,
+  "secs": 36.2
+ },
+ "quality_gaps": {
+  "never_toggled": [],
+  "bits_stuck": {},
+  "states_never_reached": {},
+  "undeclared_state_values": {},
+  "events_never_seen": [],
+  "shadow_never_moved_inputs": [],
+  "shadow_never_toggled": [],
+  "shadow_never_reached_states": {},
+  "testbench_only_features": [
+   "max max_on_counts 96",
+   "max run_counter 96",
+   "min max_on_counts 2"
+  ]
+ },
+ "mixed_parameters": false,
+ "dropped": {
+  "over inputs alone (stimulus, not design)": 1
+ },
+ "counts": {
+  "constant": 0,
+  "range": 1,
+  "encoding": 0,
+  "onehot": 0,
+  "onehot0": 0,
+  "onehot_group": 0,
+  "eq": 0,
+  "neq": 0,
+  "le": 0,
+  "past": 0,
+  "implies": 0,
+  "mutex": 0,
+  "next": 3,
+  "bounded_response": 0,
+  "not_before": 0,
+  "eventually": 0,
+  "sticky": 0,
+  "holds_until": 3,
+  "changes_only_when": 0,
+  "changes_with": 1,
+  "changes_need_input": 0,
+  "pulse_width": 0,
+  "min_gap": 0,
+  "counter_step": 1,
+  "counter_bound": 1,
+  "transitions": 0
+ },
+ "anomaly_counts": {
+  "constant": 0,
+  "range": 0,
+  "encoding": 0,
+  "onehot": 0,
+  "onehot0": 0,
+  "onehot_group": 0,
+  "eq": 0,
+  "neq": 0,
+  "le": 0,
+  "past": 0,
+  "implies": 0,
+  "mutex": 0,
+  "next": 0,
+  "bounded_response": 0,
+  "not_before": 0,
+  "eventually": 0,
+  "sticky": 0,
+  "holds_until": 0,
+  "changes_only_when": 0,
+  "changes_with": 0,
+  "changes_need_input": 0,
+  "pulse_width": 0,
+  "min_gap": 0,
+  "counter_step": 0,
+  "counter_bound": 0,
+  "transitions": 0
+ },
+ "candidates": [
+  {
+   "template": "range",
+   "signals": [
+    "run_counter"
+   ],
+   "rule": "run_counter <= 96",
+   "sva_dut": "run_counter <= 7'd96",
+   "sva": "dut_run_counter <= 7'd96",
+   "cover": "dut_run_counter == 7'd96",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "run_counter": "internal"
+   },
+   "support": 112029,
+   "per_trace": {
+    "testbench": 285,
+    "shadow": 15962,
+    "shadow_r2": 31926,
+    "shadow_r3": 63856
+   },
+   "value": 96,
+   "names": [],
+   "op": "<=",
+   "distinct": 97,
+   "at_bound": 41,
+   "id": "M1"
+  },
+  {
+   "template": "next",
+   "signals": [
+    "pwm_out",
+    "pwm_sync"
+   ],
+   "rule": "!pwm_sync |=> !pwm_out",
+   "sva_dut": "$past(rst_n) && !pwm_sync |=> !pwm_out",
+   "sva": "$past(rst_n) && !pwm_sync |=> !pwm_out",
+   "cover": "!pwm_sync",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "pwm_out": "output",
+    "pwm_sync": "input"
+   },
+   "support": 55288,
+   "per_trace": {
+    "testbench": 44,
+    "shadow": 7987,
+    "shadow_r2": 15707,
+    "shadow_r3": 31550
+   },
+   "antecedent": "!pwm_sync",
+   "consequent": "!pwm_out",
+   "id": "M2"
+  },
+  {
+   "template": "next",
+   "signals": [
+    "pulse_allowed",
+    "pwm_sync"
+   ],
+   "rule": "!pwm_sync |=> pulse_allowed",
+   "sva_dut": "$past(rst_n) && !pwm_sync |=> pulse_allowed",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "pulse_allowed"
+   ],
+   "roles": {
+    "pulse_allowed": "internal",
+    "pwm_sync": "input"
+   },
+   "support": 55288,
+   "per_trace": {
+    "testbench": 44,
+    "shadow": 7987,
+    "shadow_r2": 15707,
+    "shadow_r3": 31550
+   },
+   "antecedent": "!pwm_sync",
+   "consequent": "pulse_allowed",
+   "id": "M3"
+  },
+  {
+   "template": "next",
+   "signals": [
+    "pulse_allowed",
+    "pwm_out"
+   ],
+   "rule": "!pulse_allowed |=> !pwm_out",
+   "sva_dut": "$past(rst_n) && !pulse_allowed |=> !pwm_out",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "pulse_allowed"
+   ],
+   "roles": {
+    "pulse_allowed": "internal",
+    "pwm_out": "output"
+   },
+   "support": 19028,
+   "per_trace": {
+    "testbench": 78,
+    "shadow": 2710,
+    "shadow_r2": 5413,
+    "shadow_r3": 10827
+   },
+   "antecedent": "!pulse_allowed",
+   "consequent": "!pwm_out",
+   "id": "M4"
+  },
+  {
+   "template": "holds_until",
+   "signals": [
+    "pwm_out",
+    "pwm_sync"
+   ],
+   "rule": "!pwm_out, once true, ends only on the clock after pwm_sync",
+   "sva_dut": "$past(rst_n) && !pwm_out && !pwm_sync |=> !pwm_out",
+   "sva": "$past(rst_n) && !pwm_out && !pwm_sync |=> !pwm_out",
+   "cover": "$past(rst_n) && !pwm_out && pwm_sync",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "pwm_out": "output",
+    "pwm_sync": "input"
+   },
+   "support": 72411,
+   "per_trace": {
+    "testbench": 117,
+    "shadow": 10420,
+    "shadow_r2": 20571,
+    "shadow_r3": 41303
+   },
+   "ends": 4790,
+   "antecedent": "!pwm_out",
+   "consequent": "pwm_sync",
+   "id": "M5"
+  },
+  {
+   "template": "holds_until",
+   "signals": [
+    "pwm_out",
+    "pulse_allowed"
+   ],
+   "rule": "!pwm_out, once true, ends only on the clock after pulse_allowed",
+   "sva_dut": "$past(rst_n) && !pwm_out && !pulse_allowed |=> !pwm_out",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "pulse_allowed"
+   ],
+   "roles": {
+    "pwm_out": "output",
+    "pulse_allowed": "internal"
+   },
+   "support": 72411,
+   "per_trace": {
+    "testbench": 117,
+    "shadow": 10420,
+    "shadow_r2": 20571,
+    "shadow_r3": 41303
+   },
+   "ends": 4790,
+   "antecedent": "!pwm_out",
+   "consequent": "pulse_allowed",
+   "id": "M6"
+  },
+  {
+   "template": "holds_until",
+   "signals": [
+    "pulse_allowed",
+    "pwm_sync"
+   ],
+   "rule": "pulse_allowed, once true, ends only on the clock after pwm_sync",
+   "sva_dut": "$past(rst_n) && pulse_allowed && !pwm_sync |=> pulse_allowed",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "pulse_allowed"
+   ],
+   "roles": {
+    "pulse_allowed": "internal",
+    "pwm_sync": "input"
+   },
+   "support": 92979,
+   "per_trace": {
+    "testbench": 206,
+    "shadow": 13247,
+    "shadow_r2": 26504,
+    "shadow_r3": 53022
+   },
+   "ends": 2100,
+   "antecedent": "pulse_allowed",
+   "consequent": "pwm_sync",
+   "id": "M7"
+  },
+  {
+   "template": "changes_with",
+   "signals": [
+    "run_counter",
+    "pulse_allowed"
+   ],
+   "rule": "run_counter changes only on a clock where pulse_allowed",
+   "sva_dut": "($past(rst_n) && $changed(run_counter)) |-> pulse_allowed",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "pulse_allowed"
+   ],
+   "roles": {
+    "run_counter": "internal",
+    "pulse_allowed": "internal"
+   },
+   "support": 42256,
+   "per_trace": {
+    "testbench": 285,
+    "shadow": 15962,
+    "shadow_r2": 31926,
+    "shadow_r3": 63856
+   },
+   "id": "M8"
+  },
+  {
+   "template": "counter_step",
+   "signals": [
+    "run_counter"
+   ],
+   "rule": "run_counter steps only by hold, +1, clear to 0",
+   "sva_dut": "$past(rst_n) |-> ((run_counter == $past(run_counter)) || (run_counter == $past(run_counter) + 1'b1) || (run_counter == '0))",
+   "sva": "$past(rst_n) |-> ((dut_run_counter == $past(dut_run_counter)) || (dut_run_counter == $past(dut_run_counter) + 1'b1) || (dut_run_counter == '0))",
+   "cover": "(dut_run_counter == $past(dut_run_counter) + 1'b1)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "run_counter": "internal"
+   },
+   "support": 37567,
+   "per_trace": {
+    "testbench": 285,
+    "shadow": 15962,
+    "shadow_r2": 31926,
+    "shadow_r3": 63856
+   },
+   "steps": {
+    "hold": 69649,
+    "inc": 37567,
+    "dec": 0,
+    "clear": 4689
+   },
+   "id": "M9"
+  },
+  {
+   "template": "counter_bound",
+   "signals": [
+    "run_counter"
+   ],
+   "rule": "run_counter saturates at 96: from there it only holds or clears",
+   "sva_dut": "($past(rst_n) && ($past(run_counter) == 7'd96)) |-> ((run_counter == 7'd96) || (run_counter == '0))",
+   "sva": "($past(rst_n) && ($past(dut_run_counter) == 7'd96)) |-> ((dut_run_counter == 7'd96) || (dut_run_counter == '0))",
+   "cover": "$past(rst_n) && ($past(dut_run_counter) == 7'd96) && (dut_run_counter == 7'd96)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "run_counter": "internal"
+   },
+   "support": 48,
+   "per_trace": {
+    "testbench": 285,
+    "shadow": 15962,
+    "shadow_r2": 31926,
+    "shadow_r3": 63856
+   },
+   "value": 96,
+   "names": [],
+   "held": 48,
+   "cleared": 13,
+   "id": "M10"
+  }
+ ],
+ "anomalies": [],
+ "events": []
+}
