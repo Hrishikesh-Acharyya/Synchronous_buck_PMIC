@@ -2062,19 +2062,23 @@ def mine(module, cfg):
               for t, r in zip(m.traces, manifest["traces"])]
     qf = OUT / module / "quality.json"
     qual = json.loads(qf.read_text()) if qf.exists() else None
-    res = {"module": module, "date": datetime.date.today().isoformat(), "commit": manifest.get("commit"),
+    # nothing of the wall clock goes into candidates.json - not the day it was mined, not how long the
+    # capture took (traces.json and quality.json keep that) - so a recapture of the same design gives
+    # the same file byte for byte; the day is written in candidates.md's title only
+    sat = {k: v for k, v in (manifest.get("saturation") or {}).items() if k != "secs"} or None
+    res = {"module": module, "commit": manifest.get("commit"),
            "clock": m.clock, "reset": m.reset, "checker": m.view["checker"], "thresholds": cfg,
            "signals": [dict({"name": s, "role": m.roles[s], "width": m.widths[s]},
                             **({"widths": m.widths_per[s]} if s in m.width_varies else {})) for s in m.signals],
            "state_registers": [{"name": r["name"], "source": r["source"]} for r in m.states],
            "aliases": {**m.aliases, **m.canon}, "traces": traces, "skipped_traces": manifest.get("skipped", []),
-           "saturation": manifest.get("saturation"), "quality_gaps": (qual or {}).get("gaps"),
+           "saturation": sat, "quality_gaps": (qual or {}).get("gaps"),
            "mixed_parameters": m.mixed, "dropped": m.dropped,
            "counts": {t: sum(c["template"] == t for c in cands) for t in TEMPLATES},
            "anomaly_counts": {t: sum(a["template"] == t for a in anoms) for t in TEMPLATES},
            "candidates": cands, "anomalies": anoms, "events": events}
     (OUT / module / "candidates.json").write_text(json.dumps(res, indent=1) + "\n")
-    (OUT / module / "candidates.md").write_text(report(res))
+    (OUT / module / "candidates.md").write_text(report(res, datetime.date.today().isoformat()))
     return res
 
 
@@ -2126,11 +2130,11 @@ def prop_text(c):
     return f"not expressible: the checker has no {', '.join(c['missing_in_checker'])}"
 
 
-def report(res):
+def report(res, date):
 
-    """Purpose: candidates.json as Markdown, for a person to read."""
+    """Purpose: candidates.json as Markdown, for a person to read; date is the day it was mined."""
     r = res
-    lines = [f"# Trace-mined candidates for `{r['module']}` - {r['date']} - commit {r['commit']}", "",
+    lines = [f"# Trace-mined candidates for `{r['module']}` - {date} - commit {r['commit']}", "",
              "Candidate invariants: rules no sampled clock of any trace below broke, with enough support. "
              "Not facts - a rule a weak stimulus never broke can be a coincidence. Each is for a person (or the "
              "mine_traces task) to judge. Anomalies, after the candidates, are near-rules: rules that held with "
