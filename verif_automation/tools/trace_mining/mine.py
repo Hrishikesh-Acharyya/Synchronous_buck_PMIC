@@ -150,7 +150,8 @@
 #                                  [--reset-window N] [--max-anomalies N] [--near-per-event N]
 #
 # Global variables: HERE, REPO, OUT, TEMPLATES, DEFAULTS, WIDTH_NAME,
-#                   IDENT, PRIORITY - see below
+#                   IDENT, SV_BUILTIN, PRIORITY, SELF_CHECK_PORTS,
+#                   SELF_CHECK_NAMES - see below
 
 import argparse
 import datetime
@@ -203,6 +204,11 @@ DEFAULTS = {"min_support": 10, "min_changes": 5, "min_distinct": 3, "max_state_v
 WIDTH_NAME = re.compile(r"(_W|WIDTH)$", re.I)
 # IDENT: an identifier in a drafted property
 IDENT = re.compile(r"(?<![$\w'])[A-Za-z_]\w*")
+# SV_BUILTIN: words of SystemVerilog itself that a property may hold beside the checker's
+#             names - the built-in types and signing a cast is written with (int'(x),
+#             unsigned'(x), logic'(x)) and the keywords that stand in an expression (inside)
+SV_BUILTIN = {"int", "integer", "shortint", "longint", "byte", "bit", "logic", "reg", "signed", "unsigned", "inside",
+              "dist", "type", "const"}
 # PRIORITY: the order anomalies are kept in when there are too many - the
 #           "should not change" shapes first: a quiet signal that pulsed, a
 #           change with no cause, a counter's odd step, a rare transition
@@ -381,6 +387,19 @@ def pick_name(names, params):
         if n in params:
             return params[n]
     return names[0]
+
+
+def names_in(expr):
+
+    """
+    Purpose: The names an expression uses that the checker must declare:
+             every identifier, without a package-scoped name (pkg::NAME), a
+             sized literal's base and digits (3'd5, 1'b1), a system
+             function's name, or a word of SystemVerilog itself (SV_BUILTIN:
+             int in int'(x), inside). A width cast N'(x) keeps N when N is a
+             name, since the checker must declare it.
+    """
+    return {w for w in IDENT.findall(re.sub(r"\w+::\w+", "", expr)) if w not in SV_BUILTIN}
 
 
 def port_names(head):
@@ -1795,7 +1814,7 @@ def record(m, c, tmpl, names, params, view):
         body = ""
     used = set(c["signals"]) | ({m.reset["port"]} if m.reset and "$past" in body else set())
     missing = sorted(s for s in used if s not in names2)
-    cmissing = sorted({w for w in IDENT.findall(re.sub(r"\w+::\w+", "", body + " " + cov))} - set(names.values())
+    cmissing = sorted(names_in(body + " " + cov) - set(names.values())
                       - set(params.values()) - set(view.get("params_declared") or []))
     bad = bool(missing or cmissing or why)
     rec = {"template": tmpl, "signals": c["signals"], "rule": text, "sva_dut": body_dut,
@@ -2083,6 +2102,14 @@ SELF_CHECK_PORTS = (
     ("(input state_t cur_state, next_state, input logic [$clog2(N)-1:0] idx)", ["cur_state", "next_state", "idx"]),
 )
 
+# SELF_CHECK_NAMES: expressions and the names names_in() must find in each
+SELF_CHECK_NAMES = (
+    ("int'(trip_run) <= WINDOW_RUN && int'(trip_run) >= 1", {"trip_run", "WINDOW_RUN"}),
+    ("unsigned'(a) == signed'(b) + logic'(c) && W'(d) == 4'(e)", {"a", "b", "c", "W", "d", "e"}),
+    ("st inside {pmic_types_pkg::RUN, 2'd1} && $past(q, 2) == 1'b0", {"st", "q"}),
+    ("foo_bar == bogus_name", {"foo_bar", "bogus_name"}),
+)
+
 
 def self_check():
 
@@ -2097,6 +2124,10 @@ def self_check():
         got = port_names(head)
         if got != want:
             fails.append(f"port_names({head!r}) gave {got}, not {want}")
+    for expr, want in SELF_CHECK_NAMES:
+        got = names_in(expr)
+        if got != want:
+            fails.append(f"names_in({expr!r}) gave {sorted(got)}, not {sorted(want)}")
     return fails
 
 

@@ -421,8 +421,8 @@ def check_property(c, allowed, old_text, bodies, taken):
         if funcs:
             out.append(f"the {what} calls {', '.join('$' + f for f in funcs)}; allowed: "
                        f"{', '.join('$' + f for f in sorted(SYSFUNCS))}")
-        unknown = sorted({n for n in MINE.IDENT.findall(re.sub(r"\w+::\w+", "", e))
-                          if n not in allowed and n not in SV_WORDS})
+        # MINE.names_in leaves out SystemVerilog's own words - int in int'(x), unsigned'(x), inside
+        unknown = sorted({n for n in MINE.names_in(e) if n not in allowed and n not in SV_WORDS})
         if unknown:
             out.append(f"the {what} names {', '.join(unknown)}, which the checker does not declare")
     if SPANS.search(c["property"]) and not re.search(r"\$past\s*\(\s*rst_n\s*\)", c["property"]):
