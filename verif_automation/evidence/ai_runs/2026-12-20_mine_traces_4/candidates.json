@@ -1,0 +1,608 @@
+{
+ "module": "reset_sync",
+ "date": "2026-12-20",
+ "commit": "9d00810",
+ "clock": "clk",
+ "reset": null,
+ "checker": "sva/clk_rst/reset_sync_sva.sv",
+ "thresholds": {
+  "min_support": 10,
+  "min_changes": 5,
+  "min_distinct": 3,
+  "max_state_values": 8,
+  "max_delay": 8,
+  "max_causes": 2,
+  "max_density": 0.5,
+  "near_max_breaks": 3,
+  "near_max_rate": 0.01,
+  "near_min_support": 50,
+  "window": 8,
+  "reset_window": 2,
+  "max_anomalies": 60,
+  "near_per_event": 8
+ },
+ "signals": [
+  {
+   "name": "rst_n_enter",
+   "role": "input",
+   "width": 1
+  },
+  {
+   "name": "rst_n_exit",
+   "role": "output",
+   "width": 1
+  },
+  {
+   "name": "meta_ff",
+   "role": "internal",
+   "width": 1
+  }
+ ],
+ "state_registers": [],
+ "aliases": {},
+ "traces": [
+  {
+   "name": "testbench",
+   "kind": "testbench",
+   "vcd": "verif_automation/build/trace_mining/reset_sync/tb/testbench.vcd",
+   "scope": "reset_sync_tb.u_dut",
+   "verdict": "PASS",
+   "seeds": [
+    1
+   ],
+   "clocks": 48,
+   "counted": 48,
+   "in_reset": 0,
+   "x_clocks": 0,
+   "parameters": {},
+   "command": "make -C sim tb_reset_sync WAVES=1 (RANDOM_SEED=1)"
+  },
+  {
+   "name": "shadow",
+   "kind": "shadow",
+   "vcd": "verif_automation/build/trace_mining/reset_sync/shadow/shadow.vcd",
+   "scope": "reset_sync",
+   "verdict": "ran",
+   "seeds": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "clocks": 15999,
+   "counted": 15999,
+   "in_reset": 0,
+   "x_clocks": 0,
+   "parameters": {},
+   "command": "tools/shadow harness, null model, SUITE_VARS=\"SHADOW_UNIT=reset_sync VERILATOR_TRACE=1\""
+  },
+  {
+   "name": "shadow_r2",
+   "kind": "shadow",
+   "vcd": "verif_automation/build/trace_mining/reset_sync/shadow/shadow_r2.vcd",
+   "scope": "reset_sync",
+   "verdict": "ran",
+   "seeds": [
+    5,
+    6,
+    7,
+    8
+   ],
+   "clocks": 31999,
+   "counted": 31999,
+   "in_reset": 0,
+   "x_clocks": 0,
+   "parameters": {},
+   "command": "tools/shadow harness, null model, SUITE_VARS=\"SHADOW_UNIT=reset_sync VERILATOR_TRACE=1\""
+  }
+ ],
+ "skipped_traces": [],
+ "saturation": {
+  "stopped": "saturated: 2 round(s) in a row added no new feature (stopped after round 2)",
+  "rounds": 3,
+  "secs": 17.4
+ },
+ "quality_gaps": {
+  "never_toggled": [],
+  "bits_stuck": {},
+  "states_never_reached": {},
+  "undeclared_state_values": {},
+  "events_never_seen": [],
+  "shadow_never_moved_inputs": [],
+  "shadow_never_toggled": [],
+  "shadow_never_reached_states": {},
+  "testbench_only_features": []
+ },
+ "mixed_parameters": false,
+ "dropped": {
+  "a contrapositive twin": 3,
+  "implied through another listed implication": 2,
+  "a weaker cause of a listed stability rule": 1
+ },
+ "counts": {
+  "constant": 0,
+  "range": 0,
+  "encoding": 0,
+  "onehot": 0,
+  "onehot0": 0,
+  "onehot_group": 0,
+  "eq": 0,
+  "neq": 0,
+  "le": 0,
+  "past": 0,
+  "implies": 2,
+  "mutex": 0,
+  "next": 2,
+  "bounded_response": 0,
+  "not_before": 0,
+  "eventually": 0,
+  "sticky": 0,
+  "holds_until": 0,
+  "changes_only_when": 2,
+  "changes_with": 1,
+  "changes_need_input": 2,
+  "pulse_width": 0,
+  "min_gap": 1,
+  "counter_step": 0,
+  "counter_bound": 0,
+  "transitions": 0
+ },
+ "anomaly_counts": {
+  "constant": 0,
+  "range": 0,
+  "encoding": 0,
+  "onehot": 0,
+  "onehot0": 0,
+  "onehot_group": 0,
+  "eq": 0,
+  "neq": 0,
+  "le": 0,
+  "past": 0,
+  "implies": 0,
+  "mutex": 0,
+  "next": 0,
+  "bounded_response": 0,
+  "not_before": 0,
+  "eventually": 0,
+  "sticky": 0,
+  "holds_until": 0,
+  "changes_only_when": 0,
+  "changes_with": 0,
+  "changes_need_input": 0,
+  "pulse_width": 0,
+  "min_gap": 2,
+  "counter_step": 0,
+  "counter_bound": 0,
+  "transitions": 0
+ },
+ "candidates": [
+  {
+   "template": "implies",
+   "signals": [
+    "rst_n_exit",
+    "meta_ff"
+   ],
+   "rule": "rst_n_exit -> meta_ff",
+   "sva_dut": "rst_n_exit |-> meta_ff",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "meta_ff"
+   ],
+   "roles": {
+    "rst_n_exit": "output",
+    "meta_ff": "internal"
+   },
+   "support": 34925,
+   "per_trace": {
+    "testbench": 12,
+    "shadow": 12092,
+    "shadow_r2": 22821
+   },
+   "in_reset": {
+    "clocks": 0,
+    "breaks": 0
+   },
+   "antecedent": "rst_n_exit",
+   "consequent": "meta_ff",
+   "id": "M1"
+  },
+  {
+   "template": "implies",
+   "signals": [
+    "meta_ff",
+    "rst_n_enter"
+   ],
+   "rule": "meta_ff -> rst_n_enter",
+   "sva_dut": "meta_ff |-> rst_n_enter",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "meta_ff"
+   ],
+   "roles": {
+    "meta_ff": "internal",
+    "rst_n_enter": "input"
+   },
+   "support": 35652,
+   "per_trace": {
+    "testbench": 18,
+    "shadow": 12311,
+    "shadow_r2": 23323
+   },
+   "in_reset": {
+    "clocks": 0,
+    "breaks": 0
+   },
+   "antecedent": "meta_ff",
+   "consequent": "rst_n_enter",
+   "id": "M2"
+  },
+  {
+   "template": "next",
+   "signals": [
+    "meta_ff",
+    "rst_n_enter"
+   ],
+   "rule": "!rst_n_enter |=> !meta_ff",
+   "sva_dut": "!rst_n_enter |=> !meta_ff",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "meta_ff"
+   ],
+   "roles": {
+    "meta_ff": "internal",
+    "rst_n_enter": "input"
+   },
+   "support": 11655,
+   "per_trace": {
+    "testbench": 23,
+    "shadow": 3466,
+    "shadow_r2": 8166
+   },
+   "antecedent": "!rst_n_enter",
+   "consequent": "!meta_ff",
+   "id": "M3"
+  },
+  {
+   "template": "next",
+   "signals": [
+    "meta_ff",
+    "rst_n_exit"
+   ],
+   "rule": "!meta_ff |=> !rst_n_exit",
+   "sva_dut": "!meta_ff |=> !rst_n_exit",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "meta_ff"
+   ],
+   "roles": {
+    "meta_ff": "internal",
+    "rst_n_exit": "output"
+   },
+   "support": 12394,
+   "per_trace": {
+    "testbench": 30,
+    "shadow": 3688,
+    "shadow_r2": 8676
+   },
+   "antecedent": "!meta_ff",
+   "consequent": "!rst_n_exit",
+   "id": "M4"
+  },
+  {
+   "template": "changes_only_when",
+   "signals": [
+    "rst_n_exit",
+    "meta_ff"
+   ],
+   "rule": "rst_n_exit changes only on the clock after meta_ff",
+   "sva_dut": "!meta_ff |=> $stable(rst_n_exit)",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "meta_ff"
+   ],
+   "roles": {
+    "rst_n_exit": "output",
+    "meta_ff": "internal"
+   },
+   "support": 1423,
+   "per_trace": {
+    "testbench": 48,
+    "shadow": 15999,
+    "shadow_r2": 31999
+   },
+   "id": "M5"
+  },
+  {
+   "template": "changes_only_when",
+   "signals": [
+    "meta_ff",
+    "rst_n_enter"
+   ],
+   "rule": "meta_ff changes only on the clock after rst_n_enter",
+   "sva_dut": "!rst_n_enter |=> $stable(meta_ff)",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "meta_ff"
+   ],
+   "roles": {
+    "meta_ff": "internal",
+    "rst_n_enter": "input"
+   },
+   "support": 1449,
+   "per_trace": {
+    "testbench": 48,
+    "shadow": 15999,
+    "shadow_r2": 31999
+   },
+   "id": "M6"
+  },
+  {
+   "template": "changes_with",
+   "signals": [
+    "meta_ff",
+    "rst_n_exit"
+   ],
+   "rule": "meta_ff changes only on a clock where !rst_n_exit",
+   "sva_dut": "($changed(meta_ff)) |-> !rst_n_exit",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "meta_ff"
+   ],
+   "roles": {
+    "meta_ff": "internal",
+    "rst_n_exit": "output"
+   },
+   "support": 1449,
+   "per_trace": {
+    "testbench": 48,
+    "shadow": 15999,
+    "shadow_r2": 31999
+   },
+   "id": "M7"
+  },
+  {
+   "template": "changes_need_input",
+   "signals": [
+    "rst_n_exit",
+    "rst_n_enter"
+   ],
+   "rule": "rst_n_exit changes only within 6 clocks of a change of an input",
+   "sva_dut": "($changed(rst_n_exit)) |-> ($changed(rst_n_enter) || ($past(rst_n_enter, 1) != $past(rst_n_enter, 2)) || ($past(rst_n_enter, 2) != $past(rst_n_enter, 3)) || ($past(rst_n_enter, 3) != $past(rst_n_enter, 4)) || ($past(rst_n_enter, 4) != $past(rst_n_enter, 5)) || ($past(rst_n_enter, 5) != $past(rst_n_enter, 6)) || ($past(rst_n_enter, 6) != $past(rst_n_enter, 7)))",
+   "sva": "($changed(rst_n_exit)) |-> ($changed(rst_n_enter) || ($past(rst_n_enter, 1) != $past(rst_n_enter, 2)) || ($past(rst_n_enter, 2) != $past(rst_n_enter, 3)) || ($past(rst_n_enter, 3) != $past(rst_n_enter, 4)) || ($past(rst_n_enter, 4) != $past(rst_n_enter, 5)) || ($past(rst_n_enter, 5) != $past(rst_n_enter, 6)) || ($past(rst_n_enter, 6) != $past(rst_n_enter, 7)))",
+   "cover": "$changed(rst_n_exit)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "rst_n_exit": "output",
+    "rst_n_enter": "input"
+   },
+   "support": 1420,
+   "per_trace": {
+    "testbench": 48,
+    "shadow": 15999,
+    "shadow_r2": 31999
+   },
+   "delay": 6,
+   "id": "M8"
+  },
+  {
+   "template": "changes_need_input",
+   "signals": [
+    "meta_ff",
+    "rst_n_enter"
+   ],
+   "rule": "meta_ff changes only within 5 clocks of a change of an input",
+   "sva_dut": "($changed(meta_ff)) |-> ($changed(rst_n_enter) || ($past(rst_n_enter, 1) != $past(rst_n_enter, 2)) || ($past(rst_n_enter, 2) != $past(rst_n_enter, 3)) || ($past(rst_n_enter, 3) != $past(rst_n_enter, 4)) || ($past(rst_n_enter, 4) != $past(rst_n_enter, 5)) || ($past(rst_n_enter, 5) != $past(rst_n_enter, 6)))",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "meta_ff"
+   ],
+   "roles": {
+    "meta_ff": "internal",
+    "rst_n_enter": "input"
+   },
+   "support": 1448,
+   "per_trace": {
+    "testbench": 48,
+    "shadow": 15999,
+    "shadow_r2": 31999
+   },
+   "delay": 5,
+   "id": "M9"
+  },
+  {
+   "template": "min_gap",
+   "signals": [
+    "rst_n_exit"
+   ],
+   "rule": "rst_n_exit stays low at least 2 clocks between pulses",
+   "sva_dut": "($rose(rst_n_exit)) |-> (!$past(rst_n_exit, 2))",
+   "sva": "($rose(rst_n_exit)) |-> (!$past(rst_n_exit, 2))",
+   "cover": "$rose(rst_n_exit)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "rst_n_exit": "output"
+   },
+   "support": 710,
+   "per_trace": {
+    "testbench": 48,
+    "shadow": 15999,
+    "shadow_r2": 31999
+   },
+   "least": 2,
+   "gaps": 710,
+   "id": "M10"
+  }
+ ],
+ "anomalies": [
+  {
+   "template": "min_gap",
+   "signals": [
+    "meta_ff"
+   ],
+   "rule": "meta_ff stays low at least 2 clocks between pulses",
+   "sva_dut": "($rose(meta_ff)) |-> (!$past(meta_ff, 2))",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "meta_ff"
+   ],
+   "roles": {
+    "meta_ff": "internal"
+   },
+   "support": 724,
+   "per_trace": {
+    "testbench": 48,
+    "shadow": 15999,
+    "shadow_r2": 31999
+   },
+   "least": 2,
+   "gaps": 724,
+   "breaks": [
+    {
+     "trace": "testbench",
+     "clock": 45,
+     "clocks": 1,
+     "time": 910000,
+     "since_release": 45,
+     "after_reset": false,
+     "event": "E1"
+    }
+   ],
+   "episodes": 1,
+   "only_after_reset": false,
+   "id": "N1"
+  },
+  {
+   "template": "min_gap",
+   "signals": [
+    "rst_n_exit"
+   ],
+   "rule": "rst_n_exit stays low at least 3 clocks between pulses",
+   "sva_dut": "($rose(rst_n_exit)) |-> (!$past(rst_n_exit, 2) && !$past(rst_n_exit, 3))",
+   "sva": "($rose(rst_n_exit)) |-> (!$past(rst_n_exit, 2) && !$past(rst_n_exit, 3))",
+   "cover": "$rose(rst_n_exit)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "rst_n_exit": "output"
+   },
+   "support": 710,
+   "per_trace": {
+    "testbench": 48,
+    "shadow": 15999,
+    "shadow_r2": 31999
+   },
+   "least": 3,
+   "gaps": 710,
+   "breaks": [
+    {
+     "trace": "testbench",
+     "clock": 46,
+     "clocks": 1,
+     "time": 930000,
+     "since_release": 46,
+     "after_reset": false,
+     "event": "E1"
+    }
+   ],
+   "episodes": 1,
+   "only_after_reset": false,
+   "id": "N2"
+  }
+ ],
+ "events": [
+  {
+   "trace": "testbench",
+   "clock": 45,
+   "time": 910000,
+   "since_release": 45,
+   "after_reset": false,
+   "anomalies": [
+    "N1",
+    "N2"
+   ],
+   "signals": [
+    "meta_ff",
+    "rst_n_exit"
+   ],
+   "id": "E1",
+   "window": {
+    "first": 37,
+    "break_at": 8,
+    "reset": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "rows": {
+     "rst_n_enter": [
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "rst_n_exit": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+     ],
+     "meta_ff": [
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  }
+ ]
+}
