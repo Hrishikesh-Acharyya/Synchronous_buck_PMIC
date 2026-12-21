@@ -757,6 +757,12 @@ class Miner():
         self.states = [r for r in Q.state_registers(rtl, pkgs, sig) if r.get("fsm")]
         # since: which signals each parameter is related to (read in one statement with it)
         self.related = related_pairs(rtl, self.view)
+        # since: the RTL's own definitions of its signals (assign, always_comb, always_ff next values), for a
+        # signal the checker cannot see whose values are too many for a definition from the traces alone
+        self.rtl_comb, self.rtl_ff = IM.read_blocks(IM.strip_comments(rtl), None)
+        self.rtl_enums = {}
+        for t in [rtl] + list(pkgs.values()):
+            self.rtl_enums.update(IM.enum_states(IM.strip_comments(t)))
         self.chg = {s: {t.name: t.changed(s) for t in self.traces} for s in signals}
 
     def g(self, masks):
@@ -986,6 +992,7 @@ class Miner():
         self.defs = {}
         if not core:
             self.definitions()
+            self.rtl_definitions()
             self.relations(sigs, lits)
             self.count_conditions(lits)
             self.triples(lits)
@@ -1695,10 +1702,105 @@ class Miner():
                 xv, key=lambda k: (sum(n for c, (v, n) in table.items() if v == k), str(k))),
                 "support": sum(n for _, n in table.values()), "combos": len(table)}
 
+    def rtl_definitions(self):
+
+        """
+        Purpose: Since: for a signal the checker has no port for and that
+                 Miner.definitions() could not define - a register or a
+                 combination over a signal of more than max_state_values
+                 values (a count, a fault register) - its definition from
+                 the RTL: the assign or always_comb expression that gives it
+                 on the same clock, or the always_ff next value that gives
+                 it one clock later (restated as $past of the expression).
+                 A name the checker cannot see inside it is replaced by its
+                 own RTL definition (three levels deep at most); a parameter
+                 the checker has no name for is written as its value when
+                 every trace was built with the same one. The definition is
+                 kept only when it gives the signal's value on every counted
+                 clock (every counted pair, for a next value) of every trace
+                 - the RTL read, then confirmed on the traces.
+        """
+        vis = self.view["signals"]
+        sigs = set(self.signals) | set(self.aliases)
+        for x in self.signals:
+            if x in vis or x in self.canon or x in self.defs or x in getattr(self, "restate", {}) or \
+                    x in getattr(self, "restate_edge", {}) or self.is_input(x) or x in self.width_varies:
+                continue
+            past = x not in self.rtl_comb and x in self.rtl_ff
+            if not past and x not in self.rtl_comb:
+                continue
+            e = self.rtl_ff[x][0] if past else self.rtl_comb[x]
+            # names the checker cannot see, replaced by their own same-clock definitions
+            for _ in range(3):
+                ids = set()
+                IM.ids_of(e, ids)
+                hidden = {n for n in ids if n in sigs and self.aliases.get(n, n) not in vis and n not in vis}
+                if not hidden or not all(n in self.rtl_comb and n != x for n in hidden):
+                    break
+                e = IM.subst(e, {n: self.rtl_comb[n] for n in hidden})
+            ids = set()
+            IM.ids_of(e, ids)
+            if past and x in ids:
+                continue
+            vars_, consts, ok = [], {}, True
+            for n in sorted(ids):
+                if n in sigs and (n in vis or self.aliases.get(n, n) in vis):
+                    vars_.append(n)
+                elif n in self.view["params"]:
+                    consts[n] = self.view["params"][n]
+                elif n in self.rtl_enums and n in (self.view.get("imported") or {}):
+                    consts[n] = n
+                elif n in self.rtl_enums:
+                    consts[n] = str(self.rtl_enums[n])
+                elif all(n in t.params for t in self.traces) and len({t.params[n] for t in self.traces}) == 1:
+                    consts[n] = str(self.traces[0].params[n])
+                else:
+                    ok = False
+                    break
+            if not ok or not vars_ or re.search(r"'\$", repr(e)):
+                continue
+            if not self.rtl_confirmed(x, e, past):
+                self.drop("an RTL definition the traces do not confirm")
+                continue
+            n = sum((t.P if past else t.V).bit_count() for t in self.traces)
+            self.defs[x] = {"vars": vars_, "expr": e, "consts": consts, "past": past, "support": n, "combos": None,
+                            "from": "rtl"}
+
+    def rtl_confirmed(self, x, e, past):
+
+        """Purpose: Since: True when the RTL expression e gives x on every counted clock (pair) of every trace."""
+        for t in self.traces:
+            consts = dict(self.rtl_enums)
+            consts.update(t.params)
+            widths = {s: t.widths.get(s, self.widths[s]) for s in self.signals}
+            for a, b in self.aliases.items():
+                widths[a] = widths.get(b, self.widths.get(b, 1))
+            vals = {s: t.values[self.aliases.get(s, s)] for s in widths}
+            valid = t.valid
+            S = IM.Sampled(widths, consts, lambda nm, i: vals[nm][i] if valid[i] else None)
+            mask = t.P if past else t.V
+            xv, w = t.values[x], widths[x]
+            try:
+                for i in positions(mask):
+                    v = S.val(e, i, w, False)
+                    if v is None or v != xv[i + 1 if past else i]:
+                        return False
+            except (IM.Unsupported, KeyError, IndexError, TypeError):
+                return False
+        return True
+
     def def_text(self, x, names):
 
         """Purpose: A definition of self.defs as an expression in the names given (DUT or checker names)."""
         d = self.defs[x]
+        # since: a definition read from the RTL is its own expression, renamed
+        if "expr" in d:
+            ren = dict(d["consts"])
+            ren.update({v: names.get(v, v) for v in d["vars"]})
+            txt = expr_text(d["expr"], ren)
+            if self.widths[x] > 1:
+                txt = f"{self.widths[x]}'({txt})"
+            return f"$past({txt})" if d.get("past") else f"({txt})"
 
         def cube_text(cb):
 
@@ -2672,6 +2774,44 @@ def state_text(m, s, v, names):
     return number(m, s, v)
 
 
+def expr_text(e, ren):
+
+    """
+    Purpose: Since: a parsed expression (implied.parse's tuples) written back
+             as SystemVerilog text, every name through ren ({name: text});
+             each operation in parentheses, so the text reads the same in
+             any context.
+    """
+    k = e[0]
+    if k == "num":
+        if e[2] == -1:
+            return f"'{e[1]}"
+        return f"{e[2]}'d{e[1]}" if e[2] else str(e[1])
+    if k == "id":
+        return ren.get(e[1], e[1])
+    if k == "un":
+        return f"{e[1]}({expr_text(e[2], ren)})"
+    if k == "bin":
+        return f"({expr_text(e[2], ren)} {e[1]} {expr_text(e[3], ren)})"
+    if k == "?":
+        return f"({expr_text(e[1], ren)} ? {expr_text(e[2], ren)} : {expr_text(e[3], ren)})"
+    if k == "call":
+        return f"{e[1]}({', '.join(expr_text(a, ren) for a in e[2])})"
+    if k == "cat":
+        return "{" + ", ".join(expr_text(a, ren) for a in e[1]) + "}"
+    if k == "rep":
+        return "{" + expr_text(e[1], ren) + "{" + expr_text(e[2], ren) + "}}"
+    if k == "sel":
+        hi, lo = expr_text(e[2], ren), expr_text(e[3], ren)
+        return f"{expr_text(e[1], ren)}[{hi}]" if hi == lo else f"{expr_text(e[1], ren)}[{hi}:{lo}]"
+    if k == "cast":
+        w = e[1] if isinstance(e[1], str) else expr_text(e[1], ren) if isinstance(e[1], tuple) else str(e[1])
+        return f"{w}'({expr_text(e[2], ren)})"
+    if k == "inside":
+        return f"({expr_text(e[1], ren)} inside {{{', '.join(expr_text(a, ren) for a in e[2])}}})"
+    raise IM.Unsupported(k)
+
+
 def draft(m, c, tmpl, names, params):
 
     """
@@ -2944,7 +3084,9 @@ def record(m, c, tmpl, names, params, view):
     # edges never saw it, and $past(rst_n) reads high. Such a draft takes the checker's out-of-reset guard
     # (implied.out_of_reset_guard: true only where both edges read the reset high with no pulse between), at
     # every clock the restatement reaches back; with no such guard in the checker, the restatement is not made
-    shifted = [x for x in set(restated) - set(defined) if x not in fut] + [m.future[x] for x in fut if x in restated]
+    # (a definition from the RTL's always_ff next value is $past of its expression: a shift as well)
+    timed = (set(restated) - set(defined)) | {x for x in defined if m.defs[x].get("past")}
+    shifted = [x for x in timed if x not in fut] + [m.future[x] for x in fut if x in restated]
     regs = getattr(m, "async_regs", None)
     via_async = bool(shifted) and rst is not None and regs is not None and any(
         x in regs or (regs and x in getattr(m, "restate_edge", {})) for x in shifted)
@@ -2981,7 +3123,7 @@ def record(m, c, tmpl, names, params, view):
         why_async = ("the restatement moves a signal back through a register the DUT resets asynchronously, "
                      "which a reset pulse no edge sampled clears; the checker has no out-of-reset guard to leave "
                      "that edge out, so the draft would not say what was mined")
-    if body and not guarded and set(restated) - set(defined) and rst and f"$past({rst})" not in body:
+    if body and not guarded and timed and rst and f"$past({rst})" not in body:
         body = f"$past({rst}) && {body}" if ("|->" in body or "|=>" in body) else f"$past({rst}) |-> ({body})"
     if body and not guarded and rst and depth > 1:
         more = "".join(f"$past({rst}, {j}) && " for j in range(2, depth + 1) if f"$past({rst}, {j})" not in body)
@@ -3018,7 +3160,13 @@ def record(m, c, tmpl, names, params, view):
         rec["restated"] = {x: v for x, v in restated.items()}
         rec["note"] = "restated: " + ", ".join(f"{x} as {v}" for x, v in restated.items())
         if defined:
-            rec["note"] += " (" + ", ".join(defined) + " defined on the value combinations the traces reached)"
+            # since: a definition read from the RTL holds on every value, not only those the traces reached
+            seen = [x for x in defined if m.defs[x].get("from") != "rtl"]
+            rtl_ = [x for x in defined if m.defs[x].get("from") == "rtl"]
+            if seen:
+                rec["note"] += " (" + ", ".join(seen) + " defined on the value combinations the traces reached)"
+            if rtl_:
+                rec["note"] += " (" + ", ".join(rtl_) + " defined by its RTL expression, confirmed on every trace)"
     if tmpl in ("implies", "next", "bounded_response", "not_before", "eventually", "holds_until", "implies_and",
                 "next_and"):
         rec["antecedent"], rec["consequent"] = c["a"].key, c["b"].key
@@ -3954,7 +4102,8 @@ def mine(module, cfg):
            "anomaly_counts": {t: sum(a["template"] == t for a in anoms) for t in TEMPLATES},
            "candidates": cands, "anomalies": anoms, "events": events,
            "definitions": {x: {"rule": f"{x} == {m.def_text(x, {})}", "sva": m.def_text(x, m.view["signals"]),
-                               "vars": d["vars"], "combos": d["combos"], "support": d["support"]}
+                               "vars": d["vars"], "combos": d["combos"], "support": d["support"],
+                               **({"from": "rtl"} if d.get("from") == "rtl" else {})}
                            for x, d in sorted(m.defs.items())},
            "port_wishlist": wish, "rare": rare, "differential": diff, "likely_checked": checked,
            "likely_checked_counts": {t: sum(c["template"] == t for c in checked) for t in TEMPLATES},
@@ -4063,7 +4212,9 @@ def report(res, date):
                       "can see on every counted clock - on the value combinations the traces reached, a combination "
                       "never reached being a don't-care. Every candidate and anomaly over such a signal is drafted "
                       "with the function in its place (its note says restated): "
-                  + "; ".join(f"`{d['rule']}` ({d['combos']} combinations seen)" for d in r["definitions"].values())
+                  + "; ".join(f"`{d['rule']}` ({d['combos']} combinations seen)" if d.get("from") != "rtl" else
+                              f"`{d['rule']}` (since: its RTL expression, confirmed on every counted clock)"
+                              for d in r["definitions"].values())
                   + "."]
     lines += ["", "## Candidates", "", "| Id | Template | Rule | Support | Property in the checker's names |",
               "|---|---|---|---:|---|"]
@@ -4277,6 +4428,13 @@ def self_check():
     for expr, want in (("a |-> b", 0), ("$past(a, 3) && $rose(b)", 3), ("$past($past(a)) |=> $stable(b)", 2)):
         if past_depth(expr) != want:
             fails.append(f"past_depth({expr!r}) gave {past_depth(expr)}, not {want}")
+    # since: an RTL expression written back as text reads the same once parsed again, every name renamed
+    for expr in ("running && (fault_reg == '0) && (a | b[2] | {c, d} != 2'd3)", "x ? W'(y + 1) : z inside {1, 2}"):
+        e = IM.parse(expr)
+        if IM.parse(expr_text(e, {})) != e:
+            fails.append(f"expr_text({expr!r}) does not read back the same")
+    if expr_text(IM.parse("a && b"), {"a": "dut_a"}) != "(dut_a && b)":
+        fails.append("expr_text does not rename")
     one = ("num", 1, 1, False)
     for ff, want in (({"oor": (one, "rst_n", ("num", 0, 1, False))}, "oor"),
                      ({"oor": (("id", "a"), "rst_n", ("num", 0, 1, False))}, None),
