@@ -1,0 +1,1617 @@
+{
+ "candidates": [
+  {
+   "id": "M1",
+   "verdict": "intended",
+   "reason": "The run count is promised to be the number of faulted samples held in fault_shifter_RUN (incremental update: plus the bit entering, minus the bit leaving, both read before the edge; both cleared together). A count of ones never exceeds the register read as an unsigned number, so this is the weak form of count == $countones(fault_shifter_RUN), for every parameter value. fault_shifter_RUN has no checker port and nothing over the ports stands for it (the checker's model_run_window is inferred from the count itself), so it needs a dut_ port; no property.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M2",
+   "verdict": "intended",
+   "reason": "As M1 for the soft-start window: the weak form of fault_count_ss == $countones(fault_shifter_SS), which the incremental update promises for every parameter value. fault_shifter_SS has no checker port and cannot be restated; it needs a dut_ port.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M3",
+   "verdict": "intended",
+   "reason": "pwm_sync_d is the RTL's one-clock delay of pwm_sync (comment: pwm_sync delayed one clk, used to detect the cycle start). No checker port; restated over the ports it is $past(pwm_sync) == $past(pwm_sync), which says nothing, and its only effect is pwm_rise (M4). No property.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M4",
+   "verdict": "intended",
+   "reason": "pwm_rise is promised to be the one-clock pulse at the rising edge of pwm_sync, the sample event. No checker port; restated over the ports it is the checker's own run_sample / ss_sample, so the rule cannot be written without a dut_ port. Its effects are partly held: a spurious pulse in an active state moves a count and fails a_run_count_holds or a_ss_count_holds; a missing one leaves a count unmoved, which only the testbench model sees.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M5",
+   "verdict": "coincidence",
+   "reason": "The module's ports allow S_SS to be entered straight from S_RUN (group 1 only makes the two states exclusive), and then the run count, which the RTL holds through S_SS, is carried in non-zero. The stimulus follows the supervisor's legal moves (S_SS entered only from S_OFF or S_HICCUP, whose inactive clocks clear both windows), so the run count was 0 on every S_SS clock. That is the supervisor's ordering, a cross-module fact, not a promise of fault_arbiter. A direct S_RUN to S_SS move with a filled run window breaks this bound; the stimulus never made it (M57 is the exact form).",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M6",
+   "verdict": "coincidence",
+   "reason": "The soft-start count is frozen through S_RUN at whatever the last S_SS sample left (header: it holds through S_RUN for telemetry; the handover sample can even land it at trip_ss). With trip_ss at WINDOW_SS (legal) and a soft start that ends on SS_done with a nearly full window, it enters S_RUN at WINDOW_SS - 1 or WINDOW_SS. The stimulus leaves S_SS on the soft-start trip and its S_SS dwell (60 to 400 clocks) rarely fills the 10-sample window before the move to S_RUN, so no S_RUN clock saw the count that high.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M7",
+   "verdict": "coincidence",
+   "reason": "trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. The constant is written as BLANK_CLKS only because the held value was 5 in the testbench build and 3 in the shadow build, the two BLANK_CLKS values; trip_run has nothing to do with the blanking lookback. Not expressible as drafted, and not a promise in any form.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M8",
+   "verdict": "coincidence",
+   "reason": "trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. As M7, the BLANK_CLKS name is a numeric accident of the two builds.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M9",
+   "verdict": "coincidence",
+   "reason": "trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value; a sustained fault under trip_run 2 with the state held (the supervisor leaves on the trip, but the module does not require it) fills the window.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M10",
+   "verdict": "coincidence",
+   "reason": "trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value; trip_run 3 with a full run window is legal (the window fills past the threshold on the edge the trip rises, and the count keeps climbing while the state is held).",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M11",
+   "verdict": "coincidence",
+   "reason": "trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value; the soft-start count is not even read against trip_run, so any trip_run value is legal beside a full soft-start window (E6 shows one at trip_run 16).",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M12",
+   "verdict": "coincidence",
+   "reason": "trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value; trip_run 4 beside a full run window is legal.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M13",
+   "verdict": "coincidence",
+   "reason": "trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value; trip_run 5 beside a full run window is legal.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M14",
+   "verdict": "coincidence",
+   "reason": "trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value; the soft-start count does not depend on trip_run at all.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M15",
+   "verdict": "coincidence",
+   "reason": "Nothing promises the two counts are never high together. The soft-start count carried into S_RUN (frozen, header) can be near WINDOW_SS while the run window fills; the stimulus never handed over with a soft-start count past WINDOW_SS - 3 (it leaves S_SS on the trip) and then filled the run window. Anomalies N10 and N37 (E24) show the two counts at 4 and 8 together.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M16",
+   "verdict": "coincidence",
+   "reason": "As M15, one value lower: a frozen soft-start count of WINDOW_SS - 1 in S_RUN beside a run count of WINDOW_RUN - 2 is legal and never reached.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M17",
+   "verdict": "coincidence",
+   "reason": "As M15 from the other side: a soft-start count of WINDOW_SS - 1 or more beside a run count of WINDOW_RUN - 2 or more needs both windows filled, which happens in S_RUN with a nearly full frozen soft-start count; never reached.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M18",
+   "verdict": "coincidence",
+   "reason": "As M17, one value lower; E22 and E24 already show a frozen soft-start count of 8 beside a run count of 3 and 4.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M19",
+   "verdict": "coincidence",
+   "reason": "The module's ports allow S_SS to be entered straight from S_RUN (group 1 only makes the two states exclusive), and then the run count, which the RTL holds through S_SS, is carried in non-zero. The stimulus follows the supervisor's legal moves (S_SS entered only from S_OFF or S_HICCUP, whose inactive clocks clear both windows), so the run count was 0 on every S_SS clock. That is the supervisor's ordering, a cross-module fact, not a promise of fault_arbiter. The same holds for the soft-start count: it is frozen through S_RUN, so after a direct S_RUN to S_SS move a count left at or above trip_ss raises window_trip_SS on the first S_SS clock. From idle the clear lands first and trip_ss >= 1 keeps the trip low (a_inactive_clears, a_window_trip_ss_decode, a_trip_signals_within_bounds), but the S_RUN case is open and the stimulus never made the move.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M20",
+   "verdict": "coincidence",
+   "reason": "After S_RUN the soft-start count is the frozen value (header), which can be WINDOW_SS - 1 or WINDOW_SS on a legal soft start (M6). The traces never froze one that high, and never went from S_RUN anywhere but idle-like states that clear it next.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M21",
+   "verdict": "coincidence",
+   "reason": "The module's ports allow S_SS to be entered straight from S_RUN (group 1 only makes the two states exclusive), and then the run count, which the RTL holds through S_SS, is carried in non-zero. The stimulus follows the supervisor's legal moves (S_SS entered only from S_OFF or S_HICCUP, whose inactive clocks clear both windows), so the run count was 0 on every S_SS clock. That is the supervisor's ordering, a cross-module fact, not a promise of fault_arbiter. From S_SS the run count is held into S_RUN unchanged, so window_trip on the first S_RUN clock needs a run count carried through S_SS at or above trip_run - only after a direct S_RUN to S_SS move.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M22",
+   "verdict": "coincidence",
+   "reason": "The module's ports allow S_SS to be entered straight from S_RUN (group 1 only makes the two states exclusive), and then the run count, which the RTL holds through S_SS, is carried in non-zero. The stimulus follows the supervisor's legal moves (S_SS entered only from S_OFF or S_HICCUP, whose inactive clocks clear both windows), so the run count was 0 on every S_SS clock. That is the supervisor's ordering, a cross-module fact, not a promise of fault_arbiter. Outside S_RUN the run count is either cleared (idle) or held (S_SS); held at a high value it breaks this bound.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M23",
+   "verdict": "coincidence",
+   "reason": "trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. BLANK_CLKS is a numeric accident, as in M7.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M24",
+   "verdict": "coincidence",
+   "reason": "trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. BLANK_CLKS is a numeric accident, as in M7.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M25",
+   "verdict": "coincidence",
+   "reason": "trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M26",
+   "verdict": "coincidence",
+   "reason": "trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M27",
+   "verdict": "coincidence",
+   "reason": "trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value; the soft-start count is not read against trip_run.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M28",
+   "verdict": "coincidence",
+   "reason": "trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M29",
+   "verdict": "coincidence",
+   "reason": "trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M30",
+   "verdict": "coincidence",
+   "reason": "trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value; the soft-start count is not read against trip_run.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M31",
+   "verdict": "coincidence",
+   "reason": "Next-clock form of M15/M16: no promise keeps the frozen soft-start count low while the run window is nearly full; never reached.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M32",
+   "verdict": "coincidence",
+   "reason": "Next-clock form of M18: a frozen soft-start count of WINDOW_SS - 2 beside a run count of WINDOW_RUN - 1 next clock is legal; never reached.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M33",
+   "verdict": "coincidence",
+   "reason": "The stimulus's pace: trip_run 12 is held only in the testbench, whose switching cycle (PWM_LOW_CLKS + PWM_HIGH_CLKS) brings a pwm_sync high within 8 clocks from any clock of those stretches. Nothing promises it; a slower PWM breaks it, and pwm_sync is an input.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M34",
+   "verdict": "coincidence",
+   "reason": "Nothing links a nearly full run window to a later run trip: trip_run at WINDOW_RUN (legal) with a count that stops at WINDOW_RUN - 1, then S_RUN ending, gives no trip. Waits of up to 2490 clocks show the trip that followed was a later run's - the stimulus's pace. Not expressible at that length either.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M35",
+   "verdict": "coincidence",
+   "reason": "No link from a run count to a later soft-start trip: they are different windows in different states. The wait of up to 10045 clocks is a later soft start in the stimulus's state sequence.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M36",
+   "verdict": "coincidence",
+   "reason": "As M35, one value lower.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M37",
+   "verdict": "coincidence",
+   "reason": "A soft-start count of WINDOW_SS - 2 need not be followed by a soft-start trip: trip_ss above it (legal) and a soft start that ends on SS_done gives none. The wait of up to 2110 clocks is the stimulus's pace.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M38",
+   "verdict": "coincidence",
+   "reason": "The module's ports allow S_SS to be entered straight from S_RUN (group 1 only makes the two states exclusive), and then the run count, which the RTL holds through S_SS, is carried in non-zero. The stimulus follows the supervisor's legal moves (S_SS entered only from S_OFF or S_HICCUP, whose inactive clocks clear both windows), so the run count was 0 on every S_SS clock. That is the supervisor's ordering, a cross-module fact, not a promise of fault_arbiter. With run_active low window_trip is already low (group 8), so the rule says only that window_trip never rises on the first S_RUN clock - which needs a run count carried in through S_SS at or above trip_run (or a trip_run lowered on that very clock, rare in the stimulus). Not promised.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M39",
+   "verdict": "coincidence",
+   "reason": "With ss_active low window_trip_SS is already low (group 8), so the rule says it never rises on the first S_SS clock. From idle the clear has landed (and trip_ss >= 1), but after a direct S_RUN to S_SS move the soft-start count frozen through S_RUN is still standing and can be at or above trip_ss: the module allows it, the supervisor never does it, and the stimulus follows the supervisor.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M40",
+   "verdict": "already_checked",
+   "reason": "The run count holds through S_SS: with ss_active high, run_active is low (a_active_signals_mutually_exclusive), so there is no S_RUN sample and a state is active, and a_run_count_holds keeps the count stable on the next edge. The drafted guard is $past(rst_n); the checker's out_of_reset also disarms the edge after a reset pulse between two edges, where the asynchronous reset legally clears the count - the drafted form would wrongly fail there.",
+   "existing": [
+    "a_run_count_holds",
+    "a_active_signals_mutually_exclusive"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M41",
+   "verdict": "already_checked",
+   "reason": "The soft-start count holds through S_RUN (header): with run_active high ss_active is low, so no S_SS sample, and a_ss_count_holds keeps it stable on the next edge. Guard as M40.",
+   "existing": [
+    "a_ss_count_holds",
+    "a_active_signals_mutually_exclusive"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M42",
+   "verdict": "intended",
+   "reason": "The header promises the soft-start window is not cleared on S_SS to S_RUN and holds through S_RUN for telemetry: fault_shifter_SS moves only on an S_SS sample or the clear, and in S_RUN neither happens. No checker port; its count is held by a_ss_count_holds (M41), but the register itself needs a dut_ port.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M43",
+   "verdict": "intended",
+   "reason": "As M42 for fault_shifter_RUN through S_SS: the RTL moves it only on an S_RUN sample or the clear. No checker port; the count form is M40.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M44",
+   "verdict": "coincidence",
+   "reason": "window_trip is low whenever ss_active is high (group 8 and the mutual exclusion), so a change of window_trip on an S_SS clock is window_trip falling as the FSM goes from S_RUN straight to S_SS with the run trip high. Legal at the module's ports, never done by the supervisor (which leaves S_RUN for S_HICCUP on the trip), never in the stimulus.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M45",
+   "verdict": "coincidence",
+   "reason": "As M44 the other way: window_trip_SS changes on an S_RUN clock only when the FSM goes from S_SS to S_RUN with the soft-start trip high. The supervisor leaves S_SS for S_HICCUP on that trip and the stimulus copies it, but fault_arbiter does not forbid the move.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M46",
+   "verdict": "coincidence",
+   "reason": "The last S_RUN sample lands on the edge the FSM leaves S_RUN (the sample uses the pre-edge state, as the header describes for S_SS to S_RUN). After a direct S_RUN to S_SS move that lands the run count's step on the first S_SS clock, which breaks this rule legally - the mirror of the soft-start handover. The stimulus never made the move.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M47",
+   "verdict": "coincidence",
+   "reason": "As M46 for fault_shifter_RUN; not expressible either.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M48",
+   "verdict": "already_checked",
+   "reason": "Restated without cp_sync the rule is only stronger (fewer causes) and still held: window_trip is a same-edge decode of run_active, the run count and trip_run (a_window_trip_decode); the run count moves only on the edge after an S_RUN sample, which needs pwm_sync to have risen the clock before, or after the clear, which needs run_active to have just fallen (a_run_count_holds, a_inactive_clears keep it 0 on later inactive edges). A change with no input change within one clock fails one of them; cp_sync cannot move window_trip within one clock.",
+   "existing": [
+    "a_window_trip_decode",
+    "a_run_count_holds",
+    "a_inactive_clears"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M49",
+   "verdict": "already_checked",
+   "reason": "As M48 for window_trip_SS: a_window_trip_ss_decode over ss_active, the soft-start count and trip_ss, and a_ss_count_holds and a_inactive_clears for when the count may move.",
+   "existing": [
+    "a_window_trip_ss_decode",
+    "a_ss_count_holds",
+    "a_inactive_clears"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M50",
+   "verdict": "already_checked",
+   "reason": "As M48 for the run count itself: it moves only after an S_RUN sample (pwm_sync rose the clock before) or on the clear after run_active fell; a_run_count_holds and a_inactive_clears fail any other change.",
+   "existing": [
+    "a_run_count_holds",
+    "a_inactive_clears"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M51",
+   "verdict": "already_checked",
+   "reason": "As M50 for the soft-start count.",
+   "existing": [
+    "a_ss_count_holds",
+    "a_inactive_clears"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M52",
+   "verdict": "intended",
+   "reason": "fault_shifter_SS is promised to move only on an S_SS sample (a rising pwm_sync) or the clear (both states inactive), so every change follows an input change by one clock. No checker port; needs a dut_ port. The count form is M51.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M53",
+   "verdict": "intended",
+   "reason": "As M52 for fault_shifter_RUN: it moves only on an S_RUN sample or the clear. No checker port; the count form is M50.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M54",
+   "verdict": "coincidence",
+   "reason": "cp_delay is a BLANK_CLKS-deep shift register of cp_sync, so after cp_sync's last change it keeps changing for up to BLANK_CLKS clocks. The mined 5 is the testbench build's BLANK_CLKS (the shadow build uses 3); a larger BLANK_CLKS breaks it. The promised form is within BLANK_CLKS clocks, over two signals the checker has no port for.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M55",
+   "verdict": "already_checked",
+   "reason": "After an S_RUN sample the count steps by at most one (a_run_count_step); with no sample and a state active it holds (a_run_count_holds); after an inactive edge it is 0 (a_inactive_clears). Together only hold, +1, -1 and clear to 0 are left. The one edge the three leave disarmed - the first after a reset pulse between edges - is the asynchronous reset's, and its result, 0, is the rule's own clear case.",
+   "existing": [
+    "a_run_count_step",
+    "a_run_count_holds",
+    "a_inactive_clears"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M56",
+   "verdict": "already_checked",
+   "reason": "As M55 for the soft-start count.",
+   "existing": [
+    "a_ss_count_step",
+    "a_ss_count_holds",
+    "a_inactive_clears"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M57",
+   "verdict": "coincidence",
+   "reason": "The module's ports allow S_SS to be entered straight from S_RUN (group 1 only makes the two states exclusive), and then the run count, which the RTL holds through S_SS, is carried in non-zero. The stimulus follows the supervisor's legal moves (S_SS entered only from S_OFF or S_HICCUP, whose inactive clocks clear both windows), so the run count was 0 on every S_SS clock. That is the supervisor's ordering, a cross-module fact, not a promise of fault_arbiter. The RTL's own comment says it: the run window is held, not cleared, outside S_RUN while a state is active.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M58",
+   "verdict": "coincidence",
+   "reason": "A soft-start count of WINDOW_SS - 1 or more is reached in S_SS (where the run count is 0 only by the supervisor's ordering, M57) or frozen into S_RUN (where the run window then fills freely). Neither combination with a non-zero run count was reached: the stimulus never handed a nearly full soft-start window to S_RUN.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M59",
+   "verdict": "coincidence",
+   "reason": "As M57 for fault_shifter_RUN; not expressible either.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M60",
+   "verdict": "coincidence",
+   "reason": "As M58 for fault_shifter_RUN; not expressible either.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M61",
+   "verdict": "intended",
+   "reason": "The incremental update promises the count changes only together with its window: a step is an entering bit unequal to the leaving bit, which also changes fault_shifter_RUN, and the clear empties both. So a count change with the shifter unchanged is a fault. fault_shifter_RUN has no checker port; needs a dut_ port.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M62",
+   "verdict": "intended",
+   "reason": "As M61 for the soft-start count and fault_shifter_SS; needs a dut_ port.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M63",
+   "verdict": "coincidence",
+   "reason": "With trip_run 1 and window_trip low the run count is 0 in S_RUN, so the next count is 0 or 1 there - but outside S_RUN the count is cleared (idle) or held (S_SS), and a non-zero count held through S_SS breaks it. It held because the run count was 0 on every S_SS clock: The module's ports allow S_SS to be entered straight from S_RUN (group 1 only makes the two states exclusive), and then the run count, which the RTL holds through S_SS, is carried in non-zero. The stimulus follows the supervisor's legal moves (S_SS entered only from S_OFF or S_HICCUP, whose inactive clocks clear both windows), so the run count was 0 on every S_SS clock. That is the supervisor's ordering, a cross-module fact, not a promise of fault_arbiter.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M64",
+   "verdict": "coincidence",
+   "reason": "As M63 over fault_shifter_RUN read as a number; its +1 step is meaningless for a shift register and only follows from the window holding a single faulted sample. Not expressible either.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  }
+ ],
+ "anomalies": [
+  {
+   "id": "N1",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound ties a held trip_run value to a count, which the module never does: trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. At the break E31 (shadow_r3 clock 117375): the soft-start count reaches 10 = trip_ss, window_trip_SS, S_SS left, cleared. Every step there is a legal sample or clear, and the trips follow the decode. What the module promises instead is already checked: the decode (group 3), the count bounds (group 4) and the steps (groups 5 to 7). The BLANK_CLKS spelling, where it appears, is a numeric accident of the two builds.",
+   "existing": [
+    "a_window_trip_decode",
+    "a_window_trip_ss_decode",
+    "a_run_count_bounded",
+    "a_ss_count_bounded"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N2",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound ties a held trip_run value to a count, which the module never does: trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. At the break E19 (shadow_r2 clock 48452): the soft-start count reaches 8 = trip_ss, window_trip_SS, S_SS left, cleared. Every step there is a legal sample or clear, and the trips follow the decode. What the module promises instead is already checked: the decode (group 3), the count bounds (group 4) and the steps (groups 5 to 7). The BLANK_CLKS spelling, where it appears, is a numeric accident of the two builds.",
+   "existing": [
+    "a_window_trip_decode",
+    "a_window_trip_ss_decode",
+    "a_run_count_bounded",
+    "a_ss_count_bounded"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N3",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound ties a held trip_run value to a count, which the module never does: trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. At the break E5 (testbench clock 427): the host lowers trip_run 16 -> 1 with the run window full (16); the count stays 16 for 7 clocks until the next sample. Every step there is a legal sample or clear, and the trips follow the decode. What the module promises instead is already checked: the decode (group 3), the count bounds (group 4) and the steps (groups 5 to 7). The BLANK_CLKS spelling, where it appears, is a numeric accident of the two builds.",
+   "existing": [
+    "a_window_trip_decode",
+    "a_window_trip_ss_decode",
+    "a_run_count_bounded",
+    "a_ss_count_bounded"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N4",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound ties a held trip_run value to a count, which the module never does: trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. At the break E21 (shadow_r3 clock 20276): the soft-start count reaches 10 = trip_ss, window_trip_SS, S_SS left, cleared. Every step there is a legal sample or clear, and the trips follow the decode. What the module promises instead is already checked: the decode (group 3), the count bounds (group 4) and the steps (groups 5 to 7). The BLANK_CLKS spelling, where it appears, is a numeric accident of the two builds.",
+   "existing": [
+    "a_window_trip_decode",
+    "a_window_trip_ss_decode",
+    "a_run_count_bounded",
+    "a_ss_count_bounded"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N5",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound ties a held trip_run value to a count, which the module never does: trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. At the break E15 (shadow_r2 clock 30997): the host lowers trip_run 6 -> 2 under a run count of 4, window_trip rises, S_RUN left, cleared. Every step there is a legal sample or clear, and the trips follow the decode. What the module promises instead is already checked: the decode (group 3), the count bounds (group 4) and the steps (groups 5 to 7). The BLANK_CLKS spelling, where it appears, is a numeric accident of the two builds.",
+   "existing": [
+    "a_window_trip_decode",
+    "a_window_trip_ss_decode",
+    "a_run_count_bounded",
+    "a_ss_count_bounded"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N6",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound ties a held trip_run value to a count, which the module never does: trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. At the break E27 (shadow_r3 clock 105451): the soft-start count reaches 9 = trip_ss, window_trip_SS, S_SS left, cleared. Every step there is a legal sample or clear, and the trips follow the decode. What the module promises instead is already checked: the decode (group 3), the count bounds (group 4) and the steps (groups 5 to 7). The BLANK_CLKS spelling, where it appears, is a numeric accident of the two builds.",
+   "existing": [
+    "a_window_trip_decode",
+    "a_window_trip_ss_decode",
+    "a_run_count_bounded",
+    "a_ss_count_bounded"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N7",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound ties a held trip_run value to a count, which the module never does: trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. At the break E27 (shadow_r3 clock 105451): the soft-start count reaches 9 = trip_ss, window_trip_SS, S_SS left, cleared. Every step there is a legal sample or clear, and the trips follow the decode. What the module promises instead is already checked: the decode (group 3), the count bounds (group 4) and the steps (groups 5 to 7). The BLANK_CLKS spelling, where it appears, is a numeric accident of the two builds.",
+   "existing": [
+    "a_window_trip_decode",
+    "a_window_trip_ss_decode",
+    "a_run_count_bounded",
+    "a_ss_count_bounded"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N8",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound ties a held trip_run value to a count, which the module never does: trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. At the break E29 (shadow_r3 clock 117113): the host lowers trip_run 6 -> 4 under a run count of 5, window_trip, S_RUN left, cleared. Every step there is a legal sample or clear, and the trips follow the decode. What the module promises instead is already checked: the decode (group 3), the count bounds (group 4) and the steps (groups 5 to 7). The BLANK_CLKS spelling, where it appears, is a numeric accident of the two builds.",
+   "existing": [
+    "a_window_trip_decode",
+    "a_window_trip_ss_decode",
+    "a_run_count_bounded",
+    "a_ss_count_bounded"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N9",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound ties a held trip_run value to a count, which the module never does: trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. At the break E11 (shadow clock 27803): the soft-start count reaches 10 = trip_ss, window_trip_SS rises, S_SS is left and the clear lands. Every step there is a legal sample or clear, and the trips follow the decode. What the module promises instead is already checked: the decode (group 3), the count bounds (group 4) and the steps (groups 5 to 7). The BLANK_CLKS spelling, where it appears, is a numeric accident of the two builds.",
+   "existing": [
+    "a_window_trip_decode",
+    "a_window_trip_ss_decode",
+    "a_run_count_bounded",
+    "a_ss_count_bounded"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N10",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound keeps the soft-start count low while the run window is high or tripping. The header promises the opposite freedom: the soft-start count is not cleared on S_SS to S_RUN and holds through S_RUN for telemetry, whatever the run window does. At the break E24 (shadow_r3 clock 67888): as E22, frozen soft-start count 8, run count reaches 4 = trip_run, window_trip, S_RUN left, both cleared. The soft-start count's hold through S_RUN is a_ss_count_holds, the run trip's decode a_window_trip_decode, and the clear a_inactive_clears; no weaker rule is promised.",
+   "existing": [
+    "a_ss_count_holds",
+    "a_window_trip_decode",
+    "a_inactive_clears"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N11",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound ties a held trip_run value to a count, which the module never does: trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. At the break E4 (testbench clock 401): the same fill reaches 16 = trip_run and window_trip rises on that clock, as a_window_trip_decode says - the testbench's directed full-window-at-the-largest-threshold case (c_run_trip_at_window). Every step there is a legal sample or clear, and the trips follow the decode. What the module promises instead is already checked: the decode (group 3), the count bounds (group 4) and the steps (groups 5 to 7). The BLANK_CLKS spelling, where it appears, is a numeric accident of the two builds.",
+   "existing": [
+    "a_window_trip_decode",
+    "a_window_trip_ss_decode",
+    "a_run_count_bounded",
+    "a_ss_count_bounded"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N12",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound ties a held trip_run value to a count, which the module never does: trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. At the break E4 (testbench clock 401): the same fill reaches 16 = trip_run and window_trip rises on that clock, as a_window_trip_decode says - the testbench's directed full-window-at-the-largest-threshold case (c_run_trip_at_window). Every step there is a legal sample or clear, and the trips follow the decode. What the module promises instead is already checked: the decode (group 3), the count bounds (group 4) and the steps (groups 5 to 7). The BLANK_CLKS spelling, where it appears, is a numeric accident of the two builds.",
+   "existing": [
+    "a_window_trip_decode",
+    "a_window_trip_ss_decode",
+    "a_run_count_bounded",
+    "a_ss_count_bounded"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N13",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound ties a held trip_run value to a count, which the module never does: trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. At the break E3 (testbench clock 390): the same fill, 14 -> 15. Every step there is a legal sample or clear, and the trips follow the decode. What the module promises instead is already checked: the decode (group 3), the count bounds (group 4) and the steps (groups 5 to 7). The BLANK_CLKS spelling, where it appears, is a numeric accident of the two builds.",
+   "existing": [
+    "a_window_trip_decode",
+    "a_window_trip_ss_decode",
+    "a_run_count_bounded",
+    "a_ss_count_bounded"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N14",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound ties a held trip_run value to a count, which the module never does: trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. At the break E2 (testbench clock 379): a sustained fault in S_RUN with trip_run at WINDOW_RUN 16; the S_RUN sample steps the count 13 -> 14. Every step there is a legal sample or clear, and the trips follow the decode. What the module promises instead is already checked: the decode (group 3), the count bounds (group 4) and the steps (groups 5 to 7). The BLANK_CLKS spelling, where it appears, is a numeric accident of the two builds.",
+   "existing": [
+    "a_window_trip_decode",
+    "a_window_trip_ss_decode",
+    "a_run_count_bounded",
+    "a_ss_count_bounded"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N15",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound ties a held trip_run value to a count, which the module never does: trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. At the break E6 (testbench clock 1360): a sustained fault in S_SS with trip_ss at WINDOW_SS 32; the count steps 31 -> 32 and window_trip_SS rises (a_window_trip_ss_decode); trip_run is 16 only because the testbench left it there. Every step there is a legal sample or clear, and the trips follow the decode. What the module promises instead is already checked: the decode (group 3), the count bounds (group 4) and the steps (groups 5 to 7). The BLANK_CLKS spelling, where it appears, is a numeric accident of the two builds.",
+   "existing": [
+    "a_window_trip_decode",
+    "a_window_trip_ss_decode",
+    "a_run_count_bounded",
+    "a_ss_count_bounded"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N16",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound keeps the soft-start count low while the run window is high or tripping. The header promises the opposite freedom: the soft-start count is not cleared on S_SS to S_RUN and holds through S_RUN for telemetry, whatever the run window does. At the break E24 (shadow_r3 clock 67888): as E22, frozen soft-start count 8, run count reaches 4 = trip_run, window_trip, S_RUN left, both cleared. The soft-start count's hold through S_RUN is a_ss_count_holds, the run trip's decode a_window_trip_decode, and the clear a_inactive_clears; no weaker rule is promised.",
+   "existing": [
+    "a_ss_count_holds",
+    "a_window_trip_decode",
+    "a_inactive_clears"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N17",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound ties a held trip_run value to a count, which the module never does: trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. At the break E6 (testbench clock 1360): a sustained fault in S_SS with trip_ss at WINDOW_SS 32; the count steps 31 -> 32 and window_trip_SS rises (a_window_trip_ss_decode); trip_run is 16 only because the testbench left it there; E31 (shadow_r3 clock 117375): the soft-start count reaches 10 = trip_ss, window_trip_SS, S_SS left, cleared. Every step there is a legal sample or clear, and the trips follow the decode. What the module promises instead is already checked: the decode (group 3), the count bounds (group 4) and the steps (groups 5 to 7). The BLANK_CLKS spelling, where it appears, is a numeric accident of the two builds.",
+   "existing": [
+    "a_window_trip_decode",
+    "a_window_trip_ss_decode",
+    "a_run_count_bounded",
+    "a_ss_count_bounded"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N18",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound ties a held trip_run value to a count, which the module never does: trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. At the break E28 (shadow_r3 clock 109322): the soft-start count reaches 9 = trip_ss, window_trip_SS, S_SS left, cleared; E30 (shadow_r3 clock 117361): an S_SS sample steps the soft-start count 8 -> 9. Every step there is a legal sample or clear, and the trips follow the decode. What the module promises instead is already checked: the decode (group 3), the count bounds (group 4) and the steps (groups 5 to 7). The BLANK_CLKS spelling, where it appears, is a numeric accident of the two builds.",
+   "existing": [
+    "a_window_trip_decode",
+    "a_window_trip_ss_decode",
+    "a_run_count_bounded",
+    "a_ss_count_bounded"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N19",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound ties a held trip_run value to a count, which the module never does: trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. At the break E5 (testbench clock 427): the host lowers trip_run 16 -> 1 with the run window full (16); the count stays 16 for 7 clocks until the next sample; E26 (shadow_r3 clock 97181): the host lowers trip_run 6 -> 1 under a run count of 5, window_trip, S_RUN left, cleared. Every step there is a legal sample or clear, and the trips follow the decode. What the module promises instead is already checked: the decode (group 3), the count bounds (group 4) and the steps (groups 5 to 7). The BLANK_CLKS spelling, where it appears, is a numeric accident of the two builds.",
+   "existing": [
+    "a_window_trip_decode",
+    "a_window_trip_ss_decode",
+    "a_run_count_bounded",
+    "a_ss_count_bounded"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N20",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound ties a held trip_run value to a count, which the module never does: trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. At the break E20 (shadow_r3 clock 20263): an S_SS sample steps the soft-start count 8 -> 9; E32 (shadow_r3 clock 124045): the soft-start count reaches 9 = trip_ss, window_trip_SS, S_SS left, cleared. Every step there is a legal sample or clear, and the trips follow the decode. What the module promises instead is already checked: the decode (group 3), the count bounds (group 4) and the steps (groups 5 to 7). The BLANK_CLKS spelling, where it appears, is a numeric accident of the two builds.",
+   "existing": [
+    "a_window_trip_decode",
+    "a_window_trip_ss_decode",
+    "a_run_count_bounded",
+    "a_ss_count_bounded"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N21",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound ties a held trip_run value to a count, which the module never does: trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. At the break E14 (shadow_r2 clock 29134): the soft-start count reaches 10 = trip_ss, window_trip_SS, S_SS left, cleared; E18 (shadow_r2 clock 33978): the soft-start count reaches 10 = trip_ss, window_trip_SS, S_SS left, cleared. Every step there is a legal sample or clear, and the trips follow the decode. What the module promises instead is already checked: the decode (group 3), the count bounds (group 4) and the steps (groups 5 to 7). The BLANK_CLKS spelling, where it appears, is a numeric accident of the two builds.",
+   "existing": [
+    "a_window_trip_decode",
+    "a_window_trip_ss_decode",
+    "a_run_count_bounded",
+    "a_ss_count_bounded"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N22",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound ties a held trip_run value to a count, which the module never does: trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. At the break E13 (shadow_r2 clock 29123): an S_SS sample steps the soft-start count 8 -> 9; E16 (shadow_r2 clock 33957): an S_SS sample steps the soft-start count 8 -> 9. Every step there is a legal sample or clear, and the trips follow the decode. What the module promises instead is already checked: the decode (group 3), the count bounds (group 4) and the steps (groups 5 to 7). The BLANK_CLKS spelling, where it appears, is a numeric accident of the two builds.",
+   "existing": [
+    "a_window_trip_decode",
+    "a_window_trip_ss_decode",
+    "a_run_count_bounded",
+    "a_ss_count_bounded"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N23",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound ties a held trip_run value to a count, which the module never does: trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. At the break E12 (shadow_r2 clock 23860): the host lowers trip_run 5 -> 3 under a run count of 4 to 5, window_trip rises at once, S_RUN is left one clock later and the clear lands; E23 (shadow_r3 clock 60374): the host lowers trip_run 6 -> 3 under a run count of 5, window_trip rises, S_RUN left, cleared. Every step there is a legal sample or clear, and the trips follow the decode. What the module promises instead is already checked: the decode (group 3), the count bounds (group 4) and the steps (groups 5 to 7). The BLANK_CLKS spelling, where it appears, is a numeric accident of the two builds.",
+   "existing": [
+    "a_window_trip_decode",
+    "a_window_trip_ss_decode",
+    "a_run_count_bounded",
+    "a_ss_count_bounded"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N24",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound ties a held trip_run value to a count, which the module never does: trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. At the break E12 (shadow_r2 clock 23860): the host lowers trip_run 5 -> 3 under a run count of 4 to 5, window_trip rises at once, S_RUN is left one clock later and the clear lands; E23 (shadow_r3 clock 60374): the host lowers trip_run 6 -> 3 under a run count of 5, window_trip rises, S_RUN left, cleared. Every step there is a legal sample or clear, and the trips follow the decode. What the module promises instead is already checked: the decode (group 3), the count bounds (group 4) and the steps (groups 5 to 7). The BLANK_CLKS spelling, where it appears, is a numeric accident of the two builds.",
+   "existing": [
+    "a_window_trip_decode",
+    "a_window_trip_ss_decode",
+    "a_run_count_bounded",
+    "a_ss_count_bounded"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N25",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound keeps the soft-start count low while the run window is high or tripping. The header promises the opposite freedom: the soft-start count is not cleared on S_SS to S_RUN and holds through S_RUN for telemetry, whatever the run window does. At the break E22 (shadow_r3 clock 46930): in S_RUN with the soft-start count frozen at 8 (carried from S_SS and held, as the header promises), the run count reaches 3 = trip_run, window_trip rises, S_RUN is left and both counts clear; E24 (shadow_r3 clock 67888): as E22, frozen soft-start count 8, run count reaches 4 = trip_run, window_trip, S_RUN left, both cleared. The soft-start count's hold through S_RUN is a_ss_count_holds, the run trip's decode a_window_trip_decode, and the clear a_inactive_clears; no weaker rule is promised.",
+   "existing": [
+    "a_ss_count_holds",
+    "a_window_trip_decode",
+    "a_inactive_clears"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N26",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound keeps the soft-start count low while the run window is high or tripping. The header promises the opposite freedom: the soft-start count is not cleared on S_SS to S_RUN and holds through S_RUN for telemetry, whatever the run window does. At the break E22 (shadow_r3 clock 46930): in S_RUN with the soft-start count frozen at 8 (carried from S_SS and held, as the header promises), the run count reaches 3 = trip_run, window_trip rises, S_RUN is left and both counts clear; E24 (shadow_r3 clock 67888): as E22, frozen soft-start count 8, run count reaches 4 = trip_run, window_trip, S_RUN left, both cleared. The soft-start count's hold through S_RUN is a_ss_count_holds, the run trip's decode a_window_trip_decode, and the clear a_inactive_clears; no weaker rule is promised.",
+   "existing": [
+    "a_ss_count_holds",
+    "a_window_trip_decode",
+    "a_inactive_clears"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N27",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound ties a held trip_run value to a count, which the module never does: trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. At the break E9 (shadow clock 10678): an S_SS sample takes the soft-start count 8 -> 9 = trip_ss, window_trip_SS rises, the stimulus leaves S_SS on the next clock and the clear lands one clock later; E10 (shadow clock 27795): an S_SS sample steps the soft-start count 8 -> 9 below trip_ss 10; E25 (shadow_r3 clock 73539): the soft-start count reaches 9 = trip_ss, window_trip_SS, S_SS left, cleared. Every step there is a legal sample or clear, and the trips follow the decode. What the module promises instead is already checked: the decode (group 3), the count bounds (group 4) and the steps (groups 5 to 7). The BLANK_CLKS spelling, where it appears, is a numeric accident of the two builds.",
+   "existing": [
+    "a_window_trip_decode",
+    "a_window_trip_ss_decode",
+    "a_run_count_bounded",
+    "a_ss_count_bounded"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N28",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound ties a held trip_run value to a count, which the module never does: trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. At the break E31 (shadow_r3 clock 117375): the soft-start count reaches 10 = trip_ss, window_trip_SS, S_SS left, cleared. Every step there is a legal sample or clear, and the trips follow the decode. What the module promises instead is already checked: the decode (group 3), the count bounds (group 4) and the steps (groups 5 to 7). The BLANK_CLKS spelling, where it appears, is a numeric accident of the two builds.",
+   "existing": [
+    "a_window_trip_decode",
+    "a_window_trip_ss_decode",
+    "a_run_count_bounded",
+    "a_ss_count_bounded"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N29",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound ties a held trip_run value to a count, which the module never does: trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. At the break E19 (shadow_r2 clock 48452): the soft-start count reaches 8 = trip_ss, window_trip_SS, S_SS left, cleared. Every step there is a legal sample or clear, and the trips follow the decode. What the module promises instead is already checked: the decode (group 3), the count bounds (group 4) and the steps (groups 5 to 7). The BLANK_CLKS spelling, where it appears, is a numeric accident of the two builds.",
+   "existing": [
+    "a_window_trip_decode",
+    "a_window_trip_ss_decode",
+    "a_run_count_bounded",
+    "a_ss_count_bounded"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N30",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound ties a held trip_run value to a count, which the module never does: trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. At the break E5 (testbench clock 427): the host lowers trip_run 16 -> 1 with the run window full (16); the count stays 16 for 7 clocks until the next sample. Every step there is a legal sample or clear, and the trips follow the decode. What the module promises instead is already checked: the decode (group 3), the count bounds (group 4) and the steps (groups 5 to 7). The BLANK_CLKS spelling, where it appears, is a numeric accident of the two builds.",
+   "existing": [
+    "a_window_trip_decode",
+    "a_window_trip_ss_decode",
+    "a_run_count_bounded",
+    "a_ss_count_bounded"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N31",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound ties a held trip_run value to a count, which the module never does: trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. At the break E21 (shadow_r3 clock 20276): the soft-start count reaches 10 = trip_ss, window_trip_SS, S_SS left, cleared. Every step there is a legal sample or clear, and the trips follow the decode. What the module promises instead is already checked: the decode (group 3), the count bounds (group 4) and the steps (groups 5 to 7). The BLANK_CLKS spelling, where it appears, is a numeric accident of the two builds.",
+   "existing": [
+    "a_window_trip_decode",
+    "a_window_trip_ss_decode",
+    "a_run_count_bounded",
+    "a_ss_count_bounded"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N32",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound ties a held trip_run value to a count, which the module never does: trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. At the break E15 (shadow_r2 clock 30997): the host lowers trip_run 6 -> 2 under a run count of 4, window_trip rises, S_RUN left, cleared. Every step there is a legal sample or clear, and the trips follow the decode. What the module promises instead is already checked: the decode (group 3), the count bounds (group 4) and the steps (groups 5 to 7). The BLANK_CLKS spelling, where it appears, is a numeric accident of the two builds.",
+   "existing": [
+    "a_window_trip_decode",
+    "a_window_trip_ss_decode",
+    "a_run_count_bounded",
+    "a_ss_count_bounded"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N33",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound ties a held trip_run value to a count, which the module never does: trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. At the break E27 (shadow_r3 clock 105451): the soft-start count reaches 9 = trip_ss, window_trip_SS, S_SS left, cleared. Every step there is a legal sample or clear, and the trips follow the decode. What the module promises instead is already checked: the decode (group 3), the count bounds (group 4) and the steps (groups 5 to 7). The BLANK_CLKS spelling, where it appears, is a numeric accident of the two builds.",
+   "existing": [
+    "a_window_trip_decode",
+    "a_window_trip_ss_decode",
+    "a_run_count_bounded",
+    "a_ss_count_bounded"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N34",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound ties a held trip_run value to a count, which the module never does: trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. At the break E27 (shadow_r3 clock 105451): the soft-start count reaches 9 = trip_ss, window_trip_SS, S_SS left, cleared. Every step there is a legal sample or clear, and the trips follow the decode. What the module promises instead is already checked: the decode (group 3), the count bounds (group 4) and the steps (groups 5 to 7). The BLANK_CLKS spelling, where it appears, is a numeric accident of the two builds.",
+   "existing": [
+    "a_window_trip_decode",
+    "a_window_trip_ss_decode",
+    "a_run_count_bounded",
+    "a_ss_count_bounded"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N35",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound ties a held trip_run value to a count, which the module never does: trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. At the break E29 (shadow_r3 clock 117113): the host lowers trip_run 6 -> 4 under a run count of 5, window_trip, S_RUN left, cleared. Every step there is a legal sample or clear, and the trips follow the decode. What the module promises instead is already checked: the decode (group 3), the count bounds (group 4) and the steps (groups 5 to 7). The BLANK_CLKS spelling, where it appears, is a numeric accident of the two builds.",
+   "existing": [
+    "a_window_trip_decode",
+    "a_window_trip_ss_decode",
+    "a_run_count_bounded",
+    "a_ss_count_bounded"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N36",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound ties a held trip_run value to a count, which the module never does: trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. At the break E11 (shadow clock 27803): the soft-start count reaches 10 = trip_ss, window_trip_SS rises, S_SS is left and the clear lands. Every step there is a legal sample or clear, and the trips follow the decode. What the module promises instead is already checked: the decode (group 3), the count bounds (group 4) and the steps (groups 5 to 7). The BLANK_CLKS spelling, where it appears, is a numeric accident of the two builds.",
+   "existing": [
+    "a_window_trip_decode",
+    "a_window_trip_ss_decode",
+    "a_run_count_bounded",
+    "a_ss_count_bounded"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N37",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound keeps the soft-start count low while the run window is high or tripping. The header promises the opposite freedom: the soft-start count is not cleared on S_SS to S_RUN and holds through S_RUN for telemetry, whatever the run window does. At the break E24 (shadow_r3 clock 67888): as E22, frozen soft-start count 8, run count reaches 4 = trip_run, window_trip, S_RUN left, both cleared. The soft-start count's hold through S_RUN is a_ss_count_holds, the run trip's decode a_window_trip_decode, and the clear a_inactive_clears; no weaker rule is promised.",
+   "existing": [
+    "a_ss_count_holds",
+    "a_window_trip_decode",
+    "a_inactive_clears"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N38",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound ties a held trip_run value to a count, which the module never does: trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. At the break E4 (testbench clock 401): the same fill reaches 16 = trip_run and window_trip rises on that clock, as a_window_trip_decode says - the testbench's directed full-window-at-the-largest-threshold case (c_run_trip_at_window). Every step there is a legal sample or clear, and the trips follow the decode. What the module promises instead is already checked: the decode (group 3), the count bounds (group 4) and the steps (groups 5 to 7). The BLANK_CLKS spelling, where it appears, is a numeric accident of the two builds.",
+   "existing": [
+    "a_window_trip_decode",
+    "a_window_trip_ss_decode",
+    "a_run_count_bounded",
+    "a_ss_count_bounded"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N39",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound ties a held trip_run value to a count, which the module never does: trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. At the break E4 (testbench clock 401): the same fill reaches 16 = trip_run and window_trip rises on that clock, as a_window_trip_decode says - the testbench's directed full-window-at-the-largest-threshold case (c_run_trip_at_window). Every step there is a legal sample or clear, and the trips follow the decode. What the module promises instead is already checked: the decode (group 3), the count bounds (group 4) and the steps (groups 5 to 7). The BLANK_CLKS spelling, where it appears, is a numeric accident of the two builds.",
+   "existing": [
+    "a_window_trip_decode",
+    "a_window_trip_ss_decode",
+    "a_run_count_bounded",
+    "a_ss_count_bounded"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N40",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound ties a held trip_run value to a count, which the module never does: trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. At the break E3 (testbench clock 390): the same fill, 14 -> 15. Every step there is a legal sample or clear, and the trips follow the decode. What the module promises instead is already checked: the decode (group 3), the count bounds (group 4) and the steps (groups 5 to 7). The BLANK_CLKS spelling, where it appears, is a numeric accident of the two builds.",
+   "existing": [
+    "a_window_trip_decode",
+    "a_window_trip_ss_decode",
+    "a_run_count_bounded",
+    "a_ss_count_bounded"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N41",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound ties a held trip_run value to a count, which the module never does: trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. At the break E2 (testbench clock 379): a sustained fault in S_RUN with trip_run at WINDOW_RUN 16; the S_RUN sample steps the count 13 -> 14. Every step there is a legal sample or clear, and the trips follow the decode. What the module promises instead is already checked: the decode (group 3), the count bounds (group 4) and the steps (groups 5 to 7). The BLANK_CLKS spelling, where it appears, is a numeric accident of the two builds.",
+   "existing": [
+    "a_window_trip_decode",
+    "a_window_trip_ss_decode",
+    "a_run_count_bounded",
+    "a_ss_count_bounded"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N42",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound ties a held trip_run value to a count, which the module never does: trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. At the break E6 (testbench clock 1360): a sustained fault in S_SS with trip_ss at WINDOW_SS 32; the count steps 31 -> 32 and window_trip_SS rises (a_window_trip_ss_decode); trip_run is 16 only because the testbench left it there. Every step there is a legal sample or clear, and the trips follow the decode. What the module promises instead is already checked: the decode (group 3), the count bounds (group 4) and the steps (groups 5 to 7). The BLANK_CLKS spelling, where it appears, is a numeric accident of the two builds.",
+   "existing": [
+    "a_window_trip_decode",
+    "a_window_trip_ss_decode",
+    "a_run_count_bounded",
+    "a_ss_count_bounded"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N43",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound keeps the soft-start count low while the run window is high or tripping. The header promises the opposite freedom: the soft-start count is not cleared on S_SS to S_RUN and holds through S_RUN for telemetry, whatever the run window does. At the break E24 (shadow_r3 clock 67888): as E22, frozen soft-start count 8, run count reaches 4 = trip_run, window_trip, S_RUN left, both cleared. The soft-start count's hold through S_RUN is a_ss_count_holds, the run trip's decode a_window_trip_decode, and the clear a_inactive_clears; no weaker rule is promised.",
+   "existing": [
+    "a_ss_count_holds",
+    "a_window_trip_decode",
+    "a_inactive_clears"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N44",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound ties a held trip_run value to a count, which the module never does: trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. At the break E6 (testbench clock 1360): a sustained fault in S_SS with trip_ss at WINDOW_SS 32; the count steps 31 -> 32 and window_trip_SS rises (a_window_trip_ss_decode); trip_run is 16 only because the testbench left it there; E31 (shadow_r3 clock 117375): the soft-start count reaches 10 = trip_ss, window_trip_SS, S_SS left, cleared. Every step there is a legal sample or clear, and the trips follow the decode. What the module promises instead is already checked: the decode (group 3), the count bounds (group 4) and the steps (groups 5 to 7). The BLANK_CLKS spelling, where it appears, is a numeric accident of the two builds.",
+   "existing": [
+    "a_window_trip_decode",
+    "a_window_trip_ss_decode",
+    "a_run_count_bounded",
+    "a_ss_count_bounded"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N45",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound ties a held trip_run value to a count, which the module never does: trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. At the break E28 (shadow_r3 clock 109322): the soft-start count reaches 9 = trip_ss, window_trip_SS, S_SS left, cleared; E30 (shadow_r3 clock 117361): an S_SS sample steps the soft-start count 8 -> 9. Every step there is a legal sample or clear, and the trips follow the decode. What the module promises instead is already checked: the decode (group 3), the count bounds (group 4) and the steps (groups 5 to 7). The BLANK_CLKS spelling, where it appears, is a numeric accident of the two builds.",
+   "existing": [
+    "a_window_trip_decode",
+    "a_window_trip_ss_decode",
+    "a_run_count_bounded",
+    "a_ss_count_bounded"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N46",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound ties a held trip_run value to a count, which the module never does: trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. At the break E5 (testbench clock 427): the host lowers trip_run 16 -> 1 with the run window full (16); the count stays 16 for 7 clocks until the next sample; E26 (shadow_r3 clock 97181): the host lowers trip_run 6 -> 1 under a run count of 5, window_trip, S_RUN left, cleared. Every step there is a legal sample or clear, and the trips follow the decode. What the module promises instead is already checked: the decode (group 3), the count bounds (group 4) and the steps (groups 5 to 7). The BLANK_CLKS spelling, where it appears, is a numeric accident of the two builds.",
+   "existing": [
+    "a_window_trip_decode",
+    "a_window_trip_ss_decode",
+    "a_run_count_bounded",
+    "a_ss_count_bounded"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N47",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound ties a held trip_run value to a count, which the module never does: trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. At the break E20 (shadow_r3 clock 20263): an S_SS sample steps the soft-start count 8 -> 9; E32 (shadow_r3 clock 124045): the soft-start count reaches 9 = trip_ss, window_trip_SS, S_SS left, cleared. Every step there is a legal sample or clear, and the trips follow the decode. What the module promises instead is already checked: the decode (group 3), the count bounds (group 4) and the steps (groups 5 to 7). The BLANK_CLKS spelling, where it appears, is a numeric accident of the two builds.",
+   "existing": [
+    "a_window_trip_decode",
+    "a_window_trip_ss_decode",
+    "a_run_count_bounded",
+    "a_ss_count_bounded"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N48",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound ties a held trip_run value to a count, which the module never does: trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. At the break E14 (shadow_r2 clock 29134): the soft-start count reaches 10 = trip_ss, window_trip_SS, S_SS left, cleared; E18 (shadow_r2 clock 33978): the soft-start count reaches 10 = trip_ss, window_trip_SS, S_SS left, cleared. Every step there is a legal sample or clear, and the trips follow the decode. What the module promises instead is already checked: the decode (group 3), the count bounds (group 4) and the steps (groups 5 to 7). The BLANK_CLKS spelling, where it appears, is a numeric accident of the two builds.",
+   "existing": [
+    "a_window_trip_decode",
+    "a_window_trip_ss_decode",
+    "a_run_count_bounded",
+    "a_ss_count_bounded"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N49",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound ties a held trip_run value to a count, which the module never does: trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. At the break E13 (shadow_r2 clock 29123): an S_SS sample steps the soft-start count 8 -> 9; E16 (shadow_r2 clock 33957): an S_SS sample steps the soft-start count 8 -> 9. Every step there is a legal sample or clear, and the trips follow the decode. What the module promises instead is already checked: the decode (group 3), the count bounds (group 4) and the steps (groups 5 to 7). The BLANK_CLKS spelling, where it appears, is a numeric accident of the two builds.",
+   "existing": [
+    "a_window_trip_decode",
+    "a_window_trip_ss_decode",
+    "a_run_count_bounded",
+    "a_ss_count_bounded"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N50",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound ties a held trip_run value to a count, which the module never does: trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. At the break E12 (shadow_r2 clock 23860): the host lowers trip_run 5 -> 3 under a run count of 4 to 5, window_trip rises at once, S_RUN is left one clock later and the clear lands; E23 (shadow_r3 clock 60374): the host lowers trip_run 6 -> 3 under a run count of 5, window_trip rises, S_RUN left, cleared. Every step there is a legal sample or clear, and the trips follow the decode. What the module promises instead is already checked: the decode (group 3), the count bounds (group 4) and the steps (groups 5 to 7). The BLANK_CLKS spelling, where it appears, is a numeric accident of the two builds.",
+   "existing": [
+    "a_window_trip_decode",
+    "a_window_trip_ss_decode",
+    "a_run_count_bounded",
+    "a_ss_count_bounded"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N51",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound ties a held trip_run value to a count, which the module never does: trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. At the break E12 (shadow_r2 clock 23860): the host lowers trip_run 5 -> 3 under a run count of 4 to 5, window_trip rises at once, S_RUN is left one clock later and the clear lands; E23 (shadow_r3 clock 60374): the host lowers trip_run 6 -> 3 under a run count of 5, window_trip rises, S_RUN left, cleared. Every step there is a legal sample or clear, and the trips follow the decode. What the module promises instead is already checked: the decode (group 3), the count bounds (group 4) and the steps (groups 5 to 7). The BLANK_CLKS spelling, where it appears, is a numeric accident of the two builds.",
+   "existing": [
+    "a_window_trip_decode",
+    "a_window_trip_ss_decode",
+    "a_run_count_bounded",
+    "a_ss_count_bounded"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N52",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound keeps the soft-start count low while the run window is high or tripping. The header promises the opposite freedom: the soft-start count is not cleared on S_SS to S_RUN and holds through S_RUN for telemetry, whatever the run window does. At the break E22 (shadow_r3 clock 46930): in S_RUN with the soft-start count frozen at 8 (carried from S_SS and held, as the header promises), the run count reaches 3 = trip_run, window_trip rises, S_RUN is left and both counts clear; E24 (shadow_r3 clock 67888): as E22, frozen soft-start count 8, run count reaches 4 = trip_run, window_trip, S_RUN left, both cleared. The soft-start count's hold through S_RUN is a_ss_count_holds, the run trip's decode a_window_trip_decode, and the clear a_inactive_clears; no weaker rule is promised.",
+   "existing": [
+    "a_ss_count_holds",
+    "a_window_trip_decode",
+    "a_inactive_clears"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N53",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound keeps the soft-start count low while the run window is high or tripping. The header promises the opposite freedom: the soft-start count is not cleared on S_SS to S_RUN and holds through S_RUN for telemetry, whatever the run window does. At the break E22 (shadow_r3 clock 46930): in S_RUN with the soft-start count frozen at 8 (carried from S_SS and held, as the header promises), the run count reaches 3 = trip_run, window_trip rises, S_RUN is left and both counts clear; E24 (shadow_r3 clock 67888): as E22, frozen soft-start count 8, run count reaches 4 = trip_run, window_trip, S_RUN left, both cleared. The soft-start count's hold through S_RUN is a_ss_count_holds, the run trip's decode a_window_trip_decode, and the clear a_inactive_clears; no weaker rule is promised.",
+   "existing": [
+    "a_ss_count_holds",
+    "a_window_trip_decode",
+    "a_inactive_clears"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N54",
+   "verdict": "legal_corner_case",
+   "reason": "The mined bound ties a held trip_run value to a count, which the module never does: trip_run is a host threshold that nothing in fault_arbiter ties to either count: the counts are the faulted samples in each window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus leaves a state on its trip, as the supervisor does, so a count rarely climbed far under any one held threshold value. At the break E9 (shadow clock 10678): an S_SS sample takes the soft-start count 8 -> 9 = trip_ss, window_trip_SS rises, the stimulus leaves S_SS on the next clock and the clear lands one clock later; E10 (shadow clock 27795): an S_SS sample steps the soft-start count 8 -> 9 below trip_ss 10; E25 (shadow_r3 clock 73539): the soft-start count reaches 9 = trip_ss, window_trip_SS, S_SS left, cleared. Every step there is a legal sample or clear, and the trips follow the decode. What the module promises instead is already checked: the decode (group 3), the count bounds (group 4) and the steps (groups 5 to 7). The BLANK_CLKS spelling, where it appears, is a numeric accident of the two builds.",
+   "existing": [
+    "a_window_trip_decode",
+    "a_window_trip_ss_decode",
+    "a_run_count_bounded",
+    "a_ss_count_bounded"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N55",
+   "verdict": "legal_corner_case",
+   "reason": "The bounded response is the stimulus's PWM pace, not a promise: pwm_sync is an input and nothing in fault_arbiter waits on it. At the break E17 (shadow_r2 clock 33967): pwm_sync is low for 10 clocks while the soft-start count sits at 9 - the profile's PWM (8 to 24 clocks a period, 20 to 80% high) makes low phases of up to about 19 clocks. Nothing is checked or needed here.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N56",
+   "verdict": "legal_corner_case",
+   "reason": "The bounded response is the stimulus's PWM pace, not a promise: pwm_sync is an input and nothing in fault_arbiter waits on it. At the break E1 (testbench clock 11): trip_run 16 is held only while the testbench sets up, and pwm_sync stays low for 12 clocks after it (the testbench's idle lead-in before the first cycle) - the stimulus's pace; E7 (testbench clock 2077): run_active drops for two clocks (a clear between two testbench groups) and pwm_sync is low for 10 clocks - the testbench's pace; E8 (testbench clock 2115): as E7 with ss_active. Nothing is checked or needed here.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  }
+ ],
+ "note": "No new property: every promised rule over the checker's ports is already held by groups 3 to 10, and the promised rules over internal registers (the count-equals-popcount relation behind M1/M2, the shifters' stability and co-movement M42, M43, M52, M53, M61, M62, and pwm_rise M4) need dut_ ports for fault_shifter_RUN, fault_shifter_SS and pwm_rise. Most coincidences share one root: the stimulus now follows the supervisor's legal moves, so S_SS is never entered straight from S_RUN and the run count is 0 on every S_SS clock (M5, M19, M21, M22, M38, M39, M44, M46, M57, M63); fault_arbiter's ports allow that move and the RTL would carry the held run count (and the frozen soft-start count, M19/M39) into the new state, so these are system-level facts, not this module's promises - a profile variant with a direct S_RUN to S_SS move would exercise the hold-through-the-other-state paths both ways. The rest are trip_run values beside count bounds (M7 to M14, M23 to M30): trip_run has no bearing on the counts, and the states end on their trips as the supervisor does. The miner spelled one of these constants BLANK_CLKS (M7, M8, M23, M24, N6, N23, N33, N50) because the held value, 5 in the testbench build and 3 in the shadow build, matched BLANK_CLKS in each - a parameter name with no relation to trip_run, which also made them not expressible. All 56 anomalies are legal: a count reaching its threshold and the state ending on the trip, a host threshold lowered under a filled window, the frozen soft-start count beside a run trip, or the PWM's pace. Never reached: a nearly full soft-start window handed to S_RUN (M6, M15 to M18, M20, M58), both trips' handover cases (M44, M45), and the largest counts and thresholds only in the testbench (quality.md)."
+}
