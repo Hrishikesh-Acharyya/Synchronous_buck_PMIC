@@ -1,0 +1,311 @@
+{
+ "candidates": [
+  {
+   "id": "M1",
+   "verdict": "coincidence",
+   "reason": "24 is OVP plus LATCH (bits 4 and 3). Any OR of the five bits is a legal record (OVP with OTP, LATCH with UVLO and OC, ...): the shadow never ran with latch_assert high (the supervisor holds S_OFF once it is), so its records stop at 20 or below, and the testbench never combined OVP and LATCH with a third cause in one record. Records 25 to 31 are reachable.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M2",
+   "verdict": "coincidence",
+   "reason": "Inputs alone: window_trip_SS comes only in S_SS because fault_arbiter gates it there; the shadow copies that and the testbench follows it. For fault_cause a trip outside S_SS or S_RUN is legal input and is simply not captured (group 4).",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M3",
+   "verdict": "coincidence",
+   "reason": "episode_start on the clock after the cause needs an empty record with a cause live: while running with no read the cause sets its bit on the first edge (group 3), so the record is not empty after it. The rule breaks legally when a read lands on the cause's clock while the cause stays live and the converter keeps running (the header's 'a fault still live after a read re-sets its own bit on the next clock'), or when the converter starts with the cause already live; the shadow stops the converter on every cause as the supervisor does and the testbench did that read only with otp (N5, E1). Not a promise of fault_cause.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M4",
+   "verdict": "coincidence",
+   "reason": "episode_start on the clock after the cause needs an empty record with a cause live: while running with no read the cause sets its bit on the first edge (group 3), so the record is not empty after it. The rule breaks legally when a read lands on the cause's clock while the cause stays live and the converter keeps running (the header's 'a fault still live after a read re-sets its own bit on the next clock'), or when the converter starts with the cause already live; the shadow stops the converter on every cause as the supervisor does and the testbench did that read only with otp (N5, E1). Not a promise of fault_cause.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M5",
+   "verdict": "coincidence",
+   "reason": "episode_start on the clock after the cause needs an empty record with a cause live: while running with no read the cause sets its bit on the first edge (group 3), so the record is not empty after it. The rule breaks legally when a read lands on the cause's clock while the cause stays live and the converter keeps running (the header's 'a fault still live after a read re-sets its own bit on the next clock'), or when the converter starts with the cause already live; the shadow stops the converter on every cause as the supervisor does and the testbench did that read only with otp (N5, E1). Not a promise of fault_cause.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M6",
+   "verdict": "coincidence",
+   "reason": "episode_start on the clock after the cause needs an empty record with a cause live: while running with no read the cause sets its bit on the first edge (group 3), so the record is not empty after it. The rule breaks legally when a read lands on the cause's clock while the cause stays live and the converter keeps running (the header's 'a fault still live after a read re-sets its own bit on the next clock'), or when the converter starts with the cause already live; the shadow stops the converter on every cause as the supervisor does and the testbench did that read only with otp (N5, E1). Not a promise of fault_cause.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M7",
+   "verdict": "coincidence",
+   "reason": "episode_start on the clock after the cause needs an empty record with a cause live: while running with no read the cause sets its bit on the first edge (group 3), so the record is not empty after it. The rule breaks legally when a read lands on the cause's clock while the cause stays live and the converter keeps running (the header's 'a fault still live after a read re-sets its own bit on the next clock'), or when the converter starts with the cause already live; the shadow stops the converter on every cause as the supervisor does and the testbench did that read only with otp (N5, E1). Not a promise of fault_cause.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M8",
+   "verdict": "coincidence",
+   "reason": "Inputs alone, and thin (29 met, 148 still open at a reset or a trace's end): an OVP reading followed by the converter running within 8 clocks is the stimulus's state pattern, not a promise; fault_cause only gates capture on running.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M9",
+   "verdict": "coincidence",
+   "reason": "Not expressible (a 418-clock wait). A trip in S_SS starts an episode only if the record is empty; that one always came within the run is the stimulus's pace of host reads. With no read the record stays non-empty and no episode starts, which is legal (two episodes merge, header LIMITATION).",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M10",
+   "verdict": "coincidence",
+   "reason": "Inputs alone: once latch_assert is high the supervisor holds S_OFF until a reset. That is the supervisor's promise, copied by the shadow; for fault_cause, running with latch_assert high is legal input, and the testbench drives it on purpose (the checker header's system-level note).",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M11",
+   "verdict": "already_checked",
+   "reason": "fault_time changes only on the edge after a read (to 0; the read pulse is an input change one clock back) or after an episode start (group 6). An episode start needs an empty record with a cause live while running and no read; the record was empty the clock before either because a read had just cleared it (read_done changed), or because it was already empty, and then by groups 3 and 4 the cause or running was not there the clock before, so an input changed. Reset releases are excluded by the guard's $past(rst_n, 2).",
+   "existing": [
+    "a_time_moves_by_known_path",
+    "a_capture_while_running",
+    "a_hold_when_stopped",
+    "a_read_clears"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M12",
+   "verdict": "coincidence",
+   "reason": "Two episode starts in a row happen legally when a read lands on the episode's first clock while its cause stays live and the converter keeps running: the read clears, the record is empty again, and the live cause starts a new episode on the next clock (header: the clear branch takes priority; groups 2, 3 and 5 check each step). The testbench never put a read on an episode's first clock (E1 has the read one clock later, with the record already set).",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M13",
+   "verdict": "coincidence",
+   "reason": "Inputs alone: the spacing of latch_state pulses without latch_assert is the stimulus's. fault_cause samples whatever OVP reading is present on each clock.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M14",
+   "verdict": "already_checked",
+   "reason": "The record and its timestamp are empty together: both are cleared by reset and by a read (groups 1 and 2), fault_time moves to a new value only on an edge that starts an episode, which by group 3 also makes the record non-empty (group 6), and a non-empty record empties only by a read. So an empty record, the antecedent's fault_reg == 0, always carries fault_time 0.",
+   "existing": [
+    "a_time_moves_by_known_path",
+    "a_capture_while_running",
+    "a_hold_when_stopped",
+    "a_read_clears",
+    "a_reset_clears"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M15",
+   "verdict": "already_checked",
+   "reason": "fault_time changes only on a read or an episode start (group 6). An episode start takes the record from empty to non-empty on the same edge (group 3); a read that changes fault_time found it non-zero, so the record was non-empty too (the invariant of M14) and is cleared on that edge.",
+   "existing": [
+    "a_time_moves_by_known_path",
+    "a_capture_while_running",
+    "a_read_clears",
+    "a_hold_when_stopped"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  }
+ ],
+ "anomalies": [
+  {
+   "id": "N1",
+   "verdict": "legal_corner_case",
+   "reason": "E6, E7, E8 (testbench clocks 341, 357, 362): the testbench raises latch_state for one clock with latch_assert low in S_SS, an OVP reading that ends while ss_active stays high. A one-clock OVP reading is legal input; each was captured as bit 4 (fault_reg 16 or 20 the clock after) and the record behaves as group 3 says.",
+   "existing": [
+    "a_capture_while_running"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N2",
+   "verdict": "legal_corner_case",
+   "reason": "E3 (testbench clock 102, run_active low for 3 clocks) and E12 (testbench clock 494, one clock between S_RUN and S_SS): the converter stops for fewer than 5 clocks. A short stop is legal input; fault_cause only gates capture on running, and the record held while stopped (group 4).",
+   "existing": [
+    "a_hold_when_stopped"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N3",
+   "verdict": "legal_corner_case",
+   "reason": "E14 (shadow_r5 clock 67914): an OVP reading and window_trip_SS on the same clock in S_SS; both are captured (fault_reg 17, OVP and OC, the clock after) with the timestamp of that clock. Legal input, recorded as group 3 asks.",
+   "existing": [
+    "a_capture_while_running",
+    "a_time_at_episode_start"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N4",
+   "verdict": "legal_corner_case",
+   "reason": "E4, E5 (testbench clocks 119, 149) and E11 (clock 465): the testbench drives an OVP reading together with window_trip, while running (both captured, 17 and 23) or stopped (E11, nothing captured). Legal combinations of inputs, recorded as groups 3 and 4 say.",
+   "existing": [
+    "a_capture_while_running",
+    "a_hold_when_stopped"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N5",
+   "verdict": "legal_corner_case",
+   "reason": "E1 (testbench clock 36): a read lands while otp_state is live in S_RUN; the record and timestamp clear (group 2), and on the next clock the still-live OTP starts a new episode, fault_reg 4 and fault_time 300 one clock later. That is the header's self-correction ('a fault still live after a read re-sets its own bit on the next clock'), which holds here because the converter keeps running.",
+   "existing": [
+    "a_read_clears",
+    "a_capture_while_running",
+    "a_time_at_episode_start"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N6",
+   "verdict": "legal_corner_case",
+   "reason": "E2 (testbench clock 52): window_trip_SS for two clocks in S_SS and the converter stays in S_SS; in the full design the supervisor would leave, but for fault_cause it is legal input: the trip is captured (fault_reg 1, fault_time 410) and the record holds until the read.",
+   "existing": [
+    "a_capture_while_running",
+    "a_time_at_episode_start"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N7",
+   "verdict": "legal_corner_case",
+   "reason": "E13 (shadow_r4 clock 81520): a window_trip in S_RUN captured as OC, then on the next clock S_RUN is left and latch_state reads set with latch_assert low. The OVP reading comes with the converter stopped, so it is not captured (fault_reg stays 1), as the header's limitation 'a fault asserting while the converter is already stopped is not captured' says.",
+   "existing": [
+    "a_hold_when_stopped"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N8",
+   "verdict": "legal_corner_case",
+   "reason": "E14 (shadow_r5 clock 67914, as N3) and E15 (shadow_r6 clock 102993): an OVP reading on the clock after a window_trip_SS. In E15 ss_active has fallen on that clock, so OVP is not captured (fault_reg 1); in E14 it arrives with the trip in S_SS and is captured. Both are what groups 3 and 4 say.",
+   "existing": [
+    "a_capture_while_running",
+    "a_hold_when_stopped"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N9",
+   "verdict": "legal_corner_case",
+   "reason": "E9, E10, E11 (testbench clocks 380, 453, 465): the testbench raises window_trip with the converter stopped; nothing is captured (fault_reg stays as it was), the documented meaning of the register (faults that interrupted operation).",
+   "existing": [
+    "a_hold_when_stopped"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  }
+ ],
+ "note": "15 candidates and 9 anomalies; no new property. The handwritten groups model the record and its timestamp completely (capture, hold, clear, episode timestamp, the paths of fault_time), so every DUT-side candidate is implied (M11, M14, M15) and the rest are rules over inputs or over episode_start that hold only because the shadow stops the converter on every cause, as the supervisor does, and the testbench never puts a read on an episode's first clock. Test weaknesses: no read on the first clock of an episode with the cause still live (two episode starts in a row, M12); no record combining OVP and LATCH with a third cause (M1); the shadow never runs with latch_assert high, so LATCH is captured only in the testbench. On the first edge after a reset no edge sampled, groups 2 to 6 are disarmed by out_of_reset and group 1 checks only edges that sample rst_n low, so nothing checks that the asynchronous reset emptied fault_reg and fault_time on that edge; the traces hold no such pulse."
+}
