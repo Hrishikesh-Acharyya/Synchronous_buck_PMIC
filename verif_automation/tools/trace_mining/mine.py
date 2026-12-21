@@ -863,6 +863,7 @@ class Miner():
         self.encodings(sigs)
         self.prune_families()
         self.prune_weaker()
+        self.definitions()
 
     def constants(self, varying):
 
@@ -1388,6 +1389,157 @@ class Miner():
                 continue
             self.emit("after_reset", {"a": a, "signals": [a.signal], "delay": d, "releases": n}, {}, n)
 
+    def definitions(self):
+
+        """
+        Purpose: Since: for a signal the checker has no port for (and no
+                 registered-copy restatement), a definition as a function of
+                 one to three signals the checker can see, on the same clock:
+                 x == f(v1, v2, v3), each v a 1-bit signal or a vector of at
+                 most max_state_values values, the smallest set that
+                 determines x on every counted clock (the first such set in
+                 signal order). f is written as a cover of the value
+                 combinations seen - each cube grown against the
+                 combinations that give another value, so a combination the
+                 traces never reached is a don't-care - or, for a vector, a
+                 chain of ? : over its values. Kept in self.defs: every
+                 other rule over x is then drafted with (f) in x's place
+                 (restated: x defined as ...), so it can become a property
+                 over the checker's ports; the definition holds only on the
+                 combinations the traces reached, which its note says.
+        """
+        cfg = self.cfg
+        vis = self.view["signals"]
+        self.defs = {}
+        cand_vars = []
+        for v in self.signals:
+            if v not in vis or v in self.canon:
+                continue
+            vals = sorted(set(self.counted(v)))
+            if 1 < len(vals) <= cfg["max_state_values"]:
+                cand_vars.append((v, {k: self.g({t.name: bits([q == k for q in t.values[v]]) & t.V
+                                                 for t in self.traces}) for k in vals}))
+        from itertools import combinations, product
+        for x in self.signals:
+            if x in vis or x in self.canon or x in getattr(self, "restate", {}) or self.is_input(x):
+                continue
+            xv = sorted(set(self.counted(x)))
+            if not 1 < len(xv) <= cfg["max_state_values"] or self.changes(x) < cfg["min_changes"]:
+                continue
+            # - since: a value per trace, so a signal that takes a parameter's value in each build (target_clks
+            # is ASSERT_CLKS in one build and 8 in another) is still a function: each combination's value is a
+            # number the same in every trace, or a parameter it follows in every trace that reached it
+            xm = {k: self.g({t.name: bits([q == k for q in t.values[x]]) & t.V for t in self.traces}) for k in xv}
+            spans = [((1 << (t.n + 1)) - 1) << self.off[t.name] for t in self.traces]
+            pool = [cv for cv in cand_vars if cv[0] != x]
+            found = None
+
+            def token(cm):
+
+                """Purpose: The value x takes on the clocks of cm: a number, ("P", names), or None when not one."""
+                per = {}
+                for t, sp in zip(self.traces, spans):
+                    part = cm & sp
+                    if not part:
+                        continue
+                    hit = [k for k in xv if xm[k] & part == part]
+                    if not hit:
+                        return None
+                    per[t.name] = hit[0]
+                if len(set(per.values())) == 1:
+                    return list(per.values())[0]
+                nm = [n for n in self.consts if all(tt.params.get(n) == per[tt.name] for tt in self.traces
+                                                    if tt.name in per)]
+                nm.sort(key=lambda n: (self.roles.get(n) != "parameter", n))
+                return ("P", tuple(nm)) if nm else None
+
+            for size in (1, 2, 3, 4) if sum(len(cv[1]) for cv in pool) <= 40 else (1, 2, 3):
+                for subset in combinations(pool, size):
+                    table, ok = {}, True
+                    for combo in product(*[sorted(cv[1].items()) for cv in subset]):
+                        cm = self.GV
+                        for _, m in combo:
+                            cm &= m
+                            if not cm:
+                                break
+                        if not cm:
+                            continue
+                        tok = token(cm)
+                        if tok is None:
+                            ok = False
+                            break
+                        table[tuple(k for k, _ in combo)] = (tok, cm.bit_count())
+                    if ok and len({v for v, _ in table.values()}) > 1:
+                        found = (subset, table)
+                        break
+                if found:
+                    break
+            if not found:
+                continue
+            subset, table = found
+            xv = sorted({v for v, _ in table.values()}, key=lambda v: (isinstance(v, tuple), str(v)))
+            names = [cv[0] for cv in subset]
+            cover = {}
+            for k in xv:
+                on = [c for c, (v, _) in table.items() if v == k]
+                off = [c for c, (v, _) in table.items() if v != k]
+                cubes = []
+                for c in on:
+                    cube = list(c)
+                    for i in range(len(cube)):
+                        trial = cube[:i] + [None] + cube[i + 1:]
+                        if not any(all(t is None or t == o for t, o in zip(trial, oc)) for oc in off):
+                            cube = trial
+                    if cube not in cubes:
+                        cubes.append(cube)
+                cubes = [cb for cb in cubes if not any(o is not cb and o != cb and all(p is None or p == q for p, q
+                                                                                         in zip(o, cb)) for o in cubes)]
+                cover[k] = cubes
+            size_ = sum(sum(t is not None for t in cb) for cbs in cover.values() for cb in cbs)
+            if size_ > 8 * len(xv):
+                self.drop("a definition too large to restate with")
+                continue
+            self.defs[x] = {"vars": names, "cover": cover, "values": xv, "default": max(
+                xv, key=lambda k: (sum(n for c, (v, n) in table.items() if v == k), str(k))),
+                "support": sum(n for _, n in table.values()), "combos": len(table)}
+
+    def def_text(self, x, names):
+
+        """Purpose: A definition of self.defs as an expression in the names given (DUT or checker names)."""
+        d = self.defs[x]
+
+        def cube_text(cb):
+
+            """Purpose: One cube: the conjunction of its fixed variables."""
+            terms = []
+            for v, val in zip(d["vars"], cb):
+                if val is None:
+                    continue
+                nm = names.get(v, v)
+                terms.append((nm if val else f"!{nm}") if self.widths[v] == 1 else f"({nm} == {number(self, v, val)})")
+            return " && ".join(terms) or "1'b1"
+
+        def cover_text(cbs):
+
+            """Purpose: A cover: the disjunction of its cubes."""
+            parts = [cube_text(cb) for cb in cbs]
+            return parts[0] if len(parts) == 1 else " || ".join(f"({p})" if "&&" in p else p for p in parts)
+
+        if self.widths[x] == 1:
+            on, off = d["cover"].get(1, []), d["cover"].get(0, [])
+            lits_in = lambda cbs: sum(sum(t is not None for t in cb) for cb in cbs)  # noqa: E731
+            if lits_in(off) < lits_in(on):
+                txt = cover_text(off)
+                return f"!({txt})"
+            return f"({cover_text(on)})"
+        params = self.view["params"] if names else {}
+        val = lambda k: (pick_name(list(k[1]), params) if isinstance(k, tuple)  # noqa: E731
+                         else number(self, x, k))
+        out = val(d["default"])
+        for k in reversed([k for k in d["values"] if k != d["default"]]):
+            out = f"({cover_text(d['cover'][k])}) ? {val(k)} : {out}"
+        return f"({out})"
+
     def triples(self, lits):
 
         """
@@ -1902,6 +2054,10 @@ class Miner():
         """
         cfg = self.cfg
         self.restate, self.family = {}, {}
+        # since: a signal the checker cannot see whose value the next clock shows on one it can (next_state,
+        # copied into state_out): a rule over it is drafted one clock later (record())
+        self.future = {}
+        by = {t.name: t for t in self.traces}
         ports = self.view["signals"]
         bm = {}
         for s in self.signals:
@@ -1929,10 +2085,19 @@ class Miner():
                     tried.append(("copy", brk))
                 done = False
                 for kind, brk in tried:
-                    got = self.emit("past", {"x": x, "y": y, "kind": kind, "signals": [x, y]}, brk, n, at=1)
+                    rec = {"x": x, "y": y, "kind": kind, "signals": [x, y]}
+                    got = self.emit("past", rec, brk, n, at=1)
+                    if got == "near" and kind == "copy" and x in ports and y not in ports and self.reset and all(
+                            any(p["signal"] == self.reset["port"] and 0 <= b["clock"] - p["edge"] <= 1
+                                for p in by[b["trace"]].pulses) for b in rec["breaks"]):
+                        # broken only where a reset pulse fell between two edges (the register was reset, the
+                        # edges never saw it): still a copy for drafting one clock later
+                        self.future.setdefault(y, x)
                     if got == "rule":
                         if kind == "copy" and x not in ports and y in ports:
                             self.restate[x] = y
+                        if kind == "copy" and x in ports and y not in ports:
+                            self.future.setdefault(y, x)
                         if self.is_input(y):
                             self.family.setdefault(y, {y}).add(x)
                         done = True
@@ -2439,10 +2604,31 @@ def record(m, c, tmpl, names, params, view):
                 if x in c["signals"] and tmpl != "past" and not isinstance(y, tuple) and y in names}
     restated.update({x: f"$past({names[y]}, {k})" for x, (y, k) in deep.items()
                      if x in c["signals"] and tmpl != "past" and y in names})
+    # - since: a signal the checker cannot see but that is a function of signals it can (Miner.definitions)
+    # is written as that function, on the same clock
+    defined = {x: m.def_text(x, names) for x in getattr(m, "defs", {}) if x in c["signals"] and x not in restated
+               and all(v in names for v in m.defs[x]["vars"])}
+    restated.update(defined)
     names2 = dict(names, **restated)
     _, body, cov = draft(m, c, tmpl, names2, params)
+    # - since: a signal the checker cannot see, but whose value a port it can see shows one clock later
+    # (state_out == $past(next_state)), is written as that port with the whole rule moved one clock later:
+    # every other signal as $past of itself, the reset too, and $past(rst_n) in the guard
+    fut = [x for x in c["signals"] if x in getattr(m, "future", {}) and x not in names2 and tmpl != "past"]
+    rst0 = m.reset["port"] if m.reset else None
+    if fut and rst0 and rst0 in names and body:
+        names3 = {k: f"$past({v})" for k, v in names2.items()}
+        for x in fut:
+            names3[x] = names[m.future[x]]
+        _, body3, cov3 = draft(m, c, tmpl, names3, params)
+        if body3:
+            g0 = f"$past({names[rst0]})" if m.reset["active"] == 0 else f"!$past({names[rst0]})"
+            body = f"{g0} && {body3}" if ("|->" in body3 or "|=>" in body3) else f"{g0} |-> ({body3})"
+            cov = f"{g0} && ({cov3})"
+            restated.update({x: f"{names[m.future[x]]} one clock later" for x in fut})
+            names2 = dict(names2, **{x: names[m.future[x]] for x in fut})
     rst = names.get(m.reset["port"], m.reset["port"]) if m.reset else None
-    if body and restated and rst and f"$past({rst})" not in body:
+    if body and set(restated) - set(defined) and rst and f"$past({rst})" not in body:
         body = f"$past({rst}) && {body}" if ("|->" in body or "|=>" in body) else f"$past({rst}) |-> ({body})"
     depth = max([k for x, (y, k) in deep.items() if x in restated] or [0])
     if body and rst and depth > 1:
@@ -2476,6 +2662,8 @@ def record(m, c, tmpl, names, params, view):
     if restated:
         rec["restated"] = {x: v for x, v in restated.items()}
         rec["note"] = "restated: " + ", ".join(f"{x} as {v}" for x, v in restated.items())
+        if defined:
+            rec["note"] += " (" + ", ".join(defined) + " defined on the value combinations the traces reached)"
     if tmpl in ("implies", "next", "bounded_response", "not_before", "eventually", "holds_until", "implies_and",
                 "next_and"):
         rec["antecedent"], rec["consequent"] = c["a"].key, c["b"].key
@@ -2648,7 +2836,10 @@ def mine(module, cfg):
            "mixed_parameters": m.mixed, "dropped": m.dropped,
            "counts": {t: sum(c["template"] == t for c in cands) for t in TEMPLATES},
            "anomaly_counts": {t: sum(a["template"] == t for a in anoms) for t in TEMPLATES},
-           "candidates": cands, "anomalies": anoms, "events": events}
+           "candidates": cands, "anomalies": anoms, "events": events,
+           "definitions": {x: {"rule": f"{x} == {m.def_text(x, {})}", "sva": m.def_text(x, m.view["signals"]),
+                               "vars": d["vars"], "combos": d["combos"], "support": d["support"]}
+                           for x, d in sorted(m.defs.items())}}
     (OUT / module / "candidates.json").write_text(json.dumps(res, indent=1) + "\n")
     (OUT / module / "candidates.md").write_text(report(res, datetime.date.today().isoformat()))
     return res
@@ -2748,6 +2939,13 @@ def report(res, date):
         if n or r["anomaly_counts"].get(t)] + [f"| **total** | {len(r['candidates'])} | {len(r['anomalies'])} |"]
     if r["dropped"]:
         lines += ["", "Not listed: " + "; ".join(f"{n} {why}" for why, n in sorted(r["dropped"].items())) + "."]
+    if r.get("definitions"):
+        lines += ["", "Definitions (since): signals the checker has no port for, each a function of signals it "
+                      "can see on every counted clock - on the value combinations the traces reached, a combination "
+                      "never reached being a don't-care. Every candidate and anomaly over such a signal is drafted "
+                      "with the function in its place (its note says restated): "
+                  + "; ".join(f"`{d['rule']}` ({d['combos']} combinations seen)" for d in r["definitions"].values())
+                  + "."]
     lines += ["", "## Candidates", "", "| Id | Template | Rule | Support | Property in the checker's names |",
               "|---|---|---|---:|---|"]
     for c in r["candidates"]:
