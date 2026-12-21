@@ -807,6 +807,50 @@ c_reset_values_after_pulse: cover property (@(posedge clk) rst_n && !out_of_rese
 ////////////////////////////////////////////////////////////////////////////////
 */
 
+// Owner decision: the ceiling widens only on a clock where pwm_sync was low,
+// as pwm_mask needs
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 13:
+         THE CEILING WIDENS ONLY ON A CLOCK WHERE PWM_SYNC WAS LOW. Whenever
+         max_on_counts rises from one edge to the next, pwm_sync was sampled
+         low on the edge before. pwm_mask relies on this (see its header): a
+         ceiling raised while a truncated pulse is still high re-opens its
+         envelope and hands the gate driver a second pulse in one cycle. The
+         ramp steps on the falling edge of pwm_sync, where pwm_sync reads low;
+         the clamp only lowers or holds; and the return to the floor never
+         raises, because reg_file keeps the limit at or above the floor. A
+         DUT that stepped on a clock rather than a fall, or on the rising
+         edge, fails here. Gated on out_of_reset, so a reset pulse between
+         the two edges disarms it.
+
+         One cover, a ceiling rise, hit by every step of the ramp.
+*/
+
+property p_ceiling_widens_only_after_low;
+
+  @(posedge clk) disable iff (!rst_n)
+    (out_of_reset && (max_on_counts > $past(max_on_counts))) |->
+      !$past(pwm_sync);
+
+endproperty
+
+a_ceiling_widens_only_after_low: assert property (p_ceiling_widens_only_after_low)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_ceiling_widens_only_after_low: ceiling %0d -> %0d with pwm_sync high on the edge before",
+      $past(max_on_counts), max_on_counts));
+
+  end
+
+c_ceiling_widens_only_after_low: cover property (@(posedge clk) disable iff (!rst_n)
+    out_of_reset && (max_on_counts > $past(max_on_counts)));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
 endmodule
 
 `default_nettype wire
