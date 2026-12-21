@@ -204,7 +204,7 @@ TEMPLATES = ("constant", "range", "encoding", "onehot", "onehot0", "onehot_group
              "implies", "mutex", "next", "bounded_response", "not_before", "eventually", "sticky", "holds_until",
              "changes_only_when", "changes_with", "changes_need_input", "pulse_width", "min_gap", "counter_step",
              "counter_bound", "transitions", "recurs", "implies_and", "next_and", "offset", "sum", "cond_const",
-             "cond_eq", "cond_load", "change_follows", "after_reset")
+             "cond_eq", "cond_load", "change_follows", "after_reset", "cond_step")
 # DEFAULTS: the thresholds (each a command-line option):
 #   min_support       times the antecedent (or the literal, the relation's
 #                     strict case, the counter's +1 step) must hold, over all
@@ -901,8 +901,11 @@ class Miner():
         self.same_clock(lits)
         self.next_clock(lits)
         self.past_relations(sigs)
+        self.defs = {}
         if not core:
+            self.definitions()
             self.relations(sigs, lits)
+            self.count_conditions(lits)
             self.triples(lits)
             self.change_links(sigs)
             self.bounded(lits)
@@ -920,7 +923,7 @@ class Miner():
         self.prune_families()
         self.prune_weaker()
         if not core:
-            self.definitions()
+            self.prune_counted()
 
     def constants(self, varying):
 
@@ -1156,6 +1159,7 @@ class Miner():
             rec["in_reset"] = self.in_reset_breaks({t.name: a.rmasks[t.name] & ~b.rmasks[t.name] & t.R
                                                     for t in self.traces})
             self.emit("implies", rec, {}, n)
+        self.near_imp = set(near)
         # the near-rules: the same order, one of two contrapositive twins, one mutex per pair
         seen_near = set()
         for a in sorted(lits, key=lambda x: x.kind == "nbit"):
@@ -1208,6 +1212,7 @@ class Miner():
                     near[(a.key, b.key)] = brk
         sticky = {a.key for a in lits if self.nexts(a, a)}
         self.sticky_keys = sticky
+        self.near_nxt = set(near)
         for a in lits:
             for b in lits:
                 if (a.key, b.key) not in self.nxt and (a.key, b.key) not in near:
@@ -1597,6 +1602,67 @@ class Miner():
             out = f"({cover_text(d['cover'][k])}) ? {val(k)} : {out}"
         return f"({out})"
 
+    def count_conditions(self, lits):
+
+        """
+        Purpose: Since: cond_step - the condition under which a vector that is
+                 not an input counts: L |=> x == $past(x) + 1, L a literal on
+                 another signal or the conjunction of two, on every counted
+                 pair of clocks where L holds. The most frequent max_causes
+                 conditions per vector are listed, not one that implies a
+                 listed one; their clocks (self.counted_by) let triples() drop
+                 the per-value steps they already say.
+        """
+        cfg = self.cfg
+        self.counted_by = {}
+        conds = [y for y in lits if y.kind in ("bit", "nbit", "eq") and self.fires(y) >= cfg["min_support"]]
+        for x in self.signals:
+            if self.widths[x] < 2 or self.is_input(x) or x in self.canon or self.changes(x) < cfg["min_changes"]:
+                continue
+            inc = self.g({t.name: sum(1 << i for i in positions(t.P) if t.values[x][i + 1] is not None and
+                                      t.values[x][i] is not None and t.values[x][i + 1] == t.values[x][i] + 1)
+                          for t in self.traces})
+            if inc.bit_count() < cfg["min_support"]:
+                continue
+            mine_ = [y for y in conds if y.signal != x]
+            options = [(y.g & self.GP, y) for y in mine_]
+            for i, a in enumerate(mine_):
+                for b in mine_[i + 1:]:
+                    if a.signal != b.signal:
+                        ab = a.g & b.g & self.GP
+                        if ab.bit_count() >= cfg["min_support"] and ab != a.g & self.GP and ab != b.g & self.GP:
+                            options.append((ab, (a, b)))
+            ok = [(m_, y) for m_, y in options if m_ and not m_ & ~inc]
+            # - a count that also clears under its condition (at its bound) counts "or clears" there; such a
+            # rule does not stand in for the per-value steps
+            clr = self.g({t.name: sum(1 << i for i in positions(t.P) if t.values[x][i + 1] == 0)
+                          for t in self.traces})
+            okc = [] if ok else [(m_, y) for m_, y in options if m_ and not m_ & ~(inc | clr) and m_ & clr]
+            okc.sort(key=lambda r: (-r[0].bit_count(), isinstance(r[1], tuple),
+                                    r[1].key if not isinstance(r[1], tuple) else r[1][0].key + r[1][1].key))
+            for m_, y in okc[:1]:
+                cond = Conj(y[0], y[1], self.traces) if isinstance(y, tuple) else y
+                sig = [x] + ([y[0].signal, y[1].signal] if isinstance(y, tuple) else [y.signal])
+                self.emit("cond_step", {"x": x, "a": cond, "signals": sig, "or_clear": True}, {}, m_.bit_count())
+            ok.sort(key=lambda r: (-r[0].bit_count(), isinstance(r[1], tuple),
+                                   r[1].key if not isinstance(r[1], tuple) else r[1][0].key + r[1][1].key))
+            kept = []
+            for m_, y in ok:
+                if any(not m_ & ~km for km, _ in kept):
+                    continue
+                if len(kept) >= cfg["max_causes"]:
+                    self.drop("a cause past max_causes")
+                    continue
+                kept.append((m_, y))
+                cond = Conj(y[0], y[1], self.traces) if isinstance(y, tuple) else y
+                sig = [x] + ([y[0].signal, y[1].signal] if isinstance(y, tuple) else [y.signal])
+                self.emit("cond_step", {"x": x, "a": cond, "signals": sig}, {}, m_.bit_count())
+            if kept:
+                cov = 0
+                for km, _ in kept:
+                    cov |= km
+                self.counted_by[x] = cov
+
     def triples(self, lits):
 
         """
@@ -1632,12 +1698,17 @@ class Miner():
         # the stimulus's choice); an input's copy is no consequent either
         copies = {c["x"] for c in self.found["past"] if c["kind"] == "copy" and self.is_input(c["y"])}
         fam = set().union(*self.family.values()) if self.family else set()
-        conds = [x for x in conds if x.signal not in copies and
+        # nor a signal defined over the checker's ports (definitions()): a rule over it is a rule over those
+        conds = [x for x in conds if x.signal not in copies and x.signal not in self.defs and
                  not (x.kind == "eq" and self.is_input(x.signal) and self.widths[x.signal] > 4)]
         outs = sorted([x for x in conds if not self.is_input(x.signal) and x.signal not in fam],
                       key=lambda x: (x.signal not in vis, self.roles.get(x.signal) != "output", x.key))
         nk = lambda x: neg(x) or "~" + x.key  # noqa: E731
         got = {"implies_and": [], "next_and": []}
+        # since: near-rules too - a three-signal rule broken on a few clocks, where no pair rule (exact or
+        # near) already gives c: a change that should not have happened under a condition
+        nearg = {"implies_and": [], "next_and": []}
+        kmax = cfg["near_max_breaks"]
         seen = set()
         for i, a in enumerate(conds):
             for b in conds[i + 1:]:
@@ -1650,17 +1721,39 @@ class Miner():
                 abp = ab & self.GP
                 np_ = abp.bit_count()
                 for c in outs:
-                    if c.signal not in (a.signal, b.signal) and not ab & ~c.g and \
-                            (a.key, c.key) not in imp and (b.key, c.key) not in imp:
-                        clause = frozenset((nk(a), nk(b), c.key))
-                        if clause not in seen:
-                            seen.add(clause)
-                            got["implies_and"].append((a, b, c, n))
-                    if np_ >= cfg["min_support"] and c.key not in (a.key, b.key) and not abp & ~(c.g >> 1) and \
+                    if c.signal not in (a.signal, b.signal) and (a.key, c.key) not in imp and (b.key, c.key) not in imp:
+                        miss = ab & ~c.g
+                        if not miss:
+                            clause = frozenset((nk(a), nk(b), c.key))
+                            if clause not in seen:
+                                seen.add(clause)
+                                got["implies_and"].append((a, b, c, n))
+                        elif kmax and n >= cfg["near_min_support"] and miss.bit_count() <= kmax and \
+                                (a.key, c.key) not in self.near_imp and (b.key, c.key) not in self.near_imp:
+                            clause = frozenset((nk(a), nk(b), c.key, "near"))
+                            if clause not in seen:
+                                seen.add(clause)
+                                nearg["implies_and"].append((a, b, c, n, miss, 0))
+                    if np_ >= cfg["min_support"] and c.key not in (a.key, b.key) and \
                             (a.key, c.key) not in self.nxt and (b.key, c.key) not in self.nxt and \
                             not ((a.key, c.key) in imp or (b.key, c.key) in imp) and \
                             not (c.signal not in (a.signal, b.signal) and not ab & ~c.g and c.key in self.sticky_keys):
-                        got["next_and"].append((a, b, c, np_))
+                        miss = abp & ~(c.g >> 1)
+                        step = c.kind == "eq" and any(o.kind == "eq" and o.signal == c.signal and
+                                                      o.value is not None and c.value == o.value + 1
+                                                      for o in (a, b))
+                        if not miss and step and not abp & ~self.counted_by.get(c.signal, 0):
+                            self.drop("a count's step already said by a cond_step rule")
+                        elif not miss:
+                            got["next_and"].append((a, b, c, np_))
+                        elif kmax and np_ >= cfg["near_min_support"] and miss.bit_count() <= kmax and \
+                                (a.key, c.key) not in self.near_nxt and (b.key, c.key) not in self.near_nxt:
+                            nearg["next_and"].append((a, b, c, np_, miss, 1))
+        for tmpl, rows in nearg.items():
+            rows.sort(key=lambda r: (r[4].bit_count(), -r[3], r[0].key, r[1].key, r[2].key))
+            for a, b, c, n, miss, at in rows[:cfg["max_triples"]]:
+                sig = [a.signal, b.signal] + ([c.signal] if c.signal not in (a.signal, b.signal) else [])
+                self.emit(tmpl, {"a": Conj(a, b, self.traces), "b": c, "signals": sig}, self.split(miss), n, at=at)
         for tmpl, rows in got.items():
             # one rule for a family: a && (v == S) -> c for two or more values S of one vector is listed once,
             # as a && (v inside {...}) -> c
@@ -2380,6 +2473,22 @@ class Miner():
                         keep.append(c)
                     store[tmpl] = keep
 
+    def prune_counted(self):
+
+        """
+        Purpose: Since: drop a recurrence of a counting vector's value (recurs
+                 on (v == S) or a threshold of v, v with a counter_step rule):
+                 that the count comes back to a value follows from its steps.
+        """
+        counting = {c["signals"][0] for c in self.found["counter_step"]}
+        keep = []
+        for c in self.found["recurs"]:
+            if c["b"].signal in counting and c["b"].kind not in ("bit", "nbit"):
+                self.drop("a counter's value recurring (its steps say it)")
+                continue
+            keep.append(c)
+        self.found["recurs"] = keep
+
     def prune_weaker(self):
 
         """
@@ -2497,6 +2606,11 @@ def draft(m, c, tmpl, names, params):
         off = "!" if m.reset["active"] == 0 else ""
         recent = " || ".join(f"{off}$past({rst}" + (f", {k})" if k > 1 else ")") for k in range(1, d + 1))
         return text, f"({recent}) |-> {lit(a)}", f"{off}$past({rst}) && {lit(a)}"
+    if tmpl == "cond_step":
+        x = n(c["x"])
+        clear = f" || ({x} == '0)" if c.get("or_clear") else ""
+        return (f"{c['a'].text({}, {})} |=> {c['x']} == $past({c['x']}) + 1" + (" or 0" if clear else ""),
+                f"{past}{lit(c['a'])} |=> (({x} == $past({x}) + 1'b1){clear})", lit(c["a"]))
     if tmpl == "implies_and":
         return draft(m, c, "implies", names, params)
     if tmpl == "next_and":
@@ -2641,7 +2755,7 @@ def per_trace_support(m, c, tmpl):
     out = {}
     for t in m.traces:
         if "a" in c:
-            out[t.name] = (c["a"].masks[t.name] & (t.P if tmpl in ("next", "sticky", "next_and", "cond_load")
+            out[t.name] = (c["a"].masks[t.name] & (t.P if tmpl in ("next", "sticky", "next_and", "cond_load", "cond_step")
                                                    else t.V)).bit_count()
         else:
             out[t.name] = t.V.bit_count()
@@ -2711,7 +2825,7 @@ def record(m, c, tmpl, names, params, view):
            "support": c["support"], "per_trace": per_trace_support(m, c, tmpl)}
     for k in ("value", "names", "op", "distinct", "at_bound", "strict", "delay", "open", "median", "steps",
               "rises", "both", "in_reset", "never", "kind", "most", "least", "shortest", "pulses", "gaps", "held",
-              "cleared", "returned", "low", "bound_kind", "values", "full", "ends", "depth", "iff", "releases"):
+              "cleared", "returned", "low", "bound_kind", "values", "full", "ends", "depth", "iff", "releases", "or_clear"):
         if k in c:
             rec[k] = c[k]
     if why:
