@@ -868,3 +868,845 @@ def prop_refs(m, disable, p, d):
         for k in range(span + 1):
             refs(m, disable, d + k, out)
     return out
+
+
+# ------------------------------------------------------------ the proof itself
+
+def implied(m, cand_disable, cand, rings=2, limit=BUDGET, labels=None):
+
+    """
+    Purpose: Whether the candidate property (cand, under cand_disable) is
+             implied by the model's assertions and helper definitions.
+             Returns (True, [labels used]) or (False, reason). Assertions
+             are taken in rings: those over a signal the candidate reads
+             (the most of their signals shared first), then those over a
+             signal the first ring reads; each at every shift whose clocks
+             meet the candidate's. The proof is tried with the whole first
+             ring, then both rings; only when the first ring grows past the
+             budget is it tried in smaller sets, each in a fresh store, so
+             that one assertion that blows up does not stop the others:
+             every first-ring assertion alone, then the first 2, 4 and 8.
+             labels limits the assertions to those given.
+    """
+    try:
+        crefs = prop_refs(m, cand_disable, cand, 0)
+    except Unsupported as ex:
+        return False, f"candidate: {ex}"
+    dmax = max([d for _, d in crefs] + [0])
+    if dmax > MAX_DEPTH:
+        return False, "reaches too far back"
+    pool = {lab: a for lab, a in m.asserts.items() if labels is None or lab in labels}
+    cnames = {n for n, _ in crefs}
+    hard = {m.rst} if m.rst else set()
+    # a hub - a helper of the checker most assertions read (out_of_reset, its copy of an input) - joins the rings to
+    # nothing: through it every assertion would be in the first or second ring, and the proof would grow past the
+    # budget (a port of the module is never a hub)
+    reads = {}
+    for _, (_, _, an) in m.asserts.items():
+        for n in an:
+            reads[n] = reads.get(n, 0) + 1
+    hard |= {n for n, k in reads.items() if k >= 4 and k * 5 >= len(m.asserts) * 2 and n not in cnames and
+             (n in m.comb or n in m.ff)}
+    ring_of, names = [], set(cnames)
+    seen = set()
+    for _ in range(rings):
+        grow, ring = set(), []
+        for lab, (dis, p, an) in sorted(pool.items()):
+            if lab in seen or not ((an - hard) & names):
+                continue
+            seen.add(lab)
+            ring.append((-len((an - hard) & cnames) / max(1, len(an - hard)), lab))
+            grow |= an
+        names |= grow
+        ring_of.append([lab for _, lab in sorted(ring)])
+
+    def inst(labs):
+
+        """Purpose: The instances of the assertions named, at every shift 0 to the candidate's deepest clock."""
+        return [(lab, pool[lab][0], pool[lab][1], s) for lab in labs for s in range(0, dmax + 1)]
+
+    first = ring_of[0] if ring_of else []
+    second = ring_of[1] if len(ring_of) > 1 else []
+    light = lambda labs: [x for x in labs if m.weight.get(x, 0) <= HEAVY]  # noqa: E731
+    nope = "not implied by the assertions read"
+    # a set of assertions that does not imply the candidate has no subset that does: the smaller sets are tried
+    # only when a whole ring grew past the budget; a heavy assertion (a wide model, a $countones) joins only after
+    # the light ones have failed
+    plan = [light(first)]
+    if len(light(first)) < len(first):
+        plan.append(first)
+    if second:
+        plan.append(light(first) + light(second))
+    res = nope
+    for k, labs in enumerate(plan):
+        if not labs or (k and labs == plan[k - 1]):
+            continue
+        ok, res = prove(m, cand_disable, cand, inst(labs), limit)
+        if ok:
+            return True, res
+        if res != nope:
+            break
+    if res == nope:
+        return False, nope
+    stages = [[lab] for lab in first[:12]] if len(first) > 1 else []
+    for k in (2, 4, 8):
+        if k < len(first):
+            stages.append(first[:k])
+    for labs in stages:
+        ok, res2 = prove(m, cand_disable, cand, inst(labs), limit if len(labs) > 1 else min(limit, 100000))
+        if ok:
+            return True, res2
+    return False, res
+
+
+def prove(m, cand_disable, cand, chosen, limit=BUDGET):
+
+    """
+    Purpose: The proof over the assertion instances given ((label,
+             disable, property, shift)): not-candidate and each instance and
+             helper definition in turn, false at the end (or sooner) means
+             implied. Returns (True, labels used) or (False, reason).
+    """
+    try:
+        allrefs = prop_refs(m, cand_disable, cand, 0)
+        inst = []
+        for lab, dis, p, s in chosen:
+            inst.append((lab, dis, p, s, prop_refs(m, dis, p, s)))
+            allrefs |= inst[-1][4]
+        # the helper definitions every referenced helper needs, unrolled one clock past the deepest the candidate
+        # and the assertions read (MAX_DEPTH at most)
+        lim = min(MAX_DEPTH, max([d for _, d in allrefs] + [0]) + 1)
+        defs, todo, done = [], sorted(allrefs), set()
+        while todo:
+            name, d = todo.pop()
+            if (name, d) in done:
+                continue
+            done.add((name, d))
+            if name in m.comb:
+                new = set()
+                refs(m, m.comb[name], d, new)
+                defs.append(("comb", name, d))
+            elif name in m.ff and d + 1 <= lim:
+                new = set()
+                refs(m, m.ff[name][0], d + 1, new)
+                if m.ff[name][1]:
+                    sig = m.ff[name][1]
+                    new |= {(sig, d), (sig, d + 1), ("pulse:" + sig, d)}
+                defs.append(("ff", name, d))
+            else:
+                continue
+            allrefs |= new
+            todo += sorted(new - done)
+        P = Prover(m, limit)
+        P.lim = lim
+        P.order(allrefs)
+        f = P.b.NOT(P.prop(cand_disable, cand, 0))
+        used = []
+        for lab, dis, p, s, _ in inst:
+            if f == 0:
+                break
+            f = P.b.AND(f, P.prop(dis, p, s))
+            if lab not in used:
+                used.append(lab)
+        if f != 0:
+            return False, "not implied by the assertions read"
+        return True, used
+    except Budget:
+        return False, "over the node budget"
+    except Unsupported as ex:
+        return False, f"unsupported: {ex}"
+
+
+def define(P, m, kind, name, d):
+
+    """Purpose: A helper definition evaluated once at d clocks back (a trial: it raises what the model cannot read)."""
+    return P.define_value(name, d)
+
+
+def minimal(m, cand_disable, cand, used, limit=BUDGET):
+
+    """Purpose: The labels of a proof, cut to a set none of which can be left out (at most 16 tried)."""
+    if len(used) > 16:
+        return used
+    keep = list(used)
+    for lab in list(used):
+        trial = [x for x in keep if x != lab]
+        if not trial:
+            continue
+        ok, _ = implied(m, cand_disable, cand, labels=set(trial), limit=limit)
+        if ok:
+            keep = trial
+    return keep
+
+
+# ---------------------------------------------------------- reading a checker
+
+def strip_comments(text):
+
+    """Purpose: SystemVerilog text with its comments blanked."""
+    return re.sub(r"/\*.*?\*/|//[^\n]*", " ", text, flags=re.S)
+
+
+def statements(toks, i):
+
+    """
+    Purpose: One statement of an always block from token i: begin/end, if/else,
+             or an assignment name <= / = expression ;. Returns (tree, next i);
+             anything else raises Unsupported.
+    """
+    t = toks[i]
+    if t == "begin":
+        body, i = [], i + 1
+        if i < len(toks) and toks[i] == ":":
+            i += 2
+        while toks[i] != "end":
+            s, i = statements(toks, i)
+            body.append(s)
+        i += 1
+        if i < len(toks) and toks[i] == ":":
+            i += 2
+        return ("seq", body), i
+    if t == "if":
+        j, depth = i + 1, 0
+        while True:
+            depth += {"(": 1, ")": -1}.get(toks[j], 0)
+            j += 1
+            if depth == 0:
+                break
+        cond = parse(" ".join(toks[i + 2:j - 1]))
+        a, j = statements(toks, j)
+        b = None
+        if j < len(toks) and toks[j] == "else":
+            b, j = statements(toks, j + 1)
+        return ("if", cond, a, b), j
+    if re.fullmatch(r"[A-Za-z_]\w*", t) and toks[i + 1] in ("<=", "="):
+        j = i + 2
+        while toks[j] != ";":
+            j += 1
+        return ("set", t, toks[i + 1], parse(" ".join(toks[i + 2:j]))), j + 1
+    raise Unsupported(f"statement at {t}")
+
+
+def run_block(tree, env, comb):
+
+    """
+    Purpose: Execute a statement tree symbolically: env maps each assigned
+             name to its value as an expression (an if merges two branches
+             with ?:); a blocking assignment's later reads see the new value.
+    """
+    k = tree[0]
+    if k == "seq":
+        for s in tree[1]:
+            env = run_block(s, env, comb)
+        return env
+    if k == "set":
+        _, name, op, e = tree
+        if comb:
+            e = subst(e, env)
+        env = dict(env)
+        env[name] = e
+        return env
+    cond = subst(tree[1], env) if comb else tree[1]
+    a = run_block(tree[2], env, comb)
+    b = run_block(tree[3], env, comb) if tree[3] else env
+    out = dict(env)
+    for name in set(a) | set(b):
+        va, vb = a.get(name, ("id", name)), b.get(name, ("id", name))
+        if comb and (name not in a or name not in b):
+            va, vb = a.get(name, ("undef", name)), b.get(name, ("undef", name))
+        out[name] = va if va == vb else ("?", cond, va, vb)
+    return out
+
+
+def subst(e, env):
+
+    """Purpose: An expression with the names env assigns replaced by their values."""
+    if not isinstance(e, tuple):
+        return e
+    if e[0] == "id" and e[1] in env:
+        return env[e[1]]
+    return tuple(subst(x, env) if isinstance(x, tuple) else [subst(y, env) for y in x] if isinstance(x, list)
+                 else x for x in e)
+
+
+def has_undef(e):
+
+    """Purpose: True when an expression holds an undefined value (a path of an always_comb that assigns nothing)."""
+    if not isinstance(e, tuple):
+        return False
+    if e[0] == "undef":
+        return True
+    return any(has_undef(x) if isinstance(x, tuple) else any(has_undef(y) for y in x) if isinstance(x, list)
+               else False for x in e)
+
+
+def read_blocks(text, rst):
+
+    """
+    Purpose: The checker's helper definitions: assign statements and
+             always_comb blocks as {name: expression}, always_ff blocks as
+             {name: (next-value expression, async signal, reset value)}. An
+             always_ff with an asynchronous signal in its event list (negedge
+             s) must open with if (!s) <reset values> else <the rest>: the
+             reset branch gives each name's reset value (a name with none
+             there is left free), the else branch its next value. A block
+             this reader cannot execute is skipped whole. rst is unused
+             (kept for the callers); the event list names the signal.
+    """
+    comb, ff = {}, {}
+    for mm in re.finditer(r"\bassign\s+([A-Za-z_]\w*)\s*=\s*(.*?);", text, re.S):
+        try:
+            comb[mm.group(1)] = parse(mm.group(2))
+        except Unsupported:
+            pass
+    tok = re.compile(r"<=|==|!=|>=|&&|\|\||\d+'[sS]?[bBdDhH][0-9a-fA-F_]+|'[sS]?[bBdDhH][0-9a-fA-F_]+|'[01]\b|"
+                     r"\w+(?:::\w+)?|\S")
+    for mm in re.finditer(r"\balways_(ff|comb)\b", text):
+        kind = mm.group(1)
+        rest = text[mm.end():]
+        head = re.match(r"\s*@\s*\(([^)]*)\)", rest) if kind == "ff" else None
+        if kind == "ff" and not head:
+            continue
+        body = rest[head.end():] if head else rest
+        toks = tok.findall(re.sub(r"(\d+)\s*'", r"\1'", body))
+        try:
+            tree, _ = statements(fix_sized(toks), 0)
+        except (Unsupported, IndexError):
+            continue
+        if kind == "comb":
+            env = run_block(tree, {}, True)
+            for name, e in env.items():
+                if not has_undef(e):
+                    comb[name] = e
+            continue
+        edges = re.findall(r"\b(posedge|negedge)\s+([A-Za-z_]\w*)", head.group(1))
+        asyncs = edges[1:]
+        if len(asyncs) > 1 or (asyncs and asyncs[0][0] != "negedge"):
+            continue
+        sig, resets = None, {}
+        if asyncs:
+            sig = asyncs[0][1]
+            if not (tree[0] == "if" or (tree[0] == "seq" and len(tree[1]) == 1 and tree[1][0][0] == "if")):
+                continue
+            top = tree if tree[0] == "if" else tree[1][0]
+            if top[1] != ("un", "!", ("id", sig)) or top[3] is None or uses_blocking(top[2]):
+                continue
+            resets = run_block(top[2], {}, False)
+            tree = top[3]
+        if uses_blocking(tree):
+            continue
+        env = run_block(tree, {}, False)
+        for name, e in env.items():
+            if sig and name not in resets:
+                continue
+            ff[name] = (e, sig, resets.get(name))
+    return comb, ff
+
+
+def fix_sized(toks):
+
+    """Purpose: Join a number and the sized-literal tail after it (3 'd5 -> 3'd5), and drop stray ones."""
+    out = []
+    for t in toks:
+        if t.startswith("'") and out and re.fullmatch(r"\d+", out[-1]):
+            out[-1] += t
+        else:
+            out.append(t)
+    return out
+
+
+def uses_blocking(tree):
+
+    """Purpose: True when a statement tree holds a blocking assignment (an always_ff written so is not modelled)."""
+    if tree[0] == "set":
+        return tree[2] == "="
+    if tree[0] == "seq":
+        return any(uses_blocking(s) for s in tree[1])
+    return uses_blocking(tree[2]) or (tree[3] is not None and uses_blocking(tree[3]))
+
+
+def enum_states(text):
+
+    """Purpose: The enum constants declared in a text ({name: value})."""
+    out = {}
+    for mm in re.finditer(r"\benum\b[^{]*\{(.*?)\}", text, re.S):
+        nxt = 0
+        for item in mm.group(1).split(","):
+            item = item.strip()
+            if not item:
+                continue
+            nm = re.match(r"([A-Za-z_]\w*)\s*(?:=\s*(.*))?$", item, re.S)
+            if not nm:
+                continue
+            if nm.group(2):
+                try:
+                    tk = tokens(nm.group(2))
+                    nxt = tk[0][1]
+                except (Unsupported, IndexError):
+                    continue
+            out[nm.group(1)] = nxt
+            nxt += 1
+    return out
+
+
+def checker_scope_values(vcd_path, dut_scope, ports):
+
+    """
+    Purpose: From the testbench VCD: the bound checker's scope (the child of
+             the DUT's scope that has the checker's ports) and the package
+             scopes - every variable's width, and the first value of each
+             (the parameters and localparams the build used).
+    """
+    import vcd as V
+    f = V.Vcd(vcd_path)
+    scopes = f.scopes()
+    want = set(ports)
+    chk = None
+    for sc, vs in sorted(scopes.items()):
+        if sc.startswith(dut_scope + ".") and sc.count(".") == dut_scope.count(".") + 1 and \
+                want <= {v.name for v in vs}:
+            chk = sc
+            break
+    if chk is None:
+        return None, {}, {}
+    pkgs = [sc for sc in scopes if sc.endswith("_pkg")]
+    codes = {}
+    for sc in [chk] + pkgs:
+        for v in scopes[sc]:
+            codes.setdefault(v.code, []).append((sc, v))
+    first = {}
+    for _, chg in f.changes():
+        for code, val in chg:
+            if code in codes and code not in first:
+                first[code] = val
+        break
+    widths, values = {}, {}
+    for code, lst in codes.items():
+        for sc, v in lst:
+            val = V.to_int(first.get(code), v.width)
+            if sc == chk:
+                widths[v.name] = v.width
+                if val is not None:
+                    values.setdefault(v.name, val)
+            elif val is not None:
+                values.setdefault(v.name, val)
+    return chk, widths, values
+
+
+def load(module, checker_path, vcd_path, dut_scope, rst, extra_consts=None, text=None):
+
+    """
+    Purpose: A Model of the module's checker for the testbench build, or
+             None when the checker or its VCD scope cannot be read. extra_consts
+             adds the DUT's own constants (its localparam state names) where
+             the checker does not define the name. text, when given, is the
+             checker's source to read in place of the file (an older version).
+             The model keeps what derive() needs to rebuild it for another
+             build (src).
+    """
+    import mine as MI   # the checker readers live there
+    if not checker_path:
+        return None
+    raw = text if text is not None else (MI.REPO / checker_path).read_text(errors="replace")
+    text = strip_comments(raw)
+    head = re.search(rf"\bmodule\s+{re.escape(module)}_sva\b(.*?)\)\s*;", text, re.S)
+    ports = MI.port_names(head.group(1)) if head else []
+    chk, widths, values = checker_scope_values(vcd_path, dut_scope, ports)
+    if chk is None:
+        return None
+    declared = set(re.findall(r"\b(?:parameter|localparam)\b[^;=]*?\b([A-Za-z_]\w*)\s*=", text))
+    pkg_text = ""
+    for p in sorted((MI.REPO / "rtl-systemverilog").glob("**/*_pkg.sv")):
+        pkg_text += strip_comments(p.read_text(errors="replace"))
+    pkg_names = set(re.findall(r"\b(?:parameter|localparam)\b[^;=]*?\b([A-Za-z_]\w*)\s*=", pkg_text))
+    consts = {}
+    for k, v in (extra_consts or {}).items():
+        consts[k] = v
+    consts.update({k: v for k, v in enum_states(pkg_text).items()})
+    consts.update({k: v for k, v in enum_states(text).items()})
+    for k, v in values.items():
+        if k in declared or (k in pkg_names and k not in widths):
+            consts[k] = v
+    sig_widths = {k: w for k, w in widths.items() if k not in declared}
+    signed = {mm.group(1) for mm in re.finditer(r"^\s*int\s+([A-Za-z_]\w*)\s*;", text, re.M)}
+    comb, ff = read_blocks(text, rst)
+    raw_asserts, skipped = {}, {}
+    for lab, body in checker_bodies_text(text).items():
+        try:
+            raw_asserts[lab] = split_property(body)
+        except (Unsupported, IndexError) as ex:
+            skipped[lab] = str(ex)
+    model = finish(Model(consts, sig_widths, {}, {}, {}, rst, signed), raw_asserts, comb, ff, skipped)
+    model.src = {"text": text, "ports": ports, "raw_asserts": raw_asserts, "comb": comb, "ff": ff,
+                 "skipped": dict(skipped), "declared": declared}
+    return model
+
+
+def finish(model, raw_asserts, comb, ff, skipped):
+
+    """
+    Purpose: Fill a model with the assertions and helper definitions that
+             evaluate in it - a trial evaluation of each, so every width,
+             constant and construct is known before it is used as a
+             hypothesis. What fails is left out: an assertion is listed in
+             skipped, a helper stays a free signal.
+    """
+    skipped = dict(skipped)
+    model.comb = {k: v for k, v in comb.items() if k in model.widths}
+    model.ff = {k: v for k, v in ff.items() if k in model.widths and (v[1] is None or v[1] in model.widths)}
+    for _, sig, _ in model.ff.values():
+        if sig:
+            model.widths["pulse:" + sig] = 1
+    for kind, tbl in (("comb", model.comb), ("ff", model.ff)):
+        for k in sorted(tbl):
+            try:
+                refs(model, tbl[k] if kind == "comb" else tbl[k][0], 0, set())
+                define(Prover(model, 100000), model, kind, k, 0)
+            except (Unsupported, KeyError, IndexError, Budget):
+                del tbl[k]
+    asserts = {}
+    for lab, (dis, p) in sorted(raw_asserts.items()):
+        try:
+            an = set()
+            refs(model, p, 0, an)
+            if dis is not None:
+                refs(model, dis, 0, an)
+            trial = Prover(model, 100000)
+            trial.prop(dis, p, 0)
+            asserts[lab] = (dis, p, {n for n, _ in an})
+            model.weight[lab] = len(trial.b.var)
+        except (Unsupported, IndexError, KeyError, Budget) as ex:
+            skipped[lab] = str(ex) or type(ex).__name__
+    model.asserts, model.skipped = asserts, skipped
+    return model
+
+
+def cval(e, consts):
+
+    """Purpose: A constant expression's value: arithmetic, comparison, ?:, $clog2 and casts over known constants."""
+    k = e[0]
+    if k == "num":
+        return e[1]
+    if k == "id":
+        if e[1] in consts:
+            return consts[e[1]]
+        raise Unsupported(f"not a constant: {e[1]}")
+    if k == "un":
+        v = cval(e[2], consts)
+        return {"-": -v, "+": v, "!": int(not v), "~": ~v}.get(e[1], None) if e[1] in "-+!~" else _bad(e[1])
+    if k == "bin":
+        a, b = cval(e[2], consts), cval(e[3], consts)
+        ops = {"+": lambda: a + b, "-": lambda: a - b, "*": lambda: a * b, "/": lambda: a // b if b else _bad("/0"),
+               "%": lambda: a % b if b else _bad("%0"), "<<": lambda: a << b, ">>": lambda: a >> b,
+               "<": lambda: int(a < b), "<=": lambda: int(a <= b), ">": lambda: int(a > b),
+               ">=": lambda: int(a >= b), "==": lambda: int(a == b), "!=": lambda: int(a != b),
+               "&&": lambda: int(bool(a) and bool(b)), "||": lambda: int(bool(a) or bool(b)),
+               "&": lambda: a & b, "|": lambda: a | b, "^": lambda: a ^ b}
+        if e[1] not in ops:
+            _bad(e[1])
+        return ops[e[1]]()
+    if k == "?":
+        return cval(e[2], consts) if cval(e[1], consts) else cval(e[3], consts)
+    if k == "call" and e[1] == "$clog2":
+        v = cval(e[2][0], consts)
+        return max(0, (v - 1).bit_length())
+    if k == "cast":
+        v = cval(e[2], consts)
+        if e[1] in ("int", "integer", "signed", "unsigned"):
+            return v
+        w = cval(e[1] if isinstance(e[1], tuple) else ("num", e[1], None, True), consts)
+        return v & ((1 << w) - 1)
+    _bad(k)
+
+
+def _bad(what):
+
+    """Purpose: Raise Unsupported for a constant expression this reader does not evaluate."""
+    raise Unsupported(f"constant {what}")
+
+
+def declarations(text):
+
+    """
+    Purpose: The checker's parameter and localparam declarations in order:
+             (name, packed range text or None, value expression text). The
+             value runs to the first comma, semicolon or unmatched closing
+             parenthesis at its own depth.
+    """
+    out = []
+    for mm in re.finditer(r"\b(?:parameter|localparam)\b\s*(?:int\s+|integer\s+|logic\s*|bit\s*)?(?:signed\s*)?"
+                          r"(\[[^\]]*\])?\s*([A-Za-z_]\w*)\s*=", text):
+        j, d = mm.end(), 0
+        while j < len(text):
+            ch = text[j]
+            if ch in "([{":
+                d += 1
+            elif ch in ")]}":
+                if d == 0:
+                    break
+                d -= 1
+            elif ch in ",;" and d == 0:
+                break
+            j += 1
+        out.append((mm.group(2), mm.group(1), text[mm.end():j].strip()))
+    return out
+
+
+def range_width(rng, consts):
+
+    """Purpose: The width of a packed range [hi:lo] given as text."""
+    hi, lo = rng.strip()[1:-1].split(":", 1)
+    return cval(parse(hi), consts) - cval(parse(lo), consts) + 1
+
+
+def derive(tb, view, params, dut_widths):
+
+    """
+    Purpose: The testbench model rebuilt for another build: the checker's
+             parameters the bind passes take that build's values (params,
+             the DUT's), every declaration that reads a changed name is
+             evaluated again, the ports take the widths of the DUT signals
+             they are bound to (dut_widths) and the checker's own signals
+             the widths their declarations give. None when anything cannot
+             be evaluated - a proof then needs this build and fails.
+    """
+    src = tb.src
+    consts = dict(tb.consts)
+    changed = set()
+    for dut_p, chk_p in view["params"].items():
+        if dut_p in params and consts.get(chk_p) != params[dut_p]:
+            consts[chk_p] = params[dut_p]
+            changed.add(chk_p)
+    bound = set(view["params"].values())
+    try:
+        for name, rng, expr in declarations(src["text"]):
+            if name in bound:
+                continue
+            uses = {w for w in re.findall(r"[A-Za-z_]\w*", expr)}
+            if uses & changed:
+                v = cval(parse(expr), consts)
+                if rng:
+                    v &= (1 << range_width(rng, consts)) - 1
+                if consts.get(name) != v:
+                    consts[name] = v
+                    changed.add(name)
+        widths = dict(tb.widths)
+        # a port bound by name (.dut_x(x)) before the same name through .*
+        inv = {c: d for d, c in view["signals"].items() if c != d}
+        for d_, c in view["signals"].items():
+            inv.setdefault(c, d_)
+        for name in list(widths):
+            if name.startswith("pulse:"):
+                del widths[name]
+                continue
+            if name in src["ports"]:
+                dn = inv.get(name, name)
+                if dn not in dut_widths:
+                    return None
+                widths[name] = dut_widths[dn]
+                continue
+            dm = re.search(r"\b(?:logic|bit|wire|reg)\s*(?:signed\s*)?(\[[^\]]*\])?\s*" + re.escape(name) +
+                           r"\s*[;,=]", src["text"])
+            if dm is None:
+                if name in tb.signed:
+                    continue
+                return None
+            if dm.group(1) and set(re.findall(r"[A-Za-z_]\w*", dm.group(1))) & changed:
+                widths[name] = range_width(dm.group(1), consts)
+    except (Unsupported, ValueError):
+        return None
+    m = Model(consts, widths, {}, {}, {}, tb.rst, tb.signed)
+    return finish(m, src["raw_asserts"], src["comb"], src["ff"], src["skipped"])
+
+
+def load_builds(module, view, manifest, rst, text=None):
+
+    """
+    Purpose: One model per build the traces were made with: the testbench
+             build's from its VCD (the bound checker's scope), every other
+             build's derived from it. Returns [(build label, model or None)];
+             empty when there is no testbench trace or checker to read.
+    """
+    import mine as MI
+    tbs = [t for t in manifest["traces"] if t["kind"] == "testbench"]
+    if not tbs or not view.get("checker"):
+        return []
+    tb_rec = tbs[0]
+    tb = load(module, view["checker"], MI.REPO / tb_rec["vcd"], tb_rec["scope"], rst, text=text)
+    if tb is None:
+        return []
+    ports = set(tb.src["ports"])
+    key = lambda r: json.dumps([r.get("parameters") or {},  # noqa: E731
+                                sorted((v["name"], v["width"]) for v in r["variables"]
+                                       if view["signals"].get(v["name"]) in ports)], sort_keys=True)
+    out, seen = [("testbench", tb)], {key(tb_rec)}
+    for r in manifest["traces"]:
+        k = key(r)
+        if k in seen:
+            continue
+        seen.add(k)
+        out.append((r["name"], derive(tb, view, r.get("parameters") or {},
+                                      {v["name"]: v["width"] for v in r["variables"]})))
+    return out
+
+
+def checker_bodies_text(text):
+
+    """Purpose: The assertion bodies of a checker's text (comments blanked) by label, a named property followed."""
+    props = {mm.group(1): mm.group(2).strip().rstrip(";")
+             for mm in re.finditer(r"\bproperty\s+(\w+)\s*;(.*?)\bendproperty\b", text, re.S)}
+    out = {}
+    for mm in re.finditer(r"\b(\w+)\s*:\s*assert\s+property\s*\(", text):
+        d, j = 1, mm.end()
+        while j < len(text) and d:
+            d += {"(": 1, ")": -1}.get(text[j], 0)
+            j += 1
+        inner = text[mm.end():j - 1].strip()
+        out[mm.group(1)] = props.get(inner, inner)
+    return out
+
+
+def split_property(body):
+
+    """Purpose: A property body as (disable condition or None, property expression); the clocking event dropped."""
+    b = body.strip()
+    mm = re.match(r"@\s*\(", b)
+    if mm:
+        d, j = 0, mm.end() - 1
+        for j in range(mm.end() - 1, len(b)):
+            d += {"(": 1, ")": -1}.get(b[j], 0)
+            if d == 0:
+                break
+        b = b[j + 1:].strip()
+    dis = None
+    mm = re.match(r"disable\s+iff\s*\(", b)
+    if mm:
+        d, j = 0, mm.end() - 1
+        for j in range(mm.end() - 1, len(b)):
+            d += {"(": 1, ")": -1}.get(b[j], 0)
+            if d == 0:
+                break
+        dis = parse(b[mm.end():j])
+        b = b[j + 1:].strip()
+    if "##" in b or "[*" in b or "throughout" in b or re.search(r"\b(until|within|s_eventually|eventually)\b", b):
+        raise Unsupported("a sequence operator")
+    return dis, parse(b)
+
+
+def check(model, sva, has_reset):
+
+    """
+    Purpose: Whether a drafted candidate (its property body, under
+             disable iff (!rst_n) when the module has a reset) is implied.
+             Returns (True, minimal labels) or (False, reason).
+    """
+    try:
+        p = parse(sva)
+    except Unsupported as ex:
+        return False, f"candidate: {ex}"
+    dis = ("un", "!", ("id", model.rst)) if (has_reset and model.rst) else None
+    ok, used = implied(model, dis, p)
+    if not ok:
+        return False, used
+    return True, minimal(model, dis, p, used)
+
+
+def check_builds(builds, sva, has_reset):
+
+    """
+    Purpose: Whether a drafted candidate is implied in every build the
+             traces were made with (a build whose model could not be made
+             fails it), by at least one assertion in one of them - a rule
+             true by the widths alone, with no assertion, is no assertion's
+             check. Returns (True, labels) or (False, reason).
+    """
+    if not builds:
+        return False, "no checker model"
+    labels = []
+    for name, model in builds:
+        if model is None:
+            return False, f"no model of the checker for the {name} build"
+        ok, why = check(model, sva, has_reset)
+        if not ok:
+            return False, f"{name} build: {why}"
+        labels += [x for x in why if x not in labels]
+    if not labels:
+        return False, "true by the widths alone"
+    return True, labels
+
+
+# ------------------------------------------------------------------ self-check
+
+# SELF_CHECK: (assertions {label: body}, candidate, implied?) - the prover must give each the answer shown; the
+#             last two read an out_of_reset register with an asynchronous reset, which a pulse between two edges
+#             may clear, so a $past(rst_n) guard does not stand for it
+SELF_CHECK = (
+    # (assertions {label: body}, candidate, implied?)
+    ({"a1": "a |-> b"}, "a && c |-> b", True),
+    ({"a1": "a |-> b"}, "c |-> b", False),
+    ({"a1": "a |=> b"}, "$past(rst_n) && a |=> b", True),
+    ({"a1": "$past(rst_n) && a |=> b"}, "a |=> b", False),
+    ({"a1": "a |-> !b"}, "!(a && b)", True),
+    ({"a1": "x <= 3'd5"}, "x != 3'd7", True),
+    ({"a1": "x <= 3'd5"}, "x != 3'd5", False),
+    ({"a1": "$past(rst_n) |-> (x == $past(x) + 3'd1)"}, "$past(rst_n) && (x == 3'd2) |=> (x == 3'd3)", True),
+    ({"a1": "a |-> b", "a2": "b |-> c"}, "a |-> c", True),
+    ({"a1": "q == $past(a)"}, "$past(rst_n) |-> (q == $past(a))", True),
+    ({"a1": "$rose(a) |-> b"}, "$past(rst_n) && a && !$past(a) |-> b", True),
+    ({"a1": "oor && a |=> b"}, "$past(rst_n) && a |=> b", False),
+    ({"a1": "oor && a |=> b"}, "oor && a |=> b", True),
+)
+
+
+def self_check():
+
+    """Purpose: The prover on small fixed examples; returns a list of failures."""
+    bad = []
+    for asserts, cand, want in SELF_CHECK:
+        m = Model({}, {"a": 1, "b": 1, "c": 1, "q": 1, "rst_n": 1, "x": 3, "oor": 1, "pulse:rst_n": 1}, {},
+                  {"oor": (("num", 1, 1, False), "rst_n", ("num", 0, 1, False))}, {}, "rst_n")
+        for lab, body in asserts.items():
+            dis, p = ("un", "!", ("id", "rst_n")), parse(body)
+            an = set()
+            refs(m, p, 0, an)
+            m.asserts[lab] = (dis, p, {n for n, _ in an})
+        got, why = check(m, cand, True)
+        if got != want:
+            bad.append(f"implied: {cand!r} against {asserts} gave {got} ({why}), expected {want}")
+    return bad
+
+
+def main():
+
+    """Purpose: Prove each candidate of a module's candidates.json against its checker and print the result."""
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--module")
+    ap.add_argument("--self-check", action="store_true")
+    a = ap.parse_args()
+    if a.self_check:
+        bad = self_check()
+        print("\n".join(bad) or "implied self-check: ok")
+        return 1 if bad else 0
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+    import mine as MI
+    res = json.loads((MI.OUT / a.module / "candidates.json").read_text())
+    man = json.loads((MI.OUT / a.module / "traces.json").read_text())
+    rst = res["reset"]["port"] if res.get("reset") else None
+    view = MI.checker_view(a.module)
+    builds = load_builds(a.module, view, man, view["signals"].get(rst, rst))
+    for name, model in builds:
+        if model is None:
+            print(f"{name}: no model")
+            continue
+        print(f"{name}: assertions read {len(model.asserts)}, skipped {len(model.skipped)}: {model.skipped}")
+        print(f"{name}: helpers comb {sorted(model.comb)} ff {sorted(model.ff)}")
+    for c in res["candidates"] + res.get("likely_checked", []):
+        if not c.get("sva"):
+            continue
+        ok, why = check_builds(builds, c["sva"], rst is not None)
+        print(c["id"], "IMPLIED" if ok else "-", why, "|", c["sva"])
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
