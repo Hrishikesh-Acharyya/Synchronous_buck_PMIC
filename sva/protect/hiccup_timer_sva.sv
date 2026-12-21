@@ -410,6 +410,66 @@ c_interval_at_top: cover property (@(posedge clk) disable iff (!rst_n)
 ////////////////////////////////////////////////////////////////////////////////
 */
 
+/*
+////////////////////////////////////////////////////////////////////////////////
+
+Section: TRACE-MINED CHECKERS
+         The trace-mining runs on hiccup_timer (make mine) kept no property, so
+         this section was opened for the owner's decision on reset pulses
+         between two clock edges; later trace-mined groups append under it.
+         Everything above this banner is unchanged.
+
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+// Owner decision: the reset values on the first edge after a reset, sampled
+// or not
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 6:
+         RESET VALUES ON THE FIRST EDGE AFTER A RESET, SAMPLED OR NOT. On the
+         first edge with rst_n high after any reset, hiccup_done - the one
+         register the checker sees - holds its reset value, low. Group 1 checks
+         only edges that sample rst_n low, and every next-clock group is
+         disarmed by out_of_reset on this edge, so a reset pulse that falls
+         wholly between two edges was checked by nothing; a hiccup_done left
+         off the asynchronous reset holds a finished cool-down across such a
+         pulse and fails here. The cool-down counter is not on the checker's
+         ports, so its reset value is not checked here. out_of_reset is cleared
+         asynchronously, so it reads 0 on exactly this edge.
+
+         One cover, rst_n high with out_of_reset low. The testbench never makes
+         a reset pulse between two edges, so it is hit by the first edge after
+         each ordinary reset release (the reset values held from a sampled
+         reset); a cover of the unsampled case itself (that edge with
+         $past(rst_n) high) would read zero, and the testbench gate takes every
+         cover being hit for a pass, so it is left out.
+*/
+
+property p_reset_values_after_pulse;
+
+  @(posedge clk)
+    rst_n && !out_of_reset |->
+      !hiccup_done;
+
+endproperty
+
+a_reset_values_after_pulse: assert property (p_reset_values_after_pulse)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_reset_values_after_pulse: first edge after reset with hiccup_done = %b",
+      hiccup_done));
+
+  end
+
+c_reset_values_after_pulse: cover property (@(posedge clk) rst_n && !out_of_reset);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+
 endmodule
 
 `default_nettype wire
