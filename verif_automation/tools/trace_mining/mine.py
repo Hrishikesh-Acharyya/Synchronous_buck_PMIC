@@ -632,6 +632,30 @@ def checker_view(module):
             "params_declared": cparams, "locals": sorted(set(locs)), "imported": imported_names(text)}
 
 
+def related_pairs(rtl, view):
+
+    """
+    Purpose: Since: the (signal, parameter) name pairs that share a
+             statement in the module's RTL or its checker (the checker's
+             names mapped back to the DUT's through the bind): every word
+             pair of each statement, the module header and the ranges of
+             declarations left out (a width is no relation).
+    """
+    out = set()
+    texts = [(rtl, {})]
+    if view.get("checker"):
+        back = {c: d for d, c in list(view.get("signals", {}).items()) + list(view.get("params", {}).items())}
+        texts.append(((REPO / view["checker"]).read_text(errors="replace"), back))
+    for text, back in texts:
+        code = re.sub(r"/\*.*?\*/|//[^\n]*", " ", text, flags=re.S)
+        code = re.sub(r"\bmodule\b.*?\)\s*;", " ", code, flags=re.S)
+        code = re.sub(r"\[[^\[\]]*\]", " ", code)
+        for st in re.split(r";|\bbegin\b|\bend\b", code):
+            words = {back.get(w, w) for w in re.findall(r"\b[A-Za-z_]\w*\b", st)}
+            out |= {(a, b) for a in words for b in words if a != b}
+    return out
+
+
 def imported_names(text):
 
     """
@@ -731,6 +755,8 @@ class Miner():
         # state; a small register of a few bits (a count, a data register) is no state machine, and reading
         # transitions into it lists every ordinary step of a ramp as an anomaly
         self.states = [r for r in Q.state_registers(rtl, pkgs, sig) if r.get("fsm")]
+        # since: which signals each parameter is related to (read in one statement with it)
+        self.related = related_pairs(rtl, self.view)
         self.chg = {s: {t.name: t.changed(s) for t in self.traces} for s in signals}
 
     def g(self, masks):
@@ -810,13 +836,28 @@ class Miner():
         """Purpose: True when every signal named is an input of the module."""
         return all(self.roles.get(s) == "input" for s in sigs)
 
-    def const_names(self, per_trace):
+    def const_names(self, per_trace, signals=None):
 
         """
         Purpose: The parameter names whose value in each trace equals the
                  value given for that trace ({trace name: value}).
+                 Since: with signals given, only a parameter related to one
+                 of them (self.relates) - a value that merely equals an
+                 unrelated parameter in every build (a trip count equal to
+                 BLANK_CLKS) keeps its numeric, per-build form.
         """
-        return [n for n in self.consts if all(t.params.get(n) == per_trace[t.name] for t in self.traces)]
+        return [n for n in self.consts if all(t.params.get(n) == per_trace[t.name] for t in self.traces)
+                and (signals is None or any(self.relates(x, n) for x in signals))]
+
+    def relates(self, s, n):
+
+        """
+        Purpose: Since: True when signal s and parameter n are read or
+                 assigned in one statement of the RTL or of the checker (a
+                 compare, an assignment, a case item), so a value of s may
+                 be written as n.
+        """
+        return (s, n) in self.related or (self.aliases.get(s, s), n) in self.related
 
     def in_reset_breaks(self, brk):
 
@@ -852,7 +893,8 @@ class Miner():
             if allv and not self.is_input(s):
                 hi = {t.name: max(per[t.name]) for t in self.traces if per[t.name]}
                 bound = [n for n in self.consts if all(t.params.get(n) == hi.get(t.name, t.params.get(n))
-                                                       and t.params.get(n) is not None for t in self.traces)]
+                                                       and t.params.get(n) is not None for t in self.traces)
+                         and self.relates(s, n)]
                 bound.sort(key=lambda n: (self.roles.get(n) != "parameter", n))
                 if bound:
                     for d in range(3):
@@ -867,7 +909,7 @@ class Miner():
                 for n in self.consts:
                     if all(t.params.get(n) is not None for t in self.traces) and \
                             len({t.params[n] for t in self.traces}) > 1 and \
-                            any(t.params[n] in per[t.name] for t in self.traces):
+                            any(t.params[n] in per[t.name] for t in self.traces) and self.relates(s, n):
                         symbolic.add(n)
             groups = {}
             for n in sorted(symbolic):
@@ -1068,11 +1110,11 @@ class Miner():
             per_hi = {t.name: max([v for v, ok in zip(t.values[s], t.valid) if ok], default=None) for t in self.traces}
             per_lo = {t.name: min([v for v, ok in zip(t.values[s], t.valid) if ok], default=None) for t in self.traces}
             if all(per_hi[t.name] is None or per_hi[t.name] < (1 << t.widths[s]) - 1 for t in self.traces):
-                self.emit("range", {"signals": [s], "op": "<=", "value": hi, "names": self.const_names(per_hi),
+                self.emit("range", {"signals": [s], "op": "<=", "value": hi, "names": self.const_names(per_hi, [s]),
                                     "per_trace": per_hi, "distinct": len(distinct), "at_bound": vals.count(hi)},
                           {}, len(vals))
             if lo > 0:
-                self.emit("range", {"signals": [s], "op": ">=", "value": lo, "names": self.const_names(per_lo),
+                self.emit("range", {"signals": [s], "op": ">=", "value": lo, "names": self.const_names(per_lo, [s]),
                                     "per_trace": per_lo, "distinct": len(distinct), "at_bound": vals.count(lo)},
                           {}, len(vals))
             nz = [v for v in distinct if v]
@@ -1373,7 +1415,7 @@ class Miner():
                     else None
                 if brk is not None:
                     k = list(d.values())[0]
-                    names = self.const_names({t.name: abs(d.get(t.name, 0)) for t in tr})
+                    names = self.const_names({t.name: abs(d.get(t.name, 0)) for t in tr}, [x, y])
                     if len(set(d.values())) == 1 or names:
                         self.emit("offset", {"x": x, "y": y, "signals": [x, y], "value": k, "names": names}, brk,
                                   n_all)
@@ -1429,7 +1471,8 @@ class Miner():
                                "support_clocks": popcount(mask)}
                         if tmpl == "cond_const":
                             ks = set(val.values())
-                            names = self.const_names({t.name: val.get(t.name) for t in tr}) if len(val) == len(tr) \
+                            names = self.const_names({t.name: val.get(t.name) for t in tr}, [x]) \
+                                if len(val) == len(tr) \
                                 else []
                             if len(ks) > 1 and not names:
                                 continue
@@ -2191,7 +2234,7 @@ class Miner():
                 continue
             held = len(from_hi.get("hold", []))
             other = from_hi.get("other", [])
-            names = self.const_names(his)
+            names = self.const_names(his, [s])
             bad = {t.name: sum(1 << i for tn, i in other if tn == t.name) for t in self.traces}
             if held >= cfg["min_support"]:
                 low = {t.name: los[t.name] for t in self.traces if los[t.name]}
@@ -2200,7 +2243,7 @@ class Miner():
                        "returned": len(from_hi.get("low", []))}
                 if rec["returned"]:
                     rec["low"] = max(low.values())
-                    rec["low_names"] = self.const_names({t.name: los[t.name] for t in self.traces})
+                    rec["low_names"] = self.const_names({t.name: los[t.name] for t in self.traces}, [s])
                 rec["bound_kind"] = self.bound_kind(s, steps.get("inc", []), his, from_hi)
                 self.emit("counter_bound", rec, bad, held, at=1)
 
