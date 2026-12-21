@@ -452,25 +452,36 @@ def wrap(text, first, rest, width=79):
     return textwrap.wrap(" ".join(text.split()), width=width, initial_indent=first, subsequent_indent=rest) or [first]
 
 
-def render(module, kept, cand_by_id, first_group, clock, reset):
+def render(module, kept, cand_by_id, first_group, clock, reset, run=None, banner=True):
 
     """
     Purpose: The Trace-mined checkers section: the banner, then one PAC group
              per kept property, in the house form. Returns (lines, spans) -
              spans maps each candidate id to its (first, last) line in the
              section, counted from 0.
+             Since: run is the run folder's name, cited beside each id (the
+             ids M1, N1 restart in every run, so an id alone clashes across
+             runs); banner False, for a checker that already has the
+             section, adds the groups to it under a one-line note instead of
+             a second banner.
     """
     rule = "/" * 80
+    of_run = f" of run {run}" if run else ""
     ms = [c["id"] for c in kept if c["id"].startswith("M")]
     ns = [c["id"] for c in kept if c["id"].startswith("N")]
     what = " and ".join(x for x in (
         f"candidate{'s' if len(ms) > 1 else ''} {', '.join(ms)} (judged intended)" if ms else "",
         f"anomal{'ies' if len(ns) > 1 else 'y'} {', '.join(ns)} (the property each break shows)" if ns else "") if x)
-    lines = ["/*", rule, "", SECTION_TITLE]
-    lines += wrap(f"From {what} of the {module} trace-mining run (make mine), by the mine_traces task, passed by "
-                  "its gate: lint clean, the module's testbench passing on the real RTL, every cover hit. Everything "
-                  "above this banner is unchanged.", "         ", "         ")
-    lines += ["", rule, "*/", ""]
+    if banner:
+        lines = ["/*", rule, "", SECTION_TITLE]
+        lines += wrap(f"From {what} of the {module} trace-mining {'run ' + run if run else 'run'} (make mine), by the mine_traces task, "
+                      "passed by its gate: lint clean, the module's testbench passing on the real RTL, every cover "
+                      "hit. Everything above this banner is unchanged.", "         ", "         ")
+        lines += ["", rule, "*/", ""]
+    else:
+        # the section is already there: its groups go on under a note, with no second banner
+        lines = wrap(f"Trace-mined checkers, continued: {what} of the {module} trace-mining {'run ' + run if run else 'run'} (make "
+                     "mine), passed by the mine_traces gate. Every line above is unchanged.", "// ", "// ") + [""]
     spans = {}
     # a module with no reset (reset_sync) gets its properties with no disable iff
     guard = f"disable iff ({'!' if reset['active'] == 0 else ''}{reset['port']})" if reset else ""
@@ -484,7 +495,8 @@ def render(module, kept, cand_by_id, first_group, clock, reset):
                else f"antecedent held on {per} clocks")
         lines += ["/*"]
         kind = "candidate" if c["id"].startswith("M") else "anomaly"
-        lines += wrap(f"PAC(Property, Assertion, Cover) Group {first_group + n} (trace-mined {kind} {c['id']}):",
+        lines += wrap(f"PAC(Property, Assertion, Cover) Group {first_group + n} "
+                      f"(trace-mined {kind} {c['id']}{of_run}):",
                       "Purpose: ", "         ")
         lines += wrap(c["purpose"], "         ", "         ")
         lines += ["*/", ""]
@@ -596,7 +608,8 @@ def gate(module, agent, tree, sva, before_hash, before, answer, cands):
     out = agent / "out" / "sva" / sva.name
     out.parent.mkdir(parents=True, exist_ok=True)
     while groups:                                                                             # 4 - 6
-        section, spans = render(module, groups, cand_by_id, first_group, clock, reset)
+        section, spans = render(module, groups, cand_by_id, first_group, clock, reset, run=agent.parent.name,
+                                banner=SECTION_TITLE not in old_text)
         new, at = place(old, section)
         text = "\n".join(new) + "\n"
         out.write_text(text.replace("\n", "\r\n") if b"\r\n" in (REPO / sva).read_bytes() else text)
