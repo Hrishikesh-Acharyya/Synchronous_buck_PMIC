@@ -497,6 +497,21 @@ k clocks back.
   a port already shows one clock later keeps that restatement instead: it
   reads the DUT's register, where the RTL's own expression would only
   restate the RTL (and come out true by construction).
+- **A register the checker models itself.** A register of the module that
+  the checker models with a helper of its own - the same asynchronous reset,
+  the same reset value and the same next value over the checker's names
+  (`pwm_sync_d` beside the checker's `pwm_sync_q`) - equals that helper on
+  every clock after the first reset, across an unsampled pulse too, so the
+  checker sees it under the helper's name. Where the checker has no
+  out-of-reset guard, a copy or edge detect with a same-clock RTL definition
+  over what the checker sees is written as that definition (`pwm_sync_q &
+  ~pwm_sync` for `pwm_fall`) instead of through `$past`: exact across a
+  reset pulse. A rule over such a register alone then reads the checker's
+  own helper, and says little; judge it so.
+- **A localparam that renames a parameter.** A localparam of the module
+  that only renames (or width-casts) a parameter the checker is bound to -
+  `pgood_gen`'s `TARGET`, `QUAL_CYCLES` in the checker - is written as that
+  checker parameter where every build gives the two one value.
 - **Every instance of the testbench.** A testbench that builds the module
   twice (`input_debounce`'s `u_dut_sym`, `RESET_VALUE` 0, beside
   `u_dut_asym`) gives a trace for each: the first as before, each other
