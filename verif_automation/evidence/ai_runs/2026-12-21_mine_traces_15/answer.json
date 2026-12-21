@@ -1,0 +1,92 @@
+{
+ "candidates": [],
+ "anomalies": [
+  {
+   "id": "N1",
+   "verdict": "legal_corner_case",
+   "reason": "The mined rule is the state register loading next_state: state_out changes only one clock after next_state changes. E1 (testbench clock 165, VCD 3310000): the testbench pulses rst_n low between the edges at -1 and *0 (VCD 3295000-3300100), a quarter-period after an edge on purpose (quality.md lists the pulse). The state register resets asynchronously (RTL: always_ff @(posedge clk or negedge rst_n), state <= S_OFF), so state_out goes from S_RUN at -1 to S_OFF at *0 with next_state S_RUN at -1 and no sampled cause; next_state then reads S_SS (S_OFF, g_en high, no hard fault), and the FSM re-ramps S_SS at +1 as group 7 promises. The header promises that a reset puts the converter in S_OFF, so the break is the reset doing its job between two samples, not a fault. At *0 state_out changed (S_RUN to S_OFF) with next_state unchanged on the edge before, because the change came from the reset. The weaker rule - state_out moves by next_state except on the first edge after a reset - is what groups 6 to 10 (each guarded by out_of_reset) and group 11 (a_reset_pulse_lands_off, which pins S_OFF on exactly that edge) already say between them.",
+   "existing": [
+    "a_reset_pulse_lands_off",
+    "a_hard_fault_to_off",
+    "a_run_holds",
+    "a_run_to_hiccup"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N2",
+   "verdict": "legal_corner_case",
+   "reason": "state_out is the registered next_state on every edge but the one an asynchronous reset pulse sits under. E1 (testbench clock 165, VCD 3310000): the testbench pulses rst_n low between the edges at -1 and *0 (VCD 3295000-3300100), a quarter-period after an edge on purpose (quality.md lists the pulse). The state register resets asynchronously (RTL: always_ff @(posedge clk or negedge rst_n), state <= S_OFF), so state_out goes from S_RUN at -1 to S_OFF at *0 with next_state S_RUN at -1 and no sampled cause; next_state then reads S_SS (S_OFF, g_en high, no hard fault), and the FSM re-ramps S_SS at +1 as group 7 promises. The header promises that a reset puts the converter in S_OFF, so the break is the reset doing its job between two samples, not a fault. The weaker rule holds - out of reset, state_out is $past(next_state); on the first edge after a reset it is S_OFF - but next_state has no checker port, and over the ports it is the transition rows of groups 6 to 10 plus group 11 on the reset edge.",
+   "existing": [
+    "a_reset_pulse_lands_off"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N3",
+   "verdict": "legal_corner_case",
+   "reason": "next_state stepped from S_RUN (-1) to S_SS (*0) because the asynchronous reset moved the state to S_OFF between the edges, and from S_OFF with g_en high and no hard fault the next state is S_SS. E1 (testbench clock 165, VCD 3310000): the testbench pulses rst_n low between the edges at -1 and *0 (VCD 3295000-3300100), a quarter-period after an edge on purpose (quality.md lists the pulse). The state register resets asynchronously (RTL: always_ff @(posedge clk or negedge rst_n), state <= S_OFF), so state_out goes from S_RUN at -1 to S_OFF at *0 with next_state S_RUN at -1 and no sampled cause; next_state then reads S_SS (S_OFF, g_en high, no hard fault), and the FSM re-ramps S_SS at +1 as group 7 promises. The header promises that a reset puts the converter in S_OFF, so the break is the reset doing its job between two samples, not a fault. The drafted restatement over state_out (S_RUN is never followed by S_SS) is the rule the module does promise, and it holds through the pulse too, since the pulse lands in S_OFF: groups 6 and 9 send S_RUN only to S_OFF, S_HICCUP or S_RUN, and group 11 pins S_OFF on the edge after a pulse.",
+   "existing": [
+    "a_hard_fault_to_off",
+    "a_run_holds",
+    "a_run_to_hiccup",
+    "a_reset_pulse_lands_off"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N4",
+   "verdict": "legal_corner_case",
+   "reason": "next_state S_RUN at -1 did not give run_active at *0 because the reset pulse put the state in S_OFF, where run_active is low by its decode. E1 (testbench clock 165, VCD 3310000): the testbench pulses rst_n low between the edges at -1 and *0 (VCD 3295000-3300100), a quarter-period after an edge on purpose (quality.md lists the pulse). The state register resets asynchronously (RTL: always_ff @(posedge clk or negedge rst_n), state <= S_OFF), so state_out goes from S_RUN at -1 to S_OFF at *0 with next_state S_RUN at -1 and no sampled cause; next_state then reads S_SS (S_OFF, g_en high, no hard fault), and the FSM re-ramps S_SS at +1 as group 7 promises. The header promises that a reset puts the converter in S_OFF, so the break is the reset doing its job between two samples, not a fault. The weaker rule - run_active follows state_out == S_RUN on every clock - is group 2's decode; the drafted restatement reads run_active on the same clock as state_out == S_RUN and is that decode.",
+   "existing": [
+    "a_run_active_decode",
+    "a_reset_pulse_lands_off"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N5",
+   "verdict": "legal_corner_case",
+   "reason": "next_state S_RUN at -1 was not loaded: state_out reads S_OFF at *0. E1 (testbench clock 165, VCD 3310000): the testbench pulses rst_n low between the edges at -1 and *0 (VCD 3295000-3300100), a quarter-period after an edge on purpose (quality.md lists the pulse). The state register resets asynchronously (RTL: always_ff @(posedge clk or negedge rst_n), state <= S_OFF), so state_out goes from S_RUN at -1 to S_OFF at *0 with next_state S_RUN at -1 and no sampled cause; next_state then reads S_SS (S_OFF, g_en high, no hard fault), and the FSM re-ramps S_SS at +1 as group 7 promises. The header promises that a reset puts the converter in S_OFF, so the break is the reset doing its job between two samples, not a fault. What the break shows - the first edge after a reset, sampled or not, finds S_OFF - is the property group 11 (a_reset_pulse_lands_off) was added for in the last trace-mining round; its cover is this very pulse. Nothing new is needed.",
+   "existing": [
+    "a_reset_pulse_lands_off"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N6",
+   "verdict": "legal_corner_case",
+   "reason": "next_state S_RUN at -1 did not give en_from_state at *0, for the same reset pulse: S_OFF decodes en_from_state low. E1 (testbench clock 165, VCD 3310000): the testbench pulses rst_n low between the edges at -1 and *0 (VCD 3295000-3300100), a quarter-period after an edge on purpose (quality.md lists the pulse). The state register resets asynchronously (RTL: always_ff @(posedge clk or negedge rst_n), state <= S_OFF), so state_out goes from S_RUN at -1 to S_OFF at *0 with next_state S_RUN at -1 and no sampled cause; next_state then reads S_SS (S_OFF, g_en high, no hard fault), and the FSM re-ramps S_SS at +1 as group 7 promises. The header promises that a reset puts the converter in S_OFF, so the break is the reset doing its job between two samples, not a fault. en_from_state is the RTL's state decode (S_SS or S_RUN); with the definition substituted the restated draft only restates the state. What matters is en, which group 3 holds low outside S_SS and S_RUN on every clock, the reset edge included, and group 11 pins the state there.",
+   "existing": [
+    "a_en_only_in_ss_or_run",
+    "a_reset_pulse_lands_off"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  }
+ ],
+ "note": "All 116 mined candidates are now proved by the checker (the logic proof) or true by construction, so there is no M candidate to judge; the six anomalies are one event, the testbench's deliberate rst_n pulse between two edges at clock 165, and group 11 (a_reset_pulse_lands_off, from the previous round) now checks what that event shows, so every anomaly is a legal corner case of edge sampling. Test-weakness notes: the shadow stimulus never pulses the reset between edges, so the after-pulse edge is reached by the one testbench pulse alone (one landing state, S_RUN); a pulse in S_SS or S_HICCUP is never tried. The differential's testbench-only rules (a fault |=> next_state S_OFF, the short widths of ss_active, run_active and hiccup_active) reflect the testbench's fast directed pace and the shadow stimulus breaks them, as expected. The 'input combinations never reached' with a hard fault and next_state other than S_OFF are impossible by design (next_state is S_OFF under any hard fault)."
+}
