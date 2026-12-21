@@ -445,6 +445,71 @@ k clocks back.
   every build, is listed with the likely-checked ones as "true by
   construction" and gets no verdict.
 
+## Round 3 changes, continued (since)
+
+- **The prover knows the DUT's own reset.** `implied.py` reads the module's
+  RTL reset branches (every `always_ff` with one `negedge` reset that opens
+  with `if (!rst_n)`): a register reset there - or a port the module computes
+  from such registers alone - holds its reset value, in each build's own
+  parameter values, on every clock whose reset reads low at either edge or
+  a pulse no edge sampled fell between them. So a rule true on the first
+  edge after a reset release (both LEDs still at their reset value) or across
+  an unsampled pulse (a count the reset lands at 0, the rule's own clear
+  case) can be proved. A rule those reset values alone give, with no
+  assertion, is not called checked (no assertion checks it) nor true by
+  construction: it stays to be judged.
+- **Bounds of the checker's models, by induction.** A model register of the
+  checker (`model_qual_count`) gets an upper bound - one of the constants of
+  its next-value expression - when its reset (asynchronous, or a low reset
+  port in its next value) lands within it and its next value, every input
+  free, stays within it. The bound holds on every clock after the first
+  reset, so a proof may use it where it leaves the register free (the
+  counter never passes `QUAL_CYCLES`). One-step induction only.
+- **Implied but after an unsampled reset pulse.** Where a proof fails only
+  because of the edge after a reset pulse no edge sampled - the checker's
+  `out_of_reset` guard disarms its assertions there, a drafted
+  `$past(rst_n)` guard does not see the pulse, and the reset may legally
+  break the drafted rule (a hold the reset clears) - the candidate is
+  proved again with no such pulse. Proved so, it is listed with the likely
+  checked as "implied but after an unsampled reset pulse", never as a plain
+  proof. Whether the module's traces had such a pulse is not used.
+- **Restatements under the out-of-reset guard.** A restatement that moves a
+  signal one clock or more back through a register the DUT resets
+  asynchronously - a copy as `$past` of its source, an edge detect as
+  `$rose`, a port that shows `next_state` one clock later, an RTL next value
+  - is not the mined rule on the edge after an unsampled reset pulse. Such a
+  draft takes the checker's out-of-reset guard (found by logic: a helper
+  register its reset clears that reads true exactly where both edges read
+  the reset high with no pulse between - `out_of_reset`, or a release count
+  read as `!= 0`) at every clock a restated signal is read, from each side
+  of the implication (a `|=>` consequent's as `!(guard) || (...)`). A
+  checker with no such guard gets no such restatement: the candidate is not
+  expressible, and `why_not` says so (`pwm_mask`'s `pulse_allowed`).
+- **Definitions from the RTL.** A signal the checker cannot see whose inputs
+  have too many values for a definition from the traces (`episode_start` is
+  `running && fault_reg == 0 && cause`) is defined by its RTL expression - an
+  `assign`, an `always_comb` (a `case` read as its chain of ifs), or an
+  `always_ff` next value one clock back - with every hidden name inside it
+  replaced by its own definition, every name mapped to the checker's, a
+  parameter the checker lacks written as its value where every build has
+  the same one, and a package's enum constant with its package. It is kept
+  only when every counted clock (pair) of every trace confirms it. A signal
+  a port already shows one clock later keeps that restatement instead: it
+  reads the DUT's register, where the RTL's own expression would only
+  restate the RTL (and come out true by construction).
+- **Every instance of the testbench.** A testbench that builds the module
+  twice (`input_debounce`'s `u_dut_sym`, `RESET_VALUE` 0, beside
+  `u_dut_asym`) gives a trace for each: the first as before, each other
+  named `testbench_<instance>`, with its own scope and parameter values
+  (and so its own build for the prover).
+- **Impossible combinations left out.** A never-reached input combination
+  that the RTL's own same-clock definitions make impossible in every build
+  (a hard fault while `next_state`, computed from it, is not `S_OFF`) is no
+  gap of the stimulus: it is left out of the rare list, and
+  `rare_impossible` (and a line in `candidates.md`) says how many were. The
+  quality report's input edges never seen in a state are not filtered: an
+  edge's second clock is never fixed by a same-clock definition.
+
 ## Properties drafted
 
 Each candidate carries its rule as a property body - what follows

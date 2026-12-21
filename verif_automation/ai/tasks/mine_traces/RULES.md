@@ -167,3 +167,15 @@ used.
     they are not in the answer either. A differential row now says what a
     direct test on the other kind's traces found ("broken at", "never
     exercised"). None of these gets a verdict.
+    Since also: a "Likely already checked" row marked "implied but after an
+    unsampled reset pulse" was proved implied on every edge but the one
+    after a reset pulse no edge sampled (the checker's out-of-reset guard
+    disarms that edge); the proofs also read the DUT's own reset values from
+    its RTL. A restated draft that moves a signal back through a register
+    the DUT resets asynchronously carries the checker's out-of-reset guard
+    (`out_of_reset`, or its equivalent) so it says what was mined across such
+    a pulse - keep that guard in the property you give. A definition marked
+    "defined by its RTL expression" is the RTL's own expression, confirmed
+    on every trace: it holds on every value, not only those reached. A trace
+    named `testbench_<instance>` is the testbench's second instance of the
+    module, with its own parameters.
