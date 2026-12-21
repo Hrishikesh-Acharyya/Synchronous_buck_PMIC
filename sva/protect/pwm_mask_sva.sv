@@ -77,6 +77,13 @@ c_mask_doesnt_produce_pwm: cover property (@(posedge clk) disable iff (!rst_n) p
 Purpose: PAC(Property, Assertion, Cover) Group 2:
          PWM_OUT cannot go back to high again once it has been truncated by the module
          in the same cycle
+
+         Assumes pwm_mask's input rule (see its header): max_on_counts rises
+         only on a clock where pwm_sync is sampled low. If the ceiling rises
+         while a truncated pulse is still high, the envelope re-opens, as
+         dut_run_counter is below the new ceiling with pwm_sync high; this
+         group demands pwm_out stay low while group 5 demands it go high -
+         the two groups then ask opposite things.
 */
 
 property p_pwm_out_cannot_go_back_up_once_truncated;
@@ -165,6 +172,12 @@ Purpose: PAC(Property, Assertion, Cover) Group 5:
          would fire on correct hardware there. It stays as written; group 11
          in the TRACE-MINED CHECKERS section is the same claim guarded by an
          out_of_reset helper, and holds across such a pulse.
+
+         Assumes pwm_mask's input rule (see its header): max_on_counts rises
+         only on a clock where pwm_sync is sampled low. A ceiling raised over
+         a pulse already truncated puts dut_run_counter below it with
+         pwm_sync high, so this group demands pwm_out high where group 2
+         demands it stay low - the two groups then ask opposite things.
 */
 
 
