@@ -43,6 +43,29 @@
 #                       cannot be evaluated fails the candidate;
 #                     - a rule true by its widths alone, with no assertion
 #                       used, is not called checked.
+#                   Since: facts no assertion states but the design does,
+#                   each sound on its own:
+#                     - the DUT's own asynchronous reset: a register of the
+#                       module (or a port the module computes from such
+#                       registers alone) reset on the checker's reset port
+#                       holds its reset value on every clock its reset reads
+#                       low at either edge or a pulse no edge sampled fell
+#                       between them - read from the RTL's reset branch,
+#                       with the build's own parameter values;
+#                     - an invariant of a checker model register, proved by
+#                       induction from its reset value (a count that never
+#                       passes its bound): it holds on every clock after the
+#                       first reset, as the model itself does;
+#                     - where a proof fails only because of the edge after a
+#                       reset pulse no edge sampled (the checker's
+#                       out-of-reset guard disarms it, a $past(rst_n) guard
+#                       does not see the pulse), the candidate is proved again
+#                       with no such pulse, and a proof there is reported as
+#                       that - implied on every edge but that one - never as
+#                       a plain proof;
+#                     - a rule the DUT's reset values give with no assertion
+#                       used is not called checked (no assertion checks it),
+#                       nor true by construction.
 #
 #                   Usage: imported by mine.py (likely_checked);
 #                          implied.py --module pgood_gen   prove each candidate of
@@ -402,6 +425,9 @@ class Model():
         self.skipped = skipped or {}
         # weight: the nodes one evaluation of each assertion took - a heavy one is tried after the light ones
         self.weight = {}
+        # since: facts - {checker port: the DUT's reset value} (dut_reset_facts()), and inv - {model register:
+        # [invariant expressions]} proved by induction from its reset value (invariants())
+        self.facts, self.inv = {}, {}
 
     # ---- widths (a simplified version of SystemVerilog's sizing rules)
 
@@ -872,7 +898,7 @@ def prop_refs(m, disable, p, d):
 
 # ------------------------------------------------------------ the proof itself
 
-def implied(m, cand_disable, cand, rings=2, limit=BUDGET, labels=None):
+def implied(m, cand_disable, cand, rings=2, limit=BUDGET, labels=None, no_pulse=False, facts=True):
 
     """
     Purpose: Whether the candidate property (cand, under cand_disable) is
@@ -887,6 +913,7 @@ def implied(m, cand_disable, cand, rings=2, limit=BUDGET, labels=None):
              that one assertion that blows up does not stop the others:
              every first-ring assertion alone, then the first 2, 4 and 8.
              labels limits the assertions to those given.
+             Since: no_pulse and facts as in prove().
     """
     try:
         crefs = prop_refs(m, cand_disable, cand, 0)
@@ -938,10 +965,14 @@ def implied(m, cand_disable, cand, rings=2, limit=BUDGET, labels=None):
     if second:
         plan.append(light(first) + light(second))
     res = nope
+    # since: with no assertion to read, the proof is still tried with none (the DUT's reset values or the model
+    # registers' invariants may give the candidate alone; check_builds() then does not call it checked)
+    if not any(plan):
+        plan = [[]]
     for k, labs in enumerate(plan):
-        if not labs or (k and labs == plan[k - 1]):
+        if (not labs and k) or (k and labs == plan[k - 1]):
             continue
-        ok, res = prove(m, cand_disable, cand, inst(labs), limit)
+        ok, res = prove(m, cand_disable, cand, inst(labs), limit, no_pulse, facts)
         if ok:
             return True, res
         if res != nope:
@@ -953,19 +984,25 @@ def implied(m, cand_disable, cand, rings=2, limit=BUDGET, labels=None):
         if k < len(first):
             stages.append(first[:k])
     for labs in stages:
-        ok, res2 = prove(m, cand_disable, cand, inst(labs), limit if len(labs) > 1 else min(limit, 100000))
+        ok, res2 = prove(m, cand_disable, cand, inst(labs), limit if len(labs) > 1 else min(limit, 100000), no_pulse,
+                         facts)
         if ok:
             return True, res2
     return False, res
 
 
-def prove(m, cand_disable, cand, chosen, limit=BUDGET):
+def prove(m, cand_disable, cand, chosen, limit=BUDGET, no_pulse=False, facts=True):
 
     """
     Purpose: The proof over the assertion instances given ((label,
              disable, property, shift)): not-candidate and each instance and
              helper definition in turn, false at the end (or sooner) means
              implied. Returns (True, labels used) or (False, reason).
+             Since: the DUT's reset values (m.facts, unless facts is False)
+             and the model registers' invariants (m.inv) join as
+             hypotheses at every clock the proof reads; no_pulse makes every
+             pulse no edge sampled false (the proof then speaks only of the
+             edges no such pulse precedes).
     """
     try:
         allrefs = prop_refs(m, cand_disable, cand, 0)
@@ -997,10 +1034,33 @@ def prove(m, cand_disable, cand, chosen, limit=BUDGET):
                 continue
             allrefs |= new
             todo += sorted(new - done)
+        # - since: a port the DUT resets with the checker's reset reads its reset value on a clock the reset
+        # touched (low at either edge, or a pulse between them); the reset at both edges and the pulse join
+        rst = m.rst
+        fset = (m.facts if facts else {}) if rst else {}
+        fact_at = sorted({(n, d) for n, d in allrefs if n in fset})
+        for n, d in fact_at:
+            allrefs |= {(rst, d), (rst, d + 1), ("pulse:" + rst, d)}
+        inv_at = sorted({(n, d) for n, _ in allrefs if n in m.inv for d in range(0, lim + 1)})
+        for n, d in inv_at:
+            allrefs.add((n, d))
         P = Prover(m, limit)
         P.lim = lim
         P.order(allrefs)
         f = P.b.NOT(P.prop(cand_disable, cand, 0))
+        for n, d in fact_at:
+            hit = P.b.OR(P.b.OR(P.b.NOT(P.var(rst, d, 0)), P.b.NOT(P.var(rst, d + 1, 0))),
+                         P.var("pulse:" + rst, d, 0))
+            w = m.widths[n]
+            val = P.truth(("bin", "==", ("id", n), ("num", fset[n] & ((1 << w) - 1), w, False)), d)
+            f = P.b.AND(f, P.b.OR(P.b.NOT(hit), val))
+        for n, d in inv_at:
+            for e in m.inv[n]:
+                f = P.b.AND(f, P.truth(e, d))
+        if no_pulse:
+            for n, d in sorted(allrefs):
+                if n.startswith("pulse:"):
+                    f = P.b.AND(f, P.b.NOT(P.var(n, d, 0)))
         used = []
         for lab, dis, p, s, _ in inst:
             if f == 0:
@@ -1023,7 +1083,7 @@ def define(P, m, kind, name, d):
     return P.define_value(name, d)
 
 
-def minimal(m, cand_disable, cand, used, limit=BUDGET):
+def minimal(m, cand_disable, cand, used, limit=BUDGET, no_pulse=False):
 
     """Purpose: The labels of a proof, cut to a set none of which can be left out (at most 16 tried)."""
     if len(used) > 16:
@@ -1033,7 +1093,7 @@ def minimal(m, cand_disable, cand, used, limit=BUDGET):
         trial = [x for x in keep if x != lab]
         if not trial:
             continue
-        ok, _ = implied(m, cand_disable, cand, labels=set(trial), limit=limit)
+        ok, _ = implied(m, cand_disable, cand, labels=set(trial), limit=limit, no_pulse=no_pulse)
         if ok:
             keep = trial
     return keep
@@ -1378,7 +1438,75 @@ def finish(model, raw_asserts, comb, ff, skipped):
         except (Unsupported, IndexError, KeyError, Budget) as ex:
             skipped[lab] = str(ex) or type(ex).__name__
     model.asserts, model.skipped = asserts, skipped
+    invariants(model)
     return model
+
+
+def const_values(model, e, out):
+
+    """Purpose: Since: add to out the value of every largest constant part of an expression (a bound, a step)."""
+    if not isinstance(e, tuple) or e[0] == "inside":
+        return
+    try:
+        if e[0] != "num" or e[2] != -1:
+            out.add(model.const(e))
+            return
+    except (Unsupported, KeyError, IndexError, TypeError):
+        pass
+    for x in e[1:]:
+        if isinstance(x, tuple):
+            const_values(model, x, out)
+        elif isinstance(x, list):
+            for y in x:
+                const_values(model, y, out)
+
+
+def invariants(model):
+
+    """
+    Purpose: Since: an upper bound of each model register of the checker
+             (an always_ff vector with an asynchronous reset to a constant,
+             or one that a low reset port clears in its next value) proved
+             by induction: the reset value is within it, and from
+             any value within it the register's next value - every input
+             and every other register free, a reset or a pulse giving the
+             reset value - is within it again. The bounds tried are the
+             constants of its next-value expression at or above its reset
+             value, the tightest that holds kept. Such a bound holds on
+             every clock after the first reset (model.inv), so a proof may
+             assume it where it leaves the register free (the deepest clock
+             it unrolls). One-step induction only: a bound that needs a
+             second register's bound is not found, which can only fail a
+             proof.
+    """
+    out = {}
+    for name in sorted(model.ff):
+        e, sig, rv = model.ff[name]
+        w = model.widths.get(name, 0)
+        if w < 2 or name in model.signed or (sig is None and not model.rst) or (sig is not None and rv is None):
+            continue
+        r0 = 0
+        if sig is not None:
+            try:
+                r0 = model.const(rv)
+            except (Unsupported, KeyError, IndexError):
+                continue
+        ks = set()
+        const_values(model, e, ks)
+        for k in sorted(x for x in ks if isinstance(x, int) and 0 <= r0 <= x < (1 << w) - 1)[:8]:
+            inv = ("bin", "<=", ("id", name), ("num", k, w, False))
+            try:
+                P = Prover(model, 100000)
+                P.lim = 1
+                f = P.b.AND(P.truth(inv, 1), P.b.NOT(P.truth(inv, 0)))
+                # - a register with no asynchronous reset: the base is the clock after the reset port read low
+                base = 0 if sig is not None else P.b.AND(P.b.NOT(P.var(model.rst, 1, 0)), P.b.NOT(P.truth(inv, 0)))
+            except (Unsupported, Budget, KeyError, IndexError):
+                continue
+            if f == 0 and base == 0:
+                out[name] = [inv]
+                break
+    model.inv = out
 
 
 def cval(e, consts):
@@ -1540,6 +1668,7 @@ def load_builds(module, view, manifest, rst, text=None):
                                 sorted((v["name"], v["width"]) for v in r["variables"]
                                        if view["signals"].get(v["name"]) in ports)], sort_keys=True)
     out, seen = [("testbench", tb)], {key(tb_rec)}
+    recs = [tb_rec]
     for r in manifest["traces"]:
         k = key(r)
         if k in seen:
@@ -1547,7 +1676,127 @@ def load_builds(module, view, manifest, rst, text=None):
         seen.add(k)
         out.append((r["name"], derive(tb, view, r.get("parameters") or {},
                                       {v["name"]: v["width"] for v in r["variables"]})))
+        recs.append(r)
+    # since: the DUT's own asynchronous reset values, each build's from its own parameters (dut_reset_facts())
+    dut_rst, resets = dut_resets(view, manifest)
+    for (_, model), r in zip(out, recs):
+        if model is not None:
+            dut_reset_facts(model, view, dut_rst, resets, r.get("parameters") or {})
     return out
+
+
+def dut_reset_values(text):
+
+    """
+    Purpose: Since: the DUT's registers with an asynchronous reset and
+             their reset values, from its RTL (comments blanked): every
+             always_ff whose event list has one negedge signal s and whose
+             body opens with if (!s) (or ~s) gives each name its reset
+             branch assigns (nonblocking, a constant expression) - the else
+             branch is not read. Then every assign or always_comb output
+             that reads only such registers (reset by the same signal) and
+             constants takes the value they give together. Returns {signal:
+             (s, value expression)}.
+    """
+    tok = re.compile(r"<=|==|!=|>=|&&|\|\||\d+'[sS]?[bBdDhH][0-9a-fA-F_]+|'[sS]?[bBdDhH][0-9a-fA-F_]+|'[01]\b|"
+                     r"\w+(?:::\w+)?|\S")
+    out = {}
+    for mm in re.finditer(r"\balways_ff\b\s*@\s*\(([^)]*)\)", text):
+        edges = re.findall(r"\b(posedge|negedge)\s+([A-Za-z_]\w*)", mm.group(1))
+        if len(edges) != 2 or edges[1][0] != "negedge":
+            continue
+        sig = edges[1][1]
+        toks = fix_sized(tok.findall(re.sub(r"(\d+)\s*'", r"\1'", text[mm.end():mm.end() + 20000])))
+        i = 0
+        if toks and toks[0] == "begin":
+            i = 1
+            if len(toks) > 2 and toks[1] == ":":
+                i = 3
+        if toks[i:i + 5] not in (["if", "(", "!", sig, ")"], ["if", "(", "~", sig, ")"]):
+            continue
+        try:
+            tree, _ = statements(toks, i + 5)
+        except (Unsupported, IndexError):
+            continue
+        if uses_blocking(tree):
+            continue
+        for name, e in run_block(tree, {}, False).items():
+            if e[0] != "?":
+                out[name] = (sig, e)
+    comb, _ = read_blocks(text, None)
+    for _ in range(3):
+        for name, e in sorted(comb.items()):
+            if name in out:
+                continue
+            ids = set()
+            ids_of(e, ids)
+            regs = {n for n in ids if n in out}
+            if not regs or len({out[n][0] for n in regs}) != 1 or re.search(r"\$", repr(e)):
+                continue
+            rest = ids - regs
+            if any(re.fullmatch(r"[a-z]\w*", n) and not n.isupper() for n in rest):
+                continue
+            out[name] = (out[sorted(regs)[0]][0], subst(e, {n: out[n][1] for n in regs}))
+    return out
+
+
+def ids_of(e, out):
+
+    """Purpose: Since: add to out every name an expression reads."""
+    if not isinstance(e, tuple):
+        return
+    if e[0] == "id":
+        out.add(e[1])
+        return
+    for x in e[1:]:
+        if isinstance(x, tuple):
+            ids_of(x, out)
+        elif isinstance(x, list):
+            for y in x:
+                ids_of(y, out)
+
+
+def dut_resets(view, manifest):
+
+    """
+    Purpose: Since: the DUT's reset port and its asynchronous reset values
+             ({DUT signal: value expression}), read from the module's RTL
+             (its contract names the file); (None, {}) when it cannot be read.
+    """
+    import mine as MI
+    try:
+        contract = json.loads((MI.REPO / manifest["contract"]).read_text())
+        text = strip_comments((MI.REPO / contract["file"]).read_text(errors="replace"))
+    except (OSError, KeyError, ValueError, TypeError):
+        return None, {}
+    rst = (manifest.get("reset") or {}).get("port")
+    if not rst or (manifest.get("reset") or {}).get("active", 0) != 0:
+        return None, {}
+    return rst, {n: e for n, (s, e) in dut_reset_values(text).items() if s == rst}
+
+
+def dut_reset_facts(model, view, dut_rst, resets, params):
+
+    """
+    Purpose: Since: model.facts - each checker port bound to a DUT signal of
+             resets takes that signal's reset value in this build (params,
+             the DUT's parameters and localparams); a value that does not
+             evaluate gives no fact. Only when the DUT's reset port is the
+             checker's own reset.
+    """
+    model.facts = {}
+    if not dut_rst or not model.rst or view["signals"].get(dut_rst, dut_rst) != model.rst:
+        return
+    for n, e in sorted(resets.items()):
+        c = view["signals"].get(n)
+        if c is None or c not in model.widths or c in model.comb or c in model.ff or c == model.rst:
+            continue
+        try:
+            model.facts[c] = cval(e, params) & ((1 << model.widths[c]) - 1)
+        except (Unsupported, KeyError, IndexError, TypeError):
+            continue
+    if model.facts:
+        model.widths.setdefault("pulse:" + model.rst, 1)
 
 
 def checker_bodies_text(text):
@@ -1593,12 +1842,16 @@ def split_property(body):
     return dis, parse(b)
 
 
-def check(model, sva, has_reset):
+def check(model, sva, has_reset, how=None):
 
     """
     Purpose: Whether a drafted candidate (its property body, under
              disable iff (!rst_n) when the module has a reset) is implied.
              Returns (True, minimal labels) or (False, reason).
+             Since: when the plain proof fails and the model reads a pulse
+             no edge sampled (an asynchronous helper or the DUT's reset
+             values), the proof again with no such pulse; how, a list when
+             given, gets "no_pulse" appended when only that proof held.
     """
     try:
         p = parse(sva)
@@ -1607,11 +1860,18 @@ def check(model, sva, has_reset):
     dis = ("un", "!", ("id", model.rst)) if (has_reset and model.rst) else None
     ok, used = implied(model, dis, p)
     if not ok:
-        return False, used
+        if how is None or not any(n.startswith("pulse:") for n in model.widths) or \
+                used in ("reaches too far back",) or str(used).startswith("candidate:"):
+            return False, used
+        ok2, used2 = implied(model, dis, p, no_pulse=True)
+        if not ok2:
+            return False, used
+        how.append("no_pulse")
+        return True, minimal(model, dis, p, used2, no_pulse=True)
     return True, minimal(model, dis, p, used)
 
 
-def check_builds(builds, sva, has_reset):
+def check_builds(builds, sva, has_reset, how=None):
 
     """
     Purpose: Whether a drafted candidate is implied in every build the
@@ -1619,19 +1879,36 @@ def check_builds(builds, sva, has_reset):
              fails it), by at least one assertion in one of them - a rule
              true by the widths alone, with no assertion, is no assertion's
              check. Returns (True, labels) or (False, reason).
+             Since: how, a list when given, gets "no_pulse" when a build's
+             proof held only on the edges no unsampled reset pulse precedes
+             (check()); a rule proved with no assertion is "true by the
+             widths alone" only when it is so without the DUT's reset values
+             too - one those values give is no assertion's check and stays.
     """
     if not builds:
         return False, "no checker model"
-    labels = []
+    labels, modes = [], []
     for name, model in builds:
         if model is None:
             return False, f"no model of the checker for the {name} build"
-        ok, why = check(model, sva, has_reset)
+        ok, why = check(model, sva, has_reset, modes if how is not None else None)
         if not ok:
             return False, f"{name} build: {why}"
         labels += [x for x in why if x not in labels]
     if not labels:
+        if modes:
+            return False, "true with no assertion only where no unsampled reset pulse precedes the edge"
+        for name, model in builds:
+            try:
+                p = parse(sva)
+            except Unsupported:
+                return False, "true by the widths alone"
+            dis = ("un", "!", ("id", model.rst)) if (has_reset and model.rst) else None
+            if model.facts and not implied(model, dis, p, facts=False)[0]:
+                return False, "given by the DUT's reset values alone, which no assertion checks"
         return False, "true by the widths alone"
+    if how is not None and modes:
+        how.append("no_pulse")
     return True, labels
 
 
@@ -1827,6 +2104,42 @@ SELF_CHECK = (
 )
 
 
+# SELF_CHECK_SINCE: (assertions, candidate, expected, DUT reset values, extra model registers) - since: the DUT's
+#                   reset values, the edge after an unsampled pulse proved apart ("no_pulse"), a model register's
+#                   bound by induction, and a rule the reset values alone give (not checked). expected is True,
+#                   False or "no_pulse" (implied only where no unsampled reset pulse precedes the edge)
+SELF_CHECK_SINCE = (
+    # a count the checker follows only out of reset: across an unsampled pulse the DUT's reset lands 0, the clear case
+    ({"a1": "oor |-> (x == $past(x) + 3'd1)"}, "$past(rst_n) |-> ((x == $past(x) + 3'd1) || (x == 3'd0))", True,
+     {"x": 0}, {}),
+    ({"a1": "oor |-> (x == $past(x) + 3'd1)"}, "$past(rst_n) |-> ((x == $past(x) + 3'd1) || (x == 3'd0))", "no_pulse",
+     {}, {}),
+    # the first edge after a reset release: q still holds its reset value, which no assertion speaks of
+    ({"a1": "$past(rst_n) |-> (q == $past(a))"}, "q |-> $past(a)", True, {"q": 0}, {}),
+    ({"a1": "$past(rst_n) |-> (q == $past(a))"}, "q |-> $past(a)", False, {}, {}),
+    # a hold the pulse breaks: implied only on the edges no unsampled pulse precedes
+    ({"a1": "oor && a |=> b"}, "$past(rst_n) && a |=> b", "no_pulse", {}, {}),
+    ({"a1": "oor && a |=> b"}, "$past(rst_n) && a |=> b", "no_pulse", {"b": 0}, {}),
+    # a model count that never passes 5 (induction from its reset value); one that wraps proves nothing
+    ({"a1": "x == cnt"}, "x <= 3'd5", True, {},
+     {"cnt": (("?", ("bin", "!=", ("id", "cnt"), ("num", 5, 3, False)),
+               ("bin", "+", ("id", "cnt"), ("num", 1, 3, False)), ("id", "cnt")), "rst_n", ("num", 0, 3, False))}),
+    ({"a1": "x == cnt"}, "x <= 3'd5", False, {},
+     {"cnt": (("bin", "+", ("id", "cnt"), ("num", 1, 3, False)), "rst_n", ("num", 0, 3, False))}),
+    # what the reset values alone give is no assertion's check
+    ({"a1": "a |-> b"}, "!$past(rst_n) |-> (x == 3'd0)", False, {"x": 0}, {}),
+)
+
+# SELF_CHECK_RTL: (RTL text, {signal: (reset signal, reset value)}) - since: the DUT's reset values read from its RTL
+SELF_CHECK_RTL = (
+    ("always_ff @(posedge clk or negedge rst_n) begin\n if (!rst_n) begin\n c <= '0;\n d <= 1'b1;\n end\n"
+     " else begin\n c <= c + W'(1);\n end\nend\nassign o = c == 0;\nassign p = c + in_x;\n",
+     {"c": ("rst_n", ("num", 0, -1, False)), "d": ("rst_n", ("num", 1, 1, False)),
+      "o": ("rst_n", ("bin", "==", ("num", 0, -1, False), ("num", 0, None, True)))}),
+    ("always_ff @(posedge clk) begin\n if (!rst_n) c <= 0;\n else c <= c + 1;\nend\n", {}),
+)
+
+
 def self_check():
 
     """Purpose: The prover on small fixed examples; returns a list of failures."""
@@ -1842,6 +2155,28 @@ def self_check():
         got, why = check(m, cand, True)
         if got != want:
             bad.append(f"implied: {cand!r} against {asserts} gave {got} ({why}), expected {want}")
+    for asserts, cand, want, facts, extra in SELF_CHECK_SINCE:
+        ff = {"oor": (("num", 1, 1, False), "rst_n", ("num", 0, 1, False))}
+        ff.update(extra)
+        m = Model({}, {"a": 1, "b": 1, "c": 1, "q": 1, "rst_n": 1, "x": 3, "oor": 1, "cnt": 3, "pulse:rst_n": 1}, {},
+                  ff, {}, "rst_n")
+        m.facts = dict(facts)
+        invariants(m)
+        for lab, body in asserts.items():
+            dis, p = ("un", "!", ("id", "rst_n")), parse(body)
+            an = set()
+            refs(m, p, 0, an)
+            m.asserts[lab] = (dis, p, {n for n, _ in an})
+        how = []
+        ok, why = check_builds([("testbench", m)], cand, True, how)
+        got = ("no_pulse" if how else True) if ok else False
+        if got != want:
+            bad.append(f"implied since: {cand!r} against {asserts} (reset values {facts}) gave {got} ({why}), "
+                       f"expected {want}")
+    for text, want in SELF_CHECK_RTL:
+        got = dut_reset_values(text)
+        if got != want:
+            bad.append(f"implied since: DUT reset values {got}, expected {want}")
     return bad
 
 
@@ -1869,11 +2204,15 @@ def main():
             continue
         print(f"{name}: assertions read {len(model.asserts)}, skipped {len(model.skipped)}: {model.skipped}")
         print(f"{name}: helpers comb {sorted(model.comb)} ff {sorted(model.ff)}")
+        print(f"{name}: DUT reset values {model.facts}, invariants "
+              f"{ {k: [repr(e) for e in v] for k, v in model.inv.items()} }")
     for c in res["candidates"] + res.get("likely_checked", []):
         if not c.get("sva"):
             continue
-        ok, why = check_builds(builds, c["sva"], rst is not None)
-        print(c["id"], "IMPLIED" if ok else "-", why, "|", c["sva"])
+        how = []
+        ok, why = check_builds(builds, c["sva"], rst is not None, how)
+        print(c["id"], ("IMPLIED" + (" (but after an unsampled reset pulse)" if how else "")) if ok else "-", why,
+              "|", c["sva"])
     return 0
 
 

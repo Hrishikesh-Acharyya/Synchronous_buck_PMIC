@@ -3293,6 +3293,11 @@ def checker_bodies(view):
     return out
 
 
+# CHECKED_BUT_PULSE: since: the checked_how of a candidate the checker's assertions imply on every edge but the one
+#                    after a reset pulse no edge sampled
+CHECKED_BUT_PULSE = "implied but after an unsampled reset pulse"
+
+
 def likely_checked(m, cands, builds=None, proofs=None):
 
     """
@@ -3328,11 +3333,19 @@ def likely_checked(m, cands, builds=None, proofs=None):
             keep.append(c)
             continue
         if proofs is not None and c["sva"] in proofs:
-            ok, why = proofs[c["sva"]]
+            ok, why = proofs[c["sva"]][:2]
+            how = proofs[c["sva"]][2:]
         else:
-            ok, why = IM.check_builds(builds, c["sva"], has_reset)
+            how = []
+            ok, why = IM.check_builds(builds, c["sva"], has_reset, how)
             if proofs is not None:
-                proofs[c["sva"]] = [ok, why]
+                proofs[c["sva"]] = [ok, why] + how
+        # - since: a proof that holds only on the edges no unsampled reset pulse precedes (the checker's
+        # out-of-reset guard disarms the edge after one, where the drafted $past(rst_n) guard sees nothing) is
+        # moved as that, never as a plain proof
+        if ok and how:
+            moved.append(dict(c, checked_by=why, checked_how=CHECKED_BUT_PULSE))
+            continue
         if ok:
             moved.append(dict(c, checked_by=why, checked_how="implied"))
             continue
@@ -3990,7 +4003,12 @@ def report(res, date):
                   "read as $past(rst_n). \"same text\" - only the syntactic match, where the proof could not "
                   "read the candidate or an assertion. Since also: \"true by construction\" - the drafted property "
                   "is proved with no assertion at all (a restatement through the checker's own definitions that "
-                  "leaves a tautology): it checks nothing, and gets no verdict.", "", "<details><summary>"
+                  "leaves a tautology): it checks nothing, and gets no verdict. Since also: the proofs read the "
+                  "DUT's own asynchronous reset values from its RTL (a register the reset touched reads its reset "
+                  "value on that clock) and the checker model registers' bounds proved by induction; \""
+                  + CHECKED_BUT_PULSE + "\" - the assertions imply the candidate on every edge but the one after "
+                  "a reset pulse no edge sampled, which the checker's out-of-reset guard disarms and the drafted "
+                  "$past(rst_n) guard does not see (the drafted form may not hold there).", "", "<details><summary>"
                   f"{len(r['likely_checked'])} candidate(s)</summary>", "",
                   "| Id | Template | Rule | Support | Property | Checked by | How |", "|---|---|---|---:|---|---|---|"]
         for c in r["likely_checked"]:
