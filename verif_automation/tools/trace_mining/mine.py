@@ -180,7 +180,7 @@ OUT = capture.OUT
 TEMPLATES = ("constant", "range", "encoding", "onehot", "onehot0", "onehot_group", "eq", "neq", "le", "past",
              "implies", "mutex", "next", "bounded_response", "not_before", "eventually", "sticky", "holds_until",
              "changes_only_when", "changes_with", "changes_need_input", "pulse_width", "min_gap", "counter_step",
-             "counter_bound", "transitions")
+             "counter_bound", "transitions", "recurs")
 # DEFAULTS: the thresholds (each a command-line option):
 #   min_support       times the antecedent (or the literal, the relation's
 #                     strict case, the counter's +1 step) must hold, over all
@@ -1158,6 +1158,22 @@ class Miner():
         cand = [lit for lit in lits if 0 < self.density(lit) <= cfg["max_density"]]
         cap = 16 * cfg["near_max_breaks"]
         imp = self.imp | self.simp
+        # since: how long b can be absent from any clock at all - the longest wait to b from every counted
+        # clock (b's recurrence). A response a |-> ##[1:N] b with N at least that long says nothing of a: b
+        # comes within N clocks whatever happened (a free-running timebase answers every antecedent), so it
+        # is dropped and b's recurrence is listed once instead (recurs)
+        anyclock = Literal("1", "true")
+        anyclock.lists = {t.name: list(t.valid) for t in self.traces}
+        self.recur = {}
+        for b in cand:
+            if self.is_input(b.signal):
+                continue
+            ws, _ = self.waits(anyclock, b)
+            flat = [w for v in ws.values() for _, w in v]
+            if len(flat) >= cfg["min_support"]:
+                self.recur[b.key] = max(flat)
+                if 2 <= max(flat) <= cfg["max_delay"]:
+                    self.emit("recurs", {"b": b, "signals": [b.signal], "delay": max(flat)}, {}, len(flat))
         for a in cand:
             for b in cand:
                 if a.signal == b.signal or self.is_input(b.signal):
@@ -1166,6 +1182,11 @@ class Miner():
                     continue
                 ws, open_ = self.waits(a, b)
                 flat = [w for v in ws.values() for _, w in v]
+                short = [w for w in flat if w <= cfg["max_delay"]] or flat
+                if flat and self.recur.get(b.key, 1 << 30) <= max(short):
+                    self.drop("a response whose consequent recurs within the bound on its own (the antecedent "
+                              "plays no part)")
+                    continue
                 if len(flat) < cfg["min_support"]:
                     continue
                 late = {t.name: sum(1 << (i + cfg["max_delay"]) for i, w in ws[t.name] if w > cfg["max_delay"])
@@ -1183,6 +1204,14 @@ class Miner():
                 elif nlate > cap and not open_ and a.kind != "nbit" and b.kind != "nbit" and \
                         not any(b.signal in f for f in self.family.values()) and self.density(b) <= 0.1:
                     # every a met its b, some long after: eventually
+                    # - since: not from a configuration input held at a value for long stretches: every clock
+                    # of the stretch starts a wait, and the response is the design's ordinary progress, not a's
+                    # doing
+                    runs = sum(1 for t in self.traces for i in range(t.n) if a.lists[t.name][i] and
+                               (i == 0 or not a.lists[t.name][i - 1])) if self.is_input(a.signal) else 0
+                    if runs and self.fires(a) / runs > cfg["max_delay"]:
+                        self.drop("an eventually rule from a configuration input's level")
+                        continue
                     self.emit("eventually", dict(rec, delay=max(flat)), {}, len(flat), near=False)
                 if got == "rule" and min(flat) >= 2 and (a.key, neg(b) or "") not in imp:
                     self.emit("not_before", dict(rec, delay=min(flat)), {}, len(flat), near=False)
@@ -1788,6 +1817,12 @@ def draft(m, c, tmpl, names, params):
         quiet = " && ".join(f"!$past({lit(b)}, {k})" if k > 1 else f"!$past({lit(b)})" for k in range(1, d))
         return (f"{a.text({}, {})} |-> ##[1:{d}] {b.text({}, {})}",
                 f"({guard}$past({lit(a)}, {d}) && {quiet}) |-> {lit(b)}", lit(a))
+    if tmpl == "recurs":
+        b, d = c["b"], c["delay"]
+        guard = past + "".join(pastk(k) for k in range(2, d))
+        quiet = " && ".join(f"!$past({lit(b)}, {k})" if k > 1 else f"!$past({lit(b)})" for k in range(1, d))
+        return (f"{b.text({}, {})} holds at least once in every {d} consecutive clocks",
+                f"({guard}{quiet}) |-> {lit(b)}", lit(b))
     if tmpl == "sticky":
         return (f"{c['a'].text({}, {})} stays true until reset", f"{past}{lit(c['a'])} |=> {lit(c['a'])}",
                 lit(c["a"]))
