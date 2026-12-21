@@ -831,9 +831,39 @@ class Miner():
         """Purpose: True when rule(trace) is true for every trace."""
         return all(rule(t) for t in self.traces)
 
-    def run(self):
+    def subset(self, kind):
 
-        """Purpose: Every template, in order, then the pruning between them."""
+        """
+        Purpose: Since: a miner over this one's traces of one kind only
+                 (testbench or shadow), sharing the samples already read, with
+                 near-rules off - for the differential between the kinds.
+                 None when no trace is of that kind.
+        """
+        import copy
+        sub = copy.copy(self)
+        sub.traces = [t for t in self.traces if t.kind == kind]
+        if not sub.traces or len(sub.traces) == len(self.traces):
+            return None
+        sub.cfg = dict(self.cfg, near_max_breaks=0)
+        sub.found = {t: [] for t in TEMPLATES}
+        sub.near = {t: [] for t in TEMPLATES}
+        sub.dropped = {}
+        sub.off, at = {}, 0
+        for t in sub.traces:
+            sub.off[t.name] = at
+            at += t.n + 1
+        sub.GV = sub.g({t.name: t.V for t in sub.traces})
+        sub.GP = sub.g({t.name: t.P for t in sub.traces})
+        sub.mixed = len({json.dumps(t.params, sort_keys=True) for t in sub.traces}) > 1
+        return sub
+
+    def run(self, core=False):
+
+        """
+        Purpose: Every template, in order, then the pruning between them.
+                 Since: core runs only the one- and two-signal templates
+                 (for the differential between trace kinds).
+        """
         varying = [s for s in self.signals if len(set(self.counted(s))) > 1]
         self.constants(varying)
         canon = {}
@@ -848,22 +878,26 @@ class Miner():
         self.same_clock(lits)
         self.next_clock(lits)
         self.past_relations(sigs)
-        self.relations(sigs, lits)
-        self.triples(lits)
-        self.change_links(sigs)
-        self.bounded(lits)
+        if not core:
+            self.relations(sigs, lits)
+            self.triples(lits)
+            self.change_links(sigs)
+            self.bounded(lits)
         self.stability(sigs, lits)
-        self.need_input(sigs)
+        if not core:
+            self.need_input(sigs)
         self.counters(sigs)
         self.transitions(sigs)
         self.pulses(sigs)
-        self.holds_until(lits)
-        self.after_reset_rules(lits)
+        if not core:
+            self.holds_until(lits)
+            self.after_reset_rules(lits)
         self.groups()
         self.encodings(sigs)
         self.prune_families()
         self.prune_weaker()
-        self.definitions()
+        if not core:
+            self.definitions()
 
     def constants(self, varying):
 
@@ -2804,6 +2838,177 @@ def anomalies(m):
     return kept, events
 
 
+def port_wishlist(m, cands, anoms):
+
+    """
+    Purpose: Since: for every signal the checker has no port for, the
+             candidates and anomalies that cannot become a property as
+             drafted because of it: those it alone blocks (a dut_ port for
+             it would make them expressible) and those it blocks with other
+             names. The designer decides whether to add a port; this flow
+             never adds one.
+    """
+    out = {}
+    for r in cands + anoms:
+        if r["expressible"]:
+            continue
+        miss = [x for x in r["missing_in_checker"] if x in m.roles and m.roles[x] not in ("parameter", "localparam")]
+        for x in miss:
+            e = out.setdefault(x, {"signal": x, "role": m.roles.get(x), "width": m.widths.get(x), "alone": [],
+                                   "with_others": []})
+            (e["alone"] if len(miss) == 1 else e["with_others"]).append(r["id"])
+    rows = sorted(out.values(), key=lambda e: (-len(e["alone"]), -len(e["with_others"]), e["signal"]))
+    for e in rows:
+        e["note"] = ("a registered copy is restated with $past" if e["signal"] in getattr(m, "restate", {}) else
+                     "no definition over the checker's ports was found" if e["signal"] not in getattr(m, "defs", {})
+                     else "its definition uses a name the checker lacks")
+    return rows
+
+
+def rare_findings(m):
+
+    """
+    Purpose: Since: behaviour the traces reached only once or twice, and
+             input combinations they never reached - not rules, but where a
+             corner case sits that nothing may check, or a test is thin:
+               rare_value       a value of a signal that is not an input (of
+                                at most max_state_values values) held on at
+                                most 2 counted clocks
+               rare_step        a step a -> b of a small vector that is not
+                                an input, a state machine or a counter, seen
+                                once or twice among many steps
+               rare_pair        two values of two signals (one not an input;
+                                state registers and outputs) together on at
+                                most 2 counted clocks
+               one_kind_pair    two such values together only in the
+                                testbench traces, or only in the shadow ones
+               unseen_inputs    two 1-bit inputs never at a combination, or
+                                a 1-bit input never at a value while a state
+                                register held a state it reached
+             Each with where it was seen (trace and clock). At most 40 of
+             each kind, the rarest first.
+    """
+    cfg = m.cfg
+    small = [s for s in m.signals if s not in getattr(m, "canon", {}) and 1 < len(set(m.counted(s))) <= cfg[
+        "max_state_values"]]
+    counters = {c["signals"][0] for c in m.found["counter_step"] + m.near["counter_step"]}
+    fsm = {r["name"] for r in m.states}
+    out = {"rare_value": [], "rare_step": [], "rare_pair": [], "one_kind_pair": [], "unseen_inputs": []}
+
+    def where(hits):
+
+        """Purpose: The first three places of a list of (trace, clock)."""
+        return [{"trace": tn, "clock": i} for tn, i in hits[:3]]
+
+    for x in small:
+        if m.is_input(x):
+            continue
+        hits = {}
+        for t in m.traces:
+            for i, (v, ok) in enumerate(zip(t.values[x], t.valid)):
+                if ok:
+                    hits.setdefault(v, []).append((t.name, i))
+        for v, h in sorted(hits.items()):
+            if len(h) <= 2:
+                out["rare_value"].append({"signals": [x], "what": f"{x} == {v}", "clocks": len(h), "where": where(h)})
+        if x in counters or x in fsm or m.widths[x] == 1:
+            continue
+        steps = {}
+        for t in m.traces:
+            for i in positions(m.chg[x][t.name]):
+                steps.setdefault((t.values[x][i], t.values[x][i + 1]), []).append((t.name, i + 1))
+        total = sum(len(h) for h in steps.values())
+        for (a, b), h in sorted(steps.items()):
+            if len(h) <= 2 and total >= cfg["near_min_support"]:
+                out["rare_step"].append({"signals": [x], "what": f"{x} steps {a} -> {b}", "clocks": len(h),
+                                         "of": total, "where": where(h)})
+    pairs_of = [s for s in small if m.roles.get(s) == "output" or s in fsm] + \
+        [s for s in small if m.widths[s] == 1 and m.roles.get(s) != "output" and s not in fsm]
+    for i, x in enumerate(pairs_of):
+        for y in pairs_of[i + 1:]:
+            if m.is_input(x, y):
+                continue
+            hits, kinds = {}, {}
+            for t in m.traces:
+                for k, (p, q, ok) in enumerate(zip(t.values[x], t.values[y], t.valid)):
+                    if ok:
+                        hits.setdefault((p, q), []).append((t.name, k))
+                        kinds.setdefault((p, q), set()).add(t.kind)
+            allk = {t.kind for t in m.traces}
+            for (p, q), h in sorted(hits.items()):
+                what = f"{x} == {p} && {y} == {q}"
+                if len(h) <= 2:
+                    out["rare_pair"].append({"signals": [x, y], "what": what, "clocks": len(h), "where": where(h)})
+                elif len(allk) > 1 and len(kinds[(p, q)]) == 1:
+                    out["one_kind_pair"].append({"signals": [x, y], "what": what, "clocks": len(h),
+                                                 "only_in": sorted(kinds[(p, q)])[0], "where": where(h)})
+    ins = [s for s in m.inputs if m.widths[s] == 1 and len(set(m.counted(s))) > 1]
+    for i, x in enumerate(ins):
+        for y in ins[i + 1:]:
+            seen = {(p, q) for t in m.traces for p, q, ok in zip(t.values[x], t.values[y], t.valid) if ok}
+            for p in (0, 1):
+                for q in (0, 1):
+                    if (p, q) not in seen:
+                        out["unseen_inputs"].append({"signals": [x, y], "what": f"{x} == {p} && {y} == {q}",
+                                                     "clocks": 0})
+    for reg in m.states:
+        r = reg["name"]
+        if r not in m.signals:
+            continue
+        states = sorted(set(m.counted(r)))
+        for x in ins:
+            seen = {(p, q) for t in m.traces for p, q, ok in zip(t.values[r], t.values[x], t.valid) if ok}
+            for st in states:
+                for q in (0, 1):
+                    if (st, q) not in seen:
+                        out["unseen_inputs"].append({"signals": [r, x], "what": f"{x} == {q} while {r} == {st}",
+                                                     "clocks": 0})
+    for k in out:
+        out[k] = sorted(out[k], key=lambda e: (e["clocks"], e["what"]))[:40]
+    return out
+
+
+def differential(m):
+
+    """
+    Purpose: Since: the rules that hold on the traces of one kind but not on
+             all - the one- and two-signal templates mined again over the
+             testbench traces alone and the shadow traces alone. A rule of
+             one kind absent from the mining over every trace and from the
+             other kind's is (most likely) broken by the other kind: a
+             testbench rule the shadow stimulus breaks is a behaviour the
+             testbench never reaches, a shadow rule the testbench breaks one
+             the shadow profile never reaches. Pruning can differ between
+             the minings, so each is a lead, not a fact. At most 30 per
+             direction, the most supported first.
+    """
+    full = {(tm, c["rule"]) for tm in TEMPLATES for c in collect_rules(m, m.found[tm], tm)}
+    subs = {}
+    for kind in ("testbench", "shadow"):
+        sub = m.subset(kind)
+        if sub is None:
+            return {}
+        sub.run(core=True)
+        subs[kind] = {(tm, r["rule"]): r for tm in TEMPLATES for r in collect_rules(sub, sub.found[tm], tm)}
+    # a rule with a fixed number in it says nothing across builds of different parameter values: the number is
+    # one build's (a count's bound), so it is left out when the kinds were built differently
+    pk = {kind: {json.dumps(t.params, sort_keys=True) for t in m.traces if t.kind == kind} for kind in subs}
+    numeric = re.compile(r"\b\d+'d\d+\b|[=<>] \d+\b|\{[\d, ]+\}")
+    out = {}
+    for kind, other in (("testbench", "shadow"), ("shadow", "testbench")):
+        rows = [dict(r, template=k[0]) for k, r in subs[kind].items() if k not in full and k not in subs[other]
+                and not (pk["testbench"] != pk["shadow"] and numeric.search(k[1]))]
+        rows.sort(key=lambda r: (-r["support"], r["template"], r["rule"]))
+        out[f"holds_only_on_{kind}"] = rows[:30]
+    return out
+
+
+def collect_rules(m, found, tmpl):
+
+    """Purpose: A template's raw rules as {rule, support, signals}: their text only, for comparing minings."""
+    return [{"rule": draft(m, c, tmpl, {}, {})[0], "support": c["support"], "signals": c["signals"]} for c in found]
+
+
 def mine(module, cfg):
 
     """Purpose: Mine the module's captured traces; write candidates.json and .md. Returns the result dict."""
@@ -2815,6 +3020,9 @@ def mine(module, cfg):
     m.run()
     cands = collect(m)
     anoms, events = anomalies(m)
+    wish = port_wishlist(m, cands, anoms)
+    rare = rare_findings(m)
+    diff = differential(m)
     traces = [{"name": t.name, "kind": t.kind, "vcd": r["vcd"], "scope": r["scope"], "verdict": r.get("verdict"),
                "seeds": t.seeds, "clocks": t.n, "counted": t.V.bit_count(), "in_reset": t.reset_clocks,
                "x_clocks": t.x_clocks, "parameters": t.params, "command": r.get("command"),
@@ -2839,7 +3047,8 @@ def mine(module, cfg):
            "candidates": cands, "anomalies": anoms, "events": events,
            "definitions": {x: {"rule": f"{x} == {m.def_text(x, {})}", "sva": m.def_text(x, m.view["signals"]),
                                "vars": d["vars"], "combos": d["combos"], "support": d["support"]}
-                           for x, d in sorted(m.defs.items())}}
+                           for x, d in sorted(m.defs.items())},
+           "port_wishlist": wish, "rare": rare, "differential": diff}
     (OUT / module / "candidates.json").write_text(json.dumps(res, indent=1) + "\n")
     (OUT / module / "candidates.md").write_text(report(res, datetime.date.today().isoformat()))
     return res
@@ -2950,6 +3159,41 @@ def report(res, date):
               "|---|---|---|---:|---|"]
     for c in r["candidates"]:
         lines.append(f"| {c['id']} | {c['template']} | `{c['rule']}` | {c['support']}{extra_text(c)} | {prop_text(c)} |")
+    if r.get("port_wishlist"):
+        lines += ["", "## Port wishlist", "", "Since: signals the checker has no `dut_` port for, with the candidates "
+                  "and anomalies above that cannot become a property as drafted because of them - those the signal "
+                  "alone blocks (a port for it would make them expressible) and those it blocks with other names. "
+                  "Adding a port is the designer's decision; this flow never adds one.", "",
+                  "| Signal | Role | Width | Alone | With other names | Note |", "|---|---|---:|---|---|---|"]
+        for e in r["port_wishlist"]:
+            lines.append(f"| `{e['signal']}` | {e['role']} | {e['width']} | {', '.join(e['alone']) or '-'} | "
+                         f"{', '.join(e['with_others']) or '-'} | {e['note']} |")
+    if any((r.get("rare") or {}).values()):
+        words = {"rare_value": "values held on at most 2 counted clocks", "rare_step": "steps seen once or twice",
+                 "rare_pair": "two values together on at most 2 counted clocks",
+                 "one_kind_pair": "two values together in only one kind of trace",
+                 "unseen_inputs": "input combinations never reached"}
+        lines += ["", "## Rare and unreached behaviour", "", "Since: not rules - behaviour the traces reached only "
+                  "once or twice (a corner case nothing may check) and input combinations they never reached (a "
+                  "thin test or a contract that forbids them). For test-weakness notes; nothing here is judged."]
+        for k, rows in r["rare"].items():
+            if rows:
+                lines += ["", f"- {words[k]}: " + "; ".join(
+                    f"`{e['what']}`" + (f" ({e['clocks']} clock{'s' if e['clocks'] != 1 else ''}"
+                                        + (f" of {e['of']} steps" if e.get("of") else "")
+                                        + (f", only in {e['only_in']}" if e.get("only_in") else "")
+                                        + (", " + ", ".join(f"{w['trace']} clock {w['clock']}" for w in e["where"])
+                                           if e.get("where") and e["clocks"] <= 2 else "") + ")"
+                                        if e["clocks"] else "") for e in rows)]
+    if any((r.get("differential") or {}).values()):
+        lines += ["", "## Differential: testbench against shadow traces", "", "Since: one- and two-signal rules that "
+                  "hold on every trace of one kind but are (most likely) broken by the other kind - a testbench rule "
+                  "the shadow stimulus breaks is behaviour the testbench never reaches, and the other way round. "
+                  "Leads for test-weakness notes, not candidates; nothing here is judged."]
+        for k, rows in r["differential"].items():
+            if rows:
+                lines += ["", f"- holds only on the {k.split('_')[-1]} traces: " + "; ".join(
+                    f"{e['template']} `{e['rule']}` ({e['support']})" for e in rows)]
     lines += ["", "## Anomalies", ""]
     if not r["anomalies"]:
         lines += ["No near-rule: no rule with enough support was broken on only a few clocks."]
