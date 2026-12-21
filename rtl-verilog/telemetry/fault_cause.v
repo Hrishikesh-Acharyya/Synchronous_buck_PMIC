@@ -32,6 +32,14 @@
 #                   - A fault asserting while the converter is already stopped is
 #                     not captured. The register means "faults that interrupted
 #                     operation", not "conditions that were ever true".
+#                   - In the full design a cause can also be lost while it is live:
+#                     every cause stops the converter on the next clock (S_OFF, or
+#                     S_HICCUP for overcurrent), so a read clear on a cause's first
+#                     clock leaves nothing to capture it again. In pmic_top the record
+#                     is cleared at the 0x20 byte, three bytes after FAULT_CAUSE (0x1D)
+#                     is sent, so a cause captured in between is wiped unseen. A
+#                     latched OVP never shows: the rst_n_pin reset that drains the
+#                     latch also resets this module. Known limitation, kept as designed.
 #
 #                   Telemetry only. Drives no control path and takes no part in any
 #                   protection decision; removing this module leaves the converter
@@ -198,6 +206,11 @@ module fault_cause (
 	The clear branch takes priority over capture, so a read landing on the same clock
 	as a new cause starts a clean interval. Nothing is lost - if that cause is still
 	asserted it is captured again immediately.
+
+	Note (added later): that holds only while the converter keeps running. In the
+	full design the cause stops the converter on the next clock and capture is
+	gated on convertor_running, so such a cause is not captured again and is lost.
+	See LIMITATIONS in the header.
 	*/
 	always @(posedge clk or negedge rst_n)
 		if (!rst_n)
