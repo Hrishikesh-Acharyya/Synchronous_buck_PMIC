@@ -371,6 +371,7 @@ Commands: `cd sim && make help`; every target is listed with examples in [`COMMA
 ### Still open
 
 - **Known issues:** the fault log's latch bit is never set in the full design (a latch trip is still visible through the STATUS latch bit and `Red_LED1`, and only a reset clears it); there is no minimum pulse width in `S_RUN`. The two equality-compare bugs - MAX_ON lowered during soft start, and MAX_STRIKES lowered below the strike count - are fixed and covered by the `soft_start` and `strike_counter` checkers. A MAX_ON written in `S_RUN` reaches the gate at the next soft start, by design: the duty ceiling only moves through a ramp, and the held one passed the same downward-only clamp.
+- **Known limitation, fault log:** a fault that lands during a host read of the fault record can be lost. Every cause stops the converter on the next clock, and the log only captures while running, so a cause captured after `FAULT_CAUSE` (0x1D) is sent but before the 0x20 byte completes is cleared unseen, and a read clear on a cause's first clock drops it. A latched OVP never shows in the log, because the reset that drains the latch also resets the log. Kept as designed; see the `fault_cause` header.
 - **Board-level checks** still to do: level translation between the logic and the 5 V comparators and driver, and the effect on the analog loop of re-timing the PWM through the supervisor's clock.
 - **Place and route** to be redone once the testbenches are complete.
 - **Hardware bring-up** has not started.
