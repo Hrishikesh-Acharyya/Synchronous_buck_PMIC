@@ -1,14 +1,154 @@
 {
- "about": "strike_counter: clean_run_target held between 1 and 8 switching cycles (the real floor is 100 ms) so a clean run completes inside a seed; pwm_sync a PWM of 6 to 14 clocks a period; hiccup_active in bursts of tens of clocks so entries accumulate; run_active and window_trip held for tens to hundreds of clocks; max_strikes 1 to 3 (writable downward only from 3), changed rarely. The generators are independent, so hiccup_active and run_active are sometimes high together, which no supervisor state does; mid-run resets are a little more frequent than the default so that a stretch after such a clock does not run to the end of the seed.",
+ "about": "strike_counter: the supervisor's state lines come from one states group with the supervisor's legal moves (S_OFF -> S_SS -> S_RUN or S_HICCUP, S_RUN -> S_HICCUP, S_HICCUP -> S_SS, any state -> S_OFF), so hiccup_active and run_active are never high together. S_RUN is left for S_HICCUP on the clock after window_trip is seen high in it, as the supervisor does, and window_trip is raised only in S_RUN (fault_arbiter gates it there) and held low elsewhere, so every trip is the one-clock trip that ends a run; S_SS is left for S_RUN or S_HICCUP and S_HICCUP for S_SS after a drawn dwell, since SS_done, window_trip_SS and hiccup_done are not inputs here, and any state goes to S_OFF now and then (a lost enable or a hard fault, also not inputs here) and at once, two clocks after latch_assert rises, staying there until a reset clears it. The group runs on through resets (reset keep), so a reset can be released in S_HICCUP or S_RUN. clean_run_target, written only in S_OFF (reg_file's S_OFF-only register), changes only on clocks the group is in S_OFF and was the clock before, drawn between 1 and 8 switching cycles (the real floor is 100 ms) so a clean run completes inside a stay in S_RUN; max_strikes 1 to 3, 3 (the default) more than half the time, writable in any state and changed rarely; pwm_sync a PWM of 6 to 14 clocks a period; mid-run resets about every 250 clocks, which also clear a latch.",
  "seeds": 4,
- "cycles": 3000,
- "reset": {"cycles": [2, 5], "rate": 0.003, "length": [1, 4]},
+ "cycles": 4000,
+ "reset": {
+  "cycles": [
+   2,
+   5
+  ],
+  "rate": 0.004,
+  "length": [
+   1,
+   4
+  ]
+ },
  "inputs": {
-  "pwm_sync": {"kind": "pwm", "period": [6, 14], "high": [0.2, 0.8]},
-  "hiccup_active": {"kind": "hold", "change": 0.03, "values": [0, 0, 0, 1]},
-  "run_active": {"kind": "hold", "change": 0.01, "values": [0, 1]},
-  "window_trip": {"kind": "hold", "change": 0.01, "values": [0, 0, 0, 1]},
-  "max_strikes": {"kind": "hold", "change": 0.001, "range": [1, 3]},
-  "clean_run_target": {"kind": "hold", "change": 0.002, "range": [1, 8]}
+  "pwm_sync": {
+   "kind": "pwm",
+   "period": [
+    6,
+    14
+   ],
+   "high": [
+    0.2,
+    0.8
+   ]
+  },
+  "hiccup_active": {
+   "kind": "states",
+   "drive": {
+    "hiccup_active": [
+     "HICCUP"
+    ],
+    "run_active": [
+     "RUN"
+    ]
+   },
+   "start": "OFF",
+   "reset": "keep",
+   "dwell": {
+    "OFF": [
+     5,
+     60
+    ],
+    "SS": [
+     5,
+     40
+    ],
+    "RUN": [
+     100,
+     800
+    ],
+    "HICCUP": [
+     10,
+     60
+    ]
+   },
+   "transitions": [
+    {
+     "from": "*",
+     "to": "OFF",
+     "urgent": true,
+     "when": {
+      "outputs": {
+       "latch_assert": 1
+      }
+     }
+    },
+    {
+     "from": [
+      "RUN"
+     ],
+     "to": "HICCUP",
+     "urgent": true,
+     "when": {
+      "inputs": {
+       "window_trip": 1
+      }
+     }
+    },
+    {
+     "from": [
+      "OFF"
+     ],
+     "to": "SS",
+     "when": {
+      "outputs": {
+       "latch_assert": 0
+      }
+     }
+    },
+    {
+     "from": [
+      "SS"
+     ],
+     "to": "RUN",
+     "weight": 3
+    },
+    {
+     "from": [
+      "SS"
+     ],
+     "to": "HICCUP",
+     "weight": 1
+    },
+    {
+     "from": [
+      "HICCUP"
+     ],
+     "to": "SS",
+     "weight": 1
+    },
+    {
+     "from": "*",
+     "to": "OFF",
+     "weight": 0.15
+    }
+   ]
+  },
+  "window_trip": {
+   "kind": "hold",
+   "change": 0.01,
+   "values": [
+    0,
+    1
+   ],
+   "live_in": [
+    "RUN"
+   ]
+  },
+  "max_strikes": {
+   "kind": "hold",
+   "change": 0.001,
+   "values": [
+    1,
+    2,
+    3,
+    3,
+    3
+   ]
+  },
+  "clean_run_target": {
+   "kind": "hold",
+   "change": 0.05,
+   "range": [
+    1,
+    8
+   ],
+   "change_in": [
+    "OFF"
+   ]
+  }
  }
 }
