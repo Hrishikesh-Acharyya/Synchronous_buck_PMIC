@@ -180,7 +180,7 @@ OUT = capture.OUT
 TEMPLATES = ("constant", "range", "encoding", "onehot", "onehot0", "onehot_group", "eq", "neq", "le", "past",
              "implies", "mutex", "next", "bounded_response", "not_before", "eventually", "sticky", "holds_until",
              "changes_only_when", "changes_with", "changes_need_input", "pulse_width", "min_gap", "counter_step",
-             "counter_bound", "transitions", "recurs")
+             "counter_bound", "transitions", "recurs", "implies_and", "next_and")
 # DEFAULTS: the thresholds (each a command-line option):
 #   min_support       times the antecedent (or the literal, the relation's
 #                     strict case, the counter's +1 step) must hold, over all
@@ -204,9 +204,12 @@ TEMPLATES = ("constant", "range", "encoding", "onehot", "onehot0", "onehot_group
 #                     release is marked as right after reset
 #   max_anomalies     the most anomalies listed, the most telling first
 #   near_per_event    the most anomalies listed for one event
+#   max_triples       since: the most rules over three signals listed per template (implies_and,
+#                     next_and), the most supported first
 DEFAULTS = {"min_support": 10, "min_changes": 5, "min_distinct": 3, "max_state_values": 8, "max_delay": 8,
             "max_causes": 2, "max_density": 0.5, "near_max_breaks": 3, "near_max_rate": 0.01,
-            "near_min_support": 50, "window": 8, "reset_window": 2, "max_anomalies": 60, "near_per_event": 8}
+            "near_min_support": 50, "window": 8, "reset_window": 2, "max_anomalies": 60, "near_per_event": 8,
+            "max_triples": 40}
 # WIDTH_NAME: a parameter that is a width, never written in place of a value
 WIDTH_NAME = re.compile(r"(_W|WIDTH)$", re.I)
 # IDENT: an identifier in a drafted property
@@ -392,6 +395,33 @@ class Literal():
             self.rmasks[t.name] = raw & t.R
             self.masks[t.name] = raw & t.V
             self.lists[t.name] = [f and ok for f, ok in zip(flags, t.valid)]
+
+
+class Conj():
+
+    """
+    Purpose: Since: the conjunction of two literals on different signals, as
+             the antecedent of a rule over three signals (implies_and,
+             next_and): masks per trace, a key and its text like a Literal's.
+    """
+
+    def __init__(self, a, b, traces):
+
+        """Purpose: a && b over every trace's counted clocks."""
+        self.a, self.b, self.kind, self.signal = a, b, "and", None
+        self.masks = {t.name: a.masks[t.name] & b.masks[t.name] for t in traces}
+        self.lists = {t.name: [p and q for p, q in zip(a.lists[t.name], b.lists[t.name])] for t in traces}
+
+    @property
+    def key(self):
+
+        """Purpose: The two literals' keys, joined."""
+        return f"{self.a.key}&&{self.b.key}"
+
+    def text(self, names, params):
+
+        """Purpose: (a && b) in the names given."""
+        return f"({self.a.text(names, params)} && {self.b.text(names, params)})"
 
 
 def sized(width, value):
@@ -586,6 +616,14 @@ class Miner():
         self.traces = [Trace(r, signals, self.clock, self.reset, watch) for r in recs]
         self.consts = sorted({n for t in self.traces for n in t.params if not WIDTH_NAME.search(n)})
         self.mixed = len({json.dumps(t.params, sort_keys=True) for t in self.traces}) > 1
+        # since: every trace's masks laid end to end in one int, a zero bit between two traces (counted in
+        # neither V nor P), so a rule over three literals is tested over all traces in one operation
+        self.off, at = {}, 0
+        for t in self.traces:
+            self.off[t.name] = at
+            at += t.n + 1
+        self.GV = self.g({t.name: t.V for t in self.traces})
+        self.GP = self.g({t.name: t.P for t in self.traces})
         self.found = {t: [] for t in TEMPLATES}
         self.near = {t: [] for t in TEMPLATES}
         self.dropped = {}
@@ -598,6 +636,19 @@ class Miner():
         # transitions into it lists every ordinary step of a ramp as an anomaly
         self.states = [r for r in Q.state_registers(rtl, pkgs, sig) if r.get("fsm")]
         self.chg = {s: {t.name: t.changed(s) for t in self.traces} for s in signals}
+
+    def g(self, masks):
+
+        """Purpose: A {trace: mask} dict as one int, the traces end to end (self.off)."""
+        out = 0
+        for t in self.traces:
+            out |= masks.get(t.name, 0) << self.off[t.name]
+        return out
+
+    def split(self, gmask):
+
+        """Purpose: One int over every trace (self.g) back as a {trace: mask} dict."""
+        return {t.name: (gmask >> self.off[t.name]) & ((1 << t.n) - 1) for t in self.traces}
 
     def drop(self, why, n=1):
 
@@ -758,10 +809,13 @@ class Miner():
         sigs = [s for s in varying if s not in canon]
         self.vector_rules(sigs)
         lits = [lit for lit in self.literals() if lit.signal in sigs]
+        for lit in lits:
+            lit.g = self.g(lit.masks)
         self.lits = lits
         self.same_clock(lits)
         self.next_clock(lits)
         self.past_relations(sigs)
+        self.triples(lits)
         self.bounded(lits)
         self.stability(sigs, lits)
         self.need_input(sigs)
@@ -1090,6 +1144,76 @@ class Miner():
                     self.drop("implied through another listed implication")
                     continue
                 self.emit("next", {"a": a, "b": b, "signals": sorted({a.signal, b.signal})}, {}, n)
+
+    def triples(self, lits):
+
+        """
+        Purpose: Since: rules over three signals - implies_and, a && b -> c
+                 on the same clock, and next_and, a && b |=> c - where
+                 neither a nor b alone gives c (a pair rule says the rest).
+                 a and b are literals on different signals with a && b
+                 holding on at least min_support clocks and on fewer clocks
+                 than either alone; c is not an input's literal. For
+                 implies_and, c is on a third signal, and one rule is listed
+                 per clause (a && b -> c and its contrapositive a && !c ->
+                 !b are one rule); for next_and c may be on a's or b's
+                 signal (a state's successor under a condition). The most
+                 supported max_triples of each are listed, a consequent the
+                 checker can see and an output first; the rest are counted.
+        """
+        cfg = self.cfg
+        imp = self.imp | self.simp
+        vis = self.view["signals"]
+        conds = [x for x in lits if x.kind in ("bit", "nbit", "eq")]
+        # of literals that are the same condition (each implies the other: ss_active and (state == RUN)), only
+        # one stands in a three-signal rule - the one the checker can see, a 1-bit one, the first by key
+        pref = lambda x: (x.signal not in vis, x.kind not in ("bit", "nbit"), x.key)  # noqa: E731
+        rep = {}
+        for x in sorted(conds, key=pref):
+            if x.key not in rep:
+                for y in conds:
+                    if y.key not in rep and (y.key == x.key or self.equivalent(x, y)):
+                        rep[y.key] = x.key
+        conds = [x for x in conds if rep[x.key] == x.key]
+        outs = sorted([x for x in conds if not self.is_input(x.signal)],
+                      key=lambda x: (x.signal not in vis, self.roles.get(x.signal) != "output", x.key))
+        nk = lambda x: neg(x) or "~" + x.key  # noqa: E731
+        got = {"implies_and": [], "next_and": []}
+        seen = set()
+        for i, a in enumerate(conds):
+            for b in conds[i + 1:]:
+                if a.signal == b.signal:
+                    continue
+                ab = a.g & b.g
+                n = ab.bit_count()
+                if n < cfg["min_support"] or ab == a.g or ab == b.g:
+                    continue
+                abp = ab & self.GP
+                np_ = abp.bit_count()
+                for c in outs:
+                    if c.signal not in (a.signal, b.signal) and not ab & ~c.g and \
+                            (a.key, c.key) not in imp and (b.key, c.key) not in imp:
+                        clause = frozenset((nk(a), nk(b), c.key))
+                        if clause not in seen:
+                            seen.add(clause)
+                            got["implies_and"].append((a, b, c, n))
+                    if np_ >= cfg["min_support"] and c.key not in (a.key, b.key) and not abp & ~(c.g >> 1) and \
+                            (a.key, c.key) not in self.nxt and (b.key, c.key) not in self.nxt and \
+                            not ((a.key, c.key) in imp or (b.key, c.key) in imp) and \
+                            not (c.signal not in (a.signal, b.signal) and not ab & ~c.g and c.key in self.sticky_keys):
+                        got["next_and"].append((a, b, c, np_))
+        for tmpl, rows in got.items():
+            # the rules the checker can see all three signals of first, then a consequent it sees, an output
+            rank = {x.key: k for k, x in enumerate(outs)}
+            rows.sort(key=lambda r: (sum(x.signal not in vis for x in r[:3]), rank[r[2].key], -r[3], r[0].key,
+                                     r[1].key))
+            for k, (a, b, c, n) in enumerate(rows):
+                if k >= cfg["max_triples"]:
+                    self.drop(f"a three-signal rule past max_triples ({tmpl})")
+                    continue
+                conj = Conj(a, b, self.traces)
+                sig = [a.signal, b.signal] + ([c.signal] if c.signal not in (a.signal, b.signal) else [])
+                self.emit(tmpl, {"a": conj, "b": c, "signals": sig}, {}, n)
 
     def waits(self, a, b):
 
@@ -1525,6 +1649,7 @@ class Miner():
                     brk = {t.name: sum(1 << i for i in positions(t.P) if t.values[x][i + 1] != t.values[y][i])
                            for t in self.traces}
                     tried.append(("copy", brk))
+                done = False
                 for kind, brk in tried:
                     got = self.emit("past", {"x": x, "y": y, "kind": kind, "signals": [x, y]}, brk, n, at=1)
                     if got == "rule":
@@ -1532,6 +1657,35 @@ class Miner():
                             self.restate[x] = y
                         if self.is_input(y):
                             self.family.setdefault(y, {y}).add(x)
+                        done = True
+                        break
+                # since: a copy two to four clocks back - a synchronizer's or a delay line's later stage,
+                # x == $past(y, k) - when no relation one clock back holds; the shallowest that holds
+                for k in range(2, 5) if not done and self.changes(x) >= cfg["min_changes"] else ():
+                    brk, n = {}, 0
+                    for t in self.traces:
+                        ok = t.V
+                        for j in range(1, k + 1):
+                            ok &= t.V >> j
+                        n += ok.bit_count()
+                        if self.widths[x] == 1:
+                            brk[t.name] = ((bm[x][t.name] >> k) ^ bm[y][t.name]) & ok
+                        else:
+                            vx, vy = t.values[x], t.values[y]
+                            brk[t.name] = 0
+                            for i in positions(ok):
+                                if vx[i + k] != vy[i]:
+                                    brk[t.name] = 1 << i
+                                    break
+                        if brk[t.name]:
+                            break
+                    if not popcount(brk):
+                        if self.emit("past", {"x": x, "y": y, "kind": "copy", "depth": k, "signals": [x, y]},
+                                     {}, n, at=k) == "rule":
+                            if x not in ports and y in ports:
+                                self.restate[x] = (y, k)
+                            if self.is_input(y):
+                                self.family.setdefault(y, {y}).add(x)
                         break
 
     def pulses(self, sigs):
@@ -1806,6 +1960,10 @@ def draft(m, c, tmpl, names, params):
         return f"{s[0]} {op} {s[1]}", f"{n(s[0])} {op} {n(s[1])}", cov
     if tmpl == "implies":
         return (f"{c['a'].text({}, {})} -> {c['b'].text({}, {})}", f"{lit(c['a'])} |-> {lit(c['b'])}", lit(c["a"]))
+    if tmpl == "implies_and":
+        return draft(m, c, "implies", names, params)
+    if tmpl == "next_and":
+        return draft(m, c, "next", names, params)
     if tmpl == "mutex":
         return (f"never {s[0]} and {s[1]} together", f"!({n(s[0])} && {n(s[1])})", f"{n(s[0])} || {n(s[1])}")
     if tmpl == "next":
@@ -1870,6 +2028,11 @@ def draft(m, c, tmpl, names, params):
                 "bound": f"tops out at {kname}"}[kind]
         return (f"{s[0]} {head}: from there it only {ways}", f"({past}($past({x}) == {k})) |-> ({stay})",
                 f"{past}($past({x}) == {k}) && ({x} == {k})")
+    if tmpl == "past" and c.get("depth", 1) > 1:
+        x, y, k = n(c["x"]), n(c["y"]), c["depth"]
+        guard = (past + "".join(pastk(j) for j in range(2, k + 1))).rstrip(" &")
+        return (f"{c['x']} == $past({c['y']}, {k})", f"{guard} |-> ({x} == $past({y}, {k}))" if guard else
+                f"{x} == $past({y}, {k})", f"{past}$changed({x})")
     if tmpl == "past":
         x, y = n(c["x"]), n(c["y"])
         f = {"copy": f"$past({y})", "rise": f"$rose({y})", "fall": f"$fell({y})", "toggle": f"$changed({y})"}
@@ -1941,7 +2104,7 @@ def per_trace_support(m, c, tmpl):
     out = {}
     for t in m.traces:
         if "a" in c:
-            out[t.name] = (c["a"].masks[t.name] & (t.P if tmpl in ("next", "sticky") else t.V)).bit_count()
+            out[t.name] = (c["a"].masks[t.name] & (t.P if tmpl in ("next", "sticky", "next_and") else t.V)).bit_count()
         else:
             out[t.name] = t.V.bit_count()
     return out
@@ -1953,13 +2116,22 @@ def record(m, c, tmpl, names, params, view):
     text, body_dut, cov_dut = draft(m, c, tmpl, {}, {})
     # a signal the checker has no port for, but which is a registered copy of one it has, is written as
     # $past of that one - with $past(rst_n) in the guard, so the copy's first clock out of reset is left out
+    # - since: a copy k clocks back (a later stage of a synchronizer) is written as $past(y, k), with the
+    # guard reaching k clocks back
+    deep = {x: v for x, v in getattr(m, "restate", {}).items() if isinstance(v, tuple)}
     restated = {x: f"$past({names[y]})" for x, y in getattr(m, "restate", {}).items()
-                if x in c["signals"] and tmpl != "past" and y in names}
+                if x in c["signals"] and tmpl != "past" and not isinstance(y, tuple) and y in names}
+    restated.update({x: f"$past({names[y]}, {k})" for x, (y, k) in deep.items()
+                     if x in c["signals"] and tmpl != "past" and y in names})
     names2 = dict(names, **restated)
     _, body, cov = draft(m, c, tmpl, names2, params)
     rst = names.get(m.reset["port"], m.reset["port"]) if m.reset else None
     if body and restated and rst and f"$past({rst})" not in body:
         body = f"$past({rst}) && {body}" if ("|->" in body or "|=>" in body) else f"$past({rst}) |-> ({body})"
+    depth = max([k for x, (y, k) in deep.items() if x in restated] or [0])
+    if body and rst and depth > 1:
+        more = "".join(f"$past({rst}, {j}) && " for j in range(2, depth + 1) if f"$past({rst}, {j})" not in body)
+        body = more + body if more else body
     why = None
     if body is None:
         why = f"the longest wait ({c['delay']} clocks) is too long to write out with $past, and the checkers' " \
@@ -1978,7 +2150,7 @@ def record(m, c, tmpl, names, params, view):
            "support": c["support"], "per_trace": per_trace_support(m, c, tmpl)}
     for k in ("value", "names", "op", "distinct", "at_bound", "strict", "delay", "open", "median", "steps",
               "rises", "both", "in_reset", "never", "kind", "most", "least", "shortest", "pulses", "gaps", "held",
-              "cleared", "returned", "low", "bound_kind", "values", "full", "ends"):
+              "cleared", "returned", "low", "bound_kind", "values", "full", "ends", "depth"):
         if k in c:
             rec[k] = c[k]
     if why:
@@ -1986,7 +2158,8 @@ def record(m, c, tmpl, names, params, view):
     if restated:
         rec["restated"] = {x: v for x, v in restated.items()}
         rec["note"] = "restated: " + ", ".join(f"{x} as {v}" for x, v in restated.items())
-    if tmpl in ("implies", "next", "bounded_response", "not_before", "eventually", "holds_until"):
+    if tmpl in ("implies", "next", "bounded_response", "not_before", "eventually", "holds_until", "implies_and",
+                "next_and"):
         rec["antecedent"], rec["consequent"] = c["a"].key, c["b"].key
     if tmpl == "range" and m.mixed and not c["names"]:
         rec["note"] = "numeric bound over traces built with different parameters"
