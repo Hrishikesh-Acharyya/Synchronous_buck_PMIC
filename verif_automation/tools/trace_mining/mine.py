@@ -181,7 +181,7 @@ TEMPLATES = ("constant", "range", "encoding", "onehot", "onehot0", "onehot_group
              "implies", "mutex", "next", "bounded_response", "not_before", "eventually", "sticky", "holds_until",
              "changes_only_when", "changes_with", "changes_need_input", "pulse_width", "min_gap", "counter_step",
              "counter_bound", "transitions", "recurs", "implies_and", "next_and", "offset", "sum", "cond_const",
-             "cond_eq", "cond_load")
+             "cond_eq", "cond_load", "change_follows", "after_reset")
 # DEFAULTS: the thresholds (each a command-line option):
 #   min_support       times the antecedent (or the literal, the relation's
 #                     strict case, the counter's +1 step) must hold, over all
@@ -225,7 +225,7 @@ PULSES_LISTED = 20
 # PRIORITY: the order anomalies are kept in when there are too many - the
 #           "should not change" shapes first: a quiet signal that pulsed, a
 #           change with no cause, a counter's odd step, a rare transition
-PRIORITY = ("constant", "changes_only_when", "changes_with", "changes_need_input", "sticky", "holds_until", "past",
+PRIORITY = ("constant", "changes_only_when", "changes_with", "changes_need_input", "change_follows", "sticky", "holds_until", "past",
             "pulse_width", "min_gap", "counter_step", "counter_bound", "transitions", "eq", "neq", "onehot", "onehot0",
             "onehot_group", "mutex", "next", "implies", "bounded_response", "le", "encoding")
 
@@ -850,6 +850,7 @@ class Miner():
         self.past_relations(sigs)
         self.relations(sigs, lits)
         self.triples(lits)
+        self.change_links(sigs)
         self.bounded(lits)
         self.stability(sigs, lits)
         self.need_input(sigs)
@@ -857,6 +858,7 @@ class Miner():
         self.transitions(sigs)
         self.pulses(sigs)
         self.holds_until(lits)
+        self.after_reset_rules(lits)
         self.groups()
         self.encodings(sigs)
         self.prune_families()
@@ -1297,6 +1299,94 @@ class Miner():
                             rec["y"] = y
                         if self.emit(tmpl, rec, {}, popcount(mask)) == "rule":
                             kept.append((c, y))
+
+    def change_links(self, sigs):
+
+        """
+        Purpose: Since: change_follows - a signal that is not an input
+                 changes only k clocks after a change of another signal y
+                 (k 0 to max_delay, the smallest that holds), marked "iff"
+                 when every change of y is also followed by one of x k
+                 clocks later. y changes on at most half the clocks; the
+                 rarest max_causes y are listed per x, the smallest k first,
+                 and not where a past relation of x on y already says it.
+                 As a near-rule: a few changes of x with no change of y k
+                 clocks before - a change from nowhere.
+        """
+        cfg = self.cfg
+        gch = {s: self.g(self.chg[s]) for s in self.signals}
+        total = sum(t.V.bit_count() for t in self.traces)
+        related = {(c["x"], c["y"]) for c in self.found["past"]}
+        for x in sigs:
+            if self.is_input(x) or self.changes(x) < cfg["min_changes"]:
+                continue
+            gx = gch[x]
+            found, near = [], []
+            for y in self.signals:
+                if y == x or y in self.canon or (x, y) in related or not 0 < self.changes(y) <= total / 2:
+                    continue
+                for k in range(cfg["max_delay"] + 1):
+                    ok = self.GP
+                    for j in range(1, k + 1):
+                        ok &= self.GP << j
+                    miss = gx & ok & ~(gch[y] << k)
+                    if not miss:
+                        both = (gch[y] << k) & ok & ~gx
+                        found.append((k, self.changes(y), y, not both))
+                        break
+                    if miss.bit_count() <= cfg["near_max_breaks"] and k == 0:
+                        near.append((y, miss))
+            found.sort(key=lambda r: (r[0], r[1], r[2]))
+            for k, _, y, iff in found[:cfg["max_causes"]]:
+                self.emit("change_follows", {"x": x, "y": y, "delay": k, "iff": iff, "signals": [x, y]}, {},
+                          self.changes(x))
+            if len(found) > cfg["max_causes"]:
+                self.drop("a cause past max_causes", len(found) - cfg["max_causes"])
+            if not found:
+                near.sort(key=lambda r: (r[1].bit_count(), self.changes(r[0]), r[0]))
+                for y, miss in near[:1]:
+                    self.emit("change_follows", {"x": x, "y": y, "delay": 0, "iff": False, "signals": [x, y]},
+                              self.split(miss), self.changes(x), at=1)
+
+    def after_reset_rules(self, lits):
+
+        """
+        Purpose: Since: after_reset - a literal on a signal that is not an
+                 input holds on the first N clocks after every reset
+                 release (N the shortest such run over every run of counted
+                 clocks that a reset started, at least 2): what a block
+                 shows while it starts up (an output held low, a count at
+                 0). Listed when at least min_changes reset releases were
+                 seen and the literal does not hold on every clock; not
+                 drafted past 16 clocks.
+        """
+        cfg = self.cfg
+        got = []
+        for a in lits:
+            if self.is_input(a.signal) or self.density(a) > 0.9 or a.key in self.sticky_keys:
+                continue
+            runs = []
+            for t in self.traces:
+                fl = a.lists[t.name]
+                for lo, hi in t.segments:
+                    if not t.after_reset[lo]:
+                        continue
+                    i = lo
+                    while i <= hi and fl[i]:
+                        i += 1
+                    runs.append(i - lo)
+            if len(runs) >= cfg["min_changes"] and min(runs) >= 2:
+                got.append((a, min(runs), len(runs)))
+        # one implied by another listed for as long - (v < P) after (v < P - 1), or !y after a state
+        # that implies !y - is the weaker and is left out
+        imp = self.imp | self.simp
+        for a, d, n in got:
+            if self.roles.get(a.signal) != "output" and any(o is not a and (o.key, a.key) in imp and od >= d and not (od == d and (a.key, o.key) in imp
+                                                                                 and o.key > a.key)
+                   for o, od, _ in got):
+                self.drop("a weaker startup rule than a listed one")
+                continue
+            self.emit("after_reset", {"a": a, "signals": [a.signal], "delay": d, "releases": n}, {}, n)
 
     def triples(self, lits):
 
@@ -2167,6 +2257,24 @@ def draft(m, c, tmpl, names, params):
     if tmpl == "cond_load":
         return (f"{c['a'].text({}, {})} |=> {c['x']} == $past({c['y']})",
                 f"{past}{lit(c['a'])} |=> ({n(c['x'])} == $past({n(c['y'])}))", lit(c["a"]))
+    if tmpl == "change_follows":
+        x, y, k = n(c["x"]), n(c["y"]), c["delay"]
+        text = f"{c['x']} changes only {k} clock{'s' if k != 1 else ''} after a change of {c['y']}" + \
+            (" (and after every one)" if c["iff"] else "")
+        guard = past + "".join(pastk(j) for j in range(2, k + 2))
+        cause = f"$changed({y})" if k == 0 else f"($past({y}, {k}) != $past({y}, {k + 1}))"
+        return text, f"({guard}$changed({x})) |-> {cause}", f"{past}$changed({x})"
+    if tmpl == "after_reset":
+        a, d = c["a"], c["delay"]
+        text = f"{a.text({}, {})} holds on the first {d} clocks after every reset release"
+        if d > 16:
+            return text, None, lit(a)
+        rst = n(m.reset["port"]) if m.reset else None
+        if not rst:
+            return text, None, lit(a)
+        off = "!" if m.reset["active"] == 0 else ""
+        recent = " || ".join(f"{off}$past({rst}" + (f", {k})" if k > 1 else ")") for k in range(1, d + 1))
+        return text, f"({recent}) |-> {lit(a)}", f"{off}$past({rst}) && {lit(a)}"
     if tmpl == "implies_and":
         return draft(m, c, "implies", names, params)
     if tmpl == "next_and":
@@ -2344,6 +2452,8 @@ def record(m, c, tmpl, names, params, view):
     if body is None:
         why = f"the longest wait ({c['delay']} clocks) is too long to write out with $past, and the checkers' " \
               "simulator has no s_eventually"
+        if tmpl == "after_reset":
+            why = f"{c['delay']} clocks after a reset release are too many to write out with $past"
         body = ""
     used = set(c["signals"]) | ({m.reset["port"]} if m.reset and "$past" in body else set())
     missing = sorted(s for s in used if s not in names2)
@@ -2358,7 +2468,7 @@ def record(m, c, tmpl, names, params, view):
            "support": c["support"], "per_trace": per_trace_support(m, c, tmpl)}
     for k in ("value", "names", "op", "distinct", "at_bound", "strict", "delay", "open", "median", "steps",
               "rises", "both", "in_reset", "never", "kind", "most", "least", "shortest", "pulses", "gaps", "held",
-              "cleared", "returned", "low", "bound_kind", "values", "full", "ends", "depth"):
+              "cleared", "returned", "low", "bound_kind", "values", "full", "ends", "depth", "iff", "releases"):
         if k in c:
             rec[k] = c[k]
     if why:
