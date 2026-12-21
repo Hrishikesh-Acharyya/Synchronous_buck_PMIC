@@ -1,17 +1,219 @@
 {
- "about": "fault_LED: LED_BLINK_HALF_CLKS overridden to 4 clocks, as its parameter description says simulation does, so Red_LED1 blinks with an 8-clock period; run_active high about half the time and ss_active about a quarter, strike_level held at 0 about half the time and at 1 to 3 otherwise, pgood toggling every few tens of clocks, and otp_state, uvlo_state, latch_state and latch_assert each high about one tenth of the time, all held for tens to hundreds of clocks, so every indicator is reached in every combination: running unfaulted with and without strikes (Green and the blinking Red_LED1 together), each fault alone and overlapping, and a latched trip over outstanding strikes. The generators are independent, so ss_active and run_active are sometimes high together, which the contract does not forbid.",
- "parameters": {"LED_BLINK_HALF_CLKS": 4},
+ "about": "fault_LED: LED_BLINK_HALF_CLKS overridden to 4 clocks, as its parameter description says simulation does, so Red_LED1 blinks with an 8-clock period. ss_active and run_active come from one states group with the supervisor's legal moves, so they are never high together: S_OFF -> S_SS only while otp_state, uvlo_state, latch_state and latch_assert were all low on the clock before, any state -> S_OFF on the clock after any of them is seen high (they force S_OFF from every state) and now and then for a lost enable, S_SS -> S_RUN or S_HICCUP, S_RUN -> S_HICCUP and S_HICCUP -> S_SS after drawn dwells (the window trips and hiccup_done are not inputs here). So the converter runs (S_SS or S_RUN) with no fault for stretches of tens to hundreds of clocks, a fault lands on it for exactly the clock it rises and is then shown with the converter stopped; strike_level held at 0 about half the time and at 1 to 3 otherwise, pgood toggling every few tens of clocks, and otp_state, uvlo_state, latch_state and latch_assert each high about one tenth of the time, all held for tens to hundreds of clocks, so every indicator is reached: running unfaulted with and without strikes (Green and the blinking Red_LED1 together), each fault alone and overlapping, and a latched trip over outstanding strikes. One LED_BLINK_HALF_CLKS per run: the harness builds a unit once, so a second blink period needs its own profile.",
+ "parameters": {
+  "LED_BLINK_HALF_CLKS": 4
+ },
  "seeds": 4,
  "cycles": 4000,
- "reset": {"cycles": [2, 5], "rate": 0.001, "length": [1, 4]},
+ "reset": {
+  "cycles": [
+   2,
+   5
+  ],
+  "rate": 0.001,
+  "length": [
+   1,
+   4
+  ]
+ },
  "inputs": {
-  "otp_state": {"kind": "hold", "change": 0.02, "values": [0, 0, 0, 0, 0, 0, 0, 0, 0, 1]},
-  "uvlo_state": {"kind": "hold", "change": 0.02, "values": [0, 0, 0, 0, 0, 0, 0, 0, 0, 1]},
-  "latch_state": {"kind": "hold", "change": 0.02, "values": [0, 0, 0, 0, 0, 0, 0, 0, 0, 1]},
-  "latch_assert": {"kind": "hold", "change": 0.02, "values": [0, 0, 0, 0, 0, 0, 0, 0, 0, 1]},
-  "strike_level": {"kind": "hold", "change": 0.01, "values": [0, 0, 0, 1, 2, 3]},
-  "ss_active": {"kind": "hold", "change": 0.02, "values": [0, 0, 0, 1]},
-  "run_active": {"kind": "hold", "change": 0.02, "values": [0, 1]},
-  "pgood": {"kind": "hold", "change": 0.03, "values": [0, 1]}
+  "otp_state": {
+   "kind": "hold",
+   "change": 0.02,
+   "values": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "uvlo_state": {
+   "kind": "hold",
+   "change": 0.02,
+   "values": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "latch_state": {
+   "kind": "hold",
+   "change": 0.02,
+   "values": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "latch_assert": {
+   "kind": "hold",
+   "change": 0.02,
+   "values": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "strike_level": {
+   "kind": "hold",
+   "change": 0.01,
+   "values": [
+    0,
+    0,
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  "ss_active": {
+   "kind": "states",
+   "drive": {
+    "ss_active": [
+     "SS"
+    ],
+    "run_active": [
+     "RUN"
+    ]
+   },
+   "start": "OFF",
+   "reset": "start",
+   "dwell": {
+    "OFF": [
+     5,
+     60
+    ],
+    "SS": [
+     20,
+     200
+    ],
+    "RUN": [
+     50,
+     500
+    ],
+    "HICCUP": [
+     20,
+     200
+    ]
+   },
+   "transitions": [
+    {
+     "from": "*",
+     "to": "OFF",
+     "urgent": true,
+     "when": {
+      "inputs": {
+       "otp_state": 1
+      }
+     }
+    },
+    {
+     "from": "*",
+     "to": "OFF",
+     "urgent": true,
+     "when": {
+      "inputs": {
+       "uvlo_state": 1
+      }
+     }
+    },
+    {
+     "from": "*",
+     "to": "OFF",
+     "urgent": true,
+     "when": {
+      "inputs": {
+       "latch_state": 1
+      }
+     }
+    },
+    {
+     "from": "*",
+     "to": "OFF",
+     "urgent": true,
+     "when": {
+      "inputs": {
+       "latch_assert": 1
+      }
+     }
+    },
+    {
+     "from": [
+      "OFF"
+     ],
+     "to": "SS",
+     "when": {
+      "inputs": {
+       "otp_state": 0,
+       "uvlo_state": 0,
+       "latch_state": 0,
+       "latch_assert": 0
+      }
+     }
+    },
+    {
+     "from": [
+      "SS"
+     ],
+     "to": "RUN",
+     "weight": 3
+    },
+    {
+     "from": [
+      "SS",
+      "RUN"
+     ],
+     "to": "HICCUP",
+     "weight": 1
+    },
+    {
+     "from": [
+      "HICCUP"
+     ],
+     "to": "SS",
+     "weight": 1
+    },
+    {
+     "from": "*",
+     "to": "OFF",
+     "weight": 0.2
+    }
+   ]
+  },
+  "pgood": {
+   "kind": "hold",
+   "change": 0.03,
+   "values": [
+    0,
+    1
+   ]
+  }
  }
 }
