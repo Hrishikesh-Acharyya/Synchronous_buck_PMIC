@@ -2838,6 +2838,173 @@ def anomalies(m):
     return kept, events
 
 
+def split_top(expr, ops):
+
+    """
+    Purpose: Since: an expression split at its top-level operators (outside
+             every parenthesis and brace) of those given, longest first:
+             [part, op, part, op, ...].
+    """
+    out, depth, cur, i = [], 0, "", 0
+    ops = sorted(ops, key=len, reverse=True)
+    while i < len(expr):
+        ch = expr[i]
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth -= 1
+        if depth == 0:
+            hit = next((o for o in ops if expr.startswith(o, i)), None)
+            if hit:
+                out += [cur, hit]
+                cur, i = "", i + len(hit)
+                continue
+        cur += ch
+        i += 1
+    return out + [cur]
+
+
+def norm_expr(expr, rst, enums=None):
+
+    """
+    Purpose: Since: an expression's text for comparing properties: no
+             reset guard ($past(rst_n) and $past(rst_n, k) in a conjunction or
+             before an implication), sized numbers as plain decimals, no
+             whitespace, no outer parentheses.
+    """
+    e = re.sub(r"\s+", "", expr)
+    if enums:
+        # an enum's state name, package-scoped or bare, as its value - the checker writes S_RUN, a draft 2'd2
+        e = re.sub(r"(?:\w+::)?([A-Za-z_]\w*)", lambda mm: str(enums.get(mm.group(1), mm.group(0))), e)
+    if rst:
+        g = r"!?\$past\(" + re.escape(rst) + r"(,\d+)?\)"
+        e = re.sub(g + r"(&&|\|->)", "", e)
+        e = re.sub(r"&&" + g + r"(?=\)|$)", "", e)
+    e = re.sub(r"\d+'[dD](\d+)", r"\1", e)
+    e = re.sub(r"\d+'[bB]([01]+)", lambda mm: str(int(mm.group(1), 2)), e)
+    e = e.replace("'0", "0")
+    while e.startswith("(") and e.endswith(")") and len(split_top(e[1:-1], [")("])) == 1 and \
+            _balanced(e[1:-1]):
+        e = e[1:-1]
+    return e
+
+
+def _balanced(e):
+
+    """Purpose: True when every parenthesis in e closes inside e."""
+    d = 0
+    for ch in e:
+        d += {"(": 1, ")": -1}.get(ch, 0)
+        if d < 0:
+            return False
+    return d == 0
+
+
+def prop_forms(body, rst, enums=None):
+
+    """
+    Purpose: Since: a property body as (antecedent conjuncts, operator,
+             consequent conjuncts), normalized; a body with no implication is
+             (frozenset(), "", its conjuncts). |=> is also written as $past
+             of the antecedent with |->, so `a |=> b` and `$past(a) |-> b`
+             compare equal.
+    """
+    e = norm_expr(strip_clock(body), rst, enums)
+    parts = split_top(e, ["|->", "|=>"])
+    conj = lambda t: frozenset(norm_expr(x, rst) for x in split_top(t, ["&&"])[::2] if x)  # noqa: E731
+    if len(parts) == 1:
+        return [(frozenset(), "", conj(parts[0]))]
+    ant, op, cons = parts[0], parts[1], "".join(parts[2:])
+    forms = [(conj(ant), op, conj(cons))]
+    if op == "|=>":
+        forms.append((frozenset(f"$past({x})" for x in conj(ant)), "|->", conj(cons)))
+    return forms
+
+
+def strip_clock(body):
+
+    """Purpose: Since: a property body without its clocking event and disable iff."""
+    b = body.strip()
+    for rx in (r"@\s*\(", r"disable\s+iff\s*\("):
+        mm = re.match(rx, b)
+        if mm:
+            d, j = 0, mm.end() - 1
+            for j in range(mm.end() - 1, len(b)):
+                d += {"(": 1, ")": -1}.get(b[j], 0)
+                if d == 0:
+                    break
+            b = b[j + 1:].strip()
+    return b
+
+
+def checker_bodies(view):
+
+    """Purpose: Since: the checker's assertion bodies by assertion label (a named property followed to its body)."""
+    if not view.get("checker"):
+        return {}
+    text = re.sub(r"/\*.*?\*/|//[^\n]*", " ", (REPO / view["checker"]).read_text(errors="replace"), flags=re.S)
+    props = {mm.group(1): mm.group(2).strip().rstrip(";")
+             for mm in re.finditer(r"\bproperty\s+(\w+)\s*;(.*?)\bendproperty\b", text, re.S)}
+    out = {}
+    for mm in re.finditer(r"\b(\w+)\s*:\s*assert\s+property\s*\(", text):
+        d, j = 1, mm.end()
+        while j < len(text) and d:
+            d += {"(": 1, ")": -1}.get(text[j], 0)
+            j += 1
+        inner = text[mm.end():j - 1].strip()
+        out[mm.group(1)] = props.get(inner, inner)
+    return out
+
+
+def likely_checked(m, cands):
+
+    """
+    Purpose: Since: split the candidates into those to judge and those an
+             assertion of the checker already says, by a cheap syntactic
+             check on normalized text: the same body; or the same operator
+             with the checker's antecedent conjuncts a subset of the
+             candidate's (the candidate's antecedent is stronger) and the
+             candidate's consequent conjuncts a subset of the checker's (its
+             consequent is weaker); a mutex !(a && b) as a |-> !b; a
+             candidate's contrapositive. Each moved candidate names the
+             assertions. Nothing is dropped: the likely checked are listed
+             apart, for a person to open.
+    """
+    rst = m.view["signals"].get(m.reset["port"], m.reset["port"]) if m.reset else None
+    enums = {}
+    for reg in m.states:
+        for v, nm in (reg.get("states") or {}).items():
+            enums[nm.split("::")[-1]] = v
+    bodies = {lab: prop_forms(b, rst, enums) for lab, b in checker_bodies(m.view).items()}
+    keep, moved = [], []
+    for c in cands:
+        if not c.get("sva"):
+            keep.append(c)
+            continue
+        forms = prop_forms(c["sva"], rst, enums)
+        e = norm_expr(strip_clock(c["sva"]), rst, enums)
+        mm = re.fullmatch(r"!\((.*)&&(.*)\)", e)
+        if mm and len(split_top(e[2:-1], ["&&"])) == 3:
+            a, b = (norm_expr(x, rst) for x in split_top(e[2:-1], ["&&"])[::2])
+            forms += [(frozenset([a]), "|->", frozenset([norm_expr("!" + b, rst)])),
+                      (frozenset([b]), "|->", frozenset([norm_expr("!" + a, rst)]))]
+        for ants, op, cons in list(forms):
+            if op == "|->" and len(ants) == 1 and len(cons) == 1:
+                neg_ = lambda x: x[1:] if x.startswith("!") and _balanced(x[1:]) and "&&" not in x and \
+                    "||" not in x else "!" + x  # noqa: E731
+                forms.append((frozenset([neg_(next(iter(cons)))]), "|->", frozenset([neg_(next(iter(ants)))])))
+        hits = []
+        for lab, bforms in sorted(bodies.items()):
+            if any(op == bop and bants <= ants and cons <= bcons and cons
+                   for ants, op, cons in forms for bants, bop, bcons in bforms):
+                hits.append(lab)
+        if hits:
+            moved.append(dict(c, checked_by=hits))
+        else:
+            keep.append(c)
+    return keep, moved
+
+
 def port_wishlist(m, cands, anoms):
 
     """
@@ -3019,8 +3186,15 @@ def mine(module, cfg):
     m = Miner(manifest, cfg)
     m.run()
     cands = collect(m)
+    # since: the candidates an assertion of the checker already says are listed apart (likely_checked), and
+    # the rest numbered again so the judge sees M1, M2, ... without gaps
+    cands, checked = likely_checked(m, cands)
+    for i, r in enumerate(cands, 1):
+        r["id"] = f"M{i}"
+    for i, r in enumerate(checked, 1):
+        r["id"] = f"L{i}"
     anoms, events = anomalies(m)
-    wish = port_wishlist(m, cands, anoms)
+    wish = port_wishlist(m, cands + checked, anoms)
     rare = rare_findings(m)
     diff = differential(m)
     traces = [{"name": t.name, "kind": t.kind, "vcd": r["vcd"], "scope": r["scope"], "verdict": r.get("verdict"),
@@ -3048,7 +3222,8 @@ def mine(module, cfg):
            "definitions": {x: {"rule": f"{x} == {m.def_text(x, {})}", "sva": m.def_text(x, m.view["signals"]),
                                "vars": d["vars"], "combos": d["combos"], "support": d["support"]}
                            for x, d in sorted(m.defs.items())},
-           "port_wishlist": wish, "rare": rare, "differential": diff}
+           "port_wishlist": wish, "rare": rare, "differential": diff, "likely_checked": checked,
+           "likely_checked_counts": {t: sum(c["template"] == t for c in checked) for t in TEMPLATES}}
     (OUT / module / "candidates.json").write_text(json.dumps(res, indent=1) + "\n")
     (OUT / module / "candidates.md").write_text(report(res, datetime.date.today().isoformat()))
     return res
@@ -3159,6 +3334,17 @@ def report(res, date):
               "|---|---|---|---:|---|"]
     for c in r["candidates"]:
         lines.append(f"| {c['id']} | {c['template']} | `{c['rule']}` | {c['support']}{extra_text(c)} | {prop_text(c)} |")
+    if r.get("likely_checked"):
+        lines += ["", "## Likely already checked", "", "Since: candidates that an assertion of the checker already "
+                  "says, by a syntactic check on the normalized text (the same body, or a stronger antecedent and "
+                  "a weaker consequent than an assertion's, a mutex as an implication, a contrapositive). Listed "
+                  "apart and not judged; open them to check the match.", "", "<details><summary>"
+                  f"{len(r['likely_checked'])} candidate(s)</summary>", "",
+                  "| Id | Template | Rule | Support | Property | Checked by |", "|---|---|---|---:|---|---|"]
+        for c in r["likely_checked"]:
+            lines.append(f"| {c['id']} | {c['template']} | `{c['rule']}` | {c['support']} | {prop_text(c)} | "
+                         f"{', '.join(c['checked_by'])} |")
+        lines += ["", "</details>"]
     if r.get("port_wishlist"):
         lines += ["", "## Port wishlist", "", "Since: signals the checker has no `dut_` port for, with the candidates "
                   "and anomalies above that cannot become a property as drafted because of them - those the signal "
