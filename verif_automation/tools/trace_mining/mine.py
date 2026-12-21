@@ -3218,7 +3218,8 @@ def record(m, c, tmpl, names, params, view):
         why_async = ("the restatement moves a signal back through a register the DUT resets asynchronously, "
                      "which a reset pulse no edge sampled clears; the checker has no out-of-reset guard to leave "
                      "that edge out, so the draft would not say what was mined")
-    if body and not guarded and timed and rst and f"$past({rst})" not in body:
+    # (a guarded draft keeps $past(rst_n) too: lint P4 asks it of every property that spans two edges)
+    if body and timed and rst and f"$past({rst})" not in body:
         body = f"$past({rst}) && {body}" if ("|->" in body or "|=>" in body) else f"$past({rst}) |-> ({body})"
     if body and not guarded and rst and depth > 1:
         more = "".join(f"$past({rst}, {j}) && " for j in range(2, depth + 1) if f"$past({rst}, {j})" not in body)
