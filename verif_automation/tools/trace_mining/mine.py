@@ -102,6 +102,27 @@
 #                                       wrapping when it leaves on every such
 #                                       clock
 #
+#                   Since, also (each listed in TEMPLATES after the above):
+#                     recurs            b holds at least once in every N clocks
+#                                       (a response whose consequent recurs
+#                                       on its own is dropped for it)
+#                     implies_and       a && b -> c, neither alone giving c
+#                     next_and          a && b |=> c
+#                     offset, sum       x == y +/- K, x == y +/- z
+#                     cond_const        L |-> x == K for a wide vector
+#                     cond_eq           L |-> x == y
+#                     cond_load         L |=> x == $past(y)
+#                     change_follows    x changes only k clocks after y does
+#                     after_reset       L on the first N clocks after reset
+#                     past              also x == $past(y, k), k 2 to 4
+#                   and beside the candidates: definitions of signals the
+#                   checker cannot see over its ports (rules over them
+#                   restated with them, or one clock later through a port
+#                   that copies them), the candidates likely already checked
+#                   by an assertion (listed apart, ids L1...), a port
+#                   wishlist, rare and unreached behaviour, and the
+#                   differential between testbench and shadow traces.
+#
 #                   A threshold literal (v < P - d), (v >= P - d) is mined for
 #                   a vector whose largest value is a parameter P in every
 #                   trace, so a rule that holds below a count's bound comes out
@@ -155,10 +176,12 @@
 #                                  [--max-causes N] [--max-density F] [--near-max-breaks N]
 #                                  [--near-max-rate F] [--near-min-support N] [--window N]
 #                                  [--reset-window N] [--max-anomalies N] [--near-per-event N]
+#                                  [--max-triples N]
 #
 # Global variables: HERE, REPO, OUT, TEMPLATES, DEFAULTS, WIDTH_NAME,
 #                   IDENT, SV_BUILTIN, PULSES_LISTED, PRIORITY, SELF_CHECK_PORTS,
 #                   SELF_CHECK_NAMES - see below
+#                   (since also SELF_CHECK_SAME)
 
 import argparse
 import datetime
@@ -2911,7 +2934,8 @@ def prop_forms(body, rst, enums=None):
     """
     e = norm_expr(strip_clock(body), rst, enums)
     parts = split_top(e, ["|->", "|=>"])
-    conj = lambda t: frozenset(norm_expr(x, rst) for x in split_top(t, ["&&"])[::2] if x)  # noqa: E731
+    conj = lambda t: frozenset(norm_expr(x, rst) for x in split_top(norm_expr(t, rst), ["&&"])[::2]  # noqa: E731
+                               if x)
     if len(parts) == 1:
         return [(frozenset(), "", conj(parts[0]))]
     ant, op, cons = parts[0], parts[1], "".join(parts[2:])
@@ -2970,12 +2994,18 @@ def likely_checked(m, cands):
              assertions. Nothing is dropped: the likely checked are listed
              apart, for a person to open.
     """
+    return likely_checked_against(m, cands, checker_bodies(m.view))
+
+
+def likely_checked_against(m, cands, raw):
+
+    """Purpose: Since: likely_checked() against the bodies given ({label: body}), for the self-check too."""
     rst = m.view["signals"].get(m.reset["port"], m.reset["port"]) if m.reset else None
     enums = {}
     for reg in m.states:
         for v, nm in (reg.get("states") or {}).items():
             enums[nm.split("::")[-1]] = v
-    bodies = {lab: prop_forms(b, rst, enums) for lab, b in checker_bodies(m.view).items()}
+    bodies = {lab: prop_forms(b, rst, enums) for lab, b in raw.items()}
     keep, moved = [], []
     for c in cands:
         if not c.get("sva"):
@@ -3433,6 +3463,18 @@ SELF_CHECK_NAMES = (
 )
 
 
+# SELF_CHECK_SAME: since - pairs of property bodies the likely-checked match must find the same (the first
+#                  stronger or equal), and pairs it must not
+SELF_CHECK_SAME = (
+    ("$past(rst_n) |-> (pgood_LED == $past(pgood))", "@(posedge clk) disable iff (!rst_n) $past(rst_n) |->"
+     "(pgood_LED == $past(pgood))", True),
+    ("$past(rst_n) && a && b |=> (q == 3'd2)", "a |=> ((q == 2) && r)", True),
+    ("!(x && y)", "x |-> !y", True),
+    ("a |-> b", "a |-> c", False),
+    ("a |=> b", "a |-> b", False),
+)
+
+
 def self_check():
 
     """
@@ -3472,6 +3514,16 @@ def self_check():
     want = [{"signal": "rst_n", "start": 15, "end": 18, "value": 0, "edge": 1}]
     if times != [10, 30, 50] or found != want:
         fails.append(f"sample() found the edges {times} and the pulses {found}, not [10, 30, 50] and {want}")
+    for cand, body, want in SELF_CHECK_SAME:
+        m0 = type("M", (), {})()
+        m0.view, m0.reset, m0.states = {"signals": {"rst_n": "rst_n"}, "checker": None}, {"port": "rst_n"}, []
+        got = bool(likely_checked_against(m0, [{"sva": cand}], {"a_x": body})[1])
+        if got != want:
+            fails.append(f"likely_checked({cand!r} against {body!r}) gave {got}, not {want}")
+    for expr, want in (("a && (b || c) |-> d", ["a", "&&", "(b || c)", "|->", "d"]),):
+        got = [x.strip() for x in split_top(expr, ["&&", "|->"])]
+        if got != want:
+            fails.append(f"split_top({expr!r}) gave {got}, not {want}")
     for expr, want in SELF_CHECK_NAMES:
         got = names_in(expr)
         if got != want:
