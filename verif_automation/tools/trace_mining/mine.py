@@ -761,8 +761,8 @@ class Miner():
         # TARGET = PGOOD_DELAY_W'(PGOOD_DELAY_CYCLES), QUAL_CYCLES in the checker) is written as that checker
         # parameter, where every build gives the two one value
         code = re.sub(r"/\*.*?\*/|//[^\n]*", " ", rtl, flags=re.S)
-        for mm in re.finditer(r"\blocalparam\b[^;=]*?\b([A-Za-z_]\w*)\s*=\s*(?:\w+\s*'\s*\(\s*)?([A-Za-z_]\w*)\s*\)?\s*;",
-                              code):
+        alias_rx = r"\blocalparam\b[^;=]*?\b([A-Za-z_]\w*)\s*=\s*(?:\w+\s*'\s*\(\s*)?([A-Za-z_]\w*)\s*\)?\s*;"
+        for mm in re.finditer(alias_rx, code):
             x, p_ = mm.group(1), mm.group(2)
             if p_ in self.view["params"] and x not in self.view["params"] and all(
                     t.params.get(x) is not None and t.params.get(x) == t.params.get(p_) for t in self.traces):
