@@ -1,56 +1,305 @@
 {
- "about": "fault_cause: ss_active and run_active each high about a third of the time and held for tens of clocks, so the converter is stopped, soft-starting, running or (the generators being independent) both; otp_state, uvlo_state, latch_state, latch_assert, window_trip and window_trip_SS each high about one tenth of the time, held for tens of clocks, so every cause is seen alone, overlapping and with latch_state high both with and without latch_assert, inside and outside an episode; fault_reg_read_done a one-clock pulse about every forty clocks, so the register is read while empty, while accumulating and on the same clock a new cause arrives; and timestamp_ms taking a new 24-bit value about every other clock, so every latched fault_time is distinguishable.",
+ "about": "fault_cause: ss_active and run_active come from one states group with the supervisor's legal moves, so they are never high together: S_OFF -> S_SS only while otp_state, uvlo_state, latch_state and latch_assert were all low on the clock before, any state -> S_OFF on the clock after any of them is seen high (they force S_OFF from every state) and now and then for a lost enable, S_SS -> S_RUN after a dwell, S_SS -> S_HICCUP and S_RUN -> S_HICCUP on the clock after window_trip_SS or window_trip is seen high, S_HICCUP -> S_SS after a dwell. A hard fault therefore lands on a running converter for exactly the clock it rises, and one asserting while it is stopped is seen only stopped. window_trip is raised only in S_RUN and window_trip_SS only in S_SS (fault_arbiter gates each to its own state) and each is low elsewhere; otp_state and uvlo_state each high about one tenth of the time and held for tens of clocks, so causes are seen alone and, in a record, accumulated across stops; latch_state and latch_assert each rise about once in 2500 clocks and, once high, stay high until a reset (the SCR and latch_assert clear only together, with rst_n), so both are seen high together (the CPLD's own trip) and latch_state alone (an analog trip); fault_reg_read_done a one-clock pulse about every forty clocks, so the register is read while empty, while accumulating and on the same clock a new cause arrives; timestamp_ms taking a new 24-bit value about every other clock, so every latched fault_time is distinguishable; mid-run resets about every five hundred clocks, which also clear a latch.",
  "seeds": 4,
  "cycles": 4000,
  "reset": {
-  "cycles": [2, 5],
-  "rate": 0.001,
-  "length": [1, 4]
+  "cycles": [
+   2,
+   5
+  ],
+  "rate": 0.002,
+  "length": [
+   1,
+   4
+  ]
  },
  "inputs": {
   "otp_state": {
    "kind": "hold",
    "change": 0.03,
-   "values": [0, 0, 0, 0, 0, 0, 0, 0, 0, 1]
+   "values": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ]
   },
   "uvlo_state": {
    "kind": "hold",
    "change": 0.03,
-   "values": [0, 0, 0, 0, 0, 0, 0, 0, 0, 1]
+   "values": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ]
   },
   "latch_state": {
    "kind": "hold",
-   "change": 0.03,
-   "values": [0, 0, 0, 0, 0, 0, 0, 0, 0, 1]
+   "change": 0.008,
+   "values": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ],
+   "sticky": true
   },
   "latch_assert": {
    "kind": "hold",
-   "change": 0.03,
-   "values": [0, 0, 0, 0, 0, 0, 0, 0, 0, 1]
+   "change": 0.008,
+   "values": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ],
+   "sticky": true
   },
   "window_trip": {
    "kind": "hold",
-   "change": 0.03,
-   "values": [0, 0, 0, 0, 0, 0, 0, 0, 0, 1]
+   "change": 0.05,
+   "values": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "live_in": [
+    "RUN"
+   ]
   },
   "window_trip_SS": {
    "kind": "hold",
-   "change": 0.03,
-   "values": [0, 0, 0, 0, 0, 0, 0, 0, 0, 1]
+   "change": 0.05,
+   "values": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "live_in": [
+    "SS"
+   ]
   },
   "ss_active": {
-   "kind": "hold",
-   "change": 0.03,
-   "values": [0, 0, 1]
-  },
-  "run_active": {
-   "kind": "hold",
-   "change": 0.03,
-   "values": [0, 0, 1]
+   "kind": "states",
+   "drive": {
+    "ss_active": [
+     "SS"
+    ],
+    "run_active": [
+     "RUN"
+    ]
+   },
+   "start": "OFF",
+   "reset": "start",
+   "dwell": {
+    "OFF": [
+     5,
+     40
+    ],
+    "SS": [
+     10,
+     80
+    ],
+    "RUN": [
+     20,
+     200
+    ],
+    "HICCUP": [
+     10,
+     60
+    ]
+   },
+   "transitions": [
+    {
+     "from": "*",
+     "to": "OFF",
+     "urgent": true,
+     "when": {
+      "inputs": {
+       "otp_state": 1
+      }
+     }
+    },
+    {
+     "from": "*",
+     "to": "OFF",
+     "urgent": true,
+     "when": {
+      "inputs": {
+       "uvlo_state": 1
+      }
+     }
+    },
+    {
+     "from": "*",
+     "to": "OFF",
+     "urgent": true,
+     "when": {
+      "inputs": {
+       "latch_state": 1
+      }
+     }
+    },
+    {
+     "from": "*",
+     "to": "OFF",
+     "urgent": true,
+     "when": {
+      "inputs": {
+       "latch_assert": 1
+      }
+     }
+    },
+    {
+     "from": [
+      "SS"
+     ],
+     "to": "HICCUP",
+     "urgent": true,
+     "when": {
+      "inputs": {
+       "window_trip_SS": 1
+      }
+     }
+    },
+    {
+     "from": [
+      "RUN"
+     ],
+     "to": "HICCUP",
+     "urgent": true,
+     "when": {
+      "inputs": {
+       "window_trip": 1
+      }
+     }
+    },
+    {
+     "from": [
+      "OFF"
+     ],
+     "to": "SS",
+     "when": {
+      "inputs": {
+       "otp_state": 0,
+       "uvlo_state": 0,
+       "latch_state": 0,
+       "latch_assert": 0
+      }
+     }
+    },
+    {
+     "from": [
+      "SS"
+     ],
+     "to": "RUN",
+     "weight": 2
+    },
+    {
+     "from": [
+      "HICCUP"
+     ],
+     "to": "SS",
+     "weight": 1
+    },
+    {
+     "from": "*",
+     "to": "OFF",
+     "weight": 0.1
+    }
+   ]
   },
   "fault_reg_read_done": {
    "kind": "random",
-   "values": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]
+   "values": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ]
   },
   "timestamp_ms": {
    "kind": "hold",
