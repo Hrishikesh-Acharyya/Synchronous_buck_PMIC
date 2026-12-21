@@ -516,6 +516,27 @@
    "baseline": {
     "tb_fault_LED": 14.381787300109863
    }
+  },
+  {
+   "n": 27,
+   "kind": "mutation",
+   "date": "2026-12-21",
+   "time": "22:53",
+   "commit": "5a64cb6",
+   "uncommitted": false,
+   "scope": "every mutant of the module",
+   "mutants": 224,
+   "counts": {
+    "killed": 205,
+    "lint": 18,
+    "survived": 1
+   },
+   "score": "99.6%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_fault_LED": 0.46565842628479004
+   }
   }
  ],
  "mutants": {
@@ -532,13 +553,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_blink_first_step_after_release +1",
+     "killed_by": {
+      "assertions": [
+       "a_blink_first_step_after_release",
+       "a_blink_counter_advances"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.111.AIM.1",
+   "id": "fault_LED.119.AIM.1",
    "operator": "AIM",
-   "line": 111,
+   "line": 119,
    "description": "Blink timebase is held in reset while no strikes are outstanding, so it is started by the first strike instead of running freely",
    "before": "else blink_counter <= blink_counter + 1'b1;",
    "after": "else if (strike_level == '0) blink_counter <= '0; /  / else blink_counter <= blink_counter + 1'b1;",
@@ -560,13 +594,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_blink_counter_in_range +1",
+     "killed_by": {
+      "assertions": [
+       "a_blink_counter_in_range",
+       "a_blink_counter_wraps"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.106.AIM.2",
+   "id": "fault_LED.114.AIM.2",
    "operator": "AIM",
-   "line": 106,
+   "line": 114,
    "description": "Blink counter is not reloaded at the half-period terminal count and wraps at 2^BLINK_W, so only the first half-period is the right length",
    "before": "blink_counter <= '0;",
    "after": "blink_counter <= blink_counter + 1'b1;",
@@ -587,13 +634,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.133.AIM.3",
+   "id": "fault_LED.141.AIM.3",
    "operator": "AIM",
-   "line": 133,
+   "line": 141,
    "description": "Loss of power-good is treated as a live fault, which puts out the running indicator",
    "before": "currently_faulted = (otp_state || uvlo_state || latch_state || latch_assert);",
    "after": "currently_faulted = (otp_state || uvlo_state || latch_state || latch_assert || !pgood);",
@@ -614,13 +673,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.149.AIM.4",
+   "id": "fault_LED.157.AIM.4",
    "operator": "AIM",
-   "line": 149,
+   "line": 157,
    "description": "Green LED is turned off while strikes are outstanding, against the rule that Green and Red_LED1 are both lit during the clean-run window",
    "before": "else       Green_LED <= (ss_active || run_active) && !currently_faulted;",
    "after": "else       Green_LED <= (ss_active || run_active) && !currently_faulted && (strike_level == '0);",
@@ -641,13 +712,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red1_solid_on_latch",
+     "killed_by": {
+      "assertions": [
+       "a_red1_solid_on_latch"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.191.AIM.5",
+   "id": "fault_LED.199.AIM.5",
    "operator": "AIM",
-   "line": 191,
+   "line": 199,
    "description": "Strike blink outranks the latched-trip solid indication",
    "before": "else if (latch_state || latch_assert) Red_LED1 <= 1'b1; /  / else if (strike_level != '0)          Red_LED1 <= blink;",
    "after": "else if (strike_level != '0)          Red_LED1 <= blink; /  / else if (latch_state || latch_assert) Red_LED1 <= 1'b1;",
@@ -668,13 +751,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red1_blinks_on_strikes",
+     "killed_by": {
+      "assertions": [
+       "a_red1_blinks_on_strikes"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.193.AIM.6",
+   "id": "fault_LED.201.AIM.6",
    "operator": "AIM",
-   "line": 193,
+   "line": 201,
    "description": "Strike blink is shown only while the converter is not switching, not for the whole time strikes are outstanding",
    "before": "else if (strike_level != '0)          Red_LED1 <= blink;",
    "after": "else if ((strike_level != '0) && !(ss_active || run_active)) Red_LED1 <= blink;",
@@ -690,6 +785,18 @@
     },
     {
      "run": 25,
+     "status": "killed",
+     "detail": "assertion a_red1_dark_when_clean",
+     "killed_by": {
+      "assertions": [
+       "a_red1_dark_when_clean"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 27,
      "status": "killed",
      "detail": "assertion a_red1_dark_when_clean",
      "killed_by": {
@@ -717,9 +824,9 @@
      "reason": "Red_LED1 is never checked to go dark again: no test clears the strikes (or the latch) while Red_LED1 is lit and checks it falls on the next clock"
     }
    ],
-   "id": "fault_LED.195.AIM.7",
+   "id": "fault_LED.203.AIM.7",
    "operator": "AIM",
-   "line": 195,
+   "line": 203,
    "description": "Red_LED1 holds its last value when neither a latch nor strikes are present, instead of being cleared",
    "before": "else                                  Red_LED1 <= 1'b0;",
    "after": "else                                  Red_LED1 <= Red_LED1;",
@@ -740,13 +847,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red2_follows_otp",
+     "killed_by": {
+      "assertions": [
+       "a_red2_follows_otp"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.210.AIM.8",
+   "id": "fault_LED.218.AIM.8",
    "operator": "AIM",
-   "line": 210,
+   "line": 218,
    "description": "Over-temperature indicator is made sticky until reset, like a fault_cause history bit, instead of showing the live condition",
    "before": "else       Red_LED2 <= otp_state;",
    "after": "else       Red_LED2 <= otp_state || Red_LED2;",
@@ -767,13 +886,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red3_follows_uvlo",
+     "killed_by": {
+      "assertions": [
+       "a_red3_follows_uvlo"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.225.AIM.9",
+   "id": "fault_LED.233.AIM.9",
    "operator": "AIM",
-   "line": 225,
+   "line": 233,
    "description": "Undervoltage indicator is chained after over-temperature and suppressed while OTP is live, instead of being independent",
    "before": "else       Red_LED3 <= uvlo_state;",
    "after": "else       Red_LED3 <= uvlo_state && !otp_state;",
@@ -789,6 +920,18 @@
     },
     {
      "run": 25,
+     "status": "killed",
+     "detail": "assertion a_pgood_led_follows_pgood",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_led_follows_pgood"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 27,
      "status": "killed",
      "detail": "assertion a_pgood_led_follows_pgood",
      "killed_by": {
@@ -816,9 +959,9 @@
      "reason": "pgood_LED must follow pgood in every state, but no test drops pgood in S_RUN, raises it in S_OFF or S_SS, or toggles it after it was lit"
     }
    ],
-   "id": "fault_LED.163.AIM.10",
+   "id": "fault_LED.171.AIM.10",
    "operator": "AIM",
-   "line": 163,
+   "line": 171,
    "description": "Power-good LED is gated by run_active, so it ignores the comparator in every state except S_RUN",
    "before": "else       pgood_LED <= pgood;",
    "after": "else       pgood_LED <= pgood && run_active;",
@@ -842,13 +985,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_blink_counter_in_range +3",
+     "killed_by": {
+      "assertions": [
+       "a_blink_counter_in_range",
+       "a_blink_counter_wraps",
+       "a_blink_toggles_on_wrap",
+       "a_blink_stable_otherwise"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.104.AIM.11",
+   "id": "fault_LED.112.AIM.11",
    "operator": "AIM",
-   "line": 104,
+   "line": 112,
    "description": "Blink terminal count is taken from the full blink period instead of the half-period, so each half of the square wave lasts the whole period",
    "before": "else if (blink_counter == BLINK_W'(LED_BLINK_HALF_CLKS-1)) begin",
    "after": "else if (blink_counter == BLINK_W'(2*LED_BLINK_HALF_CLKS-1)) begin",
@@ -869,13 +1027,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_blink_counter_wraps",
+     "killed_by": {
+      "assertions": [
+       "a_blink_counter_wraps"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.106.AIM.12",
+   "id": "fault_LED.114.AIM.12",
    "operator": "AIM",
-   "line": 106,
+   "line": 114,
    "description": "Blink counter is reloaded to 1 instead of 0 at the half-period terminal count, so every half-period after the first is one clock short",
    "before": "blink_counter <= '0;",
    "after": "blink_counter <= BLINK_W'(1);",
@@ -896,13 +1066,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red1_dark_when_clean +1",
+     "killed_by": {
+      "assertions": [
+       "a_red1_dark_when_clean",
+       "a_red1_blinks_on_strikes"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.191.AIM.13",
+   "id": "fault_LED.199.AIM.13",
    "operator": "AIM",
-   "line": 191,
+   "line": 199,
    "description": "Red_LED1 solid indication is driven by any live fault instead of only a latched trip",
    "before": "else if (latch_state || latch_assert) Red_LED1 <= 1'b1;",
    "after": "else if (currently_faulted)           Red_LED1 <= 1'b1;",
@@ -918,6 +1101,18 @@
     },
     {
      "run": 25,
+     "status": "killed",
+     "detail": "assertion a_red1_blinks_on_strikes",
+     "killed_by": {
+      "assertions": [
+       "a_red1_blinks_on_strikes"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 27,
      "status": "killed",
      "detail": "assertion a_red1_blinks_on_strikes",
      "killed_by": {
@@ -945,9 +1140,9 @@
      "reason": "the solid latch indication is tested only with strikes outstanding and no other fault: a latch with strike_level 0 (an analog OVP trip), a latch with OTP live, and strike_level 3 under a raised MAX_STRIKES with no latch are untested"
     }
    ],
-   "id": "fault_LED.191.AIM.14",
+   "id": "fault_LED.199.AIM.14",
    "operator": "AIM",
-   "line": 191,
+   "line": 199,
    "description": "Strike level at its maximum is treated as a latched trip and shown solid instead of blinking",
    "before": "else if (latch_state || latch_assert) Red_LED1 <= 1'b1;",
    "after": "else if (latch_state || latch_assert || strike_level == STRIKE_W'(MAX_STRIKES_DEFAULT)) Red_LED1 <= 1'b1;",
@@ -963,6 +1158,18 @@
     },
     {
      "run": 25,
+     "status": "killed",
+     "detail": "assertion a_red1_blinks_on_strikes",
+     "killed_by": {
+      "assertions": [
+       "a_red1_blinks_on_strikes"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 27,
      "status": "killed",
      "detail": "assertion a_red1_blinks_on_strikes",
      "killed_by": {
@@ -990,9 +1197,9 @@
      "reason": "the strike blink is checked in one state with one strike: blink during the hiccup off-time and in S_SS/S_RUN, with strike_level 2 or 3, and with OTP or UVLO live are untested"
     }
    ],
-   "id": "fault_LED.193.AIM.15",
+   "id": "fault_LED.201.AIM.15",
    "operator": "AIM",
-   "line": 193,
+   "line": 201,
    "description": "Strike blink is suppressed while an OTP or UVLO fault is live, though strikes are still outstanding",
    "before": "else if (strike_level != '0)          Red_LED1 <= blink;",
    "after": "else if (strike_level != '0 && !currently_faulted) Red_LED1 <= blink;",
@@ -1013,13 +1220,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.149.AIM.16",
+   "id": "fault_LED.157.AIM.16",
    "operator": "AIM",
-   "line": 149,
+   "line": 157,
    "description": "Running indication additionally requires power-good, conflating 'switching' with 'in regulation', so Green stays dark through soft-start",
    "before": "else       Green_LED <= (ss_active || run_active) && !currently_faulted;",
    "after": "else       Green_LED <= (ss_active || run_active) && pgood && !currently_faulted;",
@@ -1040,13 +1259,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_pgood_led_follows_pgood",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_led_follows_pgood"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.163.AIM.17",
+   "id": "fault_LED.171.AIM.17",
    "operator": "AIM",
-   "line": 163,
+   "line": 171,
    "description": "Power-good LED is masked by any live fault instead of following the comparator directly",
    "before": "else       pgood_LED <= pgood;",
    "after": "else       pgood_LED <= pgood && !currently_faulted;",
@@ -1067,13 +1298,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red2_follows_otp",
+     "killed_by": {
+      "assertions": [
+       "a_red2_follows_otp"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.210.AIM.18",
+   "id": "fault_LED.218.AIM.18",
    "operator": "AIM",
-   "line": 210,
+   "line": 218,
    "description": "Over-temperature indicator is shown only once the converter has left S_RUN, not for the whole time OTP is live",
    "before": "else       Red_LED2 <= otp_state;",
    "after": "else       Red_LED2 <= otp_state && !run_active;",
@@ -1094,13 +1337,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red3_follows_uvlo",
+     "killed_by": {
+      "assertions": [
+       "a_red3_follows_uvlo"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.225.AIM.19",
+   "id": "fault_LED.233.AIM.19",
    "operator": "AIM",
-   "line": 225,
+   "line": 233,
    "description": "Undervoltage indicator is driven by the coarse any-fault summary instead of the UVLO condition alone",
    "before": "else       Red_LED3 <= uvlo_state;",
    "after": "else       Red_LED3 <= currently_faulted;",
@@ -1121,13 +1376,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.133.AIM.20",
+   "id": "fault_LED.141.AIM.20",
    "operator": "AIM",
-   "line": 133,
+   "line": 141,
    "description": "Green's fault summary reads the registered over-temperature and undervoltage indicators instead of the live OTP/UVLO conditions, so it uses values one clock old",
    "before": "currently_faulted = (otp_state || uvlo_state || latch_state || latch_assert);",
    "after": "currently_faulted = (Red_LED2 || Red_LED3 || latch_state || latch_assert);",
@@ -1148,13 +1415,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red1_blinks_on_strikes",
+     "killed_by": {
+      "assertions": [
+       "a_red1_blinks_on_strikes"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.193.AIM.21",
+   "id": "fault_LED.201.AIM.21",
    "operator": "AIM",
-   "line": 193,
+   "line": 201,
    "description": "Strike blink starts only from the second outstanding strike, as if strike_level counted from one hiccup before the first",
    "before": "else if (strike_level != '0)          Red_LED1 <= blink;",
    "after": "else if (strike_level > STRIKE_W'(1)) Red_LED1 <= blink;",
@@ -1175,13 +1454,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red1_dark_when_clean",
+     "killed_by": {
+      "assertions": [
+       "a_red1_dark_when_clean"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.193.AIM.22",
+   "id": "fault_LED.201.AIM.22",
    "operator": "AIM",
-   "line": 193,
+   "line": 201,
    "description": "Strike blink is also shown during every soft-start, treating a normal start-up like recovery from a fault",
    "before": "else if (strike_level != '0)          Red_LED1 <= blink;",
    "after": "else if ((strike_level != '0) || ss_active) Red_LED1 <= blink;",
@@ -1202,13 +1493,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red2_follows_otp",
+     "killed_by": {
+      "assertions": [
+       "a_red2_follows_otp"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.210.AIM.23",
+   "id": "fault_LED.218.AIM.23",
    "operator": "AIM",
-   "line": 210,
+   "line": 218,
    "description": "Over-temperature indicator is also lit by the SCR latch readback, as if every latched trip were thermal",
    "before": "else       Red_LED2 <= otp_state;",
    "after": "else       Red_LED2 <= otp_state || latch_state;",
@@ -1245,6 +1548,18 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red3_follows_uvlo",
+     "killed_by": {
+      "assertions": [
+       "a_red3_follows_uvlo"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1263,9 +1578,9 @@
      "reason": "Red_LED3 is checked only in one state with UVLO alone: UVLO in S_OFF, in S_SS, with the latch set, and UVLO clearing while stopped are untested"
     }
    ],
-   "id": "fault_LED.225.AIM.24",
+   "id": "fault_LED.233.AIM.24",
    "operator": "AIM",
-   "line": 225,
+   "line": 233,
    "description": "Undervoltage indicator is suppressed while the latch is set, as if the latched-trip display outranked it the way it outranks the strike blink",
    "before": "else       Red_LED3 <= uvlo_state;",
    "after": "else       Red_LED3 <= uvlo_state && !(latch_state || latch_assert);",
@@ -1287,13 +1602,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red1_blinks_on_strikes +1",
+     "killed_by": {
+      "assertions": [
+       "a_red1_blinks_on_strikes",
+       "a_red1_solid_on_latch"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.191.AIM.25",
+   "id": "fault_LED.199.AIM.25",
    "operator": "AIM",
-   "line": 191,
+   "line": 199,
    "description": "Red_LED1 patterns swapped: a latched trip blinks and outstanding strikes show solid, the indicator map misremembered",
    "before": "else if (latch_state || latch_assert) Red_LED1 <= 1'b1; /  / else if (strike_level != '0)          Red_LED1 <= blink;",
    "after": "else if (latch_state || latch_assert) Red_LED1 <= blink; /  / else if (strike_level != '0)          Red_LED1 <= 1'b1;",
@@ -1314,13 +1642,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.133.AIM.26",
+   "id": "fault_LED.141.AIM.26",
    "operator": "AIM",
-   "line": 133,
+   "line": 141,
    "description": "Green's fault summary takes the latch term from the Red_LED1 indicator instead of the live latch_state/latch_assert inputs",
    "before": "currently_faulted = (otp_state || uvlo_state || latch_state || latch_assert);",
    "after": "currently_faulted = (otp_state || uvlo_state || Red_LED1);",
@@ -1336,6 +1676,18 @@
     },
     {
      "run": 25,
+     "status": "killed",
+     "detail": "assertion a_red3_follows_uvlo",
+     "killed_by": {
+      "assertions": [
+       "a_red3_follows_uvlo"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 27,
      "status": "killed",
      "detail": "assertion a_red3_follows_uvlo",
      "killed_by": {
@@ -1363,9 +1715,9 @@
      "reason": "Red_LED3 is checked only in one state with UVLO alone: UVLO in S_OFF, in S_SS, with the latch set, and UVLO clearing while stopped are untested"
     }
    ],
-   "id": "fault_LED.225.AIM.27",
+   "id": "fault_LED.233.AIM.27",
    "operator": "AIM",
-   "line": 225,
+   "line": 233,
    "description": "Undervoltage indicator is masked during soft-start, as if an input sag during start-up inrush were expected and not worth showing",
    "before": "else       Red_LED3 <= uvlo_state;",
    "after": "else       Red_LED3 <= uvlo_state && !ss_active;",
@@ -1381,6 +1733,18 @@
     },
     {
      "run": 25,
+     "status": "killed",
+     "detail": "assertion a_pgood_led_follows_pgood",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_led_follows_pgood"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 27,
      "status": "killed",
      "detail": "assertion a_pgood_led_follows_pgood",
      "killed_by": {
@@ -1408,9 +1772,9 @@
      "reason": "pgood_LED must follow pgood in every state, but no test drops pgood in S_RUN, raises it in S_OFF or S_SS, or toggles it after it was lit"
     }
    ],
-   "id": "fault_LED.163.AIM.28",
+   "id": "fault_LED.171.AIM.28",
    "operator": "AIM",
-   "line": 163,
+   "line": 171,
    "description": "Power-good LED latches on once regulation is first reached and is cleared only by reset, instead of following the comparator",
    "before": "else       pgood_LED <= pgood;",
    "after": "else       pgood_LED <= pgood || pgood_LED;",
@@ -1431,13 +1795,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_blink_stable_otherwise",
+     "killed_by": {
+      "assertions": [
+       "a_blink_stable_otherwise"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.107.AIM.29",
+   "id": "fault_LED.115.AIM.29",
    "operator": "AIM",
-   "line": 107,
+   "line": 115,
    "description": "Blink is made a one-clock tick at each half-period terminal count instead of a square wave toggled there",
    "before": "blink         <= ~blink; /  / end /  / else blink_counter <= blink_counter + 1'b1;",
    "after": "blink         <= 1'b1; /  / end /  / else begin / blink_counter <= blink_counter + 1'b1; / blink         <= 1'b0; / end",
@@ -1453,6 +1829,18 @@
     },
     {
      "run": 25,
+     "status": "killed",
+     "detail": "assertion a_red1_blinks_on_strikes",
+     "killed_by": {
+      "assertions": [
+       "a_red1_blinks_on_strikes"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 27,
      "status": "killed",
      "detail": "assertion a_red1_blinks_on_strikes",
      "killed_by": {
@@ -1480,9 +1868,9 @@
      "reason": "the strike blink is checked in one state with one strike: blink during the hiccup off-time and in S_SS/S_RUN, with strike_level 2 or 3, and with OTP or UVLO live are untested"
     }
    ],
-   "id": "fault_LED.193.AIM.30",
+   "id": "fault_LED.201.AIM.30",
    "operator": "AIM",
-   "line": 193,
+   "line": 201,
    "description": "Strike blink is shown only while the converter is switching, so Red_LED1 goes dark during the hiccup off-time though strikes are outstanding",
    "before": "else if (strike_level != '0)          Red_LED1 <= blink;",
    "after": "else if (strike_level != '0)          Red_LED1 <= blink && (ss_active || run_active);",
@@ -1503,13 +1891,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red1_blinks_on_strikes",
+     "killed_by": {
+      "assertions": [
+       "a_red1_blinks_on_strikes"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.193.AIM.31",
+   "id": "fault_LED.201.AIM.31",
    "operator": "AIM",
-   "line": 193,
+   "line": 201,
    "description": "Strike blink stops once the rail is back in regulation, as if power-good meant the strikes were resolved, instead of lasting until clean_run_target clears them",
    "before": "else if (strike_level != '0)          Red_LED1 <= blink;",
    "after": "else if ((strike_level != '0) && !pgood) Red_LED1 <= blink;",
@@ -1530,13 +1930,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_pgood_led_follows_pgood",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_led_follows_pgood"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.163.AIM.32",
+   "id": "fault_LED.171.AIM.32",
    "operator": "AIM",
-   "line": 163,
+   "line": 171,
    "description": "Power-good LED is held off while strikes are outstanding, as if regulation did not count until the board had earned its clear",
    "before": "else       pgood_LED <= pgood;",
    "after": "else       pgood_LED <= pgood && (strike_level == '0);",
@@ -1552,6 +1964,18 @@
     },
     {
      "run": 25,
+     "status": "killed",
+     "detail": "assertion a_red3_follows_uvlo",
+     "killed_by": {
+      "assertions": [
+       "a_red3_follows_uvlo"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 27,
      "status": "killed",
      "detail": "assertion a_red3_follows_uvlo",
      "killed_by": {
@@ -1579,9 +2003,9 @@
      "reason": "Red_LED3 is checked only in one state with UVLO alone: UVLO in S_OFF, in S_SS, with the latch set, and UVLO clearing while stopped are untested"
     }
    ],
-   "id": "fault_LED.225.AIM.33",
+   "id": "fault_LED.233.AIM.33",
    "operator": "AIM",
-   "line": 225,
+   "line": 233,
    "description": "Undervoltage indicator is shown only while the converter is soft-starting or running, so the case UVLO most often produces - a converter held off in S_OFF - is left dark",
    "before": "else       Red_LED3 <= uvlo_state;",
    "after": "else       Red_LED3 <= uvlo_state && (ss_active || run_active);",
@@ -1602,13 +2026,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red3_follows_uvlo",
+     "killed_by": {
+      "assertions": [
+       "a_red3_follows_uvlo"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.225.AIM.34",
+   "id": "fault_LED.233.AIM.34",
    "operator": "AIM",
-   "line": 225,
+   "line": 233,
    "description": "Undervoltage indicator is also lit by loss of output power-good, confusing input undervoltage with an output rail out of regulation",
    "before": "else       Red_LED3 <= uvlo_state;",
    "after": "else       Red_LED3 <= uvlo_state || !pgood;",
@@ -1624,6 +2060,18 @@
     },
     {
      "run": 25,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 27,
      "status": "killed",
      "detail": "assertion a_green_shows_healthy_running",
      "killed_by": {
@@ -1651,9 +2099,9 @@
      "reason": "Green_LED is checked only in S_RUN: a fault live during soft start, a retry soft start with strikes outstanding, the hiccup off-time with strikes, and Green going dark when the converter stops are untested"
     }
    ],
-   "id": "fault_LED.149.AIM.35",
+   "id": "fault_LED.157.AIM.35",
    "operator": "AIM",
-   "line": 149,
+   "line": 157,
    "description": "Running indication treats outstanding strikes as an active state, so Green stays lit through the hiccup off-time instead of going dark in S_HICCUP",
    "before": "else       Green_LED <= (ss_active || run_active) && !currently_faulted;",
    "after": "else       Green_LED <= (ss_active || run_active || (strike_level != '0)) && !currently_faulted;",
@@ -1674,13 +2122,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red2_follows_otp",
+     "killed_by": {
+      "assertions": [
+       "a_red2_follows_otp"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.210.AIM.36",
+   "id": "fault_LED.218.AIM.36",
    "operator": "AIM",
-   "line": 210,
+   "line": 218,
    "description": "Over-temperature indicator blinks with the strike timebase instead of being lit solid, the indicator map misremembered",
    "before": "else       Red_LED2 <= otp_state;",
    "after": "else       Red_LED2 <= otp_state && blink;",
@@ -1701,13 +2161,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red1_solid_on_latch",
+     "killed_by": {
+      "assertions": [
+       "a_red1_solid_on_latch"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.191.AIM.37",
+   "id": "fault_LED.199.AIM.37",
    "operator": "AIM",
-   "line": 191,
+   "line": 199,
    "description": "The CPLD's own trip into the latch is shown blinking until the SCR readback confirms it, instead of solid from the moment latch_assert rises",
    "before": "else if (latch_state || latch_assert) Red_LED1 <= 1'b1; /  / else if (strike_level != '0)          Red_LED1 <= blink;",
    "after": "else if (latch_state)                 Red_LED1 <= 1'b1; /  / else if (latch_assert || (strike_level != '0)) Red_LED1 <= blink;",
@@ -1729,13 +2201,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_blink_toggles_on_wrap +1",
+     "killed_by": {
+      "assertions": [
+       "a_blink_toggles_on_wrap",
+       "a_blink_counter_advances"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.104.AIM.38",
+   "id": "fault_LED.112.AIM.38",
    "operator": "AIM",
-   "line": 104,
+   "line": 112,
    "description": "Blink timebase is held in reset through every soft-start so the retry's pattern 'starts on a fresh period', which freezes the blink phase for the whole of S_SS",
    "before": "else if (blink_counter == BLINK_W'(LED_BLINK_HALF_CLKS-1)) begin",
    "after": "else if (ss_active) begin /  / blink_counter <= '0; /  / end /  / else if (blink_counter == BLINK_W'(LED_BLINK_HALF_CLKS-1)) begin",
@@ -1756,13 +2241,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_blink_stable_otherwise",
+     "killed_by": {
+      "assertions": [
+       "a_blink_stable_otherwise"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.111.AIM.39",
+   "id": "fault_LED.119.AIM.39",
    "operator": "AIM",
-   "line": 111,
+   "line": 119,
    "description": "Blink phase is cleared to dark while no strikes are outstanding, so the timebase is no longer a free-running square wave and the first strike always starts on a dark half",
    "before": "else blink_counter <= blink_counter + 1'b1;",
    "after": "else begin /  / blink_counter <= blink_counter + 1'b1; / if (strike_level == '0) blink <= 1'b0; /  / end",
@@ -1783,13 +2280,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red2_follows_otp",
+     "killed_by": {
+      "assertions": [
+       "a_red2_follows_otp"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.210.AIM.40",
+   "id": "fault_LED.218.AIM.40",
    "operator": "AIM",
-   "line": 210,
+   "line": 218,
    "description": "Over-temperature indicator is suppressed while input undervoltage is live, as if UVLO outranked OTP on the panel, when the two indicators are meant to be independent",
    "before": "else       Red_LED2 <= otp_state;",
    "after": "else       Red_LED2 <= otp_state && !uvlo_state;",
@@ -1805,6 +2314,18 @@
     },
     {
      "run": 25,
+     "status": "killed",
+     "detail": "assertion a_red3_follows_uvlo",
+     "killed_by": {
+      "assertions": [
+       "a_red3_follows_uvlo"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 27,
      "status": "killed",
      "detail": "assertion a_red3_follows_uvlo",
      "killed_by": {
@@ -1832,9 +2353,9 @@
      "reason": "Red_LED3 is checked only in one state with UVLO alone: UVLO in S_OFF, in S_SS, with the latch set, and UVLO clearing while stopped are untested"
     }
    ],
-   "id": "fault_LED.225.AIM.41",
+   "id": "fault_LED.233.AIM.41",
    "operator": "AIM",
-   "line": 225,
+   "line": 233,
    "description": "Undervoltage indicator is stretched until the converter is running again, as though the UVLO comparator needed stretching, instead of showing the live condition",
    "before": "else       Red_LED3 <= uvlo_state;",
    "after": "else       Red_LED3 <= uvlo_state || (Red_LED3 && !run_active);",
@@ -1850,6 +2371,18 @@
     },
     {
      "run": 25,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 27,
      "status": "killed",
      "detail": "assertion a_green_shows_healthy_running",
      "killed_by": {
@@ -1877,9 +2410,9 @@
      "reason": "Green_LED is checked only in S_RUN: a fault live during soft start, a retry soft start with strikes outstanding, the hiccup off-time with strikes, and Green going dark when the converter stops are untested"
     }
    ],
-   "id": "fault_LED.149.AIM.42",
+   "id": "fault_LED.157.AIM.42",
    "operator": "AIM",
-   "line": 149,
+   "line": 157,
    "description": "Parentheses lost around the active-state term, so the live-fault mask applies only to S_RUN and Green stays lit through soft-start whatever fault is live",
    "before": "else       Green_LED <= (ss_active || run_active) && !currently_faulted;",
    "after": "else       Green_LED <= ss_active || run_active && !currently_faulted;",
@@ -1900,13 +2433,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.133.AIM.43",
+   "id": "fault_LED.141.AIM.43",
    "operator": "AIM",
-   "line": 133,
+   "line": 141,
    "description": "Green's fault summary leaves out OTP and UVLO, misapplying the window-trip argument that the supervisor leaves S_RUN on its own",
    "before": "currently_faulted = (otp_state || uvlo_state || latch_state || latch_assert);",
    "after": "currently_faulted = (latch_state || latch_assert);",
@@ -1927,13 +2472,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.133.AIM.44",
+   "id": "fault_LED.141.AIM.44",
    "operator": "AIM",
-   "line": 133,
+   "line": 141,
    "description": "Green's fault summary leaves out the latch terms, as if Red_LED1 showing the latch made masking Green unnecessary",
    "before": "currently_faulted = (otp_state || uvlo_state || latch_state || latch_assert);",
    "after": "currently_faulted = (otp_state || uvlo_state);",
@@ -1949,6 +2506,18 @@
     },
     {
      "run": 25,
+     "status": "killed",
+     "detail": "assertion a_red2_follows_otp",
+     "killed_by": {
+      "assertions": [
+       "a_red2_follows_otp"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 27,
      "status": "killed",
      "detail": "assertion a_red2_follows_otp",
      "killed_by": {
@@ -1976,9 +2545,9 @@
      "reason": "Red_LED2 is checked only with the converter running and OTP alone: OTP while stopped, OTP with the latch set or strikes outstanding, OTP clearing while stopped, and a change between blink terminal counts are untested"
     }
    ],
-   "id": "fault_LED.210.AIM.45",
+   "id": "fault_LED.218.AIM.45",
    "operator": "AIM",
-   "line": 210,
+   "line": 218,
    "description": "Over-temperature indicator is suppressed while the latch is set, as if the latched-trip display outranked every other red indicator",
    "before": "else       Red_LED2 <= otp_state;",
    "after": "else       Red_LED2 <= otp_state && !(latch_state || latch_assert);",
@@ -2000,13 +2569,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_blink_counter_advances +1",
+     "killed_by": {
+      "assertions": [
+       "a_blink_counter_advances",
+       "a_blink_stable_otherwise"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.104.AIM.46",
+   "id": "fault_LED.112.AIM.46",
    "operator": "AIM",
-   "line": 104,
+   "line": 112,
    "description": "The half-period is halved a second time (as if LED_BLINK_HALF_CLKS were the full period), so the blink square wave toggles every quarter of the intended period and runs at 8 Hz",
    "before": "else if (blink_counter == BLINK_W'(LED_BLINK_HALF_CLKS-1)) begin",
    "after": "else if (blink_counter == BLINK_W'(LED_BLINK_HALF_CLKS/2-1)) begin",
@@ -2027,13 +2609,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_blink_first_step_after_release +1",
+     "killed_by": {
+      "assertions": [
+       "a_blink_first_step_after_release",
+       "a_blink_counter_advances"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.111.AIM.47",
+   "id": "fault_LED.119.AIM.47",
    "operator": "AIM",
-   "line": 111,
+   "line": 119,
    "description": "Blink timebase only advances while strikes are outstanding and is frozen (not cleared) otherwise, so it is no longer free-running and keeps its phase from one strike episode to the next",
    "before": "else blink_counter <= blink_counter + 1'b1;",
    "after": "else if (strike_level != '0) blink_counter <= blink_counter + 1'b1;",
@@ -2049,6 +2644,18 @@
     },
     {
      "run": 25,
+     "status": "killed",
+     "detail": "assertion a_red2_follows_otp",
+     "killed_by": {
+      "assertions": [
+       "a_red2_follows_otp"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 27,
      "status": "killed",
      "detail": "assertion a_red2_follows_otp",
      "killed_by": {
@@ -2076,9 +2683,9 @@
      "reason": "Red_LED2 is checked only with the converter running and OTP alone: OTP while stopped, OTP with the latch set or strikes outstanding, OTP clearing while stopped, and a change between blink terminal counts are untested"
     }
    ],
-   "id": "fault_LED.210.AIM.48",
+   "id": "fault_LED.218.AIM.48",
    "operator": "AIM",
-   "line": 210,
+   "line": 218,
    "description": "Over-temperature indicator is shown only while the converter is soft-starting or running, so an OTP that holds the converter off in S_OFF or S_HICCUP leaves Red_LED2 dark",
    "before": "else       Red_LED2 <= otp_state;",
    "after": "else       Red_LED2 <= otp_state && (ss_active || run_active);",
@@ -2094,6 +2701,18 @@
     },
     {
      "run": 25,
+     "status": "killed",
+     "detail": "assertion a_red2_follows_otp",
+     "killed_by": {
+      "assertions": [
+       "a_red2_follows_otp"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 27,
      "status": "killed",
      "detail": "assertion a_red2_follows_otp",
      "killed_by": {
@@ -2121,9 +2740,9 @@
      "reason": "Red_LED2 is checked only with the converter running and OTP alone: OTP while stopped, OTP with the latch set or strikes outstanding, OTP clearing while stopped, and a change between blink terminal counts are untested"
     }
    ],
-   "id": "fault_LED.209.AIM.49",
+   "id": "fault_LED.217.AIM.49",
    "operator": "AIM",
-   "line": 209,
+   "line": 217,
    "description": "Over-temperature indicator is cleared only when the converter is back in S_RUN, treating it as a thermal-shutdown history to keep until restart, instead of showing the live OTP condition",
    "before": "if(!rst_n) Red_LED2 <= 1'b0; / else       Red_LED2 <= otp_state;",
    "after": "if(!rst_n)           Red_LED2 <= 1'b0; / else if (otp_state)  Red_LED2 <= 1'b1; / else if (run_active) Red_LED2 <= 1'b0;",
@@ -2144,13 +2763,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red3_follows_uvlo",
+     "killed_by": {
+      "assertions": [
+       "a_red3_follows_uvlo"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.225.AIM.50",
+   "id": "fault_LED.233.AIM.50",
    "operator": "AIM",
-   "line": 225,
+   "line": 233,
    "description": "Undervoltage indicator is made a brown-out history bit, set by UVLO and cleared only by reset, instead of following the live input-undervoltage condition",
    "before": "else       Red_LED3 <= uvlo_state;",
    "after": "else if (uvlo_state) Red_LED3 <= 1'b1;",
@@ -2171,13 +2802,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red1_blinks_on_strikes",
+     "killed_by": {
+      "assertions": [
+       "a_red1_blinks_on_strikes"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.193.AIM.51",
+   "id": "fault_LED.201.AIM.51",
    "operator": "AIM",
-   "line": 193,
+   "line": 201,
    "description": "Strike blink is taken from the half-period counter's MSB instead of from the toggled blink square wave, so the pattern repeats every half-period with an uneven duty cycle",
    "before": "else if (strike_level != '0)          Red_LED1 <= blink;",
    "after": "else if (strike_level != '0)          Red_LED1 <= blink_counter[BLINK_W-1];",
@@ -2199,13 +2842,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_blink_first_step_after_release +2",
+     "killed_by": {
+      "assertions": [
+       "a_blink_first_step_after_release",
+       "a_blink_toggles_on_wrap",
+       "a_blink_stable_otherwise"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.107.AIM.52",
+   "id": "fault_LED.115.AIM.52",
    "operator": "AIM",
-   "line": 107,
+   "line": 115,
    "description": "Blink is toggled as the counter leaves zero, at the start of each half-period instead of at its terminal count, so the first half-period after reset lasts one clock",
    "before": "blink         <= ~blink; /  / end /  / else blink_counter <= blink_counter + 1'b1;",
    "after": " / end /  / else begin / blink_counter <= blink_counter + 1'b1; / if (blink_counter == '0) blink <= ~blink; / end",
@@ -2226,13 +2883,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_blink_first_step_after_release +1",
+     "killed_by": {
+      "assertions": [
+       "a_blink_first_step_after_release",
+       "a_blink_counter_advances"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.111.AIM.53",
+   "id": "fault_LED.119.AIM.53",
    "operator": "AIM",
-   "line": 111,
+   "line": 119,
    "description": "Blink timebase only counts while the converter is switching (S_SS or S_RUN), as if it shared the converter's enable, so it stops in S_OFF and S_HICCUP instead of running freely",
    "before": "else blink_counter <= blink_counter + 1'b1;",
    "after": "else if (ss_active || run_active) blink_counter <= blink_counter + 1'b1;",
@@ -2248,6 +2918,18 @@
     },
     {
      "run": 25,
+     "status": "killed",
+     "detail": "assertion a_pgood_led_follows_pgood",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_led_follows_pgood"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 27,
      "status": "killed",
      "detail": "assertion a_pgood_led_follows_pgood",
      "killed_by": {
@@ -2275,9 +2957,9 @@
      "reason": "pgood_LED must follow pgood in every state, but no test drops pgood in S_RUN, raises it in S_OFF or S_SS, or toggles it after it was lit"
     }
    ],
-   "id": "fault_LED.163.AIM.54",
+   "id": "fault_LED.171.AIM.54",
    "operator": "AIM",
-   "line": 163,
+   "line": 171,
    "description": "Power-good LED is held dark during soft-start, as if the comparator could not be trusted until the ramp finishes, instead of following it in every state",
    "before": "else       pgood_LED <= pgood;",
    "after": "else       pgood_LED <= pgood && !ss_active;",
@@ -2293,6 +2975,18 @@
     },
     {
      "run": 25,
+     "status": "killed",
+     "detail": "assertion a_red1_solid_on_latch",
+     "killed_by": {
+      "assertions": [
+       "a_red1_solid_on_latch"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 27,
      "status": "killed",
      "detail": "assertion a_red1_solid_on_latch",
      "killed_by": {
@@ -2320,9 +3014,9 @@
      "reason": "the solid latch indication is tested only with strikes outstanding and no other fault: a latch with strike_level 0 (an analog OVP trip), a latch with OTP live, and strike_level 3 under a raised MAX_STRIKES with no latch are untested"
     }
    ],
-   "id": "fault_LED.191.AIM.55",
+   "id": "fault_LED.199.AIM.55",
    "operator": "AIM",
-   "line": 191,
+   "line": 199,
    "description": "Latched-trip solid indication is shown only while strikes are outstanding, misreading 'after a latch strike_level stays non-zero' as 'every latch comes with strikes', so a latch tripped by the hardware OVP path with no hiccup history is not shown",
    "before": "else if (latch_state || latch_assert) Red_LED1 <= 1'b1;",
    "after": "else if ((latch_state || latch_assert) && strike_level != '0) Red_LED1 <= 1'b1;",
@@ -2343,13 +3037,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.149.AIM.56",
+   "id": "fault_LED.157.AIM.56",
    "operator": "AIM",
-   "line": 149,
+   "line": 157,
    "description": "Green_LED blinks with the strike timebase during soft-start instead of being lit solid whenever the converter is switching unfaulted, the indicator map misremembered",
    "before": "else       Green_LED <= (ss_active || run_active) && !currently_faulted;",
    "after": "else       Green_LED <= (run_active || (ss_active && blink)) && !currently_faulted;",
@@ -2365,6 +3071,18 @@
     },
     {
      "run": 25,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 27,
      "status": "killed",
      "detail": "assertion a_green_shows_healthy_running",
      "killed_by": {
@@ -2392,9 +3110,9 @@
      "reason": "Green_LED is checked only in S_RUN: a fault live during soft start, a retry soft start with strikes outstanding, the hiccup off-time with strikes, and Green going dark when the converter stops are untested"
     }
    ],
-   "id": "fault_LED.133.AIM.57",
+   "id": "fault_LED.141.AIM.57",
    "operator": "AIM",
-   "line": 133,
+   "line": 141,
    "description": "Green's fault summary ignores input undervoltage during soft-start, treating an input sag under start-up inrush as expected rather than a live fault",
    "before": "currently_faulted = (otp_state || uvlo_state || latch_state || latch_assert);",
    "after": "currently_faulted = (otp_state || (uvlo_state && !ss_active) || latch_state || latch_assert);",
@@ -2410,6 +3128,18 @@
     },
     {
      "run": 25,
+     "status": "killed",
+     "detail": "assertion a_pgood_led_follows_pgood",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_led_follows_pgood"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 27,
      "status": "killed",
      "detail": "assertion a_pgood_led_follows_pgood",
      "killed_by": {
@@ -2437,9 +3167,9 @@
      "reason": "pgood_LED must follow pgood in every state, but no test drops pgood in S_RUN, raises it in S_OFF or S_SS, or toggles it after it was lit"
     }
    ],
-   "id": "fault_LED.162.AIM.58",
+   "id": "fault_LED.170.AIM.58",
    "operator": "AIM",
-   "line": 162,
+   "line": 170,
    "description": "Power-good LED samples the comparator only while the converter is switching and holds its last reading otherwise, as if the comparator were meaningless with the converter off, instead of following it in every state",
    "before": "if(!rst_n) pgood_LED <= 1'b0; / else       pgood_LED <= pgood;",
    "after": "if(!rst_n)                        pgood_LED <= 1'b0; / else if (ss_active || run_active) pgood_LED <= pgood;",
@@ -2455,6 +3185,18 @@
     },
     {
      "run": 25,
+     "status": "killed",
+     "detail": "assertion a_pgood_led_follows_pgood",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_led_follows_pgood"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 27,
      "status": "killed",
      "detail": "assertion a_pgood_led_follows_pgood",
      "killed_by": {
@@ -2482,9 +3224,9 @@
      "reason": "pgood_LED must follow pgood in every state, but no test drops pgood in S_RUN, raises it in S_OFF or S_SS, or toggles it after it was lit"
     }
    ],
-   "id": "fault_LED.163.AIM.59",
+   "id": "fault_LED.171.AIM.59",
    "operator": "AIM",
-   "line": 163,
+   "line": 171,
    "description": "Power-good LED is also lit for the whole of S_RUN, on the belief that the supervisor only reaches S_RUN once the rail is in regulation, instead of following the comparator alone",
    "before": "else       pgood_LED <= pgood;",
    "after": "else       pgood_LED <= pgood || run_active;",
@@ -2500,6 +3242,18 @@
     },
     {
      "run": 25,
+     "status": "killed",
+     "detail": "assertion a_red1_blinks_on_strikes",
+     "killed_by": {
+      "assertions": [
+       "a_red1_blinks_on_strikes"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 27,
      "status": "killed",
      "detail": "assertion a_red1_blinks_on_strikes",
      "killed_by": {
@@ -2527,9 +3281,9 @@
      "reason": "the strike blink is checked in one state with one strike: blink during the hiccup off-time and in S_SS/S_RUN, with strike_level 2 or 3, and with OTP or UVLO live are untested"
     }
    ],
-   "id": "fault_LED.193.AIM.60",
+   "id": "fault_LED.201.AIM.60",
    "operator": "AIM",
-   "line": 193,
+   "line": 201,
    "description": "Outstanding strikes are shown solid while the converter is not switching (hiccup off-time, S_OFF) and blink only during the retry and run, so Red_LED1 looks like a latched trip during every hiccup",
    "before": "else if (strike_level != '0)          Red_LED1 <= blink;",
    "after": "else if (strike_level != '0)          Red_LED1 <= (ss_active || run_active) ? blink : 1'b1;",
@@ -2550,13 +3304,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red3_follows_uvlo",
+     "killed_by": {
+      "assertions": [
+       "a_red3_follows_uvlo"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.225.AIM.61",
+   "id": "fault_LED.233.AIM.61",
    "operator": "AIM",
-   "line": 225,
+   "line": 233,
    "description": "Undervoltage indicator blinks with the strike timebase instead of being lit solid while input UVLO is live, the indicator map misremembered",
    "before": "else       Red_LED3 <= uvlo_state;",
    "after": "else       Red_LED3 <= uvlo_state && blink;",
@@ -2572,6 +3338,18 @@
     },
     {
      "run": 25,
+     "status": "killed",
+     "detail": "assertion a_red1_dark_when_clean",
+     "killed_by": {
+      "assertions": [
+       "a_red1_dark_when_clean"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 27,
      "status": "killed",
      "detail": "assertion a_red1_dark_when_clean",
      "killed_by": {
@@ -2599,9 +3377,9 @@
      "reason": "Red_LED1 is never checked to go dark again: no test clears the strikes (or the latch) while Red_LED1 is lit and checks it falls on the next clock"
     }
    ],
-   "id": "fault_LED.195.AIM.62",
+   "id": "fault_LED.203.AIM.62",
    "operator": "AIM",
-   "line": 195,
+   "line": 203,
    "description": "When strikes clear, Red_LED1 stays lit to the end of the current lit blink half-period, to 'finish the pattern cleanly', instead of going dark on the next clock",
    "before": "else                                  Red_LED1 <= 1'b0;",
    "after": "else                                  Red_LED1 <= Red_LED1 && blink;",
@@ -2617,6 +3395,18 @@
     },
     {
      "run": 25,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 27,
      "status": "killed",
      "detail": "assertion a_green_shows_healthy_running",
      "killed_by": {
@@ -2644,9 +3434,9 @@
      "reason": "Green_LED is checked only in S_RUN: a fault live during soft start, a retry soft start with strikes outstanding, the hiccup off-time with strikes, and Green going dark when the converter stops are untested"
     }
    ],
-   "id": "fault_LED.149.AIM.63",
+   "id": "fault_LED.157.AIM.63",
    "operator": "AIM",
-   "line": 149,
+   "line": 157,
    "description": "Running indication is held dark during a retry soft-start while strikes are outstanding, as if a retry were not yet 'running', though Green must be lit in S_SS and S_RUN whenever no fault is live",
    "before": "else       Green_LED <= (ss_active || run_active) && !currently_faulted;",
    "after": "else       Green_LED <= ((ss_active && (strike_level == '0)) || run_active) && !currently_faulted;",
@@ -2667,13 +3457,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.149.AIM.64",
+   "id": "fault_LED.157.AIM.64",
    "operator": "AIM",
-   "line": 149,
+   "line": 157,
    "description": "While strikes are outstanding, Green_LED flashes in antiphase with the Red_LED1 strike blink instead of staying solid, because the designer read 'show both' as 'alternate them'",
    "before": "else       Green_LED <= (ss_active || run_active) && !currently_faulted;",
    "after": "else       Green_LED <= (ss_active || run_active) && !currently_faulted && ((strike_level == '0) || !blink);",
@@ -2694,13 +3496,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red2_follows_otp",
+     "killed_by": {
+      "assertions": [
+       "a_red2_follows_otp"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.210.AIM.65",
+   "id": "fault_LED.218.AIM.65",
    "operator": "AIM",
-   "line": 210,
+   "line": 218,
    "description": "Over-temperature indicator is driven by the coarse any-fault summary instead of the OTP condition alone",
    "before": "else       Red_LED2 <= otp_state;",
    "after": "else       Red_LED2 <= currently_faulted;",
@@ -2721,13 +3535,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red3_follows_uvlo",
+     "killed_by": {
+      "assertions": [
+       "a_red3_follows_uvlo"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.225.AIM.66",
+   "id": "fault_LED.233.AIM.66",
    "operator": "AIM",
-   "line": 225,
+   "line": 233,
    "description": "Undervoltage indicator is also lit by the SCR latch readback, as if a latched board had lost its input",
    "before": "else       Red_LED3 <= uvlo_state;",
    "after": "else       Red_LED3 <= uvlo_state || latch_state;",
@@ -2748,13 +3574,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_pgood_led_follows_pgood",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_led_follows_pgood"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.163.AIM.67",
+   "id": "fault_LED.171.AIM.67",
    "operator": "AIM",
-   "line": 163,
+   "line": 171,
    "description": "Power-good LED samples the comparator only at each blink half-period terminal count, to hide chatter, instead of following it on every clock",
    "before": "else       pgood_LED <= pgood;",
    "after": "else if (blink_counter == BLINK_W'(LED_BLINK_HALF_CLKS-1)) pgood_LED <= pgood;",
@@ -2775,13 +3613,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red1_blinks_on_strikes",
+     "killed_by": {
+      "assertions": [
+       "a_red1_blinks_on_strikes"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.193.AIM.68",
+   "id": "fault_LED.201.AIM.68",
    "operator": "AIM",
-   "line": 193,
+   "line": 201,
    "description": "Strike blink stops as soon as the supervisor re-enters S_RUN, as if a successful retry ended the strikes, instead of lasting through the clean-run window until clean_run_target clears strike_level",
    "before": "else if (strike_level != '0)          Red_LED1 <= blink;",
    "after": "else if (strike_level != '0 && !run_active) Red_LED1 <= blink;",
@@ -2802,13 +3652,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red3_follows_uvlo",
+     "killed_by": {
+      "assertions": [
+       "a_red3_follows_uvlo"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.225.AIM.69",
+   "id": "fault_LED.233.AIM.69",
    "operator": "AIM",
-   "line": 225,
+   "line": 233,
    "description": "Undervoltage indicator is suppressed while the output is in regulation, as if an input UVLO with the rail still good had to be a comparator glitch",
    "before": "else       Red_LED3 <= uvlo_state;",
    "after": "else       Red_LED3 <= uvlo_state && !pgood;",
@@ -2824,6 +3686,18 @@
     },
     {
      "run": 25,
+     "status": "killed",
+     "detail": "assertion a_red1_dark_when_clean",
+     "killed_by": {
+      "assertions": [
+       "a_red1_dark_when_clean"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 27,
      "status": "killed",
      "detail": "assertion a_red1_dark_when_clean",
      "killed_by": {
@@ -2851,9 +3725,9 @@
      "reason": "Red_LED1 is never checked to go dark again: no test clears the strikes (or the latch) while Red_LED1 is lit and checks it falls on the next clock"
     }
    ],
-   "id": "fault_LED.191.AIM.70",
+   "id": "fault_LED.199.AIM.70",
    "operator": "AIM",
-   "line": 191,
+   "line": 199,
    "description": "Latched-trip solid indication is made sticky until reset (the SCR 'cannot be un-tripped'), so once Red_LED1 is lit with no strikes outstanding it never clears from the latch inputs",
    "before": "else if (latch_state || latch_assert) Red_LED1 <= 1'b1;",
    "after": "else if (latch_state || latch_assert || (Red_LED1 && strike_level == '0)) Red_LED1 <= 1'b1;",
@@ -2869,6 +3743,18 @@
     },
     {
      "run": 25,
+     "status": "killed",
+     "detail": "assertion a_red2_follows_otp",
+     "killed_by": {
+      "assertions": [
+       "a_red2_follows_otp"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 27,
      "status": "killed",
      "detail": "assertion a_red2_follows_otp",
      "killed_by": {
@@ -2896,9 +3782,9 @@
      "reason": "Red_LED2 is checked only with the converter running and OTP alone: OTP while stopped, OTP with the latch set or strikes outstanding, OTP clearing while stopped, and a change between blink terminal counts are untested"
     }
    ],
-   "id": "fault_LED.210.AIM.71",
+   "id": "fault_LED.218.AIM.71",
    "operator": "AIM",
-   "line": 210,
+   "line": 218,
    "description": "Over-temperature indicator is updated only at each blink half-period terminal count, to keep it in step with the panel blink, instead of following the live OTP condition on every clock",
    "before": "else       Red_LED2 <= otp_state;",
    "after": "else if (blink_counter == BLINK_W'(LED_BLINK_HALF_CLKS-1)) Red_LED2 <= otp_state;",
@@ -2919,13 +3805,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_pgood_led_follows_pgood",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_led_follows_pgood"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.163.AIM.72",
+   "id": "fault_LED.171.AIM.72",
    "operator": "AIM",
-   "line": 163,
+   "line": 171,
    "description": "Power-good LED is held dark while the latch is set or being asserted, as if a board that has given up could not be in regulation, instead of following the comparator straight through",
    "before": "else       pgood_LED <= pgood;",
    "after": "else       pgood_LED <= pgood && !(latch_state || latch_assert);",
@@ -2962,13 +3860,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red1_blinks_on_strikes",
+     "killed_by": {
+      "assertions": [
+       "a_red1_blinks_on_strikes"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.193.AIM.74",
+   "id": "fault_LED.201.AIM.74",
    "operator": "AIM",
-   "line": 193,
+   "line": 201,
    "description": "Outstanding strikes are shown solid while the converter is switching (the retry soft-start and the clean-run window) and blink only during the hiccup off-time, because the designer read 'working through a problem' as the hiccup itself",
    "before": "else if (strike_level != '0)          Red_LED1 <= blink;",
    "after": "else if (strike_level != '0)          Red_LED1 <= (ss_active || run_active) ? 1'b1 : blink;",
@@ -2984,6 +3894,18 @@
     },
     {
      "run": 25,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 27,
      "status": "killed",
      "detail": "assertion a_green_shows_healthy_running",
      "killed_by": {
@@ -3011,9 +3933,9 @@
      "reason": "Green_LED is checked only in S_RUN: a fault live during soft start, a retry soft start with strikes outstanding, the hiccup off-time with strikes, and Green going dark when the converter stops are untested"
     }
    ],
-   "id": "fault_LED.149.AIM.75",
+   "id": "fault_LED.157.AIM.75",
    "operator": "AIM",
-   "line": 149,
+   "line": 157,
    "description": "Green_LED is updated only while the converter is switching and keeps its last value in S_OFF, S_HICCUP and S_LATCHED, instead of going dark whenever the converter is not switching",
    "before": "else       Green_LED <= (ss_active || run_active) && !currently_faulted;",
    "after": "else if (ss_active || run_active) Green_LED <= !currently_faulted;",
@@ -3029,6 +3951,18 @@
     },
     {
      "run": 25,
+     "status": "killed",
+     "detail": "assertion a_red1_blinks_on_strikes",
+     "killed_by": {
+      "assertions": [
+       "a_red1_blinks_on_strikes"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 27,
      "status": "killed",
      "detail": "assertion a_red1_blinks_on_strikes",
      "killed_by": {
@@ -3056,9 +3990,9 @@
      "reason": "the strike blink is checked in one state with one strike: blink during the hiccup off-time and in S_SS/S_RUN, with strike_level 2 or 3, and with OTP or UVLO live are untested"
     }
    ],
-   "id": "fault_LED.193.AIM.76",
+   "id": "fault_LED.201.AIM.76",
    "operator": "AIM",
-   "line": 193,
+   "line": 201,
    "description": "Strike blink is shown only while exactly one strike is outstanding, as if strike_level were a single strike flag rather than a count",
    "before": "else if (strike_level != '0)          Red_LED1 <= blink;",
    "after": "else if (strike_level == STRIKE_W'(1)) Red_LED1 <= blink;",
@@ -3079,13 +4013,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red1_blinks_on_strikes",
+     "killed_by": {
+      "assertions": [
+       "a_red1_blinks_on_strikes"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.193.AIM.77",
+   "id": "fault_LED.201.AIM.77",
    "operator": "AIM",
-   "line": 193,
+   "line": 201,
    "description": "The strike blink takes the blink wave's next value (it looks ahead at the half-period terminal count) to 'make up for' Red_LED1's register stage, so the displayed pattern runs one clock ahead of the blink timebase",
    "before": "else if (strike_level != '0)          Red_LED1 <= blink;",
    "after": "else if (strike_level != '0)          Red_LED1 <= (blink_counter == BLINK_W'(LED_BLINK_HALF_CLKS-1)) ? ~blink : blink;",
@@ -3106,13 +4052,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red1_solid_on_latch",
+     "killed_by": {
+      "assertions": [
+       "a_red1_solid_on_latch"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.191.AIM.78",
+   "id": "fault_LED.199.AIM.78",
    "operator": "AIM",
-   "line": 191,
+   "line": 199,
    "description": "Latched-trip solid indication waits until the supervisor has left the switching states, as if a latch only counted once the converter had stopped, so the CPLD's own trip in S_SS/S_RUN is not shown solid at once",
    "before": "else if (latch_state || latch_assert) Red_LED1 <= 1'b1;",
    "after": "else if ((latch_state || latch_assert) && !(ss_active || run_active)) Red_LED1 <= 1'b1;",
@@ -3133,13 +4091,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red3_follows_uvlo",
+     "killed_by": {
+      "assertions": [
+       "a_red3_follows_uvlo"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.225.AIM.79",
+   "id": "fault_LED.233.AIM.79",
    "operator": "AIM",
-   "line": 225,
+   "line": 233,
    "description": "Undervoltage indicator is shown only while the converter is not switching, as if input UVLO only mattered once it was holding the converter off",
    "before": "else       Red_LED3 <= uvlo_state;",
    "after": "else       Red_LED3 <= uvlo_state && !(ss_active || run_active);",
@@ -3160,13 +4130,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.149.AIM.80",
+   "id": "fault_LED.157.AIM.80",
    "operator": "AIM",
-   "line": 149,
+   "line": 157,
    "description": "Live-fault mask on Green is applied only during soft-start, because the designer stretched the window-trip argument ('a fault takes the supervisor out of S_RUN on the next edge') to cover every fault in S_RUN",
    "before": "else       Green_LED <= (ss_active || run_active) && !currently_faulted;",
    "after": "else       Green_LED <= (ss_active && !currently_faulted) || run_active;",
@@ -3187,13 +4169,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red1_dark_when_clean +1",
+     "killed_by": {
+      "assertions": [
+       "a_red1_dark_when_clean",
+       "a_red1_blinks_on_strikes"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.191.AIM.81",
+   "id": "fault_LED.199.AIM.81",
    "operator": "AIM",
-   "line": 191,
+   "line": 199,
    "description": "Over-temperature is treated as a terminal latched trip and lights Red_LED1 solid, as if a thermal shutdown always fired the SCR",
    "before": "else if (latch_state || latch_assert) Red_LED1 <= 1'b1;",
    "after": "else if (latch_state || latch_assert || otp_state) Red_LED1 <= 1'b1;",
@@ -3209,6 +4204,18 @@
     },
     {
      "run": 25,
+     "status": "killed",
+     "detail": "assertion a_red1_solid_on_latch",
+     "killed_by": {
+      "assertions": [
+       "a_red1_solid_on_latch"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 27,
      "status": "killed",
      "detail": "assertion a_red1_solid_on_latch",
      "killed_by": {
@@ -3236,9 +4243,9 @@
      "reason": "the solid latch indication is tested only with strikes outstanding and no other fault: a latch with strike_level 0 (an analog OVP trip), a latch with OTP live, and strike_level 3 under a raised MAX_STRIKES with no latch are untested"
     }
    ],
-   "id": "fault_LED.191.AIM.82",
+   "id": "fault_LED.199.AIM.82",
    "operator": "AIM",
-   "line": 191,
+   "line": 199,
    "description": "The latched-trip solid indication gives way to a live over-temperature, as if a thermal latch were already explained by Red_LED2, so Red_LED1 is not solid while OTP is live",
    "before": "else if (latch_state || latch_assert) Red_LED1 <= 1'b1;",
    "after": "else if ((latch_state || latch_assert) && !otp_state) Red_LED1 <= 1'b1;",
@@ -3259,13 +4266,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.149.AIM.83",
+   "id": "fault_LED.157.AIM.83",
    "operator": "AIM",
-   "line": 149,
+   "line": 157,
    "description": "Green_LED, once dark in S_RUN, is relit only by a new soft-start, as if 'running unfaulted' meant 'unfaulted since the last start' instead of 'no fault live now'",
    "before": "else       Green_LED <= (ss_active || run_active) && !currently_faulted;",
    "after": "else       Green_LED <= (ss_active || (run_active && Green_LED)) && !currently_faulted;",
@@ -3281,6 +4300,18 @@
     },
     {
      "run": 25,
+     "status": "killed",
+     "detail": "assertion a_red2_follows_otp",
+     "killed_by": {
+      "assertions": [
+       "a_red2_follows_otp"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 27,
      "status": "killed",
      "detail": "assertion a_red2_follows_otp",
      "killed_by": {
@@ -3308,9 +4339,9 @@
      "reason": "Red_LED2 is checked only with the converter running and OTP alone: OTP while stopped, OTP with the latch set or strikes outstanding, OTP clearing while stopped, and a change between blink terminal counts are untested"
     }
    ],
-   "id": "fault_LED.210.AIM.84",
+   "id": "fault_LED.218.AIM.84",
    "operator": "AIM",
-   "line": 210,
+   "line": 218,
    "description": "Over-temperature indicator is held lit after the board cools for as long as the SCR readback is set, to keep a thermal latch's cause on the panel, which mixes up the fault_cause history with the live condition",
    "before": "else       Red_LED2 <= otp_state;",
    "after": "else       Red_LED2 <= otp_state || (Red_LED2 && latch_state);",
@@ -3326,6 +4357,18 @@
     },
     {
      "run": 25,
+     "status": "killed",
+     "detail": "assertion a_pgood_led_follows_pgood",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_led_follows_pgood"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 27,
      "status": "killed",
      "detail": "assertion a_pgood_led_follows_pgood",
      "killed_by": {
@@ -3353,9 +4396,9 @@
      "reason": "pgood_LED must follow pgood in every state, but no test drops pgood in S_RUN, raises it in S_OFF or S_SS, or toggles it after it was lit"
     }
    ],
-   "id": "fault_LED.163.AIM.85",
+   "id": "fault_LED.171.AIM.85",
    "operator": "AIM",
-   "line": 163,
+   "line": 171,
    "description": "Once pgood_LED is lit, it stays lit through comparator dropouts for as long as the supervisor is in S_RUN. The designer assumed the supervisor's window trip would catch a real loss of regulation, so the LED goes dark only on leaving S_RUN instead of following the comparator.",
    "before": "else       pgood_LED <= pgood;",
    "after": "else       pgood_LED <= pgood || (pgood_LED && run_active);",
@@ -3371,6 +4414,18 @@
     },
     {
      "run": 25,
+     "status": "killed",
+     "detail": "assertion a_red2_follows_otp",
+     "killed_by": {
+      "assertions": [
+       "a_red2_follows_otp"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 27,
      "status": "killed",
      "detail": "assertion a_red2_follows_otp",
      "killed_by": {
@@ -3398,9 +4453,9 @@
      "reason": "Red_LED2 is checked only with the converter running and OTP alone: OTP while stopped, OTP with the latch set or strikes outstanding, OTP clearing while stopped, and a change between blink terminal counts are untested"
     }
    ],
-   "id": "fault_LED.210.AIM.86",
+   "id": "fault_LED.218.AIM.86",
    "operator": "AIM",
-   "line": 210,
+   "line": 218,
    "description": "Red_LED2 (over-temperature) stays lit after OTP clears for as long as hiccup strikes are outstanding. The 'recently troubled' persistence meant for the Red_LED1 strike blink is applied to the thermal indicator as well, instead of showing only the live OTP condition.",
    "before": "else       Red_LED2 <= otp_state;",
    "after": "else       Red_LED2 <= otp_state || (Red_LED2 && (strike_level != '0));",
@@ -3421,13 +4476,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red1_blinks_on_strikes",
+     "killed_by": {
+      "assertions": [
+       "a_red1_blinks_on_strikes"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.193.AIM.87",
+   "id": "fault_LED.201.AIM.87",
    "operator": "AIM",
-   "line": 193,
+   "line": 201,
    "description": "The strike blink is turned off whenever Green_LED is lit, so a board that is visibly running shows only one indicator. This breaks the header rule that Green and Red_LED1 are both lit during the clean-run window.",
    "before": "else if (strike_level != '0)          Red_LED1 <= blink;",
    "after": "else if ((strike_level != '0) && !Green_LED) Red_LED1 <= blink;",
@@ -3439,6 +4506,10 @@
    "outcomes": [
     {
      "run": 9,
+     "status": "survived"
+    },
+    {
+     "run": 27,
      "status": "survived"
     }
    ],
@@ -3458,9 +4529,9 @@
      "reason": "moves the 4 Hz blink by half a clock (50 ns in a 125 ms half-period); no indicator depends on that phase"
     }
    ],
-   "id": "fault_LED.87.EDG.1",
+   "id": "fault_LED.95.EDG.1",
    "operator": "EDG",
-   "line": 87,
+   "line": 95,
    "description": "posedge clk -> negedge clk",
    "before": "always_ff @ (posedge clk or negedge rst_n) begin",
    "after": "always_ff @ (negedge clk or negedge rst_n) begin"
@@ -3494,6 +4565,18 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_blink_timebase_clear_in_reset",
+     "killed_by": {
+      "assertions": [
+       "a_blink_timebase_clear_in_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -3512,10 +4595,10 @@
      "reason": "reset values of the blink timebase and the red LEDs untested: reset only at time zero, where a two-state simulator holds 0; needs a reset applied mid-run with the LEDs lit"
     }
    ],
-   "id": "fault_LED.97.BDL.1",
+   "id": "fault_LED.105.BDL.1",
    "operator": "BDL",
-   "line": 97,
-   "description": "empty the 2-statement body of the if at line 97",
+   "line": 105,
+   "description": "empty the 2-statement body of the if at line 105",
    "before": "if(!rst_n) begin",
    "after": "if(!rst_n) begin end"
   },
@@ -3527,6 +4610,18 @@
     },
     {
      "run": 25,
+     "status": "killed",
+     "detail": "assertion a_blink_timebase_clear_in_reset",
+     "killed_by": {
+      "assertions": [
+       "a_blink_timebase_clear_in_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 27,
      "status": "killed",
      "detail": "assertion a_blink_timebase_clear_in_reset",
      "killed_by": {
@@ -3554,9 +4649,9 @@
      "reason": "reset values of the blink timebase and the red LEDs untested: reset only at time zero, where a two-state simulator holds 0; needs a reset applied mid-run with the LEDs lit"
     }
    ],
-   "id": "fault_LED.97.CSK.1",
+   "id": "fault_LED.105.CSK.1",
    "operator": "CSK",
-   "line": 97,
+   "line": 105,
    "description": "if (!rst_n) -> if (1'b0): never taken",
    "before": "if(!rst_n) begin",
    "after": "if(1'b0) begin"
@@ -3574,13 +4669,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_blink_first_step_after_release +1",
+     "killed_by": {
+      "assertions": [
+       "a_blink_first_step_after_release",
+       "a_blink_counter_advances"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.97.CSK.2",
+   "id": "fault_LED.105.CSK.2",
    "operator": "CSK",
-   "line": 97,
+   "line": 105,
    "description": "if (!rst_n) -> if (1'b1): always taken",
    "before": "if(!rst_n) begin",
    "after": "if(1'b1) begin"
@@ -3598,13 +4706,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_blink_timebase_clear_in_reset +2",
+     "killed_by": {
+      "assertions": [
+       "a_blink_timebase_clear_in_reset",
+       "a_blink_first_step_after_release",
+       "a_blink_counter_advances"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.97.UOD.1",
+   "id": "fault_LED.105.UOD.1",
    "operator": "UOD",
-   "line": 97,
+   "line": 105,
    "description": "drop the '!' before rst_n",
    "before": "if(!rst_n) begin",
    "after": "if(rst_n) begin"
@@ -3622,13 +4744,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_blink_timebase_clear_in_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_blink_timebase_clear_in_reset",
+       "a_blink_counter_in_range"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.99.CST.1",
+   "id": "fault_LED.107.CST.1",
    "operator": "CST",
-   "line": 99,
+   "line": 107,
    "description": "'0 -> '1",
    "before": "blink_counter <= '0;",
    "after": "blink_counter <= '1;"
@@ -3641,6 +4776,18 @@
     },
     {
      "run": 25,
+     "status": "killed",
+     "detail": "assertion a_blink_timebase_clear_in_reset",
+     "killed_by": {
+      "assertions": [
+       "a_blink_timebase_clear_in_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 27,
      "status": "killed",
      "detail": "assertion a_blink_timebase_clear_in_reset",
      "killed_by": {
@@ -3668,9 +4815,9 @@
      "reason": "reset values of the blink timebase and the red LEDs untested: reset only at time zero, where a two-state simulator holds 0; needs a reset applied mid-run with the LEDs lit"
     }
    ],
-   "id": "fault_LED.99.SDL.1",
+   "id": "fault_LED.107.SDL.1",
    "operator": "SDL",
-   "line": 99,
+   "line": 107,
    "description": "delete 'blink_counter <= '0;'",
    "before": "blink_counter <= '0;",
    "after": ";"
@@ -3683,6 +4830,18 @@
     },
     {
      "run": 25,
+     "status": "killed",
+     "detail": "assertion a_blink_timebase_clear_in_reset",
+     "killed_by": {
+      "assertions": [
+       "a_blink_timebase_clear_in_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 27,
      "status": "killed",
      "detail": "assertion a_blink_timebase_clear_in_reset",
      "killed_by": {
@@ -3710,9 +4869,9 @@
      "reason": "the blink phase after reset is not checked: no test looks at whether Red_LED1 starts on a dark or a lit half-period"
     }
    ],
-   "id": "fault_LED.100.CST.1",
+   "id": "fault_LED.108.CST.1",
    "operator": "CST",
-   "line": 100,
+   "line": 108,
    "description": "1'b0 -> 1'b1",
    "before": "blink         <= 1'b0;",
    "after": "blink         <= 1'b1;"
@@ -3725,6 +4884,18 @@
     },
     {
      "run": 25,
+     "status": "killed",
+     "detail": "assertion a_blink_timebase_clear_in_reset",
+     "killed_by": {
+      "assertions": [
+       "a_blink_timebase_clear_in_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 27,
      "status": "killed",
      "detail": "assertion a_blink_timebase_clear_in_reset",
      "killed_by": {
@@ -3752,9 +4923,9 @@
      "reason": "reset values of the blink timebase and the red LEDs untested: reset only at time zero, where a two-state simulator holds 0; needs a reset applied mid-run with the LEDs lit"
     }
    ],
-   "id": "fault_LED.100.SDL.1",
+   "id": "fault_LED.108.SDL.1",
    "operator": "SDL",
-   "line": 100,
+   "line": 108,
    "description": "delete 'blink <= 1'b0;'",
    "before": "blink         <= 1'b0;",
    "after": ";"
@@ -3776,13 +4947,29 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_blink_counter_in_range +4",
+     "killed_by": {
+      "assertions": [
+       "a_blink_counter_in_range",
+       "a_blink_counter_wraps",
+       "a_blink_toggles_on_wrap",
+       "a_blink_counter_advances",
+       "a_blink_stable_otherwise"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.104.AOR.1",
+   "id": "fault_LED.112.AOR.1",
    "operator": "AOR",
-   "line": 104,
+   "line": 112,
    "description": "- -> +",
    "before": "else if (blink_counter == BLINK_W'(LED_BLINK_HALF_CLKS-1)) begin",
    "after": "else if (blink_counter == BLINK_W'(LED_BLINK_HALF_CLKS+1)) begin"
@@ -3801,14 +4988,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_blink_counter_wraps +1",
+     "killed_by": {
+      "assertions": [
+       "a_blink_counter_wraps",
+       "a_blink_toggles_on_wrap"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.104.BDL.1",
+   "id": "fault_LED.112.BDL.1",
    "operator": "BDL",
-   "line": 104,
-   "description": "empty the 2-statement body of the if at line 104",
+   "line": 112,
+   "description": "empty the 2-statement body of the if at line 112",
    "before": "else if (blink_counter == BLINK_W'(LED_BLINK_HALF_CLKS-1)) begin",
    "after": "else if (blink_counter == BLINK_W'(LED_BLINK_HALF_CLKS-1)) begin end"
   },
@@ -3827,13 +5027,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_blink_counter_in_range +2",
+     "killed_by": {
+      "assertions": [
+       "a_blink_counter_in_range",
+       "a_blink_counter_wraps",
+       "a_blink_toggles_on_wrap"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.104.CSK.1",
+   "id": "fault_LED.112.CSK.1",
    "operator": "CSK",
-   "line": 104,
+   "line": 112,
    "description": "if (blink_counter == BLINK_W'(LED_BLINK_HALF_CLKS-1)) -> if (1'b0): never taken",
    "before": "else if (blink_counter == BLINK_W'(LED_BLINK_HALF_CLKS-1)) begin",
    "after": "else if (1'b0) begin"
@@ -3852,13 +5066,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_blink_first_step_after_release +2",
+     "killed_by": {
+      "assertions": [
+       "a_blink_first_step_after_release",
+       "a_blink_counter_advances",
+       "a_blink_stable_otherwise"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.104.CSK.2",
+   "id": "fault_LED.112.CSK.2",
    "operator": "CSK",
-   "line": 104,
+   "line": 112,
    "description": "if (blink_counter == BLINK_W'(LED_BLINK_HALF_CLKS-1)) -> if (1'b1): always taken",
    "before": "else if (blink_counter == BLINK_W'(LED_BLINK_HALF_CLKS-1)) begin",
    "after": "else if (1'b1) begin"
@@ -3880,13 +5108,29 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_blink_counter_in_range +4",
+     "killed_by": {
+      "assertions": [
+       "a_blink_counter_in_range",
+       "a_blink_counter_wraps",
+       "a_blink_toggles_on_wrap",
+       "a_blink_counter_advances",
+       "a_blink_stable_otherwise"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.104.CST.1",
+   "id": "fault_LED.112.CST.1",
    "operator": "CST",
-   "line": 104,
+   "line": 112,
    "description": "1 -> 0",
    "before": "else if (blink_counter == BLINK_W'(LED_BLINK_HALF_CLKS-1)) begin",
    "after": "else if (blink_counter == BLINK_W'(LED_BLINK_HALF_CLKS-0)) begin"
@@ -3905,13 +5149,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_blink_counter_advances +1",
+     "killed_by": {
+      "assertions": [
+       "a_blink_counter_advances",
+       "a_blink_stable_otherwise"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.104.CST.2",
+   "id": "fault_LED.112.CST.2",
    "operator": "CST",
-   "line": 104,
+   "line": 112,
    "description": "1 -> 2",
    "before": "else if (blink_counter == BLINK_W'(LED_BLINK_HALF_CLKS-1)) begin",
    "after": "else if (blink_counter == BLINK_W'(LED_BLINK_HALF_CLKS-2)) begin"
@@ -3922,14 +5179,19 @@
      "run": 9,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 27,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.104.EDL.1",
+   "id": "fault_LED.112.EDL.1",
    "operator": "EDL",
-   "line": 104,
-   "description": "delete the else branch at line 104",
+   "line": 112,
+   "description": "delete the else branch at line 112",
    "before": "else if (blink_counter == BLINK_W'(LED_BLINK_HALF_CLKS-1)) begin",
    "after": ""
   },
@@ -3947,13 +5209,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_blink_first_step_after_release +2",
+     "killed_by": {
+      "assertions": [
+       "a_blink_first_step_after_release",
+       "a_blink_counter_advances",
+       "a_blink_stable_otherwise"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.104.ROR.1",
+   "id": "fault_LED.112.ROR.1",
    "operator": "ROR",
-   "line": 104,
+   "line": 112,
    "description": "== -> !=",
    "before": "else if (blink_counter == BLINK_W'(LED_BLINK_HALF_CLKS-1)) begin",
    "after": "else if (blink_counter != BLINK_W'(LED_BLINK_HALF_CLKS-1)) begin"
@@ -3972,13 +5248,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_blink_counter_in_range +1",
+     "killed_by": {
+      "assertions": [
+       "a_blink_counter_in_range",
+       "a_blink_counter_wraps"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.106.CST.1",
+   "id": "fault_LED.114.CST.1",
    "operator": "CST",
-   "line": 106,
+   "line": 114,
    "description": "'0 -> '1",
    "before": "blink_counter <= '0;",
    "after": "blink_counter <= '1;"
@@ -3996,13 +5285,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_blink_counter_wraps",
+     "killed_by": {
+      "assertions": [
+       "a_blink_counter_wraps"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.106.SDL.1",
+   "id": "fault_LED.114.SDL.1",
    "operator": "SDL",
-   "line": 106,
+   "line": 114,
    "description": "delete 'blink_counter <= '0;'",
    "before": "blink_counter <= '0;",
    "after": ";"
@@ -4020,13 +5321,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_blink_toggles_on_wrap",
+     "killed_by": {
+      "assertions": [
+       "a_blink_toggles_on_wrap"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.107.SDL.1",
+   "id": "fault_LED.115.SDL.1",
    "operator": "SDL",
-   "line": 107,
+   "line": 115,
    "description": "delete 'blink <= ~blink;'",
    "before": "blink         <= ~blink;",
    "after": ";"
@@ -4044,13 +5357,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_blink_toggles_on_wrap",
+     "killed_by": {
+      "assertions": [
+       "a_blink_toggles_on_wrap"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.107.STK.1",
+   "id": "fault_LED.115.STK.1",
    "operator": "STK",
-   "line": 107,
+   "line": 115,
    "description": "blink stuck at all-zeros (was '~blink')",
    "before": "blink         <= ~blink;",
    "after": "blink         <= '0;"
@@ -4068,13 +5393,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_blink_toggles_on_wrap",
+     "killed_by": {
+      "assertions": [
+       "a_blink_toggles_on_wrap"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.107.STK.2",
+   "id": "fault_LED.115.STK.2",
    "operator": "STK",
-   "line": 107,
+   "line": 115,
    "description": "blink stuck at all-ones (was '~blink')",
    "before": "blink         <= ~blink;",
    "after": "blink         <= '1;"
@@ -4092,13 +5429,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_blink_toggles_on_wrap",
+     "killed_by": {
+      "assertions": [
+       "a_blink_toggles_on_wrap"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.107.UOD.1",
+   "id": "fault_LED.115.UOD.1",
    "operator": "UOD",
-   "line": 107,
+   "line": 115,
    "description": "drop the '~' before blink",
    "before": "blink         <= ~blink;",
    "after": "blink         <= blink;"
@@ -4117,13 +5466,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_blink_counter_in_range +2",
+     "killed_by": {
+      "assertions": [
+       "a_blink_counter_in_range",
+       "a_blink_first_step_after_release",
+       "a_blink_counter_advances"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.111.AOR.1",
+   "id": "fault_LED.119.AOR.1",
    "operator": "AOR",
-   "line": 111,
+   "line": 119,
    "description": "+ -> -",
    "before": "else blink_counter <= blink_counter + 1'b1;",
    "after": "else blink_counter <= blink_counter - 1'b1;"
@@ -4141,13 +5504,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_blink_first_step_after_release +1",
+     "killed_by": {
+      "assertions": [
+       "a_blink_first_step_after_release",
+       "a_blink_counter_advances"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.111.CST.1",
+   "id": "fault_LED.119.CST.1",
    "operator": "CST",
-   "line": 111,
+   "line": 119,
    "description": "1'b1 -> 1'b0",
    "before": "else blink_counter <= blink_counter + 1'b1;",
    "after": "else blink_counter <= blink_counter + 1'b0;"
@@ -4165,13 +5541,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_blink_first_step_after_release +1",
+     "killed_by": {
+      "assertions": [
+       "a_blink_first_step_after_release",
+       "a_blink_counter_advances"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.111.SDL.1",
+   "id": "fault_LED.119.SDL.1",
    "operator": "SDL",
-   "line": 111,
+   "line": 119,
    "description": "delete 'blink_counter <= blink_counter + 1'b1;'",
    "before": "else blink_counter <= blink_counter + 1'b1;",
    "after": "else ;"
@@ -4189,13 +5578,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_blink_first_step_after_release +1",
+     "killed_by": {
+      "assertions": [
+       "a_blink_first_step_after_release",
+       "a_blink_counter_advances"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.111.STK.1",
+   "id": "fault_LED.119.STK.1",
    "operator": "STK",
-   "line": 111,
+   "line": 119,
    "description": "blink_counter stuck at all-zeros (was 'blink_counter + 1'b1')",
    "before": "else blink_counter <= blink_counter + 1'b1;",
    "after": "else blink_counter <= '0;"
@@ -4214,13 +5616,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_blink_counter_in_range +2",
+     "killed_by": {
+      "assertions": [
+       "a_blink_counter_in_range",
+       "a_blink_first_step_after_release",
+       "a_blink_counter_advances"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.111.STK.2",
+   "id": "fault_LED.119.STK.2",
    "operator": "STK",
-   "line": 111,
+   "line": 119,
    "description": "blink_counter stuck at all-ones (was 'blink_counter + 1'b1')",
    "before": "else blink_counter <= blink_counter + 1'b1;",
    "after": "else blink_counter <= '1;"
@@ -4239,13 +5655,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_blink_counter_in_range +2",
+     "killed_by": {
+      "assertions": [
+       "a_blink_counter_in_range",
+       "a_blink_first_step_after_release",
+       "a_blink_counter_advances"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.111.VNG.1",
+   "id": "fault_LED.119.VNG.1",
    "operator": "VNG",
-   "line": 111,
+   "line": 119,
    "description": "blink_counter inverted (was 'blink_counter + 1'b1')",
    "before": "else blink_counter <= blink_counter + 1'b1;",
    "after": "else blink_counter <= ~(blink_counter + 1'b1);"
@@ -4263,13 +5693,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.133.CTD.1",
+   "id": "fault_LED.141.CTD.1",
    "operator": "CTD",
-   "line": 133,
+   "line": 141,
    "description": "drop the term 'otp_state'",
    "before": "currently_faulted = (otp_state || uvlo_state || latch_state || latch_assert);",
    "after": "currently_faulted = (uvlo_state || latch_state || latch_assert);"
@@ -4287,13 +5729,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.133.CTD.2",
+   "id": "fault_LED.141.CTD.2",
    "operator": "CTD",
-   "line": 133,
+   "line": 141,
    "description": "drop the term 'uvlo_state'",
    "before": "currently_faulted = (otp_state || uvlo_state || latch_state || latch_assert);",
    "after": "currently_faulted = (otp_state || latch_state || latch_assert);"
@@ -4311,13 +5765,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.133.CTD.3",
+   "id": "fault_LED.141.CTD.3",
    "operator": "CTD",
-   "line": 133,
+   "line": 141,
    "description": "drop the term 'latch_state'",
    "before": "currently_faulted = (otp_state || uvlo_state || latch_state || latch_assert);",
    "after": "currently_faulted = (otp_state || uvlo_state || latch_assert);"
@@ -4335,13 +5801,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.133.CTD.4",
+   "id": "fault_LED.141.CTD.4",
    "operator": "CTD",
-   "line": 133,
+   "line": 141,
    "description": "drop the term 'latch_assert'",
    "before": "currently_faulted = (otp_state || uvlo_state || latch_state || latch_assert);",
    "after": "currently_faulted = (otp_state || uvlo_state || latch_state);"
@@ -4359,13 +5837,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.133.CTN.1",
+   "id": "fault_LED.141.CTN.1",
    "operator": "CTN",
-   "line": 133,
+   "line": 141,
    "description": "negate the term 'otp_state'",
    "before": "currently_faulted = (otp_state || uvlo_state || latch_state || latch_assert);",
    "after": "currently_faulted = (!(otp_state) || uvlo_state || latch_state || latch_assert);"
@@ -4383,13 +5873,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.133.CTN.2",
+   "id": "fault_LED.141.CTN.2",
    "operator": "CTN",
-   "line": 133,
+   "line": 141,
    "description": "negate the term 'uvlo_state'",
    "before": "currently_faulted = (otp_state || uvlo_state || latch_state || latch_assert);",
    "after": "currently_faulted = (otp_state || !(uvlo_state) || latch_state || latch_assert);"
@@ -4407,13 +5909,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.133.CTN.3",
+   "id": "fault_LED.141.CTN.3",
    "operator": "CTN",
-   "line": 133,
+   "line": 141,
    "description": "negate the term 'latch_state'",
    "before": "currently_faulted = (otp_state || uvlo_state || latch_state || latch_assert);",
    "after": "currently_faulted = (otp_state || uvlo_state || !(latch_state) || latch_assert);"
@@ -4431,13 +5945,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.133.CTN.4",
+   "id": "fault_LED.141.CTN.4",
    "operator": "CTN",
-   "line": 133,
+   "line": 141,
    "description": "negate the term 'latch_assert'",
    "before": "currently_faulted = (otp_state || uvlo_state || latch_state || latch_assert);",
    "after": "currently_faulted = (otp_state || uvlo_state || latch_state || !(latch_assert));"
@@ -4455,13 +5981,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.133.LCR.1",
+   "id": "fault_LED.141.LCR.1",
    "operator": "LCR",
-   "line": 133,
+   "line": 141,
    "description": "|| -> &&",
    "before": "currently_faulted = (otp_state || uvlo_state || latch_state || latch_assert);",
    "after": "currently_faulted = (otp_state && uvlo_state || latch_state || latch_assert);"
@@ -4479,13 +6017,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.133.LCR.2",
+   "id": "fault_LED.141.LCR.2",
    "operator": "LCR",
-   "line": 133,
+   "line": 141,
    "description": "|| -> &&",
    "before": "currently_faulted = (otp_state || uvlo_state || latch_state || latch_assert);",
    "after": "currently_faulted = (otp_state || uvlo_state && latch_state || latch_assert);"
@@ -4503,13 +6053,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.133.LCR.3",
+   "id": "fault_LED.141.LCR.3",
    "operator": "LCR",
-   "line": 133,
+   "line": 141,
    "description": "|| -> &&",
    "before": "currently_faulted = (otp_state || uvlo_state || latch_state || latch_assert);",
    "after": "currently_faulted = (otp_state || uvlo_state || latch_state && latch_assert);"
@@ -4520,13 +6082,18 @@
      "run": 9,
      "status": "lint",
      "detail": "make lint: UNDRIVEN"
+    },
+    {
+     "run": 27,
+     "status": "lint",
+     "detail": "make lint: UNDRIVEN"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.133.SDL.1",
+   "id": "fault_LED.141.SDL.1",
    "operator": "SDL",
-   "line": 133,
+   "line": 141,
    "description": "delete 'currently_faulted = (otp_state || uvlo_state || latch_state '",
    "before": "currently_faulted = (otp_state || uvlo_state || latch_state || latch_assert);",
    "after": ";"
@@ -4544,13 +6111,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.133.SIB.1",
+   "id": "fault_LED.141.SIB.1",
    "operator": "SIB",
-   "line": 133,
+   "line": 141,
    "description": "otp_state -> latch_state",
    "before": "currently_faulted = (otp_state || uvlo_state || latch_state || latch_assert);",
    "after": "currently_faulted = (latch_state || uvlo_state || latch_state || latch_assert);"
@@ -4568,13 +6147,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.133.SIB.2",
+   "id": "fault_LED.141.SIB.2",
    "operator": "SIB",
-   "line": 133,
+   "line": 141,
    "description": "otp_state -> uvlo_state",
    "before": "currently_faulted = (otp_state || uvlo_state || latch_state || latch_assert);",
    "after": "currently_faulted = (uvlo_state || uvlo_state || latch_state || latch_assert);"
@@ -4592,13 +6183,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.133.SIB.3",
+   "id": "fault_LED.141.SIB.3",
    "operator": "SIB",
-   "line": 133,
+   "line": 141,
    "description": "uvlo_state -> latch_state",
    "before": "currently_faulted = (otp_state || uvlo_state || latch_state || latch_assert);",
    "after": "currently_faulted = (otp_state || latch_state || latch_state || latch_assert);"
@@ -4616,13 +6219,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.133.SIB.4",
+   "id": "fault_LED.141.SIB.4",
    "operator": "SIB",
-   "line": 133,
+   "line": 141,
    "description": "uvlo_state -> otp_state",
    "before": "currently_faulted = (otp_state || uvlo_state || latch_state || latch_assert);",
    "after": "currently_faulted = (otp_state || otp_state || latch_state || latch_assert);"
@@ -4640,13 +6255,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.133.SIB.5",
+   "id": "fault_LED.141.SIB.5",
    "operator": "SIB",
-   "line": 133,
+   "line": 141,
    "description": "latch_state -> otp_state",
    "before": "currently_faulted = (otp_state || uvlo_state || latch_state || latch_assert);",
    "after": "currently_faulted = (otp_state || uvlo_state || otp_state || latch_assert);"
@@ -4664,13 +6291,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.133.SIB.6",
+   "id": "fault_LED.141.SIB.6",
    "operator": "SIB",
-   "line": 133,
+   "line": 141,
    "description": "latch_state -> uvlo_state",
    "before": "currently_faulted = (otp_state || uvlo_state || latch_state || latch_assert);",
    "after": "currently_faulted = (otp_state || uvlo_state || uvlo_state || latch_assert);"
@@ -4688,13 +6327,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.133.SIB.7",
+   "id": "fault_LED.141.SIB.7",
    "operator": "SIB",
-   "line": 133,
+   "line": 141,
    "description": "latch_assert -> latch_state",
    "before": "currently_faulted = (otp_state || uvlo_state || latch_state || latch_assert);",
    "after": "currently_faulted = (otp_state || uvlo_state || latch_state || latch_state);"
@@ -4712,13 +6363,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.133.STK.1",
+   "id": "fault_LED.141.STK.1",
    "operator": "STK",
-   "line": 133,
+   "line": 141,
    "description": "currently_faulted stuck at all-zeros (was '(otp_state || uvlo_state || latch_state ')",
    "before": "currently_faulted = (otp_state || uvlo_state || latch_state || latch_assert);",
    "after": "currently_faulted = '0;"
@@ -4736,13 +6399,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.133.STK.2",
+   "id": "fault_LED.141.STK.2",
    "operator": "STK",
-   "line": 133,
+   "line": 141,
    "description": "currently_faulted stuck at all-ones (was '(otp_state || uvlo_state || latch_state ')",
    "before": "currently_faulted = (otp_state || uvlo_state || latch_state || latch_assert);",
    "after": "currently_faulted = '1;"
@@ -4760,13 +6435,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.133.VNG.1",
+   "id": "fault_LED.141.VNG.1",
    "operator": "VNG",
-   "line": 133,
+   "line": 141,
    "description": "currently_faulted inverted (was '(otp_state || uvlo_state || latch_state ')",
    "before": "currently_faulted = (otp_state || uvlo_state || latch_state || latch_assert);",
    "after": "currently_faulted = ~((otp_state || uvlo_state || latch_state || latch_assert));"
@@ -4784,13 +6471,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.138.EDG.1",
+   "id": "fault_LED.146.EDG.1",
    "operator": "EDG",
-   "line": 138,
+   "line": 146,
    "description": "posedge clk -> negedge clk",
    "before": "always_ff @ (posedge clk or negedge rst_n) begin",
    "after": "always_ff @ (negedge clk or negedge rst_n) begin"
@@ -4808,13 +6507,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_all_leds_dark_in_reset",
+     "killed_by": {
+      "assertions": [
+       "a_all_leds_dark_in_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.148.CSK.1",
+   "id": "fault_LED.156.CSK.1",
    "operator": "CSK",
-   "line": 148,
+   "line": 156,
    "description": "if (!rst_n) -> if (1'b0): never taken",
    "before": "if(!rst_n) Green_LED <= 1'b0;",
    "after": "if(1'b0) Green_LED <= 1'b0;"
@@ -4832,13 +6543,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.148.CSK.2",
+   "id": "fault_LED.156.CSK.2",
    "operator": "CSK",
-   "line": 148,
+   "line": 156,
    "description": "if (!rst_n) -> if (1'b1): always taken",
    "before": "if(!rst_n) Green_LED <= 1'b0;",
    "after": "if(1'b1) Green_LED <= 1'b0;"
@@ -4856,13 +6579,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_all_leds_dark_in_reset",
+     "killed_by": {
+      "assertions": [
+       "a_all_leds_dark_in_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.148.CST.1",
+   "id": "fault_LED.156.CST.1",
    "operator": "CST",
-   "line": 148,
+   "line": 156,
    "description": "1'b0 -> 1'b1",
    "before": "if(!rst_n) Green_LED <= 1'b0;",
    "after": "if(!rst_n) Green_LED <= 1'b1;"
@@ -4880,13 +6615,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_all_leds_dark_in_reset",
+     "killed_by": {
+      "assertions": [
+       "a_all_leds_dark_in_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.148.SDL.1",
+   "id": "fault_LED.156.SDL.1",
    "operator": "SDL",
-   "line": 148,
+   "line": 156,
    "description": "delete 'Green_LED <= 1'b0;'",
    "before": "if(!rst_n) Green_LED <= 1'b0;",
    "after": "if(!rst_n) ;"
@@ -4905,13 +6652,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running +1",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running",
+       "a_all_leds_dark_in_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.148.UOD.1",
+   "id": "fault_LED.156.UOD.1",
    "operator": "UOD",
-   "line": 148,
+   "line": 156,
    "description": "drop the '!' before rst_n",
    "before": "if(!rst_n) Green_LED <= 1'b0;",
    "after": "if(rst_n) Green_LED <= 1'b0;"
@@ -4922,13 +6682,18 @@
      "run": 9,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 27,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.149.CTD.1",
+   "id": "fault_LED.157.CTD.1",
    "operator": "CTD",
-   "line": 149,
+   "line": 157,
    "description": "drop the term '(ss_active || run_active)'",
    "before": "else       Green_LED <= (ss_active || run_active) && !currently_faulted;",
    "after": "else       Green_LED <= !currently_faulted;"
@@ -4939,13 +6704,18 @@
      "run": 9,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 27,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.149.CTD.2",
+   "id": "fault_LED.157.CTD.2",
    "operator": "CTD",
-   "line": 149,
+   "line": 157,
    "description": "drop the term 'ss_active'",
    "before": "else       Green_LED <= (ss_active || run_active) && !currently_faulted;",
    "after": "else       Green_LED <= (run_active) && !currently_faulted;"
@@ -4956,13 +6726,18 @@
      "run": 9,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 27,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.149.CTD.3",
+   "id": "fault_LED.157.CTD.3",
    "operator": "CTD",
-   "line": 149,
+   "line": 157,
    "description": "drop the term 'run_active'",
    "before": "else       Green_LED <= (ss_active || run_active) && !currently_faulted;",
    "after": "else       Green_LED <= (ss_active) && !currently_faulted;"
@@ -4973,13 +6748,18 @@
      "run": 9,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 27,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.149.CTD.4",
+   "id": "fault_LED.157.CTD.4",
    "operator": "CTD",
-   "line": 149,
+   "line": 157,
    "description": "drop the term '!currently_faulted'",
    "before": "else       Green_LED <= (ss_active || run_active) && !currently_faulted;",
    "after": "else       Green_LED <= (ss_active || run_active);"
@@ -4997,13 +6777,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.149.CTN.1",
+   "id": "fault_LED.157.CTN.1",
    "operator": "CTN",
-   "line": 149,
+   "line": 157,
    "description": "negate the term '(ss_active || run_active)'",
    "before": "else       Green_LED <= (ss_active || run_active) && !currently_faulted;",
    "after": "else       Green_LED <= !((ss_active || run_active)) && !currently_faulted;"
@@ -5021,13 +6813,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.149.CTN.2",
+   "id": "fault_LED.157.CTN.2",
    "operator": "CTN",
-   "line": 149,
+   "line": 157,
    "description": "negate the term 'ss_active'",
    "before": "else       Green_LED <= (ss_active || run_active) && !currently_faulted;",
    "after": "else       Green_LED <= (!(ss_active) || run_active) && !currently_faulted;"
@@ -5045,13 +6849,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.149.CTN.3",
+   "id": "fault_LED.157.CTN.3",
    "operator": "CTN",
-   "line": 149,
+   "line": 157,
    "description": "negate the term 'run_active'",
    "before": "else       Green_LED <= (ss_active || run_active) && !currently_faulted;",
    "after": "else       Green_LED <= (ss_active || !(run_active)) && !currently_faulted;"
@@ -5069,13 +6885,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.149.LCR.1",
+   "id": "fault_LED.157.LCR.1",
    "operator": "LCR",
-   "line": 149,
+   "line": 157,
    "description": "|| -> &&",
    "before": "else       Green_LED <= (ss_active || run_active) && !currently_faulted;",
    "after": "else       Green_LED <= (ss_active && run_active) && !currently_faulted;"
@@ -5093,13 +6921,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.149.LCR.2",
+   "id": "fault_LED.157.LCR.2",
    "operator": "LCR",
-   "line": 149,
+   "line": 157,
    "description": "&& -> ||",
    "before": "else       Green_LED <= (ss_active || run_active) && !currently_faulted;",
    "after": "else       Green_LED <= (ss_active || run_active) || !currently_faulted;"
@@ -5110,13 +6950,18 @@
      "run": 9,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 27,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.149.SDL.1",
+   "id": "fault_LED.157.SDL.1",
    "operator": "SDL",
-   "line": 149,
+   "line": 157,
    "description": "delete 'Green_LED <= (ss_active || run_active) && !currently_faulted'",
    "before": "else       Green_LED <= (ss_active || run_active) && !currently_faulted;",
    "after": "else       ;"
@@ -5127,13 +6972,18 @@
      "run": 9,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 27,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.149.SIB.1",
+   "id": "fault_LED.157.SIB.1",
    "operator": "SIB",
-   "line": 149,
+   "line": 157,
    "description": "ss_active -> run_active",
    "before": "else       Green_LED <= (ss_active || run_active) && !currently_faulted;",
    "after": "else       Green_LED <= (run_active || run_active) && !currently_faulted;"
@@ -5144,13 +6994,18 @@
      "run": 9,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 27,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.149.SIB.2",
+   "id": "fault_LED.157.SIB.2",
    "operator": "SIB",
-   "line": 149,
+   "line": 157,
    "description": "run_active -> ss_active",
    "before": "else       Green_LED <= (ss_active || run_active) && !currently_faulted;",
    "after": "else       Green_LED <= (ss_active || ss_active) && !currently_faulted;"
@@ -5161,13 +7016,18 @@
      "run": 9,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 27,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.149.STK.1",
+   "id": "fault_LED.157.STK.1",
    "operator": "STK",
-   "line": 149,
+   "line": 157,
    "description": "Green_LED stuck at all-zeros (was '(ss_active || run_active) && !currently_')",
    "before": "else       Green_LED <= (ss_active || run_active) && !currently_faulted;",
    "after": "else       Green_LED <= '0;"
@@ -5178,13 +7038,18 @@
      "run": 9,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 27,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.149.STK.2",
+   "id": "fault_LED.157.STK.2",
    "operator": "STK",
-   "line": 149,
+   "line": 157,
    "description": "Green_LED stuck at all-ones (was '(ss_active || run_active) && !currently_')",
    "before": "else       Green_LED <= (ss_active || run_active) && !currently_faulted;",
    "after": "else       Green_LED <= '1;"
@@ -5202,13 +7067,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.149.UOD.1",
+   "id": "fault_LED.157.UOD.1",
    "operator": "UOD",
-   "line": 149,
+   "line": 157,
    "description": "drop the '!' before currently_faulted",
    "before": "else       Green_LED <= (ss_active || run_active) && !currently_faulted;",
    "after": "else       Green_LED <= (ss_active || run_active) && currently_faulted;"
@@ -5226,13 +7103,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.149.VNG.1",
+   "id": "fault_LED.157.VNG.1",
    "operator": "VNG",
-   "line": 149,
+   "line": 157,
    "description": "Green_LED inverted (was '(ss_active || run_active) && !currently_')",
    "before": "else       Green_LED <= (ss_active || run_active) && !currently_faulted;",
    "after": "else       Green_LED <= ~((ss_active || run_active) && !currently_faulted);"
@@ -5250,13 +7139,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_pgood_led_follows_pgood",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_led_follows_pgood"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.154.EDG.1",
+   "id": "fault_LED.162.EDG.1",
    "operator": "EDG",
-   "line": 154,
+   "line": 162,
    "description": "posedge clk -> negedge clk",
    "before": "always_ff @ (posedge clk or negedge rst_n) begin",
    "after": "always_ff @ (negedge clk or negedge rst_n) begin"
@@ -5274,13 +7175,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_all_leds_dark_in_reset",
+     "killed_by": {
+      "assertions": [
+       "a_all_leds_dark_in_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.162.CSK.1",
+   "id": "fault_LED.170.CSK.1",
    "operator": "CSK",
-   "line": 162,
+   "line": 170,
    "description": "if (!rst_n) -> if (1'b0): never taken",
    "before": "if(!rst_n) pgood_LED <= 1'b0;",
    "after": "if(1'b0) pgood_LED <= 1'b0;"
@@ -5298,13 +7211,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_pgood_led_follows_pgood",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_led_follows_pgood"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.162.CSK.2",
+   "id": "fault_LED.170.CSK.2",
    "operator": "CSK",
-   "line": 162,
+   "line": 170,
    "description": "if (!rst_n) -> if (1'b1): always taken",
    "before": "if(!rst_n) pgood_LED <= 1'b0;",
    "after": "if(1'b1) pgood_LED <= 1'b0;"
@@ -5322,13 +7247,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_all_leds_dark_in_reset",
+     "killed_by": {
+      "assertions": [
+       "a_all_leds_dark_in_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.162.CST.1",
+   "id": "fault_LED.170.CST.1",
    "operator": "CST",
-   "line": 162,
+   "line": 170,
    "description": "1'b0 -> 1'b1",
    "before": "if(!rst_n) pgood_LED <= 1'b0;",
    "after": "if(!rst_n) pgood_LED <= 1'b1;"
@@ -5346,13 +7283,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_all_leds_dark_in_reset",
+     "killed_by": {
+      "assertions": [
+       "a_all_leds_dark_in_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.162.SDL.1",
+   "id": "fault_LED.170.SDL.1",
    "operator": "SDL",
-   "line": 162,
+   "line": 170,
    "description": "delete 'pgood_LED <= 1'b0;'",
    "before": "if(!rst_n) pgood_LED <= 1'b0;",
    "after": "if(!rst_n) ;"
@@ -5371,13 +7320,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_pgood_led_follows_pgood +1",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_led_follows_pgood",
+       "a_all_leds_dark_in_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.162.UOD.1",
+   "id": "fault_LED.170.UOD.1",
    "operator": "UOD",
-   "line": 162,
+   "line": 170,
    "description": "drop the '!' before rst_n",
    "before": "if(!rst_n) pgood_LED <= 1'b0;",
    "after": "if(rst_n) pgood_LED <= 1'b0;"
@@ -5388,13 +7350,18 @@
      "run": 9,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 27,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.163.SDL.1",
+   "id": "fault_LED.171.SDL.1",
    "operator": "SDL",
-   "line": 163,
+   "line": 171,
    "description": "delete 'pgood_LED <= pgood;'",
    "before": "else       pgood_LED <= pgood;",
    "after": "else       ;"
@@ -5405,13 +7372,18 @@
      "run": 9,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 27,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.163.STK.1",
+   "id": "fault_LED.171.STK.1",
    "operator": "STK",
-   "line": 163,
+   "line": 171,
    "description": "pgood_LED stuck at all-zeros (was 'pgood')",
    "before": "else       pgood_LED <= pgood;",
    "after": "else       pgood_LED <= '0;"
@@ -5422,13 +7394,18 @@
      "run": 9,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 27,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.163.STK.2",
+   "id": "fault_LED.171.STK.2",
    "operator": "STK",
-   "line": 163,
+   "line": 171,
    "description": "pgood_LED stuck at all-ones (was 'pgood')",
    "before": "else       pgood_LED <= pgood;",
    "after": "else       pgood_LED <= '1;"
@@ -5446,13 +7423,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_pgood_led_follows_pgood",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_led_follows_pgood"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.163.VNG.1",
+   "id": "fault_LED.171.VNG.1",
    "operator": "VNG",
-   "line": 163,
+   "line": 171,
    "description": "pgood_LED inverted (was 'pgood')",
    "before": "else       pgood_LED <= pgood;",
    "after": "else       pgood_LED <= ~(pgood);"
@@ -5471,13 +7460,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red1_blinks_on_strikes +2",
+     "killed_by": {
+      "assertions": [
+       "a_red1_blinks_on_strikes",
+       "a_red1_solid_on_latch",
+       "a_red1_dark_when_clean"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.168.EDG.1",
+   "id": "fault_LED.176.EDG.1",
    "operator": "EDG",
-   "line": 168,
+   "line": 176,
    "description": "posedge clk -> negedge clk",
    "before": "always_ff @ (posedge clk or negedge rst_n) begin",
    "after": "always_ff @ (negedge clk or negedge rst_n) begin"
@@ -5490,6 +7493,18 @@
     },
     {
      "run": 25,
+     "status": "killed",
+     "detail": "assertion a_all_leds_dark_in_reset",
+     "killed_by": {
+      "assertions": [
+       "a_all_leds_dark_in_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 27,
      "status": "killed",
      "detail": "assertion a_all_leds_dark_in_reset",
      "killed_by": {
@@ -5517,9 +7532,9 @@
      "reason": "reset values of the blink timebase and the red LEDs untested: reset only at time zero, where a two-state simulator holds 0; needs a reset applied mid-run with the LEDs lit"
     }
    ],
-   "id": "fault_LED.189.CSK.1",
+   "id": "fault_LED.197.CSK.1",
    "operator": "CSK",
-   "line": 189,
+   "line": 197,
    "description": "if (!rst_n) -> if (1'b0): never taken",
    "before": "if(!rst_n)                            Red_LED1 <= 1'b0;",
    "after": "if(1'b0)                            Red_LED1 <= 1'b0;"
@@ -5538,13 +7553,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red1_blinks_on_strikes +1",
+     "killed_by": {
+      "assertions": [
+       "a_red1_blinks_on_strikes",
+       "a_red1_solid_on_latch"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.189.CSK.2",
+   "id": "fault_LED.197.CSK.2",
    "operator": "CSK",
-   "line": 189,
+   "line": 197,
    "description": "if (!rst_n) -> if (1'b1): always taken",
    "before": "if(!rst_n)                            Red_LED1 <= 1'b0;",
    "after": "if(1'b1)                            Red_LED1 <= 1'b0;"
@@ -5562,13 +7590,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_all_leds_dark_in_reset",
+     "killed_by": {
+      "assertions": [
+       "a_all_leds_dark_in_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.189.CST.1",
+   "id": "fault_LED.197.CST.1",
    "operator": "CST",
-   "line": 189,
+   "line": 197,
    "description": "1'b0 -> 1'b1",
    "before": "if(!rst_n)                            Red_LED1 <= 1'b0;",
    "after": "if(!rst_n)                            Red_LED1 <= 1'b1;"
@@ -5581,6 +7621,18 @@
     },
     {
      "run": 25,
+     "status": "killed",
+     "detail": "assertion a_all_leds_dark_in_reset",
+     "killed_by": {
+      "assertions": [
+       "a_all_leds_dark_in_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 27,
      "status": "killed",
      "detail": "assertion a_all_leds_dark_in_reset",
      "killed_by": {
@@ -5608,9 +7660,9 @@
      "reason": "reset values of the blink timebase and the red LEDs untested: reset only at time zero, where a two-state simulator holds 0; needs a reset applied mid-run with the LEDs lit"
     }
    ],
-   "id": "fault_LED.189.SDL.1",
+   "id": "fault_LED.197.SDL.1",
    "operator": "SDL",
-   "line": 189,
+   "line": 197,
    "description": "delete 'Red_LED1 <= 1'b0;'",
    "before": "if(!rst_n)                            Red_LED1 <= 1'b0;",
    "after": "if(!rst_n)                            ;"
@@ -5629,13 +7681,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red1_blinks_on_strikes +1",
+     "killed_by": {
+      "assertions": [
+       "a_red1_blinks_on_strikes",
+       "a_red1_solid_on_latch"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.189.UOD.1",
+   "id": "fault_LED.197.UOD.1",
    "operator": "UOD",
-   "line": 189,
+   "line": 197,
    "description": "drop the '!' before rst_n",
    "before": "if(!rst_n)                            Red_LED1 <= 1'b0;",
    "after": "if(rst_n)                            Red_LED1 <= 1'b0;"
@@ -5655,13 +7720,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red1_dark_when_clean +2",
+     "killed_by": {
+      "assertions": [
+       "a_red1_dark_when_clean",
+       "a_red1_blinks_on_strikes",
+       "a_red1_solid_on_latch"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.191.CND.1",
+   "id": "fault_LED.199.CND.1",
    "operator": "CND",
-   "line": 191,
+   "line": 199,
    "description": "if (latch_state || latch_assert) -> if (!(...))",
    "before": "else if (latch_state || latch_assert) Red_LED1 <= 1'b1;",
    "after": "else if (!(latch_state || latch_assert)) Red_LED1 <= 1'b1;"
@@ -5679,13 +7758,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red1_solid_on_latch",
+     "killed_by": {
+      "assertions": [
+       "a_red1_solid_on_latch"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.191.CSK.1",
+   "id": "fault_LED.199.CSK.1",
    "operator": "CSK",
-   "line": 191,
+   "line": 199,
    "description": "if (latch_state || latch_assert) -> if (1'b0): never taken",
    "before": "else if (latch_state || latch_assert) Red_LED1 <= 1'b1;",
    "after": "else if (1'b0) Red_LED1 <= 1'b1;"
@@ -5704,13 +7795,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red1_dark_when_clean +1",
+     "killed_by": {
+      "assertions": [
+       "a_red1_dark_when_clean",
+       "a_red1_blinks_on_strikes"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.191.CSK.2",
+   "id": "fault_LED.199.CSK.2",
    "operator": "CSK",
-   "line": 191,
+   "line": 199,
    "description": "if (latch_state || latch_assert) -> if (1'b1): always taken",
    "before": "else if (latch_state || latch_assert) Red_LED1 <= 1'b1;",
    "after": "else if (1'b1) Red_LED1 <= 1'b1;"
@@ -5728,13 +7832,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red1_solid_on_latch",
+     "killed_by": {
+      "assertions": [
+       "a_red1_solid_on_latch"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.191.CST.1",
+   "id": "fault_LED.199.CST.1",
    "operator": "CST",
-   "line": 191,
+   "line": 199,
    "description": "1'b1 -> 1'b0",
    "before": "else if (latch_state || latch_assert) Red_LED1 <= 1'b1;",
    "after": "else if (latch_state || latch_assert) Red_LED1 <= 1'b0;"
@@ -5752,13 +7868,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red1_solid_on_latch",
+     "killed_by": {
+      "assertions": [
+       "a_red1_solid_on_latch"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.191.CTD.1",
+   "id": "fault_LED.199.CTD.1",
    "operator": "CTD",
-   "line": 191,
+   "line": 199,
    "description": "drop the term 'latch_state'",
    "before": "else if (latch_state || latch_assert) Red_LED1 <= 1'b1;",
    "after": "else if (latch_assert) Red_LED1 <= 1'b1;"
@@ -5776,13 +7904,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red1_solid_on_latch",
+     "killed_by": {
+      "assertions": [
+       "a_red1_solid_on_latch"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.191.CTD.2",
+   "id": "fault_LED.199.CTD.2",
    "operator": "CTD",
-   "line": 191,
+   "line": 199,
    "description": "drop the term 'latch_assert'",
    "before": "else if (latch_state || latch_assert) Red_LED1 <= 1'b1;",
    "after": "else if (latch_state) Red_LED1 <= 1'b1;"
@@ -5802,13 +7942,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red1_dark_when_clean +2",
+     "killed_by": {
+      "assertions": [
+       "a_red1_dark_when_clean",
+       "a_red1_blinks_on_strikes",
+       "a_red1_solid_on_latch"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.191.CTN.1",
+   "id": "fault_LED.199.CTN.1",
    "operator": "CTN",
-   "line": 191,
+   "line": 199,
    "description": "negate the term 'latch_state'",
    "before": "else if (latch_state || latch_assert) Red_LED1 <= 1'b1;",
    "after": "else if (!(latch_state) || latch_assert) Red_LED1 <= 1'b1;"
@@ -5828,13 +7982,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red1_dark_when_clean +2",
+     "killed_by": {
+      "assertions": [
+       "a_red1_dark_when_clean",
+       "a_red1_blinks_on_strikes",
+       "a_red1_solid_on_latch"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.191.CTN.2",
+   "id": "fault_LED.199.CTN.2",
    "operator": "CTN",
-   "line": 191,
+   "line": 199,
    "description": "negate the term 'latch_assert'",
    "before": "else if (latch_state || latch_assert) Red_LED1 <= 1'b1;",
    "after": "else if (latch_state || !(latch_assert)) Red_LED1 <= 1'b1;"
@@ -5845,14 +8013,19 @@
      "run": 9,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 27,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.191.EDL.1",
+   "id": "fault_LED.199.EDL.1",
    "operator": "EDL",
-   "line": 191,
-   "description": "delete the else branch at line 191",
+   "line": 199,
+   "description": "delete the else branch at line 199",
    "before": "else if (latch_state || latch_assert) Red_LED1 <= 1'b1;",
    "after": ""
   },
@@ -5869,13 +8042,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red1_solid_on_latch",
+     "killed_by": {
+      "assertions": [
+       "a_red1_solid_on_latch"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.191.LCR.1",
+   "id": "fault_LED.199.LCR.1",
    "operator": "LCR",
-   "line": 191,
+   "line": 199,
    "description": "|| -> &&",
    "before": "else if (latch_state || latch_assert) Red_LED1 <= 1'b1;",
    "after": "else if (latch_state && latch_assert) Red_LED1 <= 1'b1;"
@@ -5893,13 +8078,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red1_solid_on_latch",
+     "killed_by": {
+      "assertions": [
+       "a_red1_solid_on_latch"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.191.SDL.1",
+   "id": "fault_LED.199.SDL.1",
    "operator": "SDL",
-   "line": 191,
+   "line": 199,
    "description": "delete 'Red_LED1 <= 1'b1;'",
    "before": "else if (latch_state || latch_assert) Red_LED1 <= 1'b1;",
    "after": "else if (latch_state || latch_assert) ;"
@@ -5918,13 +8115,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red1_dark_when_clean +2",
+     "killed_by": {
+      "assertions": [
+       "a_red1_dark_when_clean",
+       "a_red1_solid_on_latch",
+       "a_red1_blinks_on_strikes"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.191.SIB.1",
+   "id": "fault_LED.199.SIB.1",
    "operator": "SIB",
-   "line": 191,
+   "line": 199,
    "description": "latch_state -> otp_state",
    "before": "else if (latch_state || latch_assert) Red_LED1 <= 1'b1;",
    "after": "else if (otp_state || latch_assert) Red_LED1 <= 1'b1;"
@@ -5943,13 +8154,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red1_dark_when_clean +2",
+     "killed_by": {
+      "assertions": [
+       "a_red1_dark_when_clean",
+       "a_red1_solid_on_latch",
+       "a_red1_blinks_on_strikes"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.191.SIB.2",
+   "id": "fault_LED.199.SIB.2",
    "operator": "SIB",
-   "line": 191,
+   "line": 199,
    "description": "latch_state -> uvlo_state",
    "before": "else if (latch_state || latch_assert) Red_LED1 <= 1'b1;",
    "after": "else if (uvlo_state || latch_assert) Red_LED1 <= 1'b1;"
@@ -5967,13 +8192,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red1_solid_on_latch",
+     "killed_by": {
+      "assertions": [
+       "a_red1_solid_on_latch"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.191.SIB.3",
+   "id": "fault_LED.199.SIB.3",
    "operator": "SIB",
-   "line": 191,
+   "line": 199,
    "description": "latch_assert -> latch_state",
    "before": "else if (latch_state || latch_assert) Red_LED1 <= 1'b1;",
    "after": "else if (latch_state || latch_state) Red_LED1 <= 1'b1;"
@@ -5984,13 +8221,18 @@
      "run": 9,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 27,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.193.CSK.1",
+   "id": "fault_LED.201.CSK.1",
    "operator": "CSK",
-   "line": 193,
+   "line": 201,
    "description": "if (strike_level != '0) -> if (1'b0): never taken",
    "before": "else if (strike_level != '0)          Red_LED1 <= blink;",
    "after": "else if (1'b0)          Red_LED1 <= blink;"
@@ -6001,13 +8243,18 @@
      "run": 9,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 27,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.193.CSK.2",
+   "id": "fault_LED.201.CSK.2",
    "operator": "CSK",
-   "line": 193,
+   "line": 201,
    "description": "if (strike_level != '0) -> if (1'b1): always taken",
    "before": "else if (strike_level != '0)          Red_LED1 <= blink;",
    "after": "else if (1'b1)          Red_LED1 <= blink;"
@@ -6025,13 +8272,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red1_dark_when_clean +1",
+     "killed_by": {
+      "assertions": [
+       "a_red1_dark_when_clean",
+       "a_red1_blinks_on_strikes"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.193.CST.1",
+   "id": "fault_LED.201.CST.1",
    "operator": "CST",
-   "line": 193,
+   "line": 201,
    "description": "'0 -> '1",
    "before": "else if (strike_level != '0)          Red_LED1 <= blink;",
    "after": "else if (strike_level != '1)          Red_LED1 <= blink;"
@@ -6042,14 +8302,19 @@
      "run": 9,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 27,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.193.EDL.1",
+   "id": "fault_LED.201.EDL.1",
    "operator": "EDL",
-   "line": 193,
-   "description": "delete the else branch at line 193",
+   "line": 201,
+   "description": "delete the else branch at line 201",
    "before": "else if (strike_level != '0)          Red_LED1 <= blink;",
    "after": ""
   },
@@ -6067,13 +8332,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red1_dark_when_clean +1",
+     "killed_by": {
+      "assertions": [
+       "a_red1_dark_when_clean",
+       "a_red1_blinks_on_strikes"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.193.ROR.1",
+   "id": "fault_LED.201.ROR.1",
    "operator": "ROR",
-   "line": 193,
+   "line": 201,
    "description": "!= -> ==",
    "before": "else if (strike_level != '0)          Red_LED1 <= blink;",
    "after": "else if (strike_level == '0)          Red_LED1 <= blink;"
@@ -6091,13 +8369,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red1_blinks_on_strikes",
+     "killed_by": {
+      "assertions": [
+       "a_red1_blinks_on_strikes"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.193.SDL.1",
+   "id": "fault_LED.201.SDL.1",
    "operator": "SDL",
-   "line": 193,
+   "line": 201,
    "description": "delete 'Red_LED1 <= blink;'",
    "before": "else if (strike_level != '0)          Red_LED1 <= blink;",
    "after": "else if (strike_level != '0)          ;"
@@ -6115,13 +8405,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red1_blinks_on_strikes",
+     "killed_by": {
+      "assertions": [
+       "a_red1_blinks_on_strikes"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.193.STK.1",
+   "id": "fault_LED.201.STK.1",
    "operator": "STK",
-   "line": 193,
+   "line": 201,
    "description": "Red_LED1 stuck at all-zeros (was 'blink')",
    "before": "else if (strike_level != '0)          Red_LED1 <= blink;",
    "after": "else if (strike_level != '0)          Red_LED1 <= '0;"
@@ -6139,13 +8441,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red1_blinks_on_strikes",
+     "killed_by": {
+      "assertions": [
+       "a_red1_blinks_on_strikes"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.193.STK.2",
+   "id": "fault_LED.201.STK.2",
    "operator": "STK",
-   "line": 193,
+   "line": 201,
    "description": "Red_LED1 stuck at all-ones (was 'blink')",
    "before": "else if (strike_level != '0)          Red_LED1 <= blink;",
    "after": "else if (strike_level != '0)          Red_LED1 <= '1;"
@@ -6163,13 +8477,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red1_blinks_on_strikes",
+     "killed_by": {
+      "assertions": [
+       "a_red1_blinks_on_strikes"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.193.VNG.1",
+   "id": "fault_LED.201.VNG.1",
    "operator": "VNG",
-   "line": 193,
+   "line": 201,
    "description": "Red_LED1 inverted (was 'blink')",
    "before": "else if (strike_level != '0)          Red_LED1 <= blink;",
    "after": "else if (strike_level != '0)          Red_LED1 <= ~(blink);"
@@ -6187,13 +8513,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red1_dark_when_clean",
+     "killed_by": {
+      "assertions": [
+       "a_red1_dark_when_clean"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.195.CST.1",
+   "id": "fault_LED.203.CST.1",
    "operator": "CST",
-   "line": 195,
+   "line": 203,
    "description": "1'b0 -> 1'b1",
    "before": "else                                  Red_LED1 <= 1'b0;",
    "after": "else                                  Red_LED1 <= 1'b1;"
@@ -6206,6 +8544,18 @@
     },
     {
      "run": 25,
+     "status": "killed",
+     "detail": "assertion a_red1_dark_when_clean",
+     "killed_by": {
+      "assertions": [
+       "a_red1_dark_when_clean"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 27,
      "status": "killed",
      "detail": "assertion a_red1_dark_when_clean",
      "killed_by": {
@@ -6233,9 +8583,9 @@
      "reason": "Red_LED1 is never checked to go dark again: no test clears the strikes (or the latch) while Red_LED1 is lit and checks it falls on the next clock"
     }
    ],
-   "id": "fault_LED.195.SDL.1",
+   "id": "fault_LED.203.SDL.1",
    "operator": "SDL",
-   "line": 195,
+   "line": 203,
    "description": "delete 'Red_LED1 <= 1'b0;'",
    "before": "else                                  Red_LED1 <= 1'b0;",
    "after": "else                                  ;"
@@ -6253,13 +8603,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red2_follows_otp",
+     "killed_by": {
+      "assertions": [
+       "a_red2_follows_otp"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.200.EDG.1",
+   "id": "fault_LED.208.EDG.1",
    "operator": "EDG",
-   "line": 200,
+   "line": 208,
    "description": "posedge clk -> negedge clk",
    "before": "always_ff @ (posedge clk or negedge rst_n) begin",
    "after": "always_ff @ (negedge clk or negedge rst_n) begin"
@@ -6272,6 +8634,18 @@
     },
     {
      "run": 25,
+     "status": "killed",
+     "detail": "assertion a_all_leds_dark_in_reset",
+     "killed_by": {
+      "assertions": [
+       "a_all_leds_dark_in_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 27,
      "status": "killed",
      "detail": "assertion a_all_leds_dark_in_reset",
      "killed_by": {
@@ -6299,9 +8673,9 @@
      "reason": "reset values of the blink timebase and the red LEDs untested: reset only at time zero, where a two-state simulator holds 0; needs a reset applied mid-run with the LEDs lit"
     }
    ],
-   "id": "fault_LED.209.CSK.1",
+   "id": "fault_LED.217.CSK.1",
    "operator": "CSK",
-   "line": 209,
+   "line": 217,
    "description": "if (!rst_n) -> if (1'b0): never taken",
    "before": "if(!rst_n) Red_LED2 <= 1'b0;",
    "after": "if(1'b0) Red_LED2 <= 1'b0;"
@@ -6319,13 +8693,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red2_follows_otp",
+     "killed_by": {
+      "assertions": [
+       "a_red2_follows_otp"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.209.CSK.2",
+   "id": "fault_LED.217.CSK.2",
    "operator": "CSK",
-   "line": 209,
+   "line": 217,
    "description": "if (!rst_n) -> if (1'b1): always taken",
    "before": "if(!rst_n) Red_LED2 <= 1'b0;",
    "after": "if(1'b1) Red_LED2 <= 1'b0;"
@@ -6343,13 +8729,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_all_leds_dark_in_reset",
+     "killed_by": {
+      "assertions": [
+       "a_all_leds_dark_in_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.209.CST.1",
+   "id": "fault_LED.217.CST.1",
    "operator": "CST",
-   "line": 209,
+   "line": 217,
    "description": "1'b0 -> 1'b1",
    "before": "if(!rst_n) Red_LED2 <= 1'b0;",
    "after": "if(!rst_n) Red_LED2 <= 1'b1;"
@@ -6362,6 +8760,18 @@
     },
     {
      "run": 25,
+     "status": "killed",
+     "detail": "assertion a_all_leds_dark_in_reset",
+     "killed_by": {
+      "assertions": [
+       "a_all_leds_dark_in_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 27,
      "status": "killed",
      "detail": "assertion a_all_leds_dark_in_reset",
      "killed_by": {
@@ -6389,9 +8799,9 @@
      "reason": "reset values of the blink timebase and the red LEDs untested: reset only at time zero, where a two-state simulator holds 0; needs a reset applied mid-run with the LEDs lit"
     }
    ],
-   "id": "fault_LED.209.SDL.1",
+   "id": "fault_LED.217.SDL.1",
    "operator": "SDL",
-   "line": 209,
+   "line": 217,
    "description": "delete 'Red_LED2 <= 1'b0;'",
    "before": "if(!rst_n) Red_LED2 <= 1'b0;",
    "after": "if(!rst_n) ;"
@@ -6409,13 +8819,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red2_follows_otp +1",
+     "killed_by": {
+      "assertions": [
+       "a_red2_follows_otp",
+       "a_all_leds_dark_in_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.209.UOD.1",
+   "id": "fault_LED.217.UOD.1",
    "operator": "UOD",
-   "line": 209,
+   "line": 217,
    "description": "drop the '!' before rst_n",
    "before": "if(!rst_n) Red_LED2 <= 1'b0;",
    "after": "if(rst_n) Red_LED2 <= 1'b0;"
@@ -6433,13 +8856,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red2_follows_otp",
+     "killed_by": {
+      "assertions": [
+       "a_red2_follows_otp"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.210.SDL.1",
+   "id": "fault_LED.218.SDL.1",
    "operator": "SDL",
-   "line": 210,
+   "line": 218,
    "description": "delete 'Red_LED2 <= otp_state;'",
    "before": "else       Red_LED2 <= otp_state;",
    "after": "else       ;"
@@ -6457,13 +8892,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red2_follows_otp",
+     "killed_by": {
+      "assertions": [
+       "a_red2_follows_otp"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.210.SIB.1",
+   "id": "fault_LED.218.SIB.1",
    "operator": "SIB",
-   "line": 210,
+   "line": 218,
    "description": "otp_state -> latch_state",
    "before": "else       Red_LED2 <= otp_state;",
    "after": "else       Red_LED2 <= latch_state;"
@@ -6481,13 +8928,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red2_follows_otp",
+     "killed_by": {
+      "assertions": [
+       "a_red2_follows_otp"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.210.SIB.2",
+   "id": "fault_LED.218.SIB.2",
    "operator": "SIB",
-   "line": 210,
+   "line": 218,
    "description": "otp_state -> uvlo_state",
    "before": "else       Red_LED2 <= otp_state;",
    "after": "else       Red_LED2 <= uvlo_state;"
@@ -6505,13 +8964,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red2_follows_otp",
+     "killed_by": {
+      "assertions": [
+       "a_red2_follows_otp"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.210.STK.1",
+   "id": "fault_LED.218.STK.1",
    "operator": "STK",
-   "line": 210,
+   "line": 218,
    "description": "Red_LED2 stuck at all-zeros (was 'otp_state')",
    "before": "else       Red_LED2 <= otp_state;",
    "after": "else       Red_LED2 <= '0;"
@@ -6529,13 +9000,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red2_follows_otp",
+     "killed_by": {
+      "assertions": [
+       "a_red2_follows_otp"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.210.STK.2",
+   "id": "fault_LED.218.STK.2",
    "operator": "STK",
-   "line": 210,
+   "line": 218,
    "description": "Red_LED2 stuck at all-ones (was 'otp_state')",
    "before": "else       Red_LED2 <= otp_state;",
    "after": "else       Red_LED2 <= '1;"
@@ -6553,13 +9036,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red2_follows_otp",
+     "killed_by": {
+      "assertions": [
+       "a_red2_follows_otp"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.210.VNG.1",
+   "id": "fault_LED.218.VNG.1",
    "operator": "VNG",
-   "line": 210,
+   "line": 218,
    "description": "Red_LED2 inverted (was 'otp_state')",
    "before": "else       Red_LED2 <= otp_state;",
    "after": "else       Red_LED2 <= ~(otp_state);"
@@ -6577,13 +9072,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red3_follows_uvlo",
+     "killed_by": {
+      "assertions": [
+       "a_red3_follows_uvlo"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.215.EDG.1",
+   "id": "fault_LED.223.EDG.1",
    "operator": "EDG",
-   "line": 215,
+   "line": 223,
    "description": "posedge clk -> negedge clk",
    "before": "always_ff @ (posedge clk or negedge rst_n) begin",
    "after": "always_ff @ (negedge clk or negedge rst_n) begin"
@@ -6596,6 +9103,18 @@
     },
     {
      "run": 25,
+     "status": "killed",
+     "detail": "assertion a_all_leds_dark_in_reset",
+     "killed_by": {
+      "assertions": [
+       "a_all_leds_dark_in_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 27,
      "status": "killed",
      "detail": "assertion a_all_leds_dark_in_reset",
      "killed_by": {
@@ -6623,9 +9142,9 @@
      "reason": "reset values of the blink timebase and the red LEDs untested: reset only at time zero, where a two-state simulator holds 0; needs a reset applied mid-run with the LEDs lit"
     }
    ],
-   "id": "fault_LED.224.CSK.1",
+   "id": "fault_LED.232.CSK.1",
    "operator": "CSK",
-   "line": 224,
+   "line": 232,
    "description": "if (!rst_n) -> if (1'b0): never taken",
    "before": "if(!rst_n) Red_LED3 <= 1'b0;",
    "after": "if(1'b0) Red_LED3 <= 1'b0;"
@@ -6643,13 +9162,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red3_follows_uvlo",
+     "killed_by": {
+      "assertions": [
+       "a_red3_follows_uvlo"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.224.CSK.2",
+   "id": "fault_LED.232.CSK.2",
    "operator": "CSK",
-   "line": 224,
+   "line": 232,
    "description": "if (!rst_n) -> if (1'b1): always taken",
    "before": "if(!rst_n) Red_LED3 <= 1'b0;",
    "after": "if(1'b1) Red_LED3 <= 1'b0;"
@@ -6667,13 +9198,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_all_leds_dark_in_reset",
+     "killed_by": {
+      "assertions": [
+       "a_all_leds_dark_in_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.224.CST.1",
+   "id": "fault_LED.232.CST.1",
    "operator": "CST",
-   "line": 224,
+   "line": 232,
    "description": "1'b0 -> 1'b1",
    "before": "if(!rst_n) Red_LED3 <= 1'b0;",
    "after": "if(!rst_n) Red_LED3 <= 1'b1;"
@@ -6686,6 +9229,18 @@
     },
     {
      "run": 25,
+     "status": "killed",
+     "detail": "assertion a_all_leds_dark_in_reset",
+     "killed_by": {
+      "assertions": [
+       "a_all_leds_dark_in_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 27,
      "status": "killed",
      "detail": "assertion a_all_leds_dark_in_reset",
      "killed_by": {
@@ -6713,9 +9268,9 @@
      "reason": "reset values of the blink timebase and the red LEDs untested: reset only at time zero, where a two-state simulator holds 0; needs a reset applied mid-run with the LEDs lit"
     }
    ],
-   "id": "fault_LED.224.SDL.1",
+   "id": "fault_LED.232.SDL.1",
    "operator": "SDL",
-   "line": 224,
+   "line": 232,
    "description": "delete 'Red_LED3 <= 1'b0;'",
    "before": "if(!rst_n) Red_LED3 <= 1'b0;",
    "after": "if(!rst_n) ;"
@@ -6733,13 +9288,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red3_follows_uvlo +1",
+     "killed_by": {
+      "assertions": [
+       "a_red3_follows_uvlo",
+       "a_all_leds_dark_in_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.224.UOD.1",
+   "id": "fault_LED.232.UOD.1",
    "operator": "UOD",
-   "line": 224,
+   "line": 232,
    "description": "drop the '!' before rst_n",
    "before": "if(!rst_n) Red_LED3 <= 1'b0;",
    "after": "if(rst_n) Red_LED3 <= 1'b0;"
@@ -6757,13 +9325,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red3_follows_uvlo",
+     "killed_by": {
+      "assertions": [
+       "a_red3_follows_uvlo"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.225.SDL.1",
+   "id": "fault_LED.233.SDL.1",
    "operator": "SDL",
-   "line": 225,
+   "line": 233,
    "description": "delete 'Red_LED3 <= uvlo_state;'",
    "before": "else       Red_LED3 <= uvlo_state;",
    "after": "else       ;"
@@ -6781,13 +9361,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red3_follows_uvlo",
+     "killed_by": {
+      "assertions": [
+       "a_red3_follows_uvlo"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.225.SIB.1",
+   "id": "fault_LED.233.SIB.1",
    "operator": "SIB",
-   "line": 225,
+   "line": 233,
    "description": "uvlo_state -> latch_state",
    "before": "else       Red_LED3 <= uvlo_state;",
    "after": "else       Red_LED3 <= latch_state;"
@@ -6805,13 +9397,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red3_follows_uvlo",
+     "killed_by": {
+      "assertions": [
+       "a_red3_follows_uvlo"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.225.SIB.2",
+   "id": "fault_LED.233.SIB.2",
    "operator": "SIB",
-   "line": 225,
+   "line": 233,
    "description": "uvlo_state -> otp_state",
    "before": "else       Red_LED3 <= uvlo_state;",
    "after": "else       Red_LED3 <= otp_state;"
@@ -6829,13 +9433,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red3_follows_uvlo",
+     "killed_by": {
+      "assertions": [
+       "a_red3_follows_uvlo"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.225.STK.1",
+   "id": "fault_LED.233.STK.1",
    "operator": "STK",
-   "line": 225,
+   "line": 233,
    "description": "Red_LED3 stuck at all-zeros (was 'uvlo_state')",
    "before": "else       Red_LED3 <= uvlo_state;",
    "after": "else       Red_LED3 <= '0;"
@@ -6853,13 +9469,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red3_follows_uvlo",
+     "killed_by": {
+      "assertions": [
+       "a_red3_follows_uvlo"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.225.STK.2",
+   "id": "fault_LED.233.STK.2",
    "operator": "STK",
-   "line": 225,
+   "line": 233,
    "description": "Red_LED3 stuck at all-ones (was 'uvlo_state')",
    "before": "else       Red_LED3 <= uvlo_state;",
    "after": "else       Red_LED3 <= '1;"
@@ -6877,13 +9505,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red3_follows_uvlo",
+     "killed_by": {
+      "assertions": [
+       "a_red3_follows_uvlo"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_LED.225.VNG.1",
+   "id": "fault_LED.233.VNG.1",
    "operator": "VNG",
-   "line": 225,
+   "line": 233,
    "description": "Red_LED3 inverted (was 'uvlo_state')",
    "before": "else       Red_LED3 <= uvlo_state;",
    "after": "else       Red_LED3 <= ~(uvlo_state);"

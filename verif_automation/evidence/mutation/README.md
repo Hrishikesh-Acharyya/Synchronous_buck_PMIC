@@ -4,7 +4,7 @@ One record per module, added to by every step run on it and never cut: the AI wr
 
 | Module | Mutants | AI-written | Killed | Lint | Covers | Timeout | Survived | Not run | Score | Survivors not decided | Score, explained survivors out | Steps: AI wrote / mutation / AI judged | Last step |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
-| [`fault_LED`](fault_LED.md) | 224 | 86 | 205 | 18 | 0 | 0 | 1 | 0 | 99.6% | 0 | 100.0% | 7 / 3 / 1 | 2026-12-03 2813742 |
+| [`fault_LED`](fault_LED.md) | 224 | 86 | 205 | 18 | 0 | 0 | 1 | 0 | 99.6% | 0 | 100.0% | 7 / 4 / 1 | 2026-12-21 5a64cb6 |
 | [`fault_arbiter`](fault_arbiter.md) | 321 | 128 | 257 | 31 | 0 | 0 | 33 | 0 | 89.7% | 0 | 100.0% | 10 / 3 / 1 | 2026-12-03 dd43808 |
 | [`fault_cause`](fault_cause.md) | 246 | 110 | 217 | 22 | 0 | 0 | 7 | 0 | 97.2% | 0 | 100.0% | 13 / 2 / 1 | 2026-12-03 2222a32 |
 | [`hiccup_timer`](hiccup_timer.md) | 55 | 12 | 39 | 11 | 0 | 0 | 5 | 0 | 90.9% | 0 | 100.0% | 6 / 3 / 1 | 2026-12-21 4a7780a |
