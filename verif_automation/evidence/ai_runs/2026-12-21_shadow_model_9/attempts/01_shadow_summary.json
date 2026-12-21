@@ -1,0 +1,36 @@
+{
+ "unit": "input_sync",
+ "seeds_asked": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "cycles_asked": 4000,
+ "seeds_run": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "cycles_run": {
+  "1": 4000,
+  "2": 4000,
+  "3": 4000,
+  "4": 4000
+ },
+ "reset_cycles": {
+  "1": 2,
+  "2": 2,
+  "3": 3,
+  "4": 4
+ },
+ "compares": 16011,
+ "dont_care": 0,
+ "errors": [],
+ "parameters": {
+  "RESET_VALUE": 1
+ },
+ "classes": {},
+ "secs": 2.6
+}
