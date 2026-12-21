@@ -1,0 +1,93 @@
+{
+ "candidates": [
+  {
+   "id": "M1",
+   "verdict": "coincidence",
+   "reason": "96 is the largest max_on_counts the testbench drives (the shadow's ceilings stop at 30); the count is bounded by the ceiling of its own pulse, held there by group 8, and a legal ceiling up to 127 (ON_TIME_W 7) takes it past 96.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M2",
+   "verdict": "already_checked",
+   "reason": "pulse_allowed has no port; the rule says a low clock re-arms the envelope, whose only effect is that a pwm_sync high on the next clock reaches pwm_out on the edge after it. The trace-mined group 9 states exactly that over the ports ($past(!pwm_sync || count below the ceiling) with pwm_sync high gives pwm_out next), and the reset re-arm is gap group 1.",
+   "existing": [
+    "a_pwm_out_follows_envelope",
+    "a_gc1_reset_rearms_pulse"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M3",
+   "verdict": "already_checked",
+   "reason": "pulse_allowed is low only on the clock after a high pwm_sync with the count at or past the ceiling, so the rule is: that condition gives pwm_out low two edges later, which is group 6 (a_long_pulses_truncated) word for word over the ports.",
+   "existing": [
+    "a_long_pulses_truncated"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M4",
+   "verdict": "already_checked",
+   "reason": "!pwm_out with pulse_allowed low stays low on the next edge: pwm_out is the register of pwm_sync and pulse_allowed, and pulse_allowed low means the ceiling condition held the clock before, so group 6 gives pwm_out low on that edge; with pwm_sync low, group 1 does.",
+   "existing": [
+    "a_long_pulses_truncated",
+    "a_mask_doesnt_produce_pwm"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M5",
+   "verdict": "already_checked",
+   "reason": "pulse_allowed with pwm_sync low stays high on the next clock - a low clock re-arms the envelope - whose port-visible effect is group 9: a pwm_sync high after a low clock reaches pwm_out on the next edge.",
+   "existing": [
+    "a_pwm_out_follows_envelope"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M6",
+   "verdict": "intended",
+   "reason": "The header: 'run_counter is held at zero for the whole low phase and counts up through the high phase' and saturates at max_on_counts, so a pulse at its ceiling keeps the count until the low phase. pulse_allowed on the clock after is high exactly when pwm_sync was low or the count was below the ceiling, so the rule restated over the ports is: the count changes only on the clock after a low pwm_sync (the clear) or a high one below the ceiling (the +1). Group 8 lets the count clear to zero from the ceiling (its 'or 0' is for the low phase), and group 7 lets any clear through, so a count that restarted from zero while pwm_sync stayed high at the ceiling passes both; it shows on pwm_out only if pwm_sync stays high another clock (group 5). Restated: pulse_allowed as $past(!pwm_sync || (dut_run_counter < max_on_counts)), its RTL expression. Like every two-edge group of this checker it is guarded by $past(rst_n) alone, as the checker has no out-of-reset helper; a reset pulse no edge samples would clear the count and fire it, as it would groups 5 and 9 (the traces hold none).",
+   "existing": [],
+   "name": "run_counter_moves_only_below_ceiling",
+   "property": "$past(rst_n) && $changed(dut_run_counter) |-> $past(!pwm_sync || (dut_run_counter < max_on_counts))",
+   "cover": "$past(rst_n) && $changed(dut_run_counter) && $past(pwm_sync) && (dut_run_counter == max_on_counts)",
+   "message": "run_counter changed on the clock after pwm_sync was high with the count at or past the ceiling",
+   "purpose": "The on-time count moves only in two ways: it clears in the low phase, and it adds one on a high clock below the ceiling. Once a pulse has reached the ceiling - or a ceiling lowered mid-pulse has dropped below the count - the count holds until pwm_sync goes low; it neither restarts from zero nor moves while pwm_sync stays high, so the envelope cannot re-open within the pulse. Group 8 accepts a clear from the ceiling, which is right for the low phase but not while the pulse continues. The cover is the step that reaches the ceiling."
+  },
+  {
+   "id": "M7",
+   "verdict": "coincidence",
+   "reason": "96 is the testbench's largest ceiling; the count saturates at the ceiling of its pulse whatever it is (group 8 states that over max_on_counts), and with a ceiling above 96 the count steps past 96.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  }
+ ],
+ "anomalies": [],
+ "note": "7 candidates, no anomaly. One property kept for the gate: M6, the count moves only on a low clock or a high one below the ceiling, restated over dut_run_counter and the ports; it closes the clear-from-the-ceiling-while-high case that groups 7 and 8 both allow. The rest restate the envelope register pulse_allowed, whose effects groups 1, 6 and 9 already check over the ports. Checker note, not from a candidate: this checker has no out-of-reset helper, so every two-edge group (1, 2, 4, 5, 7, 8, 9 and the new one) is guarded by $past(rst_n) alone; a reset pulse that starts and ends between two edges would clear pwm_out and run_counter asynchronously and fire groups 5 and 9 on correct hardware. The traces hold no such pulse. Test weakness: the shadow ceilings stop at 30 and the testbench reaches 96 once; no trace ran a ceiling near the counter's range (127)."
+}

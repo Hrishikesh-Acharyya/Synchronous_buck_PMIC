@@ -1,0 +1,53 @@
+{
+  "unit": "pwm_mask",
+  "kind": "module",
+  "file": "rtl-systemverilog/protect/pwm_mask.sv",
+  "description": "Per-cycle on-time limiter. Counts clk ticks for the\nduration of each incoming PWM pulse and truncates that\npulse once the count reaches max_on_counts, re-arming on\nthe low phase of the next switching cycle. The block can\nonly shorten a pulse, never extend one, so the analog\nmodulator keeps control whenever it commands less than\nthe ceiling.\nEnforced on-time is max_on_counts + 1 clk. pulse_allowed\nis decided from the pre-edge run_counter, so it clears\none clock after the ceiling is reached. Fixed offset,\nmeasured, not an error \u2014 account for it when setting\nMIN_ON_COUNTS / MAX_ON_COUNTS in soft_start.",
+  "global_variables": "None",
+  "parameters": [
+    {
+      "name": "ON_TIME_W",
+      "kind": "parameter",
+      "type": "int",
+      "default": "pmic_types_pkg::ON_TIME_W",
+      "description": "ON_TIME_W: width of the on-time ceiling bus, must match soft_start"
+    }
+  ],
+  "ports": [
+    {
+      "name": "clk",
+      "direction": "input",
+      "type": "wire logic",
+      "description": ""
+    },
+    {
+      "name": "rst_n",
+      "direction": "input",
+      "type": "wire logic",
+      "description": ""
+    },
+    {
+      "name": "pwm_sync",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "synchronised raw PWM from the analog modulator"
+    },
+    {
+      "name": "max_on_counts",
+      "direction": "input",
+      "type": "wire logic [ON_TIME_W-1:0]",
+      "description": "on-time ceiling count from soft_start"
+    },
+    {
+      "name": "pwm_out",
+      "direction": "output",
+      "type": "logic",
+      "description": "truncated PWM to the gate driver"
+    }
+  ],
+  "gaps": [],
+  "extracted": {
+    "date": "2026-12-21",
+    "commit": "d5a3141"
+  }
+}

@@ -1,0 +1,113 @@
+{
+ "problems": [],
+ "kept": [
+  "M6"
+ ],
+ "refused": {},
+ "mutants": [
+  {
+   "id": "pwm_mask.94.AIM.6",
+   "key": "AIM.6",
+   "status": "survived",
+   "detail": "",
+   "secs": 0.5,
+   "by_mined": [],
+   "killers": [],
+   "decision": "accepted"
+  },
+  {
+   "id": "pwm_mask.84.AIM.8",
+   "key": "AIM.8",
+   "status": "killed",
+   "detail": "assertion a_run_counter_steps +2",
+   "secs": 0.5,
+   "by_mined": [
+    "a_run_counter_moves_only_below_ceiling"
+   ],
+   "killers": [
+    "a_run_counter_holds_at_ceiling",
+    "a_run_counter_moves_only_below_ceiling",
+    "a_run_counter_steps"
+   ],
+   "decision": "accepted"
+  },
+  {
+   "id": "pwm_mask.76.AIM.9",
+   "key": "AIM.9",
+   "status": "survived",
+   "detail": "",
+   "secs": 0.6,
+   "by_mined": [],
+   "killers": [],
+   "decision": "accepted"
+  },
+  {
+   "id": "pwm_mask.79.SDL.1",
+   "key": "1dff5ae146#2",
+   "status": "survived",
+   "detail": "",
+   "secs": 0.6,
+   "by_mined": [],
+   "killers": [],
+   "decision": "accepted"
+  },
+  {
+   "id": "pwm_mask.84.SDL.1",
+   "key": "8c54a6c73d#1",
+   "status": "survived",
+   "detail": "",
+   "secs": 0.6,
+   "by_mined": [],
+   "killers": [],
+   "decision": "equivalent"
+  },
+  {
+   "id": "pwm_mask.84.STK.2",
+   "key": "77d5e95848#1",
+   "status": "killed",
+   "detail": "assertion a_run_counter_steps +2",
+   "secs": 0.5,
+   "by_mined": [
+    "a_run_counter_moves_only_below_ceiling"
+   ],
+   "killers": [
+    "a_run_counter_holds_at_ceiling",
+    "a_run_counter_moves_only_below_ceiling",
+    "a_run_counter_steps"
+   ],
+   "decision": "accepted"
+  }
+ ],
+ "facts": {
+  "kept": [
+   "M6"
+  ],
+  "refused": {},
+  "warnings": [
+   "new cover c_run_counter_moves_only_below_ceiling is thin: 9 hits (under 10)"
+  ],
+  "lint": " task and function has a Purpose block, inside it\n  S1   error         0  multi-line if / else use begin / end\n  S2   error         0  blank line after every block opener, and after a block's Purpose block\n  S3   error         0  blank line before every block closer\n  S4   warning       0  module body at the indentation of module / endmodule\n  S5   error         0  multi-line always / initial / loop bodies use begin / end\n  S6   error         0  every line inside a block sits deeper than its opening line\n  K1   error         0  parameters and localparams in ALL CAPS\n  N1   error         0  a_ / c_ / p_ naming in checkers\n  N2   error         0  every property used; a_X asserts p_X\n  N3   error         0  every PAC group with an assertion has a cover, or says why not\n  N4   error         0  assertions report through note_failure() with a label-first message\n  N5   error         0  no $error / $fatal in checkers, no $fatal in testbenches\n  P1   error         0  a property about reset has no disable iff\n  P2   error         0  no === / !== in checkers\n  P3   error         0  no $rose / $fell on multi-bit signals\n  P4   error         0  a property reaching back one edge is guarded by $past(rst_n) or an out-of-reset helper\n  B2   error         0  checkers reach DUT internals through dut_ ports, not hierarchical names\n  T1   error         0  testbench stimulus after a clock edge is offset by #(DRIVE_OFFSET_NS)\n  B1   error         0  every checker bound, every bind's checker exists",
+  "verdict": "PASS",
+  "cover_hits": {
+   "c_run_counter_moves_only_below_ceiling": 9
+  },
+  "asserts_before": 15,
+  "asserts_after": 16,
+  "covers_before": 17,
+  "covers_after": 18,
+  "covers_total_before": 17,
+  "covers_total_after": 18,
+  "kept_labels": {
+   "M6": "a_run_counter_moves_only_below_ceiling"
+  },
+  "spend": [
+   {
+    "attempt": 1,
+    "turns": null,
+    "cost_usd": 0,
+    "tokens_in": 0,
+    "tokens_out": 0
+   }
+  ]
+ }
+}
