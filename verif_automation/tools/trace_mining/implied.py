@@ -1635,6 +1635,175 @@ def check_builds(builds, sva, has_reset):
     return True, labels
 
 
+# ------------------------------------------------- a property on sampled traces
+
+class Sampled():
+
+    """
+    Purpose: Since: a drafted property evaluated on sampled values, not
+             proved: at each clock of a trace, whether its attempt fired
+             (the antecedent held, every clock it reads counted) and whether
+             it held - for the differential, which tests a rule mined over
+             one kind of trace directly on the other kind's. get(name, i)
+             gives a signal's value at clock i (None when not counted);
+             widths and consts as in a Model.
+    """
+
+    def __init__(self, widths, consts, get):
+
+        """Purpose: Hold the trace view."""
+        self.m = Model(consts, widths, {}, {}, {}, None)
+        self.get = get
+
+    def val(self, e, i, w=None, signed=None):
+
+        """Purpose: The value of expression e at clock i as an int of the context width (None when unknown)."""
+        m = self.m
+        sw, ss = m.selfw(e)
+        if w is None:
+            w, signed = sw, ss
+        mask = (1 << w) - 1
+
+        def fit(v, vw, vs):
+
+            """Purpose: A value of width vw (signed vs) in the context width."""
+            if v is None:
+                return None
+            v &= (1 << vw) - 1
+            if vs and signed and vw and (v >> (vw - 1)) & 1:
+                v -= 1 << vw
+            return v & mask
+
+        k = e[0]
+        if k == "num":
+            return mask if e[2] == -1 and e[1] else (0 if e[2] == -1 else fit(e[1], sw, ss))
+        if k == "id":
+            if e[1] in m.widths:
+                return fit(self.get(e[1], i), sw, ss) if i >= 0 else None
+            return fit(m.consts[e[1]], 32, True)
+        if k == "un":
+            if e[1] in ("!", "&", "|", "^", "~&", "~|"):
+                v = self.val(e[2], i)
+                if v is None:
+                    return None
+                vw = m.selfw(e[2])[0]
+                r = {"!": int(v == 0), "&": int(v == (1 << vw) - 1), "|": int(v != 0), "^": bin(v).count("1") & 1,
+                     "~&": int(v != (1 << vw) - 1), "~|": int(v == 0)}[e[1]]
+                return fit(r, 1, False)
+            v = self.val(e[2], i, w, signed)
+            if v is None:
+                return None
+            return {"~": ~v & mask, "-": -v & mask, "+": v}[e[1]]
+        if k == "bin":
+            op = e[1]
+            if op in ("&&", "||", "->"):
+                a, b = self.val(e[2], i), self.val(e[3], i)
+                if a is None or b is None:
+                    return None
+                r = (a and b) if op == "&&" else (a or b) if op == "||" else ((not a) or b)
+                return fit(int(bool(r)), 1, False)
+            if op in ("==", "!=", "===", "!==", "<", "<=", ">", ">="):
+                (wa, sa), (wb, sb) = m.selfw(e[2]), m.selfw(e[3])
+                cw, cs = max(wa, wb), sa and sb
+                a, b = self.val(e[2], i, cw, cs), self.val(e[3], i, cw, cs)
+                if a is None or b is None:
+                    return None
+                if cs:
+                    a = a - (1 << cw) if (a >> (cw - 1)) & 1 else a
+                    b = b - (1 << cw) if (b >> (cw - 1)) & 1 else b
+                r = {"==": a == b, "===": a == b, "!=": a != b, "!==": a != b, "<": a < b, "<=": a <= b,
+                     ">": a > b, ">=": a >= b}[op]
+                return fit(int(r), 1, False)
+            if op in ("<<", ">>"):
+                a = self.val(e[2], i, w, signed)
+                n = m.const(e[3])
+                return None if a is None else ((a << n) & mask if op == "<<" else a >> n)
+            a, b = self.val(e[2], i, w, signed), self.val(e[3], i, w, signed)
+            if a is None or b is None:
+                return None
+            if op in ("+", "-", "*", "&", "|", "^"):
+                return {"+": a + b, "-": a - b, "*": a * b, "&": a & b, "|": a | b, "^": a ^ b}[op] & mask
+            if op in ("~^", "^~"):
+                return ~(a ^ b) & mask
+            raise Unsupported(op)
+        if k == "?":
+            c = self.val(e[1], i)
+            if c is None:
+                return None
+            return self.val(e[2] if c else e[3], i, w, signed)
+        if k == "call":
+            f, args = e[1], e[2]
+            if f == "$past":
+                n = m.const(args[1]) if len(args) > 1 else 1
+                return self.val(args[0], i - n, w, signed) if i - n >= 0 else None
+            if f in ("$rose", "$fell", "$stable", "$changed"):
+                if i < 1:
+                    return None
+                a, b = self.val(args[0], i), self.val(args[0], i - 1)
+                if a is None or b is None:
+                    return None
+                r = {"$rose": (a & 1) and not (b & 1), "$fell": (b & 1) and not (a & 1), "$stable": a == b,
+                     "$changed": a != b}[f]
+                return fit(int(bool(r)), 1, False)
+            if f in ("$onehot", "$onehot0", "$countones"):
+                v = self.val(args[0], i)
+                if v is None:
+                    return None
+                n = bin(v).count("1")
+                if f == "$countones":
+                    return fit(n, 32, True)
+                return fit(int(n == 1 or (f == "$onehot0" and n == 0)), 1, False)
+            raise Unsupported(f)
+        if k == "cat":
+            v = 0
+            for p in e[1]:
+                pv = self.val(p, i)
+                if pv is None:
+                    return None
+                v = (v << m.selfw(p)[0]) | pv
+            return fit(v, sw, False)
+        if k == "sel":
+            v = self.val(e[1], i)
+            if v is None:
+                return None
+            hi, lo = m.const(e[2]), m.const(e[3])
+            return fit((v >> lo) & ((1 << (hi - lo + 1)) - 1), hi - lo + 1, False)
+        if k == "cast":
+            cw, cs = m.selfw(e)
+            v = self.val(e[2], i, cw if e[1] not in ("signed", "unsigned") else None, cs)
+            return fit(v, cw, cs)
+        if k == "inside":
+            ws = [m.selfw(e[1])] + [m.selfw(x) for x in e[2]]
+            cw, cs = max(x[0] for x in ws), all(x[1] for x in ws)
+            a = self.val(e[1], i, cw, cs)
+            if a is None:
+                return None
+            vals = [self.val(x, i, cw, cs) for x in e[2]]
+            return fit(int(a in vals), 1, False)
+        raise Unsupported(k)
+
+    def attempt(self, p, i):
+
+        """
+        Purpose: A property's attempt whose last clock is i: (fired, held) -
+                 fired when every antecedent along it held, held when its
+                 consequent did too; (False, True) when a value it reads is
+                 not counted or an antecedent failed.
+        """
+        span = depth_of(p)
+        d, q = i - span, p
+        while q[0] == "imp":
+            a = self.val(q[1], d)
+            if not a:
+                return False, True
+            d += 1 if q[2] == "|=>" else 0
+            q = q[3]
+        c = self.val(q, d)
+        if c is None:
+            return False, True
+        return True, bool(c)
+
+
 # ------------------------------------------------------------------ self-check
 
 # SELF_CHECK: (assertions {label: body}, candidate, implied?) - the prover must give each the answer shown; the

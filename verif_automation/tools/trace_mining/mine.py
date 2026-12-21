@@ -3527,14 +3527,81 @@ def differential(m):
         rows = [dict(r, template=k[0]) for k, r in subs[kind].items() if k not in full and k not in subs[other]
                 and not (pk["testbench"] != pk["shadow"] and numeric.search(k[1]))]
         rows.sort(key=lambda r: (-r["support"], r["template"], r["rule"]))
-        out[f"holds_only_on_{kind}"] = rows[:30]
+        # since also: each row is tested directly on the other kind's traces - broken there (where first),
+        # never exercised there (its antecedent never held: a case the other kind never reaches), or held
+        # there too, when the two minings only pruned it differently: such a row is no differential and is
+        # left out; at most 30 are kept per direction
+        kept = []
+        for r in rows:
+            if len(kept) >= 30:
+                break
+            r["on_" + other] = test_on(m, other, r.get("body"))
+            r.pop("body", None)
+            res = r["on_" + other]
+            if res.get("fired") and not res.get("broken"):
+                m.drop("a differential rule that holds on the other kind when tested directly")
+                continue
+            kept.append(r)
+        out[f"holds_only_on_{kind}"] = kept
     return out
 
 
 def collect_rules(m, found, tmpl):
 
-    """Purpose: A template's raw rules as {rule, support, signals}: their text only, for comparing minings."""
-    return [{"rule": draft(m, c, tmpl, {}, {})[0], "support": c["support"], "signals": c["signals"]} for c in found]
+    """
+    Purpose: A template's raw rules as {rule, support, signals}: their text only, for comparing minings.
+             Since also: and body, the drafted property in the module's own names (None when there is none).
+    """
+    out = []
+    for c in found:
+        d = draft(m, c, tmpl, {}, {})
+        out.append({"rule": d[0], "support": c["support"], "signals": c["signals"], "body": d[1] or None})
+    return out
+
+
+def test_on(m, kind, body):
+
+    """
+    Purpose: Since: a drafted property (the module's own names) evaluated
+             directly on every trace of one kind, clock by clock, under the
+             reset as an assertion's disable iff (a clock it reads that is
+             not counted gives no attempt). Returns {"fired": attempts,
+             "broken": 0} when it held on all of them, {"fired": attempts
+             so far, "broken": 1, "at": {trace, clock}} at the first break
+             (the scan stops there), or {"untested": why}.
+    """
+    if not body:
+        return {"untested": "no drafted property"}
+    try:
+        p = IM.parse(body)
+    except IM.Unsupported as ex:
+        return {"untested": str(ex)}
+    rst = m.reset["port"] if m.reset else None
+    fired = 0
+    for t in m.traces:
+        if t.kind != kind:
+            continue
+
+        def get(name, i, t=t):
+
+            """Purpose: A signal's value at clock i of trace t, None where the clock is not counted."""
+            if name == rst:
+                return (0 if t.in_reset[i] else 1) if m.reset["active"] == 0 else (1 if t.in_reset[i] else 0)
+            return t.values[name][i] if t.valid[i] else None
+
+        widths = dict(t.widths)
+        if rst:
+            widths[rst] = 1
+        S = IM.Sampled(widths, dict(t.params), get)
+        try:
+            for i in positions(t.V):
+                f, ok = S.attempt(p, i)
+                fired += f
+                if f and not ok:
+                    return {"fired": fired, "broken": 1, "at": {"trace": t.name, "clock": i}}
+        except (IM.Unsupported, KeyError) as ex:
+            return {"untested": str(ex) or "unknown name"}
+    return {"fired": fired, "broken": 0}
 
 
 def mine(module, cfg):
@@ -3761,11 +3828,25 @@ def report(res, date):
         lines += ["", "## Differential: testbench against shadow traces", "", "Since: one- and two-signal rules that "
                   "hold on every trace of one kind but are (most likely) broken by the other kind - a testbench rule "
                   "the shadow stimulus breaks is behaviour the testbench never reaches, and the other way round. "
-                  "Leads for test-weakness notes, not candidates; nothing here is judged."]
+                  "Leads for test-weakness notes, not candidates; nothing here is judged.",
+                  "Since also: each rule was tested directly on the other kind's traces - \"broken at\" the first "
+                  "clock there that breaks it, or \"never exercised\" when its antecedent never held there (a "
+                  "case that kind of trace never reaches); a rule that held there too is left out."]
+
+        def other_text(e):
+
+            """Purpose: Since also: what the direct test on the other kind's traces found, as a parenthesis."""
+            res = next((v for kk, v in e.items() if kk.startswith("on_")), None) or {}
+            if res.get("broken"):
+                return f"; broken at {res['at']['trace']} clock {res['at']['clock']}"
+            if "fired" in res and not res["fired"]:
+                return "; never exercised"
+            return f"; not tested: {res['untested']}" if res.get("untested") else ""
+
         for k, rows in r["differential"].items():
             if rows:
                 lines += ["", f"- holds only on the {k.split('_')[-1]} traces: " + "; ".join(
-                    f"{e['template']} `{e['rule']}` ({e['support']})" for e in rows)]
+                    f"{e['template']} `{e['rule']}` ({e['support']}{other_text(e)})" for e in rows)]
     lines += ["", "## Anomalies", ""]
     if not r["anomalies"]:
         lines += ["No near-rule: no rule with enough support was broken on only a few clocks."]
