@@ -1,0 +1,37 @@
+{
+ "unit": "pgood_gen",
+ "seeds_asked": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "cycles_asked": 2000,
+ "seeds_run": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "cycles_run": {
+  "1": 2000,
+  "2": 2000,
+  "3": 2000,
+  "4": 2000
+ },
+ "reset_cycles": {
+  "1": 5,
+  "2": 3,
+  "3": 2,
+  "4": 3
+ },
+ "compares": 7931,
+ "dont_care": 82,
+ "errors": [],
+ "parameters": {
+  "PGOOD_DELAY_CYCLES": 4,
+  "PGOOD_DELAY_W": 3
+ },
+ "classes": {},
+ "secs": 1.8
+}

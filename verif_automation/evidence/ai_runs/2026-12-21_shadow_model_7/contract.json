@@ -1,0 +1,66 @@
+{
+  "unit": "pgood_gen",
+  "kind": "module",
+  "file": "rtl-systemverilog/status/pgood_gen.sv",
+  "description": "Power-good indicator. Asserts PGOOD once the output\ncomparator has reported a good rail continuously for a\nqualifying period while the supervisor is regulating,\nand drops it immediately when either condition fails.\nPGOOD drives the changeover that moves the secondary\nanalog circuitry off the input LDO and onto the\nconverter's own output, so assertion is deliberately\nslow and deassertion deliberately immediate: a load must\nbe handed back to the LDO before the rail collapses,\nnot after.",
+  "global_variables": "None",
+  "parameters": [
+    {
+      "name": "PGOOD_DELAY_CYCLES",
+      "kind": "parameter",
+      "type": "int",
+      "default": "pmic_types_pkg::PGOOD_DELAY_CYCLES",
+      "description": "PGOOD_DELAY_CYCLES: switching cycles the rail must be continuously good\nbefore PGOOD asserts. Overridden far below the\ndefault in simulation.\nPGOOD rises on the PGOOD_DELAY_CYCLES-th pwm_sync\nfalling edge of an unbroken run with pgood_comp and\nrun_active high, so the partial cycle in which the run\nbegan counts as the first (intended; up to one cycle short)."
+    },
+    {
+      "name": "PGOOD_DELAY_W",
+      "kind": "parameter",
+      "type": "int",
+      "default": "$clog2(PGOOD_DELAY_CYCLES + 1)",
+      "description": "PGOOD_DELAY_W: width of the qualifying counter, derived so a call-site\noverride cannot truncate it"
+    }
+  ],
+  "ports": [
+    {
+      "name": "clk",
+      "direction": "input",
+      "type": "wire logic",
+      "description": ""
+    },
+    {
+      "name": "rst_n",
+      "direction": "input",
+      "type": "wire logic",
+      "description": ""
+    },
+    {
+      "name": "pwm_sync",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "synchronised raw PWM, for the cycle boundary"
+    },
+    {
+      "name": "pgood_comp",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "synchronised output comparator, high when the rail is above threshold"
+    },
+    {
+      "name": "run_active",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "high only while the supervisor is in S_RUN"
+    },
+    {
+      "name": "PGOOD",
+      "direction": "output",
+      "type": "logic",
+      "description": "power good, to the supply changeover and telemetry"
+    }
+  ],
+  "gaps": [],
+  "extracted": {
+    "date": "2026-12-21",
+    "commit": "b86e6a6"
+  }
+}

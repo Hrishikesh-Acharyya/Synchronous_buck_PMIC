@@ -1,0 +1,20 @@
+{
+ "problems": [],
+ "facts": {
+  "seeds": 4,
+  "cycles": 2000,
+  "first_seed": 1,
+  "unexplained": [],
+  "warnings": [],
+  "harness_ok": true,
+  "harness_secs": 7.7,
+  "compares": 7931,
+  "dont_care": 82,
+  "parameters": {
+   "PGOOD_DELAY_CYCLES": 4,
+   "PGOOD_DELAY_W": 3
+  },
+  "classes": {},
+  "harness_dir": "harness/01"
+ }
+}
