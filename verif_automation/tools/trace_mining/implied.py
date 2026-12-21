@@ -1572,6 +1572,12 @@ def cval(e, consts):
         return ops[e[1]]()
     if k == "?":
         return cval(e[2], consts) if cval(e[1], consts) else cval(e[3], consts)
+    # since: a part-select of a constant (MIN_ON_COUNTS[ON_TIME_W-1:0], soft_start's checker)
+    if k == "sel":
+        v, hi, lo = cval(e[1], consts), cval(e[2], consts), cval(e[3], consts)
+        if lo < 0 or hi < lo:
+            _bad("select")
+        return (v >> lo) & ((1 << (hi - lo + 1)) - 1)
     if k == "call" and e[1] == "$clog2":
         v = cval(e[2][0], consts)
         return max(0, (v - 1).bit_length())
@@ -2255,6 +2261,8 @@ def self_check():
         if got != want:
             bad.append(f"implied since: {cand!r} against {asserts} (reset values {facts}) gave {got} ({why}), "
                        f"expected {want}")
+    if cval(parse("P[W-1:0]"), {"P": 12, "W": 3}) != 4:
+        bad.append("implied since: a part-select of a constant is not 12[2:0] = 4")
     for text, name, want in SELF_CHECK_CASE:
         got = read_blocks(text, None)[0].get(name)
         if got != want:
