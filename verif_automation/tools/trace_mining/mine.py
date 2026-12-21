@@ -3253,7 +3253,9 @@ def stimulus_pace(m, cands):
              (stimulus_pace, ids P1, ...), still in the output, not judged.
              A signal's drivers are the inputs (changing at least
              min_changes times) within max_delay clocks after a change of
-             which at least 95% of its own changes fall. A candidate is
+             which at least 95% of its own changes fall (since also: and
+             whose changes leave at least half the counted clocks outside
+             that window, so the match is not chance). A candidate is
              paced when the same rule holds on a driver itself:
                pulse_width   x high at least M (at most N) clocks: a driver
                              never holds a value fewer than M (more than N)
@@ -3280,6 +3282,12 @@ def stimulus_pace(m, cands):
             for k in range(dly + 1):
                 w |= c << k
             win[i][t.name] = w
+
+    # since also: an input whose changes leave few clocks outside its window (one that toggles faster than
+    # max_delay) would "drive" every signal by chance - only an input whose window covers at most half the
+    # counted clocks can be a driver
+    nv = sum(t.V.bit_count() for t in m.traces) or 1
+    ins = [i for i in ins if sum((win[i][t.name] & t.V).bit_count() for t in m.traces) * 2 <= nv]
 
     def drivers(x):
 
