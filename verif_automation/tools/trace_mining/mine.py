@@ -3194,6 +3194,135 @@ def likely_checked_against(m, cands, raw):
     return keep, moved
 
 
+def stimulus_pace(m, cands):
+
+    """
+    Purpose: Since: split the candidates into those to judge and those that
+             most likely say only how the stimulus is paced - listed apart
+             (stimulus_pace, ids P1, ...), still in the output, not judged.
+             A signal's drivers are the inputs (changing at least
+             min_changes times) within max_delay clocks after a change of
+             which at least 95% of its own changes fall. A candidate is
+             paced when the same rule holds on a driver itself:
+               pulse_width   x high at least M (at most N) clocks: a driver
+                             never holds a value fewer than M (more than N)
+                             clocks
+               min_gap       x low at least M clocks: the same
+               recurs        b at least once in every N clocks: a driver
+                             never holds a value more than N clocks
+               eventually    b's changes all follow a driver: how long the
+                             wait is depends on when the stimulus moves it
+               bounded_response, not_before   the same, when a is not an input
+               after_reset   L on the first N clocks after every release: no
+                             input moved in those clocks of any release
+             Each carries "pace", the reason, naming the driver.
+    """
+    cfg = m.cfg
+    dly = cfg["max_delay"]
+    ins = [s for s in m.inputs if s in m.chg and s != (m.reset or {}).get("port") and
+           sum(c.bit_count() for c in m.chg[s].values()) >= cfg["min_changes"]]
+    win = {}
+    for i in ins:
+        win[i] = {}
+        for t in m.traces:
+            c, w = m.chg[i][t.name], 0
+            for k in range(dly + 1):
+                w |= c << k
+            win[i][t.name] = w
+
+    def drivers(x):
+
+        """Purpose: The inputs whose changes at least 95% of x's changes follow within max_delay clocks."""
+        if x not in m.chg:
+            return []
+        tot = sum(m.chg[x][t.name].bit_count() for t in m.traces)
+        if tot < cfg["min_changes"]:
+            return []
+        return [i for i in ins if i != x and
+                sum((m.chg[x][t.name] & win[i][t.name]).bit_count() for t in m.traces) * 20 >= tot * 19]
+
+    def runs(s, val=None):
+
+        """Purpose: The lengths of the complete runs of s (of value val, or any) between two changes in one segment."""
+        out = []
+        for t in m.traces:
+            pos = positions(m.chg[s][t.name])
+            for a, b in zip(pos, pos[1:]):
+                if t.since[a + 1] is None or t.since[b] is None or t.since[b] - t.since[a + 1] != b - a - 1:
+                    continue
+                if val is None or t.values[s][a + 1] == val:
+                    out.append(b - a)
+        return out
+
+    def stat(i):
+
+        """Purpose: A driver's shortest and longest complete run, or None when it has none."""
+        r = runs(i)
+        return (min(r), max(r)) if r else None
+
+    def first_moves():
+
+        """Purpose: The fewest clocks after a reset release before any input moved, over every release seen."""
+        best = None
+        for t in m.traces:
+            for a, b in t.segments:
+                if a == 0 or not t.in_reset[a - 1]:
+                    continue
+                first = b - a + 1
+                for i in ins:
+                    c = m.chg[i][t.name] >> a
+                    if c:
+                        first = min(first, (c & -c).bit_length())
+                best = first if best is None else min(best, first)
+        return best
+
+    keep, paced = [], []
+    moves = None
+    for c in cands:
+        tm, sg, why = c["template"], c["signals"], None
+        if tm in ("pulse_width", "min_gap") and len(sg) == 1:
+            x = sg[0]
+            val = 1 if tm == "pulse_width" else 0
+            mine_runs = runs(x, val)
+            if mine_runs:
+                least, most = min(mine_runs), max(mine_runs)
+                for i in drivers(x):
+                    st = stat(i)
+                    if st is None:
+                        continue
+                    if "at least" in c["rule"] and st[0] >= least:
+                        why = f"{i} itself never holds a value fewer than {st[0]} clocks, and {x} follows it"
+                    elif "at most" in c["rule"] and st[1] <= most:
+                        why = f"{i} itself never holds a value more than {st[1]} clocks, and {x} follows it"
+                    if why:
+                        break
+        elif tm == "recurs" and sg:
+            x = sg[-1]
+            n = c.get("delay")
+            for i in drivers(x):
+                st = stat(i)
+                if st and n and st[1] <= n:
+                    why = f"{i} itself changes at least once in every {st[1]} clocks, and {x} follows it"
+                    break
+        elif tm in ("eventually", "bounded_response", "not_before") and len(sg) == 2:
+            a, b = sg
+            if tm == "eventually" or not m.is_input(a):
+                dv = drivers(b)
+                if dv:
+                    why = f"{b} changes only after a change of {', '.join(dv[:2])}; the wait is the stimulus's"
+        elif tm == "after_reset" and sg:
+            if moves is None:
+                moves = first_moves()
+            n = c.get("delay")
+            if moves is not None and n and moves >= n:
+                why = f"no input moved in the first {moves} clocks after any reset release"
+        if why:
+            paced.append(dict(c, pace=why))
+        else:
+            keep.append(c)
+    return keep, paced
+
+
 def port_wishlist(m, cands, anoms):
 
     """
@@ -3381,12 +3510,16 @@ def mine(module, cfg):
     rstc = m.view["signals"].get(m.reset["port"], m.reset["port"]) if m.reset else None
     builds = IM.load_builds(module, m.view, manifest, rstc)
     cands, checked = likely_checked(m, cands, builds)
+    # since also: the candidates that most likely say only how the stimulus is paced are listed apart too
+    cands, paced = stimulus_pace(m, cands)
     for i, r in enumerate(cands, 1):
         r["id"] = f"M{i}"
     for i, r in enumerate(checked, 1):
         r["id"] = f"L{i}"
+    for i, r in enumerate(paced, 1):
+        r["id"] = f"P{i}"
     anoms, events = anomalies(m)
-    wish = port_wishlist(m, cands + checked, anoms)
+    wish = port_wishlist(m, cands + checked + paced, anoms)
     rare = rare_findings(m)
     diff = differential(m)
     traces = [{"name": t.name, "kind": t.kind, "vcd": r["vcd"], "scope": r["scope"], "verdict": r.get("verdict"),
@@ -3415,7 +3548,8 @@ def mine(module, cfg):
                                "vars": d["vars"], "combos": d["combos"], "support": d["support"]}
                            for x, d in sorted(m.defs.items())},
            "port_wishlist": wish, "rare": rare, "differential": diff, "likely_checked": checked,
-           "likely_checked_counts": {t: sum(c["template"] == t for c in checked) for t in TEMPLATES}}
+           "likely_checked_counts": {t: sum(c["template"] == t for c in checked) for t in TEMPLATES},
+           "stimulus_pace": paced}
     (OUT / module / "candidates.json").write_text(json.dumps(res, indent=1) + "\n")
     (OUT / module / "candidates.md").write_text(report(res, datetime.date.today().isoformat()))
     return res
@@ -3542,6 +3676,17 @@ def report(res, date):
         for c in r["likely_checked"]:
             lines.append(f"| {c['id']} | {c['template']} | `{c['rule']}` | {c['support']} | {prop_text(c)} | "
                          f"{', '.join(c['checked_by'])} | {c.get('checked_how', 'same text')} |")
+        lines += ["", "</details>"]
+    if r.get("stimulus_pace"):
+        lines += ["", "## Stimulus pace", "", "Since: candidates that most likely say only how the stimulus is paced: "
+                  "the same rule holds on an input that drives the signal (its changes follow that input's), so "
+                  "the traces cannot tell the design's rule from the stimulus's pace. Listed apart and not judged; "
+                  "a shadow profile with a faster or slower input is what would tell them apart.", "",
+                  "<details><summary>" f"{len(r['stimulus_pace'])} candidate(s)</summary>", "",
+                  "| Id | Template | Rule | Support | Property | Why |", "|---|---|---|---:|---|---|"]
+        for c in r["stimulus_pace"]:
+            lines.append(f"| {c['id']} | {c['template']} | `{c['rule']}` | {c['support']} | {prop_text(c)} | "
+                         f"{c['pace']} |")
         lines += ["", "</details>"]
     if r.get("port_wishlist"):
         lines += ["", "## Port wishlist", "", "Since: signals the checker has no `dut_` port for, with the candidates "
