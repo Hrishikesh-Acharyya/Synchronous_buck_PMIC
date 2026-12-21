@@ -200,7 +200,27 @@ def dut_scope(vcd, ports, module):
     return min(found, key=lambda s: (-len(scopes[s]), s.count("."), s)) if found else None
 
 
-def describe(vcd_path, contract):
+def dut_scopes(vcd, ports, module):
+
+    """
+    Purpose: Since: every VCD scope that holds an instance of the module -
+             the one dut_scope() picks first, then every other scope that
+             holds every port of the contract and is named as the testbench
+             names one of its instances of the module (a testbench may
+             build the module twice, with other parameters: input_debounce's
+             u_dut_sym). Returns a list of dotted paths (empty for none).
+    """
+    first = dut_scope(vcd, ports, module)
+    if first is None:
+        return []
+    scopes = vcd.scopes()
+    names = set(instance_names(module))
+    more = sorted(s for s, vs in scopes.items() if s != first and s.split(".")[-1] in names
+                  and set(ports) <= {v.name for v in vs})
+    return [first] + more
+
+
+def describe(vcd_path, contract, scope=None):
 
     """
     Purpose: What one VCD holds of the module: its scope, and for each
@@ -211,7 +231,8 @@ def describe(vcd_path, contract):
     """
     vcd = V.Vcd(vcd_path)
     ports = {p["name"]: p["direction"] for p in contract["ports"]}
-    scope = dut_scope(vcd, ports, contract["unit"])
+    # since: scope, when given, names the instance to describe (dut_scopes())
+    scope = scope or dut_scope(vcd, ports, contract["unit"])
     if scope is None:
         sys.exit(f"{vcd_path}: no scope holds every port of {contract['unit']} ({', '.join(ports)})")
     params = {p["name"] for p in contract["parameters"]}
@@ -389,19 +410,31 @@ def capture(module, shadow=True, seed=1, seeds=None, cycles=None, sat=None):
 
         """Purpose: Describe a captured trace, add it, and measure what it reached that no earlier trace had."""
         nonlocal q
-        rec.update(describe(REPO / rec["vcd"], contract))
-        traces.append(rec)
-        if q is None:
-            sig = Q.module_signals({"traces": [rec], "clock": clock, "reset": reset})
-            rtl, pkgs = Q.rtl_texts(REPO, contract["file"])
-            q = Q.Quality(module, sig, clock, reset, Q.state_registers(rtl, pkgs, sig), REPO)
-        new = q.add(rec)
-        rounds.append({"round": rnd, "trace": rec["name"], "seeds_text": seeds_text, "cycles": cyc,
-                       "clocks": q.runs[-1].n, "new": len(new), "total": len(q.feats),
-                       "examples": [feature_text(f) for f in sorted(new, key=str)[:4]]})
-        print(f"    {rec['vcd']} (scope {rec['scope']}, {rec['secs']} s): {q.runs[-1].n} clocks, "
-              f"{len(new)} new feature(s), {len(q.feats)} in all", flush=True)
-        return len(new)
+        # since: every instance of the module in the VCD is a trace of its own (a testbench that builds the
+        # module twice, with other parameters): the first as before, each other named after its instance, with
+        # its own scope and its own parameter values
+        ports = {p["name"]: p["direction"] for p in contract["ports"]}
+        scopes = dut_scopes(V.Vcd(REPO / rec["vcd"]), ports, contract["unit"]) if rec["kind"] == "testbench" else []
+        recs = [rec] + [dict(rec, name=f"{rec['name']}_{sc.split('.')[-1]}", instance=sc.split(".")[-1])
+                        for sc in scopes[1:]]
+        if len(recs) > 1:
+            rec["instance"] = scopes[0].split(".")[-1]
+        total = 0
+        for r, sc in zip(recs, scopes or [None]):
+            r.update(describe(REPO / r["vcd"], contract, sc))
+            traces.append(r)
+            if q is None:
+                sig = Q.module_signals({"traces": [r], "clock": clock, "reset": reset})
+                rtl, pkgs = Q.rtl_texts(REPO, contract["file"])
+                q = Q.Quality(module, sig, clock, reset, Q.state_registers(rtl, pkgs, sig), REPO)
+            new = q.add(r)
+            rounds.append({"round": rnd, "trace": r["name"], "seeds_text": seeds_text, "cycles": cyc,
+                           "clocks": q.runs[-1].n, "new": len(new), "total": len(q.feats),
+                           "examples": [feature_text(f) for f in sorted(new, key=str)[:4]]})
+            print(f"    {r['vcd']} (scope {r['scope']}, {r['secs']} s): {q.runs[-1].n} clocks, "
+                  f"{len(new)} new feature(s), {len(q.feats)} in all", flush=True)
+            total += len(new)
+        return total
 
     print(f"{module}: capturing the testbench trace ...", flush=True)
     rec, why = tb_trace(module, out, seed)
