@@ -261,6 +261,27 @@
    "baseline": {
     "tb_hiccup_timer": 15.222861766815186
    }
+  },
+  {
+   "n": 16,
+   "kind": "mutation",
+   "date": "2026-12-21",
+   "time": "22:38",
+   "commit": "4a7780a",
+   "uncommitted": false,
+   "scope": "every mutant of the module",
+   "mutants": 55,
+   "counts": {
+    "killed": 39,
+    "lint": 11,
+    "survived": 5
+   },
+   "score": "90.9%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_hiccup_timer": 2.775111198425293
+   }
   }
  ],
  "mutants": {
@@ -268,6 +289,10 @@
    "outcomes": [
     {
      "run": 7,
+     "status": "survived"
+    },
+    {
+     "run": 16,
      "status": "survived"
     }
    ],
@@ -311,6 +336,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_done_on_time +1, 5 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_on_time",
+       "a_done_not_early"
+      ],
+      "tests": [],
+      "checks": 5
+     }
     }
    ],
    "judgements": [],
@@ -337,6 +375,18 @@
       ],
       "tests": [],
       "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_done_not_early, 2 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_not_early"
+      ],
+      "tests": [],
+      "checks": 2
      }
     }
    ],
@@ -366,6 +416,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_done_not_early +1, 5 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_not_early",
+       "a_done_cleared_outside"
+      ],
+      "tests": [],
+      "checks": 5
+     }
     }
    ],
    "judgements": [],
@@ -392,6 +455,18 @@
       ],
       "tests": [],
       "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_done_not_early, 5 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_not_early"
+      ],
+      "tests": [],
+      "checks": 5
      }
     }
    ],
@@ -421,6 +496,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_done_on_time +1, 5 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_on_time",
+       "a_done_not_early"
+      ],
+      "tests": [],
+      "checks": 5
+     }
     }
    ],
    "judgements": [],
@@ -447,6 +535,18 @@
       ],
       "tests": [],
       "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_done_not_early, 6 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_not_early"
+      ],
+      "tests": [],
+      "checks": 6
      }
     }
    ],
@@ -476,6 +576,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_done_on_time +1, 5 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_on_time",
+       "a_done_not_early"
+      ],
+      "tests": [],
+      "checks": 5
+     }
     }
    ],
    "judgements": [],
@@ -503,6 +616,18 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_done_not_early, 2 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_not_early"
+      ],
+      "tests": [],
+      "checks": 2
+     }
     }
    ],
    "judgements": [],
@@ -529,6 +654,18 @@
       ],
       "tests": [],
       "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_done_cleared_outside, 2 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_cleared_outside"
+      ],
+      "tests": [],
+      "checks": 2
      }
     }
    ],
@@ -558,6 +695,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_done_on_time +1, 4 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_on_time",
+       "a_done_not_early"
+      ],
+      "tests": [],
+      "checks": 4
+     }
     }
    ],
    "judgements": [],
@@ -585,6 +735,18 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_done_cleared_outside, 1 testbench check",
+     "killed_by": {
+      "assertions": [
+       "a_done_cleared_outside"
+      ],
+      "tests": [],
+      "checks": 1
+     }
     }
    ],
    "judgements": [],
@@ -603,6 +765,11 @@
    "outcomes": [
     {
      "run": 7,
+     "status": "lint",
+     "detail": "make lint: UNDRIVEN, UNUSEDSIGNAL"
+    },
+    {
+     "run": 16,
      "status": "lint",
      "detail": "make lint: UNDRIVEN, UNUSEDSIGNAL"
     }
@@ -630,6 +797,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_done_not_early +1, 4 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_not_early",
+       "a_done_on_time"
+      ],
+      "tests": [],
+      "checks": 4
+     }
     }
    ],
    "judgements": [],
@@ -645,6 +825,11 @@
    "outcomes": [
     {
      "run": 7,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 16,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
     }
@@ -664,6 +849,11 @@
      "run": 7,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 16,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
@@ -679,6 +869,11 @@
    "outcomes": [
     {
      "run": 7,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 16,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
     }
@@ -706,6 +901,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_done_on_time +1, 5 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_on_time",
+       "a_done_not_early"
+      ],
+      "tests": [],
+      "checks": 5
+     }
     }
    ],
    "judgements": [],
@@ -721,6 +929,19 @@
    "outcomes": [
     {
      "run": 7,
+     "status": "killed",
+     "detail": "assertion a_done_not_early +1",
+     "killed_by": {
+      "assertions": [
+       "a_done_not_early",
+       "a_done_held"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
      "status": "killed",
      "detail": "assertion a_done_not_early +1",
      "killed_by": {
@@ -755,6 +976,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_done_not_early +2, 1 testbench check",
+     "killed_by": {
+      "assertions": [
+       "a_done_not_early",
+       "a_reset_done_low",
+       "a_reset_values_after_pulse"
+      ],
+      "tests": [],
+      "checks": 1
+     }
     }
    ],
    "judgements": [],
@@ -778,6 +1013,20 @@
       ],
       "tests": [],
       "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_done_not_early +2, 1 testbench check",
+     "killed_by": {
+      "assertions": [
+       "a_done_not_early",
+       "a_reset_done_low",
+       "a_reset_values_after_pulse"
+      ],
+      "tests": [],
+      "checks": 1
      }
     }
    ],
@@ -803,6 +1052,18 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_done_on_time, 5 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_on_time"
+      ],
+      "tests": [],
+      "checks": 5
+     }
     }
    ],
    "judgements": [],
@@ -827,6 +1088,18 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_done_on_time, 5 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_on_time"
+      ],
+      "tests": [],
+      "checks": 5
+     }
     }
    ],
    "judgements": [],
@@ -842,6 +1115,18 @@
    "outcomes": [
     {
      "run": 7,
+     "status": "killed",
+     "detail": "assertion a_done_not_early",
+     "killed_by": {
+      "assertions": [
+       "a_done_not_early"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
      "status": "killed",
      "detail": "assertion a_done_not_early",
      "killed_by": {
@@ -875,6 +1160,18 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_done_not_early",
+     "killed_by": {
+      "assertions": [
+       "a_done_not_early"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -898,6 +1195,19 @@
       ],
       "tests": [],
       "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_reset_done_low +1, 1 testbench check",
+     "killed_by": {
+      "assertions": [
+       "a_reset_done_low",
+       "a_reset_values_after_pulse"
+      ],
+      "tests": [],
+      "checks": 1
      }
     }
    ],
@@ -923,6 +1233,19 @@
      "killed_by": {
       "assertions": [
        "a_reset_done_low"
+      ],
+      "tests": [],
+      "checks": 1
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_reset_done_low +1, 1 testbench check",
+     "killed_by": {
+      "assertions": [
+       "a_reset_done_low",
+       "a_reset_values_after_pulse"
       ],
       "tests": [],
       "checks": 1
@@ -966,6 +1289,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_done_cleared_outside +1, 5 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_cleared_outside",
+       "a_done_not_early"
+      ],
+      "tests": [],
+      "checks": 5
+     }
     }
    ],
    "judgements": [],
@@ -981,6 +1317,11 @@
    "outcomes": [
     {
      "run": 7,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 16,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
     }
@@ -1000,6 +1341,11 @@
      "run": 7,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 16,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
@@ -1017,6 +1363,11 @@
      "run": 7,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 16,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
@@ -1032,6 +1383,11 @@
    "outcomes": [
     {
      "run": 7,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 16,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
     }
@@ -1061,6 +1417,21 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_done_on_time +3, 5 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_on_time",
+       "a_done_cleared_outside",
+       "a_done_not_early",
+       "a_done_held"
+      ],
+      "tests": [],
+      "checks": 5
+     }
     }
    ],
    "judgements": [],
@@ -1086,6 +1457,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_done_cleared_outside +1, 6 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_cleared_outside",
+       "a_done_not_early"
+      ],
+      "tests": [],
+      "checks": 6
+     }
     }
    ],
    "judgements": [],
@@ -1110,6 +1494,18 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_done_cleared_outside, 5 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_cleared_outside"
+      ],
+      "tests": [],
+      "checks": 5
+     }
     }
    ],
    "judgements": [],
@@ -1133,6 +1529,18 @@
       ],
       "tests": [],
       "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_done_not_early, 5 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_not_early"
+      ],
+      "tests": [],
+      "checks": 5
      }
     }
    ],
@@ -1159,6 +1567,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_done_not_early +1, 4 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_not_early",
+       "a_done_on_time"
+      ],
+      "tests": [],
+      "checks": 4
+     }
     }
    ],
    "judgements": [],
@@ -1183,6 +1604,18 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_done_on_time, 5 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_on_time"
+      ],
+      "tests": [],
+      "checks": 5
+     }
     }
    ],
    "judgements": [],
@@ -1198,6 +1631,11 @@
    "outcomes": [
     {
      "run": 7,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 16,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
     }
@@ -1217,6 +1655,11 @@
      "run": 7,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 16,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
@@ -1232,6 +1675,11 @@
    "outcomes": [
     {
      "run": 7,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 16,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
     }
@@ -1258,6 +1706,18 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_done_not_early, 6 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_not_early"
+      ],
+      "tests": [],
+      "checks": 6
+     }
     }
    ],
    "judgements": [],
@@ -1281,6 +1741,18 @@
       ],
       "tests": [],
       "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_done_on_time, 5 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_on_time"
+      ],
+      "tests": [],
+      "checks": 5
      }
     }
    ],
@@ -1306,6 +1778,18 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_done_on_time, 5 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_on_time"
+      ],
+      "tests": [],
+      "checks": 5
+     }
     }
    ],
    "judgements": [],
@@ -1321,6 +1805,10 @@
    "outcomes": [
     {
      "run": 7,
+     "status": "survived"
+    },
+    {
+     "run": 16,
      "status": "survived"
     }
    ],
@@ -1352,6 +1840,10 @@
     {
      "run": 7,
      "status": "survived"
+    },
+    {
+     "run": 16,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -1382,6 +1874,10 @@
     {
      "run": 7,
      "status": "survived"
+    },
+    {
+     "run": 16,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -1411,6 +1907,10 @@
    "outcomes": [
     {
      "run": 7,
+     "status": "survived"
+    },
+    {
+     "run": 16,
      "status": "survived"
     }
    ],
@@ -1451,6 +1951,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_done_on_time +1, 5 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_on_time",
+       "a_done_not_early"
+      ],
+      "tests": [],
+      "checks": 5
+     }
     }
    ],
    "judgements": [],
@@ -1474,6 +1987,18 @@
       ],
       "tests": [],
       "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_done_on_time, 5 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_on_time"
+      ],
+      "tests": [],
+      "checks": 5
      }
     }
    ],
@@ -1500,6 +2025,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_done_on_time +1, 5 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_on_time",
+       "a_done_not_early"
+      ],
+      "tests": [],
+      "checks": 5
+     }
     }
    ],
    "judgements": [],
@@ -1524,6 +2062,18 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_done_on_time, 5 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_on_time"
+      ],
+      "tests": [],
+      "checks": 5
+     }
     }
    ],
    "judgements": [],
@@ -1547,6 +2097,18 @@
       ],
       "tests": [],
       "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_done_on_time, 5 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_on_time"
+      ],
+      "tests": [],
+      "checks": 5
      }
     }
    ],
@@ -1573,6 +2135,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_done_on_time +1, 5 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_on_time",
+       "a_done_not_early"
+      ],
+      "tests": [],
+      "checks": 5
+     }
     }
    ],
    "judgements": [],
@@ -1596,6 +2171,18 @@
       ],
       "tests": [],
       "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_done_on_time, 5 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_on_time"
+      ],
+      "tests": [],
+      "checks": 5
      }
     }
    ],
