@@ -14,6 +14,14 @@
 #                    one clock after the ceiling is reached. Fixed offset,
 #                    measured, not an error — account for it when setting
 #                    MIN_ON_COUNTS / MAX_ON_COUNTS in soft_start.
+#                    Input rule: max_on_counts may rise only on a clock where
+#                    pwm_sync is sampled low. In pmic_top this holds: soft_start
+#                    steps the ceiling on pwm_fall, and reg_file keeps MAX_ON
+#                    at or above MIN_ON_COUNTS, so soft_start's return to the
+#                    floor never raises it. A ceiling raised while a truncated
+#                    pulse is still high re-opens the envelope (run_counter is
+#                    below the new ceiling again, so pulse_allowed re-arms) and
+#                    hands the gate driver a second pulse within one cycle.
 
 # Global variables: None
 
@@ -56,6 +64,10 @@ Once cleared, pulse_allowed stays cleared for the rest of the pulse even
 though pwm_sync is still high - only the low phase re-arms it. Without
 that hold the pulse could restart mid-cycle and hand the gate driver a
 double pulse.
+
+The hold assumes the header's input rule, that max_on_counts does not
+rise while pwm_sync is high: a ceiling raised mid-pulse puts run_counter
+below it again and re-arms pulse_allowed before the low phase.
 
 run_counter saturates at max_on_counts rather than wrapping, so a PWM
 input stuck high cannot roll the counter past its range and re-open the
