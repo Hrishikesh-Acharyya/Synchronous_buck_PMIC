@@ -145,4 +145,16 @@ used.
     `ref/quality.md` lists signals that never toggled, states never reached
     and input changes never seen in some state. A candidate that holds only
     because of such a gap is a `coincidence`; name the gap.
-
+15. **Since: what `candidates.md` lists beside the candidates is not
+    judged.** Its "Likely already checked" section (ids `L1`, ...) holds
+    candidates a syntactic match found already said by a checker assertion
+    (named there); they are not in the answer, and the candidates to judge
+    are numbered `M1`, ... without gaps. Its "Definitions" line says which
+    signals the checker cannot see were found to be functions of its ports;
+    a candidate drafted with such a definition, or one clock later through a
+    port that copies the signal, says "restated" in its note - judge it as
+    the rule over the original signal, and treat the definition as holding
+    only on the value combinations the traces reached. The port wishlist,
+    the rare and unreached behaviour and the testbench-against-shadow
+    differential are context: they may explain a coincidence (name them in
+    the reason), but get no verdict.

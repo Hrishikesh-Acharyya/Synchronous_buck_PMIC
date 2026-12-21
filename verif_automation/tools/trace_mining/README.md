@@ -157,6 +157,17 @@ asks of every property that spans two edges.
 | `counter_step` | every step of x is one of hold, +1, -1, clear to 0 - the set seen | a vector that is not an input |
 | `counter_bound` | from its largest value (a parameter, where one names it) the count only holds or clears: it saturates (since also: or returns to its least value; and the rule says whether it **saturates** - it holds at the bound on a clock it would otherwise have counted - **wraps** - it leaves for 0 or its least value on every such clock, or steps past an all-ones bound to 0 by +1 - or only **tops out**, when the traces cannot tell) | a counting vector |
 | `transitions` | a state register moves only along the steps seen | a state register that is not a counter (a state machine, as above) |
+| `recurs` | since: b holds at least once in every N consecutive clocks, N the longest wait to b from any clock (2 to `max_delay`) | a literal on a signal that is not an input |
+| `implies_and` | since: `(a && b) |-> c` on the same clock, where neither a nor b alone gives c; one rule per clause (a rule and its contrapositive are one); a family over several values of one vector merged as `(v inside {...})` | three literals on three signals, c not an input's |
+| `next_and` | since: `$past(rst_n) && (a && b) |=> c`, where neither alone gives c (c may be on a's or b's signal: a state's successor under a condition) | the same |
+| `offset` | since: `x == y + K` or `x == y - K`, K a nonzero constant or a parameter it follows, as integers | two vectors, x not an input |
+| `sum` | since: `x == y + z` or `x == y - z`, as integers | three vectors, x not an input |
+| `cond_const` | since: `L |-> (x == K)` for a vector of more values than a state literal takes | a wide vector and a literal on another signal |
+| `cond_eq` | since: `L |-> (x == y)` where `x == y` does not always hold | two vectors of one width and a literal |
+| `cond_load` | since: `$past(rst_n) && L |=> (x == $past(y))`: x loads y on the clock after L | the same, y may be an input |
+| `change_follows` | since: x changes only k clocks after a change of y (k 0 to `max_delay`, the smallest), "and after every one" when every change of y is followed too | a signal that is not an input and another |
+| `after_reset` | since: L holds on the first N clocks after every reset release (N at least 2, drafted up to 16) | a literal on a signal that is not an input |
+| `past` (since also) | `x == $past(y, k)` for k 2 to 4, where no relation one clock back holds: a synchronizer's or delay line's later stage | as above |
 
 A **literal** is a 1-bit signal, its negation, or `(v == S)` for a vector
 `v` that takes at most `max_state_values` values - a state, or a small
@@ -197,6 +208,7 @@ All are options of `mine.py` (`MINE_OPTS="--min-support 20"` from `make`):
 | `reset_window` | 2 | a break this many clocks or fewer after a reset release is marked right after reset |
 | `max_anomalies` | 60 | the most anomalies listed, the most telling first |
 | `near_per_event` | 8 | the most anomalies listed for one event |
+| `max_triples` | 40 | since: the most three-signal rules listed per template (`implies_and`, `next_and`), those over signals the checker sees first, each consequent's best in turn |
 
 Each candidate carries its support - over all traces, and per trace - so a
 rule that held on 12 clocks is not read like one that held on 8,000.
@@ -270,8 +282,76 @@ Not listed, and counted in the output by reason:
   width or a gap's least length past `max_delay` (the stimulus's pace);
 - an anomaly past `max_anomalies`, or past `near_per_event` on its events.
 
+Since, also not listed, and counted the same way:
+
+- a bounded response, or an eventually rule, whose consequent comes within
+  the bound from any clock at all (a free-running timebase answers every
+  antecedent): the antecedent plays no part, and the consequent's
+  recurrence is listed once instead (`recurs`);
+- an eventually rule from a configuration input held at a value for long
+  stretches (every clock of the stretch starts a wait);
+- a three-signal rule past `max_triples`, one of a family merged over a
+  set of values, or one over an input's registered copy or a value of a
+  wide input vector (a data or configuration word); a literal the same as
+  another (each implies the other) stands in a three-signal rule only once;
+- a startup rule (`after_reset`) on a signal that is not an output, implied
+  by another listed for as long.
+
 The pruning is simple on purpose: it removes what is plainly implied by
 another listed rule, not everything a solver would.
+
+## Definitions, and rules restated with them (since)
+
+A signal the checker has no port for is often a plain function of signals
+it has: `currently_faulted` is the OR of four fault lines, `target_clks` is
+`ASSERT_CLKS` or `RELEASE_CLKS` by `flag_in`. The miner looks for the
+smallest set of one to four signals the checker sees (1-bit, or vectors of
+at most `max_state_values` values) that determines such a signal on every
+counted clock - its value a number the same in every trace, or a parameter
+it follows in every build - and writes the function as a cover of the
+value combinations seen (each cube grown against the combinations that give
+another value, so a combination never reached is a don't-care) or, for a
+vector, a chain of `? :`. `candidates.md` lists the definitions; every
+candidate and anomaly over such a signal is drafted with the function in
+its place, its note saying so and that the definition holds on the
+combinations the traces reached. A signal the checker cannot see whose
+value a port it can see shows one clock later (`state_out ==
+$past(next_state)`, also when the only breaks follow a reset pulse no edge
+sampled) gets its rules drafted one clock later: that port in its place,
+every other signal as `$past` of itself, and `$past(rst_n)` in the guard.
+
+## Beside the candidates (since)
+
+`candidates.json` and `candidates.md` also carry, none of it judged:
+
+- **likely already checked** (`likely_checked`, ids `L1`, ...): candidates
+  that an assertion of the module's checker already says, by a syntactic
+  check on normalized text - no reset guard, sized numbers as decimals, an
+  enum state name as its value, no outer parentheses - the same body, or
+  the same operator with a stronger antecedent (the assertion's antecedent
+  conjuncts among the candidate's) and a weaker consequent (the candidate's
+  consequent conjuncts among the assertion's), a mutex read as an
+  implication, a contrapositive; `|=>` also compares as `$past` of its
+  antecedent with `|->`. Each names the assertions. They are listed apart,
+  in a collapsed section, and the rest are numbered again from `M1`.
+- **port wishlist** (`port_wishlist`): for every signal the checker has no
+  port for, the candidates and anomalies it alone keeps from being a
+  property as drafted (a `dut_` port for it would make them expressible),
+  and those it blocks with other names. Adding a port is the designer's
+  decision.
+- **rare and unreached behaviour** (`rare`): a value held on at most 2
+  counted clocks, a step of a small vector (not a state machine or a
+  counter) seen once or twice, two values of two signals together on at
+  most 2 clocks, two values together in only one kind of trace, and input
+  combinations never reached - two 1-bit inputs at a combination, or an
+  input at a value while a state register held a state it reached.
+- **differential** (`differential`): the one- and two-signal templates
+  mined again over the testbench traces alone and the shadow traces alone;
+  a rule that holds on one kind and is in neither the mining over every
+  trace nor the other kind's is (most likely) broken by the other kind - a
+  testbench rule the shadow stimulus breaks is behaviour the testbench
+  never reaches, and the other way round. A rule with a fixed number in it
+  is left out when the kinds were built with different parameters.
 
 ## Properties drafted
 
@@ -360,3 +440,12 @@ measures the traces already captured again.
   shadow profile is where to add it.
 - It reads Verilator's VCD only, at the edges of one clock, one module at a
   time; cross-module rules are out of scope.
+- Since: rules over three signals (`implies_and`, `next_and`), relations
+  through arithmetic (`offset`, `sum`), relations under a condition
+  (`cond_*`), copies up to four clocks back and startup rules are mined;
+  still not found are rules over four or more signals at once, a `$past`
+  relation that is not a plain copy more than one clock back, a sequence of
+  three events, and a property that needs a model (a count of events since
+  a point). A definition (above) is found only over at most four signals
+  the checker sees, and stands for the signal only on the value
+  combinations the traces reached.

@@ -255,6 +255,13 @@ be a coincidence. It also lists **anomalies**: rules that held on a large
 support but broke a few times - a quiet signal that pulsed once, a value
 that changed with nothing to change it, a counter's odd step, a state step
 seen once - each break with a window of the module's signals around it.
+Since, the miner also mines rules over three signals, arithmetic and
+conditional relations, copies up to four clocks back, change correlations
+and startup rules; restates rules over signals the checker cannot see with
+a definition over its ports (or one clock later through a port that copies
+them); and lists apart, unjudged, the candidates a checker assertion
+already says (`L1`, ...), a port wishlist, rare and unreached behaviour and
+a testbench-against-shadow differential (`tools/trace_mining/README.md`).
 `tasks/mine_traces/` (rules in `tasks/mine_traces/RULES.md`) gives the agent
 the candidates and anomalies, the trace-quality report (`quality.md`: what
 the traces reached and what they cannot speak about), the module's contract
