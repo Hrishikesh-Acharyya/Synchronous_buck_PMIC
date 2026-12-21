@@ -1774,6 +1774,35 @@ class Miner():
             self.defs[x] = {"vars": vars_, "expr": e, "consts": consts, "past": past, "support": n, "combos": None,
                             "from": "rtl"}
 
+    def impossible(self, conds):
+
+        """
+        Purpose: Since: True when the values given ([(signal, value)], on one
+                 clock) cannot hold together by the RTL's own same-clock
+                 definitions (assign, always_comb), in every build the
+                 traces were made with - proved over every value of every
+                 other signal (implied.py's prover); False when any build
+                 allows them or a definition cannot be read.
+        """
+        for t in self.traces:
+            consts = dict(self.rtl_enums)
+            consts.update(t.params)
+            widths = {s: t.widths.get(s, self.widths[s]) for s in self.signals}
+            for a, b in self.aliases.items():
+                widths.setdefault(a, widths.get(b, 1))
+            try:
+                mdl = IM.finish(IM.Model(consts, widths, {}, {}, {}, None), {},
+                                {n: e for n, e in self.rtl_comb.items() if n in widths}, {}, {})
+                P = IM.Prover(mdl, 100000)
+                f = 1
+                for s_, v in conds:
+                    f = P.b.AND(f, P.truth(("bin", "==", ("id", s_), ("num", v, max(widths[s_], 1), False)), 0))
+            except (IM.Unsupported, IM.Budget, KeyError, IndexError, TypeError):
+                return False
+            if f != 0:
+                return False
+        return True
+
     def rtl_confirmed(self, x, e, past):
 
         """Purpose: Since: True when the RTL expression e gives x on every counted clock (pair) of every trace."""
@@ -3896,6 +3925,17 @@ def rare_findings(m):
                     if (st, q) not in seen:
                         out["unseen_inputs"].append({"signals": [r, x], "what": f"{x} == {q} while {r} == {st}",
                                                      "clocks": 0})
+    # - since: a combination the RTL's own definitions make impossible (a hard fault while next_state, computed from
+    # it on the same clock, is not S_OFF) is no gap of the stimulus: left out, and counted (m.rare_impossible)
+    keep = []
+    m.rare_impossible = 0
+    for e in out["unseen_inputs"]:
+        mm = re.fullmatch(r"(\w+) == (\d+) (?:&&|while) (\w+) == (\d+)", e["what"])
+        if mm and m.impossible([(mm.group(1), int(mm.group(2))), (mm.group(3), int(mm.group(4)))]):
+            m.rare_impossible += 1
+            continue
+        keep.append(e)
+    out["unseen_inputs"] = keep
     for k in out:
         out[k] = sorted(out[k], key=lambda e: (e["clocks"], e["what"]))[:40]
     return out
@@ -4075,6 +4115,8 @@ def mine(module, cfg):
     anoms, events = anomalies(m)
     wish = port_wishlist(m, cands + checked + paced, anoms)
     rare = rare_findings(m)
+    # since: how many never-reached combinations the RTL's definitions make impossible (left out of rare)
+    rare_impossible = getattr(m, "rare_impossible", 0)
     if "differential" in cache:
         diff = cache["differential"]
         for k, v in cache.get("differential_dropped", {}).items():
@@ -4113,7 +4155,8 @@ def mine(module, cfg):
                                "vars": d["vars"], "combos": d["combos"], "support": d["support"],
                                **({"from": "rtl"} if d.get("from") == "rtl" else {})}
                            for x, d in sorted(m.defs.items())},
-           "port_wishlist": wish, "rare": rare, "differential": diff, "likely_checked": checked,
+           "port_wishlist": wish, "rare": rare,
+           "rare_impossible": rare_impossible, "differential": diff, "likely_checked": checked,
            "likely_checked_counts": {t: sum(c["template"] == t for c in checked) for t in TEMPLATES},
            "stimulus_pace": paced}
     (OUT / module / "candidates.json").write_text(json.dumps(res, indent=1) + "\n")
@@ -4280,6 +4323,10 @@ def report(res, date):
         lines += ["", "## Rare and unreached behaviour", "", "Since: not rules - behaviour the traces reached only "
                   "once or twice (a corner case nothing may check) and input combinations they never reached (a "
                   "thin test or a contract that forbids them). For test-weakness notes; nothing here is judged."]
+        if r.get("rare_impossible"):
+            lines += ["", f"Since: {r['rare_impossible']} never-reached combination(s) left out - the RTL's own "
+                      "same-clock definitions make them impossible (proved in every build), so they are no gap "
+                      "of the stimulus."]
         for k, rows in r["rare"].items():
             if rows:
                 lines += ["", f"- {words[k]}: " + "; ".join(
@@ -4443,6 +4490,15 @@ def self_check():
             fails.append(f"expr_text({expr!r}) does not read back the same")
     if expr_text(IM.parse("a && b"), {"a": "dut_a"}) != "(dut_a && b)":
         fails.append("expr_text does not rename")
+    # since: a combination the RTL's same-clock definition makes impossible, and one it allows
+    fake = type("M", (), {})()
+    fake.traces = [type("T", (), {"params": {}, "widths": {"f": 1, "a": 1, "n": 2}})()]
+    fake.signals, fake.widths, fake.aliases, fake.rtl_enums = ["f", "a", "n"], {"f": 1, "a": 1, "n": 2}, {}, {}
+    fake.rtl_comb = {"n": IM.parse("f ? 2'd0 : (a ? 2'd1 : 2'd2)")}
+    for conds, want in (([("f", 1), ("n", 1)], True), ([("f", 0), ("n", 1)], False), ([("a", 1), ("n", 2)], True),
+                        ([("a", 0), ("n", 2)], False)):
+        if Miner.impossible(fake, conds) != want:
+            fails.append(f"impossible({conds}) gave {not want}, not {want}")
     one = ("num", 1, 1, False)
     for ff, want in (({"oor": (one, "rst_n", ("num", 0, 1, False))}, "oor"),
                      ({"oor": (("id", "a"), "rst_n", ("num", 0, 1, False))}, None),

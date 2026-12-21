@@ -1139,6 +1139,43 @@ def statements(toks, i):
         if j < len(toks) and toks[j] == "else":
             b, j = statements(toks, j + 1)
         return ("if", cond, a, b), j
+    # since: a case statement (unique, unique0 or priority too) is read as the chain of ifs it stands for: each
+    # item's labels compared with the selector in order, default (or no assignment) last
+    if t in ("unique", "unique0", "priority") and toks[i + 1] == "case":
+        i, t = i + 1, "case"
+    if t == "case":
+        j, depth = i + 1, 0
+        while True:
+            depth += {"(": 1, ")": -1}.get(toks[j], 0)
+            j += 1
+            if depth == 0:
+                break
+        sel = parse(" ".join(toks[i + 2:j - 1]))
+        items, k = [], j
+        while toks[k] != "endcase":
+            st, d = k, 0
+            while not (toks[k] == ":" and d == 0):
+                d += {"(": 1, ")": -1, "{": 1, "}": -1}.get(toks[k], 0)
+                k += 1
+            lab = toks[st:k]
+            body, k = statements(toks, k + 1)
+            items.append((lab, body))
+        tree = next((b for lab, b in items if lab == ["default"]), None)
+        for lab, body in reversed([x for x in items if x[0] != ["default"]]):
+            alts, cur, d = [], [], 0
+            for x in lab + [","]:
+                if x == "," and d == 0:
+                    alts.append(parse(" ".join(cur)))
+                    cur = []
+                    continue
+                d += {"(": 1, ")": -1, "{": 1, "}": -1}.get(x, 0)
+                cur.append(x)
+            cond = None
+            for a in alts:
+                c = ("bin", "==", sel, a)
+                cond = c if cond is None else ("bin", "||", cond, c)
+            tree = ("if", cond, body, tree)
+        return (tree if tree is not None else ("seq", [])), k + 1
     if re.fullmatch(r"[A-Za-z_]\w*", t) and toks[i + 1] in ("<=", "="):
         j = i + 2
         while toks[j] != ";":
@@ -2175,6 +2212,15 @@ SELF_CHECK_RTL = (
     ("always_ff @(posedge clk) begin\n if (!rst_n) c <= 0;\n else c <= c + 1;\nend\n", {}),
 )
 
+# SELF_CHECK_CASE: (always_comb text, name, expression it must give) - since: a case statement read as its ifs
+SELF_CHECK_CASE = (
+    ("always_comb begin\n n = s;\n unique case (s)\n A: n = B;\n B, C: begin if (x) n = A; end\n"
+     " default: n = A;\n endcase\nend\n", "n",
+     ("?", ("bin", "==", ("id", "s"), ("id", "A")), ("id", "B"),
+      ("?", ("bin", "||", ("bin", "==", ("id", "s"), ("id", "B")), ("bin", "==", ("id", "s"), ("id", "C"))),
+       ("?", ("id", "x"), ("id", "A"), ("id", "s")), ("id", "A")))),
+)
+
 
 def self_check():
 
@@ -2209,6 +2255,10 @@ def self_check():
         if got != want:
             bad.append(f"implied since: {cand!r} against {asserts} (reset values {facts}) gave {got} ({why}), "
                        f"expected {want}")
+    for text, name, want in SELF_CHECK_CASE:
+        got = read_blocks(text, None)[0].get(name)
+        if got != want:
+            bad.append(f"implied since: the case statement gave {got}, expected {want}")
     for text, want in SELF_CHECK_RTL:
         got = dut_reset_values(text)
         if got != want:
