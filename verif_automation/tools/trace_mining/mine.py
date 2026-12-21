@@ -1321,6 +1321,9 @@ class Miner():
                 for y in partners:
                     if tmpl == "cond_eq" and every(lambda t, i: vx[t.name][i] == t.values[y][i]):
                         continue
+                    if tmpl == "cond_eq" and y < x and y in vec and not self.is_input(y) and \
+                            self.changes(y) >= cfg["min_changes"]:
+                        continue  # x == y and y == x are one rule: listed from the first name
                     if tmpl == "cond_load" and (x, y) in copies:
                         continue
                     kept = []
@@ -1483,7 +1486,8 @@ class Miner():
                                                  for t in self.traces}) for k in vals}))
         from itertools import combinations, product
         for x in self.signals:
-            if x in vis or x in self.canon or x in getattr(self, "restate", {}) or self.is_input(x):
+            if x in vis or x in self.canon or x in getattr(self, "restate", {}) or self.is_input(x) or \
+                    x in getattr(self, "restate_edge", {}):
                 continue
             xv = sorted(set(self.counted(x)))
             if not 1 < len(xv) <= cfg["max_state_values"] or self.changes(x) < cfg["min_changes"]:
@@ -1637,7 +1641,9 @@ class Miner():
             # rule does not stand in for the per-value steps
             clr = self.g({t.name: sum(1 << i for i in positions(t.P) if t.values[x][i + 1] == 0)
                           for t in self.traces})
-            okc = [] if ok else [(m_, y) for m_, y in options if m_ and not m_ & ~(inc | clr) and m_ & clr]
+            okc = [] if ok else [(m_, y) for m_, y in options if m_ and not m_ & ~(inc | clr) and
+                                 (m_ & clr).bit_count() >= cfg["min_support"] and
+                                 (m_ & inc).bit_count() >= cfg["min_support"]]
             okc.sort(key=lambda r: (-r[0].bit_count(), isinstance(r[1], tuple),
                                     r[1].key if not isinstance(r[1], tuple) else r[1][0].key + r[1][1].key))
             for m_, y in okc[:1]:
@@ -2207,6 +2213,7 @@ class Miner():
         # since: a signal the checker cannot see whose value the next clock shows on one it can (next_state,
         # copied into state_out): a rule over it is drafted one clock later (record())
         self.future = {}
+        self.restate_edge = {}
         by = {t.name: t for t in self.traces}
         ports = self.view["signals"]
         bm = {}
@@ -2246,6 +2253,9 @@ class Miner():
                     if got == "rule":
                         if kind == "copy" and x not in ports and y in ports:
                             self.restate[x] = y
+                        if kind != "copy" and x not in ports and y in ports:
+                            # since: an edge detect the checker cannot see is $rose/$fell/$changed of its source
+                            self.restate_edge[x] = (kind, y)
                         if kind == "copy" and x in ports and y not in ports:
                             self.future.setdefault(y, x)
                         if self.is_input(y):
@@ -2774,6 +2784,9 @@ def record(m, c, tmpl, names, params, view):
     restated = {x: f"$past({names[y]})" for x, y in getattr(m, "restate", {}).items()
                 if x in c["signals"] and tmpl != "past" and not isinstance(y, tuple) and y in names}
     restated.update({x: f"$past({names[y]}, {k})" for x, (y, k) in deep.items()
+                     if x in c["signals"] and tmpl != "past" and y in names})
+    fn = {"rise": "$rose", "fall": "$fell", "toggle": "$changed"}
+    restated.update({x: f"{fn[k]}({names[y]})" for x, (k, y) in getattr(m, "restate_edge", {}).items()
                      if x in c["signals"] and tmpl != "past" and y in names})
     # - since: a signal the checker cannot see but that is a function of signals it can (Miner.definitions)
     # is written as that function, on the same clock
