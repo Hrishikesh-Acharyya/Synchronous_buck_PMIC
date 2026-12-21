@@ -185,6 +185,7 @@
 
 import argparse
 import datetime
+import hashlib
 import json
 import pathlib
 import re
@@ -3151,7 +3152,7 @@ def checker_bodies(view):
     return out
 
 
-def likely_checked(m, cands, builds=None):
+def likely_checked(m, cands, builds=None, proofs=None):
 
     """
     Purpose: Since: split the candidates into those to judge and those an
@@ -3172,6 +3173,8 @@ def likely_checked(m, cands, builds=None):
              proof could not read: where the proof read every assertion the
              match names and still found the candidate not implied, the
              match is not trusted and the candidate stays to be judged.
+             proofs, when given, memoizes the proofs by drafted property
+             ({sva: [implied, labels or reason]}) - the cache of mine().
     """
     raw = checker_bodies(m.view)
     if not builds:
@@ -3183,7 +3186,12 @@ def likely_checked(m, cands, builds=None):
         if not c.get("sva"):
             keep.append(c)
             continue
-        ok, why = IM.check_builds(builds, c["sva"], has_reset)
+        if proofs is not None and c["sva"] in proofs:
+            ok, why = proofs[c["sva"]]
+        else:
+            ok, why = IM.check_builds(builds, c["sva"], has_reset)
+            if proofs is not None:
+                proofs[c["sva"]] = [ok, why]
         if ok:
             moved.append(dict(c, checked_by=why, checked_how="implied"))
             continue
@@ -3604,6 +3612,32 @@ def test_on(m, kind, body):
     return {"fired": fired, "broken": 0}
 
 
+def cache_of(module, cfg, view):
+
+    """
+    Purpose: Since: the key of the module's mining cache - a hash of its
+             traces.json, the thresholds, the source of every script of
+             this folder, the module's checker and the binds - and the
+             cache kept beside the traces when its key is the same (else an
+             empty one).
+    """
+    h = hashlib.sha256()
+    h.update((OUT / module / "traces.json").read_bytes())
+    h.update(json.dumps(cfg, sort_keys=True).encode())
+    for f in sorted(HERE.glob("*.py")):
+        h.update(f.name.encode() + f.read_bytes())
+    for f in ([view["checker"]] if view.get("checker") else []) + ["sva/bind_sva.sv"]:
+        if (REPO / f).exists():
+            h.update((REPO / f).read_bytes())
+    key = h.hexdigest()
+    cf = OUT / module / "mine_cache.json"
+    try:
+        old = json.loads(cf.read_text()) if cf.exists() else {}
+    except ValueError:
+        old = {}
+    return key, ({k: v for k, v in old.items() if k != "key"} if old.get("key") == key else {})
+
+
 def mine(module, cfg):
 
     """Purpose: Mine the module's captured traces; write candidates.json and .md. Returns the result dict."""
@@ -3619,7 +3653,11 @@ def mine(module, cfg):
     # since also: by logic first - the checker read for every build the traces were made with (implied.py)
     rstc = m.view["signals"].get(m.reset["port"], m.reset["port"]) if m.reset else None
     builds = IM.load_builds(module, m.view, manifest, rstc)
-    cands, checked = likely_checked(m, cands, builds)
+    # since also: the proofs and the differential are kept in a cache beside the traces, valid while the traces,
+    # the thresholds, these scripts, the checker and the binds are the same - a rerun reads them back
+    key, cache = cache_of(module, cfg, m.view)
+    proofs = cache.get("implied", {})
+    cands, checked = likely_checked(m, cands, builds, proofs)
     # since also: the candidates that most likely say only how the stimulus is paced are listed apart too
     cands, paced = stimulus_pace(m, cands)
     for i, r in enumerate(cands, 1):
@@ -3631,7 +3669,18 @@ def mine(module, cfg):
     anoms, events = anomalies(m)
     wish = port_wishlist(m, cands + checked + paced, anoms)
     rare = rare_findings(m)
-    diff = differential(m)
+    if "differential" in cache:
+        diff = cache["differential"]
+        for k, v in cache.get("differential_dropped", {}).items():
+            m.drop(k, v)
+    else:
+        before = dict(m.dropped)
+        diff = differential(m)
+        cache["differential"] = diff
+        cache["differential_dropped"] = {k: v - before.get(k, 0) for k, v in m.dropped.items()
+                                         if v != before.get(k, 0)}
+    cache["implied"] = proofs
+    (OUT / module / "mine_cache.json").write_text(json.dumps(dict(cache, key=key), indent=0) + "\n")
     traces = [{"name": t.name, "kind": t.kind, "vcd": r["vcd"], "scope": r["scope"], "verdict": r.get("verdict"),
                "seeds": t.seeds, "clocks": t.n, "counted": t.V.bit_count(), "in_reset": t.reset_clocks,
                "x_clocks": t.x_clocks, "parameters": t.params, "command": r.get("command"),
