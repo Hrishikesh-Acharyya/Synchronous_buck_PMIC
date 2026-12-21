@@ -1,0 +1,99 @@
+{
+  "unit": "fault_cause",
+  "kind": "module",
+  "file": "rtl-systemverilog/telemetry/fault_cause.sv",
+  "description": "Records WHICH fault conditions occurred during an episode of\nconverter operation, as a one-hot vector that accumulates\nuntil the host reads it.\n\nEvery fault input in this design is transient. OTP clears as\nthe board cools, UVLO clears as Vin recovers, and window_trip\nis a combinational comparison on a rolling window that resets\nthe moment the supervisor leaves S_RUN. So by the time anyone\nasks why the converter shut down, the condition that caused it\nis usually gone. This module stores history to tell what went\nwrong after the fact.\n\nPriority is encoded in bit position, MSB highest.\n\nOVP is INFERRED, not measured. The shared protection latch has\nexactly two trip sources - the analog OVP comparator and the\nCPLD's own latch_out, driven by latch_assert - and an\novercurrent reaches it only through the digital window, strikes\nand latch_assert. So latch_assert is always already high on a\nCPLD-originated trip, and latch_state high with latch_assert low\nisolates an analog-origin trip. This holds only because\nrst_n_pin is wired to the latch's manual drain button, so the\nSCR and latch_assert always clear together.\n\nLIMITATIONS:\n- No ordering or repetition is preserved. OTP-then-OCP reads\nidentically to OCP-then-OTP, and a cause that recurred reads\nthe same as one that happened once.\n- A fault asserting while the converter is already stopped is\nnot captured. The register means \"faults that interrupted\noperation\", not \"conditions that were ever true\".\n\nTelemetry only. Drives no control path and takes no part in any\nprotection decision; removing this module leaves the converter\nfunctionally identical.",
+  "global_variables": "None",
+  "parameters": [],
+  "ports": [
+    {
+      "name": "clk",
+      "direction": "input",
+      "type": "wire logic",
+      "description": ""
+    },
+    {
+      "name": "rst_n",
+      "direction": "input",
+      "type": "wire logic",
+      "description": ""
+    },
+    {
+      "name": "otp_state",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "debounced OTP comparator"
+    },
+    {
+      "name": "uvlo_state",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "debounced input UVLO comparator"
+    },
+    {
+      "name": "latch_state",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "debounced SCR readback"
+    },
+    {
+      "name": "latch_assert",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "CPLD's own trip into the latch"
+    },
+    {
+      "name": "window_trip",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "overcurrent window exceeded in S_RUN"
+    },
+    {
+      "name": "window_trip_SS",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "overcurrent window exceeded in S_SS"
+    },
+    {
+      "name": "ss_active",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "---- episode scoping ----"
+    },
+    {
+      "name": "run_active",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "---- episode scoping ----"
+    },
+    {
+      "name": "fault_reg_read_done",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "one-clk pulse from reg_file"
+    },
+    {
+      "name": "timestamp_ms",
+      "direction": "input",
+      "type": "wire logic [TIMESTAMP_W-1:0]",
+      "description": "free-running ms counter"
+    },
+    {
+      "name": "fault_time",
+      "direction": "output",
+      "type": "logic [TIMESTAMP_W-1:0]",
+      "description": "fault_time: timestamp_ms latched at the instant this episode began - the\nempty-to-non-empty transition of fault_reg. Held while further\ncauses accumulate, cleared with the bits on a host read."
+    },
+    {
+      "name": "fault_reg",
+      "direction": "output",
+      "type": "logic [FAULT_CAUSE_W-1:0]",
+      "description": "fault_reg:  Keeps state of the faults that have occured,\n1- hot encoded and OR-accumulated.\n[10000] - OVP\n[01000] - LATCH_ASSERT (OCP/SCP)\n[00100] - OTP\n[00010] - UVLO\n[00001] - OVERCURRENT -> WINDOW_TRIP/WINDOW_SS FIRED"
+    }
+  ],
+  "gaps": [],
+  "extracted": {
+    "date": "2026-12-21",
+    "commit": "cf25f6c"
+  }
+}
