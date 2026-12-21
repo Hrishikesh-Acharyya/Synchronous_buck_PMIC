@@ -760,9 +760,12 @@ class Miner():
         # since: the RTL's own definitions of its signals (assign, always_comb, always_ff next values), for a
         # signal the checker cannot see whose values are too many for a definition from the traces alone
         self.rtl_comb, self.rtl_ff = IM.read_blocks(IM.strip_comments(rtl), None)
-        self.rtl_enums = {}
+        self.rtl_enums, self.rtl_enum_pkg = {}, {}
         for t in [rtl] + list(pkgs.values()):
             self.rtl_enums.update(IM.enum_states(IM.strip_comments(t)))
+        for pk, t in sorted(pkgs.items()):
+            for n in IM.enum_states(IM.strip_comments(t)):
+                self.rtl_enum_pkg.setdefault(n, pk)
         self.chg = {s: {t.name: t.changed(s) for t in self.traces} for s in signals}
 
     def g(self, masks):
@@ -1723,8 +1726,11 @@ class Miner():
         vis = self.view["signals"]
         sigs = set(self.signals) | set(self.aliases)
         for x in self.signals:
+            # (a signal a port shows one clock later - next_state in state_out - keeps that restatement: it reads
+            # the DUT's register, where the RTL's own expression in its place would only restate the RTL)
             if x in vis or x in self.canon or x in self.defs or x in getattr(self, "restate", {}) or \
-                    x in getattr(self, "restate_edge", {}) or self.is_input(x) or x in self.width_varies:
+                    x in getattr(self, "restate_edge", {}) or self.is_input(x) or x in self.width_varies or \
+                    x in getattr(self, "future", {}):
                 continue
             past = x not in self.rtl_comb and x in self.rtl_ff
             if not past and x not in self.rtl_comb:
@@ -1738,6 +1744,8 @@ class Miner():
                 if not hidden or not all(n in self.rtl_comb and n != x for n in hidden):
                     break
                 e = IM.subst(e, {n: self.rtl_comb[n] for n in hidden})
+            # (a name the VCD shows as another's alias - state beside state_out - is read as the one kept)
+            e = IM.subst(e, {a: ("id", b) for a, b in self.aliases.items()})
             ids = set()
             IM.ids_of(e, ids)
             if past and x in ids:
@@ -1748,8 +1756,8 @@ class Miner():
                     vars_.append(n)
                 elif n in self.view["params"]:
                     consts[n] = self.view["params"][n]
-                elif n in self.rtl_enums and n in (self.view.get("imported") or {}):
-                    consts[n] = n
+                elif n in self.rtl_enums and n in self.rtl_enum_pkg:
+                    consts[n] = f"{self.rtl_enum_pkg[n]}::{n}"
                 elif n in self.rtl_enums:
                     consts[n] = str(self.rtl_enums[n])
                 elif all(n in t.params for t in self.traces) and len({t.params[n] for t in self.traces}) == 1:
