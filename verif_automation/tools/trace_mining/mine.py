@@ -2938,23 +2938,68 @@ def record(m, c, tmpl, names, params, view):
             restated.update({x: f"{names[m.future[x]]} one clock later" for x in fut})
             names2 = dict(names2, **{x: names[m.future[x]] for x in fut})
     rst = names.get(m.reset["port"], m.reset["port"]) if m.reset else None
-    if body and set(restated) - set(defined) and rst and f"$past({rst})" not in body:
-        body = f"$past({rst}) && {body}" if ("|->" in body or "|=>" in body) else f"$past({rst}) |-> ({body})"
+    # - since: a restatement that moves a signal one clock or more back through a register the DUT resets
+    # asynchronously ($past of a copy's source, an edge detect's $rose, a port that shows next_state one clock
+    # later) is not the mined rule on the edge after a reset pulse no edge sampled: the register was reset, the
+    # edges never saw it, and $past(rst_n) reads high. Such a draft takes the checker's out-of-reset guard
+    # (implied.out_of_reset_guard: true only where both edges read the reset high with no pulse between), at
+    # every clock the restatement reaches back; with no such guard in the checker, the restatement is not made
+    shifted = [x for x in set(restated) - set(defined) if x not in fut] + [m.future[x] for x in fut if x in restated]
+    regs = getattr(m, "async_regs", None)
+    via_async = bool(shifted) and rst is not None and regs is not None and any(
+        x in regs or (regs and x in getattr(m, "restate_edge", {})) for x in shifted)
+    guard = getattr(m, "oor_guard", None) if via_async else None
     depth = max([k for x, (y, k) in deep.items() if x in restated] or [0])
-    if body and rst and depth > 1:
+    guarded = False
+    if body and via_async and guard:
+        # the guard at every clock a restated signal may be read: from each side of the implication's own clock
+        # back as far as that side reaches ($past depth), and as far again as the restatement reaches back
+        k = max(depth, 1)
+
+        def gterms(n):
+
+            """Purpose: The guard at the clock of its side and n - 1 clocks before."""
+            return [guard if j == 0 else f"$past({guard})" if j == 1 else f"$past({guard}, {j})" for j in range(n)]
+
+        # (the depths read from the rule as mined, before the restatement added its own $past)
+        parts = split_top(body, ["|=>", "|->"])
+        dparts = split_top(body_dut, ["|=>", "|->"]) if body_dut else []
+        if len(dparts) != len(parts) or (len(parts) == 3 and dparts[1] != parts[1]):
+            dparts = parts
+        if len(parts) == 3 and parts[1] == "|=>":
+            ga = " && ".join(gterms(past_depth(dparts[0]) + k))
+            gc = " && ".join(gterms(past_depth(dparts[2]) + k))
+            body = f"{ga} && {parts[0].strip()} |=> (!({gc}) || ({parts[2].strip()}))"
+            cov = f"{ga} && ({cov})" if cov else cov
+        else:
+            ga = " && ".join(gterms(max(past_depth(x) for x in dparts[::2]) + k))
+            body = f"{ga} && {body}" if len(parts) == 3 else f"{ga} |-> ({body})"
+            cov = f"{ga} && ({cov})" if cov else cov
+        guarded = True
+    elif body and via_async:
+        body = None
+        why_async = ("the restatement moves a signal back through a register the DUT resets asynchronously, "
+                     "which a reset pulse no edge sampled clears; the checker has no out-of-reset guard to leave "
+                     "that edge out, so the draft would not say what was mined")
+    if body and not guarded and set(restated) - set(defined) and rst and f"$past({rst})" not in body:
+        body = f"$past({rst}) && {body}" if ("|->" in body or "|=>" in body) else f"$past({rst}) |-> ({body})"
+    if body and not guarded and rst and depth > 1:
         more = "".join(f"$past({rst}, {j}) && " for j in range(2, depth + 1) if f"$past({rst}, {j})" not in body)
         body = more + body if more else body
     why = None
     if body is None:
-        why = f"the longest wait ({c['delay']} clocks) is too long to write out with $past, and the checkers' " \
+        why = f"the longest wait ({c.get('delay')} clocks) is too long to write out with $past, and the checkers' " \
               "simulator has no s_eventually"
         if tmpl == "after_reset":
-            why = f"{c['delay']} clocks after a reset release are too many to write out with $past"
+            why = f"{c.get('delay')} clocks after a reset release are too many to write out with $past"
+        if "why_async" in locals():
+            why = why_async
         body = ""
     used = set(c["signals"]) | ({m.reset["port"]} if m.reset and "$past" in body else set())
     missing = sorted(s for s in used if s not in names2)
     cmissing = sorted(names_in(body + " " + cov) - set(names.values())
-                      - set(params.values()) - set(view.get("params_declared") or []))
+                      - set(params.values()) - set(view.get("params_declared") or [])
+                      - (names_in(guard) if guarded else set()))
     bad = bool(missing or cmissing or why)
     rec = {"template": tmpl, "signals": c["signals"], "rule": text, "sva_dut": body_dut,
            "sva": None if bad else body, "cover": None if bad else cov,
@@ -3172,6 +3217,35 @@ def anomalies(m):
         e["signals"] = sorted(e["signals"])
         e.pop("n", None)
     return kept, events
+
+
+def past_depth(expr):
+
+    """
+    Purpose: Since: how many clocks back an expression reads at most -
+             $past(e, n) adds n, $rose/$fell/$stable/$changed one - from
+             its text; a text the reader cannot parse counts 16 (deep
+             enough for any drafted property).
+    """
+    try:
+        e = IM.parse(expr)
+    except IM.Unsupported:
+        return 16
+
+    def walk(x):
+
+        """Purpose: The depth of one parsed expression."""
+        if not isinstance(x, tuple):
+            return 0
+        if x[0] == "call" and x[1] == "$past":
+            n = x[2][1][1] if len(x[2]) > 1 and x[2][1][0] == "num" else 1
+            return n + walk(x[2][0])
+        add = 1 if x[0] == "call" and x[1] in ("$rose", "$fell", "$stable", "$changed") else 0
+        sub = [walk(y) for y in x[1:] if isinstance(y, tuple)]
+        sub += [walk(z) for y in x[1:] if isinstance(y, list) for z in y]
+        return add + max(sub or [0])
+
+    return walk(e)
 
 
 def split_top(expr, ops):
@@ -3819,12 +3893,16 @@ def mine(module, cfg):
     manifest = json.loads(mf.read_text())
     m = Miner(manifest, cfg)
     m.run()
-    cands = collect(m)
-    # since: the candidates an assertion of the checker already says are listed apart (likely_checked), and
-    # the rest numbered again so the judge sees M1, M2, ... without gaps
     # since also: by logic first - the checker read for every build the traces were made with (implied.py)
     rstc = m.view["signals"].get(m.reset["port"], m.reset["port"]) if m.reset else None
     builds = IM.load_builds(module, m.view, manifest, rstc)
+    # - since: the registers the DUT resets asynchronously, and the checker's out-of-reset guard: a rule restated
+    # one clock or more back through such a register is drafted under that guard (record())
+    m.async_regs = set(IM.dut_resets(m.view, manifest)[1])
+    m.oor_guard = IM.out_of_reset_guard(builds)
+    cands = collect(m)
+    # since: the candidates an assertion of the checker already says are listed apart (likely_checked), and
+    # the rest numbered again so the judge sees M1, M2, ... without gaps
     # since also: the proofs and the differential are kept in a cache beside the traces, valid while the traces,
     # the thresholds, these scripts, the checker and the binds are the same - a rerun reads them back
     key, cache = cache_of(module, cfg, m.view)
@@ -4194,6 +4272,19 @@ def self_check():
         got = [x.strip() for x in split_top(expr, ["&&", "|->"])]
         if got != want:
             fails.append(f"split_top({expr!r}) gave {got}, not {want}")
+    # since: how far back a drafted property reads, and the checker's out-of-reset guard found by logic - a
+    # register an asynchronous reset clears and that is high otherwise, never one that also falls out of reset
+    for expr, want in (("a |-> b", 0), ("$past(a, 3) && $rose(b)", 3), ("$past($past(a)) |=> $stable(b)", 2)):
+        if past_depth(expr) != want:
+            fails.append(f"past_depth({expr!r}) gave {past_depth(expr)}, not {want}")
+    one = ("num", 1, 1, False)
+    for ff, want in (({"oor": (one, "rst_n", ("num", 0, 1, False))}, "oor"),
+                     ({"oor": (("id", "a"), "rst_n", ("num", 0, 1, False))}, None),
+                     ({"oor": (one, None, None)}, None)):
+        mm = IM.Model({}, {"a": 1, "rst_n": 1, "oor": 1, "pulse:rst_n": 1}, {}, ff, {}, "rst_n")
+        got = IM.out_of_reset_guard([("testbench", mm)])
+        if got != want:
+            fails.append(f"out_of_reset_guard({ff}) gave {got}, not {want}")
     for expr, want in SELF_CHECK_NAMES:
         got = names_in(expr)
         if got != want:

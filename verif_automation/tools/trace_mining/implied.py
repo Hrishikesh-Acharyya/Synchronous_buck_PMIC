@@ -1799,6 +1799,42 @@ def dut_reset_facts(model, view, dut_rst, resets, params):
         model.widths.setdefault("pulse:" + model.rst, 1)
 
 
+def out_of_reset_guard(builds):
+
+    """
+    Purpose: Since: the checker's out-of-reset guard, as text: a helper
+             register reset asynchronously by the checker's reset (a 1-bit
+             one, or a count read as != 0) that reads true on exactly the
+             clocks whose reset reads high at both edges with no pulse
+             between them - proved so in every build. A rule restated one
+             clock or more back through a register the DUT resets
+             asynchronously holds only where this guard does. None when the
+             checker has none.
+    """
+    if not builds or any(m is None for _, m in builds) or not builds[0][1].rst:
+        return None
+    tb = builds[0][1]
+
+    def is_guard(m, g):
+
+        """Purpose: True when g is the out-of-reset condition in model m."""
+        try:
+            P = Prover(m, 100000)
+            P.lim = 1
+            want = P.b.AND(P.b.AND(P.var(m.rst, 0, 0), P.var(m.rst, 1, 0)), P.b.NOT(P.var("pulse:" + m.rst, 0, 0)))
+            return P.b.XOR(P.truth(parse(g), 0), want) == 0
+        except (Unsupported, Budget, KeyError, IndexError):
+            return False
+
+    for name in sorted(tb.ff, key=lambda n: ("reset" not in n, n)):
+        if tb.ff[name][1] != tb.rst:
+            continue
+        g = name if tb.widths[name] == 1 else f"({name} != 0)"
+        if all(is_guard(m, g) for _, m in builds):
+            return g
+    return None
+
+
 def checker_bodies_text(text):
 
     """Purpose: The assertion bodies of a checker's text (comments blanked) by label, a named property followed."""
