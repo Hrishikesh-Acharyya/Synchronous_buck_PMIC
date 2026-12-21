@@ -365,6 +365,27 @@
    "baseline": {
     "tb_pgood_gen": 11.249855041503906
    }
+  },
+  {
+   "n": 22,
+   "kind": "mutation",
+   "date": "2026-12-21",
+   "time": "22:39",
+   "commit": "bb2ceb7",
+   "uncommitted": false,
+   "scope": "every mutant of the module",
+   "mutants": 90,
+   "counts": {
+    "killed": 77,
+    "lint": 12,
+    "survived": 1
+   },
+   "score": "98.9%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_pgood_gen": 0.4656698703765869
+   }
   }
  ],
  "mutants": {
@@ -380,6 +401,20 @@
      "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +1",
      "killed_by": {
       "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_low_until_timed_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_pwm_fall_is_pwm_sync_falling_edge +2",
+     "killed_by": {
+      "assertions": [
+       "a_pwm_fall_is_pwm_sync_falling_edge",
        "a_qualify_counter_matches_pwm_sync_falls",
        "a_pgood_low_until_timed_qualified"
       ],
@@ -404,9 +439,9 @@
      "reason": "qualification time never measured from outside: the checker takes the cycle boundary and count from the module itself; needs PGOOD's rise timed in pwm_sync falling edges from the start of a good run (some of these qualify after one cycle)"
     }
    ],
-   "id": "pgood_gen.89.AIM.1",
+   "id": "pgood_gen.93.AIM.1",
    "operator": "AIM",
-   "line": 89,
+   "line": 93,
    "description": "The cycle-boundary pulse fires on both PWM edges, so the qualifying counter advances twice per switching cycle",
    "before": "pwm_fall = pwm_sync_d & ~pwm_sync;",
    "after": "pwm_fall = pwm_sync_d ^ pwm_sync;",
@@ -419,6 +454,20 @@
     {
      "run": 11,
      "status": "survived"
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_pwm_fall_is_pwm_sync_falling_edge +2",
+     "killed_by": {
+      "assertions": [
+       "a_pwm_fall_is_pwm_sync_falling_edge",
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_low_until_timed_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -437,9 +486,9 @@
      "reason": "PGOOD qualification moves by at most one switching cycle (under 2.2 us) on a 9 ms delay; no consumer depends on that resolution"
     }
    ],
-   "id": "pgood_gen.89.AIM.2",
+   "id": "pgood_gen.93.AIM.2",
    "operator": "AIM",
-   "line": 89,
+   "line": 93,
    "description": "The cycle boundary is taken on the rising edge of the PWM, not the falling edge that ends the cycle",
    "before": "pwm_fall = pwm_sync_d & ~pwm_sync;",
    "after": "pwm_fall = ~pwm_sync_d & pwm_sync;",
@@ -492,13 +541,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_pgood_low_until_timed_qualified +2",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_assertion",
+       "a_qualify_counter_matches_pwm_sync_falls"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.51.AIM.5",
+   "id": "pgood_gen.55.AIM.5",
    "operator": "AIM",
-   "line": 51,
+   "line": 55,
    "description": "The qualifying target is one cycle short of PGOOD_DELAY_CYCLES (off-by-one in the counter's terminal value)",
    "before": "localparam logic [PGOOD_DELAY_W-1:0] TARGET = PGOOD_DELAY_W'(PGOOD_DELAY_CYCLES);",
    "after": "localparam logic [PGOOD_DELAY_W-1:0] TARGET = PGOOD_DELAY_W'(PGOOD_DELAY_CYCLES - 1);",
@@ -519,13 +582,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_pgood_drops_immediately",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_drops_immediately"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.169.AIM.6",
+   "id": "pgood_gen.173.AIM.6",
    "operator": "AIM",
-   "line": 169,
+   "line": 173,
    "description": "PGOOD is taken from the saturated counter alone, relying on the counter's synchronous clear for deassertion instead of gating it with the live conditions",
    "before": "PGOOD = ((qualify_counter == TARGET) & pgood_comp & run_active);",
    "after": "PGOOD = (qualify_counter == TARGET);",
@@ -541,6 +616,20 @@
     },
     {
      "run": 21,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +2",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_resets",
+       "a_dip_on_cycle_boundary_restarts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 22,
      "status": "killed",
      "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +2",
      "killed_by": {
@@ -570,9 +659,9 @@
      "reason": "a comparator dip or S_RUN exit on the same clock as pwm_fall is never tested; the count must restart, not advance"
     }
    ],
-   "id": "pgood_gen.124.AIM.7",
+   "id": "pgood_gen.128.AIM.7",
    "operator": "AIM",
-   "line": 124,
+   "line": 128,
    "description": "The cycle-boundary increment takes priority over the synchronous clear, so a bad rail or a departure from S_RUN on the clock that pwm_fall fires advances the qualifying counter instead of restarting it",
    "before": "else if (!run_active ||  !pgood_comp) begin",
    "after": "else if ((!run_active ||  !pgood_comp) && !pwm_fall) begin",
@@ -593,13 +682,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +3",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_resets",
+       "a_pgood_low_until_timed_qualified",
+       "a_dip_on_cycle_boundary_restarts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.124.AIM.8",
+   "id": "pgood_gen.128.AIM.8",
    "operator": "AIM",
-   "line": 124,
+   "line": 128,
    "description": "The qualifying counter is restarted only while it is still qualifying; once at TARGET, a comparator dip or exit from S_RUN leaves it saturated, as though the live gating on PGOOD were enough",
    "before": "else if (!run_active ||  !pgood_comp) begin",
    "after": "else if ((!run_active ||  !pgood_comp) && (qualify_counter != TARGET)) begin",
@@ -620,13 +724,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +2",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_asserts_when_qualified",
+       "a_qualify_counter_saturates"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.132.AIM.9",
+   "id": "pgood_gen.136.AIM.9",
    "operator": "AIM",
-   "line": 132,
+   "line": 136,
    "description": "The qualifying counter saturates at its all-ones value (as the package comment describes) instead of at TARGET, so it runs past the count PGOOD compares against",
    "before": "if(qualify_counter == TARGET) begin /  / qualify_counter <= TARGET;",
    "after": "if(&qualify_counter) begin /  / qualify_counter <= '1;",
@@ -647,13 +765,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_pgood_low_until_timed_qualified +1",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_assertion"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.169.AIM.10",
+   "id": "pgood_gen.173.AIM.10",
    "operator": "AIM",
-   "line": 169,
+   "line": 173,
    "description": "PGOOD treats the counter's top bit as the 'qualified' flag instead of comparing it with TARGET",
    "before": "PGOOD = ((qualify_counter == TARGET) & pgood_comp & run_active);",
    "after": "PGOOD = (qualify_counter[PGOOD_DELAY_W-1] & pgood_comp & run_active);",
@@ -674,13 +805,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +2",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_resets",
+       "a_pgood_low_until_timed_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.124.AIM.11",
+   "id": "pgood_gen.128.AIM.11",
    "operator": "AIM",
-   "line": 124,
+   "line": 128,
    "description": "The comparator is sampled only at the switching-cycle boundary for the restart, so a comparator dip that recovers before the next PWM falling edge does not restart the qualifying count",
    "before": "else if (!run_active ||  !pgood_comp) begin",
    "after": "else if (!run_active || (pwm_fall && !pgood_comp)) begin",
@@ -701,13 +846,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +2",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_resets",
+       "a_pgood_low_until_timed_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.124.AIM.12",
+   "id": "pgood_gen.128.AIM.12",
    "operator": "AIM",
-   "line": 124,
+   "line": 128,
    "description": "A departure from S_RUN restarts the qualifying count only if it is seen on a switching-cycle boundary, so leaving S_RUN between PWM falling edges (or while PWM is stopped) leaves the count intact",
    "before": "else if (!run_active ||  !pgood_comp) begin",
    "after": "else if ((pwm_fall && !run_active) || !pgood_comp) begin",
@@ -720,6 +879,18 @@
     {
      "run": 11,
      "status": "survived"
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_pwm_fall_is_pwm_sync_falling_edge",
+     "killed_by": {
+      "assertions": [
+       "a_pwm_fall_is_pwm_sync_falling_edge"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -738,9 +909,9 @@
      "reason": "PGOOD qualification moves by at most one switching cycle (under 2.2 us) on a 9 ms delay; no consumer depends on that resolution"
     }
    ],
-   "id": "pgood_gen.70.AIM.13",
+   "id": "pgood_gen.74.AIM.13",
    "operator": "AIM",
-   "line": 70,
+   "line": 74,
    "description": "The delayed PWM copy is only tracked while the supervisor is in S_RUN, so on entry to S_RUN the cycle-boundary detector compares the live PWM with a stale sample",
    "before": "else begin",
    "after": "else if (run_active) begin",
@@ -761,13 +932,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +3",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_resets",
+       "a_pgood_low_until_timed_qualified",
+       "a_dip_on_cycle_boundary_restarts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.124.AIM.14",
+   "id": "pgood_gen.128.AIM.14",
    "operator": "AIM",
-   "line": 124,
+   "line": 128,
    "description": "Leaving S_RUN pauses the qualifying count instead of restarting it; only a comparator dip clears it",
    "before": "else if (!run_active ||  !pgood_comp) begin /  / qualify_counter <= 0; /  / end /  / else if(pwm_fall) begin",
    "after": "else if (!pgood_comp) begin /  / qualify_counter <= 0; /  / end /  / else if(pwm_fall && run_active) begin",
@@ -788,13 +974,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_pgood_low_until_timed_qualified +2",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_assertion",
+       "a_pgood_asserts_when_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.169.AIM.15",
+   "id": "pgood_gen.173.AIM.15",
    "operator": "AIM",
-   "line": 169,
+   "line": 173,
    "description": "PGOOD compares the counter with one less than the terminal value the counter saturates at, an off-by-one meant to make up for the counter's register delay",
    "before": "PGOOD = ((qualify_counter == TARGET) & pgood_comp & run_active);",
    "after": "PGOOD = ((qualify_counter == TARGET - 1'b1) & pgood_comp & run_active);",
@@ -807,6 +1007,20 @@
     {
      "run": 11,
      "status": "survived"
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_pwm_fall_is_pwm_sync_falling_edge +2",
+     "killed_by": {
+      "assertions": [
+       "a_pwm_fall_is_pwm_sync_falling_edge",
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_asserts_when_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -825,9 +1039,9 @@
      "reason": "PGOOD qualification moves by at most one switching cycle (under 2.2 us) on a 9 ms delay; no consumer depends on that resolution"
     }
    ],
-   "id": "pgood_gen.79.AIM.16",
+   "id": "pgood_gen.83.AIM.16",
    "operator": "AIM",
-   "line": 79,
+   "line": 83,
    "description": "The cycle-boundary pulse is registered instead of combinational, so the qualifying counter advances one clock after the PWM falling edge is seen rather than on it",
    "before": "always_comb begin /  / /* / Purpose: / --- / One-clk enable pulse marking the switching-cycle boundary, so the / qualifying counter below advances once per cycle rather than once per / clock. / */ /  / pwm_fall = pwm_sync_d & ~pwm_sync;",
    "after": "always_ff @(posedge clk) begin /  / /* / Purpose: / --- / One-clk enable pulse marking the switching-cycle boundary, so the / qualifying counter below advances once per cycle rather than once per / clock. / */ /  / pwm_fall <= pwm_sync_d & ~pwm_sync;",
@@ -848,13 +1062,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_pgood_low_until_timed_qualified +1",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_assertion"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.169.AIM.17",
+   "id": "pgood_gen.173.AIM.17",
    "operator": "AIM",
-   "line": 169,
+   "line": 173,
    "description": "PGOOD looks ahead to the counter's next value: it asserts on the PWM falling edge that will take the counter to TARGET, instead of once the counter has reached it",
    "before": "PGOOD = ((qualify_counter == TARGET) & pgood_comp & run_active);",
    "after": "PGOOD = (((qualify_counter == TARGET) | ((qualify_counter == PGOOD_DELAY_W'(PGOOD_DELAY_CYCLES - 1)) & pwm_fall)) & pgood_comp & run_active);",
@@ -875,13 +1102,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_pgood_low_until_timed_qualified +2",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_assertion",
+       "a_qualify_counter_matches_pwm_sync_falls"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.51.AIM.18",
+   "id": "pgood_gen.55.AIM.18",
    "operator": "AIM",
-   "line": 51,
+   "line": 55,
    "description": "TARGET is taken from the package's PGOOD_DELAY_CYCLES instead of the module parameter, so a call-site override of the qualifying delay does not reach the saturation value or the PGOOD comparison",
    "before": "localparam logic [PGOOD_DELAY_W-1:0] TARGET = PGOOD_DELAY_W'(PGOOD_DELAY_CYCLES);",
    "after": "localparam logic [PGOOD_DELAY_W-1:0] TARGET = PGOOD_DELAY_W'(pmic_types_pkg::PGOOD_DELAY_CYCLES);",
@@ -895,13 +1136,26 @@
      "run": 11,
      "status": "covers",
      "detail": "hit 3 SVA covers, the unmutated run 5"
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +1",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_asserts_when_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.132.AIM.19",
+   "id": "pgood_gen.136.AIM.19",
    "operator": "AIM",
-   "line": 132,
+   "line": 136,
    "description": "The qualifying counter saturates one count short of TARGET, while PGOOD still compares against TARGET itself",
    "before": "if(qualify_counter == TARGET) begin /  / qualify_counter <= TARGET;",
    "after": "if(qualify_counter == TARGET - 1) begin /  / qualify_counter <= TARGET - 1;",
@@ -922,13 +1176,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_pgood_low_until_timed_qualified +1",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_assertion"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.169.AIM.20",
+   "id": "pgood_gen.173.AIM.20",
    "operator": "AIM",
-   "line": 169,
+   "line": 173,
    "description": "PGOOD treats a qualifying count that has started (counter non-zero) as qualified, instead of one that has reached TARGET, which confuses 'qualifying' with 'qualified'",
    "before": "PGOOD = ((qualify_counter == TARGET) & pgood_comp & run_active);",
    "after": "PGOOD = ((|qualify_counter) & pgood_comp & run_active);",
@@ -942,13 +1209,27 @@
      "run": 11,
      "status": "covers",
      "detail": "hit 2 SVA covers, the unmutated run 5"
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_pwm_fall_is_pwm_sync_falling_edge +2",
+     "killed_by": {
+      "assertions": [
+       "a_pwm_fall_is_pwm_sync_falling_edge",
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_asserts_when_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.54.EDG.1",
+   "id": "pgood_gen.58.EDG.1",
    "operator": "EDG",
-   "line": 54,
+   "line": 58,
    "description": "posedge clk -> negedge clk",
    "before": "always_ff @(posedge clk or negedge rst_n) begin",
    "after": "always_ff @(negedge clk or negedge rst_n) begin"
@@ -961,6 +1242,19 @@
     },
     {
      "run": 21,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +1",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_low_until_timed_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 22,
      "status": "killed",
      "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +1",
      "killed_by": {
@@ -989,9 +1283,9 @@
      "reason": "reset values untested: reset only at time zero, where a two-state simulator holds 0; needs a reset applied mid-qualification and with pwm_sync high"
     }
    ],
-   "id": "pgood_gen.64.CSK.1",
+   "id": "pgood_gen.68.CSK.1",
    "operator": "CSK",
-   "line": 64,
+   "line": 68,
    "description": "if (!rst_n) -> if (1'b0): never taken",
    "before": "if(!rst_n) begin",
    "after": "if(1'b0) begin"
@@ -1002,13 +1296,27 @@
      "run": 11,
      "status": "covers",
      "detail": "hit 2 SVA covers, the unmutated run 5"
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_pwm_fall_is_pwm_sync_falling_edge +2",
+     "killed_by": {
+      "assertions": [
+       "a_pwm_fall_is_pwm_sync_falling_edge",
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_asserts_when_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.64.CSK.2",
+   "id": "pgood_gen.68.CSK.2",
    "operator": "CSK",
-   "line": 64,
+   "line": 68,
    "description": "if (!rst_n) -> if (1'b1): always taken",
    "before": "if(!rst_n) begin",
    "after": "if(1'b1) begin"
@@ -1019,13 +1327,27 @@
      "run": 11,
      "status": "covers",
      "detail": "hit 2 SVA covers, the unmutated run 5"
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_pwm_fall_is_pwm_sync_falling_edge +2",
+     "killed_by": {
+      "assertions": [
+       "a_pwm_fall_is_pwm_sync_falling_edge",
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_asserts_when_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.64.UOD.1",
+   "id": "pgood_gen.68.UOD.1",
    "operator": "UOD",
-   "line": 64,
+   "line": 68,
    "description": "drop the '!' before rst_n",
    "before": "if(!rst_n) begin",
    "after": "if(rst_n) begin"
@@ -1038,6 +1360,19 @@
     },
     {
      "run": 21,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +1",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_low_until_timed_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 22,
      "status": "killed",
      "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +1",
      "killed_by": {
@@ -1066,9 +1401,9 @@
      "reason": "reset values untested: reset only at time zero, where a two-state simulator holds 0; needs a reset applied mid-qualification and with pwm_sync high"
     }
    ],
-   "id": "pgood_gen.66.CST.1",
+   "id": "pgood_gen.70.CST.1",
    "operator": "CST",
-   "line": 66,
+   "line": 70,
    "description": "0 -> 1",
    "before": "pwm_sync_d<=0;",
    "after": "pwm_sync_d<=1;"
@@ -1081,6 +1416,19 @@
     },
     {
      "run": 21,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +1",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_low_until_timed_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 22,
      "status": "killed",
      "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +1",
      "killed_by": {
@@ -1109,9 +1457,9 @@
      "reason": "reset values untested: reset only at time zero, where a two-state simulator holds 0; needs a reset applied mid-qualification and with pwm_sync high"
     }
    ],
-   "id": "pgood_gen.66.SDL.1",
+   "id": "pgood_gen.70.SDL.1",
    "operator": "SDL",
-   "line": 66,
+   "line": 70,
    "description": "delete 'pwm_sync_d<=0;'",
    "before": "pwm_sync_d<=0;",
    "after": ";"
@@ -1122,13 +1470,27 @@
      "run": 11,
      "status": "covers",
      "detail": "hit 2 SVA covers, the unmutated run 5"
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_pwm_fall_is_pwm_sync_falling_edge +2",
+     "killed_by": {
+      "assertions": [
+       "a_pwm_fall_is_pwm_sync_falling_edge",
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_asserts_when_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.72.SDL.1",
+   "id": "pgood_gen.76.SDL.1",
    "operator": "SDL",
-   "line": 72,
+   "line": 76,
    "description": "delete 'pwm_sync_d <= pwm_sync;'",
    "before": "pwm_sync_d <= pwm_sync;",
    "after": ";"
@@ -1139,13 +1501,27 @@
      "run": 11,
      "status": "covers",
      "detail": "hit 2 SVA covers, the unmutated run 5"
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_pwm_fall_is_pwm_sync_falling_edge +2",
+     "killed_by": {
+      "assertions": [
+       "a_pwm_fall_is_pwm_sync_falling_edge",
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_asserts_when_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.72.SIB.1",
+   "id": "pgood_gen.76.SIB.1",
    "operator": "SIB",
-   "line": 72,
+   "line": 76,
    "description": "pwm_sync -> pwm_fall",
    "before": "pwm_sync_d <= pwm_sync;",
    "after": "pwm_sync_d <= pwm_fall;"
@@ -1156,13 +1532,27 @@
      "run": 11,
      "status": "covers",
      "detail": "hit 2 SVA covers, the unmutated run 5"
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_pwm_fall_is_pwm_sync_falling_edge +2",
+     "killed_by": {
+      "assertions": [
+       "a_pwm_fall_is_pwm_sync_falling_edge",
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_asserts_when_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.72.STK.1",
+   "id": "pgood_gen.76.STK.1",
    "operator": "STK",
-   "line": 72,
+   "line": 76,
    "description": "pwm_sync_d stuck at all-zeros (was 'pwm_sync')",
    "before": "pwm_sync_d <= pwm_sync;",
    "after": "pwm_sync_d <= '0;"
@@ -1179,6 +1569,20 @@
      "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +1",
      "killed_by": {
       "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_low_until_timed_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_pwm_fall_is_pwm_sync_falling_edge +2",
+     "killed_by": {
+      "assertions": [
+       "a_pwm_fall_is_pwm_sync_falling_edge",
        "a_qualify_counter_matches_pwm_sync_falls",
        "a_pgood_low_until_timed_qualified"
       ],
@@ -1203,9 +1607,9 @@
      "reason": "qualification time never measured from outside: the checker takes the cycle boundary and count from the module itself; needs PGOOD's rise timed in pwm_sync falling edges from the start of a good run (some of these qualify after one cycle)"
     }
    ],
-   "id": "pgood_gen.72.STK.2",
+   "id": "pgood_gen.76.STK.2",
    "operator": "STK",
-   "line": 72,
+   "line": 76,
    "description": "pwm_sync_d stuck at all-ones (was 'pwm_sync')",
    "before": "pwm_sync_d <= pwm_sync;",
    "after": "pwm_sync_d <= '1;"
@@ -1222,6 +1626,20 @@
      "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +1",
      "killed_by": {
       "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_low_until_timed_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_pwm_fall_is_pwm_sync_falling_edge +2",
+     "killed_by": {
+      "assertions": [
+       "a_pwm_fall_is_pwm_sync_falling_edge",
        "a_qualify_counter_matches_pwm_sync_falls",
        "a_pgood_low_until_timed_qualified"
       ],
@@ -1246,9 +1664,9 @@
      "reason": "qualification time never measured from outside: the checker takes the cycle boundary and count from the module itself; needs PGOOD's rise timed in pwm_sync falling edges from the start of a good run (some of these qualify after one cycle)"
     }
    ],
-   "id": "pgood_gen.72.VNG.1",
+   "id": "pgood_gen.76.VNG.1",
    "operator": "VNG",
-   "line": 72,
+   "line": 76,
    "description": "pwm_sync_d inverted (was 'pwm_sync')",
    "before": "pwm_sync_d <= pwm_sync;",
    "after": "pwm_sync_d <= ~(pwm_sync);"
@@ -1259,13 +1677,18 @@
      "run": 11,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 22,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.89.CTD.1",
+   "id": "pgood_gen.93.CTD.1",
    "operator": "CTD",
-   "line": 89,
+   "line": 93,
    "description": "drop the term 'pwm_sync_d'",
    "before": "pwm_fall = pwm_sync_d & ~pwm_sync;",
    "after": "pwm_fall = ~pwm_sync;"
@@ -1282,6 +1705,20 @@
      "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +1",
      "killed_by": {
       "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_low_until_timed_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_pwm_fall_is_pwm_sync_falling_edge +2",
+     "killed_by": {
+      "assertions": [
+       "a_pwm_fall_is_pwm_sync_falling_edge",
        "a_qualify_counter_matches_pwm_sync_falls",
        "a_pgood_low_until_timed_qualified"
       ],
@@ -1306,9 +1743,9 @@
      "reason": "qualification time never measured from outside: the checker takes the cycle boundary and count from the module itself; needs PGOOD's rise timed in pwm_sync falling edges from the start of a good run (some of these qualify after one cycle)"
     }
    ],
-   "id": "pgood_gen.89.CTD.2",
+   "id": "pgood_gen.93.CTD.2",
    "operator": "CTD",
-   "line": 89,
+   "line": 93,
    "description": "drop the term '~pwm_sync'",
    "before": "pwm_fall = pwm_sync_d & ~pwm_sync;",
    "after": "pwm_fall = pwm_sync_d;"
@@ -1325,6 +1762,20 @@
      "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +1",
      "killed_by": {
       "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_low_until_timed_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_pwm_fall_is_pwm_sync_falling_edge +2",
+     "killed_by": {
+      "assertions": [
+       "a_pwm_fall_is_pwm_sync_falling_edge",
        "a_qualify_counter_matches_pwm_sync_falls",
        "a_pgood_low_until_timed_qualified"
       ],
@@ -1349,9 +1800,9 @@
      "reason": "qualification time never measured from outside: the checker takes the cycle boundary and count from the module itself; needs PGOOD's rise timed in pwm_sync falling edges from the start of a good run (some of these qualify after one cycle)"
     }
    ],
-   "id": "pgood_gen.89.CTN.1",
+   "id": "pgood_gen.93.CTN.1",
    "operator": "CTN",
-   "line": 89,
+   "line": 93,
    "description": "negate the term 'pwm_sync_d'",
    "before": "pwm_fall = pwm_sync_d & ~pwm_sync;",
    "after": "pwm_fall = ~(pwm_sync_d) & ~pwm_sync;"
@@ -1362,13 +1813,18 @@
      "run": 11,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 22,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.89.DLY.1",
+   "id": "pgood_gen.93.DLY.1",
    "operator": "DLY",
-   "line": 89,
+   "line": 93,
    "description": "pwm_sync_d -> pwm_sync",
    "before": "pwm_fall = pwm_sync_d & ~pwm_sync;",
    "after": "pwm_fall = pwm_sync & ~pwm_sync;"
@@ -1379,13 +1835,27 @@
      "run": 11,
      "status": "covers",
      "detail": "hit 2 SVA covers, the unmutated run 5"
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_pwm_fall_is_pwm_sync_falling_edge +2",
+     "killed_by": {
+      "assertions": [
+       "a_pwm_fall_is_pwm_sync_falling_edge",
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_asserts_when_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.89.DLY.2",
+   "id": "pgood_gen.93.DLY.2",
    "operator": "DLY",
-   "line": 89,
+   "line": 93,
    "description": "pwm_sync -> pwm_sync_d",
    "before": "pwm_fall = pwm_sync_d & ~pwm_sync;",
    "after": "pwm_fall = pwm_sync_d & ~pwm_sync_d;"
@@ -1402,6 +1872,20 @@
      "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +1",
      "killed_by": {
       "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_low_until_timed_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_pwm_fall_is_pwm_sync_falling_edge +2",
+     "killed_by": {
+      "assertions": [
+       "a_pwm_fall_is_pwm_sync_falling_edge",
        "a_qualify_counter_matches_pwm_sync_falls",
        "a_pgood_low_until_timed_qualified"
       ],
@@ -1426,9 +1910,9 @@
      "reason": "qualification time never measured from outside: the checker takes the cycle boundary and count from the module itself; needs PGOOD's rise timed in pwm_sync falling edges from the start of a good run (some of these qualify after one cycle)"
     }
    ],
-   "id": "pgood_gen.89.LCR.1",
+   "id": "pgood_gen.93.LCR.1",
    "operator": "LCR",
-   "line": 89,
+   "line": 93,
    "description": "& -> |",
    "before": "pwm_fall = pwm_sync_d & ~pwm_sync;",
    "after": "pwm_fall = pwm_sync_d | ~pwm_sync;"
@@ -1439,13 +1923,18 @@
      "run": 11,
      "status": "lint",
      "detail": "make lint: UNDRIVEN, UNUSEDSIGNAL"
+    },
+    {
+     "run": 22,
+     "status": "lint",
+     "detail": "make lint: UNDRIVEN, UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.89.SDL.1",
+   "id": "pgood_gen.93.SDL.1",
    "operator": "SDL",
-   "line": 89,
+   "line": 93,
    "description": "delete 'pwm_fall = pwm_sync_d & ~pwm_sync;'",
    "before": "pwm_fall = pwm_sync_d & ~pwm_sync;",
    "after": ";"
@@ -1456,13 +1945,18 @@
      "run": 11,
      "status": "lint",
      "detail": "make lint: ALWCOMBORDER, UNOPTFLAT"
+    },
+    {
+     "run": 22,
+     "status": "lint",
+     "detail": "make lint: ALWCOMBORDER, UNOPTFLAT"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.89.SIB.1",
+   "id": "pgood_gen.93.SIB.1",
    "operator": "SIB",
-   "line": 89,
+   "line": 93,
    "description": "pwm_sync -> pwm_fall",
    "before": "pwm_fall = pwm_sync_d & ~pwm_sync;",
    "after": "pwm_fall = pwm_sync_d & ~pwm_fall;"
@@ -1473,13 +1967,18 @@
      "run": 11,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 22,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.89.STK.1",
+   "id": "pgood_gen.93.STK.1",
    "operator": "STK",
-   "line": 89,
+   "line": 93,
    "description": "pwm_fall stuck at all-zeros (was 'pwm_sync_d & ~pwm_sync')",
    "before": "pwm_fall = pwm_sync_d & ~pwm_sync;",
    "after": "pwm_fall = '0;"
@@ -1490,13 +1989,18 @@
      "run": 11,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 22,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.89.STK.2",
+   "id": "pgood_gen.93.STK.2",
    "operator": "STK",
-   "line": 89,
+   "line": 93,
    "description": "pwm_fall stuck at all-ones (was 'pwm_sync_d & ~pwm_sync')",
    "before": "pwm_fall = pwm_sync_d & ~pwm_sync;",
    "after": "pwm_fall = '1;"
@@ -1513,6 +2017,20 @@
      "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +1",
      "killed_by": {
       "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_low_until_timed_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_pwm_fall_is_pwm_sync_falling_edge +2",
+     "killed_by": {
+      "assertions": [
+       "a_pwm_fall_is_pwm_sync_falling_edge",
        "a_qualify_counter_matches_pwm_sync_falls",
        "a_pgood_low_until_timed_qualified"
       ],
@@ -1537,9 +2055,9 @@
      "reason": "qualification time never measured from outside: the checker takes the cycle boundary and count from the module itself; needs PGOOD's rise timed in pwm_sync falling edges from the start of a good run (some of these qualify after one cycle)"
     }
    ],
-   "id": "pgood_gen.89.UOD.1",
+   "id": "pgood_gen.93.UOD.1",
    "operator": "UOD",
-   "line": 89,
+   "line": 93,
    "description": "drop the '~' before pwm_sync",
    "before": "pwm_fall = pwm_sync_d & ~pwm_sync;",
    "after": "pwm_fall = pwm_sync_d & pwm_sync;"
@@ -1556,6 +2074,20 @@
      "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +1",
      "killed_by": {
       "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_low_until_timed_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_pwm_fall_is_pwm_sync_falling_edge +2",
+     "killed_by": {
+      "assertions": [
+       "a_pwm_fall_is_pwm_sync_falling_edge",
        "a_qualify_counter_matches_pwm_sync_falls",
        "a_pgood_low_until_timed_qualified"
       ],
@@ -1580,9 +2112,9 @@
      "reason": "qualification time never measured from outside: the checker takes the cycle boundary and count from the module itself; needs PGOOD's rise timed in pwm_sync falling edges from the start of a good run (some of these qualify after one cycle)"
     }
    ],
-   "id": "pgood_gen.89.VNG.1",
+   "id": "pgood_gen.93.VNG.1",
    "operator": "VNG",
-   "line": 89,
+   "line": 93,
    "description": "pwm_fall inverted (was 'pwm_sync_d & ~pwm_sync')",
    "before": "pwm_fall = pwm_sync_d & ~pwm_sync;",
    "after": "pwm_fall = ~(pwm_sync_d & ~pwm_sync);"
@@ -1601,13 +2133,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +3",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_run_counter_advances_on_pwm_fall",
+       "a_pgood_low_until_timed_qualified",
+       "a_qualify_counter_saturates"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.94.EDG.1",
+   "id": "pgood_gen.98.EDG.1",
    "operator": "EDG",
-   "line": 94,
+   "line": 98,
    "description": "posedge clk -> negedge clk",
    "before": "always_ff @(posedge clk or negedge rst_n) begin",
    "after": "always_ff @(negedge clk or negedge rst_n) begin"
@@ -1620,6 +2167,19 @@
     },
     {
      "run": 21,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +1",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_low_until_timed_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 22,
      "status": "killed",
      "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +1",
      "killed_by": {
@@ -1648,9 +2208,9 @@
      "reason": "reset values untested: reset only at time zero, where a two-state simulator holds 0; needs a reset applied mid-qualification and with pwm_sync high"
     }
    ],
-   "id": "pgood_gen.114.CSK.1",
+   "id": "pgood_gen.118.CSK.1",
    "operator": "CSK",
-   "line": 114,
+   "line": 118,
    "description": "if (!rst_n) -> if (1'b0): never taken",
    "before": "if(!rst_n) begin",
    "after": "if(1'b0) begin"
@@ -1661,13 +2221,26 @@
      "run": 11,
      "status": "covers",
      "detail": "hit 2 SVA covers, the unmutated run 5"
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +1",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_asserts_when_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.114.CSK.2",
+   "id": "pgood_gen.118.CSK.2",
    "operator": "CSK",
-   "line": 114,
+   "line": 118,
    "description": "if (!rst_n) -> if (1'b1): always taken",
    "before": "if(!rst_n) begin",
    "after": "if(1'b1) begin"
@@ -1678,13 +2251,26 @@
      "run": 11,
      "status": "covers",
      "detail": "hit 2 SVA covers, the unmutated run 5"
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +1",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_asserts_when_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.114.UOD.1",
+   "id": "pgood_gen.118.UOD.1",
    "operator": "UOD",
-   "line": 114,
+   "line": 118,
    "description": "drop the '!' before rst_n",
    "before": "if(!rst_n) begin",
    "after": "if(rst_n) begin"
@@ -1697,6 +2283,19 @@
     },
     {
      "run": 21,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +1",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_low_until_timed_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 22,
      "status": "killed",
      "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +1",
      "killed_by": {
@@ -1725,9 +2324,9 @@
      "reason": "reset values untested: reset only at time zero, where a two-state simulator holds 0; needs a reset applied mid-qualification and with pwm_sync high"
     }
    ],
-   "id": "pgood_gen.116.CST.1",
+   "id": "pgood_gen.120.CST.1",
    "operator": "CST",
-   "line": 116,
+   "line": 120,
    "description": "0 -> 1",
    "before": "qualify_counter <= 0;",
    "after": "qualify_counter <= 1;"
@@ -1740,6 +2339,19 @@
     },
     {
      "run": 21,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +1",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_low_until_timed_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 22,
      "status": "killed",
      "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +1",
      "killed_by": {
@@ -1768,9 +2380,9 @@
      "reason": "reset values untested: reset only at time zero, where a two-state simulator holds 0; needs a reset applied mid-qualification and with pwm_sync high"
     }
    ],
-   "id": "pgood_gen.116.SDL.1",
+   "id": "pgood_gen.120.SDL.1",
    "operator": "SDL",
-   "line": 116,
+   "line": 120,
    "description": "delete 'qualify_counter <= 0;'",
    "before": "qualify_counter <= 0;",
    "after": ";"
@@ -1781,13 +2393,28 @@
      "run": 11,
      "status": "covers",
      "detail": "hit 2 SVA covers, the unmutated run 5"
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +3",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_asserts_when_qualified",
+       "a_qualify_counter_resets",
+       "a_dip_on_cycle_boundary_restarts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.124.CND.1",
+   "id": "pgood_gen.128.CND.1",
    "operator": "CND",
-   "line": 124,
+   "line": 128,
    "description": "if (!run_active || !pgood_comp) -> if (!(...))",
    "before": "else if (!run_active ||  !pgood_comp) begin",
    "after": "else if (!(!run_active ||  !pgood_comp)) begin"
@@ -1805,13 +2432,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +3",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_resets",
+       "a_pgood_low_until_timed_qualified",
+       "a_dip_on_cycle_boundary_restarts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.124.CSK.1",
+   "id": "pgood_gen.128.CSK.1",
    "operator": "CSK",
-   "line": 124,
+   "line": 128,
    "description": "if (!run_active || !pgood_comp) -> if (1'b0): never taken",
    "before": "else if (!run_active ||  !pgood_comp) begin",
    "after": "else if (1'b0) begin"
@@ -1822,13 +2464,26 @@
      "run": 11,
      "status": "covers",
      "detail": "hit 2 SVA covers, the unmutated run 5"
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +1",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_asserts_when_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.124.CSK.2",
+   "id": "pgood_gen.128.CSK.2",
    "operator": "CSK",
-   "line": 124,
+   "line": 128,
    "description": "if (!run_active || !pgood_comp) -> if (1'b1): always taken",
    "before": "else if (!run_active ||  !pgood_comp) begin",
    "after": "else if (1'b1) begin"
@@ -1846,13 +2501,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +3",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_resets",
+       "a_pgood_low_until_timed_qualified",
+       "a_dip_on_cycle_boundary_restarts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.124.CTD.1",
+   "id": "pgood_gen.128.CTD.1",
    "operator": "CTD",
-   "line": 124,
+   "line": 128,
    "description": "drop the term '!run_active'",
    "before": "else if (!run_active ||  !pgood_comp) begin",
    "after": "else if (!pgood_comp) begin"
@@ -1870,13 +2540,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +3",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_resets",
+       "a_pgood_low_until_timed_qualified",
+       "a_dip_on_cycle_boundary_restarts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.124.CTD.2",
+   "id": "pgood_gen.128.CTD.2",
    "operator": "CTD",
-   "line": 124,
+   "line": 128,
    "description": "drop the term '!pgood_comp'",
    "before": "else if (!run_active ||  !pgood_comp) begin",
    "after": "else if (!run_active) begin"
@@ -1887,14 +2572,19 @@
      "run": 11,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 22,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.124.EDL.1",
+   "id": "pgood_gen.128.EDL.1",
    "operator": "EDL",
-   "line": 124,
-   "description": "delete the else branch at line 124",
+   "line": 128,
+   "description": "delete the else branch at line 128",
    "before": "else if (!run_active ||  !pgood_comp) begin",
    "after": ""
   },
@@ -1911,13 +2601,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +3",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_resets",
+       "a_pgood_low_until_timed_qualified",
+       "a_dip_on_cycle_boundary_restarts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.124.LCR.1",
+   "id": "pgood_gen.128.LCR.1",
    "operator": "LCR",
-   "line": 124,
+   "line": 128,
    "description": "|| -> &&",
    "before": "else if (!run_active ||  !pgood_comp) begin",
    "after": "else if (!run_active &&  !pgood_comp) begin"
@@ -1928,13 +2633,28 @@
      "run": 11,
      "status": "covers",
      "detail": "hit 2 SVA covers, the unmutated run 5"
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +3",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_asserts_when_qualified",
+       "a_qualify_counter_resets",
+       "a_dip_on_cycle_boundary_restarts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.124.UOD.1",
+   "id": "pgood_gen.128.UOD.1",
    "operator": "UOD",
-   "line": 124,
+   "line": 128,
    "description": "drop the '!' before run_active",
    "before": "else if (!run_active ||  !pgood_comp) begin",
    "after": "else if (run_active ||  !pgood_comp) begin"
@@ -1945,13 +2665,28 @@
      "run": 11,
      "status": "covers",
      "detail": "hit 2 SVA covers, the unmutated run 5"
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +3",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_asserts_when_qualified",
+       "a_qualify_counter_resets",
+       "a_dip_on_cycle_boundary_restarts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.124.UOD.2",
+   "id": "pgood_gen.128.UOD.2",
    "operator": "UOD",
-   "line": 124,
+   "line": 128,
    "description": "drop the '!' before pgood_comp",
    "before": "else if (!run_active ||  !pgood_comp) begin",
    "after": "else if (!run_active ||  pgood_comp) begin"
@@ -1970,13 +2705,29 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +4",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_run_counter_advances_on_pwm_fall",
+       "a_qualify_counter_resets",
+       "a_pgood_low_until_timed_qualified",
+       "a_dip_on_cycle_boundary_restarts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.126.CST.1",
+   "id": "pgood_gen.130.CST.1",
    "operator": "CST",
-   "line": 126,
+   "line": 130,
    "description": "0 -> 1",
    "before": "qualify_counter <= 0;",
    "after": "qualify_counter <= 1;"
@@ -1994,13 +2745,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +3",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_resets",
+       "a_pgood_low_until_timed_qualified",
+       "a_dip_on_cycle_boundary_restarts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.126.SDL.1",
+   "id": "pgood_gen.130.SDL.1",
    "operator": "SDL",
-   "line": 126,
+   "line": 130,
    "description": "delete 'qualify_counter <= 0;'",
    "before": "qualify_counter <= 0;",
    "after": ";"
@@ -2018,13 +2784,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +2",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_run_counter_advances_on_pwm_fall",
+       "a_pgood_low_until_timed_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.130.CND.1",
+   "id": "pgood_gen.134.CND.1",
    "operator": "CND",
-   "line": 130,
+   "line": 134,
    "description": "if (pwm_fall) -> if (!(...))",
    "before": "else if(pwm_fall) begin",
    "after": "else if(!(pwm_fall)) begin"
@@ -2035,13 +2815,18 @@
      "run": 11,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 22,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.130.CSK.1",
+   "id": "pgood_gen.134.CSK.1",
    "operator": "CSK",
-   "line": 130,
+   "line": 134,
    "description": "if (pwm_fall) -> if (1'b0): never taken",
    "before": "else if(pwm_fall) begin",
    "after": "else if(1'b0) begin"
@@ -2052,13 +2837,18 @@
      "run": 11,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 22,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.130.CSK.2",
+   "id": "pgood_gen.134.CSK.2",
    "operator": "CSK",
-   "line": 130,
+   "line": 134,
    "description": "if (pwm_fall) -> if (1'b1): always taken",
    "before": "else if(pwm_fall) begin",
    "after": "else if(1'b1) begin"
@@ -2069,14 +2859,19 @@
      "run": 11,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 22,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.130.EDL.1",
+   "id": "pgood_gen.134.EDL.1",
    "operator": "EDL",
-   "line": 130,
-   "description": "delete the else branch at line 130",
+   "line": 134,
+   "description": "delete the else branch at line 134",
    "before": "else if(pwm_fall) begin",
    "after": ""
   },
@@ -2086,13 +2881,18 @@
      "run": 11,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 22,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.130.SIB.1",
+   "id": "pgood_gen.134.SIB.1",
    "operator": "SIB",
-   "line": 130,
+   "line": 134,
    "description": "pwm_fall -> pwm_sync",
    "before": "else if(pwm_fall) begin",
    "after": "else if(pwm_sync) begin"
@@ -2110,13 +2910,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +2",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_asserts_when_qualified",
+       "a_qualify_counter_saturates"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.132.CSK.1",
+   "id": "pgood_gen.136.CSK.1",
    "operator": "CSK",
-   "line": 132,
+   "line": 136,
    "description": "if (qualify_counter == TARGET) -> if (1'b0): never taken",
    "before": "if(qualify_counter == TARGET) begin",
    "after": "if(1'b0) begin"
@@ -2129,6 +2943,19 @@
     },
     {
      "run": 21,
+     "status": "killed",
+     "detail": "assertion a_pgood_low_until_timed_qualified +1",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_low_until_timed_qualified",
+       "a_qualify_counter_matches_pwm_sync_falls"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 22,
      "status": "killed",
      "detail": "assertion a_pgood_low_until_timed_qualified +1",
      "killed_by": {
@@ -2157,9 +2984,9 @@
      "reason": "qualification time never measured from outside: the checker takes the cycle boundary and count from the module itself; needs PGOOD's rise timed in pwm_sync falling edges from the start of a good run (some of these qualify after one cycle)"
     }
    ],
-   "id": "pgood_gen.132.CSK.2",
+   "id": "pgood_gen.136.CSK.2",
    "operator": "CSK",
-   "line": 132,
+   "line": 136,
    "description": "if (qualify_counter == TARGET) -> if (1'b1): always taken",
    "before": "if(qualify_counter == TARGET) begin",
    "after": "if(1'b1) begin"
@@ -2177,13 +3004,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_pgood_low_until_timed_qualified +3",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_low_until_timed_qualified",
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_saturates",
+       "a_pgood_asserts_when_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.132.ROR.1",
+   "id": "pgood_gen.136.ROR.1",
    "operator": "ROR",
-   "line": 132,
+   "line": 136,
    "description": "== -> !=",
    "before": "if(qualify_counter == TARGET) begin",
    "after": "if(qualify_counter != TARGET) begin"
@@ -2192,6 +3034,10 @@
    "outcomes": [
     {
      "run": 11,
+     "status": "survived"
+    },
+    {
+     "run": 22,
      "status": "survived"
     }
    ],
@@ -2211,9 +3057,9 @@
      "reason": "the branch runs only when qualify_counter == TARGET, so the deleted line rewrote the value already held"
     }
    ],
-   "id": "pgood_gen.134.SDL.1",
+   "id": "pgood_gen.138.SDL.1",
    "operator": "SDL",
-   "line": 134,
+   "line": 138,
    "description": "delete 'qualify_counter <= TARGET;'",
    "before": "qualify_counter <= TARGET;",
    "after": ";"
@@ -2231,13 +3077,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +2",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_asserts_when_qualified",
+       "a_qualify_counter_saturates"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.134.STK.1",
+   "id": "pgood_gen.138.STK.1",
    "operator": "STK",
-   "line": 134,
+   "line": 138,
    "description": "qualify_counter stuck at all-zeros (was 'TARGET')",
    "before": "qualify_counter <= TARGET;",
    "after": "qualify_counter <= '0;"
@@ -2255,13 +3115,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +2",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_asserts_when_qualified",
+       "a_qualify_counter_saturates"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.134.STK.2",
+   "id": "pgood_gen.138.STK.2",
    "operator": "STK",
-   "line": 134,
+   "line": 138,
    "description": "qualify_counter stuck at all-ones (was 'TARGET')",
    "before": "qualify_counter <= TARGET;",
    "after": "qualify_counter <= '1;"
@@ -2279,13 +3153,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +2",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_asserts_when_qualified",
+       "a_qualify_counter_saturates"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.134.VNG.1",
+   "id": "pgood_gen.138.VNG.1",
    "operator": "VNG",
-   "line": 134,
+   "line": 138,
    "description": "qualify_counter inverted (was 'TARGET')",
    "before": "qualify_counter <= TARGET;",
    "after": "qualify_counter <= ~(TARGET);"
@@ -2298,6 +3186,19 @@
     },
     {
      "run": 21,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +1",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_low_until_timed_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 22,
      "status": "killed",
      "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +1",
      "killed_by": {
@@ -2326,9 +3227,9 @@
      "reason": "qualification time never measured from outside: the checker takes the cycle boundary and count from the module itself; needs PGOOD's rise timed in pwm_sync falling edges from the start of a good run (some of these qualify after one cycle)"
     }
    ],
-   "id": "pgood_gen.140.AOR.1",
+   "id": "pgood_gen.144.AOR.1",
    "operator": "AOR",
-   "line": 140,
+   "line": 144,
    "description": "+ -> -",
    "before": "qualify_counter <= qualify_counter + 1;",
    "after": "qualify_counter <= qualify_counter - 1;"
@@ -2339,13 +3240,26 @@
      "run": 11,
      "status": "covers",
      "detail": "hit 2 SVA covers, the unmutated run 5"
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +1",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_asserts_when_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.140.CST.1",
+   "id": "pgood_gen.144.CST.1",
    "operator": "CST",
-   "line": 140,
+   "line": 144,
    "description": "1 -> 0",
    "before": "qualify_counter <= qualify_counter + 1;",
    "after": "qualify_counter <= qualify_counter + 0;"
@@ -2356,13 +3270,26 @@
      "run": 11,
      "status": "covers",
      "detail": "hit 3 SVA covers, the unmutated run 5"
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +1",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_asserts_when_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.140.CST.2",
+   "id": "pgood_gen.144.CST.2",
    "operator": "CST",
-   "line": 140,
+   "line": 144,
    "description": "1 -> 2",
    "before": "qualify_counter <= qualify_counter + 1;",
    "after": "qualify_counter <= qualify_counter + 2;"
@@ -2373,13 +3300,26 @@
      "run": 11,
      "status": "covers",
      "detail": "hit 2 SVA covers, the unmutated run 5"
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +1",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_asserts_when_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.140.SDL.1",
+   "id": "pgood_gen.144.SDL.1",
    "operator": "SDL",
-   "line": 140,
+   "line": 144,
    "description": "delete 'qualify_counter <= qualify_counter + 1;'",
    "before": "qualify_counter <= qualify_counter + 1;",
    "after": ";"
@@ -2390,13 +3330,26 @@
      "run": 11,
      "status": "covers",
      "detail": "hit 2 SVA covers, the unmutated run 5"
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +1",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_asserts_when_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.140.STK.1",
+   "id": "pgood_gen.144.STK.1",
    "operator": "STK",
-   "line": 140,
+   "line": 144,
    "description": "qualify_counter stuck at all-zeros (was 'qualify_counter + 1')",
    "before": "qualify_counter <= qualify_counter + 1;",
    "after": "qualify_counter <= '0;"
@@ -2407,13 +3360,26 @@
      "run": 11,
      "status": "covers",
      "detail": "hit 3 SVA covers, the unmutated run 5"
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +1",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_asserts_when_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.140.STK.2",
+   "id": "pgood_gen.144.STK.2",
    "operator": "STK",
-   "line": 140,
+   "line": 144,
    "description": "qualify_counter stuck at all-ones (was 'qualify_counter + 1')",
    "before": "qualify_counter <= qualify_counter + 1;",
    "after": "qualify_counter <= '1;"
@@ -2424,13 +3390,26 @@
      "run": 11,
      "status": "covers",
      "detail": "hit 3 SVA covers, the unmutated run 5"
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +1",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_pgood_asserts_when_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.140.VNG.1",
+   "id": "pgood_gen.144.VNG.1",
    "operator": "VNG",
-   "line": 140,
+   "line": 144,
    "description": "qualify_counter inverted (was 'qualify_counter + 1')",
    "before": "qualify_counter <= qualify_counter + 1;",
    "after": "qualify_counter <= ~(qualify_counter + 1);"
@@ -2448,13 +3427,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_pgood_low_until_timed_qualified +2",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_assertion",
+       "a_rst_n_mean_pgood_low"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.169.CTD.1",
+   "id": "pgood_gen.173.CTD.1",
    "operator": "CTD",
-   "line": 169,
+   "line": 173,
    "description": "drop the term '(qualify_counter == TARGET)'",
    "before": "PGOOD = ((qualify_counter == TARGET) & pgood_comp & run_active);",
    "after": "PGOOD = (pgood_comp & run_active);"
@@ -2472,13 +3465,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_pgood_drops_immediately",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_drops_immediately"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.169.CTD.2",
+   "id": "pgood_gen.173.CTD.2",
    "operator": "CTD",
-   "line": 169,
+   "line": 173,
    "description": "drop the term 'pgood_comp'",
    "before": "PGOOD = ((qualify_counter == TARGET) & pgood_comp & run_active);",
    "after": "PGOOD = ((qualify_counter == TARGET) & run_active);"
@@ -2496,13 +3501,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_pgood_drops_immediately",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_drops_immediately"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.169.CTD.3",
+   "id": "pgood_gen.173.CTD.3",
    "operator": "CTD",
-   "line": 169,
+   "line": 173,
    "description": "drop the term 'run_active'",
    "before": "PGOOD = ((qualify_counter == TARGET) & pgood_comp & run_active);",
    "after": "PGOOD = ((qualify_counter == TARGET) & pgood_comp);"
@@ -2520,13 +3537,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_pgood_low_until_timed_qualified +3",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_assertion",
+       "a_pgood_asserts_when_qualified",
+       "a_rst_n_mean_pgood_low"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.169.CTN.1",
+   "id": "pgood_gen.173.CTN.1",
    "operator": "CTN",
-   "line": 169,
+   "line": 173,
    "description": "negate the term '(qualify_counter == TARGET)'",
    "before": "PGOOD = ((qualify_counter == TARGET) & pgood_comp & run_active);",
    "after": "PGOOD = (~((qualify_counter == TARGET)) & pgood_comp & run_active);"
@@ -2544,13 +3576,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_pgood_asserts_when_qualified +1",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_asserts_when_qualified",
+       "a_pgood_drops_immediately"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.169.CTN.2",
+   "id": "pgood_gen.173.CTN.2",
    "operator": "CTN",
-   "line": 169,
+   "line": 173,
    "description": "negate the term 'pgood_comp'",
    "before": "PGOOD = ((qualify_counter == TARGET) & pgood_comp & run_active);",
    "after": "PGOOD = ((qualify_counter == TARGET) & ~(pgood_comp) & run_active);"
@@ -2568,13 +3613,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_pgood_asserts_when_qualified +1",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_asserts_when_qualified",
+       "a_pgood_drops_immediately"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.169.CTN.3",
+   "id": "pgood_gen.173.CTN.3",
    "operator": "CTN",
-   "line": 169,
+   "line": 173,
    "description": "negate the term 'run_active'",
    "before": "PGOOD = ((qualify_counter == TARGET) & pgood_comp & run_active);",
    "after": "PGOOD = ((qualify_counter == TARGET) & pgood_comp & ~(run_active));"
@@ -2593,13 +3651,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_pgood_low_until_timed_qualified +3",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_assertion",
+       "a_pgood_drops_immediately",
+       "a_rst_n_mean_pgood_low"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.169.LCR.1",
+   "id": "pgood_gen.173.LCR.1",
    "operator": "LCR",
-   "line": 169,
+   "line": 173,
    "description": "& -> |",
    "before": "PGOOD = ((qualify_counter == TARGET) & pgood_comp & run_active);",
    "after": "PGOOD = ((qualify_counter == TARGET) | pgood_comp & run_active);"
@@ -2618,13 +3691,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_pgood_low_until_timed_qualified +3",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_assertion",
+       "a_pgood_drops_immediately",
+       "a_rst_n_mean_pgood_low"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.169.LCR.2",
+   "id": "pgood_gen.173.LCR.2",
    "operator": "LCR",
-   "line": 169,
+   "line": 173,
    "description": "& -> |",
    "before": "PGOOD = ((qualify_counter == TARGET) & pgood_comp & run_active);",
    "after": "PGOOD = ((qualify_counter == TARGET) & pgood_comp | run_active);"
@@ -2642,13 +3730,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_pgood_low_until_timed_qualified +3",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_assertion",
+       "a_pgood_asserts_when_qualified",
+       "a_rst_n_mean_pgood_low"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.169.ROR.1",
+   "id": "pgood_gen.173.ROR.1",
    "operator": "ROR",
-   "line": 169,
+   "line": 173,
    "description": "== -> !=",
    "before": "PGOOD = ((qualify_counter == TARGET) & pgood_comp & run_active);",
    "after": "PGOOD = ((qualify_counter != TARGET) & pgood_comp & run_active);"
@@ -2659,13 +3762,18 @@
      "run": 11,
      "status": "lint",
      "detail": "make lint: UNDRIVEN"
+    },
+    {
+     "run": 22,
+     "status": "lint",
+     "detail": "make lint: UNDRIVEN"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.169.SDL.1",
+   "id": "pgood_gen.173.SDL.1",
    "operator": "SDL",
-   "line": 169,
+   "line": 173,
    "description": "delete 'PGOOD = ((qualify_counter == TARGET) & pgood_comp & run_acti'",
    "before": "PGOOD = ((qualify_counter == TARGET) & pgood_comp & run_active);",
    "after": ";"
@@ -2676,13 +3784,25 @@
      "run": 11,
      "status": "covers",
      "detail": "hit 4 SVA covers, the unmutated run 5"
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_pgood_asserts_when_qualified",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_asserts_when_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.169.STK.1",
+   "id": "pgood_gen.173.STK.1",
    "operator": "STK",
-   "line": 169,
+   "line": 173,
    "description": "PGOOD stuck at all-zeros (was '((qualify_counter == TARGET) & pgood_com')",
    "before": "PGOOD = ((qualify_counter == TARGET) & pgood_comp & run_active);",
    "after": "PGOOD = '0;"
@@ -2702,13 +3822,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_rst_n_mean_pgood_low +3",
+     "killed_by": {
+      "assertions": [
+       "a_rst_n_mean_pgood_low",
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_assertion",
+       "a_pgood_drops_immediately"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.169.STK.2",
+   "id": "pgood_gen.173.STK.2",
    "operator": "STK",
-   "line": 169,
+   "line": 173,
    "description": "PGOOD stuck at all-ones (was '((qualify_counter == TARGET) & pgood_com')",
    "before": "PGOOD = ((qualify_counter == TARGET) & pgood_comp & run_active);",
    "after": "PGOOD = '1;"
@@ -2728,13 +3863,29 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 22,
+     "status": "killed",
+     "detail": "assertion a_rst_n_mean_pgood_low +4",
+     "killed_by": {
+      "assertions": [
+       "a_rst_n_mean_pgood_low",
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_assertion",
+       "a_pgood_drops_immediately",
+       "a_pgood_asserts_when_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pgood_gen.169.VNG.1",
+   "id": "pgood_gen.173.VNG.1",
    "operator": "VNG",
-   "line": 169,
+   "line": 173,
    "description": "PGOOD inverted (was '((qualify_counter == TARGET) & pgood_com')",
    "before": "PGOOD = ((qualify_counter == TARGET) & pgood_comp & run_active);",
    "after": "PGOOD = ~(((qualify_counter == TARGET) & pgood_comp & run_active));"
