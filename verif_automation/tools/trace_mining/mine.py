@@ -3336,6 +3336,11 @@ def likely_checked(m, cands, builds=None, proofs=None):
         if ok:
             moved.append(dict(c, checked_by=why, checked_how="implied"))
             continue
+        # since: a drafted property proved with no assertion at all, in every build (a restatement through the
+        # checker's own definitions that leaves a tautology) checks nothing: listed apart, not judged
+        if why == "true by the widths alone":
+            moved.append(dict(c, checked_by=[], checked_how="true by construction"))
+            continue
         k2, m2 = likely_checked_against(m, [c], raw)
         if not m2:
             keep.append(c)
@@ -3983,12 +3988,14 @@ def report(res, date):
                   "of every signal at every clock it reaches (tools/trace_mining/implied.py); an asynchronously "
                   "reset helper may be reset by a pulse no edge sampled, so a guard such as out_of_reset is not "
                   "read as $past(rst_n). \"same text\" - only the syntactic match, where the proof could not "
-                  "read the candidate or an assertion.", "", "<details><summary>"
+                  "read the candidate or an assertion. Since also: \"true by construction\" - the drafted property "
+                  "is proved with no assertion at all (a restatement through the checker's own definitions that "
+                  "leaves a tautology): it checks nothing, and gets no verdict.", "", "<details><summary>"
                   f"{len(r['likely_checked'])} candidate(s)</summary>", "",
                   "| Id | Template | Rule | Support | Property | Checked by | How |", "|---|---|---|---:|---|---|---|"]
         for c in r["likely_checked"]:
             lines.append(f"| {c['id']} | {c['template']} | `{c['rule']}` | {c['support']} | {prop_text(c)} | "
-                         f"{', '.join(c['checked_by'])} | {c.get('checked_how', 'same text')} |")
+                         f"{', '.join(c['checked_by']) or 'no assertion'} | {c.get('checked_how', 'same text')} |")
         lines += ["", "</details>"]
     if r.get("stimulus_pace"):
         lines += ["", "## Stimulus pace", "", "Since: candidates that most likely say only how the stimulus is paced: "
