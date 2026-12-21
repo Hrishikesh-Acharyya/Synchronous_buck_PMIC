@@ -1,0 +1,37 @@
+{
+ "unit": "fault_LED",
+ "seeds_asked": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "cycles_asked": 4000,
+ "seeds_run": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "cycles_run": {
+  "1": 4000,
+  "2": 4000,
+  "3": 4000,
+  "4": 4000
+ },
+ "reset_cycles": {
+  "1": 5,
+  "2": 4,
+  "3": 2,
+  "4": 2
+ },
+ "compares": 78595,
+ "dont_care": 1470,
+ "errors": [],
+ "parameters": {
+  "LED_BLINK_HALF_CLKS": 4,
+  "BLINK_W": 3
+ },
+ "classes": {},
+ "secs": 4.2
+}
