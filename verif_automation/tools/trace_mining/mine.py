@@ -629,7 +629,36 @@ def checker_view(module):
             for p in ports:
                 sig.setdefault(p, p)
     return {"checker": str(sva[0].relative_to(REPO)), "signals": sig, "params": par, "ports": ports,
-            "params_declared": cparams, "locals": sorted(set(locs))}
+            "params_declared": cparams, "locals": sorted(set(locs)), "imported": imported_names(text)}
+
+
+def imported_names(text):
+
+    """
+    Purpose: Since: the names a text gets from the packages it imports with
+             a wildcard (import pkg::*): each package's parameters and
+             localparams, enum constants, typedefs and functions, read from
+             the package's own source under rtl-systemverilog/ or sva/.
+             Returns {name: value} - the value of an enum constant, None for
+             the other names (a parameter's value comes from the build).
+    """
+    out = {}
+    for pkg in sorted(set(re.findall(r"\bimport\s+(\w+)\s*::\s*\*", text))):
+        for root in ("rtl-systemverilog", "sva"):
+            for f in sorted((REPO / root).glob("**/*.sv")):
+                src = re.sub(r"/\*.*?\*/|//[^\n]*", " ", f.read_text(errors="replace"), flags=re.S)
+                pm = re.search(rf"\bpackage\s+{re.escape(pkg)}\s*;(.*?)\bendpackage\b", src, re.S)
+                if not pm:
+                    continue
+                body = pm.group(1)
+                for n in re.findall(r"\b(?:localparam|parameter)\b[^;=]*?\b([A-Za-z_]\w*)\s*=", body):
+                    out.setdefault(n, None)
+                for n in re.findall(r"\btypedef\b[^;]*?\b([A-Za-z_]\w*)\s*;", body):
+                    out.setdefault(n, None)
+                for n in re.findall(r"\bfunction\b[^;(]*?\b([A-Za-z_]\w*)\s*\(", body):
+                    out.setdefault(n, None)
+                out.update(IM.enum_states(body))
+    return out
 
 
 class Miner():
@@ -3617,7 +3646,12 @@ def test_on(m, kind, body):
         widths = dict(t.widths)
         if rst:
             widths[rst] = 1
-        S = IM.Sampled(widths, dict(t.params), get)
+        consts = dict(t.params)
+        # Since: an enum constant of a package the checker imports with ::* (S_OFF) reads as its value
+        for k, v in (m.view.get("imported") or {}).items():
+            if v is not None and k not in widths:
+                consts.setdefault(k, v)
+        S = IM.Sampled(widths, consts, get)
         try:
             for i in positions(t.V):
                 f, ok = S.attempt(p, i)

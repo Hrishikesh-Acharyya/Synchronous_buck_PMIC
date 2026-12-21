@@ -337,6 +337,8 @@ def names_of(module, text):
     for m in re.finditer(r"^\s*(?:logic|bit|int|integer|wire|reg|byte|genvar)\b([^;=]*)[;=]", code, re.M):
         names |= set(re.findall(r"(\w+)\s*(?:\[[^\]]*\]\s*)*(?:,|$)", re.sub(r"\[[^\]]*\]", "", m.group(1))))
     names |= set(re.findall(r"\b(\w+)::", code))
+    # Since: the names of every package the checker imports with a wildcard (import pmic_types_pkg::*)
+    names |= set(cv.get("imported") or {})
     return {n for n in names if n and not n[0].isdigit()}
 
 
