@@ -747,6 +747,66 @@ c_step_lowered_between_ramps: cover property (@(posedge clk) disable iff (!rst_n
 ////////////////////////////////////////////////////////////////////////////////
 */
 
+/*
+////////////////////////////////////////////////////////////////////////////////
+
+Section: TRACE-MINED CHECKERS
+         The trace-mining runs on soft_start (make mine) kept no property, so
+         this section was opened for the owner's decision on reset pulses
+         between two clock edges; later trace-mined groups append under it.
+         Everything above this banner is unchanged.
+
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+// Owner decision: the reset values on the first edge after a reset, sampled
+// or not
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 12:
+         RESET VALUES ON THE FIRST EDGE AFTER A RESET, SAMPLED OR NOT. On the
+         first edge with rst_n high after any reset, both registers the checker
+         sees hold their reset values: the ceiling max_on_counts at the floor
+         MIN_ON_COUNTS and SS_done low. Group 1 checks only edges that sample
+         rst_n low, and every next-clock group is disarmed by out_of_reset on
+         this edge, so a reset pulse that falls wholly between two edges was
+         checked by nothing; a ceiling or SS_done left off the asynchronous
+         reset keeps a ramp already made across such a pulse and fails here.
+         The step-window counter is not on the checker's ports, so its reset
+         value is not checked here. out_of_reset is cleared asynchronously, so
+         it reads 0 on exactly this edge.
+
+         One cover, rst_n high with out_of_reset low. The testbench never makes
+         a reset pulse between two edges, so it is hit by the first edge after
+         each ordinary reset release (the reset values held from a sampled
+         reset); a cover of the unsampled case itself (that edge with
+         $past(rst_n) high) would read zero, and the testbench gate takes every
+         cover being hit for a pass, so it is left out.
+*/
+
+property p_reset_values_after_pulse;
+
+  @(posedge clk)
+    rst_n && !out_of_reset |->
+      (max_on_counts == MIN_CNT) && !SS_done;
+
+endproperty
+
+a_reset_values_after_pulse: assert property (p_reset_values_after_pulse)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_reset_values_after_pulse: first edge after reset with max_on_counts = %0d (floor %0d), SS_done = %b",
+      max_on_counts, MIN_CNT, SS_done));
+
+  end
+
+c_reset_values_after_pulse: cover property (@(posedge clk) rst_n && !out_of_reset);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
 endmodule
 
 `default_nettype wire
