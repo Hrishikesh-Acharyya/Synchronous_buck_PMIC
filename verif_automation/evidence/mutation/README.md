@@ -5,7 +5,7 @@ One record per module, added to by every step run on it and never cut: the AI wr
 | Module | Mutants | AI-written | Killed | Lint | Covers | Timeout | Survived | Not run | Score | Survivors not decided | Score, explained survivors out | Steps: AI wrote / mutation / AI judged | Last step |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
 | [`fault_LED`](fault_LED.md) | 224 | 86 | 205 | 18 | 0 | 0 | 1 | 0 | 99.6% | 0 | 100.0% | 7 / 4 / 1 | 2026-12-21 5a64cb6 |
-| [`fault_arbiter`](fault_arbiter.md) | 321 | 128 | 257 | 31 | 0 | 0 | 33 | 0 | 89.7% | 0 | 100.0% | 10 / 3 / 1 | 2026-12-03 dd43808 |
+| [`fault_arbiter`](fault_arbiter.md) | 321 | 128 | 257 | 31 | 0 | 0 | 33 | 0 | 89.7% | 0 | 100.0% | 10 / 4 / 1 | 2026-12-21 b5badcd |
 | [`fault_cause`](fault_cause.md) | 246 | 110 | 222 | 22 | 0 | 0 | 2 | 0 | 99.2% | 0 | 100.0% | 13 / 3 / 1 | 2026-12-21 c8d89d0 |
 | [`hiccup_timer`](hiccup_timer.md) | 55 | 12 | 39 | 11 | 0 | 0 | 5 | 0 | 90.9% | 0 | 100.0% | 6 / 3 / 1 | 2026-12-21 4a7780a |
 | [`input_debounce`](input_debounce.md) | 85 | 16 | 79 | 3 | 0 | 0 | 3 | 0 | 96.5% | 0 | 100.0% | 4 / 3 / 1 | 2026-12-21 e8940d4 |
