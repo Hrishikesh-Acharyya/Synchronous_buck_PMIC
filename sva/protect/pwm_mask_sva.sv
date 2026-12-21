@@ -158,6 +158,13 @@ c_counter_0_in_low_phase: cover property (@(posedge clk) disable iff (!rst_n) (!
 /*
 Purpose: PAC(Property, Assertion, Cover) Group 5:
          Short pulses pass through untouched, analog side retains control
+
+         Limitation: a two-edge property guarded only by $past(rst_n). A reset
+         pulse that falls wholly between the antecedent edge and the next one
+         clears pwm_out with neither edge sampling rst_n low, so this group
+         would fire on correct hardware there. It stays as written; group 11
+         in the TRACE-MINED CHECKERS section is the same claim guarded by an
+         out_of_reset helper, and holds across such a pulse.
 */
 
 
@@ -566,6 +573,13 @@ Purpose: PAC(Property, Assertion, Cover) Group 9 (trace-mined candidate M8):
          + 1 on-time - also when the ceiling was moved in mid-pulse or is 0,
          which group 5 and gap group 2 leave out. The cover is that last passed
          clock.
+
+         Limitation: a two-edge property guarded only by $past(rst_n). A reset
+         pulse that falls wholly between the antecedent edge and the next one
+         clears pwm_out with neither edge sampling rst_n low, so this group
+         would fire on correct hardware there. It stays as written; group 12
+         in this section's continuation below is the same claim guarded by an
+         out_of_reset helper, and holds across such a pulse.
 */
 
 // mined: next_and `(pwm_sync && pulse_allowed) |=> pwm_out`, support 39618
@@ -640,6 +654,161 @@ c_run_counter_moves_only_below_ceiling: cover property (@(posedge clk) disable i
 ////////////////////////////////////////////////////////////////////////////////
 */
 
+
+// Owner decision: guarded two-edge checks and reset values that hold across a
+// reset pulse between two clock edges. Groups 5 and 9 are guarded by
+// $past(rst_n) alone; the groups below restate them with an out_of_reset
+// helper. Every line above is unchanged.
+
+// out_of_reset: low from an asynchronous reset until the first clock edge with
+//               rst_n high. Entering edge k it reads 1 only if no reset was
+//               seen since edge k-1, so it gates every claim that reaches one
+//               edge back or forward - $past(rst_n) and disable iff see only
+//               the edges, and miss a reset pulse that falls between two.
+logic out_of_reset;
+
+always_ff @(posedge clk or negedge rst_n) begin
+
+  /*
+  Purpose:
+  ---
+  The checker's own reset tracker for the groups below. Cleared
+  asynchronously, so a reset pulse between two edges still disarms the
+  two-edge claims at the second of them.
+  */
+
+  if (!rst_n) begin
+
+    out_of_reset <= 1'b0;
+
+  end
+
+  else begin
+
+    out_of_reset <= 1'b1;
+
+  end
+
+end
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 11:
+         SHORT PULSES PASS, ACROSS A RESET PULSE. Group 5's claim - a high
+         pwm_sync with the on-time count below the ceiling reaches pwm_out on
+         the next edge - with $past(rst_n) replaced by out_of_reset on the
+         antecedent edge and the consequent gated on out_of_reset as well, so
+         a reset pulse between either pair of edges disarms the claim instead
+         of making it fire on a correctly reset pwm_out. Group 13 checks what
+         the edge after such a pulse must hold.
+
+         One cover, the antecedent; the testbench builds no reset pulse
+         between edges, so the disarmed case is not hit.
+*/
+
+property p_short_pulses_pass_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    (out_of_reset && (dut_run_counter < max_on_counts) && pwm_sync)
+      |=> (out_of_reset -> pwm_out);
+
+endproperty
+
+a_short_pulses_pass_across_reset: assert property (p_short_pulses_pass_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_short_pulses_pass_across_reset: short pulse truncated, dut_run_counter reads: %0d",
+      $past(dut_run_counter)));
+
+  end
+
+c_short_pulses_pass_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+   out_of_reset && pwm_sync && (dut_run_counter < max_on_counts));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 12:
+         THE ENVELOPE'S LOWER BOUND, ACROSS A RESET PULSE. Group 9's claim - a
+         high pwm_sync with the envelope open on the clock before reaches
+         pwm_out on the next edge - with $past(rst_n) replaced by out_of_reset,
+         which also keeps the $past term from reading a clock before a reset
+         the DUT has seen, and the consequent gated on out_of_reset, so a
+         reset pulse between either pair of edges disarms the claim.
+
+         One cover, the last passed clock as in group 9; the testbench builds
+         no reset pulse between edges, so the disarmed case is not hit.
+*/
+
+property p_pwm_out_follows_envelope_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    (out_of_reset && pwm_sync && $past(!pwm_sync || (dut_run_counter < max_on_counts)))
+      |=> (out_of_reset -> pwm_out);
+
+endproperty
+
+a_pwm_out_follows_envelope_across_reset: assert property (p_pwm_out_follows_envelope_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+     "a_pwm_out_follows_envelope_across_reset: pwm_sync was high with the envelope open but pwm_out stayed low on the next edge"));
+
+  end
+
+c_pwm_out_follows_envelope_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+  out_of_reset && pwm_sync && $past(pwm_sync) && $past(dut_run_counter < max_on_counts)
+    && (dut_run_counter >= max_on_counts));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 13:
+         RESET VALUES ON THE FIRST EDGE AFTER A RESET, SAMPLED OR NOT. On the
+         first edge with rst_n high after any reset, both registers the
+         checker sees hold their reset values: pwm_out low and the on-time
+         count zero. Group 3 and gap group 1 check only edges that sample
+         rst_n low, so a reset pulse that falls wholly between two edges was
+         checked by nothing; a pwm_out left off the asynchronous reset keeps
+         driving the gate driver's IN pin across such a pulse and fails here.
+         pulse_allowed is not on the checker's ports, so its reset value is
+         not checked here. out_of_reset is cleared asynchronously, so it reads
+         0 on exactly this edge.
+
+         One cover, rst_n high with out_of_reset low. The testbench never
+         makes a reset pulse between two edges, so it is hit by the first edge
+         after each ordinary reset release (the reset values held from a
+         sampled reset); a cover of the unsampled case itself (that edge with
+         $past(rst_n) high) would read zero, and the testbench gate takes
+         every cover being hit for a pass, so it is left out.
+*/
+
+property p_reset_values_after_pulse;
+
+  @(posedge clk)
+    rst_n && !out_of_reset |->
+      !pwm_out && (dut_run_counter == '0);
+
+endproperty
+
+a_reset_values_after_pulse: assert property (p_reset_values_after_pulse)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_reset_values_after_pulse: first edge after reset with pwm_out = %b, run_counter = %0d",
+      pwm_out, dut_run_counter));
+
+  end
+
+c_reset_values_after_pulse: cover property (@(posedge clk) rst_n && !out_of_reset);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
 
 endmodule
 
