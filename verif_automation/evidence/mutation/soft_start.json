@@ -542,6 +542,27 @@
    "baseline": {
     "tb_soft_start": 16.08607053756714
    }
+  },
+  {
+   "n": 35,
+   "kind": "mutation",
+   "date": "2026-12-21",
+   "time": "22:49",
+   "commit": "369cd37",
+   "uncommitted": false,
+   "scope": "every mutant of the module",
+   "mutants": 173,
+   "counts": {
+    "killed": 151,
+    "lint": 17,
+    "survived": 5
+   },
+   "score": "97.1%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_soft_start": 4.734741926193237
+   }
   }
  ],
  "mutants": {
@@ -559,13 +580,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_ceiling_widens_only_after_low +3",
+     "killed_by": {
+      "assertions": [
+       "a_ceiling_widens_only_after_low",
+       "a_step_waits_whole_window",
+       "a_ceiling_moves_by_known_path",
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.88.AIM.1",
+   "id": "soft_start.98.AIM.1",
    "operator": "AIM",
-   "line": 88,
+   "line": 98,
    "description": "The cycle boundary is taken on the rising edge of the PWM instead of the falling edge, so the ceiling steps at the start of a pulse rather than after it.",
    "before": "pwm_fall = pwm_sync_d & ~pwm_sync;",
    "after": "pwm_fall = pwm_sync & ~pwm_sync_d;",
@@ -587,13 +623,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_hold_in_run +1",
+     "killed_by": {
+      "assertions": [
+       "a_hold_in_run",
+       "a_ceiling_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.170.AIM.2",
+   "id": "soft_start.180.AIM.2",
    "operator": "AIM",
-   "line": 170,
+   "line": 180,
    "description": "A max_on_limit lowered during S_RUN is clamped onto the held ceiling straight away, instead of being left until the next ramp.",
    "before": "// Hold: ceiling and SS_done keep their values for all of S_RUN.",
    "after": "if (max_on_counts > max_on_limit) begin /  / max_on_counts <= max_on_limit; /  / end",
@@ -615,13 +664,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_step_waits_whole_window +2, 1 testbench check",
+     "killed_by": {
+      "assertions": [
+       "a_step_waits_whole_window",
+       "a_ceiling_moves_by_known_path",
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 1
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.152.AIM.3",
+   "id": "soft_start.162.AIM.3",
    "operator": "AIM",
-   "line": 152,
+   "line": 162,
    "description": "The ceiling steps on the first switching cycle of each step window instead of its last.",
    "before": "else if (pwm_fall && (cycle_counter == cycles_per_step - 1'b1)) begin",
    "after": "else if (pwm_fall && (cycle_counter == '0)) begin",
@@ -643,13 +706,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_done_falls_on_exit +1",
+     "killed_by": {
+      "assertions": [
+       "a_done_falls_on_exit",
+       "a_hold_in_run"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.170.AIM.4",
+   "id": "soft_start.180.AIM.4",
    "operator": "AIM",
-   "line": 170,
+   "line": 180,
    "description": "SS_done is cleared on entry to S_RUN rather than held for all of S_RUN.",
    "before": "// Hold: ceiling and SS_done keep their values for all of S_RUN.",
    "after": "SS_done <= 1'b0;",
@@ -670,13 +746,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_step_waits_whole_window +1, 2 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_step_waits_whole_window",
+       "a_ceiling_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 2
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.145.AIM.5",
+   "id": "soft_start.155.AIM.5",
    "operator": "AIM",
-   "line": 145,
+   "line": 155,
    "description": "The look-ahead meant only for SS_done is also used in the target test, so the last step lands as soon as the ceiling is one below the limit, without waiting out its step window.",
    "before": "if (max_on_counts >= max_on_limit) begin",
    "after": "if (max_on_counts + 1 >= max_on_limit) begin",
@@ -688,6 +777,10 @@
    "outcomes": [
     {
      "run": 15,
+     "status": "survived"
+    },
+    {
+     "run": 35,
      "status": "survived"
     }
    ],
@@ -707,9 +800,9 @@
      "reason": "differ only when a PWM fall lands on the first clock of S_SS: the first step window is one switching cycle (about 2.2 us) longer or shorter, and the rest of the ramp is unchanged"
     }
    ],
-   "id": "soft_start.68.AIM.6",
+   "id": "soft_start.78.AIM.6",
    "operator": "AIM",
-   "line": 68,
+   "line": 78,
    "description": "The edge detector's delayed PWM copy is only updated in S_SS, so it holds a stale value from the previous soft start.",
    "before": "else begin",
    "after": "else if (ss_active) begin",
@@ -732,13 +825,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_ceiling_within_limit +2, 1 testbench check",
+     "killed_by": {
+      "assertions": [
+       "a_ceiling_within_limit",
+       "a_done_follows_target",
+       "a_ceiling_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 1
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.145.AIM.7",
+   "id": "soft_start.155.AIM.7",
    "operator": "AIM",
-   "line": 145,
+   "line": 155,
    "description": "The target test checks for equality instead of at-or-past, so a ceiling already above a lowered max_on_limit is never clamped back down (the bug the header says >= was brought in to fix).",
    "before": "if (max_on_counts >= max_on_limit) begin",
    "after": "if (max_on_counts == max_on_limit) begin",
@@ -760,13 +867,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_ceiling_moves_by_known_path +1",
+     "killed_by": {
+      "assertions": [
+       "a_ceiling_moves_by_known_path",
+       "a_ceiling_within_limit"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.152.AIM.8",
+   "id": "soft_start.162.AIM.8",
    "operator": "AIM",
-   "line": 152,
+   "line": 162,
    "description": "The ramp step is an independent if after the at-target clamp rather than its else branch, so on a step boundary the later step assignment wins over the clamp.",
    "before": "else if (pwm_fall && (cycle_counter == cycles_per_step - 1'b1)) begin",
    "after": "if (pwm_fall && (cycle_counter == cycles_per_step - 1'b1)) begin",
@@ -804,13 +924,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_floor_when_idle +1, 3 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_floor_when_idle",
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 3
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.168.AIM.10",
+   "id": "soft_start.178.AIM.10",
    "operator": "AIM",
-   "line": 168,
+   "line": 178,
    "description": "The hold condition also keeps the ceiling while SS_done is set, so a completed ramp is not reset to the floor when the supervisor leaves S_RUN for hiccup or idle.",
    "before": "else if (run_active) begin",
    "after": "else if (run_active || SS_done) begin",
@@ -831,13 +964,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_floor_when_idle, 1 testbench check",
+     "killed_by": {
+      "assertions": [
+       "a_floor_when_idle"
+      ],
+      "tests": [],
+      "checks": 1
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.177.AIM.11",
+   "id": "soft_start.187.AIM.11",
    "operator": "AIM",
-   "line": 177,
+   "line": 187,
    "description": "Outside S_SS and S_RUN the ceiling is only reset to the floor if the ramp had finished, so a soft start aborted mid-ramp leaves its partial ceiling in place.",
    "before": "max_on_counts <= MIN_ON_CNT;",
    "after": "if (SS_done) begin /  / max_on_counts <= MIN_ON_CNT; /  / end",
@@ -858,13 +1003,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_done_rises_at_target, 3 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_rises_at_target"
+      ],
+      "tests": [],
+      "checks": 3
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.152.AIM.12",
+   "id": "soft_start.162.AIM.12",
    "operator": "AIM",
-   "line": 152,
+   "line": 162,
    "description": "The SS_done look-ahead is tested on every clock below the target instead of only on the clock the last step lands, so SS_done rises as soon as the ceiling is one count below max_on_limit.",
    "before": "else if (pwm_fall && (cycle_counter == cycles_per_step - 1'b1)) begin /  / max_on_counts <= max_on_counts + 1;",
    "after": "else begin /  / if (pwm_fall && (cycle_counter == cycles_per_step - 1'b1)) begin / max_on_counts <= max_on_counts + 1; / end",
@@ -885,13 +1042,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_done_follows_target, 1 testbench check",
+     "killed_by": {
+      "assertions": [
+       "a_done_follows_target"
+      ],
+      "tests": [],
+      "checks": 1
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.148.AIM.13",
+   "id": "soft_start.158.AIM.13",
    "operator": "AIM",
-   "line": 148,
+   "line": 158,
    "description": "On the at-target branch SS_done only counts as done when the ceiling already equals the limit, so a ceiling clamped down from above a lowered max_on_limit finishes one clock late.",
    "before": "SS_done       <= 1'b1;",
    "after": "SS_done       <= (max_on_counts == max_on_limit);",
@@ -913,13 +1082,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_floor_when_idle +1, 3 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_floor_when_idle",
+       "a_ceiling_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 3
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.177.AIM.14",
+   "id": "soft_start.187.AIM.14",
    "operator": "AIM",
-   "line": 177,
+   "line": 187,
    "description": "Outside S_SS and S_RUN the ceiling is reset to the target max_on_limit (a copy of the clamp line) instead of to the MIN_ON_CNT floor.",
    "before": "max_on_counts <= MIN_ON_CNT;",
    "after": "max_on_counts <= max_on_limit;",
@@ -941,13 +1123,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_step_waits_whole_window +2, 1 testbench check",
+     "killed_by": {
+      "assertions": [
+       "a_step_waits_whole_window",
+       "a_ceiling_moves_by_known_path",
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 1
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.126.AIM.15",
+   "id": "soft_start.136.AIM.15",
    "operator": "AIM",
-   "line": 126,
+   "line": 136,
    "description": "The step-window counter advances on the PWM rising edge, while the ceiling step is still taken at the falling edge.",
    "before": "if (pwm_fall) begin",
    "after": "if (pwm_sync & ~pwm_sync_d) begin",
@@ -969,13 +1165,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_floor_when_idle +1, 3 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_floor_when_idle",
+       "a_ceiling_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 3
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.177.AIM.16",
+   "id": "soft_start.187.AIM.16",
    "operator": "AIM",
-   "line": 177,
+   "line": 187,
    "description": "The idle re-arm sets the ceiling one count above the MIN_ON_CNT floor, unlike the power-on reset, so a re-ramp starts at the first step instead of the floor.",
    "before": "max_on_counts <= MIN_ON_CNT;",
    "after": "max_on_counts <= MIN_ON_CNT + 1'b1;",
@@ -996,13 +1205,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_ceiling_widens_only_after_low +2, 3 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_ceiling_widens_only_after_low",
+       "a_step_waits_whole_window",
+       "a_ceiling_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 3
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.88.AIM.17",
+   "id": "soft_start.98.AIM.17",
    "operator": "AIM",
-   "line": 88,
+   "line": 98,
    "description": "The cycle-boundary detector is written as a generic any-edge detector, so both the rising and the falling edge of each PWM pulse count as a switching-cycle boundary.",
    "before": "pwm_fall = pwm_sync_d & ~pwm_sync;",
    "after": "pwm_fall = pwm_sync_d ^ pwm_sync;",
@@ -1023,13 +1246,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_step_waits_whole_window +1, 3 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_step_waits_whole_window",
+       "a_ceiling_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 3
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.152.AIM.18",
+   "id": "soft_start.162.AIM.18",
    "operator": "AIM",
-   "line": 152,
+   "line": 162,
    "description": "The ceiling step is qualified by the PWM being low (the 'pulse is over' level) instead of by the one-clock falling-edge pulse.",
    "before": "else if (pwm_fall && (cycle_counter == cycles_per_step - 1'b1)) begin",
    "after": "else if (~pwm_sync && (cycle_counter == cycles_per_step - 1'b1)) begin",
@@ -1051,13 +1287,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_floor_when_idle +1, 4 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_floor_when_idle",
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 4
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.174.AIM.19",
+   "id": "soft_start.184.AIM.19",
    "operator": "AIM",
-   "line": 174,
+   "line": 184,
    "description": "The return to the floor outside S_SS/S_RUN waits for a PWM falling edge, as if it were a ceiling update that must not land mid-pulse.",
    "before": "else begin",
    "after": "else if (pwm_fall) begin",
@@ -1079,13 +1328,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_step_waits_whole_window +2, 1 testbench check",
+     "killed_by": {
+      "assertions": [
+       "a_step_waits_whole_window",
+       "a_ceiling_moves_by_known_path",
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 1
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.176.AIM.20",
+   "id": "soft_start.186.AIM.20",
    "operator": "AIM",
-   "line": 176,
+   "line": 186,
    "description": "The idle re-arm loads the step-window counter with its terminal count instead of zero, so each soft start begins at the end of a step window.",
    "before": "cycle_counter <= '0;",
    "after": "cycle_counter <= cycles_per_step - 1'b1;",
@@ -1107,13 +1370,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_hold_in_run +1",
+     "killed_by": {
+      "assertions": [
+       "a_hold_in_run",
+       "a_ceiling_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.121.AIM.21",
+   "id": "soft_start.131.AIM.21",
    "operator": "AIM",
-   "line": 121,
+   "line": 131,
    "description": "The ramp branch is entered in S_RUN as well as S_SS, so the ramp keeps running under the regulating loop instead of the ceiling being held.",
    "before": "else if (ss_active) begin",
    "after": "else if (ss_active || run_active) begin",
@@ -1136,13 +1412,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_done_follows_target +2, 1 testbench check",
+     "killed_by": {
+      "assertions": [
+       "a_done_follows_target",
+       "a_done_falls_on_exit",
+       "a_ceiling_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 1
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.121.AIM.22",
+   "id": "soft_start.131.AIM.22",
    "operator": "AIM",
-   "line": 121,
+   "line": 131,
    "description": "The ramp branch is gated off once SS_done is set, so the last S_SS clock after the ramp finishes falls through to the idle reset branch.",
    "before": "else if (ss_active) begin",
    "after": "else if (ss_active && !SS_done) begin",
@@ -1164,13 +1454,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_ceiling_moves_by_known_path +1",
+     "killed_by": {
+      "assertions": [
+       "a_ceiling_moves_by_known_path",
+       "a_ceiling_within_limit"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.145.AIM.23",
+   "id": "soft_start.155.AIM.23",
    "operator": "AIM",
-   "line": 145,
+   "line": 155,
    "description": "The at-target clamp is applied only while SS_done is still low, as if finishing the ramp needed acting on only once, so on the last S_SS clock after done the step branch is reachable again.",
    "before": "if (max_on_counts >= max_on_limit) begin",
    "after": "if (!SS_done && (max_on_counts >= max_on_limit)) begin",
@@ -1192,13 +1495,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_hold_in_run +1",
+     "killed_by": {
+      "assertions": [
+       "a_hold_in_run",
+       "a_ceiling_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.171.AIM.24",
+   "id": "soft_start.181.AIM.24",
    "operator": "AIM",
-   "line": 171,
+   "line": 181,
    "description": "In S_RUN the digital ceiling is opened to full scale, leaving only the analog duty clamp, instead of holding the ceiling the ramp reached as a backstop.",
    "before": "",
    "after": "max_on_counts <= '1; / ",
@@ -1220,13 +1536,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_step_waits_whole_window +2, 4 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_step_waits_whole_window",
+       "a_ceiling_moves_by_known_path",
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 4
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.130.AIM.25",
+   "id": "soft_start.140.AIM.25",
    "operator": "AIM",
-   "line": 130,
+   "line": 140,
    "description": "At the end of a step window the cycle counter wraps to 1 instead of 0, counting the wrapping cycle as the first of the next window, so every window after the first is one switching cycle short.",
    "before": "cycle_counter <= '0;",
    "after": "cycle_counter <= {{(pmic_types_pkg::CYC_STEP_W-1){1'b0}}, 1'b1};",
@@ -1247,13 +1577,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_done_with_last_step, 3 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_with_last_step"
+      ],
+      "tests": [],
+      "checks": 3
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.158.AIM.26",
+   "id": "soft_start.168.AIM.26",
    "operator": "AIM",
-   "line": 158,
+   "line": 168,
    "description": "The SS_done look-ahead on a ramp step tests the current ceiling instead of the value about to land, so the last step does not raise SS_done itself.",
    "before": "if (max_on_counts + 1 == max_on_limit) begin",
    "after": "if (max_on_counts == max_on_limit) begin",
@@ -1275,13 +1617,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_done_falls_on_exit +1",
+     "killed_by": {
+      "assertions": [
+       "a_done_falls_on_exit",
+       "a_hold_in_run"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.171.AIM.27",
+   "id": "soft_start.181.AIM.27",
    "operator": "AIM",
-   "line": 171,
+   "line": 181,
    "description": "In S_RUN SS_done is treated as a live 'ceiling at target' status and recomputed against max_on_limit, instead of being held as the latched end of the ramp.",
    "before": "",
    "after": "SS_done <= (max_on_counts >= max_on_limit); / ",
@@ -1319,13 +1674,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_window_steps_ceiling +1, 4 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_window_steps_ceiling",
+       "a_ceiling_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 4
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.128.AIM.29",
+   "id": "soft_start.138.AIM.29",
    "operator": "AIM",
-   "line": 128,
+   "line": 138,
    "description": "The step-window counter wraps at the package default CYCLES_PER_STEP_DEFAULT instead of at the host-programmed cycles_per_step, so the register only reaches the step test and not the window length.",
    "before": "if (cycle_counter == cycles_per_step - 1'b1) begin",
    "after": "if (cycle_counter == pmic_types_pkg::CYCLES_PER_STEP_DEFAULT[pmic_types_pkg::CYC_STEP_W-1:0] - 1'b1) begin",
@@ -1347,13 +1715,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_ceiling_widens_only_after_low +3",
+     "killed_by": {
+      "assertions": [
+       "a_ceiling_widens_only_after_low",
+       "a_step_waits_whole_window",
+       "a_ceiling_moves_by_known_path",
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.152.AIM.30",
+   "id": "soft_start.162.AIM.30",
    "operator": "AIM",
-   "line": 152,
+   "line": 162,
    "description": "The ceiling step is taken on the PWM rising edge of the window's last cycle, while the step-window counter still counts falling edges, so the ceiling widens at the start of a pulse instead of after it.",
    "before": "else if (pwm_fall && (cycle_counter == cycles_per_step - 1'b1)) begin",
    "after": "else if ((pwm_sync & ~pwm_sync_d) && (cycle_counter == cycles_per_step - 1'b1)) begin",
@@ -1375,13 +1758,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_step_waits_whole_window +2, 5 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_step_waits_whole_window",
+       "a_ceiling_moves_by_known_path",
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 5
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.152.AIM.31",
+   "id": "soft_start.162.AIM.31",
    "operator": "AIM",
-   "line": 152,
+   "line": 162,
    "description": "The ceiling step tests the step-window counter's next value instead of its current value, so the step lands one switching cycle before the window ends.",
    "before": "else if (pwm_fall && (cycle_counter == cycles_per_step - 1'b1)) begin",
    "after": "else if (pwm_fall && (cycle_counter + 1'b1 == cycles_per_step - 1'b1)) begin",
@@ -1402,13 +1799,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_done_rises_at_target, 4 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_rises_at_target"
+      ],
+      "tests": [],
+      "checks": 4
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.158.AIM.32",
+   "id": "soft_start.168.AIM.32",
    "operator": "AIM",
-   "line": 158,
+   "line": 168,
    "description": "The SS_done look-ahead on a ramp step compares the landing ceiling with the package MAX_ON_COUNTS_DEFAULT (the 'MAX_ON_COUNTS' of the port comment) instead of the programmed max_on_limit.",
    "before": "if (max_on_counts + 1 == max_on_limit) begin",
    "after": "if (max_on_counts + 1 == ON_TIME_W'(pmic_types_pkg::MAX_ON_COUNTS_DEFAULT)) begin",
@@ -1430,13 +1839,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_ceiling_moves_by_known_path +2, 4 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_ceiling_moves_by_known_path",
+       "a_done_follows_target",
+       "a_step_waits_whole_window"
+      ],
+      "tests": [],
+      "checks": 4
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.145.AIM.33",
+   "id": "soft_start.155.AIM.33",
    "operator": "AIM",
-   "line": 145,
+   "line": 155,
    "description": "The at-target test compares the ceiling with the package default MAX_ON_COUNTS_DEFAULT instead of the programmed max_on_limit, while the clamp still loads max_on_limit.",
    "before": "if (max_on_counts >= max_on_limit) begin",
    "after": "if (max_on_counts >= ON_TIME_W'(pmic_types_pkg::MAX_ON_COUNTS_DEFAULT)) begin",
@@ -1459,13 +1882,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_ceiling_moves_by_known_path +3",
+     "killed_by": {
+      "assertions": [
+       "a_ceiling_moves_by_known_path",
+       "a_ceiling_within_limit",
+       "a_step_waits_whole_window",
+       "a_done_rises_at_target"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.147.AIM.34",
+   "id": "soft_start.157.AIM.34",
    "operator": "AIM",
-   "line": 147,
+   "line": 157,
    "description": "When the ramp reaches or passes its target, the ceiling is clamped to the package MAX_ON_COUNTS_DEFAULT instead of the programmed max_on_limit.",
    "before": "max_on_counts <= max_on_limit;",
    "after": "max_on_counts <= ON_TIME_W'(pmic_types_pkg::MAX_ON_COUNTS_DEFAULT);",
@@ -1486,13 +1924,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_window_steps_ceiling, 6 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 6
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.152.AIM.35",
+   "id": "soft_start.162.AIM.35",
    "operator": "AIM",
-   "line": 152,
+   "line": 162,
    "description": "The ceiling-step test compares the step-window counter with the package CYCLES_PER_STEP_DEFAULT instead of the programmed cycles_per_step, while the counter still wraps at cycles_per_step.",
    "before": "else if (pwm_fall && (cycle_counter == cycles_per_step - 1'b1)) begin",
    "after": "else if (pwm_fall && (cycle_counter == pmic_types_pkg::CYC_STEP_W'(pmic_types_pkg::CYCLES_PER_STEP_DEFAULT) - 1'b1)) begin",
@@ -1514,13 +1964,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_ceiling_moves_by_known_path +1, 1 testbench check",
+     "killed_by": {
+      "assertions": [
+       "a_ceiling_moves_by_known_path",
+       "a_done_rises_at_target"
+      ],
+      "tests": [],
+      "checks": 1
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.147.AIM.36",
+   "id": "soft_start.157.AIM.36",
    "operator": "AIM",
-   "line": 147,
+   "line": 157,
    "description": "When the ramp reaches or passes its target, the at-target branch loads the MIN_ON_CNT floor (a copy of the idle re-arm line) instead of clamping the ceiling to max_on_limit.",
    "before": "max_on_counts <= max_on_limit;",
    "after": "max_on_counts <= MIN_ON_CNT;",
@@ -1542,13 +2005,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_ceiling_moves_by_known_path +1, 1 testbench check",
+     "killed_by": {
+      "assertions": [
+       "a_ceiling_moves_by_known_path",
+       "a_done_rises_at_target"
+      ],
+      "tests": [],
+      "checks": 1
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.147.AIM.37",
+   "id": "soft_start.157.AIM.37",
    "operator": "AIM",
-   "line": 147,
+   "line": 157,
    "description": "The at-target clamp treats max_on_limit as an exclusive bound and loads one count below it, so a finished ramp settles one count short of its target.",
    "before": "max_on_counts <= max_on_limit;",
    "after": "max_on_counts <= max_on_limit - 1'b1;",
@@ -1569,13 +2045,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_window_steps_ceiling, 2 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 2
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.126.AIM.38",
+   "id": "soft_start.136.AIM.38",
    "operator": "AIM",
-   "line": 126,
+   "line": 136,
    "description": "The step-window counter wraps on any clock that finds it at its terminal count, not only on a switching-cycle boundary, so it never waits at the terminal count for the PWM falling edge that should end the window.",
    "before": "if (pwm_fall) begin",
    "after": "if (pwm_fall || (cycle_counter == cycles_per_step - 1'b1)) begin",
@@ -1598,13 +2086,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_done_follows_target +2, 2 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_follows_target",
+       "a_ceiling_within_limit",
+       "a_ceiling_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 2
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.145.AIM.39",
+   "id": "soft_start.155.AIM.39",
    "operator": "AIM",
-   "line": 145,
+   "line": 155,
    "description": "The ramp stops on the latched SS_done flag instead of on the live ceiling-vs-max_on_limit comparison, so the at-target clamp acts only after the look-ahead has already finished the ramp.",
    "before": "if (max_on_counts >= max_on_limit) begin",
    "after": "if (SS_done) begin",
@@ -1625,13 +2127,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_done_follows_target, 1 testbench check",
+     "killed_by": {
+      "assertions": [
+       "a_done_follows_target"
+      ],
+      "tests": [],
+      "checks": 1
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.145.AIM.40",
+   "id": "soft_start.155.AIM.40",
    "operator": "AIM",
-   "line": 145,
+   "line": 155,
    "description": "The at-target test is suppressed while the ceiling is still at the MIN_ON_CNT floor, as if to stop the ramp finishing on S_SS entry. Because of that, a max_on_limit equal to the floor is not finished on the first clock, which the header requires.",
    "before": "if (max_on_counts >= max_on_limit) begin",
    "after": "if ((max_on_counts >= max_on_limit) && (max_on_counts != MIN_ON_CNT)) begin",
@@ -1653,13 +2167,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_step_waits_whole_window +2, 5 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_step_waits_whole_window",
+       "a_ceiling_moves_by_known_path",
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 5
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.176.AIM.41",
+   "id": "soft_start.186.AIM.41",
    "operator": "AIM",
-   "line": 176,
+   "line": 186,
    "description": "The idle re-arm loads the step-window counter with 1, counting cycles from one, instead of 0. The first step window of every soft start is therefore one switching cycle short.",
    "before": "cycle_counter <= '0;",
    "after": "cycle_counter <= 1;",
@@ -1682,13 +2210,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_ceiling_within_limit +2, 1 testbench check",
+     "killed_by": {
+      "assertions": [
+       "a_ceiling_within_limit",
+       "a_done_rises_at_target",
+       "a_ceiling_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 1
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.147.AIM.42",
+   "id": "soft_start.157.AIM.42",
    "operator": "AIM",
-   "line": 147,
+   "line": 157,
    "description": "A ceiling found above a lowered max_on_limit is walked down one count per clock, as a gentle ramp-down, instead of being clamped to the limit at once. SS_done is still raised at once.",
    "before": "max_on_counts <= max_on_limit;",
    "after": "max_on_counts <= (max_on_counts > max_on_limit) ? max_on_counts - 1 : max_on_limit;",
@@ -1704,6 +2246,10 @@
     },
     {
      "run": 25,
+     "status": "survived"
+    },
+    {
+     "run": 35,
      "status": "survived"
     }
    ],
@@ -1735,9 +2281,9 @@
      "reason": "no legal input sequence reaches it: cycles_per_step changes only in S_OFF (reg_file refuses it elsewhere; a_contract_step_stable holds it while a ramp runs), and soft_start clears the step-window count whenever neither ss_active nor run_active is high, so every ramp starts with the count at 0, never above a lowered terminal value. The >= and == step tests then agree on every fall"
     }
    ],
-   "id": "soft_start.152.AIM.43",
+   "id": "soft_start.162.AIM.43",
    "operator": "AIM",
-   "line": 152,
+   "line": 162,
    "description": "The ceiling-step test copies the at-or-past (>=) form of the target test, while the step-window counter still wraps only on equality. A cycles_per_step lowered below the running count therefore steps the ceiling on every switching cycle until the counter wraps.",
    "before": "else if (pwm_fall && (cycle_counter == cycles_per_step - 1'b1)) begin",
    "after": "else if (pwm_fall && (cycle_counter >= cycles_per_step - 1'b1)) begin",
@@ -1790,13 +2336,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_window_steps_ceiling, 2 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 2
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.172.AIM.46",
+   "id": "soft_start.182.AIM.46",
    "operator": "AIM",
-   "line": 172,
+   "line": 182,
    "description": "The step-window counter is cleared when the ramp hands over to S_RUN instead of in the idle/hiccup branch, so it is only re-armed after a ramp that finished.",
    "before": "end /  / else begin /  / cycle_counter <= '0;",
    "after": "cycle_counter <= '0; /  / end /  / else begin / ",
@@ -1808,6 +2366,10 @@
    "outcomes": [
     {
      "run": 15,
+     "status": "survived"
+    },
+    {
+     "run": 35,
      "status": "survived"
     }
    ],
@@ -1827,9 +2389,9 @@
      "reason": "differ only when a PWM fall lands on the first clock of S_SS: the first step window is one switching cycle (about 2.2 us) longer or shorter, and the rest of the ramp is unchanged"
     }
    ],
-   "id": "soft_start.68.AIM.47",
+   "id": "soft_start.78.AIM.47",
    "operator": "AIM",
-   "line": 68,
+   "line": 78,
    "description": "The edge detector's delayed PWM copy is re-armed low outside S_SS, like the rest of the ramp state, instead of always tracking pwm_sync.",
    "before": "else begin",
    "after": "else if (!ss_active) begin /  / pwm_sync_d <= 1'b0; /  / end /  / else begin",
@@ -1843,13 +2405,18 @@
      "run": 15,
      "status": "lint",
      "detail": "Verilator: WIDTHTRUNC"
+    },
+    {
+     "run": 35,
+     "status": "lint",
+     "detail": "Verilator: WIDTHTRUNC"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.154.AIM.48",
+   "id": "soft_start.164.AIM.48",
    "operator": "AIM",
-   "line": 154,
+   "line": 164,
    "description": "Each ramp step widens the ceiling by cycles_per_step counts instead of one count, mixing up the step period with the step size.",
    "before": "max_on_counts <= max_on_counts + 1;",
    "after": "max_on_counts <= max_on_counts + cycles_per_step;",
@@ -1871,13 +2438,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_done_rises_at_target +1, 2 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_rises_at_target",
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 2
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.154.AIM.49",
+   "id": "soft_start.164.AIM.49",
    "operator": "AIM",
-   "line": 154,
+   "line": 164,
    "description": "On the step that would land on max_on_limit, only SS_done is raised and the ceiling step itself is skipped, as if signalling done replaced the last step.",
    "before": "max_on_counts <= max_on_counts + 1;",
    "after": "if (max_on_counts + 1 != max_on_limit) begin /  / max_on_counts <= max_on_counts + 1; /  / end",
@@ -1899,13 +2479,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_hold_in_run +2",
+     "killed_by": {
+      "assertions": [
+       "a_hold_in_run",
+       "a_ceiling_moves_by_known_path",
+       "a_ceiling_widens_only_after_low"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.171.AIM.50",
+   "id": "soft_start.181.AIM.50",
    "operator": "AIM",
-   "line": 171,
+   "line": 181,
    "description": "A max_on_limit raised during S_RUN widens the held ceiling at once, as if only a lowered limit had to wait for the next ramp, instead of every change being deferred to the next soft start.",
    "before": "",
    "after": "if (max_on_limit > max_on_counts) begin / max_on_counts <= max_on_limit; / end / ",
@@ -1926,13 +2520,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_done_follows_target, 2 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_follows_target"
+      ],
+      "tests": [],
+      "checks": 2
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.148.AIM.51",
+   "id": "soft_start.158.AIM.51",
    "operator": "AIM",
-   "line": 148,
+   "line": 158,
    "description": "On the at-target branch SS_done waits for a PWM falling edge, as if it were a ceiling update that must land between pulses, while the clamp itself still acts on the clock it is found.",
    "before": "SS_done       <= 1'b1;",
    "after": "if (pwm_fall) begin / SS_done     <= 1'b1; / end",
@@ -1944,6 +2550,10 @@
    "outcomes": [
     {
      "run": 15,
+     "status": "survived"
+    },
+    {
+     "run": 35,
      "status": "survived"
     }
    ],
@@ -1963,9 +2573,9 @@
      "reason": "differs only after cycles_per_step is lowered below the running count mid-ramp: the mutant wraps at once, the original runs to 127 and wraps; both give one slower window, the safe direction"
     }
    ],
-   "id": "soft_start.128.AIM.52",
+   "id": "soft_start.138.AIM.52",
    "operator": "AIM",
-   "line": 128,
+   "line": 138,
    "description": "The step-window counter wraps at or past its terminal count (the at-or-past form of the target test), while the ceiling-step test still requires the count to equal it.",
    "before": "if (cycle_counter == cycles_per_step - 1'b1) begin",
    "after": "if (cycle_counter >= cycles_per_step - 1'b1) begin",
@@ -1987,13 +2597,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_ceiling_within_limit +1, 1 testbench check",
+     "killed_by": {
+      "assertions": [
+       "a_ceiling_within_limit",
+       "a_done_rises_at_target"
+      ],
+      "tests": [],
+      "checks": 1
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.147.AIM.53",
+   "id": "soft_start.157.AIM.53",
    "operator": "AIM",
-   "line": 147,
+   "line": 157,
    "description": "The clamp of a ceiling at or past max_on_limit waits for a PWM falling edge, treated like a ceiling update that must not land mid-pulse, but SS_done is still raised on the clock the target is found.",
    "before": "max_on_counts <= max_on_limit;",
    "after": "if (pwm_fall) begin / max_on_counts <= max_on_limit; / end",
@@ -2015,13 +2638,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_done_follows_target +1, 1 testbench check",
+     "killed_by": {
+      "assertions": [
+       "a_done_follows_target",
+       "a_ceiling_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 1
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.145.AIM.54",
+   "id": "soft_start.155.AIM.54",
    "operator": "AIM",
-   "line": 145,
+   "line": 155,
    "description": "A ceiling found above a lowered max_on_limit is handled like an aborted ramp and sent back to the MIN_ON_CNT floor to re-ramp, instead of being clamped to the limit and finishing.",
    "before": "if (max_on_counts >= max_on_limit) begin /  / max_on_counts <= max_on_limit;",
    "after": "if (max_on_counts > max_on_limit) begin /  / max_on_counts <= MIN_ON_CNT; / end / else if (max_on_counts == max_on_limit) begin",
@@ -2051,13 +2687,18 @@
      "run": 15,
      "status": "lint",
      "detail": "make lint: WIDTHTRUNC"
+    },
+    {
+     "run": 35,
+     "status": "lint",
+     "detail": "make lint: WIDTHTRUNC"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.44.CST.1",
+   "id": "soft_start.54.CST.1",
    "operator": "CST",
-   "line": 44,
+   "line": 54,
    "description": "localparam MIN_ON_CNT: 1 -> 0",
    "before": "localparam logic [ON_TIME_W-1:0] MIN_ON_CNT = MIN_ON_COUNTS[ON_TIME_W-1:0];",
    "after": "localparam logic [ON_TIME_W-1:0] MIN_ON_CNT = MIN_ON_COUNTS[ON_TIME_W-0:0];"
@@ -2066,6 +2707,10 @@
    "outcomes": [
     {
      "run": 15,
+     "status": "survived"
+    },
+    {
+     "run": 35,
      "status": "survived"
     }
    ],
@@ -2085,9 +2730,9 @@
      "reason": "MIN_ON_COUNTS is 12 and bit 6 of 12 is 0, so [5:0] and [6:0] give the same MIN_ON_CNT; pmic_top does not override the parameter"
     }
    ],
-   "id": "soft_start.44.CST.2",
+   "id": "soft_start.54.CST.2",
    "operator": "CST",
-   "line": 44,
+   "line": 54,
    "description": "localparam MIN_ON_CNT: 1 -> 2",
    "before": "localparam logic [ON_TIME_W-1:0] MIN_ON_CNT = MIN_ON_COUNTS[ON_TIME_W-1:0];",
    "after": "localparam logic [ON_TIME_W-1:0] MIN_ON_CNT = MIN_ON_COUNTS[ON_TIME_W-2:0];"
@@ -2107,13 +2752,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_reset_floor +3, 4 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_reset_floor",
+       "a_reset_values_after_pulse",
+       "a_floor_when_idle",
+       "a_ceiling_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 4
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.44.CST.3",
+   "id": "soft_start.54.CST.3",
    "operator": "CST",
-   "line": 44,
+   "line": 54,
    "description": "localparam MIN_ON_CNT: 0 -> 1",
    "before": "localparam logic [ON_TIME_W-1:0] MIN_ON_CNT = MIN_ON_COUNTS[ON_TIME_W-1:0];",
    "after": "localparam logic [ON_TIME_W-1:0] MIN_ON_CNT = MIN_ON_COUNTS[ON_TIME_W-1:1];"
@@ -2131,13 +2791,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_window_steps_ceiling, 6 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 6
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.53.EDG.1",
+   "id": "soft_start.63.EDG.1",
    "operator": "EDG",
-   "line": 53,
+   "line": 63,
    "description": "posedge clk -> negedge clk",
    "before": "always_ff @(posedge clk or negedge rst_n) begin",
    "after": "always_ff @(negedge clk or negedge rst_n) begin"
@@ -2154,6 +2826,19 @@
     },
     {
      "run": 34,
+     "status": "killed",
+     "detail": "assertion a_step_waits_whole_window +1",
+     "killed_by": {
+      "assertions": [
+       "a_step_waits_whole_window",
+       "a_ceiling_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 35,
      "status": "killed",
      "detail": "assertion a_step_waits_whole_window +1",
      "killed_by": {
@@ -2182,9 +2867,9 @@
      "reason": "reset values of pwm_sync_d, cycle_counter and SS_done untested: reset only at time zero, where a two-state simulator holds 0; needs a reset applied mid-run"
     }
    ],
-   "id": "soft_start.62.CSK.1",
+   "id": "soft_start.72.CSK.1",
    "operator": "CSK",
-   "line": 62,
+   "line": 72,
    "description": "if (!rst_n) -> if (1'b0): never taken",
    "before": "if (!rst_n) begin",
    "after": "if (1'b0) begin"
@@ -2202,13 +2887,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_window_steps_ceiling, 6 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 6
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.62.CSK.2",
+   "id": "soft_start.72.CSK.2",
    "operator": "CSK",
-   "line": 62,
+   "line": 72,
    "description": "if (!rst_n) -> if (1'b1): always taken",
    "before": "if (!rst_n) begin",
    "after": "if (1'b1) begin"
@@ -2226,13 +2923,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_window_steps_ceiling +2, 6 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_window_steps_ceiling",
+       "a_step_waits_whole_window",
+       "a_ceiling_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 6
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.62.UOD.1",
+   "id": "soft_start.72.UOD.1",
    "operator": "UOD",
-   "line": 62,
+   "line": 72,
    "description": "drop the '!' before rst_n",
    "before": "if (!rst_n) begin",
    "after": "if (rst_n) begin"
@@ -2250,13 +2961,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_step_waits_whole_window +1",
+     "killed_by": {
+      "assertions": [
+       "a_step_waits_whole_window",
+       "a_ceiling_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.64.CST.1",
+   "id": "soft_start.74.CST.1",
    "operator": "CST",
-   "line": 64,
+   "line": 74,
    "description": "1'b0 -> 1'b1",
    "before": "pwm_sync_d <= 1'b0;",
    "after": "pwm_sync_d <= 1'b1;"
@@ -2273,6 +2997,19 @@
      "detail": "assertion a_ceiling_moves_by_known_path",
      "killed_by": {
       "assertions": [
+       "a_ceiling_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_step_waits_whole_window +1",
+     "killed_by": {
+      "assertions": [
+       "a_step_waits_whole_window",
        "a_ceiling_moves_by_known_path"
       ],
       "tests": [],
@@ -2296,9 +3033,9 @@
      "reason": "reset values of pwm_sync_d, cycle_counter and SS_done untested: reset only at time zero, where a two-state simulator holds 0; needs a reset applied mid-run"
     }
    ],
-   "id": "soft_start.64.SDL.1",
+   "id": "soft_start.74.SDL.1",
    "operator": "SDL",
-   "line": 64,
+   "line": 74,
    "description": "delete 'pwm_sync_d <= 1'b0;'",
    "before": "pwm_sync_d <= 1'b0;",
    "after": ";"
@@ -2316,13 +3053,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_window_steps_ceiling, 6 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 6
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.70.SDL.1",
+   "id": "soft_start.80.SDL.1",
    "operator": "SDL",
-   "line": 70,
+   "line": 80,
    "description": "delete 'pwm_sync_d <= pwm_sync;'",
    "before": "pwm_sync_d <= pwm_sync;",
    "after": ";"
@@ -2340,13 +3089,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_window_steps_ceiling, 6 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 6
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.70.SIB.1",
+   "id": "soft_start.80.SIB.1",
    "operator": "SIB",
-   "line": 70,
+   "line": 80,
    "description": "pwm_sync -> pwm_fall",
    "before": "pwm_sync_d <= pwm_sync;",
    "after": "pwm_sync_d <= pwm_fall;"
@@ -2364,13 +3125,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_window_steps_ceiling, 6 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 6
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.70.STK.1",
+   "id": "soft_start.80.STK.1",
    "operator": "STK",
-   "line": 70,
+   "line": 80,
    "description": "pwm_sync_d stuck at all-zeros (was 'pwm_sync')",
    "before": "pwm_sync_d <= pwm_sync;",
    "after": "pwm_sync_d <= '0;"
@@ -2388,13 +3161,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_step_waits_whole_window +1, 3 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_step_waits_whole_window",
+       "a_ceiling_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 3
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.70.STK.2",
+   "id": "soft_start.80.STK.2",
    "operator": "STK",
-   "line": 70,
+   "line": 80,
    "description": "pwm_sync_d stuck at all-ones (was 'pwm_sync')",
    "before": "pwm_sync_d <= pwm_sync;",
    "after": "pwm_sync_d <= '1;"
@@ -2413,13 +3199,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_step_waits_whole_window +2, 1 testbench check",
+     "killed_by": {
+      "assertions": [
+       "a_step_waits_whole_window",
+       "a_ceiling_moves_by_known_path",
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 1
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.70.VNG.1",
+   "id": "soft_start.80.VNG.1",
    "operator": "VNG",
-   "line": 70,
+   "line": 80,
    "description": "pwm_sync_d inverted (was 'pwm_sync')",
    "before": "pwm_sync_d <= pwm_sync;",
    "after": "pwm_sync_d <= ~(pwm_sync);"
@@ -2430,13 +3230,18 @@
      "run": 15,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 35,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.88.CTD.1",
+   "id": "soft_start.98.CTD.1",
    "operator": "CTD",
-   "line": 88,
+   "line": 98,
    "description": "drop the term 'pwm_sync_d'",
    "before": "pwm_fall = pwm_sync_d & ~pwm_sync;",
    "after": "pwm_fall = ~pwm_sync;"
@@ -2454,13 +3259,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_ceiling_widens_only_after_low +2, 3 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_ceiling_widens_only_after_low",
+       "a_step_waits_whole_window",
+       "a_ceiling_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 3
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.88.CTD.2",
+   "id": "soft_start.98.CTD.2",
    "operator": "CTD",
-   "line": 88,
+   "line": 98,
    "description": "drop the term '~pwm_sync'",
    "before": "pwm_fall = pwm_sync_d & ~pwm_sync;",
    "after": "pwm_fall = pwm_sync_d;"
@@ -2479,13 +3298,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_step_waits_whole_window +2, 1 testbench check",
+     "killed_by": {
+      "assertions": [
+       "a_step_waits_whole_window",
+       "a_ceiling_moves_by_known_path",
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 1
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.88.CTN.1",
+   "id": "soft_start.98.CTN.1",
    "operator": "CTN",
-   "line": 88,
+   "line": 98,
    "description": "negate the term 'pwm_sync_d'",
    "before": "pwm_fall = pwm_sync_d & ~pwm_sync;",
    "after": "pwm_fall = ~(pwm_sync_d) & ~pwm_sync;"
@@ -2496,13 +3329,18 @@
      "run": 15,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 35,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.88.DLY.1",
+   "id": "soft_start.98.DLY.1",
    "operator": "DLY",
-   "line": 88,
+   "line": 98,
    "description": "pwm_sync_d -> pwm_sync",
    "before": "pwm_fall = pwm_sync_d & ~pwm_sync;",
    "after": "pwm_fall = pwm_sync & ~pwm_sync;"
@@ -2520,13 +3358,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_window_steps_ceiling, 6 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 6
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.88.DLY.2",
+   "id": "soft_start.98.DLY.2",
    "operator": "DLY",
-   "line": 88,
+   "line": 98,
    "description": "pwm_sync -> pwm_sync_d",
    "before": "pwm_fall = pwm_sync_d & ~pwm_sync;",
    "after": "pwm_fall = pwm_sync_d & ~pwm_sync_d;"
@@ -2544,13 +3394,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_step_waits_whole_window +2, 3 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_step_waits_whole_window",
+       "a_ceiling_moves_by_known_path",
+       "a_ceiling_widens_only_after_low"
+      ],
+      "tests": [],
+      "checks": 3
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.88.LCR.1",
+   "id": "soft_start.98.LCR.1",
    "operator": "LCR",
-   "line": 88,
+   "line": 98,
    "description": "& -> |",
    "before": "pwm_fall = pwm_sync_d & ~pwm_sync;",
    "after": "pwm_fall = pwm_sync_d | ~pwm_sync;"
@@ -2561,13 +3425,18 @@
      "run": 15,
      "status": "lint",
      "detail": "make lint: UNDRIVEN, UNUSEDSIGNAL"
+    },
+    {
+     "run": 35,
+     "status": "lint",
+     "detail": "make lint: UNDRIVEN, UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.88.SDL.1",
+   "id": "soft_start.98.SDL.1",
    "operator": "SDL",
-   "line": 88,
+   "line": 98,
    "description": "delete 'pwm_fall = pwm_sync_d & ~pwm_sync;'",
    "before": "pwm_fall = pwm_sync_d & ~pwm_sync;",
    "after": ";"
@@ -2578,13 +3447,18 @@
      "run": 15,
      "status": "lint",
      "detail": "make lint: ALWCOMBORDER, UNOPTFLAT"
+    },
+    {
+     "run": 35,
+     "status": "lint",
+     "detail": "make lint: ALWCOMBORDER, UNOPTFLAT"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.88.SIB.1",
+   "id": "soft_start.98.SIB.1",
    "operator": "SIB",
-   "line": 88,
+   "line": 98,
    "description": "pwm_sync -> pwm_fall",
    "before": "pwm_fall = pwm_sync_d & ~pwm_sync;",
    "after": "pwm_fall = pwm_sync_d & ~pwm_fall;"
@@ -2595,13 +3469,18 @@
      "run": 15,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 35,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.88.STK.1",
+   "id": "soft_start.98.STK.1",
    "operator": "STK",
-   "line": 88,
+   "line": 98,
    "description": "pwm_fall stuck at all-zeros (was 'pwm_sync_d & ~pwm_sync')",
    "before": "pwm_fall = pwm_sync_d & ~pwm_sync;",
    "after": "pwm_fall = '0;"
@@ -2612,13 +3491,18 @@
      "run": 15,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 35,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.88.STK.2",
+   "id": "soft_start.98.STK.2",
    "operator": "STK",
-   "line": 88,
+   "line": 98,
    "description": "pwm_fall stuck at all-ones (was 'pwm_sync_d & ~pwm_sync')",
    "before": "pwm_fall = pwm_sync_d & ~pwm_sync;",
    "after": "pwm_fall = '1;"
@@ -2637,13 +3521,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_ceiling_widens_only_after_low +3",
+     "killed_by": {
+      "assertions": [
+       "a_ceiling_widens_only_after_low",
+       "a_step_waits_whole_window",
+       "a_ceiling_moves_by_known_path",
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.88.UOD.1",
+   "id": "soft_start.98.UOD.1",
    "operator": "UOD",
-   "line": 88,
+   "line": 98,
    "description": "drop the '~' before pwm_sync",
    "before": "pwm_fall = pwm_sync_d & ~pwm_sync;",
    "after": "pwm_fall = pwm_sync_d & pwm_sync;"
@@ -2662,13 +3561,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_ceiling_widens_only_after_low +3, 3 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_ceiling_widens_only_after_low",
+       "a_step_waits_whole_window",
+       "a_ceiling_moves_by_known_path",
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 3
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.88.VNG.1",
+   "id": "soft_start.98.VNG.1",
    "operator": "VNG",
-   "line": 88,
+   "line": 98,
    "description": "pwm_fall inverted (was 'pwm_sync_d & ~pwm_sync')",
    "before": "pwm_fall = pwm_sync_d & ~pwm_sync;",
    "after": "pwm_fall = ~(pwm_sync_d & ~pwm_sync);"
@@ -2692,13 +3606,32 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_ceiling_widens_only_after_low +8",
+     "killed_by": {
+      "assertions": [
+       "a_ceiling_widens_only_after_low",
+       "a_step_waits_whole_window",
+       "a_ceiling_moves_by_known_path",
+       "a_window_steps_ceiling",
+       "a_done_falls_on_exit",
+       "a_hold_in_run",
+       "a_done_follows_target",
+       "a_done_rises_at_target"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.93.EDG.1",
+   "id": "soft_start.103.EDG.1",
    "operator": "EDG",
-   "line": 93,
+   "line": 103,
    "description": "posedge clk -> negedge clk",
    "before": "always_ff @(posedge clk or negedge rst_n) begin",
    "after": "always_ff @(negedge clk or negedge rst_n) begin"
@@ -2716,14 +3649,29 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_reset_floor +3",
+     "killed_by": {
+      "assertions": [
+       "a_reset_floor",
+       "a_reset_values_after_pulse",
+       "a_step_waits_whole_window",
+       "a_ceiling_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.113.BDL.1",
+   "id": "soft_start.123.BDL.1",
    "operator": "BDL",
-   "line": 113,
-   "description": "empty the 3-statement body of the if at line 113",
+   "line": 123,
+   "description": "empty the 3-statement body of the if at line 123",
    "before": "if (!rst_n) begin",
    "after": "if (!rst_n) begin end"
   },
@@ -2740,13 +3688,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_reset_floor +3",
+     "killed_by": {
+      "assertions": [
+       "a_reset_floor",
+       "a_reset_values_after_pulse",
+       "a_step_waits_whole_window",
+       "a_ceiling_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.113.CSK.1",
+   "id": "soft_start.123.CSK.1",
    "operator": "CSK",
-   "line": 113,
+   "line": 123,
    "description": "if (!rst_n) -> if (1'b0): never taken",
    "before": "if (!rst_n) begin",
    "after": "if (1'b0) begin"
@@ -2765,13 +3728,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_window_steps_ceiling +1, 7 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_window_steps_ceiling",
+       "a_done_follows_target"
+      ],
+      "tests": [],
+      "checks": 7
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.113.CSK.2",
+   "id": "soft_start.123.CSK.2",
    "operator": "CSK",
-   "line": 113,
+   "line": 123,
    "description": "if (!rst_n) -> if (1'b1): always taken",
    "before": "if (!rst_n) begin",
    "after": "if (1'b1) begin"
@@ -2790,13 +3766,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_window_steps_ceiling +1, 7 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_window_steps_ceiling",
+       "a_done_follows_target"
+      ],
+      "tests": [],
+      "checks": 7
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.113.UOD.1",
+   "id": "soft_start.123.UOD.1",
    "operator": "UOD",
-   "line": 113,
+   "line": 123,
    "description": "drop the '!' before rst_n",
    "before": "if (!rst_n) begin",
    "after": "if (rst_n) begin"
@@ -2814,13 +3803,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_window_steps_ceiling",
+     "killed_by": {
+      "assertions": [
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.115.CST.1",
+   "id": "soft_start.125.CST.1",
    "operator": "CST",
-   "line": 115,
+   "line": 125,
    "description": "'0 -> '1",
    "before": "cycle_counter <= '0;",
    "after": "cycle_counter <= '1;"
@@ -2837,6 +3838,19 @@
      "detail": "assertion a_ceiling_moves_by_known_path",
      "killed_by": {
       "assertions": [
+       "a_ceiling_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_step_waits_whole_window +1",
+     "killed_by": {
+      "assertions": [
+       "a_step_waits_whole_window",
        "a_ceiling_moves_by_known_path"
       ],
       "tests": [],
@@ -2860,9 +3874,9 @@
      "reason": "reset values of pwm_sync_d, cycle_counter and SS_done untested: reset only at time zero, where a two-state simulator holds 0; needs a reset applied mid-run"
     }
    ],
-   "id": "soft_start.115.SDL.1",
+   "id": "soft_start.125.SDL.1",
    "operator": "SDL",
-   "line": 115,
+   "line": 125,
    "description": "delete 'cycle_counter <= '0;'",
    "before": "cycle_counter <= '0;",
    "after": ";"
@@ -2880,13 +3894,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_reset_floor +1",
+     "killed_by": {
+      "assertions": [
+       "a_reset_floor",
+       "a_reset_values_after_pulse"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.116.SDL.1",
+   "id": "soft_start.126.SDL.1",
    "operator": "SDL",
-   "line": 116,
+   "line": 126,
    "description": "delete 'max_on_counts <= MIN_ON_CNT;'",
    "before": "max_on_counts <= MIN_ON_CNT;",
    "after": ";"
@@ -2904,13 +3931,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_reset_floor +1",
+     "killed_by": {
+      "assertions": [
+       "a_reset_floor",
+       "a_reset_values_after_pulse"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.116.STK.1",
+   "id": "soft_start.126.STK.1",
    "operator": "STK",
-   "line": 116,
+   "line": 126,
    "description": "max_on_counts stuck at all-zeros (was 'MIN_ON_CNT')",
    "before": "max_on_counts <= MIN_ON_CNT;",
    "after": "max_on_counts <= '0;"
@@ -2928,13 +3968,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_reset_floor +1",
+     "killed_by": {
+      "assertions": [
+       "a_reset_floor",
+       "a_reset_values_after_pulse"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.116.STK.2",
+   "id": "soft_start.126.STK.2",
    "operator": "STK",
-   "line": 116,
+   "line": 126,
    "description": "max_on_counts stuck at all-ones (was 'MIN_ON_CNT')",
    "before": "max_on_counts <= MIN_ON_CNT;",
    "after": "max_on_counts <= '1;"
@@ -2952,13 +4005,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_reset_floor +1",
+     "killed_by": {
+      "assertions": [
+       "a_reset_floor",
+       "a_reset_values_after_pulse"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.116.VNG.1",
+   "id": "soft_start.126.VNG.1",
    "operator": "VNG",
-   "line": 116,
+   "line": 126,
    "description": "max_on_counts inverted (was 'MIN_ON_CNT')",
    "before": "max_on_counts <= MIN_ON_CNT;",
    "after": "max_on_counts <= ~(MIN_ON_CNT);"
@@ -2976,13 +4042,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_reset_floor +1",
+     "killed_by": {
+      "assertions": [
+       "a_reset_floor",
+       "a_reset_values_after_pulse"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.117.CST.1",
+   "id": "soft_start.127.CST.1",
    "operator": "CST",
-   "line": 117,
+   "line": 127,
    "description": "1'b0 -> 1'b1",
    "before": "SS_done       <= 1'b0;",
    "after": "SS_done       <= 1'b1;"
@@ -3000,6 +4079,19 @@
      "killed_by": {
       "assertions": [
        "a_reset_floor"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_reset_floor +1",
+     "killed_by": {
+      "assertions": [
+       "a_reset_floor",
+       "a_reset_values_after_pulse"
       ],
       "tests": [],
       "checks": 0
@@ -3022,9 +4114,9 @@
      "reason": "reset values of pwm_sync_d, cycle_counter and SS_done untested: reset only at time zero, where a two-state simulator holds 0; needs a reset applied mid-run"
     }
    ],
-   "id": "soft_start.117.SDL.1",
+   "id": "soft_start.127.SDL.1",
    "operator": "SDL",
-   "line": 117,
+   "line": 127,
    "description": "delete 'SS_done <= 1'b0;'",
    "before": "SS_done       <= 1'b0;",
    "after": ";"
@@ -3035,14 +4127,19 @@
      "run": 15,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 35,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.121.BDL.1",
+   "id": "soft_start.131.BDL.1",
    "operator": "BDL",
-   "line": 121,
-   "description": "empty the 2-statement body of the if at line 121",
+   "line": 131,
+   "description": "empty the 2-statement body of the if at line 131",
    "before": "else if (ss_active) begin",
    "after": "else if (ss_active) begin end"
   },
@@ -3065,13 +4162,31 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_done_rises_at_target +6, 7 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_rises_at_target",
+       "a_floor_when_idle",
+       "a_done_falls_on_exit",
+       "a_window_steps_ceiling",
+       "a_hold_in_run",
+       "a_ceiling_moves_by_known_path",
+       "a_done_follows_target"
+      ],
+      "tests": [],
+      "checks": 7
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.121.CND.1",
+   "id": "soft_start.131.CND.1",
    "operator": "CND",
-   "line": 121,
+   "line": 131,
    "description": "if (ss_active) -> if (!(...))",
    "before": "else if (ss_active) begin",
    "after": "else if (!(ss_active)) begin"
@@ -3082,13 +4197,18 @@
      "run": 15,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 35,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.121.CSK.1",
+   "id": "soft_start.131.CSK.1",
    "operator": "CSK",
-   "line": 121,
+   "line": 131,
    "description": "if (ss_active) -> if (1'b0): never taken",
    "before": "else if (ss_active) begin",
    "after": "else if (1'b0) begin"
@@ -3099,13 +4219,18 @@
      "run": 15,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 35,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.121.CSK.2",
+   "id": "soft_start.131.CSK.2",
    "operator": "CSK",
-   "line": 121,
+   "line": 131,
    "description": "if (ss_active) -> if (1'b1): always taken",
    "before": "else if (ss_active) begin",
    "after": "else if (1'b1) begin"
@@ -3116,14 +4241,19 @@
      "run": 15,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 35,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.121.EDL.1",
+   "id": "soft_start.131.EDL.1",
    "operator": "EDL",
-   "line": 121,
-   "description": "delete the else branch at line 121",
+   "line": 131,
+   "description": "delete the else branch at line 131",
    "before": "else if (ss_active) begin",
    "after": ""
   },
@@ -3133,13 +4263,18 @@
      "run": 15,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 35,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.121.SIB.1",
+   "id": "soft_start.131.SIB.1",
    "operator": "SIB",
-   "line": 121,
+   "line": 131,
    "description": "ss_active -> run_active",
    "before": "else if (ss_active) begin",
    "after": "else if (run_active) begin"
@@ -3158,13 +4293,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_window_steps_ceiling +2, 2 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_window_steps_ceiling",
+       "a_step_waits_whole_window",
+       "a_ceiling_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 2
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.126.CND.1",
+   "id": "soft_start.136.CND.1",
    "operator": "CND",
-   "line": 126,
+   "line": 136,
    "description": "if (pwm_fall) -> if (!(...))",
    "before": "if (pwm_fall) begin",
    "after": "if (!(pwm_fall)) begin"
@@ -3182,13 +4331,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_window_steps_ceiling, 2 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 2
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.126.CSK.1",
+   "id": "soft_start.136.CSK.1",
    "operator": "CSK",
-   "line": 126,
+   "line": 136,
    "description": "if (pwm_fall) -> if (1'b0): never taken",
    "before": "if (pwm_fall) begin",
    "after": "if (1'b0) begin"
@@ -3206,13 +4367,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_step_waits_whole_window +1",
+     "killed_by": {
+      "assertions": [
+       "a_step_waits_whole_window",
+       "a_ceiling_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.126.CSK.2",
+   "id": "soft_start.136.CSK.2",
    "operator": "CSK",
-   "line": 126,
+   "line": 136,
    "description": "if (pwm_fall) -> if (1'b1): always taken",
    "before": "if (pwm_fall) begin",
    "after": "if (1'b1) begin"
@@ -3231,13 +4405,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_step_waits_whole_window +2, 1 testbench check",
+     "killed_by": {
+      "assertions": [
+       "a_step_waits_whole_window",
+       "a_ceiling_moves_by_known_path",
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 1
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.126.SIB.1",
+   "id": "soft_start.136.SIB.1",
    "operator": "SIB",
-   "line": 126,
+   "line": 136,
    "description": "pwm_fall -> pwm_sync",
    "before": "if (pwm_fall) begin",
    "after": "if (pwm_sync) begin"
@@ -3256,13 +4444,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_window_steps_ceiling +1, 3 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_window_steps_ceiling",
+       "a_ceiling_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 3
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.128.AOR.1",
+   "id": "soft_start.138.AOR.1",
    "operator": "AOR",
-   "line": 128,
+   "line": 138,
    "description": "- -> +",
    "before": "if (cycle_counter == cycles_per_step - 1'b1) begin",
    "after": "if (cycle_counter == cycles_per_step + 1'b1) begin"
@@ -3280,13 +4481,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_window_steps_ceiling, 4 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 4
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.128.CND.1",
+   "id": "soft_start.138.CND.1",
    "operator": "CND",
-   "line": 128,
+   "line": 138,
    "description": "if (cycle_counter == cycles_per_step - 1'b1) -> if (!(...))",
    "before": "if (cycle_counter == cycles_per_step - 1'b1) begin",
    "after": "if (!(cycle_counter == cycles_per_step - 1'b1)) begin"
@@ -3304,13 +4517,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_window_steps_ceiling, 5 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 5
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.128.CSK.1",
+   "id": "soft_start.138.CSK.1",
    "operator": "CSK",
-   "line": 128,
+   "line": 138,
    "description": "if (cycle_counter == cycles_per_step - 1'b1) -> if (1'b0): never taken",
    "before": "if (cycle_counter == cycles_per_step - 1'b1) begin",
    "after": "if (1'b0) begin"
@@ -3328,13 +4553,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_window_steps_ceiling, 2 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 2
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.128.CSK.2",
+   "id": "soft_start.138.CSK.2",
    "operator": "CSK",
-   "line": 128,
+   "line": 138,
    "description": "if (cycle_counter == cycles_per_step - 1'b1) -> if (1'b1): always taken",
    "before": "if (cycle_counter == cycles_per_step - 1'b1) begin",
    "after": "if (1'b1) begin"
@@ -3353,13 +4590,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_window_steps_ceiling +1, 3 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_window_steps_ceiling",
+       "a_ceiling_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 3
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.128.CST.1",
+   "id": "soft_start.138.CST.1",
    "operator": "CST",
-   "line": 128,
+   "line": 138,
    "description": "1'b1 -> 1'b0",
    "before": "if (cycle_counter == cycles_per_step - 1'b1) begin",
    "after": "if (cycle_counter == cycles_per_step - 1'b0) begin"
@@ -3377,13 +4627,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_window_steps_ceiling, 4 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 4
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.128.ROR.1",
+   "id": "soft_start.138.ROR.1",
    "operator": "ROR",
-   "line": 128,
+   "line": 138,
    "description": "== -> !=",
    "before": "if (cycle_counter == cycles_per_step - 1'b1) begin",
    "after": "if (cycle_counter != cycles_per_step - 1'b1) begin"
@@ -3402,13 +4664,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_window_steps_ceiling +1, 3 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_window_steps_ceiling",
+       "a_ceiling_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 3
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.130.CST.1",
+   "id": "soft_start.140.CST.1",
    "operator": "CST",
-   "line": 130,
+   "line": 140,
    "description": "'0 -> '1",
    "before": "cycle_counter <= '0;",
    "after": "cycle_counter <= '1;"
@@ -3426,13 +4701,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_step_waits_whole_window +1, 1 testbench check",
+     "killed_by": {
+      "assertions": [
+       "a_step_waits_whole_window",
+       "a_ceiling_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 1
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.130.SDL.1",
+   "id": "soft_start.140.SDL.1",
    "operator": "SDL",
-   "line": 130,
+   "line": 140,
    "description": "delete 'cycle_counter <= '0;'",
    "before": "cycle_counter <= '0;",
    "after": ";"
@@ -3450,13 +4738,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_window_steps_ceiling, 2 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 2
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.136.AOR.1",
+   "id": "soft_start.146.AOR.1",
    "operator": "AOR",
-   "line": 136,
+   "line": 146,
    "description": "+ -> -",
    "before": "cycle_counter <= cycle_counter + 1;",
    "after": "cycle_counter <= cycle_counter - 1;"
@@ -3474,13 +4774,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_window_steps_ceiling, 2 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 2
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.136.CST.1",
+   "id": "soft_start.146.CST.1",
    "operator": "CST",
-   "line": 136,
+   "line": 146,
    "description": "1 -> 0",
    "before": "cycle_counter <= cycle_counter + 1;",
    "after": "cycle_counter <= cycle_counter + 0;"
@@ -3499,13 +4811,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_step_waits_whole_window +2, 1 testbench check",
+     "killed_by": {
+      "assertions": [
+       "a_step_waits_whole_window",
+       "a_ceiling_moves_by_known_path",
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 1
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.136.CST.2",
+   "id": "soft_start.146.CST.2",
    "operator": "CST",
-   "line": 136,
+   "line": 146,
    "description": "1 -> 2",
    "before": "cycle_counter <= cycle_counter + 1;",
    "after": "cycle_counter <= cycle_counter + 2;"
@@ -3523,13 +4849,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_window_steps_ceiling, 2 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 2
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.136.SDL.1",
+   "id": "soft_start.146.SDL.1",
    "operator": "SDL",
-   "line": 136,
+   "line": 146,
    "description": "delete 'cycle_counter <= cycle_counter + 1;'",
    "before": "cycle_counter <= cycle_counter + 1;",
    "after": ";"
@@ -3547,13 +4885,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_window_steps_ceiling, 2 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 2
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.136.STK.1",
+   "id": "soft_start.146.STK.1",
    "operator": "STK",
-   "line": 136,
+   "line": 146,
    "description": "cycle_counter stuck at all-zeros (was 'cycle_counter + 1')",
    "before": "cycle_counter <= cycle_counter + 1;",
    "after": "cycle_counter <= '0;"
@@ -3571,13 +4921,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_window_steps_ceiling, 2 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 2
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.136.STK.2",
+   "id": "soft_start.146.STK.2",
    "operator": "STK",
-   "line": 136,
+   "line": 146,
    "description": "cycle_counter stuck at all-ones (was 'cycle_counter + 1')",
    "before": "cycle_counter <= cycle_counter + 1;",
    "after": "cycle_counter <= '1;"
@@ -3595,13 +4957,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_window_steps_ceiling, 2 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 2
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.136.VNG.1",
+   "id": "soft_start.146.VNG.1",
    "operator": "VNG",
-   "line": 136,
+   "line": 146,
    "description": "cycle_counter inverted (was 'cycle_counter + 1')",
    "before": "cycle_counter <= cycle_counter + 1;",
    "after": "cycle_counter <= ~(cycle_counter + 1);"
@@ -3620,14 +4994,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_done_follows_target +1, 2 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_follows_target",
+       "a_ceiling_within_limit"
+      ],
+      "tests": [],
+      "checks": 2
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.145.BDL.1",
+   "id": "soft_start.155.BDL.1",
    "operator": "BDL",
-   "line": 145,
-   "description": "empty the 2-statement body of the if at line 145",
+   "line": 155,
+   "description": "empty the 2-statement body of the if at line 155",
    "before": "if (max_on_counts >= max_on_limit) begin",
    "after": "if (max_on_counts >= max_on_limit) begin end"
   },
@@ -3646,13 +5033,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_ceiling_moves_by_known_path +3, 5 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_ceiling_moves_by_known_path",
+       "a_ceiling_within_limit",
+       "a_done_follows_target",
+       "a_step_waits_whole_window"
+      ],
+      "tests": [],
+      "checks": 5
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.145.CND.1",
+   "id": "soft_start.155.CND.1",
    "operator": "CND",
-   "line": 145,
+   "line": 155,
    "description": "if (max_on_counts >= max_on_limit) -> if (!(...))",
    "before": "if (max_on_counts >= max_on_limit) begin",
    "after": "if (!(max_on_counts >= max_on_limit)) begin"
@@ -3672,13 +5074,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_ceiling_moves_by_known_path +2, 2 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_ceiling_moves_by_known_path",
+       "a_done_follows_target",
+       "a_ceiling_within_limit"
+      ],
+      "tests": [],
+      "checks": 2
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.145.CSK.1",
+   "id": "soft_start.155.CSK.1",
    "operator": "CSK",
-   "line": 145,
+   "line": 155,
    "description": "if (max_on_counts >= max_on_limit) -> if (1'b0): never taken",
    "before": "if (max_on_counts >= max_on_limit) begin",
    "after": "if (1'b0) begin"
@@ -3696,13 +5112,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_ceiling_moves_by_known_path, 3 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_ceiling_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 3
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.145.CSK.2",
+   "id": "soft_start.155.CSK.2",
    "operator": "CSK",
-   "line": 145,
+   "line": 155,
    "description": "if (max_on_counts >= max_on_limit) -> if (1'b1): always taken",
    "before": "if (max_on_counts >= max_on_limit) begin",
    "after": "if (1'b1) begin"
@@ -3721,13 +5149,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_ceiling_moves_by_known_path +1, 4 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_ceiling_moves_by_known_path",
+       "a_ceiling_within_limit"
+      ],
+      "tests": [],
+      "checks": 4
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.145.ROR.1",
+   "id": "soft_start.155.ROR.1",
    "operator": "ROR",
-   "line": 145,
+   "line": 155,
    "description": ">= -> <=",
    "before": "if (max_on_counts >= max_on_limit) begin",
    "after": "if (max_on_counts <= max_on_limit) begin"
@@ -3747,13 +5188,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_ceiling_moves_by_known_path +2, 1 testbench check",
+     "killed_by": {
+      "assertions": [
+       "a_ceiling_moves_by_known_path",
+       "a_done_follows_target",
+       "a_ceiling_within_limit"
+      ],
+      "tests": [],
+      "checks": 1
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.145.ROR.2",
+   "id": "soft_start.155.ROR.2",
    "operator": "ROR",
-   "line": 145,
+   "line": 155,
    "description": ">= -> >",
    "before": "if (max_on_counts >= max_on_limit) begin",
    "after": "if (max_on_counts > max_on_limit) begin"
@@ -3771,13 +5226,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_ceiling_moves_by_known_path, 3 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_ceiling_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 3
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.145.SIB.1",
+   "id": "soft_start.155.SIB.1",
    "operator": "SIB",
-   "line": 145,
+   "line": 155,
    "description": "max_on_counts -> max_on_limit",
    "before": "if (max_on_counts >= max_on_limit) begin",
    "after": "if (max_on_limit >= max_on_limit) begin"
@@ -3795,13 +5262,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_ceiling_moves_by_known_path, 3 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_ceiling_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 3
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.145.SIB.2",
+   "id": "soft_start.155.SIB.2",
    "operator": "SIB",
-   "line": 145,
+   "line": 155,
    "description": "max_on_limit -> max_on_counts",
    "before": "if (max_on_counts >= max_on_limit) begin",
    "after": "if (max_on_counts >= max_on_counts) begin"
@@ -3820,13 +5299,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_ceiling_within_limit +1, 1 testbench check",
+     "killed_by": {
+      "assertions": [
+       "a_ceiling_within_limit",
+       "a_done_rises_at_target"
+      ],
+      "tests": [],
+      "checks": 1
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.147.SDL.1",
+   "id": "soft_start.157.SDL.1",
    "operator": "SDL",
-   "line": 147,
+   "line": 157,
    "description": "delete 'max_on_counts <= max_on_limit;'",
    "before": "max_on_counts <= max_on_limit;",
    "after": ";"
@@ -3845,13 +5337,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_ceiling_moves_by_known_path +2, 1 testbench check",
+     "killed_by": {
+      "assertions": [
+       "a_ceiling_moves_by_known_path",
+       "a_step_waits_whole_window",
+       "a_done_rises_at_target"
+      ],
+      "tests": [],
+      "checks": 1
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.147.STK.1",
+   "id": "soft_start.157.STK.1",
    "operator": "STK",
-   "line": 147,
+   "line": 157,
    "description": "max_on_counts stuck at all-zeros (was 'max_on_limit')",
    "before": "max_on_counts <= max_on_limit;",
    "after": "max_on_counts <= '0;"
@@ -3871,13 +5377,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_ceiling_within_limit +3, 1 testbench check",
+     "killed_by": {
+      "assertions": [
+       "a_ceiling_within_limit",
+       "a_ceiling_moves_by_known_path",
+       "a_done_rises_at_target",
+       "a_step_waits_whole_window"
+      ],
+      "tests": [],
+      "checks": 1
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.147.STK.2",
+   "id": "soft_start.157.STK.2",
    "operator": "STK",
-   "line": 147,
+   "line": 157,
    "description": "max_on_counts stuck at all-ones (was 'max_on_limit')",
    "before": "max_on_counts <= max_on_limit;",
    "after": "max_on_counts <= '1;"
@@ -3897,13 +5418,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_ceiling_moves_by_known_path +3, 1 testbench check",
+     "killed_by": {
+      "assertions": [
+       "a_ceiling_moves_by_known_path",
+       "a_step_waits_whole_window",
+       "a_ceiling_within_limit",
+       "a_done_rises_at_target"
+      ],
+      "tests": [],
+      "checks": 1
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.147.VNG.1",
+   "id": "soft_start.157.VNG.1",
    "operator": "VNG",
-   "line": 147,
+   "line": 157,
    "description": "max_on_counts inverted (was 'max_on_limit')",
    "before": "max_on_counts <= max_on_limit;",
    "after": "max_on_counts <= ~(max_on_limit);"
@@ -3922,13 +5458,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_done_follows_target +1, 2 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_follows_target",
+       "a_done_falls_on_exit"
+      ],
+      "tests": [],
+      "checks": 2
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.148.CST.1",
+   "id": "soft_start.158.CST.1",
    "operator": "CST",
-   "line": 148,
+   "line": 158,
    "description": "1'b1 -> 1'b0",
    "before": "SS_done       <= 1'b1;",
    "after": "SS_done       <= 1'b0;"
@@ -3946,13 +5495,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_done_follows_target, 2 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_follows_target"
+      ],
+      "tests": [],
+      "checks": 2
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.148.SDL.1",
+   "id": "soft_start.158.SDL.1",
    "operator": "SDL",
-   "line": 148,
+   "line": 158,
    "description": "delete 'SS_done <= 1'b1;'",
    "before": "SS_done       <= 1'b1;",
    "after": ";"
@@ -3970,13 +5531,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_window_steps_ceiling, 6 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 6
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.152.AOR.1",
+   "id": "soft_start.162.AOR.1",
    "operator": "AOR",
-   "line": 152,
+   "line": 162,
    "description": "- -> +",
    "before": "else if (pwm_fall && (cycle_counter == cycles_per_step - 1'b1)) begin",
    "after": "else if (pwm_fall && (cycle_counter == cycles_per_step + 1'b1)) begin"
@@ -3994,14 +5567,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_window_steps_ceiling, 6 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 6
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.152.BDL.1",
+   "id": "soft_start.162.BDL.1",
    "operator": "BDL",
-   "line": 152,
-   "description": "empty the 2-statement body of the if at line 152",
+   "line": 162,
+   "description": "empty the 2-statement body of the if at line 162",
    "before": "else if (pwm_fall && (cycle_counter == cycles_per_step - 1'b1)) begin",
    "after": "else if (pwm_fall && (cycle_counter == cycles_per_step - 1'b1)) begin end"
   },
@@ -4019,13 +5604,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_step_waits_whole_window +3, 3 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_step_waits_whole_window",
+       "a_ceiling_moves_by_known_path",
+       "a_ceiling_widens_only_after_low",
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 3
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.152.CND.1",
+   "id": "soft_start.162.CND.1",
    "operator": "CND",
-   "line": 152,
+   "line": 162,
    "description": "if (pwm_fall && (cycle_counter == cycles_per_step - 1') -> if (!(...))",
    "before": "else if (pwm_fall && (cycle_counter == cycles_per_step - 1'b1)) begin",
    "after": "else if (!(pwm_fall && (cycle_counter == cycles_per_step - 1'b1))) begin"
@@ -4043,13 +5643,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_step_waits_whole_window +2, 3 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_step_waits_whole_window",
+       "a_ceiling_moves_by_known_path",
+       "a_ceiling_widens_only_after_low"
+      ],
+      "tests": [],
+      "checks": 3
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.152.CSK.1",
+   "id": "soft_start.162.CSK.1",
    "operator": "CSK",
-   "line": 152,
+   "line": 162,
    "description": "if (pwm_fall && (cycle_counter == cycles_per_step - 1') -> if (1'b1): always taken",
    "before": "else if (pwm_fall && (cycle_counter == cycles_per_step - 1'b1)) begin",
    "after": "else if (1'b1) begin"
@@ -4067,13 +5681,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_window_steps_ceiling, 6 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 6
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.152.CST.1",
+   "id": "soft_start.162.CST.1",
    "operator": "CST",
-   "line": 152,
+   "line": 162,
    "description": "1'b1 -> 1'b0",
    "before": "else if (pwm_fall && (cycle_counter == cycles_per_step - 1'b1)) begin",
    "after": "else if (pwm_fall && (cycle_counter == cycles_per_step - 1'b0)) begin"
@@ -4091,13 +5717,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_step_waits_whole_window +2, 3 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_step_waits_whole_window",
+       "a_ceiling_moves_by_known_path",
+       "a_ceiling_widens_only_after_low"
+      ],
+      "tests": [],
+      "checks": 3
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.152.CTD.1",
+   "id": "soft_start.162.CTD.1",
    "operator": "CTD",
-   "line": 152,
+   "line": 162,
    "description": "drop the term 'pwm_fall'",
    "before": "else if (pwm_fall && (cycle_counter == cycles_per_step - 1'b1)) begin",
    "after": "else if ((cycle_counter == cycles_per_step - 1'b1)) begin"
@@ -4115,13 +5755,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_step_waits_whole_window +1, 1 testbench check",
+     "killed_by": {
+      "assertions": [
+       "a_step_waits_whole_window",
+       "a_ceiling_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 1
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.152.CTD.2",
+   "id": "soft_start.162.CTD.2",
    "operator": "CTD",
-   "line": 152,
+   "line": 162,
    "description": "drop the term '(cycle_counter == cycles_per_step - 1'b1'",
    "before": "else if (pwm_fall && (cycle_counter == cycles_per_step - 1'b1)) begin",
    "after": "else if (pwm_fall) begin"
@@ -4140,13 +5793,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_step_waits_whole_window +3, 3 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_step_waits_whole_window",
+       "a_ceiling_moves_by_known_path",
+       "a_ceiling_widens_only_after_low",
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 3
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.152.CTN.1",
+   "id": "soft_start.162.CTN.1",
    "operator": "CTN",
-   "line": 152,
+   "line": 162,
    "description": "negate the term 'pwm_fall'",
    "before": "else if (pwm_fall && (cycle_counter == cycles_per_step - 1'b1)) begin",
    "after": "else if (!(pwm_fall) && (cycle_counter == cycles_per_step - 1'b1)) begin"
@@ -4165,13 +5833,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_step_waits_whole_window +2, 5 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_step_waits_whole_window",
+       "a_ceiling_moves_by_known_path",
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 5
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.152.CTN.2",
+   "id": "soft_start.162.CTN.2",
    "operator": "CTN",
-   "line": 152,
+   "line": 162,
    "description": "negate the term '(cycle_counter == cycles_per_step - 1'b1'",
    "before": "else if (pwm_fall && (cycle_counter == cycles_per_step - 1'b1)) begin",
    "after": "else if (pwm_fall && !((cycle_counter == cycles_per_step - 1'b1))) begin"
@@ -4189,14 +5871,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_window_steps_ceiling, 6 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 6
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.152.EDL.1",
+   "id": "soft_start.162.EDL.1",
    "operator": "EDL",
-   "line": 152,
-   "description": "delete the else branch at line 152",
+   "line": 162,
+   "description": "delete the else branch at line 162",
    "before": "else if (pwm_fall && (cycle_counter == cycles_per_step - 1'b1)) begin",
    "after": ""
   },
@@ -4213,13 +5907,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_step_waits_whole_window +2, 3 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_step_waits_whole_window",
+       "a_ceiling_moves_by_known_path",
+       "a_ceiling_widens_only_after_low"
+      ],
+      "tests": [],
+      "checks": 3
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.152.LCR.1",
+   "id": "soft_start.162.LCR.1",
    "operator": "LCR",
-   "line": 152,
+   "line": 162,
    "description": "&& -> ||",
    "before": "else if (pwm_fall && (cycle_counter == cycles_per_step - 1'b1)) begin",
    "after": "else if (pwm_fall || (cycle_counter == cycles_per_step - 1'b1)) begin"
@@ -4238,13 +5946,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_step_waits_whole_window +2, 5 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_step_waits_whole_window",
+       "a_ceiling_moves_by_known_path",
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 5
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.152.ROR.1",
+   "id": "soft_start.162.ROR.1",
    "operator": "ROR",
-   "line": 152,
+   "line": 162,
    "description": "== -> !=",
    "before": "else if (pwm_fall && (cycle_counter == cycles_per_step - 1'b1)) begin",
    "after": "else if (pwm_fall && (cycle_counter != cycles_per_step - 1'b1)) begin"
@@ -4263,13 +5985,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_ceiling_widens_only_after_low +3, 3 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_ceiling_widens_only_after_low",
+       "a_step_waits_whole_window",
+       "a_ceiling_moves_by_known_path",
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 3
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.152.SIB.1",
+   "id": "soft_start.162.SIB.1",
    "operator": "SIB",
-   "line": 152,
+   "line": 162,
    "description": "pwm_fall -> pwm_sync",
    "before": "else if (pwm_fall && (cycle_counter == cycles_per_step - 1'b1)) begin",
    "after": "else if (pwm_sync && (cycle_counter == cycles_per_step - 1'b1)) begin"
@@ -4289,13 +6026,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_window_steps_ceiling +2, 2 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_window_steps_ceiling",
+       "a_ceiling_moves_by_known_path",
+       "a_ceiling_within_limit"
+      ],
+      "tests": [],
+      "checks": 2
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.154.AOR.1",
+   "id": "soft_start.164.AOR.1",
    "operator": "AOR",
-   "line": 154,
+   "line": 164,
    "description": "+ -> -",
    "before": "max_on_counts <= max_on_counts + 1;",
    "after": "max_on_counts <= max_on_counts - 1;"
@@ -4314,13 +6065,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_window_steps_ceiling +1, 6 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_window_steps_ceiling",
+       "a_done_rises_at_target"
+      ],
+      "tests": [],
+      "checks": 6
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.154.CST.1",
+   "id": "soft_start.164.CST.1",
    "operator": "CST",
-   "line": 154,
+   "line": 164,
    "description": "1 -> 0",
    "before": "max_on_counts <= max_on_counts + 1;",
    "after": "max_on_counts <= max_on_counts + 0;"
@@ -4341,13 +6105,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_window_steps_ceiling +3, 5 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_window_steps_ceiling",
+       "a_ceiling_moves_by_known_path",
+       "a_ceiling_within_limit",
+       "a_done_rises_at_target"
+      ],
+      "tests": [],
+      "checks": 5
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.154.CST.2",
+   "id": "soft_start.164.CST.2",
    "operator": "CST",
-   "line": 154,
+   "line": 164,
    "description": "1 -> 2",
    "before": "max_on_counts <= max_on_counts + 1;",
    "after": "max_on_counts <= max_on_counts + 2;"
@@ -4366,13 +6145,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_window_steps_ceiling +1, 6 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_window_steps_ceiling",
+       "a_done_rises_at_target"
+      ],
+      "tests": [],
+      "checks": 6
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.154.SDL.1",
+   "id": "soft_start.164.SDL.1",
    "operator": "SDL",
-   "line": 154,
+   "line": 164,
    "description": "delete 'max_on_counts <= max_on_counts + 1;'",
    "before": "max_on_counts <= max_on_counts + 1;",
    "after": ";"
@@ -4392,13 +6184,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_ceiling_within_limit +2, 4 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_ceiling_within_limit",
+       "a_window_steps_ceiling",
+       "a_ceiling_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 4
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.154.SIB.1",
+   "id": "soft_start.164.SIB.1",
    "operator": "SIB",
-   "line": 154,
+   "line": 164,
    "description": "max_on_counts -> max_on_limit",
    "before": "max_on_counts <= max_on_counts + 1;",
    "after": "max_on_counts <= max_on_limit + 1;"
@@ -4417,13 +6223,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_window_steps_ceiling +1, 6 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_window_steps_ceiling",
+       "a_ceiling_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 6
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.154.STK.1",
+   "id": "soft_start.164.STK.1",
    "operator": "STK",
-   "line": 154,
+   "line": 164,
    "description": "max_on_counts stuck at all-zeros (was 'max_on_counts + 1')",
    "before": "max_on_counts <= max_on_counts + 1;",
    "after": "max_on_counts <= '0;"
@@ -4443,13 +6262,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_ceiling_within_limit +2, 3 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_ceiling_within_limit",
+       "a_window_steps_ceiling",
+       "a_ceiling_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 3
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.154.STK.2",
+   "id": "soft_start.164.STK.2",
    "operator": "STK",
-   "line": 154,
+   "line": 164,
    "description": "max_on_counts stuck at all-ones (was 'max_on_counts + 1')",
    "before": "max_on_counts <= max_on_counts + 1;",
    "after": "max_on_counts <= '1;"
@@ -4470,13 +6303,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_ceiling_within_limit +3, 5 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_ceiling_within_limit",
+       "a_window_steps_ceiling",
+       "a_ceiling_moves_by_known_path",
+       "a_done_rises_at_target"
+      ],
+      "tests": [],
+      "checks": 5
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.154.VNG.1",
+   "id": "soft_start.164.VNG.1",
    "operator": "VNG",
-   "line": 154,
+   "line": 164,
    "description": "max_on_counts inverted (was 'max_on_counts + 1')",
    "before": "max_on_counts <= max_on_counts + 1;",
    "after": "max_on_counts <= ~(max_on_counts + 1);"
@@ -4494,13 +6342,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_done_with_last_step, 3 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_with_last_step"
+      ],
+      "tests": [],
+      "checks": 3
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.158.AOR.1",
+   "id": "soft_start.168.AOR.1",
    "operator": "AOR",
-   "line": 158,
+   "line": 168,
    "description": "+ -> -",
    "before": "if (max_on_counts + 1 == max_on_limit) begin",
    "after": "if (max_on_counts - 1 == max_on_limit) begin"
@@ -4518,13 +6378,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_done_rises_at_target, 4 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_rises_at_target"
+      ],
+      "tests": [],
+      "checks": 4
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.158.CND.1",
+   "id": "soft_start.168.CND.1",
    "operator": "CND",
-   "line": 158,
+   "line": 168,
    "description": "if (max_on_counts + 1 == max_on_limit) -> if (!(...))",
    "before": "if (max_on_counts + 1 == max_on_limit) begin",
    "after": "if (!(max_on_counts + 1 == max_on_limit)) begin"
@@ -4542,13 +6414,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_done_rises_at_target, 4 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_rises_at_target"
+      ],
+      "tests": [],
+      "checks": 4
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.158.CSK.1",
+   "id": "soft_start.168.CSK.1",
    "operator": "CSK",
-   "line": 158,
+   "line": 168,
    "description": "if (max_on_counts + 1 == max_on_limit) -> if (1'b1): always taken",
    "before": "if (max_on_counts + 1 == max_on_limit) begin",
    "after": "if (1'b1) begin"
@@ -4566,13 +6450,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_done_with_last_step, 3 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_with_last_step"
+      ],
+      "tests": [],
+      "checks": 3
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.158.CST.1",
+   "id": "soft_start.168.CST.1",
    "operator": "CST",
-   "line": 158,
+   "line": 168,
    "description": "1 -> 0",
    "before": "if (max_on_counts + 1 == max_on_limit) begin",
    "after": "if (max_on_counts + 0 == max_on_limit) begin"
@@ -4590,13 +6486,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_done_rises_at_target, 4 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_rises_at_target"
+      ],
+      "tests": [],
+      "checks": 4
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.158.CST.2",
+   "id": "soft_start.168.CST.2",
    "operator": "CST",
-   "line": 158,
+   "line": 168,
    "description": "1 -> 2",
    "before": "if (max_on_counts + 1 == max_on_limit) begin",
    "after": "if (max_on_counts + 2 == max_on_limit) begin"
@@ -4614,13 +6522,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_done_rises_at_target, 4 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_rises_at_target"
+      ],
+      "tests": [],
+      "checks": 4
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.158.ROR.1",
+   "id": "soft_start.168.ROR.1",
    "operator": "ROR",
-   "line": 158,
+   "line": 168,
    "description": "== -> !=",
    "before": "if (max_on_counts + 1 == max_on_limit) begin",
    "after": "if (max_on_counts + 1 != max_on_limit) begin"
@@ -4638,13 +6558,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_done_with_last_step, 3 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_with_last_step"
+      ],
+      "tests": [],
+      "checks": 3
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.158.SIB.1",
+   "id": "soft_start.168.SIB.1",
    "operator": "SIB",
-   "line": 158,
+   "line": 168,
    "description": "max_on_counts -> max_on_limit",
    "before": "if (max_on_counts + 1 == max_on_limit) begin",
    "after": "if (max_on_limit + 1 == max_on_limit) begin"
@@ -4662,13 +6594,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_done_with_last_step, 3 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_with_last_step"
+      ],
+      "tests": [],
+      "checks": 3
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.158.SIB.2",
+   "id": "soft_start.168.SIB.2",
    "operator": "SIB",
-   "line": 158,
+   "line": 168,
    "description": "max_on_limit -> max_on_counts",
    "before": "if (max_on_counts + 1 == max_on_limit) begin",
    "after": "if (max_on_counts + 1 == max_on_counts) begin"
@@ -4686,13 +6630,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_done_with_last_step, 3 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_with_last_step"
+      ],
+      "tests": [],
+      "checks": 3
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.160.CST.1",
+   "id": "soft_start.170.CST.1",
    "operator": "CST",
-   "line": 160,
+   "line": 170,
    "description": "1'b1 -> 1'b0",
    "before": "SS_done <= 1'b1;",
    "after": "SS_done <= 1'b0;"
@@ -4710,13 +6666,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_done_with_last_step, 3 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_with_last_step"
+      ],
+      "tests": [],
+      "checks": 3
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.160.SDL.1",
+   "id": "soft_start.170.SDL.1",
    "operator": "SDL",
-   "line": 160,
+   "line": 170,
    "description": "delete 'SS_done <= 1'b1;'",
    "before": "SS_done <= 1'b1;",
    "after": ";"
@@ -4738,13 +6706,29 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_floor_when_idle +4, 3 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_floor_when_idle",
+       "a_done_falls_on_exit",
+       "a_hold_in_run",
+       "a_ceiling_moves_by_known_path",
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 3
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.168.CND.1",
+   "id": "soft_start.178.CND.1",
    "operator": "CND",
-   "line": 168,
+   "line": 178,
    "description": "if (run_active) -> if (!(...))",
    "before": "else if (run_active) begin",
    "after": "else if (!(run_active)) begin"
@@ -4755,13 +6739,18 @@
      "run": 15,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 35,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.168.CSK.1",
+   "id": "soft_start.178.CSK.1",
    "operator": "CSK",
-   "line": 168,
+   "line": 178,
    "description": "if (run_active) -> if (1'b0): never taken",
    "before": "else if (run_active) begin",
    "after": "else if (1'b0) begin"
@@ -4772,13 +6761,18 @@
      "run": 15,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 35,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.168.CSK.2",
+   "id": "soft_start.178.CSK.2",
    "operator": "CSK",
-   "line": 168,
+   "line": 178,
    "description": "if (run_active) -> if (1'b1): always taken",
    "before": "else if (run_active) begin",
    "after": "else if (1'b1) begin"
@@ -4789,14 +6783,19 @@
      "run": 15,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 35,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.168.EDL.1",
+   "id": "soft_start.178.EDL.1",
    "operator": "EDL",
-   "line": 168,
-   "description": "delete the else branch at line 168",
+   "line": 178,
+   "description": "delete the else branch at line 178",
    "before": "else if (run_active) begin",
    "after": ""
   },
@@ -4806,13 +6805,18 @@
      "run": 15,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 35,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.168.SIB.1",
+   "id": "soft_start.178.SIB.1",
    "operator": "SIB",
-   "line": 168,
+   "line": 178,
    "description": "run_active -> ss_active",
    "before": "else if (run_active) begin",
    "after": "else if (ss_active) begin"
@@ -4831,14 +6835,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_floor_when_idle +1, 4 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_floor_when_idle",
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 4
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.174.EDL.1",
+   "id": "soft_start.184.EDL.1",
    "operator": "EDL",
-   "line": 174,
-   "description": "delete the else branch at line 174",
+   "line": 184,
+   "description": "delete the else branch at line 184",
    "before": "else begin",
    "after": ""
   },
@@ -4856,13 +6873,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_window_steps_ceiling +1, 3 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_window_steps_ceiling",
+       "a_ceiling_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 3
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.176.CST.1",
+   "id": "soft_start.186.CST.1",
    "operator": "CST",
-   "line": 176,
+   "line": 186,
    "description": "'0 -> '1",
    "before": "cycle_counter <= '0;",
    "after": "cycle_counter <= '1;"
@@ -4880,13 +6910,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_window_steps_ceiling, 2 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_window_steps_ceiling"
+      ],
+      "tests": [],
+      "checks": 2
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.176.SDL.1",
+   "id": "soft_start.186.SDL.1",
    "operator": "SDL",
-   "line": 176,
+   "line": 186,
    "description": "delete 'cycle_counter <= '0;'",
    "before": "cycle_counter <= '0;",
    "after": ";"
@@ -4904,13 +6946,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_floor_when_idle, 3 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_floor_when_idle"
+      ],
+      "tests": [],
+      "checks": 3
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.177.SDL.1",
+   "id": "soft_start.187.SDL.1",
    "operator": "SDL",
-   "line": 177,
+   "line": 187,
    "description": "delete 'max_on_counts <= MIN_ON_CNT;'",
    "before": "max_on_counts <= MIN_ON_CNT;",
    "after": ";"
@@ -4929,13 +6983,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_floor_when_idle +1, 4 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_floor_when_idle",
+       "a_ceiling_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 4
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.177.STK.1",
+   "id": "soft_start.187.STK.1",
    "operator": "STK",
-   "line": 177,
+   "line": 187,
    "description": "max_on_counts stuck at all-zeros (was 'MIN_ON_CNT')",
    "before": "max_on_counts <= MIN_ON_CNT;",
    "after": "max_on_counts <= '0;"
@@ -4954,13 +7021,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_floor_when_idle +1, 3 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_floor_when_idle",
+       "a_ceiling_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 3
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.177.STK.2",
+   "id": "soft_start.187.STK.2",
    "operator": "STK",
-   "line": 177,
+   "line": 187,
    "description": "max_on_counts stuck at all-ones (was 'MIN_ON_CNT')",
    "before": "max_on_counts <= MIN_ON_CNT;",
    "after": "max_on_counts <= '1;"
@@ -4979,13 +7059,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_floor_when_idle +1, 3 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_floor_when_idle",
+       "a_ceiling_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 3
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.177.VNG.1",
+   "id": "soft_start.187.VNG.1",
    "operator": "VNG",
-   "line": 177,
+   "line": 187,
    "description": "max_on_counts inverted (was 'MIN_ON_CNT')",
    "before": "max_on_counts <= MIN_ON_CNT;",
    "after": "max_on_counts <= ~(MIN_ON_CNT);"
@@ -5004,13 +7097,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_done_rises_at_target +1, 4 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_done_rises_at_target",
+       "a_floor_when_idle"
+      ],
+      "tests": [],
+      "checks": 4
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.178.CST.1",
+   "id": "soft_start.188.CST.1",
    "operator": "CST",
-   "line": 178,
+   "line": 188,
    "description": "1'b0 -> 1'b1",
    "before": "SS_done       <= 1'b0;",
    "after": "SS_done       <= 1'b1;"
@@ -5028,13 +7134,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 35,
+     "status": "killed",
+     "detail": "assertion a_floor_when_idle, 2 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_floor_when_idle"
+      ],
+      "tests": [],
+      "checks": 2
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "soft_start.178.SDL.1",
+   "id": "soft_start.188.SDL.1",
    "operator": "SDL",
-   "line": 178,
+   "line": 188,
    "description": "delete 'SS_done <= 1'b0;'",
    "before": "SS_done       <= 1'b0;",
    "after": ";"
