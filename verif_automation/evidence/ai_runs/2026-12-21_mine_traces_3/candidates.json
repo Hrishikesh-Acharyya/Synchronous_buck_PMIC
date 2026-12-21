@@ -1,0 +1,363 @@
+{
+ "module": "input_sync",
+ "commit": "79ea931",
+ "clock": "clk",
+ "reset": {
+  "port": "rst_n",
+  "active": 0
+ },
+ "checker": "sva/inputs/input_sync_sva.sv",
+ "thresholds": {
+  "min_support": 10,
+  "min_changes": 5,
+  "min_distinct": 3,
+  "max_state_values": 8,
+  "max_delay": 8,
+  "max_causes": 2,
+  "max_density": 0.5,
+  "near_max_breaks": 3,
+  "near_max_rate": 0.01,
+  "near_min_support": 50,
+  "window": 8,
+  "reset_window": 2,
+  "max_anomalies": 60,
+  "near_per_event": 8,
+  "max_triples": 40
+ },
+ "signals": [
+  {
+   "name": "async_in",
+   "role": "input",
+   "width": 1
+  },
+  {
+   "name": "sync_out",
+   "role": "output",
+   "width": 1
+  },
+  {
+   "name": "meta_ff",
+   "role": "internal",
+   "width": 1
+  }
+ ],
+ "state_registers": [],
+ "aliases": {},
+ "traces": [
+  {
+   "name": "testbench",
+   "kind": "testbench",
+   "vcd": "verif_automation/build/trace_mining/input_sync/tb/testbench.vcd",
+   "scope": "input_sync_tb.u_dut_hi",
+   "verdict": "PASS",
+   "seeds": [
+    1
+   ],
+   "clocks": 29,
+   "counted": 22,
+   "in_reset": 7,
+   "x_clocks": 0,
+   "parameters": {
+    "RESET_VALUE": 1
+   },
+   "command": "make -C sim tb_input_sync WAVES=1 (RANDOM_SEED=1)",
+   "unsampled_pulses": 0,
+   "pulses": []
+  },
+  {
+   "name": "shadow",
+   "kind": "shadow",
+   "vcd": "verif_automation/build/trace_mining/input_sync/shadow/shadow.vcd",
+   "scope": "input_sync",
+   "verdict": "ran",
+   "seeds": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "clocks": 16010,
+   "counted": 15799,
+   "in_reset": 211,
+   "x_clocks": 0,
+   "parameters": {
+    "RESET_VALUE": 1
+   },
+   "command": "tools/shadow harness, null model, SUITE_VARS=\"SHADOW_UNIT=input_sync VERILATOR_TRACE=1\"",
+   "unsampled_pulses": 0,
+   "pulses": []
+  },
+  {
+   "name": "shadow_r2",
+   "kind": "shadow",
+   "vcd": "verif_automation/build/trace_mining/input_sync/shadow/shadow_r2.vcd",
+   "scope": "input_sync",
+   "verdict": "ran",
+   "seeds": [
+    5,
+    6,
+    7,
+    8
+   ],
+   "clocks": 32015,
+   "counted": 31602,
+   "in_reset": 413,
+   "x_clocks": 0,
+   "parameters": {
+    "RESET_VALUE": 1
+   },
+   "command": "tools/shadow harness, null model, SUITE_VARS=\"SHADOW_UNIT=input_sync VERILATOR_TRACE=1\"",
+   "unsampled_pulses": 0,
+   "pulses": []
+  }
+ ],
+ "skipped_traces": [],
+ "saturation": {
+  "stopped": "saturated: 2 round(s) in a row added no new feature (stopped after round 2)",
+  "rounds": 3
+ },
+ "quality_gaps": {
+  "never_toggled": [],
+  "bits_stuck": {},
+  "states_never_reached": {},
+  "undeclared_state_values": {},
+  "events_never_seen": [],
+  "shadow_never_moved_inputs": [],
+  "shadow_never_toggled": [],
+  "shadow_never_reached_states": {},
+  "testbench_only_features": [],
+  "shadow_only_features": []
+ },
+ "mixed_parameters": false,
+ "dropped": {
+  "follows from a past relation over an input and the stimulus": 11
+ },
+ "counts": {
+  "constant": 0,
+  "range": 0,
+  "encoding": 0,
+  "onehot": 0,
+  "onehot0": 0,
+  "onehot_group": 0,
+  "eq": 0,
+  "neq": 0,
+  "le": 0,
+  "past": 3,
+  "implies": 0,
+  "mutex": 0,
+  "next": 0,
+  "bounded_response": 0,
+  "not_before": 0,
+  "eventually": 0,
+  "sticky": 0,
+  "holds_until": 0,
+  "changes_only_when": 0,
+  "changes_with": 0,
+  "changes_need_input": 0,
+  "pulse_width": 0,
+  "min_gap": 0,
+  "counter_step": 0,
+  "counter_bound": 0,
+  "transitions": 0,
+  "recurs": 0,
+  "implies_and": 0,
+  "next_and": 0,
+  "offset": 0,
+  "sum": 0,
+  "cond_const": 0,
+  "cond_eq": 0,
+  "cond_load": 0,
+  "change_follows": 0,
+  "after_reset": 0,
+  "cond_step": 0
+ },
+ "anomaly_counts": {
+  "constant": 0,
+  "range": 0,
+  "encoding": 0,
+  "onehot": 0,
+  "onehot0": 0,
+  "onehot_group": 0,
+  "eq": 0,
+  "neq": 0,
+  "le": 0,
+  "past": 0,
+  "implies": 0,
+  "mutex": 0,
+  "next": 0,
+  "bounded_response": 0,
+  "not_before": 0,
+  "eventually": 0,
+  "sticky": 0,
+  "holds_until": 0,
+  "changes_only_when": 0,
+  "changes_with": 0,
+  "changes_need_input": 0,
+  "pulse_width": 0,
+  "min_gap": 0,
+  "counter_step": 0,
+  "counter_bound": 0,
+  "transitions": 0,
+  "recurs": 0,
+  "implies_and": 0,
+  "next_and": 0,
+  "offset": 0,
+  "sum": 0,
+  "cond_const": 0,
+  "cond_eq": 0,
+  "cond_load": 0,
+  "change_follows": 0,
+  "after_reset": 0,
+  "cond_step": 0
+ },
+ "candidates": [
+  {
+   "template": "past",
+   "signals": [
+    "sync_out",
+    "async_in"
+   ],
+   "rule": "sync_out == $past(async_in, 2)",
+   "sva_dut": "$past(rst_n) && $past(rst_n, 2) |-> (sync_out == $past(async_in, 2))",
+   "sva": "$past(rst_n) && $past(rst_n, 2) |-> (sync_out == $past(async_in, 2))",
+   "cover": "$past(rst_n) && $changed(sync_out)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "sync_out": "output",
+    "async_in": "input"
+   },
+   "support": 46928,
+   "per_trace": {
+    "testbench": 22,
+    "shadow": 15799,
+    "shadow_r2": 31602
+   },
+   "kind": "copy",
+   "depth": 2,
+   "id": "M1"
+  },
+  {
+   "template": "past",
+   "signals": [
+    "sync_out",
+    "meta_ff"
+   ],
+   "rule": "sync_out == $past(meta_ff)",
+   "sva_dut": "$past(rst_n) |-> (sync_out == $past(meta_ff))",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "meta_ff"
+   ],
+   "roles": {
+    "sync_out": "output",
+    "meta_ff": "internal"
+   },
+   "support": 47175,
+   "per_trace": {
+    "testbench": 22,
+    "shadow": 15799,
+    "shadow_r2": 31602
+   },
+   "kind": "copy",
+   "id": "M2"
+  },
+  {
+   "template": "past",
+   "signals": [
+    "meta_ff",
+    "async_in"
+   ],
+   "rule": "meta_ff == $past(async_in)",
+   "sva_dut": "$past(rst_n) |-> (meta_ff == $past(async_in))",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "meta_ff"
+   ],
+   "roles": {
+    "meta_ff": "internal",
+    "async_in": "input"
+   },
+   "support": 47175,
+   "per_trace": {
+    "testbench": 22,
+    "shadow": 15799,
+    "shadow_r2": 31602
+   },
+   "kind": "copy",
+   "id": "M3"
+  }
+ ],
+ "anomalies": [],
+ "events": [],
+ "definitions": {},
+ "port_wishlist": [
+  {
+   "signal": "meta_ff",
+   "role": "internal",
+   "width": 1,
+   "alone": [
+    "M2",
+    "M3"
+   ],
+   "with_others": [],
+   "note": "a registered copy is restated with $past"
+  }
+ ],
+ "rare": {
+  "rare_value": [],
+  "rare_step": [],
+  "rare_pair": [],
+  "one_kind_pair": [],
+  "unseen_inputs": []
+ },
+ "differential": {
+  "holds_only_on_testbench": [],
+  "holds_only_on_shadow": []
+ },
+ "likely_checked": [],
+ "likely_checked_counts": {
+  "constant": 0,
+  "range": 0,
+  "encoding": 0,
+  "onehot": 0,
+  "onehot0": 0,
+  "onehot_group": 0,
+  "eq": 0,
+  "neq": 0,
+  "le": 0,
+  "past": 0,
+  "implies": 0,
+  "mutex": 0,
+  "next": 0,
+  "bounded_response": 0,
+  "not_before": 0,
+  "eventually": 0,
+  "sticky": 0,
+  "holds_until": 0,
+  "changes_only_when": 0,
+  "changes_with": 0,
+  "changes_need_input": 0,
+  "pulse_width": 0,
+  "min_gap": 0,
+  "counter_step": 0,
+  "counter_bound": 0,
+  "transitions": 0,
+  "recurs": 0,
+  "implies_and": 0,
+  "next_and": 0,
+  "offset": 0,
+  "sum": 0,
+  "cond_const": 0,
+  "cond_eq": 0,
+  "cond_load": 0,
+  "change_follows": 0,
+  "after_reset": 0,
+  "cond_step": 0
+ },
+ "stimulus_pace": []
+}
