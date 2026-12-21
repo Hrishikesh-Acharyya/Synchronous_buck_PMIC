@@ -1,0 +1,23 @@
+{
+ "problems": [],
+ "facts": {
+  "seeds": 8,
+  "cycles": 20000,
+  "first_seed": 1,
+  "unexplained": [],
+  "warnings": [],
+  "harness_ok": true,
+  "harness_secs": 65.2,
+  "compares": 1600133,
+  "dont_care": 157,
+  "parameters": {
+   "PMIC_ID": 181,
+   "VERSION_ID": 1,
+   "DISABLE_KEY_ID": 209,
+   "WRITE_ACCESS_KEY_ID": 167,
+   "ARM_TIMEOUT_W": 8
+  },
+  "classes": {},
+  "harness_dir": "harness/01"
+ }
+}

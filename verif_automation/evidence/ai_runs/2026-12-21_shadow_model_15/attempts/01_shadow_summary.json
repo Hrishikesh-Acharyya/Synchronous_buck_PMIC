@@ -1,0 +1,56 @@
+{
+ "unit": "reg_file",
+ "seeds_asked": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8
+ ],
+ "cycles_asked": 20000,
+ "seeds_run": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8
+ ],
+ "cycles_run": {
+  "1": 20000,
+  "2": 20000,
+  "3": 20000,
+  "4": 20000,
+  "5": 20000,
+  "6": 20000,
+  "7": 20000,
+  "8": 20000
+ },
+ "reset_cycles": {
+  "1": 3,
+  "2": 4,
+  "3": 5,
+  "4": 4,
+  "5": 3,
+  "6": 3,
+  "7": 3,
+  "8": 4
+ },
+ "compares": 1600133,
+ "dont_care": 157,
+ "errors": [],
+ "parameters": {
+  "PMIC_ID": 181,
+  "VERSION_ID": 1,
+  "DISABLE_KEY_ID": 209,
+  "WRITE_ACCESS_KEY_ID": 167,
+  "ARM_TIMEOUT_W": 8
+ },
+ "classes": {},
+ "secs": 59.4
+}
