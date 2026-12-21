@@ -1,0 +1,145 @@
+{
+ "candidates": [
+  {
+   "id": "M1",
+   "verdict": "already_checked",
+   "reason": "pwm_fall has no port; its only effect is the capture of duty_count, including in the saturated branch. The checker detects the same edge as $fell(pwm_sync) on its own and checks that duty_count takes the counter on it (group 4), holds otherwise (group 4), and equals its own port-level count at the fall (group 9), so a spurious, missing or late pwm_fall fails one of them.",
+   "existing": [
+    "a_duty_count_captures_on_fall",
+    "a_duty_count_stable_otherwise",
+    "a_duty_count_measured_at_port"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M2",
+   "verdict": "already_checked",
+   "reason": "pwm_rise has no port; it clears the counter and captures prev_period. Groups 2, 3 and 8 check exactly those effects against the checker's own $rose(pwm_sync), and the hold of prev_period otherwise.",
+   "existing": [
+    "a_counter_clears_on_rise",
+    "a_prev_period_captures_on_rise",
+    "a_prev_period_stable_otherwise",
+    "a_prev_period_measured_at_port"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M3",
+   "verdict": "already_checked",
+   "reason": "pwm_sync_d's only effects are pwm_rise and pwm_fall (M1, M2); a copy that differed from $past(pwm_sync) would move an edge and fail the capture and hold groups, and its reset value is checked by gap group 7 (a release with pwm_sync high is a rise). Over the ports the rule reads $past(pwm_sync) == $past(pwm_sync).",
+   "existing": [
+    "a_duty_count_stable_otherwise",
+    "a_prev_period_stable_otherwise",
+    "a_rise_after_reset_release"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M4",
+   "verdict": "already_checked",
+   "reason": "duty_count changes only on the clock after a fall (group 4's hold), and on that clock $past(pwm_sync) is the low level just after the fall, so the restated rule follows.",
+   "existing": [
+    "a_duty_count_stable_otherwise"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M5",
+   "verdict": "already_checked",
+   "reason": "prev_period changes only on the clock after a rise (group 3's hold), and on that clock $past(pwm_sync) is the high level just after the rise.",
+   "existing": [
+    "a_prev_period_stable_otherwise"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M6",
+   "verdict": "already_checked",
+   "reason": "Group 2 has the counter clear on a rise and advance by one on every other clock below all-ones, and group 6 holds it at all-ones: hold, +1 and clear are the only steps.",
+   "existing": [
+    "a_counter_clears_on_rise",
+    "a_counter_advances_otherwise",
+    "a_counter_holds_at_ceiling"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M7",
+   "verdict": "already_checked",
+   "reason": "duty_count changes only on the clock after a fall (group 4). There $fell(pwm_sync) of the clock before was true and is false now (two falls cannot come on consecutive clocks), so it changed.",
+   "existing": [
+    "a_duty_count_stable_otherwise"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M8",
+   "verdict": "already_checked",
+   "reason": "As M7 through the restated copy: on the clock after a fall $past(pwm_sync) reads low and read high a clock before.",
+   "existing": [
+    "a_duty_count_stable_otherwise"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M9",
+   "verdict": "already_checked",
+   "reason": "prev_period changes only on the clock after a rise (group 3), where $past(pwm_sync) has just gone from low to high.",
+   "existing": [
+    "a_prev_period_stable_otherwise"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M10",
+   "verdict": "already_checked",
+   "reason": "As M9 through $rose: on the clock after a rise $rose(pwm_sync) of the clock before was true and is false now.",
+   "existing": [
+    "a_prev_period_stable_otherwise"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  }
+ ],
+ "anomalies": [],
+ "note": "Ten candidates, no anomaly; all already checked. The handwritten groups pin both captures, both holds and every counter step, and the contract groups 8 and 9 measure both outputs at the port, so the edge detectors and the delayed copy (no ports) are covered through their effects; six more were proved implied (likely already checked). The documented one-count offset and the matched-pair window (a rise to the next fall, same_run in the checker) are already the checker's subject (groups 5, 8, 9); no candidate bears on them. Test weaknesses: the testbench never drives a low phase of one clock (the differential's 'duty_count changes only on a clock where !pwm_sync' holds only there - after a one-clock low the next rise is already sampled when duty_count moves), so that case and the rise right after a fall come from the shadow alone; the two builds differ in width (5 bits in the shadow, 6 in the testbench), and each reaches its own all-ones (31, 63) only in its own kind of trace; in the 6-bit build duty_count's and prev_period's top bit never fell, so a saturated reading followed by a normal period was never captured there."
+}
