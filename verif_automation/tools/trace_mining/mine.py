@@ -194,6 +194,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import capture  # noqa: E402
 import quality as Q  # noqa: E402
+import implied as IM  # noqa: E402
 
 # REPO: the repository root
 REPO = capture.REPO
@@ -3107,7 +3108,7 @@ def checker_bodies(view):
     return out
 
 
-def likely_checked(m, cands):
+def likely_checked(m, cands, builds=None):
 
     """
     Purpose: Since: split the candidates into those to judge and those an
@@ -3120,8 +3121,39 @@ def likely_checked(m, cands):
              candidate's contrapositive. Each moved candidate names the
              assertions. Nothing is dropped: the likely checked are listed
              apart, for a person to open.
+             Since also: first by logic (implied.py) - builds holds the
+             checker read for every build the traces were made with, and a
+             candidate the assertions imply in each (checked_how
+             "implied") is moved with the assertions the proof needed. The
+             syntactic match is then only a fallback, for a candidate the
+             proof could not read: where the proof read every assertion the
+             match names and still found the candidate not implied, the
+             match is not trusted and the candidate stays to be judged.
     """
-    return likely_checked_against(m, cands, checker_bodies(m.view))
+    raw = checker_bodies(m.view)
+    if not builds:
+        keep, moved = likely_checked_against(m, cands, raw)
+        return keep, [dict(c, checked_how="same text") for c in moved]
+    has_reset = m.reset is not None
+    keep, moved = [], []
+    for c in cands:
+        if not c.get("sva"):
+            keep.append(c)
+            continue
+        ok, why = IM.check_builds(builds, c["sva"], has_reset)
+        if ok:
+            moved.append(dict(c, checked_by=why, checked_how="implied"))
+            continue
+        k2, m2 = likely_checked_against(m, [c], raw)
+        if not m2:
+            keep.append(c)
+            continue
+        read = all(model is not None and set(m2[0]["checked_by"]) <= set(model.asserts) for _, model in builds)
+        if read and why.endswith("not implied by the assertions read"):
+            keep.append(c)
+        else:
+            moved.append(dict(m2[0], checked_how="same text"))
+    return keep, moved
 
 
 def likely_checked_against(m, cands, raw):
@@ -3345,7 +3377,10 @@ def mine(module, cfg):
     cands = collect(m)
     # since: the candidates an assertion of the checker already says are listed apart (likely_checked), and
     # the rest numbered again so the judge sees M1, M2, ... without gaps
-    cands, checked = likely_checked(m, cands)
+    # since also: by logic first - the checker read for every build the traces were made with (implied.py)
+    rstc = m.view["signals"].get(m.reset["port"], m.reset["port"]) if m.reset else None
+    builds = IM.load_builds(module, m.view, manifest, rstc)
+    cands, checked = likely_checked(m, cands, builds)
     for i, r in enumerate(cands, 1):
         r["id"] = f"M{i}"
     for i, r in enumerate(checked, 1):
@@ -3495,12 +3530,18 @@ def report(res, date):
         lines += ["", "## Likely already checked", "", "Since: candidates that an assertion of the checker already "
                   "says, by a syntactic check on the normalized text (the same body, or a stronger antecedent and "
                   "a weaker consequent than an assertion's, a mutex as an implication, a contrapositive). Listed "
-                  "apart and not judged; open them to check the match.", "", "<details><summary>"
+                  "apart and not judged; open them to check the match.",
+                  "Since also: \"implied\" - the assertions named (with the checker's own helper signals and "
+                  "models) imply the candidate in every build the traces were made with, proved over every value "
+                  "of every signal at every clock it reaches (tools/trace_mining/implied.py); an asynchronously "
+                  "reset helper may be reset by a pulse no edge sampled, so a guard such as out_of_reset is not "
+                  "read as $past(rst_n). \"same text\" - only the syntactic match, where the proof could not "
+                  "read the candidate or an assertion.", "", "<details><summary>"
                   f"{len(r['likely_checked'])} candidate(s)</summary>", "",
-                  "| Id | Template | Rule | Support | Property | Checked by |", "|---|---|---|---:|---|---|"]
+                  "| Id | Template | Rule | Support | Property | Checked by | How |", "|---|---|---|---:|---|---|---|"]
         for c in r["likely_checked"]:
             lines.append(f"| {c['id']} | {c['template']} | `{c['rule']}` | {c['support']} | {prop_text(c)} | "
-                         f"{', '.join(c['checked_by'])} |")
+                         f"{', '.join(c['checked_by'])} | {c.get('checked_how', 'same text')} |")
         lines += ["", "</details>"]
     if r.get("port_wishlist"):
         lines += ["", "## Port wishlist", "", "Since: signals the checker has no `dut_` port for, with the candidates "
@@ -3647,6 +3688,8 @@ def self_check():
         got = bool(likely_checked_against(m0, [{"sva": cand}], {"a_x": body})[1])
         if got != want:
             fails.append(f"likely_checked({cand!r} against {body!r}) gave {got}, not {want}")
+    # since: the logical match (implied.py) on its own small examples
+    fails += IM.self_check()
     for expr, want in (("a && (b || c) |-> d", ["a", "&&", "(b || c)", "|->", "d"]),):
         got = [x.strip() for x in split_top(expr, ["&&", "|->"])]
         if got != want:
