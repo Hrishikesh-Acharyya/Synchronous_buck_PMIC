@@ -1,0 +1,341 @@
+# Rules for the trace-mining judge
+
+These rules are part of every prompt the agent is given, and most of them are
+also enforced by the run script (`ai/scripts/mine_traces.py`) and by the
+permission settings it generates - not only asked for. A run that breaks a rule
+the script can check is rejected, and a property that fails a check is not
+used.
+
+## What the agent may touch
+
+1. **It reads, it does not write.** The agent has the read tools only. Its
+   whole answer is the structured output: one verdict per candidate and, for
+   each candidate it judges intended, the text of one property. The script
+   writes the checker from that answer, in a scratch copy; nothing in the
+   repository changes during the run. Moving a result into `sva/` is a
+   separate command the designer runs (`make mine_traces_promote`) after
+   reading it.
+2. **One module at a time.** The agent can read that module's trace-mining
+   candidates, its extracted contract, its checker and the shared checker
+   helpers, its testbench, and a read-only copy of its RTL file. It cannot
+   read any other module's files, the repository, the mutation records or the
+   evidence.
+3. **The RTL is the specification.** It is read to understand the module,
+   never to be corrected. A candidate that only holds because of what looks
+   like a fault in the RTL is `looks_wrong`, with the reason; the designer
+   decides. Before and after every run the script hashes the RTL, checker and
+   testbench trees, and any difference ends the run.
+
+## How to judge
+
+4. **A candidate is a rule no sampled clock broke, not a fact.** The traces
+   come from the module's own testbench and from random shadow-harness
+   stimulus. A rule can hold only because the stimulus never tried the case
+   that breaks it. Judge each one against what the module promises - its
+   contract, its comments, its RTL - not against the traces.
+5. **The four verdicts:**
+   - `intended` - the module promises it, and no existing assertion would fail
+     if it were broken. Write the property (rule 7).
+   - `already_checked` - an existing assertion, or a few together, would fail
+     if the rule were broken. Name them in `existing`; the labels must be the
+     checker's own assertion labels (`a_...`).
+   - `coincidence` - the module does not promise it; it held because the
+     stimulus never did something legal. Say what that is: it is reported to
+     the designer as a weakness of the tests.
+   - `looks_wrong` - the rule holds on the traces, but the contract or the
+     comments say the module should do otherwise, so the traces may show a
+     fault. Quote what it contradicts. It is reported as a bug candidate for
+     human review; nothing is changed.
+6. **Be strict about `intended`.** A rule that holds only for the parameter
+   values the traces used, only for the widths they used, or only because a
+   counter never reached a value it legally can, is a `coincidence`, not
+   intended. A rule that is the module's promise but needs a signal the
+   checker cannot see (the candidate says "not expressible") is `intended`
+   with an empty property: it is reported as needing a `dut_` port, never
+   added - unless it can be restated over what the checker does see
+   (rule 11).
+
+## What the agent may write
+
+7. **A property, not a file.** For an intended, expressible candidate the
+   answer gives `name`, `property`, `cover`, `message` and `purpose`. The
+   script renders the PAC group around them in the house form - the Purpose
+   block, a one-line `// mined:` note with the template and support, the
+   property with `@(posedge clk) disable iff (!rst_n)`, the assertion with
+   `sva_pkg::note_failure`, the cover, and the closing rule block - in a
+   section of its own, below every existing line, opened by a
+   `Section: TRACE-MINED CHECKERS` banner. Existing lines are never edited,
+   moved or removed.
+8. **The property is one expression in the checker's names.** It may use the
+   checker's ports, parameters and checker-local signals, literals, the
+   operators of SystemVerilog assertions, and `$past`, `$stable`, `$changed`,
+   `$rose`, `$fell`, `$onehot`, `$onehot0`, `$countones`. It may not name a
+   DUT signal the checker has no port for, contain a semicolon, `disable iff`,
+   a clocking event, `begin`/`end`, or any escape construct (`$finish`,
+   `$fatal`, file or system calls, `force`/`release`, hierarchical names). Any
+   property that spans two edges (`$past`, `$stable`, `$changed`, `$rose`,
+   `$fell`, `|=>`) starts its antecedent with `$past(rst_n) &&` (lint rule
+   P4). Start from the candidate's drafted property; change it only to make
+   it the rule the module promises, and say so in `reason`.
+   SystemVerilog's own words are not names the checker must declare: casts
+   (`int'(x)`, `unsigned'(x)`, `signed'(x)`, `logic'(x)`, a width cast
+   `N'(x)` with `N` a number or a parameter the checker has) and `inside`
+   may be used. A module with no reset (`reset_sync`; the candidates'
+   `reset` is null) has no `rst_n` to read: there the `$past(rst_n)` guard
+   is not asked for - guard a two-edge property as its checker already does
+   (an out-of-reset helper such as `edges_since_release`), which lint P4
+   accepts.
+9. **No duplicates.** A property whose text, with whitespace and parentheses
+   ignored, is the body of an existing property or of another intended
+   candidate is refused. Such a candidate is `already_checked`.
+10. **The gate decides what is kept.** After the answer, the script lints the
+    new checker, runs the module's full testbench on the real RTL with it
+    bound, and refuses any property that fails lint, fails on the real RTL,
+    has a cover the testbench never hits, or duplicates another. Refused
+    properties are dropped and listed; the rest are kept. A property that
+    fails on the real RTL is not proof of a bug - report what you expect in
+    `reason` and let the designer read the failure.
+
+## Restated candidates and anomalies
+
+11. **Restate before you drop.** A candidate over a signal the checker has no
+    port for can often be said over the ports it has: a registered copy
+    (`x == $past(y)`, listed as a `past` candidate) is `$past(y)`, an edge
+    detect is `$rose`/`$fell` of its source. The miner restates a copy
+    itself where it can (the candidate's `note` says so). Where it did not
+    and you can, give the restated property with the intended verdict and
+    say in `reason` what stands for what. Never invent a signal or a
+    checker-local model; if the rule cannot be said over the checker's
+    ports and `$past`, leave the property empty.
+12. **An anomaly is a near-rule and its breaks.** Each anomaly (`N1`, ...) is
+    a rule that held on a large support but was broken on a few clocks; its
+    `breaks` name the events (`E1`, ...), and each event has a window of the
+    module's signals around the break in `ref/candidates.md`. Read every
+    window. Judge what happened at the break against the module's promise,
+    not against the mined rule. Three verdicts:
+    - `legal_corner_case` - the break is legal behaviour; the mined rule is
+      too strong. If a weaker rule does hold and the module promises it,
+      you may give it as the property (with its fields); otherwise leave
+      them empty, or name in `existing` the assertions that already check
+      the weaker rule.
+    - `unchecked_property` - the break shows something the module promises
+      that no existing assertion checks (often what the module does in the
+      break's case, not the mined rule). Give that property - never the
+      mined rule the break fails, which the gate's testbench run would
+      refuse when the testbench reaches the case.
+    - `bug_candidate` - the break looks like a fault: the contract, the
+      comments or the RTL's own intent say the module should not do what
+      the window shows. Quote what it contradicts and name the event. It is
+      listed for human review with the window; nothing is changed. Give no
+      property. Be sure first: read the RTL path the window exercises, and
+      prefer `legal_corner_case` when the behaviour follows from a documented
+      choice.
+13. **A break right after reset is still a break.** The anomaly says when
+    every break is within a few clocks of a reset release; judge whether the
+    module promises the rule from the first clock out of reset, and if not,
+    the weaker property guards it (for instance with `$past(rst_n, 2)`).
+    A break (and its event) marked "after an unsampled pulse on <signal> at
+    VCD time <t>" follows an input or reset pulse that started and ended
+    between two clock edges: no sample shows it, so the window looks as if
+    the module moved with no cause, while the design may have acted on the
+    pulse (an asynchronous reset does). `ref/quality.md` lists every such
+    pulse. Judge the break with the pulse in mind; it is usually a
+    `legal_corner_case` of the sampling, not a fault.
+14. **The trace-quality report says what the traces never did.**
+    `ref/quality.md` lists signals that never toggled, states never reached
+    and input changes never seen in some state. A candidate that holds only
+    because of such a gap is a `coincidence`; name the gap.
+15. **Since: what `candidates.md` lists beside the candidates is not
+    judged.** Its "Likely already checked" section (ids `L1`, ...) holds
+    candidates a syntactic match found already said by a checker assertion
+    (named there); they are not in the answer, and the candidates to judge
+    are numbered `M1`, ... without gaps. Its "Definitions" line says which
+    signals the checker cannot see were found to be functions of its ports;
+    a candidate drafted with such a definition, or one clock later through a
+    port that copies the signal, says "restated" in its note - judge it as
+    the rule over the original signal, and treat the definition as holding
+    only on the value combinations the traces reached. The port wishlist,
+    the rare and unreached behaviour and the testbench-against-shadow
+    differential are context: they may explain a coincidence (name them in
+    the reason), but get no verdict.
+    Since also: a "Likely already checked" row marked "implied" was proved
+    implied by the assertions it names (with the checker's own helper
+    signals) in every build the traces were made with; one marked "same
+    text" is the syntactic match only. Its "Stimulus pace" section (ids
+    `P1`, ...) holds candidates whose rule also holds on an input that
+    drives the signal - most likely the stimulus's pace, not the design's;
+    they are not in the answer either. A differential row now says what a
+    direct test on the other kind's traces found ("broken at", "never
+    exercised"). None of these gets a verdict.
+    Since also: a "Likely already checked" row marked "implied but after an
+    unsampled reset pulse" was proved implied on every edge but the one
+    after a reset pulse no edge sampled (the checker's out-of-reset guard
+    disarms that edge); the proofs also read the DUT's own reset values from
+    its RTL. A restated draft that moves a signal back through a register
+    the DUT resets asynchronously carries the checker's out-of-reset guard
+    (`out_of_reset`, or its equivalent) so it says what was mined across such
+    a pulse - keep that guard in the property you give. A definition marked
+    "defined by its RTL expression" is the RTL's own expression, confirmed
+    on every trace: it holds on every value, not only those reached. A trace
+    named `testbench_<instance>` is the testbench's second instance of the
+    module, with its own parameters.
+
+---
+
+# Task: judge the trace-mined candidate invariants of one module
+
+`make mine` ran the module `pwm_stats` in its own testbench and in the
+shadow-model harness, recorded every signal at every clock, and listed the
+rules that no sampled clock broke: candidate invariants. Each comes from a
+fixed template (a range, an implication, a next-clock rule, a counter step,
+a past relation, a pulse width, ...). Your job is to judge every candidate -
+is it something the module promises, something the checker already checks, a
+coincidence of the stimulus, or a sign of a fault - and to write the property
+for each one that the module promises and the checker does not yet check.
+
+It also listed anomalies: rules that held on a large support but were broken
+on a few clocks, each break with a window of the signals around it. A break
+of a rule that nearly always holds is where a legal corner case, a property
+nobody checks, or a fault shows. Judge every anomaly too.
+
+The rules above are binding. Read them first.
+
+## What you are given
+
+- Your working folder holds, all read-only:
+  - `ref/candidates.json` and `ref/candidates.md` - the candidates. Each has
+    an id (`M1`, ...), its template, the rule in the module's names, its
+    support (the clocks on which it was tested and held, per trace), and a
+    drafted property in the checker's names (`sva`, with its `cover`), or
+    `expressible: false` with the signals the checker cannot see. After
+    the candidates come the anomalies (`N1`, ...) with their breaks, and
+    the events (`E1`, ...) with a window of the signals around each break
+    (`*0` is the break's clock, `R` a clock in reset).
+  - `ref/quality.md` - the trace-quality report: how long the traces were,
+    when the capture stopped adding stimulus, what each signal and state
+    register reached, and what the traces cannot speak about.
+  - `ref/trace_mining_README.md` - how the traces were taken, what each
+    template means and how candidates were pruned.
+  - `ref/contract/` - the module's contract as `make contract` extracts it:
+    its description, parameters and ports; `pmic_types_pkg.md` holds the
+    package's constants.
+  - `ref/sva/pwm_stats_sva.sv` - the module's existing checker, and the shared
+    helpers `sva_pkg.sv`, `template_sva.sv`, `bind_sva.sv` (which shows how
+    the checker's ports are wired to the module).
+  - `ref/tb/` - the module's testbench: what the stimulus does, and what it
+    never does.
+  - `ref/rtl/pwm_stats.sv` - a copy of the module's RTL, to read. It is the
+    specification; never propose a change to it.
+  - `ref/lint_RULES.md` - the house lint rules the new checker must pass.
+- You cannot run anything. The script that called you renders, lints and
+  simulates the properties you give, and keeps only those that pass.
+
+## What to do
+
+1. Read the contract, the checker's header and each of its groups, so you
+   know what is promised and what is already checked.
+2. For every candidate, in order, give one verdict - `intended`,
+   `already_checked`, `coincidence` or `looks_wrong` - and the reason
+   (rules 4 to 6). For `already_checked`, list the existing assertion labels
+   that would fail if the rule were broken. For `coincidence`, say what legal
+   behaviour the stimulus never produced. For `looks_wrong`, quote the
+   contract or comment it contradicts.
+3. For every `intended` candidate the checker can express, give the group's
+   `name`, the `property` body, the `cover`, the failure `message` and the
+   `purpose` text (rules 7 and 8). Leave all five empty for every other
+   candidate, and for an intended one the checker cannot see - unless you
+   can restate it over the checker's own ports and `$past` (rule 11): then
+   give the five for the restated property.
+4. For every anomaly, in order, read the window of each event it names and
+   give one verdict - `legal_corner_case`, `unchecked_property` or
+   `bug_candidate` - with the reason (rules 12 and 13). For
+   `unchecked_property` give the property the break shows (name, property,
+   cover, message, purpose); for `legal_corner_case` you may give the
+   weaker property that does hold; for `bug_candidate` give none.
+5. Use `note` for anything else the designer should know: a pattern across
+   candidates, a gap in the testbench the coincidences point to.
+
+## The candidates
+
+# Trace-mined candidates for `pwm_stats` - 2026-12-21 - commit 1bd7734
+
+Candidate invariants: rules no sampled clock of any trace below broke, with enough support. Not facts - a rule a weak stimulus never broke can be a coincidence. Each is for a person (or the mine_traces task) to judge. Anomalies, after the candidates, are near-rules: rules that held with strong support but were broken a few times, with every break shown.
+
+Sampled at every rising edge of `clk`; clocks with `rst_n` at 0 (reset asserted) or any signal at x/z are left out.
+
+| Trace | Kind | Clocks | Counted | In reset | Parameters |
+|---|---|---:|---:|---:|---|
+| testbench | testbench seeds 1 | 345 | 339 | 6 | CNT_W=6 |
+| shadow | shadow seeds 1-4 | 16010 | 15965 | 45 | CNT_W=5 |
+| shadow_r2 | shadow seeds 5-8 | 32012 | 31948 | 64 | CNT_W=5 |
+| shadow_r3 | shadow seeds 9-12 | 64016 | 63848 | 168 | CNT_W=5 |
+
+Capture: saturated: 2 round(s) in a row added no new feature (stopped after round 3). The trace-quality report (quality.md) says what the traces reached and what they cannot speak about.
+
+Thresholds: min_support 10, min_changes 5, min_distinct 3, max_state_values 8, max_delay 8, max_causes 2, max_density 0.5, near_max_breaks 3, near_max_rate 0.01, near_min_support 50, window 8, reset_window 2, max_anomalies 60, near_per_event 8, max_triples 40.
+
+Signals: `pwm_sync` (input, 1 bit), `duty_count` (output, 5 to 6 bit), `prev_period` (output, 5 to 6 bit), `pwm_fall` (internal, 1 bit), `pwm_rise` (internal, 1 bit), `pwm_sync_d` (internal, 1 bit), `period_counter` (internal, 5 to 6 bit).
+
+| Template | Candidates | Anomalies |
+|---|---:|---:|
+| past | 3 | 0 |
+| changes_with | 2 | 0 |
+| counter_step | 1 | 0 |
+| change_follows | 4 | 0 |
+| **total** | 10 | 0 |
+
+Not listed: 2 a cause past max_causes; 5 a contrapositive twin; 6 a weaker cause of a listed stability rule; 16 follows from a past relation over an input and the stimulus; 4 implied through another listed implication.
+
+## Candidates
+
+| Id | Template | Rule | Support | Property in the checker's names |
+|---|---|---|---:|---|
+| M1 | past | `pwm_fall == $fell(pwm_sync)` | 111986 | not expressible: the checker has no pwm_fall |
+| M2 | past | `pwm_rise == $rose(pwm_sync)` | 111986 | not expressible: the checker has no pwm_rise |
+| M3 | past | `pwm_sync_d == $past(pwm_sync)` | 111986 | `$past(rst_n) |-> (pwm_sync_q == $past(pwm_sync))` |
+| M4 | changes_with | `duty_count changes only on a clock where !pwm_sync_d` | 4137 | `($past(rst_n) && $changed(duty_count)) |-> !pwm_sync_q` |
+| M5 | changes_with | `prev_period changes only on a clock where pwm_sync_d` | 3703 | `($past(rst_n) && $changed(prev_period)) |-> pwm_sync_q` |
+| M6 | counter_step | `period_counter steps only by hold, +1, clear to 0` | 96824 (steps hold 12373, inc 96824, dec 0, clear 2789) | `$past(rst_n) |-> ((dut_period_counter == $past(dut_period_counter)) || (dut_period_counter == $past(dut_period_counter) + 1'b1) || (dut_period_counter == '0))` |
+| M7 | change_follows | `duty_count changes only 0 clocks after a change of pwm_fall` | 4137 (delay 0; restated: pwm_fall as ((pwm_sync_q & ~(pwm_sync))) (pwm_fall defined by its RTL expression, confirmed on every trace)) | `($past(rst_n) && $changed(duty_count)) |-> $changed(((pwm_sync_q & ~(pwm_sync))))` |
+| M8 | change_follows | `duty_count changes only 0 clocks after a change of pwm_sync_d` | 4137 (delay 0) | `($past(rst_n) && $changed(duty_count)) |-> $changed(pwm_sync_q)` |
+| M9 | change_follows | `prev_period changes only 0 clocks after a change of pwm_sync_d` | 3703 (delay 0) | `($past(rst_n) && $changed(prev_period)) |-> $changed(pwm_sync_q)` |
+| M10 | change_follows | `prev_period changes only 0 clocks after a change of pwm_rise` | 3703 (delay 0; restated: pwm_rise as ((~(pwm_sync_q) & pwm_sync)) (pwm_rise defined by its RTL expression, confirmed on every trace)) | `($past(rst_n) && $changed(prev_period)) |-> $changed(((~(pwm_sync_q) & pwm_sync)))` |
+
+## Likely already checked
+
+Since: candidates that an assertion of the checker already says, by a syntactic check on the normalized text (the same body, or a stronger antecedent and a weaker consequent than an assertion's, a mutex as an implication, a contrapositive). Listed apart and not judged; open them to check the match.
+Since also: "implied" - the assertions named (with the checker's own helper signals and models) imply the candidate in every build the traces were made with, proved over every value of every signal at every clock it reaches (tools/trace_mining/implied.py); an asynchronously reset helper may be reset by a pulse no edge sampled, so a guard such as out_of_reset is not read as $past(rst_n). "same text" - only the syntactic match, where the proof could not read the candidate or an assertion. Since also: "true by construction" - the drafted property is proved with no assertion at all (a restatement through the checker's own definitions that leaves a tautology): it checks nothing, and gets no verdict. Since also: the proofs read the DUT's own asynchronous reset values from its RTL (a register the reset touched reads its reset value on that clock) and the checker model registers' bounds proved by induction; "implied but after an unsampled reset pulse" - the assertions imply the candidate on every edge but the one after a reset pulse no edge sampled, which the checker's out-of-reset guard disarms and the drafted $past(rst_n) guard does not see (the drafted form may not hold there).
+
+<details><summary>6 candidate(s)</summary>
+
+| Id | Template | Rule | Support | Property | Checked by | How |
+|---|---|---|---:|---|---|---|
+| L1 | changes_only_when | `duty_count changes only on the clock after pwm_fall` | 4137 | `$past(rst_n) && !((pwm_sync_q & ~(pwm_sync))) |=> $stable(duty_count)` | a_duty_count_stable_otherwise, a_duty_count_captures_on_fall | implied |
+| L2 | changes_only_when | `prev_period changes only on the clock after pwm_rise` | 3703 | `$past(rst_n) && !((~(pwm_sync_q) & pwm_sync)) |=> $stable(prev_period)` | a_prev_period_stable_otherwise | implied |
+| L3 | changes_need_input | `duty_count changes only within 1 clock of a change of an input` | 4137 | `($past(rst_n) && $past(rst_n, 2) && $changed(duty_count)) |-> ($changed(pwm_sync) || ($past(pwm_sync, 1) != $past(pwm_sync, 2)))` | a_duty_count_stable_otherwise | implied |
+| L4 | changes_need_input | `prev_period changes only within 1 clock of a change of an input` | 3703 | `($past(rst_n) && $past(rst_n, 2) && $changed(prev_period)) |-> ($changed(pwm_sync) || ($past(pwm_sync, 1) != $past(pwm_sync, 2)))` | a_prev_period_stable_otherwise | implied |
+| L5 | cond_load | `pwm_fall |=> duty_count == $past(period_counter)` | 4333 | `$past(rst_n) && ((pwm_sync_q & ~(pwm_sync))) |=> (duty_count == $past(dut_period_counter))` | a_duty_count_captures_on_fall | implied |
+| L6 | cond_load | `pwm_rise |=> prev_period == $past(period_counter)` | 4398 | `$past(rst_n) && ((~(pwm_sync_q) & pwm_sync)) |=> (prev_period == $past(dut_period_counter))` | a_prev_period_captures_on_rise, a_prev_period_stable_otherwise | implied |
+
+</details>
+
+## Port wishlist
+
+Since: signals the checker has no `dut_` port for, with the candidates and anomalies above that cannot become a property as drafted because of them - those the signal alone blocks (a port for it would make them expressible) and those it blocks with other names. Adding a port is the designer's decision; this flow never adds one.
+
+| Signal | Role | Width | Alone | With other names | Note |
+|---|---|---:|---|---|---|
+| `pwm_fall` | internal | 1 | M1 | - | no definition over the checker's ports was found |
+| `pwm_rise` | internal | 1 | M2 | - | no definition over the checker's ports was found |
+
+## Differential: testbench against shadow traces
+
+Since: one- and two-signal rules that hold on every trace of one kind but are (most likely) broken by the other kind - a testbench rule the shadow stimulus breaks is behaviour the testbench never reaches, and the other way round. Leads for test-weakness notes, not candidates; nothing here is judged.
+Since also: each rule was tested directly on the other kind's traces - "broken at" the first clock there that breaks it, or "never exercised" when its antecedent never held there (a case that kind of trace never reaches); a rule that held there too is left out.
+
+- holds only on the testbench traces: changes_with `duty_count changes only on a clock where !pwm_sync` (4137; broken at shadow clock 1131)
+
+## Anomalies
+
+No near-rule: no rule with enough support was broken on only a few clocks.
+
