@@ -1,0 +1,17 @@
+{
+ "problems": [],
+ "facts": {
+  "seeds": 4,
+  "cycles": 4000,
+  "first_seed": 1,
+  "unexplained": [],
+  "warnings": [],
+  "harness_ok": true,
+  "harness_secs": 8.6,
+  "compares": 31614,
+  "dont_care": 416,
+  "parameters": {},
+  "classes": {},
+  "harness_dir": "harness/01"
+ }
+}
