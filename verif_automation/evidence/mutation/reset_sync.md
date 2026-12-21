@@ -24,6 +24,7 @@ None.
 | 2 | 2026-11-14 14:36 | 67e70aa | AI wrote mutants (claude-fable-5-2) | asked 6, proposed 2, accepted 1, rejected 1; `ai_runs/2026-11-14_write_mutants_2` |
 | 3 | 2026-11-14 14:44 | 67e70aa | AI wrote mutants (claude-fable-5-2) | asked 15, proposed 2, accepted 0, rejected 2; `ai_runs/2026-11-14_write_mutants_5` |
 | 4 | 2026-11-14 14:51 | 67e70aa | mutation run - every mutant of the module | 22 mutants: 17 killed, 5 lint; score 100.0% |
+| 5 | 2026-12-21 22:32 | 82aa2e6 | mutation run - every mutant of the module | 22 mutants: 17 killed, 5 lint; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -32,7 +33,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | Key | Step | Category | The fault | Now | Killed by |
 |---:|---:|---|---|---|---|
 | 1 | 1 | wrong_event | The first stage's asynchronous event is the rising edge of rst_n_enter instead of the falling edge, so meta_ff is set at the moment of release rather than cleared at assertion. | killed | a_no_early_release |
-| 2 | 2 | wrong_event | The second stage's asynchronous event is the rising edge of rst_n_enter instead of the falling edge, so rst_n_exit no longer asserts the instant rst_n_enter falls - it waits for the next clk edge. | killed | a_exit_low_in_reset |
+| 2 | 2 | wrong_event | The second stage's asynchronous event is the rising edge of rst_n_enter instead of the falling edge, so rst_n_exit no longer asserts the instant rst_n_enter falls - it waits for the next clk edge. | killed | a_exit_low_in_reset, 2 testbench checks |
 
 Rejected by the gate in step 1 (2):
 
@@ -54,25 +55,25 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 
 | Mutant | The edit | Outcomes | Killed by |
 |---|---|---|---|
-| `reset_sync.28.AIM.1` | The first stage's asynchronous event is the rising edge of rst_n_enter instead of the falling edge, so meta_ff is set at the moment of release rather than cleared at assertion. | 4:killed | a_no_early_release |
-| `reset_sync.28.EDG.1` | posedge clk -> negedge clk | 4:killed | a_no_early_release |
-| `reset_sync.38.CSK.1` | if (!rst_n_enter) -> if (1'b0): never taken | 4:killed | a_no_early_release |
-| `reset_sync.38.CSK.2` | if (!rst_n_enter) -> if (1'b1): always taken | 4:killed | a_release_on_time |
-| `reset_sync.38.SIB.1` | rst_n_enter -> rst_n_exit | 4:lint | make lint: SYNCASYNCNET |
-| `reset_sync.38.UOD.1` | drop the '!' before rst_n_enter | 4:killed | a_no_early_release, a_release_on_time |
-| `reset_sync.40.CST.1` | 1'b0 -> 1'b1 | 4:killed | a_no_early_release |
-| `reset_sync.40.SDL.1` | delete 'meta_ff <= 1'b0;' | 4:killed | a_no_early_release |
-| `reset_sync.45.CST.1` | 1'b1 -> 1'b0 | 4:killed | a_release_on_time |
-| `reset_sync.45.SDL.1` | delete 'meta_ff <= 1'b1;' | 4:killed | a_release_on_time |
-| `reset_sync.51.AIM.2` | The second stage's asynchronous event is the rising edge of rst_n_enter instead of the falling edge, so rst_n_exit no longer asserts the instant rst_n_enter falls - it waits for the next clk edge. | 4:killed | a_exit_low_in_reset |
-| `reset_sync.51.EDG.1` | posedge clk -> negedge clk | 4:killed | a_no_early_release |
-| `reset_sync.61.CSK.1` | if (!rst_n_enter) -> if (1'b0): never taken | 4:killed | a_exit_low_in_reset, a_no_early_release |
-| `reset_sync.61.CSK.2` | if (!rst_n_enter) -> if (1'b1): always taken | 4:killed | a_release_on_time |
-| `reset_sync.61.SIB.1` | rst_n_enter -> rst_n_exit | 4:lint | make lint: SYNCASYNCNET |
-| `reset_sync.61.UOD.1` | drop the '!' before rst_n_enter | 4:killed | a_release_on_time, a_exit_low_in_reset +1 |
-| `reset_sync.63.CST.1` | 1'b0 -> 1'b1 | 4:killed | a_exit_low_in_reset, a_no_early_release |
-| `reset_sync.63.SDL.1` | delete 'rst_n_exit <= 1'b0;' | 4:killed | a_exit_low_in_reset, a_no_early_release |
-| `reset_sync.68.SDL.1` | delete 'rst_n_exit <= meta_ff;' | 4:lint | make lint: UNUSEDSIGNAL |
-| `reset_sync.68.STK.1` | rst_n_exit stuck at all-zeros (was 'meta_ff') | 4:lint | make lint: UNUSEDSIGNAL |
-| `reset_sync.68.STK.2` | rst_n_exit stuck at all-ones (was 'meta_ff') | 4:lint | make lint: UNUSEDSIGNAL |
-| `reset_sync.68.VNG.1` | rst_n_exit inverted (was 'meta_ff') | 4:killed | a_no_early_release, a_release_on_time |
+| `reset_sync.28.AIM.1` | The first stage's asynchronous event is the rising edge of rst_n_enter instead of the falling edge, so meta_ff is set at the moment of release rather than cleared at assertion. | 4:killed 5:killed | a_no_early_release |
+| `reset_sync.28.EDG.1` | posedge clk -> negedge clk | 4:killed 5:killed | a_no_early_release |
+| `reset_sync.38.CSK.1` | if (!rst_n_enter) -> if (1'b0): never taken | 4:killed 5:killed | a_no_early_release |
+| `reset_sync.38.CSK.2` | if (!rst_n_enter) -> if (1'b1): always taken | 4:killed 5:killed | a_release_on_time |
+| `reset_sync.38.SIB.1` | rst_n_enter -> rst_n_exit | 4:lint 5:lint | make lint: SYNCASYNCNET |
+| `reset_sync.38.UOD.1` | drop the '!' before rst_n_enter | 4:killed 5:killed | a_no_early_release, a_release_on_time |
+| `reset_sync.40.CST.1` | 1'b0 -> 1'b1 | 4:killed 5:killed | a_no_early_release |
+| `reset_sync.40.SDL.1` | delete 'meta_ff <= 1'b0;' | 4:killed 5:killed | a_no_early_release |
+| `reset_sync.45.CST.1` | 1'b1 -> 1'b0 | 4:killed 5:killed | a_release_on_time |
+| `reset_sync.45.SDL.1` | delete 'meta_ff <= 1'b1;' | 4:killed 5:killed | a_release_on_time |
+| `reset_sync.51.AIM.2` | The second stage's asynchronous event is the rising edge of rst_n_enter instead of the falling edge, so rst_n_exit no longer asserts the instant rst_n_enter falls - it waits for the next clk edge. | 4:killed 5:killed | a_exit_low_in_reset, 2 testbench checks |
+| `reset_sync.51.EDG.1` | posedge clk -> negedge clk | 4:killed 5:killed | a_no_early_release, 6 testbench checks |
+| `reset_sync.61.CSK.1` | if (!rst_n_enter) -> if (1'b0): never taken | 4:killed 5:killed | a_exit_low_in_reset, a_no_early_release, 3 testbench checks |
+| `reset_sync.61.CSK.2` | if (!rst_n_enter) -> if (1'b1): always taken | 4:killed 5:killed | a_release_on_time |
+| `reset_sync.61.SIB.1` | rst_n_enter -> rst_n_exit | 4:lint 5:lint | make lint: SYNCASYNCNET |
+| `reset_sync.61.UOD.1` | drop the '!' before rst_n_enter | 4:killed 5:killed | a_release_on_time, a_exit_low_in_reset +1, 8 testbench checks |
+| `reset_sync.63.CST.1` | 1'b0 -> 1'b1 | 4:killed 5:killed | a_exit_low_in_reset, a_no_early_release, 5 testbench checks |
+| `reset_sync.63.SDL.1` | delete 'rst_n_exit <= 1'b0;' | 4:killed 5:killed | a_exit_low_in_reset, a_no_early_release, 2 testbench checks |
+| `reset_sync.68.SDL.1` | delete 'rst_n_exit <= meta_ff;' | 4:lint 5:lint | make lint: UNUSEDSIGNAL |
+| `reset_sync.68.STK.1` | rst_n_exit stuck at all-zeros (was 'meta_ff') | 4:lint 5:lint | make lint: UNUSEDSIGNAL |
+| `reset_sync.68.STK.2` | rst_n_exit stuck at all-ones (was 'meta_ff') | 4:lint 5:lint | make lint: UNUSEDSIGNAL |
+| `reset_sync.68.VNG.1` | rst_n_exit inverted (was 'meta_ff') | 4:killed 5:killed | a_no_early_release, a_release_on_time |

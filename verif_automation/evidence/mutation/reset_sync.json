@@ -92,6 +92,26 @@
    "baseline": {
     "tb_reset_sync": 5.642944812774658
    }
+  },
+  {
+   "n": 5,
+   "kind": "mutation",
+   "date": "2026-12-21",
+   "time": "22:32",
+   "commit": "82aa2e6",
+   "uncommitted": false,
+   "scope": "every mutant of the module",
+   "mutants": 22,
+   "counts": {
+    "killed": 17,
+    "lint": 5
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_reset_sync": 0.5168075561523438
+   }
   }
  ],
  "mutants": {
@@ -99,6 +119,18 @@
    "outcomes": [
     {
      "run": 4,
+     "status": "killed",
+     "detail": "assertion a_no_early_release",
+     "killed_by": {
+      "assertions": [
+       "a_no_early_release"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 5,
      "status": "killed",
      "detail": "assertion a_no_early_release",
      "killed_by": {
@@ -135,6 +167,18 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 5,
+     "status": "killed",
+     "detail": "assertion a_exit_low_in_reset, 2 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_exit_low_in_reset"
+      ],
+      "tests": [],
+      "checks": 2
+     }
     }
    ],
    "judgements": [],
@@ -153,6 +197,18 @@
    "outcomes": [
     {
      "run": 4,
+     "status": "killed",
+     "detail": "assertion a_no_early_release",
+     "killed_by": {
+      "assertions": [
+       "a_no_early_release"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 5,
      "status": "killed",
      "detail": "assertion a_no_early_release",
      "killed_by": {
@@ -186,6 +242,18 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 5,
+     "status": "killed",
+     "detail": "assertion a_no_early_release",
+     "killed_by": {
+      "assertions": [
+       "a_no_early_release"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -201,6 +269,18 @@
    "outcomes": [
     {
      "run": 4,
+     "status": "killed",
+     "detail": "assertion a_release_on_time",
+     "killed_by": {
+      "assertions": [
+       "a_release_on_time"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 5,
      "status": "killed",
      "detail": "assertion a_release_on_time",
      "killed_by": {
@@ -227,6 +307,11 @@
      "run": 4,
      "status": "lint",
      "detail": "make lint: SYNCASYNCNET"
+    },
+    {
+     "run": 5,
+     "status": "lint",
+     "detail": "make lint: SYNCASYNCNET"
     }
    ],
    "judgements": [],
@@ -242,6 +327,19 @@
    "outcomes": [
     {
      "run": 4,
+     "status": "killed",
+     "detail": "assertion a_no_early_release +1",
+     "killed_by": {
+      "assertions": [
+       "a_no_early_release",
+       "a_release_on_time"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 5,
      "status": "killed",
      "detail": "assertion a_no_early_release +1",
      "killed_by": {
@@ -276,6 +374,18 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 5,
+     "status": "killed",
+     "detail": "assertion a_no_early_release",
+     "killed_by": {
+      "assertions": [
+       "a_no_early_release"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -291,6 +401,18 @@
    "outcomes": [
     {
      "run": 4,
+     "status": "killed",
+     "detail": "assertion a_no_early_release",
+     "killed_by": {
+      "assertions": [
+       "a_no_early_release"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 5,
      "status": "killed",
      "detail": "assertion a_no_early_release",
      "killed_by": {
@@ -324,6 +446,18 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 5,
+     "status": "killed",
+     "detail": "assertion a_release_on_time",
+     "killed_by": {
+      "assertions": [
+       "a_release_on_time"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -339,6 +473,18 @@
    "outcomes": [
     {
      "run": 4,
+     "status": "killed",
+     "detail": "assertion a_release_on_time",
+     "killed_by": {
+      "assertions": [
+       "a_release_on_time"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 5,
      "status": "killed",
      "detail": "assertion a_release_on_time",
      "killed_by": {
@@ -372,6 +518,18 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 5,
+     "status": "killed",
+     "detail": "assertion a_no_early_release, 6 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_no_early_release"
+      ],
+      "tests": [],
+      "checks": 6
+     }
     }
    ],
    "judgements": [],
@@ -397,6 +555,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 5,
+     "status": "killed",
+     "detail": "assertion a_exit_low_in_reset +1, 3 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_exit_low_in_reset",
+       "a_no_early_release"
+      ],
+      "tests": [],
+      "checks": 3
+     }
     }
    ],
    "judgements": [],
@@ -421,6 +592,18 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 5,
+     "status": "killed",
+     "detail": "assertion a_release_on_time",
+     "killed_by": {
+      "assertions": [
+       "a_release_on_time"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -436,6 +619,11 @@
    "outcomes": [
     {
      "run": 4,
+     "status": "lint",
+     "detail": "make lint: SYNCASYNCNET"
+    },
+    {
+     "run": 5,
      "status": "lint",
      "detail": "make lint: SYNCASYNCNET"
     }
@@ -464,6 +652,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 5,
+     "status": "killed",
+     "detail": "assertion a_release_on_time +2, 8 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_release_on_time",
+       "a_exit_low_in_reset",
+       "a_no_early_release"
+      ],
+      "tests": [],
+      "checks": 8
+     }
     }
    ],
    "judgements": [],
@@ -488,6 +690,19 @@
       ],
       "tests": [],
       "checks": 0
+     }
+    },
+    {
+     "run": 5,
+     "status": "killed",
+     "detail": "assertion a_exit_low_in_reset +1, 5 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_exit_low_in_reset",
+       "a_no_early_release"
+      ],
+      "tests": [],
+      "checks": 5
      }
     }
    ],
@@ -514,6 +729,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 5,
+     "status": "killed",
+     "detail": "assertion a_exit_low_in_reset +1, 2 testbench checks",
+     "killed_by": {
+      "assertions": [
+       "a_exit_low_in_reset",
+       "a_no_early_release"
+      ],
+      "tests": [],
+      "checks": 2
+     }
     }
    ],
    "judgements": [],
@@ -529,6 +757,11 @@
    "outcomes": [
     {
      "run": 4,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 5,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
     }
@@ -548,6 +781,11 @@
      "run": 4,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 5,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
@@ -565,6 +803,11 @@
      "run": 4,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 5,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
@@ -580,6 +823,19 @@
    "outcomes": [
     {
      "run": 4,
+     "status": "killed",
+     "detail": "assertion a_no_early_release +1",
+     "killed_by": {
+      "assertions": [
+       "a_no_early_release",
+       "a_release_on_time"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 5,
      "status": "killed",
      "detail": "assertion a_no_early_release +1",
      "killed_by": {
