@@ -252,6 +252,19 @@ Purpose: PAC(Property, Assertion, Cover) Group 3:
          clock fails here.
 
          One cover per path.
+
+         Stricter than the RTL on one clock: the clock a clean run is due
+         while run_active has just fallen. The RTL clears the strikes on the
+         first clock clean_counter equals clean_run_target, with no
+         run_active test, and the counter itself is cleared only on the edge
+         after run_active falls - so a run that completes on the edge before
+         S_RUN is left still forgives. That is intended, by the reasoning
+         group 11 takes from the header - a trip breaks a streak in
+         progress, not one already earned - which holds for leaving S_RUN
+         as well. This property demands run_active on that clock, so a test
+         that builds it makes this group fire until the owner relaxes it;
+         group 18 in the TRACE-MINED CHECKERS section states the rule as
+         the RTL makes it.
 */
 
 property p_level_moves_by_known_path;
@@ -401,6 +414,16 @@ Purpose: PAC(Property, Assertion, Cover) Group 7:
          S_RUN - and so forgave strikes a persistent fault had earned - fails
          here, as does one counting clocks instead of cycles. Group 8 is the
          upper bound.
+
+         Stricter than the RTL on one clock: the clock a clean run is due
+         while run_active has just fallen. The RTL clears the strikes there
+         (its clean-run branch has no run_active test, and clean_counter
+         still holds the target until the edge after run_active falls), and
+         that is intended, by the same reasoning as group 11 - a streak
+         already earned is not broken by leaving S_RUN. This property demands run_active on that
+         clock, so a test that builds it makes this group fire until the
+         owner relaxes it; group 17 in the TRACE-MINED CHECKERS section
+         states the clear as the RTL makes it.
 */
 
 property p_clear_earned;
@@ -852,6 +875,111 @@ a_clean_counter_steps: assert property (p_clean_counter_steps)
 
 c_clean_counter_steps: cover property (@(posedge clk) disable iff (!rst_n)
   $past(rst_n) && out_of_reset && (dut_clean_counter == $past(dut_clean_counter) + 1'b1));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+
+// Owner decision: the clean-run clear as the RTL makes it (groups 3 and 7
+// are stricter than the RTL on one clock; see their Purpose blocks)
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 17:
+         THE CLEAN-RUN CLEAR, EXACTLY WHEN IT IS DUE. On an edge with no
+         hiccup entry, a non-zero count goes to zero if and only if the
+         clean run had reached clean_run_target on that clock - whatever
+         run_active did that clock. The RTL's clean-run branch has no
+         run_active test and clean_counter is cleared only on the edge after
+         run_active falls, so a run that completes on the edge before S_RUN
+         is left still forgives; group 11's reasoning (a break ends a streak
+         in progress, not one already earned) says that is intended. Groups
+         3 and 7 stay as written and are stricter on that one clock. The
+         lower bound and the upper bound in one: a DUT that forgave a short
+         run, or never forgave a completed one, fails here.
+
+         Two covers: the ordinary clear of a non-zero count, and a clock
+         with the clean run due and run_active already low (no entry) - the
+         clock the RTL's clear branch runs with run_active fallen. The
+         testbench builds that clock only with strike_level already zero,
+         so the case where it clears a non-zero count is not hit; a cover
+         for it would read zero, and the testbench gate takes every cover
+         being hit for a pass, so it is left out. A directed test that drops
+         run_active on the first clock a clean run is due, with strikes
+         held, would hit it, and would make groups 3 and 7 fire.
+*/
+
+property p_clear_exactly_when_due;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && out_of_reset && !$past(entry) && ($past(strike_level) != '0))
+      |-> ((strike_level == '0) == $past(clean_run_due));
+
+endproperty
+
+a_clear_exactly_when_due: assert property (p_clear_exactly_when_due)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_clear_exactly_when_due: strike_level %0d -> %0d with clean run %0d of %0d (run_active = %b)",
+      $past(strike_level), strike_level, $past(clean_cycles), $past(clean_run_target),
+      $past(run_active)));
+
+  end
+
+c_clear_exactly_when_due: cover property (@(posedge clk) disable iff (!rst_n)
+    $past(rst_n) && out_of_reset && !$past(entry) && ($past(strike_level) != '0)
+      && $past(clean_run_due));
+
+c_due_with_run_fallen: cover property (@(posedge clk) disable iff (!rst_n)
+    $past(rst_n) && out_of_reset && !entry && clean_run_due && !run_active);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 18:
+         THE COUNT MOVES ONLY BY A KNOWN PATH, AS THE RTL MAKES THEM. Group 3
+         with the clean-run path taken as the RTL takes it: every change of
+         strike_level out of reset is
+           - a hiccup entry, by +1 (group 2), or
+           - an edge with no entry at which the clean run had reached
+             clean_run_target, to zero - with run_active high or just fallen.
+         No saturation path and no clear on latching, as in group 3.
+
+         Two covers: the +1 path and the clear path. The clock with the clean
+         run due and run_active already low is covered in group 17
+         (c_due_with_run_fallen), hit only with strike_level already zero;
+         the clear of a non-zero count on that clock is not hit, as group 17
+         says.
+*/
+
+property p_level_moves_by_rtl_path;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && out_of_reset && $changed(strike_level)) |->
+         ($past(entry) && (strike_level == $past(strike_level) + 1'b1))
+      || ($past(!entry && clean_run_due) && (strike_level == '0));
+
+endproperty
+
+a_level_moves_by_rtl_path: assert property (p_level_moves_by_rtl_path)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_level_moves_by_rtl_path: strike_level %0d -> %0d with entry = %b, run_active = %b, clean run %0d of %0d",
+      $past(strike_level), strike_level, $past(entry), $past(run_active),
+      $past(clean_cycles), $past(clean_run_target)));
+
+  end
+
+c_level_up_rtl_path: cover property (@(posedge clk) disable iff (!rst_n)
+    $past(rst_n) && out_of_reset && $past(entry) && $changed(strike_level));
+
+c_level_cleared_rtl_path: cover property (@(posedge clk) disable iff (!rst_n)
+    $past(rst_n) && out_of_reset && !$past(entry) && $changed(strike_level)
+      && (strike_level == '0));
 
 /*
 ////////////////////////////////////////////////////////////////////////////////
