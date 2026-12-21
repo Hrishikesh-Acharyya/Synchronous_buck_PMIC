@@ -60,6 +60,16 @@ The model still gets them one clock at a time in `inputs`, exactly as the
 module samples them; it is told nothing about frames and must find them
 itself, as the module does.
 
+## Inputs driven by a state machine
+
+A profile may drive a module's supervisor-state lines with the `states`
+kind (see `README.md`): the lines then follow one state machine with the
+supervisor's legal moves, never two high together, and some moves wait for
+an input or an output of the module, as the supervisor would. Other inputs
+may change only in some states, or be held low outside them. As with SPI
+frames, the model is told nothing of this machine; it gets the inputs one
+clock at a time and must take them as the contract describes them.
+
 ## Values
 
 Every value is an unsigned integer: a 1-bit port is 0 or 1, a vector its

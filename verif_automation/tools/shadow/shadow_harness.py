@@ -166,7 +166,9 @@ async def shadow_compare(dut):
                 history.append({"clock": cyc, "inputs": dict(ins), "rtl": dict(rtl),
                                 "model": {o: exp[o] for o in outs}})
                 await FallingEdge(clk)
-                ins = stim.next()
+                # the outputs read after this edge go to the stimulus, so a
+                # states group can wait on one (stimulus.StateGroup)
+                ins = stim.next(rtl)
                 for name, v in ins.items():
                     getattr(dut, name).value = v
             summary["seeds_run"].append(seed)
