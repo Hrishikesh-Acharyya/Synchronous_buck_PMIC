@@ -1,0 +1,61 @@
+{
+  "unit": "input_debounce",
+  "kind": "module",
+  "file": "rtl-systemverilog/inputs/input_debounce.sv",
+  "description": "Disagreement-counter debouncer for a single synchronised\nfault flag. Requires the input to hold a new level for\na parameterised number of clocks before the output\nfollows it, and clears the counter on any disagreement,\nso only a continuously stable input qualifies.\n\nAsymmetric by default: assert qualification is the\nlonger of the two, because the flags this conditions\nare slow by nature. A thermal event develops over tens\nof milliseconds and an input-rail sag over the mains or\nload timescale, so a few milliseconds of assert delay\nloses nothing real while rejecting switching-node\npickup, ground bounce during load steps, and rail\nchangeover transients. The failure this guards against\nis a false shutdown of a healthy board, not a missed\nfault.\n\nOne instance per flag, parameters overridden at the\ncall site. Not used on CP_trig: that flag is sampled\nonce per switching cycle and fault_arbiter's rolling\nwindow already provides the duration filter, so a\nsecond layer would only slow the fastest protection.\n\nInstanced on OTP, UVLO and latch_stat in pmic_top, and\non en_from_switch, where the parameters are overridden\nsymmetric and long: mechanical contacts bounce equally\non make and break, and a false assert or a false\nrelease are the same nuisance - a soft-start ramp\nstarted and abandoned. That instance also overrides\nRESET_VALUE low, since fail-safe for an enable is off,\nnot on.",
+  "global_variables": "None",
+  "parameters": [
+    {
+      "name": "ASSERT_CLKS",
+      "kind": "parameter",
+      "type": "int",
+      "default": "pmic_types_pkg::DEBOUNCE_ASSERT_CLKS",
+      "description": "ASSERT_CLKS: clocks flag_in must hold high before flag_out asserts"
+    },
+    {
+      "name": "RELEASE_CLKS",
+      "kind": "parameter",
+      "type": "int",
+      "default": "pmic_types_pkg::DEBOUNCE_RELEASE_CLKS",
+      "description": "RELEASE_CLKS: clocks flag_in must hold low before flag_out releases"
+    },
+    {
+      "name": "RESET_VALUE",
+      "kind": "parameter",
+      "type": "bit",
+      "default": "1'b1",
+      "description": "RESET_VALUE: value flag_out takes out of reset; 1 is fail-safe for faults;\nfor enable 0 is fail safe. It\nshould match the RESET_VALUE of the feeding input_sync"
+    }
+  ],
+  "ports": [
+    {
+      "name": "clk",
+      "direction": "input",
+      "type": "wire logic",
+      "description": ""
+    },
+    {
+      "name": "rst_n",
+      "direction": "input",
+      "type": "wire logic",
+      "description": ""
+    },
+    {
+      "name": "flag_in",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "synchronised comparator flag"
+    },
+    {
+      "name": "flag_out",
+      "direction": "output",
+      "type": "logic",
+      "description": "debounced flag to the supervisor"
+    }
+  ],
+  "gaps": [],
+  "extracted": {
+    "date": "2026-12-21",
+    "commit": "ac47742"
+  }
+}
