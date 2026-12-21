@@ -504,6 +504,27 @@
    "baseline": {
     "tb_pwm_mask": 2.7774300575256348
    }
+  },
+  {
+   "n": 28,
+   "kind": "mutation",
+   "date": "2026-12-21",
+   "time": "22:36",
+   "commit": "c55e154",
+   "uncommitted": false,
+   "scope": "every mutant of the module",
+   "mutants": 71,
+   "counts": {
+    "killed": 57,
+    "lint": 10,
+    "survived": 4
+   },
+   "score": "94.4%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_pwm_mask": 2.0710370540618896
+   }
   }
  ],
  "mutants": {
@@ -519,6 +540,23 @@
      "detail": "assertion a_short_pulses_pass +2",
      "killed_by": {
       "assertions": [
+       "a_short_pulses_pass",
+       "a_gc4_stuck_high_stays_cut",
+       "a_pwm_out_cannot_go_back_up_once_truncated"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_run_counter_holds_at_ceiling +5",
+     "killed_by": {
+      "assertions": [
+       "a_run_counter_holds_at_ceiling",
+       "a_run_counter_moves_only_below_ceiling",
+       "a_short_pulses_pass_across_reset",
        "a_short_pulses_pass",
        "a_gc4_stuck_high_stays_cut",
        "a_pwm_out_cannot_go_back_up_once_truncated"
@@ -544,9 +582,9 @@
      "reason": "pwm_sync never held high long after truncation; needs a stuck-high input longer than the counter range, with a ceiling above half the range"
     }
    ],
-   "id": "pwm_mask.84.AIM.1",
+   "id": "pwm_mask.96.AIM.1",
    "operator": "AIM",
-   "line": 84,
+   "line": 96,
    "description": "run_counter keeps counting past max_on_counts and wraps instead of saturating at the ceiling",
    "before": "run_counter <= run_counter;",
    "after": "run_counter <= run_counter + 1;",
@@ -582,13 +620,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_run_counter_moves_only_below_ceiling +3",
+     "killed_by": {
+      "assertions": [
+       "a_run_counter_moves_only_below_ceiling",
+       "a_long_pulses_truncated",
+       "a_gc4_stuck_high_stays_cut",
+       "a_pwm_out_cannot_go_back_up_once_truncated"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pwm_mask.74.AIM.2",
+   "id": "pwm_mask.86.AIM.2",
    "operator": "AIM",
-   "line": 74,
+   "line": 86,
    "description": "The envelope is re-armed whenever the gated pulse ends, not only when pwm_sync goes low, so a truncated pulse re-arms while pwm_sync is still high",
    "before": "if(pwm_sync) begin",
    "after": "if(pwm_sync && pulse_allowed) begin",
@@ -624,13 +677,31 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_counter_0_in_low_phase +6",
+     "killed_by": {
+      "assertions": [
+       "a_counter_0_in_low_phase",
+       "a_gc2_pulse_passes_to_ceiling",
+       "a_pwm_out_follows_envelope_across_reset",
+       "a_pwm_out_follows_envelope",
+       "a_short_pulses_pass_across_reset",
+       "a_short_pulses_pass",
+       "a_pwm_out_cannot_go_back_up_once_truncated"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pwm_mask.74.AIM.3",
+   "id": "pwm_mask.86.AIM.3",
    "operator": "AIM",
-   "line": 74,
+   "line": 86,
    "description": "The saturated-hold branch wins over the low-phase re-arm, so a counter at the ceiling is never cleared",
    "before": "if(pwm_sync) begin",
    "after": "if(pwm_sync || (run_counter >= max_on_counts)) begin",
@@ -650,6 +721,21 @@
      "detail": "assertion a_long_pulses_truncated +1",
      "killed_by": {
       "assertions": [
+       "a_long_pulses_truncated",
+       "a_gc3_lowered_ceiling_cuts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_run_counter_holds_at_ceiling +3",
+     "killed_by": {
+      "assertions": [
+       "a_run_counter_holds_at_ceiling",
+       "a_run_counter_moves_only_below_ceiling",
        "a_long_pulses_truncated",
        "a_gc3_lowered_ceiling_cuts"
       ],
@@ -680,9 +766,9 @@
      "reason": "ceiling lowered below the elapsed count mid-pulse never tested; reachable in the design via a MAX_ON write during soft start"
     }
    ],
-   "id": "pwm_mask.76.AIM.4",
+   "id": "pwm_mask.88.AIM.4",
    "operator": "AIM",
-   "line": 76,
+   "line": 88,
    "description": "The ceiling test is equality instead of less-than, so a ceiling lowered below the running count is missed",
    "before": "if(run_counter < max_on_counts) begin",
    "after": "if(run_counter != max_on_counts) begin",
@@ -716,13 +802,29 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_gc2_pulse_passes_to_ceiling +4",
+     "killed_by": {
+      "assertions": [
+       "a_gc2_pulse_passes_to_ceiling",
+       "a_short_pulses_pass_across_reset",
+       "a_pwm_out_follows_envelope_across_reset",
+       "a_short_pulses_pass",
+       "a_pwm_out_follows_envelope"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pwm_mask.76.AIM.5",
+   "id": "pwm_mask.88.AIM.5",
    "operator": "AIM",
-   "line": 76,
+   "line": 88,
    "description": "pulse_allowed is decided from the post-increment count instead of the pre-edge run_counter, which removes the documented +1 clk offset",
    "before": "if(run_counter < max_on_counts) begin",
    "after": "if(run_counter + 1 < max_on_counts) begin",
@@ -738,6 +840,10 @@
     },
     {
      "run": 27,
+     "status": "survived"
+    },
+    {
+     "run": 28,
      "status": "survived"
     }
    ],
@@ -757,9 +863,9 @@
      "reason": "differs only for a one-clock low phase; the 70% analog duty clamp keeps every low phase above 6 clocks"
     }
    ],
-   "id": "pwm_mask.94.AIM.6",
+   "id": "pwm_mask.106.AIM.6",
    "operator": "AIM",
-   "line": 94,
+   "line": 106,
    "description": "The envelope is re-armed only once run_counter has already been cleared, one clock into the low phase, not on its first clock",
    "before": "pulse_allowed <= 1;",
    "after": "pulse_allowed <= (run_counter == 0);",
@@ -793,13 +899,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_counter_0_in_low_phase +1",
+     "killed_by": {
+      "assertions": [
+       "a_counter_0_in_low_phase",
+       "a_gc2_pulse_passes_to_ceiling"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pwm_mask.93.AIM.7",
+   "id": "pwm_mask.105.AIM.7",
    "operator": "AIM",
-   "line": 93,
+   "line": 105,
    "description": "run_counter is cleared on the low phase only after a pulse that was truncated, so the on-time of a pulse that ended under the ceiling carries over into the next pulse",
    "before": "run_counter <= 0;",
    "after": "if(!pulse_allowed) begin / run_counter <= 0; / end",
@@ -816,6 +935,20 @@
     {
      "run": 27,
      "status": "survived"
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_run_counter_steps +2",
+     "killed_by": {
+      "assertions": [
+       "a_run_counter_steps",
+       "a_run_counter_holds_at_ceiling",
+       "a_run_counter_moves_only_below_ceiling"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -834,9 +967,9 @@
      "reason": "differ only if max_on_counts rises during a pulse; soft_start raises it only at pwm_fall, between pulses"
     }
    ],
-   "id": "pwm_mask.84.AIM.8",
+   "id": "pwm_mask.96.AIM.8",
    "operator": "AIM",
-   "line": 84,
+   "line": 96,
    "description": "The saturation branch clamps run_counter to the present ceiling instead of holding it, so a ceiling lowered mid-pulse pulls the elapsed count down to it",
    "before": "run_counter <= run_counter;",
    "after": "run_counter <= max_on_counts;",
@@ -852,6 +985,10 @@
     },
     {
      "run": 27,
+     "status": "survived"
+    },
+    {
+     "run": 28,
      "status": "survived"
     }
    ],
@@ -871,9 +1008,9 @@
      "reason": "differs only at a ceiling of 0; the floor is MIN_ON_COUNTS and reg_file clamps MAX_ON to it"
     }
    ],
-   "id": "pwm_mask.76.AIM.9",
+   "id": "pwm_mask.88.AIM.9",
    "operator": "AIM",
-   "line": 76,
+   "line": 88,
    "description": "A zero on-time ceiling is treated as 'no limit', so pulses are passed through untruncated instead of being cut to one clock",
    "before": "if(run_counter < max_on_counts) begin",
    "after": "if(run_counter < max_on_counts || max_on_counts == 0) begin",
@@ -889,6 +1026,19 @@
     },
     {
      "run": 27,
+     "status": "killed",
+     "detail": "assertion a_long_pulses_truncated +1",
+     "killed_by": {
+      "assertions": [
+       "a_long_pulses_truncated",
+       "a_gc3_lowered_ceiling_cuts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
      "status": "killed",
      "detail": "assertion a_long_pulses_truncated +1",
      "killed_by": {
@@ -923,9 +1073,9 @@
      "reason": "ceiling lowered below the elapsed count mid-pulse never tested; reachable in the design via a MAX_ON write during soft start"
     }
    ],
-   "id": "pwm_mask.85.AIM.10",
+   "id": "pwm_mask.97.AIM.10",
    "operator": "AIM",
-   "line": 85,
+   "line": 97,
    "description": "The envelope is closed only when the elapsed count equals the ceiling, so the case of a ceiling that has dropped below the elapsed count leaves pulse_allowed open",
    "before": "pulse_allowed <= 0;",
    "after": "if(run_counter == max_on_counts) begin / pulse_allowed <= 0; / end",
@@ -964,13 +1114,32 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_gc2_pulse_passes_to_ceiling +7",
+     "killed_by": {
+      "assertions": [
+       "a_gc2_pulse_passes_to_ceiling",
+       "a_short_pulses_pass_across_reset",
+       "a_pwm_out_follows_envelope_across_reset",
+       "a_short_pulses_pass",
+       "a_pwm_out_follows_envelope",
+       "a_pwm_out_cannot_go_back_up_once_truncated",
+       "a_mask_doesnt_produce_pwm",
+       "a_gc1_reset_rearms_pulse"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pwm_mask.125.AIM.11",
+   "id": "pwm_mask.137.AIM.11",
    "operator": "AIM",
-   "line": 125,
+   "line": 137,
    "description": "The output takes 'pulse in progress' from run_counter being non-zero instead of from pwm_sync, so it follows the counter's one-clock-late view of the pulse",
    "before": "pwm_out <= pwm_sync & pulse_allowed;",
    "after": "pwm_out <= (run_counter != 0) & pulse_allowed;",
@@ -1004,13 +1173,30 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_counter_0_in_low_phase +5",
+     "killed_by": {
+      "assertions": [
+       "a_counter_0_in_low_phase",
+       "a_gc2_pulse_passes_to_ceiling",
+       "a_run_counter_moves_only_below_ceiling",
+       "a_reset_values_after_pulse",
+       "a_pwm_out_follows_envelope_across_reset",
+       "a_pwm_out_follows_envelope"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pwm_mask.41.EDG.1",
+   "id": "pwm_mask.49.EDG.1",
    "operator": "EDG",
-   "line": 41,
+   "line": 49,
    "description": "posedge clk -> negedge clk",
    "before": "always_ff @(posedge clk or negedge rst_n) begin",
    "after": "always_ff @(negedge clk or negedge rst_n) begin"
@@ -1030,6 +1216,21 @@
        "a_gc1_reset_clears_counter",
        "a_gc1_reset_rearms_pulse",
        "a_gc2_pulse_passes_to_ceiling"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_gc1_reset_clears_counter +3",
+     "killed_by": {
+      "assertions": [
+       "a_gc1_reset_clears_counter",
+       "a_reset_values_after_pulse",
+       "a_gc2_pulse_passes_to_ceiling",
+       "a_gc1_reset_rearms_pulse"
       ],
       "tests": [],
       "checks": 0
@@ -1058,10 +1259,10 @@
      "reason": "reset values untested: reset only at time zero with pwm_sync low; needs a reset applied mid-pulse and released with pwm_sync high"
     }
    ],
-   "id": "pwm_mask.65.BDL.1",
+   "id": "pwm_mask.77.BDL.1",
    "operator": "BDL",
-   "line": 65,
-   "description": "empty the 2-statement body of the if at line 65",
+   "line": 77,
+   "description": "empty the 2-statement body of the if at line 77",
    "before": "if(!rst_n) begin",
    "after": "if(!rst_n) begin end"
   },
@@ -1080,6 +1281,21 @@
        "a_gc1_reset_clears_counter",
        "a_gc1_reset_rearms_pulse",
        "a_gc2_pulse_passes_to_ceiling"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_gc1_reset_clears_counter +3",
+     "killed_by": {
+      "assertions": [
+       "a_gc1_reset_clears_counter",
+       "a_reset_values_after_pulse",
+       "a_gc2_pulse_passes_to_ceiling",
+       "a_gc1_reset_rearms_pulse"
       ],
       "tests": [],
       "checks": 0
@@ -1108,9 +1324,9 @@
      "reason": "reset values untested: reset only at time zero with pwm_sync low; needs a reset applied mid-pulse and released with pwm_sync high"
     }
    ],
-   "id": "pwm_mask.65.CSK.1",
+   "id": "pwm_mask.77.CSK.1",
    "operator": "CSK",
-   "line": 65,
+   "line": 77,
    "description": "if (!rst_n) -> if (1'b0): never taken",
    "before": "if(!rst_n) begin",
    "after": "if(1'b0) begin"
@@ -1135,13 +1351,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_gc2_pulse_cut_after_ceiling +2",
+     "killed_by": {
+      "assertions": [
+       "a_gc2_pulse_cut_after_ceiling",
+       "a_gc4_stuck_high_stays_cut",
+       "a_gc3_lowered_ceiling_cuts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pwm_mask.65.CSK.2",
+   "id": "pwm_mask.77.CSK.2",
    "operator": "CSK",
-   "line": 65,
+   "line": 77,
    "description": "if (!rst_n) -> if (1'b1): always taken",
    "before": "if(!rst_n) begin",
    "after": "if(1'b1) begin"
@@ -1167,13 +1397,29 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_gc2_pulse_cut_after_ceiling +4",
+     "killed_by": {
+      "assertions": [
+       "a_gc2_pulse_cut_after_ceiling",
+       "a_gc4_stuck_high_stays_cut",
+       "a_gc1_reset_clears_counter",
+       "a_reset_values_after_pulse",
+       "a_gc3_lowered_ceiling_cuts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pwm_mask.65.UOD.1",
+   "id": "pwm_mask.77.UOD.1",
    "operator": "UOD",
-   "line": 65,
+   "line": 77,
    "description": "drop the '!' before rst_n",
    "before": "if(!rst_n) begin",
    "after": "if(rst_n) begin"
@@ -1191,6 +1437,20 @@
      "killed_by": {
       "assertions": [
        "a_gc1_reset_clears_counter",
+       "a_gc2_pulse_passes_to_ceiling"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_gc1_reset_clears_counter +2",
+     "killed_by": {
+      "assertions": [
+       "a_gc1_reset_clears_counter",
+       "a_reset_values_after_pulse",
        "a_gc2_pulse_passes_to_ceiling"
       ],
       "tests": [],
@@ -1220,9 +1480,9 @@
      "reason": "reset values untested: reset only at time zero with pwm_sync low; needs a reset applied mid-pulse and released with pwm_sync high"
     }
    ],
-   "id": "pwm_mask.67.CST.1",
+   "id": "pwm_mask.79.CST.1",
    "operator": "CST",
-   "line": 67,
+   "line": 79,
    "description": "0 -> 1",
    "before": "run_counter <= 0;",
    "after": "run_counter <= 1;"
@@ -1240,6 +1500,20 @@
      "killed_by": {
       "assertions": [
        "a_gc1_reset_clears_counter",
+       "a_gc2_pulse_passes_to_ceiling"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_gc1_reset_clears_counter +2",
+     "killed_by": {
+      "assertions": [
+       "a_gc1_reset_clears_counter",
+       "a_reset_values_after_pulse",
        "a_gc2_pulse_passes_to_ceiling"
       ],
       "tests": [],
@@ -1269,9 +1543,9 @@
      "reason": "reset values untested: reset only at time zero with pwm_sync low; needs a reset applied mid-pulse and released with pwm_sync high"
     }
    ],
-   "id": "pwm_mask.67.SDL.1",
+   "id": "pwm_mask.79.SDL.1",
    "operator": "SDL",
-   "line": 67,
+   "line": 79,
    "description": "delete 'run_counter <= 0;'",
    "before": "run_counter <= 0;",
    "after": ";"
@@ -1290,6 +1564,20 @@
       "assertions": [
        "a_gc1_reset_rearms_pulse",
        "a_gc2_pulse_passes_to_ceiling",
+       "a_pwm_out_cannot_go_back_up_once_truncated"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_gc2_pulse_passes_to_ceiling +2",
+     "killed_by": {
+      "assertions": [
+       "a_gc2_pulse_passes_to_ceiling",
+       "a_gc1_reset_rearms_pulse",
        "a_pwm_out_cannot_go_back_up_once_truncated"
       ],
       "tests": [],
@@ -1319,9 +1607,9 @@
      "reason": "reset values untested: reset only at time zero with pwm_sync low; needs a reset applied mid-pulse and released with pwm_sync high"
     }
    ],
-   "id": "pwm_mask.68.CST.1",
+   "id": "pwm_mask.80.CST.1",
    "operator": "CST",
-   "line": 68,
+   "line": 80,
    "description": "1 -> 0",
    "before": "pulse_allowed <= 1;",
    "after": "pulse_allowed <= 0;"
@@ -1337,13 +1625,18 @@
      "run": 27,
      "status": "lint",
      "detail": "make lint: WIDTHTRUNC"
+    },
+    {
+     "run": 28,
+     "status": "lint",
+     "detail": "make lint: WIDTHTRUNC"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pwm_mask.68.CST.2",
+   "id": "pwm_mask.80.CST.2",
    "operator": "CST",
-   "line": 68,
+   "line": 80,
    "description": "1 -> 2",
    "before": "pulse_allowed <= 1;",
    "after": "pulse_allowed <= 2;"
@@ -1362,6 +1655,20 @@
       "assertions": [
        "a_gc1_reset_rearms_pulse",
        "a_gc2_pulse_passes_to_ceiling",
+       "a_pwm_out_cannot_go_back_up_once_truncated"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_gc2_pulse_passes_to_ceiling +2",
+     "killed_by": {
+      "assertions": [
+       "a_gc2_pulse_passes_to_ceiling",
+       "a_gc1_reset_rearms_pulse",
        "a_pwm_out_cannot_go_back_up_once_truncated"
       ],
       "tests": [],
@@ -1391,9 +1698,9 @@
      "reason": "reset values untested: reset only at time zero with pwm_sync low; needs a reset applied mid-pulse and released with pwm_sync high"
     }
    ],
-   "id": "pwm_mask.68.SDL.1",
+   "id": "pwm_mask.80.SDL.1",
    "operator": "SDL",
-   "line": 68,
+   "line": 80,
    "description": "delete 'pulse_allowed <= 1;'",
    "before": "pulse_allowed <= 1;",
    "after": ";"
@@ -1409,14 +1716,19 @@
      "run": 27,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 28,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pwm_mask.72.EDL.1",
+   "id": "pwm_mask.84.EDL.1",
    "operator": "EDL",
-   "line": 72,
-   "description": "delete the else branch at line 72",
+   "line": 84,
+   "description": "delete the else branch at line 84",
    "before": "else begin",
    "after": ""
   },
@@ -1448,13 +1760,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_counter_0_in_low_phase +3",
+     "killed_by": {
+      "assertions": [
+       "a_counter_0_in_low_phase",
+       "a_gc2_pulse_cut_after_ceiling",
+       "a_gc4_stuck_high_stays_cut",
+       "a_gc3_lowered_ceiling_cuts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pwm_mask.74.CND.1",
+   "id": "pwm_mask.86.CND.1",
    "operator": "CND",
-   "line": 74,
+   "line": 86,
    "description": "if (pwm_sync) -> if (!(...))",
    "before": "if(pwm_sync) begin",
    "after": "if(!(pwm_sync)) begin"
@@ -1479,13 +1806,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_gc2_pulse_cut_after_ceiling +2",
+     "killed_by": {
+      "assertions": [
+       "a_gc2_pulse_cut_after_ceiling",
+       "a_gc4_stuck_high_stays_cut",
+       "a_gc3_lowered_ceiling_cuts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pwm_mask.74.CSK.1",
+   "id": "pwm_mask.86.CSK.1",
    "operator": "CSK",
-   "line": 74,
+   "line": 86,
    "description": "if (pwm_sync) -> if (1'b0): never taken",
    "before": "if(pwm_sync) begin",
    "after": "if(1'b0) begin"
@@ -1518,13 +1859,31 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_counter_0_in_low_phase +6",
+     "killed_by": {
+      "assertions": [
+       "a_counter_0_in_low_phase",
+       "a_gc2_pulse_passes_to_ceiling",
+       "a_pwm_out_follows_envelope_across_reset",
+       "a_pwm_out_follows_envelope",
+       "a_short_pulses_pass_across_reset",
+       "a_short_pulses_pass",
+       "a_pwm_out_cannot_go_back_up_once_truncated"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pwm_mask.74.CSK.2",
+   "id": "pwm_mask.86.CSK.2",
    "operator": "CSK",
-   "line": 74,
+   "line": 86,
    "description": "if (pwm_sync) -> if (1'b1): always taken",
    "before": "if(pwm_sync) begin",
    "after": "if(1'b1) begin"
@@ -1560,13 +1919,30 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_counter_0_in_low_phase +5",
+     "killed_by": {
+      "assertions": [
+       "a_counter_0_in_low_phase",
+       "a_gc2_pulse_cut_after_ceiling",
+       "a_gc4_stuck_high_stays_cut",
+       "a_run_counter_moves_only_below_ceiling",
+       "a_long_pulses_truncated",
+       "a_pwm_out_cannot_go_back_up_once_truncated"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pwm_mask.74.SIB.1",
+   "id": "pwm_mask.86.SIB.1",
    "operator": "SIB",
-   "line": 74,
+   "line": 86,
    "description": "pwm_sync -> pwm_out",
    "before": "if(pwm_sync) begin",
    "after": "if(pwm_out) begin"
@@ -1591,14 +1967,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_gc2_pulse_cut_after_ceiling +2",
+     "killed_by": {
+      "assertions": [
+       "a_gc2_pulse_cut_after_ceiling",
+       "a_gc4_stuck_high_stays_cut",
+       "a_gc3_lowered_ceiling_cuts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pwm_mask.76.BDL.1",
+   "id": "pwm_mask.88.BDL.1",
    "operator": "BDL",
-   "line": 76,
-   "description": "empty the 2-statement body of the if at line 76",
+   "line": 88,
+   "description": "empty the 2-statement body of the if at line 88",
    "before": "if(run_counter < max_on_counts) begin",
    "after": "if(run_counter < max_on_counts) begin end"
   },
@@ -1628,13 +2018,29 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_gc2_pulse_passes_to_ceiling +4",
+     "killed_by": {
+      "assertions": [
+       "a_gc2_pulse_passes_to_ceiling",
+       "a_short_pulses_pass_across_reset",
+       "a_pwm_out_follows_envelope_across_reset",
+       "a_short_pulses_pass",
+       "a_pwm_out_follows_envelope"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pwm_mask.76.CND.1",
+   "id": "pwm_mask.88.CND.1",
    "operator": "CND",
-   "line": 76,
+   "line": 88,
    "description": "if (run_counter < max_on_counts) -> if (!(...))",
    "before": "if(run_counter < max_on_counts) begin",
    "after": "if(!(run_counter < max_on_counts)) begin"
@@ -1650,13 +2056,18 @@
      "run": 27,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 28,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pwm_mask.76.CSK.1",
+   "id": "pwm_mask.88.CSK.1",
    "operator": "CSK",
-   "line": 76,
+   "line": 88,
    "description": "if (run_counter < max_on_counts) -> if (1'b0): never taken",
    "before": "if(run_counter < max_on_counts) begin",
    "after": "if(1'b0) begin"
@@ -1672,13 +2083,18 @@
      "run": 27,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 28,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pwm_mask.76.CSK.2",
+   "id": "pwm_mask.88.CSK.2",
    "operator": "CSK",
-   "line": 76,
+   "line": 88,
    "description": "if (run_counter < max_on_counts) -> if (1'b1): always taken",
    "before": "if(run_counter < max_on_counts) begin",
    "after": "if(1'b1) begin"
@@ -1710,13 +2126,29 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_run_counter_holds_at_ceiling +4",
+     "killed_by": {
+      "assertions": [
+       "a_run_counter_holds_at_ceiling",
+       "a_run_counter_moves_only_below_ceiling",
+       "a_long_pulses_truncated",
+       "a_gc2_pulse_cut_after_ceiling",
+       "a_gc4_stuck_high_stays_cut"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pwm_mask.76.ROR.1",
+   "id": "pwm_mask.88.ROR.1",
    "operator": "ROR",
-   "line": 76,
+   "line": 88,
    "description": "< -> <=",
    "before": "if(run_counter < max_on_counts) begin",
    "after": "if(run_counter <= max_on_counts) begin"
@@ -1747,13 +2179,29 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_gc2_pulse_passes_to_ceiling +4",
+     "killed_by": {
+      "assertions": [
+       "a_gc2_pulse_passes_to_ceiling",
+       "a_short_pulses_pass_across_reset",
+       "a_pwm_out_follows_envelope_across_reset",
+       "a_short_pulses_pass",
+       "a_pwm_out_follows_envelope"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pwm_mask.76.ROR.2",
+   "id": "pwm_mask.88.ROR.2",
    "operator": "ROR",
-   "line": 76,
+   "line": 88,
    "description": "< -> >",
    "before": "if(run_counter < max_on_counts) begin",
    "after": "if(run_counter > max_on_counts) begin"
@@ -1770,6 +2218,19 @@
      "detail": "assertion a_gc2_pulse_passes_to_ceiling",
      "killed_by": {
       "assertions": [
+       "a_gc2_pulse_passes_to_ceiling"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_run_counter_steps +1",
+     "killed_by": {
+      "assertions": [
+       "a_run_counter_steps",
        "a_gc2_pulse_passes_to_ceiling"
       ],
       "tests": [],
@@ -1799,9 +2260,9 @@
      "reason": "truncation point checked only as an upper bound; needs a check that a pulse longer than the ceiling is cut at exactly max_on_counts+1 clocks and one shorter passes whole"
     }
    ],
-   "id": "pwm_mask.78.AOR.1",
+   "id": "pwm_mask.90.AOR.1",
    "operator": "AOR",
-   "line": 78,
+   "line": 90,
    "description": "+ -> -",
    "before": "run_counter <= run_counter + 1;",
    "after": "run_counter <= run_counter - 1;"
@@ -1826,13 +2287,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_gc2_pulse_cut_after_ceiling +2",
+     "killed_by": {
+      "assertions": [
+       "a_gc2_pulse_cut_after_ceiling",
+       "a_gc4_stuck_high_stays_cut",
+       "a_gc3_lowered_ceiling_cuts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pwm_mask.78.CST.1",
+   "id": "pwm_mask.90.CST.1",
    "operator": "CST",
-   "line": 78,
+   "line": 90,
    "description": "1 -> 0",
    "before": "run_counter <= run_counter + 1;",
    "after": "run_counter <= run_counter + 0;"
@@ -1849,6 +2324,19 @@
      "detail": "assertion a_gc2_pulse_passes_to_ceiling",
      "killed_by": {
       "assertions": [
+       "a_gc2_pulse_passes_to_ceiling"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_run_counter_steps +1",
+     "killed_by": {
+      "assertions": [
+       "a_run_counter_steps",
        "a_gc2_pulse_passes_to_ceiling"
       ],
       "tests": [],
@@ -1878,9 +2366,9 @@
      "reason": "truncation point checked only as an upper bound; needs a check that a pulse longer than the ceiling is cut at exactly max_on_counts+1 clocks and one shorter passes whole"
     }
    ],
-   "id": "pwm_mask.78.CST.2",
+   "id": "pwm_mask.90.CST.2",
    "operator": "CST",
-   "line": 78,
+   "line": 90,
    "description": "1 -> 2",
    "before": "run_counter <= run_counter + 1;",
    "after": "run_counter <= run_counter + 2;"
@@ -1905,13 +2393,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_gc2_pulse_cut_after_ceiling +2",
+     "killed_by": {
+      "assertions": [
+       "a_gc2_pulse_cut_after_ceiling",
+       "a_gc4_stuck_high_stays_cut",
+       "a_gc3_lowered_ceiling_cuts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pwm_mask.78.SDL.1",
+   "id": "pwm_mask.90.SDL.1",
    "operator": "SDL",
-   "line": 78,
+   "line": 90,
    "description": "delete 'run_counter <= run_counter + 1;'",
    "before": "run_counter <= run_counter + 1;",
    "after": ";"
@@ -1936,13 +2438,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_gc2_pulse_cut_after_ceiling +2",
+     "killed_by": {
+      "assertions": [
+       "a_gc2_pulse_cut_after_ceiling",
+       "a_gc4_stuck_high_stays_cut",
+       "a_gc3_lowered_ceiling_cuts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pwm_mask.78.STK.1",
+   "id": "pwm_mask.90.STK.1",
    "operator": "STK",
-   "line": 78,
+   "line": 90,
    "description": "run_counter stuck at all-zeros (was 'run_counter + 1')",
    "before": "run_counter <= run_counter + 1;",
    "after": "run_counter <= '0;"
@@ -1959,6 +2475,19 @@
      "detail": "assertion a_gc2_pulse_passes_to_ceiling",
      "killed_by": {
       "assertions": [
+       "a_gc2_pulse_passes_to_ceiling"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_run_counter_steps +1",
+     "killed_by": {
+      "assertions": [
+       "a_run_counter_steps",
        "a_gc2_pulse_passes_to_ceiling"
       ],
       "tests": [],
@@ -1988,9 +2517,9 @@
      "reason": "truncation point checked only as an upper bound; needs a check that a pulse longer than the ceiling is cut at exactly max_on_counts+1 clocks and one shorter passes whole"
     }
    ],
-   "id": "pwm_mask.78.STK.2",
+   "id": "pwm_mask.90.STK.2",
    "operator": "STK",
-   "line": 78,
+   "line": 90,
    "description": "run_counter stuck at all-ones (was 'run_counter + 1')",
    "before": "run_counter <= run_counter + 1;",
    "after": "run_counter <= '1;"
@@ -2007,6 +2536,19 @@
      "detail": "assertion a_gc2_pulse_passes_to_ceiling",
      "killed_by": {
       "assertions": [
+       "a_gc2_pulse_passes_to_ceiling"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_run_counter_steps +1",
+     "killed_by": {
+      "assertions": [
+       "a_run_counter_steps",
        "a_gc2_pulse_passes_to_ceiling"
       ],
       "tests": [],
@@ -2036,9 +2578,9 @@
      "reason": "truncation point checked only as an upper bound; needs a check that a pulse longer than the ceiling is cut at exactly max_on_counts+1 clocks and one shorter passes whole"
     }
    ],
-   "id": "pwm_mask.78.VNG.1",
+   "id": "pwm_mask.90.VNG.1",
    "operator": "VNG",
-   "line": 78,
+   "line": 90,
    "description": "run_counter inverted (was 'run_counter + 1')",
    "before": "run_counter <= run_counter + 1;",
    "after": "run_counter <= ~(run_counter + 1);"
@@ -2069,13 +2611,29 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_gc2_pulse_passes_to_ceiling +4",
+     "killed_by": {
+      "assertions": [
+       "a_gc2_pulse_passes_to_ceiling",
+       "a_short_pulses_pass_across_reset",
+       "a_pwm_out_follows_envelope_across_reset",
+       "a_short_pulses_pass",
+       "a_pwm_out_follows_envelope"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pwm_mask.79.CST.1",
+   "id": "pwm_mask.91.CST.1",
    "operator": "CST",
-   "line": 79,
+   "line": 91,
    "description": "1 -> 0",
    "before": "pulse_allowed <= 1;",
    "after": "pulse_allowed <= 0;"
@@ -2091,13 +2649,18 @@
      "run": 27,
      "status": "lint",
      "detail": "make lint: WIDTHTRUNC"
+    },
+    {
+     "run": 28,
+     "status": "lint",
+     "detail": "make lint: WIDTHTRUNC"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pwm_mask.79.CST.2",
+   "id": "pwm_mask.91.CST.2",
    "operator": "CST",
-   "line": 79,
+   "line": 91,
    "description": "1 -> 2",
    "before": "pulse_allowed <= 1;",
    "after": "pulse_allowed <= 2;"
@@ -2110,6 +2673,10 @@
     },
     {
      "run": 27,
+     "status": "survived"
+    },
+    {
+     "run": 28,
      "status": "survived"
     }
    ],
@@ -2129,9 +2696,9 @@
      "reason": "differ only if max_on_counts rises during a pulse; soft_start raises it only at pwm_fall, between pulses"
     }
    ],
-   "id": "pwm_mask.79.SDL.1",
+   "id": "pwm_mask.91.SDL.1",
    "operator": "SDL",
-   "line": 79,
+   "line": 91,
    "description": "delete 'pulse_allowed <= 1;'",
    "before": "pulse_allowed <= 1;",
    "after": ";"
@@ -2164,14 +2731,29 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_long_pulses_truncated +3",
+     "killed_by": {
+      "assertions": [
+       "a_long_pulses_truncated",
+       "a_gc2_pulse_cut_after_ceiling",
+       "a_gc4_stuck_high_stays_cut",
+       "a_gc3_lowered_ceiling_cuts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pwm_mask.82.EDL.1",
+   "id": "pwm_mask.94.EDL.1",
    "operator": "EDL",
-   "line": 82,
-   "description": "delete the else branch at line 82",
+   "line": 94,
+   "description": "delete the else branch at line 94",
    "before": "else begin",
    "after": ""
   },
@@ -2183,6 +2765,10 @@
     },
     {
      "run": 27,
+     "status": "survived"
+    },
+    {
+     "run": 28,
      "status": "survived"
     }
    ],
@@ -2208,9 +2794,9 @@
      "reason": "deleting the self-assignment leaves the register holding its value, as before"
     }
    ],
-   "id": "pwm_mask.84.SDL.1",
+   "id": "pwm_mask.96.SDL.1",
    "operator": "SDL",
-   "line": 84,
+   "line": 96,
    "description": "delete 'run_counter <= run_counter;'",
    "before": "run_counter <= run_counter;",
    "after": ";"
@@ -2243,13 +2829,29 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_run_counter_moves_only_below_ceiling +4",
+     "killed_by": {
+      "assertions": [
+       "a_run_counter_moves_only_below_ceiling",
+       "a_short_pulses_pass_across_reset",
+       "a_short_pulses_pass",
+       "a_gc4_stuck_high_stays_cut",
+       "a_pwm_out_cannot_go_back_up_once_truncated"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pwm_mask.84.STK.1",
+   "id": "pwm_mask.96.STK.1",
    "operator": "STK",
-   "line": 84,
+   "line": 96,
    "description": "run_counter stuck at all-zeros (was 'run_counter')",
    "before": "run_counter <= run_counter;",
    "after": "run_counter <= '0;"
@@ -2263,6 +2865,20 @@
     {
      "run": 27,
      "status": "survived"
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_run_counter_steps +2",
+     "killed_by": {
+      "assertions": [
+       "a_run_counter_steps",
+       "a_run_counter_holds_at_ceiling",
+       "a_run_counter_moves_only_below_ceiling"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -2281,9 +2897,9 @@
      "reason": "differ only if max_on_counts rises during a pulse; soft_start raises it only at pwm_fall, between pulses"
     }
    ],
-   "id": "pwm_mask.84.STK.2",
+   "id": "pwm_mask.96.STK.2",
    "operator": "STK",
-   "line": 84,
+   "line": 96,
    "description": "run_counter stuck at all-ones (was 'run_counter')",
    "before": "run_counter <= run_counter;",
    "after": "run_counter <= '1;"
@@ -2300,6 +2916,24 @@
      "detail": "assertion a_short_pulses_pass +2",
      "killed_by": {
       "assertions": [
+       "a_short_pulses_pass",
+       "a_gc4_stuck_high_stays_cut",
+       "a_pwm_out_cannot_go_back_up_once_truncated"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_run_counter_steps +6",
+     "killed_by": {
+      "assertions": [
+       "a_run_counter_steps",
+       "a_run_counter_holds_at_ceiling",
+       "a_run_counter_moves_only_below_ceiling",
+       "a_short_pulses_pass_across_reset",
        "a_short_pulses_pass",
        "a_gc4_stuck_high_stays_cut",
        "a_pwm_out_cannot_go_back_up_once_truncated"
@@ -2325,9 +2959,9 @@
      "reason": "pwm_sync never held high long after truncation; needs a stuck-high input longer than the counter range, with a ceiling above half the range"
     }
    ],
-   "id": "pwm_mask.84.VNG.1",
+   "id": "pwm_mask.96.VNG.1",
    "operator": "VNG",
-   "line": 84,
+   "line": 96,
    "description": "run_counter inverted (was 'run_counter')",
    "before": "run_counter <= run_counter;",
    "after": "run_counter <= ~(run_counter);"
@@ -2360,13 +2994,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_long_pulses_truncated +3",
+     "killed_by": {
+      "assertions": [
+       "a_long_pulses_truncated",
+       "a_gc2_pulse_cut_after_ceiling",
+       "a_gc4_stuck_high_stays_cut",
+       "a_gc3_lowered_ceiling_cuts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pwm_mask.85.CST.1",
+   "id": "pwm_mask.97.CST.1",
    "operator": "CST",
-   "line": 85,
+   "line": 97,
    "description": "0 -> 1",
    "before": "pulse_allowed <= 0;",
    "after": "pulse_allowed <= 1;"
@@ -2399,13 +3048,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_long_pulses_truncated +3",
+     "killed_by": {
+      "assertions": [
+       "a_long_pulses_truncated",
+       "a_gc2_pulse_cut_after_ceiling",
+       "a_gc4_stuck_high_stays_cut",
+       "a_gc3_lowered_ceiling_cuts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pwm_mask.85.SDL.1",
+   "id": "pwm_mask.97.SDL.1",
    "operator": "SDL",
-   "line": 85,
+   "line": 97,
    "description": "delete 'pulse_allowed <= 0;'",
    "before": "pulse_allowed <= 0;",
    "after": ";"
@@ -2438,14 +3102,32 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_counter_0_in_low_phase +6",
+     "killed_by": {
+      "assertions": [
+       "a_counter_0_in_low_phase",
+       "a_gc2_pulse_passes_to_ceiling",
+       "a_pwm_out_follows_envelope_across_reset",
+       "a_pwm_out_follows_envelope",
+       "a_short_pulses_pass_across_reset",
+       "a_short_pulses_pass",
+       "a_pwm_out_cannot_go_back_up_once_truncated"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pwm_mask.91.EDL.1",
+   "id": "pwm_mask.103.EDL.1",
    "operator": "EDL",
-   "line": 91,
-   "description": "delete the else branch at line 91",
+   "line": 103,
+   "description": "delete the else branch at line 103",
    "before": "else begin",
    "after": ""
   },
@@ -2475,13 +3157,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_counter_0_in_low_phase +3",
+     "killed_by": {
+      "assertions": [
+       "a_counter_0_in_low_phase",
+       "a_run_counter_steps",
+       "a_gc2_pulse_passes_to_ceiling",
+       "a_run_counter_holds_at_ceiling"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pwm_mask.93.CST.1",
+   "id": "pwm_mask.105.CST.1",
    "operator": "CST",
-   "line": 93,
+   "line": 105,
    "description": "0 -> 1",
    "before": "run_counter <= 0;",
    "after": "run_counter <= 1;"
@@ -2512,13 +3209,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_counter_0_in_low_phase +1",
+     "killed_by": {
+      "assertions": [
+       "a_counter_0_in_low_phase",
+       "a_gc2_pulse_passes_to_ceiling"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pwm_mask.93.SDL.1",
+   "id": "pwm_mask.105.SDL.1",
    "operator": "SDL",
-   "line": 93,
+   "line": 105,
    "description": "delete 'run_counter <= 0;'",
    "before": "run_counter <= 0;",
    "after": ";"
@@ -2551,13 +3261,30 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_gc2_pulse_passes_to_ceiling +5",
+     "killed_by": {
+      "assertions": [
+       "a_gc2_pulse_passes_to_ceiling",
+       "a_short_pulses_pass_across_reset",
+       "a_pwm_out_follows_envelope_across_reset",
+       "a_short_pulses_pass",
+       "a_pwm_out_follows_envelope",
+       "a_pwm_out_cannot_go_back_up_once_truncated"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pwm_mask.94.CST.1",
+   "id": "pwm_mask.106.CST.1",
    "operator": "CST",
-   "line": 94,
+   "line": 106,
    "description": "1 -> 0",
    "before": "pulse_allowed <= 1;",
    "after": "pulse_allowed <= 0;"
@@ -2573,13 +3300,18 @@
      "run": 27,
      "status": "lint",
      "detail": "make lint: WIDTHTRUNC"
+    },
+    {
+     "run": 28,
+     "status": "lint",
+     "detail": "make lint: WIDTHTRUNC"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pwm_mask.94.CST.2",
+   "id": "pwm_mask.106.CST.2",
    "operator": "CST",
-   "line": 94,
+   "line": 106,
    "description": "1 -> 2",
    "before": "pulse_allowed <= 1;",
    "after": "pulse_allowed <= 2;"
@@ -2612,13 +3344,30 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_gc2_pulse_passes_to_ceiling +5",
+     "killed_by": {
+      "assertions": [
+       "a_gc2_pulse_passes_to_ceiling",
+       "a_short_pulses_pass_across_reset",
+       "a_pwm_out_follows_envelope_across_reset",
+       "a_short_pulses_pass",
+       "a_pwm_out_follows_envelope",
+       "a_pwm_out_cannot_go_back_up_once_truncated"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pwm_mask.94.SDL.1",
+   "id": "pwm_mask.106.SDL.1",
    "operator": "SDL",
-   "line": 94,
+   "line": 106,
    "description": "delete 'pulse_allowed <= 1;'",
    "before": "pulse_allowed <= 1;",
    "after": ";"
@@ -2651,13 +3400,31 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_mask_doesnt_produce_pwm +6",
+     "killed_by": {
+      "assertions": [
+       "a_mask_doesnt_produce_pwm",
+       "a_gc2_pulse_passes_to_ceiling",
+       "a_short_pulses_pass_across_reset",
+       "a_pwm_out_follows_envelope_across_reset",
+       "a_short_pulses_pass",
+       "a_pwm_out_follows_envelope",
+       "a_reset_values_after_pulse"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pwm_mask.103.EDG.1",
+   "id": "pwm_mask.115.EDG.1",
    "operator": "EDG",
-   "line": 103,
+   "line": 115,
    "description": "posedge clk -> negedge clk",
    "before": "always_ff @(posedge clk or negedge rst_n) begin",
    "after": "always_ff @(negedge clk or negedge rst_n) begin"
@@ -2675,6 +3442,19 @@
      "killed_by": {
       "assertions": [
        "a_pwm_out_low_on_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_pwm_out_low_on_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_pwm_out_low_on_reset",
+       "a_reset_values_after_pulse"
       ],
       "tests": [],
       "checks": 0
@@ -2703,9 +3483,9 @@
      "reason": "reset values untested: reset only at time zero with pwm_sync low; needs a reset applied mid-pulse and released with pwm_sync high"
     }
    ],
-   "id": "pwm_mask.118.CSK.1",
+   "id": "pwm_mask.130.CSK.1",
    "operator": "CSK",
-   "line": 118,
+   "line": 130,
    "description": "if (!rst_n) -> if (1'b0): never taken",
    "before": "if(!rst_n) begin",
    "after": "if(1'b0) begin"
@@ -2737,13 +3517,30 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_gc2_pulse_passes_to_ceiling +5",
+     "killed_by": {
+      "assertions": [
+       "a_gc2_pulse_passes_to_ceiling",
+       "a_short_pulses_pass_across_reset",
+       "a_pwm_out_follows_envelope_across_reset",
+       "a_short_pulses_pass",
+       "a_pwm_out_follows_envelope",
+       "a_gc1_reset_rearms_pulse"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pwm_mask.118.CSK.2",
+   "id": "pwm_mask.130.CSK.2",
    "operator": "CSK",
-   "line": 118,
+   "line": 130,
    "description": "if (!rst_n) -> if (1'b1): always taken",
    "before": "if(!rst_n) begin",
    "after": "if(1'b1) begin"
@@ -2776,13 +3573,32 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_gc2_pulse_passes_to_ceiling +7",
+     "killed_by": {
+      "assertions": [
+       "a_gc2_pulse_passes_to_ceiling",
+       "a_short_pulses_pass_across_reset",
+       "a_pwm_out_follows_envelope_across_reset",
+       "a_short_pulses_pass",
+       "a_pwm_out_follows_envelope",
+       "a_pwm_out_low_on_reset",
+       "a_reset_values_after_pulse",
+       "a_gc1_reset_rearms_pulse"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pwm_mask.118.UOD.1",
+   "id": "pwm_mask.130.UOD.1",
    "operator": "UOD",
-   "line": 118,
+   "line": 130,
    "description": "drop the '!' before rst_n",
    "before": "if(!rst_n) begin",
    "after": "if(rst_n) begin"
@@ -2812,13 +3628,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_pwm_out_low_on_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_pwm_out_low_on_reset",
+       "a_reset_values_after_pulse"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pwm_mask.120.CST.1",
+   "id": "pwm_mask.132.CST.1",
    "operator": "CST",
-   "line": 120,
+   "line": 132,
    "description": "0 -> 1",
    "before": "pwm_out <= 0;",
    "after": "pwm_out <= 1;"
@@ -2836,6 +3665,19 @@
      "killed_by": {
       "assertions": [
        "a_pwm_out_low_on_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_pwm_out_low_on_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_pwm_out_low_on_reset",
+       "a_reset_values_after_pulse"
       ],
       "tests": [],
       "checks": 0
@@ -2864,9 +3706,9 @@
      "reason": "reset values untested: reset only at time zero with pwm_sync low; needs a reset applied mid-pulse and released with pwm_sync high"
     }
    ],
-   "id": "pwm_mask.120.SDL.1",
+   "id": "pwm_mask.132.SDL.1",
    "operator": "SDL",
-   "line": 120,
+   "line": 132,
    "description": "delete 'pwm_out <= 0;'",
    "before": "pwm_out <= 0;",
    "after": ";"
@@ -2896,13 +3738,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_mask_doesnt_produce_pwm",
+     "killed_by": {
+      "assertions": [
+       "a_mask_doesnt_produce_pwm"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pwm_mask.125.CTD.1",
+   "id": "pwm_mask.137.CTD.1",
    "operator": "CTD",
-   "line": 125,
+   "line": 137,
    "description": "drop the term 'pwm_sync'",
    "before": "pwm_out <= pwm_sync & pulse_allowed;",
    "after": "pwm_out <= pulse_allowed;"
@@ -2918,13 +3772,18 @@
      "run": 27,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 28,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pwm_mask.125.CTD.2",
+   "id": "pwm_mask.137.CTD.2",
    "operator": "CTD",
-   "line": 125,
+   "line": 137,
    "description": "drop the term 'pulse_allowed'",
    "before": "pwm_out <= pwm_sync & pulse_allowed;",
    "after": "pwm_out <= pwm_sync;"
@@ -2958,13 +3817,31 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_mask_doesnt_produce_pwm +6",
+     "killed_by": {
+      "assertions": [
+       "a_mask_doesnt_produce_pwm",
+       "a_gc2_pulse_passes_to_ceiling",
+       "a_short_pulses_pass_across_reset",
+       "a_pwm_out_follows_envelope_across_reset",
+       "a_short_pulses_pass",
+       "a_pwm_out_follows_envelope",
+       "a_gc1_reset_rearms_pulse"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pwm_mask.125.CTN.1",
+   "id": "pwm_mask.137.CTN.1",
    "operator": "CTN",
-   "line": 125,
+   "line": 137,
    "description": "negate the term 'pwm_sync'",
    "before": "pwm_out <= pwm_sync & pulse_allowed;",
    "after": "pwm_out <= ~(pwm_sync) & pulse_allowed;"
@@ -3003,13 +3880,32 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_gc2_pulse_passes_to_ceiling +10",
+     "killed_by": {
+      "assertions": [
+       "a_gc2_pulse_passes_to_ceiling",
+       "a_short_pulses_pass_across_reset",
+       "a_pwm_out_follows_envelope_across_reset",
+       "a_short_pulses_pass",
+       "a_pwm_out_follows_envelope",
+       "a_long_pulses_truncated",
+       "a_gc2_pulse_cut_after_ceiling",
+       "a_gc4_stuck_high_stays_cut"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pwm_mask.125.CTN.2",
+   "id": "pwm_mask.137.CTN.2",
    "operator": "CTN",
-   "line": 125,
+   "line": 137,
    "description": "negate the term 'pulse_allowed'",
    "before": "pwm_out <= pwm_sync & pulse_allowed;",
    "after": "pwm_out <= pwm_sync & ~(pulse_allowed);"
@@ -3044,13 +3940,29 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_mask_doesnt_produce_pwm +4",
+     "killed_by": {
+      "assertions": [
+       "a_mask_doesnt_produce_pwm",
+       "a_long_pulses_truncated",
+       "a_gc2_pulse_cut_after_ceiling",
+       "a_gc4_stuck_high_stays_cut",
+       "a_gc3_lowered_ceiling_cuts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pwm_mask.125.LCR.1",
+   "id": "pwm_mask.137.LCR.1",
    "operator": "LCR",
-   "line": 125,
+   "line": 137,
    "description": "& -> |",
    "before": "pwm_out <= pwm_sync & pulse_allowed;",
    "after": "pwm_out <= pwm_sync | pulse_allowed;"
@@ -3066,13 +3978,18 @@
      "run": 27,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 28,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pwm_mask.125.SDL.1",
+   "id": "pwm_mask.137.SDL.1",
    "operator": "SDL",
-   "line": 125,
+   "line": 137,
    "description": "delete 'pwm_out <= pwm_sync & pulse_allowed;'",
    "before": "pwm_out <= pwm_sync & pulse_allowed;",
    "after": ";"
@@ -3104,13 +4021,30 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_gc2_pulse_passes_to_ceiling +5",
+     "killed_by": {
+      "assertions": [
+       "a_gc2_pulse_passes_to_ceiling",
+       "a_short_pulses_pass_across_reset",
+       "a_pwm_out_follows_envelope_across_reset",
+       "a_short_pulses_pass",
+       "a_pwm_out_follows_envelope",
+       "a_gc1_reset_rearms_pulse"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pwm_mask.125.SIB.1",
+   "id": "pwm_mask.137.SIB.1",
    "operator": "SIB",
-   "line": 125,
+   "line": 137,
    "description": "pwm_sync -> pwm_out",
    "before": "pwm_out <= pwm_sync & pulse_allowed;",
    "after": "pwm_out <= pwm_out & pulse_allowed;"
@@ -3126,13 +4060,18 @@
      "run": 27,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 28,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pwm_mask.125.STK.1",
+   "id": "pwm_mask.137.STK.1",
    "operator": "STK",
-   "line": 125,
+   "line": 137,
    "description": "pwm_out stuck at all-zeros (was 'pwm_sync & pulse_allowed')",
    "before": "pwm_out <= pwm_sync & pulse_allowed;",
    "after": "pwm_out <= '0;"
@@ -3148,13 +4087,18 @@
      "run": 27,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 28,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pwm_mask.125.STK.2",
+   "id": "pwm_mask.137.STK.2",
    "operator": "STK",
-   "line": 125,
+   "line": 137,
    "description": "pwm_out stuck at all-ones (was 'pwm_sync & pulse_allowed')",
    "before": "pwm_out <= pwm_sync & pulse_allowed;",
    "after": "pwm_out <= '1;"
@@ -3194,13 +4138,32 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_mask_doesnt_produce_pwm +11",
+     "killed_by": {
+      "assertions": [
+       "a_mask_doesnt_produce_pwm",
+       "a_gc2_pulse_passes_to_ceiling",
+       "a_short_pulses_pass_across_reset",
+       "a_pwm_out_follows_envelope_across_reset",
+       "a_short_pulses_pass",
+       "a_pwm_out_follows_envelope",
+       "a_long_pulses_truncated",
+       "a_gc2_pulse_cut_after_ceiling"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pwm_mask.125.VNG.1",
+   "id": "pwm_mask.137.VNG.1",
    "operator": "VNG",
-   "line": 125,
+   "line": 137,
    "description": "pwm_out inverted (was 'pwm_sync & pulse_allowed')",
    "before": "pwm_out <= pwm_sync & pulse_allowed;",
    "after": "pwm_out <= ~(pwm_sync & pulse_allowed);"
