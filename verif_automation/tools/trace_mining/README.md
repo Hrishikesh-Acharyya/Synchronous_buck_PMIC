@@ -330,6 +330,12 @@ value a port it can see shows one clock later (`state_out ==
 $past(next_state)`, also when the only breaks follow a reset pulse no edge
 sampled) gets its rules drafted one clock later: that port in its place,
 every other signal as `$past` of itself, and `$past(rst_n)` in the guard.
+An edge detect the checker cannot see (`pwm_fall == $fell(pwm_sync)`,
+`hiccup_entry == $rose(hiccup_active)`) is written as `$rose`, `$fell` or
+`$changed` of its source in every other rule over it, with `$past(rst_n)`
+in the guard, as a registered copy is written as `$past` of its source; a
+copy two to four clocks back is written as `$past(y, k)`, the guard reaching
+k clocks back.
 
 ## Beside the candidates (since)
 
