@@ -9,7 +9,7 @@ One record per module, added to by every step run on it and never cut: the AI wr
 | [`fault_cause`](fault_cause.md) | 246 | 110 | 217 | 22 | 0 | 0 | 7 | 0 | 97.2% | 0 | 100.0% | 13 / 2 / 1 | 2026-12-03 2222a32 |
 | [`hiccup_timer`](hiccup_timer.md) | 55 | 12 | 39 | 11 | 0 | 0 | 5 | 0 | 90.9% | 0 | 100.0% | 6 / 2 / 1 | 2026-12-03 d5dd4ad |
 | [`input_debounce`](input_debounce.md) | 85 | 16 | 77 | 3 | 2 | 0 | 3 | 0 | 96.5% | 0 | 100.0% | 4 / 2 / 1 | 2026-12-03 22aeefb |
-| [`input_sync`](input_sync.md) | 27 | 5 | 20 | 7 | 0 | 0 | 0 | 0 | 100.0% | 0 | 100.0% | 3 / 1 / 0 | 2026-11-14 f1ac829 |
+| [`input_sync`](input_sync.md) | 27 | 5 | 20 | 7 | 0 | 0 | 0 | 0 | 100.0% | 0 | 100.0% | 3 / 2 / 0 | 2026-12-21 9aa2883 |
 | [`pgood_gen`](pgood_gen.md) | 90 | 18 | 53 | 12 | 21 | 0 | 4 | 0 | 95.6% | 0 | 100.0% | 8 / 2 / 1 | 2026-12-03 22aeefb |
 | [`pmic_top`](pmic_top.md) | 533 | 380 | 482 | 13 | 2 | 0 | 36 | 0 | 93.2% | 1 | 97.5% | 32 / 25 / 1 | 2026-12-16 e5eacd6 |
 | [`pwm_mask`](pwm_mask.md) | 71 | 11 | 55 | 10 | 0 | 0 | 6 | 0 | 91.5% | 0 | 100.0% | 3 / 2 / 1 | 2026-12-02 d653a56 |
