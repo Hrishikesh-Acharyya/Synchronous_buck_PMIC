@@ -426,6 +426,25 @@ k clocks back.
   (a case that kind never reaches), and left out when it holds there too
   (the two minings only pruned it differently).
 
+## Round 3 changes (since)
+
+- Names from wildcard package imports: a checker with `import pmic_types_pkg::*`
+  may name the package's enum constants and parameters (S_OFF); the gate and the
+  differential read them from the package's own source.
+- The gate appends to an existing TRACE-MINED CHECKERS section under a one-line
+  note instead of a second banner, and every group cites its run folder beside
+  the candidate id (ids restart in every run).
+- A value is written as a parameter only when the signal is related to it (the
+  two share a statement in the RTL or the checker); a value that merely equals
+  an unrelated parameter in every build keeps its per-build form.
+- Anomalies: a next-clock near-rule whose same-clock twin shows the same breaks
+  is dropped, and a family of near-rules on one slowly changing configuration
+  input bounding one count becomes one anomaly, with all its breaks and its
+  members under `family`.
+- A drafted property that the prover shows true with no assertion at all, in
+  every build, is listed with the likely-checked ones as "true by
+  construction" and gets no verdict.
+
 ## Properties drafted
 
 Each candidate carries its rule as a property body - what follows
