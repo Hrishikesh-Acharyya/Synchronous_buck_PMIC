@@ -767,6 +767,35 @@ class Miner():
             if p_ in self.view["params"] and x not in self.view["params"] and all(
                     t.params.get(x) is not None and t.params.get(x) == t.params.get(p_) for t in self.traces):
                 self.view["params"][x] = self.view["params"][p_]
+        # since: a register of the module the checker models with a helper of its own - the same asynchronous
+        # reset, the same reset value and the same next value over the checker's names (fault_arbiter's
+        # pwm_sync_d and the checker's pwm_sync_q) - is that helper on every clock after the first reset,
+        # across an unsampled reset pulse too: the checker sees it under the helper's name (self.twins)
+        self.twins = {}
+        if self.view.get("checker"):
+            ctext = IM.strip_comments((REPO / self.view["checker"]).read_text(errors="replace"))
+            cff = IM.read_blocks(ctext, None)[1]
+            vis = self.view["signals"]
+            for x, (e, sg, rv) in sorted(IM.read_blocks(IM.strip_comments(rtl), None)[1].items()):
+                if x in vis or x not in self.signals or sg is None or rv is None or sg not in vis:
+                    continue
+                ids = set()
+                IM.ids_of(e, ids)
+                ren = {i: ("id", vis.get(i, self.view["params"].get(i, i))) for i in ids}
+                if any(i not in vis and i not in self.view["params"] for i in ids):
+                    continue
+                e2 = IM.subst(e, ren)
+                for h, (he, hs, hrv) in sorted(cff.items()):
+                    if hs != vis[sg] or hrv is None or he != e2 or h in vis.values():
+                        continue
+                    try:
+                        same = IM.cval(rv, {}) == IM.cval(hrv, {})
+                    except IM.Unsupported:
+                        same = False
+                    if same:
+                        self.twins[x] = h
+                        break
+            vis.update(self.twins)
         # since: the RTL's own definitions of its signals (assign, always_comb, always_ff next values), for a
         # signal the checker cannot see whose values are too many for a definition from the traces alone
         self.rtl_comb, self.rtl_ff = IM.read_blocks(IM.strip_comments(rtl), None)
@@ -1735,13 +1764,17 @@ class Miner():
         """
         vis = self.view["signals"]
         sigs = set(self.signals) | set(self.aliases)
+        self.rtl_alt = {}
         for x in self.signals:
             # (a signal a port shows one clock later - next_state in state_out - keeps that restatement: it reads
             # the DUT's register, where the RTL's own expression in its place would only restate the RTL)
-            if x in vis or x in self.canon or x in self.defs or x in getattr(self, "restate", {}) or \
-                    x in getattr(self, "restate_edge", {}) or self.is_input(x) or x in self.width_varies or \
+            if x in vis or x in self.canon or x in self.defs or self.is_input(x) or x in self.width_varies or \
                     x in getattr(self, "future", {}):
                 continue
+            # - since also: a signal already restated through a register (a copy, an edge detect) gets its
+            # same-clock RTL definition kept apart (self.rtl_alt), for a draft whose restatement the checker
+            # has no out-of-reset guard for (record())
+            alt = x in getattr(self, "restate", {}) or x in getattr(self, "restate_edge", {})
             past = x not in self.rtl_comb and x in self.rtl_ff
             if not past and x not in self.rtl_comb:
                 continue
@@ -1781,8 +1814,12 @@ class Miner():
                 self.drop("an RTL definition the traces do not confirm")
                 continue
             n = sum((t.P if past else t.V).bit_count() for t in self.traces)
-            self.defs[x] = {"vars": vars_, "expr": e, "consts": consts, "past": past, "support": n, "combos": None,
-                            "from": "rtl"}
+            d = {"vars": vars_, "expr": e, "consts": consts, "past": past, "support": n, "combos": None, "from": "rtl"}
+            if alt:
+                if not past:
+                    self.rtl_alt[x] = d
+                continue
+            self.defs[x] = d
 
     def impossible(self, conds):
 
@@ -1836,10 +1873,11 @@ class Miner():
                 return False
         return True
 
-    def def_text(self, x, names):
+    def def_text(self, x, names, d=None):
 
         """Purpose: A definition of self.defs as an expression in the names given (DUT or checker names)."""
-        d = self.defs[x]
+        # (since: d, when given, is the definition to write - one of self.rtl_alt)
+        d = d or self.defs[x]
         # since: a definition read from the RTL is its own expression, renamed
         if "expr" in d:
             ren = dict(d["consts"])
@@ -3093,18 +3131,28 @@ def record(m, c, tmpl, names, params, view):
     # $past of that one - with $past(rst_n) in the guard, so the copy's first clock out of reset is left out
     # - since: a copy k clocks back (a later stage of a synchronizer) is written as $past(y, k), with the
     # guard reaching k clocks back
-    deep = {x: v for x, v in getattr(m, "restate", {}).items() if isinstance(v, tuple)}
-    restated = {x: f"$past({names[y]})" for x, y in getattr(m, "restate", {}).items()
+    # - since: where the checker has no out-of-reset guard and the DUT resets asynchronously, a copy or an edge
+    # detect with a same-clock RTL definition over what the checker sees (a register it models itself, under
+    # its own helper's name) is written as that definition, not through $past: exact across a reset pulse
+    alt = {}
+    if getattr(m, "oor_guard", None) is None and getattr(m, "async_regs", None) and tmpl != "past":
+        alt = {x: d for x, d in getattr(m, "rtl_alt", {}).items() if x in c["signals"] and
+               all(v in names for v in d["vars"])}
+    rmap = {x: v for x, v in getattr(m, "restate", {}).items() if x not in alt}
+    emap = {x: v for x, v in getattr(m, "restate_edge", {}).items() if x not in alt}
+    deep = {x: v for x, v in rmap.items() if isinstance(v, tuple)}
+    restated = {x: f"$past({names[y]})" for x, y in rmap.items()
                 if x in c["signals"] and tmpl != "past" and not isinstance(y, tuple) and y in names}
     restated.update({x: f"$past({names[y]}, {k})" for x, (y, k) in deep.items()
                      if x in c["signals"] and tmpl != "past" and y in names})
     fn = {"rise": "$rose", "fall": "$fell", "toggle": "$changed"}
-    restated.update({x: f"{fn[k]}({names[y]})" for x, (k, y) in getattr(m, "restate_edge", {}).items()
+    restated.update({x: f"{fn[k]}({names[y]})" for x, (k, y) in emap.items()
                      if x in c["signals"] and tmpl != "past" and y in names})
     # - since: a signal the checker cannot see but that is a function of signals it can (Miner.definitions)
     # is written as that function, on the same clock
     defined = {x: m.def_text(x, names) for x in getattr(m, "defs", {}) if x in c["signals"] and x not in restated
                and all(v in names for v in m.defs[x]["vars"])}
+    defined.update({x: m.def_text(x, names, d) for x, d in alt.items()})
     restated.update(defined)
     names2 = dict(names, **restated)
     _, body, cov = draft(m, c, tmpl, names2, params)
@@ -3132,7 +3180,7 @@ def record(m, c, tmpl, names, params, view):
     # (implied.out_of_reset_guard: true only where both edges read the reset high with no pulse between), at
     # every clock the restatement reaches back; with no such guard in the checker, the restatement is not made
     # (a definition from the RTL's always_ff next value is $past of its expression: a shift as well)
-    timed = (set(restated) - set(defined)) | {x for x in defined if m.defs[x].get("past")}
+    timed = (set(restated) - set(defined)) | {x for x in defined if (alt.get(x) or m.defs[x]).get("past")}
     shifted = [x for x in timed if x not in fut] + [m.future[x] for x in fut if x in restated]
     regs = getattr(m, "async_regs", None)
     via_async = bool(shifted) and rst is not None and regs is not None and any(
@@ -3208,8 +3256,8 @@ def record(m, c, tmpl, names, params, view):
         rec["note"] = "restated: " + ", ".join(f"{x} as {v}" for x, v in restated.items())
         if defined:
             # since: a definition read from the RTL holds on every value, not only those the traces reached
-            seen = [x for x in defined if m.defs[x].get("from") != "rtl"]
-            rtl_ = [x for x in defined if m.defs[x].get("from") == "rtl"]
+            seen = [x for x in defined if (alt.get(x) or m.defs[x]).get("from") != "rtl"]
+            rtl_ = [x for x in defined if (alt.get(x) or m.defs[x]).get("from") == "rtl"]
             if seen:
                 rec["note"] += " (" + ", ".join(seen) + " defined on the value combinations the traces reached)"
             if rtl_:
