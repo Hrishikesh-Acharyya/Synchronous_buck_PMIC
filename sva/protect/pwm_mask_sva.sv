@@ -716,6 +716,10 @@ Purpose: PAC(Property, Assertion, Cover) Group 11:
 
          One cover, the antecedent; the testbench builds no reset pulse
          between edges, so the disarmed case is not hit.
+
+         Like group 5, it assumes pwm_mask's input rule that max_on_counts
+         rises only on a clock where pwm_sync is sampled low (see pwm_mask's
+         header); a ceiling raised over a cut pulse would make it fire.
 */
 
 property p_short_pulses_pass_across_reset;
