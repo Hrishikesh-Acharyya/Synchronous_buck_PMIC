@@ -262,6 +262,12 @@ a definition over its ports (or one clock later through a port that copies
 them); and lists apart, unjudged, the candidates a checker assertion
 already says (`L1`, ...), a port wishlist, rare and unreached behaviour and
 a testbench-against-shadow differential (`tools/trace_mining/README.md`).
+Since also, the "already checked" split is decided by logic - the
+checker's assertions and helper models are proved to imply the candidate
+in every build (`tools/trace_mining/implied.py`) - candidates that most
+likely say only how the stimulus is paced are listed apart (`P1`, ...),
+the arithmetic and conditional relations have near-rules too, and each
+differential rule is tested directly on the other kind's traces.
 `tasks/mine_traces/` (rules in `tasks/mine_traces/RULES.md`) gives the agent
 the candidates and anomalies, the trace-quality report (`quality.md`: what
 the traces reached and what they cannot speak about), the module's contract

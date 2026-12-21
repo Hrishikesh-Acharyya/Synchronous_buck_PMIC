@@ -27,6 +27,7 @@ which; it shows the break.
 | `capture.py` | runs the module's passing simulations with a VCD dumped, in rounds until the traces saturate, and writes `traces.json` (the manifest the miner reads), `quality.json` and `quality.md` |
 | `quality.py` | the trace-quality measure: what each signal and state register reached, which features each round added, what the traces cannot speak about |
 | `mine.py` | the miner: the templates over every trace, the near-rules and their breaks, the pruning, the drafted properties; writes `candidates.json` and `candidates.md` |
+| `implied.py` | since: whether a candidate is already implied by the checker's assertions, decided by logic (binary decision diagrams over every value of every signal at every clock the candidate reaches); also evaluates a drafted property on sampled traces, for the differential |
 
 ## Where the traces come from
 
@@ -308,6 +309,15 @@ where no pair rule, exact or near, already gives the consequent - a change
 that should not have happened under a condition. They are listed with the
 other anomalies, after every older template.
 
+Since also: the relations through arithmetic and under a condition
+(`offset`, `sum`, `cond_const`, `cond_eq`, `cond_load`) are near-rules too -
+a difference that is one constant but for a few clocks, a register that
+loads its source but once does not; for a condition, only the one with the
+fewest misses, and only where no condition gives the relation exactly. And
+`change_follows` is a near-rule at the smallest lag (0 to `max_delay`) at
+which only a few changes of x come with no change of y that many clocks
+before (it was lag 0 only).
+
 The pruning is simple on purpose: it removes what is plainly implied by
 another listed rule, not everything a solver would.
 
@@ -351,6 +361,46 @@ k clocks back.
   implication, a contrapositive; `|=>` also compares as `$past` of its
   antecedent with `|->`. Each names the assertions. They are listed apart,
   in a collapsed section, and the rest are numbered again from `M1`.
+  Since also, by logic first (`implied.py`): the checker is read whole -
+  its assertions, and its own helper signals (`assign` and `always_comb`
+  wires such as `latch_live`, `always_ff` models such as `out_of_reset`,
+  `pwm_sync_q` or a clean-cycle count, substituted by their definitions) -
+  and a candidate is moved, `checked_how` "implied", when no assignment of
+  values to every signal at every clock it reaches satisfies the
+  assertions and breaks it. The proof is sound and never complete: every
+  signal is free over its full width (nothing is taken from the traces), a
+  helper the reader cannot model (a loop, an array, a bit-select
+  assignment) stays free, an assertion it cannot parse (a `##` sequence) is
+  left out, a helper with an asynchronous reset takes its reset value when
+  a free "pulse" variable says the reset pulsed unseen between two edges
+  (so a checker's `out_of_reset` guard is never read as `$past(rst_n)`),
+  and anything past the node budget is "not proven" and stays to be
+  judged. It must hold in every build the traces were made with - the
+  testbench build with the values read from the bound checker's scope in
+  its VCD, every other build with the checker's parameters, localparams
+  and widths evaluated again from its declarations - and use at least one
+  assertion (a rule true by its widths alone is no assertion's check).
+  The assertions named are the smallest set the proof needed. The
+  syntactic match is kept as a fallback, "same text", only where the proof
+  could not read the candidate or an assertion; where it read them all and
+  found the candidate not implied, the match is not trusted. Checked
+  against the verdicts of earlier judged runs (their checkers at the
+  judging commit): none of the candidates judged intended or coincidence
+  is implied, and 139 of the 190 judged already checked (with a drafted
+  property) are.
+- **stimulus pace** (since; `stimulus_pace`, ids `P1`, ...): candidates
+  that most likely say only how the stimulus is paced. A signal's
+  drivers are the inputs that change at least `min_changes` times, whose
+  changes leave at least half the counted clocks more than `max_delay`
+  clocks away (an input that toggles faster would match every signal by
+  chance), and within `max_delay` clocks after a change of which at least
+  95% of the signal's own changes fall. A candidate is paced when the
+  same rule holds on a driver: a pulse width or gap the driver itself
+  never undercuts (or exceeds), a recurrence the driver's own changes
+  give, an `eventually`, bounded response or not-before rule whose
+  consequent only follows a driver (the wait is the stimulus's), a
+  startup rule over clocks in which no input moved after any release.
+  Each names its driver. Listed apart, in a collapsed section, not judged.
 - **port wishlist** (`port_wishlist`): for every signal the checker has no
   port for, the candidates and anomalies it alone keeps from being a
   property as drafted (a `dut_` port for it would make them expressible),
@@ -369,6 +419,12 @@ k clocks back.
   testbench rule the shadow stimulus breaks is behaviour the testbench
   never reaches, and the other way round. A rule with a fixed number in it
   is left out when the kinds were built with different parameters.
+  Since also: each such rule is tested directly on the other kind's
+  traces (`implied.py` evaluates its drafted property clock by clock,
+  under the reset as `disable iff`): "broken at" the first clock there
+  that breaks it, "never exercised" when its antecedent never held there
+  (a case that kind never reaches), and left out when it holds there too
+  (the two minings only pruned it differently).
 
 ## Properties drafted
 
@@ -405,7 +461,12 @@ From `verif_automation/`:
 `python3 tools/trace_mining/mine.py --self-check` checks the readers that
 take SystemVerilog and VCD text apart (the checker's ports, the names a
 property uses, the sized numbers, the state registers, the pulses between
-edges) against small fixed examples.
+edges) against small fixed examples. Since: it also runs `implied.py`'s self-check -
+the prover on small fixed implications and non-implications, an
+asynchronously reset `out_of_reset` among them
+(`python3 tools/trace_mining/implied.py --self-check` runs it alone, and
+`implied.py --module m` proves every candidate of a mined module again and
+prints each answer).
 
 ```
 make contract                          the contracts (the ports and parameters capture reads)
@@ -428,7 +489,14 @@ Output goes to `verif_automation/build/trace_mining/<module>/` (git-ignored):
 `quality.json` and `quality.md`, `candidates.json` and `candidates.md`.
 `candidates.json` holds nothing of the wall clock - the capture's time stays
 in `traces.json` and `quality.json`, the day mined in `candidates.md`'s
-title - so a recapture of the same design gives it byte for byte. A
+title - so a recapture of the same design gives it byte for byte.
+Since also: `mine_cache.json` beside the traces keeps the proofs (`implied.py`) and the differential; it is used only while its key - a hash
+of `traces.json`, the thresholds, every script of this folder, the
+module's checker and `sva/bind_sva.sv` - is the same, so a rerun of the
+same mining (`make mine_again`) reads them back and gives the same
+`candidates.json` byte for byte. Mining the 14 modules with a checker
+took about 480 s cold and 300 s with the cache (about 415 s before the
+proofs were added). A
 saturated capture of `pgood_gen` (5 traces, 120,000 clocks) takes about 40
 seconds and its mining 2; `supervisor` (6 traces, 380,000 clocks) about
 2 minutes and 15 seconds. `python3 tools/trace_mining/quality.py --module m`
@@ -466,3 +534,12 @@ measures the traces already captured again.
   a point). A definition (above) is found only over at most four signals
   the checker sees, and stands for the signal only on the value
   combinations the traces reached.
+- Since also: the "likely already checked" proof is bounded: it unrolls the
+  checker's registers only as far back as the candidate reaches (and one
+  clock more), so a rule that needs an invariant of a model (a count never
+  past its target, proved by induction) is not proven; the assertions are
+  taken in two rings around the candidate's signals, and a proof past the
+  node budget is not proven - all of these keep the candidate for the
+  judge. Stimulus pace is a lead, as the differential is: a rule it marks
+  can still be a design rule the stimulus happens to pace. Near-rules over
+  three events in order, or "b never before a since reset", are not mined.

@@ -122,6 +122,15 @@
 #                   by an assertion (listed apart, ids L1...), a port
 #                   wishlist, rare and unreached behaviour, and the
 #                   differential between testbench and shadow traces.
+#                   Since also: the likely already checked are decided by
+#                   logic first (implied.py: the checker's assertions and
+#                   helper models imply the candidate in every build), the
+#                   candidates that most likely say only how the stimulus
+#                   is paced are listed apart (ids P1...), the arithmetic
+#                   and conditional relations have near-rules, every
+#                   differential rule is tested directly on the other
+#                   kind's traces, and the proofs and the differential are
+#                   cached beside the traces (mine_cache.json).
 #
 #                   A threshold literal (v < P - d), (v >= P - d) is mined for
 #                   a vector whose largest value is a parameter P in every

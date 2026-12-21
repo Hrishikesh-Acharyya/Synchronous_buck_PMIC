@@ -158,3 +158,12 @@ used.
     the rare and unreached behaviour and the testbench-against-shadow
     differential are context: they may explain a coincidence (name them in
     the reason), but get no verdict.
+    Since also: a "Likely already checked" row marked "implied" was proved
+    implied by the assertions it names (with the checker's own helper
+    signals) in every build the traces were made with; one marked "same
+    text" is the syntactic match only. Its "Stimulus pace" section (ids
+    `P1`, ...) holds candidates whose rule also holds on an input that
+    drives the signal - most likely the stimulus's pace, not the design's;
+    they are not in the answer either. A differential row now says what a
+    direct test on the other kind's traces found ("broken at", "never
+    exercised"). None of these gets a verdict.
