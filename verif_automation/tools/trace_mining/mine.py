@@ -3005,6 +3005,58 @@ def collect(m):
     return out
 
 
+def fold_families(m, raw):
+
+    """
+    Purpose: Since: the near-rules of anomalies(), ranked, with two floods
+             folded. A next-clock near-rule a |=> b whose same-clock twin
+             a -> b is listed and breaks within two clocks of each of its
+             breaks is dropped (the twin already shows those breaks). And a
+             family - near-rules of one template whose condition is the
+             level of one slowly changing input (a configuration value,
+             changing on under one clock in a hundred) and whose result
+             bounds one count (v < P - d, v >= P - d) - becomes one
+             anomaly: its first-ranked member, with every member's breaks
+             and the members' rules listed under "family".
+    """
+    def lit(x):
+        return x if isinstance(x, Literal) else None
+
+    def key(c):
+        a, b = lit(c.get("a")), lit(c.get("b"))
+        return (a.key, b.key) if a and b else None
+
+    same = {key(c): c for _, _, _, tmpl, c in raw if tmpl == "implies" and key(c)}
+    out = []
+    for r in raw:
+        c = r[4]
+        twin = same.get(key(c)) if r[3] == "next" and key(c) else None
+        if twin and all(any(tb["trace"] == b["trace"] and abs(tb["clock"] - b["clock"]) <= 2 for tb in twin["breaks"])
+                        for b in c["breaks"]):
+            m.drop("a next-clock near-rule whose same-clock twin shows the same breaks")
+            continue
+        out.append(r)
+    total = sum(t.V.bit_count() for t in m.traces) or 1
+    fams, folded = {}, []
+    for r in out:
+        c = r[4]
+        a, b = lit(c.get("a")), lit(c.get("b"))
+        if a and b and a.kind == "eq" and b.kind in ("lt", "ge") and m.is_input(a.signal) and \
+                m.changes(a.signal) * 100 < total:
+            k = (r[3], a.signal, b.signal)
+            if k in fams:
+                head = fams[k]
+                head["breaks"] = head["breaks"] + [x for x in c["breaks"] if x not in head["breaks"]]
+                head["family_members"].append(c)
+                m.drop("a near-rule folded into its family (one configuration input bounding one count)")
+                continue
+            c = dict(c, family_members=[c])
+            fams[k] = c
+            r = r[:4] + (c,)
+        folded.append(r)
+    return folded
+
+
 def anomalies(m):
 
     """
@@ -3027,6 +3079,7 @@ def anomalies(m):
             raw.append((PRIORITY.index(tmpl) if tmpl in PRIORITY else len(PRIORITY), len(c["breaks"]), -c["support"],
                         tmpl, c))
     raw.sort(key=lambda r: r[:3] + (r[3],))
+    raw = fold_families(m, raw)
     events, per_event, kept = [], {}, []
     by_trace = {t.name: t for t in m.traces}
 
@@ -3069,6 +3122,13 @@ def anomalies(m):
             m.drop("an anomaly past near_per_event on its events")
             continue
         rec = record(m, c, tmpl, names, params, view)
+        rec.pop("family_members", None)
+        if len(c.get("family_members") or []) > 1:
+            # since: a folded family (fold_families) lists every member's rule and drafted property
+            rec["family"] = []
+            for fm in c["family_members"]:
+                fr = record(m, fm, tmpl, names, params, view)
+                rec["family"].append({"rule": fr["rule"], "sva": fr.get("sva"), "breaks": len(fm["breaks"])})
         brks = []
         for b, e in zip(c["breaks"], evs):
             t = by_trace[b["trace"]]
@@ -4005,7 +4065,10 @@ def report(res, date):
                 (", only right after reset" if a["only_after_reset"] else "") + \
                 ((", only after an unsampled pulse" if a["after_pulse"] == a["episodes"] else
                   f", {a['after_pulse']} after an unsampled pulse") if a.get("after_pulse") else "")
-            lines.append(f"| {a['id']} | {a['template']} | `{a['rule']}` | {a['support']}{extra_text(a)} | {brk} | "
+            # since: a folded family names its other members' rules in the same row
+            fam = "; family of " + str(len(a["family"])) + ": " + ", ".join(f"`{x['rule']}`" for x in a["family"][1:]) \
+                if a.get("family") else ""
+            lines.append(f"| {a['id']} | {a['template']} | `{a['rule']}`{fam} | {a['support']}{extra_text(a)} | {brk} | "
                          f"{where} | {prop_text(a)} |")
         lines += ["", "### Events", "",
                   "Each window shows the module's signals (or, for a large module, those involved, the state "
