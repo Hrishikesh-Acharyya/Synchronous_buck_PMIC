@@ -144,6 +144,12 @@ Purpose: PAC(Property, Assertion, Cover) Group 2:
          capture beat the clear would hand firmware a record mixing the old
          window and the new.
 
+         Note (added later): "captured again on the next one" holds only while
+         the converter keeps running. In the full design the cause stops the
+         converter on the next clock and group 3 needs running, so the cause is
+         lost. This group checks the clear priority as designed, a known
+         limitation documented in fault_cause's header.
+
          Two covers: a read of a quiet register, and one landing on a clock
          with a live cause while running, where the priority shows.
 */
