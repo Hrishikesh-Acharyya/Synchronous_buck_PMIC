@@ -1,0 +1,109 @@
+{
+  "unit": "fault_arbiter",
+  "kind": "module",
+  "file": "rtl-systemverilog/protect/fault_arbiter.sv",
+  "description": "Rolling-window overcurrent detector. Samples the\ncurrent-protection flag at the valley, one sample per\nswitching cycle taken at the rising edge of pwm_sync,\nand asserts window_trip / window_trip_SS when the\nnumber of faulted cycles within the trailing window\nreaches the threshold for the present state. Two\nthresholds are used because elevated current during\nsoft start is expected as the output capacitor charges,\nwhereas sustained overcurrent in S_RUN is a real load\nfault.\n\nEach trip is asserted only while its own state is\nactive: window_trip only in S_RUN, window_trip_SS only\nin S_SS. The soft-start count is not cleared on the\nS_SS -> S_RUN transition - it holds through S_RUN for\ntelemetry - so without the gate a count that reached\ntrip_ss on the very edge the FSM left S_SS (or a TRIP_SS\nlowered during S_RUN) would hold window_trip_SS high\nthrough the whole run, and fault_cause would log an\novercurrent that never happened.",
+  "global_variables": "None",
+  "parameters": [
+    {
+      "name": "WINDOW_RUN",
+      "kind": "parameter",
+      "type": "int",
+      "default": "pmic_types_pkg::WINDOW_RUN",
+      "description": "WINDOW_RUN: trailing switching cycles examined while in S_RUN\nA window entered from idle (neither state active) starts\non the cleared cp_delay, so a pwm_rise within BLANK_CLKS\nclocks of the entry takes an unfaulted sample whatever\ncp_sync was. The supervisor enters S_RUN only from S_SS on\nthe same edge, so cp_delay is not cleared there and the first\nS_RUN sample reads the live comparator; only S_SS entry from\nS_OFF or S_HICCUP sees this, and loses at most one sample."
+    },
+    {
+      "name": "WINDOW_SS",
+      "kind": "parameter",
+      "type": "int",
+      "default": "pmic_types_pkg::WINDOW_SS",
+      "description": "WINDOW_SS: trailing switching cycles examined while in S_SS"
+    },
+    {
+      "name": "BLANK_CLKS",
+      "kind": "parameter",
+      "type": "int",
+      "default": "5",
+      "description": "BLANK_CLKS: clocks of lookback applied to cp_sync, so the sample\ntaken at pwm_rise reads the comparator as it was before\nhigh-side turn-on rather than during the switch-node slew.\nMust be >= 2; the shift concatenation below is malformed\nat 1."
+    }
+  ],
+  "ports": [
+    {
+      "name": "clk",
+      "direction": "input",
+      "type": "wire logic",
+      "description": ""
+    },
+    {
+      "name": "rst_n",
+      "direction": "input",
+      "type": "wire logic",
+      "description": ""
+    },
+    {
+      "name": "pwm_sync",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "synchronised raw PWM, for the cycle boundary"
+    },
+    {
+      "name": "cp_sync",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "synchronised current-protection flag (CP_trig)"
+    },
+    {
+      "name": "ss_active",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "high only while the supervisor is in S_SS"
+    },
+    {
+      "name": "run_active",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "high only while the supervisor is in S_RUN"
+    },
+    {
+      "name": "trip_run",
+      "direction": "input",
+      "type": "wire logic [pmic_types_pkg::TRIP_W-1:0]",
+      "description": "TRIP_RUN: faulted cycles within WINDOW_RUN that assert window_trip"
+    },
+    {
+      "name": "trip_ss",
+      "direction": "input",
+      "type": "wire logic [pmic_types_pkg::TRIP_W-1:0]",
+      "description": "TRIP_SS: faulted cycles within WINDOW_SS that assert window_trip_SS"
+    },
+    {
+      "name": "window_trip",
+      "direction": "output",
+      "type": "logic",
+      "description": "fault window exceeded while running"
+    },
+    {
+      "name": "window_trip_SS",
+      "direction": "output",
+      "type": "logic",
+      "description": "fault window exceeded during soft start"
+    },
+    {
+      "name": "fault_count_run_out",
+      "direction": "output",
+      "type": "logic [$clog2(WINDOW_RUN+1)-1:0]",
+      "description": "telemetry output"
+    },
+    {
+      "name": "fault_count_ss_out",
+      "direction": "output",
+      "type": "logic [$clog2(WINDOW_SS+1)-1:0]",
+      "description": "telemetry output"
+    }
+  ],
+  "gaps": [],
+  "extracted": {
+    "date": "2026-12-21",
+    "commit": "adc064c"
+  }
+}
