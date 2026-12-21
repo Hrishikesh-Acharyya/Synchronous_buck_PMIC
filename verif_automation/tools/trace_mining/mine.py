@@ -180,7 +180,8 @@ OUT = capture.OUT
 TEMPLATES = ("constant", "range", "encoding", "onehot", "onehot0", "onehot_group", "eq", "neq", "le", "past",
              "implies", "mutex", "next", "bounded_response", "not_before", "eventually", "sticky", "holds_until",
              "changes_only_when", "changes_with", "changes_need_input", "pulse_width", "min_gap", "counter_step",
-             "counter_bound", "transitions", "recurs", "implies_and", "next_and")
+             "counter_bound", "transitions", "recurs", "implies_and", "next_and", "offset", "sum", "cond_const",
+             "cond_eq", "cond_load")
 # DEFAULTS: the thresholds (each a command-line option):
 #   min_support       times the antecedent (or the literal, the relation's
 #                     strict case, the counter's +1 step) must hold, over all
@@ -244,12 +245,12 @@ def ones(mask, n):
 def positions(mask):
 
     """Purpose: The indices of the set bits of a mask, lowest first."""
-    out = []
-    while mask:
-        low = mask & -mask
-        out.append(low.bit_length() - 1)
-        mask ^= low
-    return out
+    # since: read from the binary text, one pass - clearing the lowest bit of a long mask once per set bit
+    # took time quadratic in the trace's length
+    if mask <= 0:
+        return []
+    text = bin(mask)[:1:-1]
+    return [i for i, ch in enumerate(text) if ch == "1"]
 
 
 def popcount(masks):
@@ -422,6 +423,38 @@ class Conj():
 
         """Purpose: (a && b) in the names given."""
         return f"({self.a.text(names, params)} && {self.b.text(names, params)})"
+
+
+class InSet():
+
+    """
+    Purpose: Since: a vector at one of a few values, (v inside {S1, S2}), as
+             one side of a merged three-signal rule: the members' masks
+             joined, a key and its text like a Literal's.
+    """
+
+    def __init__(self, signal, values, members, traces, width):
+
+        """Purpose: v inside {values}, members the (v == S) literals it joins."""
+        self.signal, self.values, self.kind, self.width, self.names = signal, values, "in", width, []
+        self.masks, self.lists = {}, {}
+        for t in traces:
+            self.masks[t.name] = 0
+            self.lists[t.name] = [False] * t.n
+            for mlit in members:
+                self.masks[t.name] |= mlit.masks[t.name]
+                self.lists[t.name] = [p or q for p, q in zip(self.lists[t.name], mlit.lists[t.name])]
+
+    @property
+    def key(self):
+
+        """Purpose: The signal and the set."""
+        return f"{self.signal} in {{{','.join(map(str, self.values))}}}"
+
+    def text(self, names, params):
+
+        """Purpose: (v inside {...}) in the names given."""
+        return f"({names.get(self.signal, self.signal)} inside {{{', '.join(sized(self.width, v) for v in self.values)}}})"
 
 
 def sized(width, value):
@@ -815,6 +848,7 @@ class Miner():
         self.same_clock(lits)
         self.next_clock(lits)
         self.past_relations(sigs)
+        self.relations(sigs, lits)
         self.triples(lits)
         self.bounded(lits)
         self.stability(sigs, lits)
@@ -1145,6 +1179,125 @@ class Miner():
                     continue
                 self.emit("next", {"a": a, "b": b, "signals": sorted({a.signal, b.signal})}, {}, n)
 
+    def relations(self, sigs, lits):
+
+        """
+        Purpose: Since: relations through arithmetic and under a condition,
+                 over vectors that are not inputs (x):
+                   offset      x == y + K or x == y - K, K a nonzero
+                               constant (or a parameter it follows), on
+                               every counted clock, as integers (no wrap)
+                   sum         x == y + z or x == y - z, as integers
+                   cond_const  L |-> (x == K) for a vector with more values
+                               than a state literal takes (K a number or a
+                               parameter it follows in every trace)
+                   cond_eq     L |-> (x == y) where x == y does not always
+                               hold
+                   cond_load   L |=> (x == $past(y)): the register x loads
+                               y on the clock after L, where x is no copy of
+                               y otherwise
+                 L is a literal on a third signal. Of the conditions that
+                 give one relation, the most frequent max_causes are listed,
+                 and not one that implies a listed one (it says less).
+        """
+        cfg = self.cfg
+        vec = [s for s in sigs if self.widths[s] >= 2]
+        tr = self.traces
+
+        def every(fn):
+
+            """Purpose: True when fn(trace, i) holds on every counted clock of every trace (stops at the first miss)."""
+            for t in tr:
+                for i in positions(t.V):
+                    if not fn(t, i):
+                        return False
+            return True
+
+        nvals = {s: len(set(self.counted(s))) for s in vec}
+        conds = [y for y in lits if y.kind in ("bit", "nbit", "eq", "lt", "ge") and
+                 cfg["min_support"] <= self.fires(y) and self.density(y) <= 0.9]
+        conds.sort(key=lambda y: (-self.fires(y), y.key))
+        copies = {(c["x"], c["y"]) for c in self.found["past"] if c["kind"] == "copy"}
+        n_all = sum(t.V.bit_count() for t in tr)
+        for x in vec:
+            if self.is_input(x) or self.changes(x) < cfg["min_changes"]:
+                continue
+            vx = {t.name: t.values[x] for t in tr}
+            for y in vec:
+                if y == x or nvals[y] < cfg["min_distinct"]:
+                    continue
+                # offset: the difference is one nonzero constant per trace
+                d = {}
+                for t in tr:
+                    ps = positions(t.V)
+                    if ps:
+                        d[t.name] = t.values[x][ps[0]] - t.values[y][ps[0]]
+                if d and all(d.values()) and every(lambda t, i: t.values[x][i] - t.values[y][i] == d[t.name]):
+                    k = list(d.values())[0]
+                    names = self.const_names({t.name: abs(d.get(t.name, 0)) for t in tr})
+                    if len(set(d.values())) == 1 or names:
+                        self.emit("offset", {"x": x, "y": y, "signals": [x, y], "value": k, "names": names}, {},
+                                  n_all)
+                for z in vec:
+                    if z in (x, y) or nvals[z] < cfg["min_distinct"]:
+                        continue
+                    if y < z and every(lambda t, i: t.values[x][i] == t.values[y][i] + t.values[z][i]):
+                        self.emit("sum", {"x": x, "y": y, "z": z, "op": "+", "signals": [x, y, z]}, {}, n_all)
+                    elif every(lambda t, i: t.values[x][i] == t.values[y][i] - t.values[z][i]):
+                        self.emit("sum", {"x": x, "y": y, "z": z, "op": "-", "signals": [x, y, z]}, {}, n_all)
+            # under a condition
+            wide = nvals[x] > cfg["max_state_values"]
+            for tmpl in ("cond_const", "cond_eq", "cond_load"):
+                partners = [None] if tmpl == "cond_const" else \
+                    [y for y in self.signals if y != x and self.widths[y] == self.widths[x] and
+                     len(set(self.counted(y))) > 1 and y not in self.canon]
+                if tmpl == "cond_const" and not wide:
+                    continue
+                for y in partners:
+                    if tmpl == "cond_eq" and every(lambda t, i: vx[t.name][i] == t.values[y][i]):
+                        continue
+                    if tmpl == "cond_load" and (x, y) in copies:
+                        continue
+                    kept = []
+                    for c in conds:
+                        if c.signal in (x, y) or len(kept) >= cfg["max_causes"]:
+                            continue
+                        if any(self.implies(c, k) for k, _ in kept):
+                            continue
+                        mask = {t.name: c.masks[t.name] & (t.P if tmpl == "cond_load" else t.V) for t in tr}
+                        if tmpl == "cond_load" and popcount(mask) < cfg["min_support"]:
+                            continue
+                        val, ok = {}, True
+                        for t in tr:
+                            vals = vx[t.name]
+                            for i in positions(mask[t.name]):
+                                if tmpl == "cond_const":
+                                    if val.setdefault(t.name, vals[i]) != vals[i]:
+                                        ok = False
+                                elif tmpl == "cond_eq":
+                                    ok = vals[i] == t.values[y][i]
+                                else:
+                                    ok = vals[i + 1] == t.values[y][i]
+                                if not ok:
+                                    break
+                            if not ok:
+                                break
+                        if not ok:
+                            continue
+                        rec = {"x": x, "a": c, "signals": [x, c.signal] + ([y] if y else []),
+                               "support_clocks": popcount(mask)}
+                        if tmpl == "cond_const":
+                            ks = set(val.values())
+                            names = self.const_names({t.name: val.get(t.name) for t in tr}) if len(val) == len(tr) \
+                                else []
+                            if len(ks) > 1 and not names:
+                                continue
+                            rec.update(value=min(ks), names=names)
+                        else:
+                            rec["y"] = y
+                        if self.emit(tmpl, rec, {}, popcount(mask)) == "rule":
+                            kept.append((c, y))
+
     def triples(self, lits):
 
         """
@@ -1175,7 +1328,14 @@ class Miner():
                     if y.key not in rep and (y.key == x.key or self.equivalent(x, y)):
                         rep[y.key] = x.key
         conds = [x for x in conds if rep[x.key] == x.key]
-        outs = sorted([x for x in conds if not self.is_input(x.signal)],
+        # not a registered copy of an input (it is the input a clock late - a rule over it is the stimulus's),
+        # nor a value of a wide input vector (a data or configuration word: which value a rule holds for is
+        # the stimulus's choice); an input's copy is no consequent either
+        copies = {c["x"] for c in self.found["past"] if c["kind"] == "copy" and self.is_input(c["y"])}
+        fam = set().union(*self.family.values()) if self.family else set()
+        conds = [x for x in conds if x.signal not in copies and
+                 not (x.kind == "eq" and self.is_input(x.signal) and self.widths[x.signal] > 4)]
+        outs = sorted([x for x in conds if not self.is_input(x.signal) and x.signal not in fam],
                       key=lambda x: (x.signal not in vis, self.roles.get(x.signal) != "output", x.key))
         nk = lambda x: neg(x) or "~" + x.key  # noqa: E731
         got = {"implies_and": [], "next_and": []}
@@ -1203,10 +1363,38 @@ class Miner():
                             not (c.signal not in (a.signal, b.signal) and not ab & ~c.g and c.key in self.sticky_keys):
                         got["next_and"].append((a, b, c, np_))
         for tmpl, rows in got.items():
-            # the rules the checker can see all three signals of first, then a consequent it sees, an output
+            # one rule for a family: a && (v == S) -> c for two or more values S of one vector is listed once,
+            # as a && (v inside {...}) -> c
+            fams = {}
+            for r in rows:
+                for o, v in ((r[0], r[1]), (r[1], r[0])):
+                    if v.kind == "eq" and not v.names:
+                        fams.setdefault((o.key, v.signal, r[2].key), []).append((r, o, v))
+            merged, done = [], set()
+            for key, items in sorted(fams.items()):
+                vals = sorted({v.value for _, _, v in items})
+                if len(vals) < 2 or any(id(r) in done for r, _, _ in items):
+                    continue
+                for r, _, _ in items:
+                    done.add(id(r))
+                o, v = items[0][1], items[0][2]
+                inset = InSet(v.signal, vals, [x for _, _, x in items], self.traces,
+                              None if v.signal in self.width_varies else self.widths[v.signal])
+                merged.append((o, inset, items[0][0][2], sum(r[3] for r, _, _ in items)))
+                self.drop("a three-signal rule merged into one over a set of values", len(items) - 1)
+            rows = [r for r in rows if id(r) not in done] + merged
+            # the rules the checker can see all three signals of first, then a consequent it sees, an output,
+            # taking each consequent's best in turn so one consequent does not fill the list
             rank = {x.key: k for k, x in enumerate(outs)}
             rows.sort(key=lambda r: (sum(x.signal not in vis for x in r[:3]), rank[r[2].key], -r[3], r[0].key,
                                      r[1].key))
+            turn, seen_c = {}, {}
+            for r in rows:
+                grp = (sum(x.signal not in vis for x in r[:3]), r[2].key)
+                turn[id(r)] = seen_c.get(grp, 0)
+                seen_c[grp] = turn[id(r)] + 1
+            rows.sort(key=lambda r: (sum(x.signal not in vis for x in r[:3]), turn[id(r)], rank[r[2].key], -r[3],
+                                     r[0].key, r[1].key))
             for k, (a, b, c, n) in enumerate(rows):
                 if k >= cfg["max_triples"]:
                     self.drop(f"a three-signal rule past max_triples ({tmpl})")
@@ -1960,6 +2148,25 @@ def draft(m, c, tmpl, names, params):
         return f"{s[0]} {op} {s[1]}", f"{n(s[0])} {op} {n(s[1])}", cov
     if tmpl == "implies":
         return (f"{c['a'].text({}, {})} -> {c['b'].text({}, {})}", f"{lit(c['a'])} |-> {lit(c['b'])}", lit(c["a"]))
+    if tmpl == "offset":
+        k = c["value"]
+        kt = pick_name(c["names"], params) if c["names"] else str(abs(k))
+        op = "+" if k > 0 else "-"
+        return (f"{c['x']} == {c['y']} {op} {c['names'][0] if c['names'] else abs(k)}",
+                f"{n(c['x'])} == {n(c['y'])} {op} {kt}", f"$changed({n(c['x'])})")
+    if tmpl == "sum":
+        return (f"{c['x']} == {c['y']} {c['op']} {c['z']}", f"{n(c['x'])} == {n(c['y'])} {c['op']} {n(c['z'])}",
+                f"$changed({n(c['x'])})")
+    if tmpl == "cond_const":
+        k = pick_name(c["names"], params) if c["names"] else number(m, c["x"], c["value"])
+        return (f"{c['a'].text({}, {})} -> {c['x']} == {c['names'][0] if c['names'] else c['value']}",
+                f"{lit(c['a'])} |-> ({n(c['x'])} == {k})", lit(c["a"]))
+    if tmpl == "cond_eq":
+        return (f"{c['a'].text({}, {})} -> {c['x']} == {c['y']}", f"{lit(c['a'])} |-> ({n(c['x'])} == {n(c['y'])})",
+                f"{lit(c['a'])} && ({n(c['x'])} != {n(c['y'])})")
+    if tmpl == "cond_load":
+        return (f"{c['a'].text({}, {})} |=> {c['x']} == $past({c['y']})",
+                f"{past}{lit(c['a'])} |=> ({n(c['x'])} == $past({n(c['y'])}))", lit(c["a"]))
     if tmpl == "implies_and":
         return draft(m, c, "implies", names, params)
     if tmpl == "next_and":
@@ -2104,7 +2311,8 @@ def per_trace_support(m, c, tmpl):
     out = {}
     for t in m.traces:
         if "a" in c:
-            out[t.name] = (c["a"].masks[t.name] & (t.P if tmpl in ("next", "sticky", "next_and") else t.V)).bit_count()
+            out[t.name] = (c["a"].masks[t.name] & (t.P if tmpl in ("next", "sticky", "next_and", "cond_load")
+                                                   else t.V)).bit_count()
         else:
             out[t.name] = t.V.bit_count()
     return out
