@@ -1,0 +1,84 @@
+{
+  "unit": "soft_start",
+  "kind": "module",
+  "file": "rtl-systemverilog/protect/soft_start.sv",
+  "description": "Generates the ramping on-time count ceiling used during\nsoft start. Counts switching cycles of the incoming PWM\nand widens max_on_counts by one clk count every\ncycles_per_step cycles, from MIN_ON_COUNTS up to\nmax_on_limit, then asserts SS_done. The ceiling is held\nthrough S_RUN as a digital backstop sitting above the\n70% analog duty clamp, and resets to the floor in any\nother state so that a hiccup retry always re-ramps.\nA max_on_limit lowered during S_RUN is therefore applied\nat the next ramp, not under the running loop; the held\nceiling passed reg_file's downward-only clamp when it was\nreached, so it is never above the safe maximum.\nThe ceiling widens on every cycles_per_step-th pwm_sync\nfalling edge counted from the first clock of S_SS, so the\npartial first cycle counts toward the first step.\ncycles_per_step changes only in S_OFF (reg_file), and\nS_SS is entered only from S_OFF or S_HICCUP, where the\nstep count is cleared, so it is stable through a ramp.\nSS_done is held with the ceiling through S_RUN; in reset\nand in any state other than S_SS and S_RUN it is 0 and\nthe ceiling is MIN_ON_COUNTS. A max_on_limit lowered below\nthe ceiling during S_SS clamps it and ends the ramp.",
+  "global_variables": "None",
+  "parameters": [
+    {
+      "name": "MIN_ON_COUNTS",
+      "kind": "parameter",
+      "type": "int",
+      "default": "pmic_types_pkg::MIN_ON_COUNTS",
+      "description": "MIN_ON_COUNTS: starting on-time ceiling in clk counts"
+    },
+    {
+      "name": "ON_TIME_W",
+      "kind": "parameter",
+      "type": "int",
+      "default": "pmic_types_pkg::ON_TIME_W",
+      "description": "ON_TIME_W: width of the on-time ceiling bus"
+    }
+  ],
+  "ports": [
+    {
+      "name": "clk",
+      "direction": "input",
+      "type": "wire logic",
+      "description": ""
+    },
+    {
+      "name": "rst_n",
+      "direction": "input",
+      "type": "wire logic",
+      "description": ""
+    },
+    {
+      "name": "pwm_sync",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "synchronised raw PWM from the analog modulator"
+    },
+    {
+      "name": "ss_active",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "high only while the supervisor is in S_SS"
+    },
+    {
+      "name": "run_active",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "high only while the supervisor is in S_RUN"
+    },
+    {
+      "name": "cycles_per_step",
+      "direction": "input",
+      "type": "wire logic [pmic_types_pkg::CYC_STEP_W-1:0]",
+      "description": "switching cycles held at each ceiling before widening"
+    },
+    {
+      "name": "max_on_limit",
+      "direction": "input",
+      "type": "wire logic [ON_TIME_W -1: 0]",
+      "description": "final target, from reg_file"
+    },
+    {
+      "name": "max_on_counts",
+      "direction": "output",
+      "type": "logic [ON_TIME_W-1:0]",
+      "description": "on-time ceiling count handed to pwm_mask"
+    },
+    {
+      "name": "SS_done",
+      "direction": "output",
+      "type": "logic",
+      "description": "ramp has reached MAX_ON_COUNTS"
+    }
+  ],
+  "gaps": [],
+  "extracted": {
+    "date": "2026-12-21",
+    "commit": "42d1830"
+  }
+}
