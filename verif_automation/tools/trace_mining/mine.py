@@ -757,6 +757,16 @@ class Miner():
         self.states = [r for r in Q.state_registers(rtl, pkgs, sig) if r.get("fsm")]
         # since: which signals each parameter is related to (read in one statement with it)
         self.related = related_pairs(rtl, self.view)
+        # since: a localparam of the module that only renames a parameter the checker is bound to (pgood_gen's
+        # TARGET = PGOOD_DELAY_W'(PGOOD_DELAY_CYCLES), QUAL_CYCLES in the checker) is written as that checker
+        # parameter, where every build gives the two one value
+        code = re.sub(r"/\*.*?\*/|//[^\n]*", " ", rtl, flags=re.S)
+        for mm in re.finditer(r"\blocalparam\b[^;=]*?\b([A-Za-z_]\w*)\s*=\s*(?:\w+\s*'\s*\(\s*)?([A-Za-z_]\w*)\s*\)?\s*;",
+                              code):
+            x, p_ = mm.group(1), mm.group(2)
+            if p_ in self.view["params"] and x not in self.view["params"] and all(
+                    t.params.get(x) is not None and t.params.get(x) == t.params.get(p_) for t in self.traces):
+                self.view["params"][x] = self.view["params"][p_]
         # since: the RTL's own definitions of its signals (assign, always_comb, always_ff next values), for a
         # signal the checker cannot see whose values are too many for a definition from the traces alone
         self.rtl_comb, self.rtl_ff = IM.read_blocks(IM.strip_comments(rtl), None)
