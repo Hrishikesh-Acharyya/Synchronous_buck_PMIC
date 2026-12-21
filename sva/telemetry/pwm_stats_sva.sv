@@ -131,6 +131,14 @@ Purpose: PAC(Property, Assertion, Cover) Group 2:
          saturates it holds rather than increments, which group 6 asserts.
          Without the exclusion the two properties contradict each other on
          every clock of a stalled input.
+
+         Limitation: two-edge properties guarded only by $past(rst_n). A reset
+         pulse that falls wholly between two edges clears the DUT registers
+         with neither edge sampling rst_n low, so this group would fire on
+         correct hardware there. It stays as written; group 10 in the
+         TRACE-MINED CHECKERS section at the end of this file is the same
+         claim guarded by an out_of_reset helper, and holds across such a
+         pulse.
 */
 
 property p_counter_clears_on_rise;
@@ -184,6 +192,14 @@ Purpose: PAC(Property, Assertion, Cover) Group 3:
 
          The captured value is the counter as it entered the rise edge, which
          is one below the true period - see the offset note in the header.
+
+         Limitation: two-edge properties guarded only by $past(rst_n). A reset
+         pulse that falls wholly between two edges clears the DUT registers
+         with neither edge sampling rst_n low, so this group would fire on
+         correct hardware there. It stays as written; group 11 in the
+         TRACE-MINED CHECKERS section at the end of this file is the same
+         claim guarded by an out_of_reset helper, and holds across such a
+         pulse.
 */
 
 property p_prev_period_captures_on_rise;
@@ -235,6 +251,14 @@ Purpose: PAC(Property, Assertion, Cover) Group 4:
          is what lets prev_period at the following rise describe the whole
          period rather than just the low phase, and it is why group 2's
          advance property has no fall term in its antecedent.
+
+         Limitation: two-edge properties guarded only by $past(rst_n). A reset
+         pulse that falls wholly between two edges clears the DUT registers
+         with neither edge sampling rst_n low, so this group would fire on
+         correct hardware there. It stays as written; group 12 in the
+         TRACE-MINED CHECKERS section at the end of this file is the same
+         claim guarded by an out_of_reset helper, and holds across such a
+         pulse.
 */
 
 property p_duty_count_captures_on_fall;
@@ -327,6 +351,14 @@ Purpose: PAC(Property, Assertion, Cover) Group 6:
          rise, and once at the ceiling it stays there. The first is what
          caught the original defect, where the counter rolled 63 -> 0 and the
          next captured period would have read as a very short one.
+
+         Limitation: two-edge properties guarded only by $past(rst_n). A reset
+         pulse that falls wholly between two edges clears the DUT registers
+         with neither edge sampling rst_n low, so this group would fire on
+         correct hardware there. It stays as written; group 13 in the
+         TRACE-MINED CHECKERS section at the end of this file is the same
+         claim guarded by an out_of_reset helper, and holds across such a
+         pulse.
 */
 
 property p_counter_never_wraps;
@@ -564,6 +596,315 @@ c_duty_count_measured_at_port: cover property (@(posedge clk) disable iff (!rst_
 ////////////////////////////////////////////////////////////////////////////////
 */
 
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+
+Section: TRACE-MINED CHECKERS
+         The trace-mining runs on pwm_stats (make mine) kept no property, so
+         this section was opened for the owner's decision on reset pulses
+         between two clock edges; later trace-mined groups append under it.
+         Everything above this banner is unchanged.
+
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+// Owner decision: guarded two-edge checks and reset values that hold across a
+// reset pulse between two clock edges. Groups 2, 3, 4 and 6 are guarded by
+// $past(rst_n) alone; groups 10 to 13 restate them with an out_of_reset
+// helper, and group 14 checks the reset values on the edge after a reset.
+
+// out_of_reset: low from an asynchronous reset until the first clock edge with
+//               rst_n high. Entering edge k it reads 1 only if no reset was
+//               seen since edge k-1, so it gates every claim that reaches one
+//               edge back or forward - $past(rst_n) and disable iff see only
+//               the edges, and miss a reset pulse that falls between two.
+logic out_of_reset;
+
+always_ff @(posedge clk or negedge rst_n) begin
+
+  /*
+  Purpose:
+  ---
+  The checker's own reset tracker for the groups below. Cleared
+  asynchronously, so a reset pulse between two edges still disarms the
+  two-edge claims at the second of them.
+  */
+
+  if (!rst_n) begin
+
+    out_of_reset <= 1'b0;
+
+  end
+
+  else begin
+
+    out_of_reset <= 1'b1;
+
+  end
+
+end
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 10:
+         THE COUNTER CLEARS ON A RISE AND ADVANCES OTHERWISE, ACROSS A RESET
+         PULSE. Group 2's two properties with $past(rst_n) replaced by
+         out_of_reset on the antecedent edge and the consequent gated on
+         out_of_reset as well. out_of_reset on the antecedent edge also keeps
+         $rose(pwm_sync) honest: after a reset between that edge and the one
+         before, the DUT's delayed copy of pwm_sync was cleared and the DUT
+         sees a rise $rose does not, so that edge is left out. A reset pulse
+         between either pair of edges disarms the claim instead of making it
+         fire on a correctly reset counter. The ceiling is excluded as in
+         group 2; group 13 holds it.
+
+         Two covers, as group 2: a rise and a fall with no reset since the
+         edge before. The testbench builds no reset pulse between edges, so
+         the disarmed case is not hit.
+*/
+
+property p_counter_clears_on_rise_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    (out_of_reset && $rose(pwm_sync)) |=> (out_of_reset -> (dut_period_counter == '0));
+
+endproperty
+
+a_counter_clears_on_rise_across_reset: assert property (p_counter_clears_on_rise_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_counter_clears_on_rise_across_reset: period_counter=%0d on the clock after a rise",
+      dut_period_counter));
+
+  end
+
+property p_counter_advances_otherwise_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    (out_of_reset && !$rose(pwm_sync) && (dut_period_counter != '1))
+        |=> (out_of_reset -> (dut_period_counter == $past(dut_period_counter) + 1'b1));
+
+endproperty
+
+a_counter_advances_otherwise_across_reset: assert property (p_counter_advances_otherwise_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_counter_advances_otherwise_across_reset: period_counter went %0d -> %0d with no rise",
+      $past(dut_period_counter), dut_period_counter));
+
+  end
+
+c_counter_clears_on_rise_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+                                           out_of_reset && $rose(pwm_sync));
+
+c_counter_advances_on_fall_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+                                             out_of_reset && $fell(pwm_sync));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 11:
+         PREV_PERIOD CAPTURES ON A RISE AND HOLDS OTHERWISE, ACROSS A RESET
+         PULSE. Group 3's two properties, guarded as group 10 guards group 2.
+
+         One cover, as group 3: a non-zero prev_period with no reset since the
+         edge before. The testbench builds no reset pulse between edges, so
+         the disarmed case is not hit.
+*/
+
+property p_prev_period_captures_on_rise_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    (out_of_reset && $rose(pwm_sync))
+        |=> (out_of_reset -> (prev_period == $past(dut_period_counter, 1)));
+
+endproperty
+
+a_prev_period_captures_on_rise_across_reset: assert property (p_prev_period_captures_on_rise_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_prev_period_captures_on_rise_across_reset: prev_period=%0d, counter was %0d at the rise",
+      prev_period, $past(dut_period_counter, 1)));
+
+  end
+
+property p_prev_period_stable_otherwise_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    (out_of_reset && !$rose(pwm_sync)) |=> (out_of_reset -> $stable(prev_period));
+
+endproperty
+
+a_prev_period_stable_otherwise_across_reset: assert property (p_prev_period_stable_otherwise_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_prev_period_stable_otherwise_across_reset: prev_period went %0d -> %0d with no rise",
+      $past(prev_period), prev_period));
+
+  end
+
+c_prev_period_nonzero_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+                                        out_of_reset && (prev_period != '0));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 12:
+         DUTY_COUNT CAPTURES ON A FALL AND HOLDS OTHERWISE, ACROSS A RESET
+         PULSE. Group 4's two properties, guarded as group 10 guards group 2;
+         out_of_reset on the antecedent edge keeps $fell(pwm_sync) to edges
+         whose edge before the DUT also saw.
+
+         One cover, as group 4: a non-zero duty_count with no reset since the
+         edge before. The testbench builds no reset pulse between edges, so
+         the disarmed case is not hit.
+*/
+
+property p_duty_count_captures_on_fall_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    (out_of_reset && $fell(pwm_sync))
+        |=> (out_of_reset -> (duty_count == $past(dut_period_counter, 1)));
+
+endproperty
+
+a_duty_count_captures_on_fall_across_reset: assert property (p_duty_count_captures_on_fall_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_duty_count_captures_on_fall_across_reset: duty_count=%0d, counter was %0d at the fall",
+      duty_count, $past(dut_period_counter, 1)));
+
+  end
+
+property p_duty_count_stable_otherwise_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    (out_of_reset && !$fell(pwm_sync)) |=> (out_of_reset -> $stable(duty_count));
+
+endproperty
+
+a_duty_count_stable_otherwise_across_reset: assert property (p_duty_count_stable_otherwise_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_duty_count_stable_otherwise_across_reset: duty_count went %0d -> %0d with no fall",
+      $past(duty_count), duty_count));
+
+  end
+
+c_duty_count_nonzero_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+                                       out_of_reset && (duty_count != '0));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 13:
+         THE COUNTER SATURATES RATHER THAN WRAPPING, ACROSS A RESET PULSE.
+         Group 6's two properties, guarded as group 10 guards group 2: a
+         reset between two edges takes the counter to zero, which reads as a
+         wrap to group 6 and is correct here.
+
+         One cover, as group 6: the counter at its ceiling with no reset since
+         the edge before. The testbench builds no reset pulse between edges,
+         so the disarmed case is not hit.
+*/
+
+property p_counter_never_wraps_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    (out_of_reset && !$rose(pwm_sync))
+        |=> (out_of_reset -> (dut_period_counter >= $past(dut_period_counter)));
+
+endproperty
+
+a_counter_never_wraps_across_reset: assert property (p_counter_never_wraps_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_counter_never_wraps_across_reset: period_counter went %0d -> %0d, wrapped",
+      $past(dut_period_counter), dut_period_counter));
+
+  end
+
+property p_counter_holds_at_ceiling_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    (out_of_reset && (dut_period_counter == '1) && !$rose(pwm_sync))
+        |=> (out_of_reset -> (dut_period_counter == '1));
+
+endproperty
+
+a_counter_holds_at_ceiling_across_reset: assert property (p_counter_holds_at_ceiling_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_counter_holds_at_ceiling_across_reset: period_counter left the ceiling, now %0d",
+      dut_period_counter));
+
+  end
+
+c_counter_saturated_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+                                      out_of_reset && (dut_period_counter == '1));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 14:
+         RESET VALUES ON THE FIRST EDGE AFTER A RESET, SAMPLED OR NOT. On the
+         first edge with rst_n high after any reset, all three registers the
+         checker sees hold their reset value, zero: duty_count, prev_period
+         and period_counter. Group 1 checks only edges that sample rst_n low,
+         and groups 10 to 13 are disarmed by out_of_reset on this edge, so a
+         reset pulse that falls wholly between two edges was checked by
+         nothing; a register left off the asynchronous reset carries an old
+         measurement across such a pulse and fails here. The DUT's delayed
+         copy of pwm_sync is not on the checker's ports; gap group 7 shows its
+         reset value through the rise it makes after a release. out_of_reset
+         is cleared asynchronously, so it reads 0 on exactly this edge.
+
+         One cover, rst_n high with out_of_reset low. The testbench never
+         makes a reset pulse between two edges, so it is hit by the first edge
+         after each ordinary reset release (the reset values held from a
+         sampled reset); a cover of the unsampled case itself (that edge with
+         $past(rst_n) high) would read zero, and the testbench gate takes
+         every cover being hit for a pass, so it is left out.
+*/
+
+property p_reset_values_after_pulse;
+
+  @(posedge clk)
+    rst_n && !out_of_reset |->
+      (duty_count == '0) && (prev_period == '0) && (dut_period_counter == '0);
+
+endproperty
+
+a_reset_values_after_pulse: assert property (p_reset_values_after_pulse)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_reset_values_after_pulse: first edge after reset with duty=%0d prev=%0d counter=%0d",
+      duty_count, prev_period, dut_period_counter));
+
+  end
+
+c_reset_values_after_pulse: cover property (@(posedge clk) rst_n && !out_of_reset);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
 
 endmodule
 
