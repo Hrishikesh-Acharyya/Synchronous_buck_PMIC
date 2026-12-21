@@ -1,0 +1,69 @@
+{
+ "clauses": [
+  {
+   "id": "C1",
+   "source": "description",
+   "status": "modelled",
+   "text": "Free-running millisecond counter.",
+   "how": "timestamp_ms advances by one every tick (C5) and never stops outside reset."
+  },
+  {
+   "id": "C2",
+   "source": "description",
+   "status": "not_modelled",
+   "text": "Sole purpose is to supply a timestamp to the fault log, so an entry records WHEN a cause occurred and not merely that it did.",
+   "how": "Intent: names the consumer of the output, nothing visible at this unit's ports."
+  },
+  {
+   "id": "C3",
+   "source": "description",
+   "status": "modelled",
+   "text": "The counter free-runs in every supervisor state and wraps naturally; it is cleared only by rst_n.",
+   "how": "timestamp_ms is 0 on every edge that samples rst_n low, counts on every other edge, and wraps from 2**TIMESTAMP_W - 1 to 0. The value at power-up before the first reset is never stated, so it is None until rst_n has been seen low."
+  },
+  {
+   "id": "C4",
+   "source": "description",
+   "status": "not_modelled",
+   "text": "Telemetry only. Drives no control path; removing this module leaves the converter functionally identical.",
+   "how": "A statement about the system around the unit, not visible at its ports."
+  },
+  {
+   "id": "C5",
+   "source": "param:PRESCALE_VAL",
+   "status": "modelled",
+   "text": "PRESCALE_VAL: clocks per timestamp tick.",
+   "how": "A prescaler counts the edges that sample rst_n high from zero after the reset; the counter advances on the PRESCALE_VAL-th of them and on every PRESCALE_VAL-th after, so one tick is exactly PRESCALE_VAL clocks."
+  },
+  {
+   "id": "C6",
+   "source": "param:TIMESTAMP_W",
+   "status": "modelled",
+   "text": "TIMESTAMP_W: width of the millisecond counter.",
+   "how": "The counter is TIMESTAMP_W bits and wraps at 2**TIMESTAMP_W (C3)."
+  },
+  {
+   "id": "C7",
+   "source": "param:TIMESTAMP_W",
+   "status": "modelled",
+   "text": "Also overridden down, so the natural wrap at 2**TIMESTAMP_W can be reached.",
+   "how": "The wrap of C3 at 2**TIMESTAMP_W, reached in the run with TIMESTAMP_W overridden to 6."
+  },
+  {
+   "id": "C8",
+   "source": "param:PRESCALAR_W",
+   "status": "not_modelled",
+   "text": "PRESCALAR_W: derived from PRESCALE_VAL rather than taken independently, so an override cannot leave the two disagreeing.",
+   "how": "An elaboration fact about the prescaler's width, not visible at the ports."
+  },
+  {
+   "id": "C9",
+   "source": "port:timestamp_ms",
+   "status": "modelled",
+   "text": "timestamp_ms: the free-running millisecond counter",
+   "how": "The counter of C1, C3 and C5, returned after every edge."
+  }
+ ],
+ "divergences": [],
+ "note": "Written from the contract alone. Readings taken where the contract is not exact: the prescaler starts from zero when the reset releases, so the first tick lands on the PRESCALE_VAL-th edge that samples rst_n high; the counter is 0 while rst_n is sampled low. Left undefined (None): timestamp_ms before the first reset is seen, since the power-up value is never stated."
+}

@@ -1,0 +1,38 @@
+{
+ "unit": "timestamp",
+ "seeds_asked": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "cycles_asked": 4000,
+ "seeds_run": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "cycles_run": {
+  "1": 4000,
+  "2": 4000,
+  "3": 4000,
+  "4": 4000
+ },
+ "reset_cycles": {
+  "1": 3,
+  "2": 2,
+  "3": 3,
+  "4": 3
+ },
+ "compares": 16011,
+ "dont_care": 0,
+ "errors": [],
+ "parameters": {
+  "PRESCALE_VAL": 5,
+  "TIMESTAMP_W": 6,
+  "PRESCALAR_W": 3
+ },
+ "classes": {},
+ "secs": 2.4
+}
