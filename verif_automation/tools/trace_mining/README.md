@@ -167,6 +167,7 @@ asks of every property that spans two edges.
 | `cond_load` | since: `$past(rst_n) && L |=> (x == $past(y))`: x loads y on the clock after L | the same, y may be an input |
 | `change_follows` | since: x changes only k clocks after a change of y (k 0 to `max_delay`, the smallest), "and after every one" when every change of y is followed too | a signal that is not an input and another |
 | `after_reset` | since: L holds on the first N clocks after every reset release (N at least 2, drafted up to 16) | a literal on a signal that is not an input |
+| `cond_step` | since: `$past(rst_n) && L |=> (x == $past(x) + 1'b1)`, L a literal or the conjunction of two: the condition under which x counts ("or 0" where it also clears under L at its bound, listed only when no pure count condition holds) | a vector that is not an input |
 | `past` (since also) | `x == $past(y, k)` for k 2 to 4, where no relation one clock back holds: a synchronizer's or delay line's later stage | as above |
 
 A **literal** is a 1-bit signal, its negation, or `(v == S)` for a vector
@@ -296,6 +297,16 @@ Since, also not listed, and counted the same way:
   another (each implies the other) stands in a three-signal rule only once;
 - a startup rule (`after_reset`) on a signal that is not an output, implied
   by another listed for as long.
+- a per-value step of a count, `(v == k) && b |=> (v == k + 1)`, whose
+  clocks a listed `cond_step` rule covers; a recurrence of a counting
+  vector's value (its steps say it); a three-signal rule over a signal
+  defined over the checker's ports (it is a rule over those signals).
+
+`implies_and` and `next_and` are also tested as near-rules (since): broken
+on at most `near_max_breaks` clocks with a support of `near_min_support`,
+where no pair rule, exact or near, already gives the consequent - a change
+that should not have happened under a condition. They are listed with the
+other anomalies, after every older template.
 
 The pruning is simple on purpose: it removes what is plainly implied by
 another listed rule, not everything a solver would.
