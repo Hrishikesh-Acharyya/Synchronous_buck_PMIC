@@ -237,6 +237,27 @@
    "baseline": {
     "tb_input_debounce": 11.202497243881226
    }
+  },
+  {
+   "n": 16,
+   "kind": "mutation",
+   "date": "2026-12-21",
+   "time": "22:35",
+   "commit": "e8940d4",
+   "uncommitted": false,
+   "scope": "every mutant of the module",
+   "mutants": 85,
+   "counts": {
+    "killed": 79,
+    "lint": 3,
+    "survived": 3
+   },
+   "score": "96.5%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_input_debounce": 0.4656343460083008
+   }
   }
  ],
  "mutants": {
@@ -248,6 +269,19 @@
      "detail": "assertion a_ASSERT_and_RELEASE_work",
      "killed_by": {
       "assertions": [
+       "a_ASSERT_and_RELEASE_work"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_release_terminal_count_flips +1",
+     "killed_by": {
+      "assertions": [
+       "a_release_terminal_count_flips",
        "a_ASSERT_and_RELEASE_work"
       ],
       "tests": [],
@@ -297,6 +331,23 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_steps_or_clears +5",
+     "killed_by": {
+      "assertions": [
+       "a_counter_steps_or_clears",
+       "a_abandoned_assert_count_cleared",
+       "a_agree_low_clears_counter",
+       "a_window_abandoned",
+       "a_flag_out_qualified",
+       "a_gap2_flag_out_qualified_strict"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -317,6 +368,19 @@
      "run": 6,
      "status": "covers",
      "detail": "hit 4 SVA covers, the unmutated run 6"
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_gap2_flag_out_qualified_strict +1",
+     "killed_by": {
+      "assertions": [
+       "a_gap2_flag_out_qualified_strict",
+       "a_counter_counts_disagreement"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -340,6 +404,22 @@
      "killed_by": {
       "assertions": [
        "a_flag_out_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_long_count_is_assert_window +4",
+     "killed_by": {
+      "assertions": [
+       "a_long_count_is_assert_window",
+       "a_counter_steps_or_clears",
+       "a_counter_clear_on_flip",
+       "a_flag_out_qualified",
+       "a_gap2_flag_out_qualified_strict"
       ],
       "tests": [],
       "checks": 0
@@ -371,6 +451,21 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_long_count_is_assert_window +3",
+     "killed_by": {
+      "assertions": [
+       "a_long_count_is_assert_window",
+       "a_flag_out_qualified",
+       "a_gap2_flag_out_qualified_strict",
+       "a_counter_clear_on_flip"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -398,6 +493,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_counts_disagreement +1",
+     "killed_by": {
+      "assertions": [
+       "a_counter_counts_disagreement",
+       "a_ASSERT_and_RELEASE_work"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -420,6 +528,19 @@
      "detail": "assertion a_ASSERT_and_RELEASE_work",
      "killed_by": {
       "assertions": [
+       "a_ASSERT_and_RELEASE_work"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_release_terminal_count_flips +1",
+     "killed_by": {
+      "assertions": [
+       "a_release_terminal_count_flips",
        "a_ASSERT_and_RELEASE_work"
       ],
       "tests": [],
@@ -453,6 +574,22 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_steps_or_clears +4",
+     "killed_by": {
+      "assertions": [
+       "a_counter_steps_or_clears",
+       "a_agree_high_clears_counter",
+       "a_window_abandoned",
+       "a_flag_out_qualified",
+       "a_gap2_flag_out_qualified_strict"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -475,6 +612,21 @@
      "detail": "assertion a_flag_out_qualified",
      "killed_by": {
       "assertions": [
+       "a_flag_out_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_gap2_flag_out_qualified_strict +3",
+     "killed_by": {
+      "assertions": [
+       "a_gap2_flag_out_qualified_strict",
+       "a_counter_clear_on_flip",
+       "a_long_count_is_assert_window",
        "a_flag_out_qualified"
       ],
       "tests": [],
@@ -508,6 +660,22 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_counts_disagreement +4",
+     "killed_by": {
+      "assertions": [
+       "a_counter_counts_disagreement",
+       "a_ASSERT_and_RELEASE_work",
+       "a_agree_high_clears_counter",
+       "a_window_abandoned",
+       "a_agree_low_clears_counter"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -528,6 +696,19 @@
      "run": 6,
      "status": "covers",
      "detail": "hit 5 SVA covers, the unmutated run 6"
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_gap2_flag_out_qualified_strict +1",
+     "killed_by": {
+      "assertions": [
+       "a_gap2_flag_out_qualified_strict",
+       "a_counter_counts_disagreement"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -550,6 +731,19 @@
      "detail": "assertion a_ASSERT_and_RELEASE_work",
      "killed_by": {
       "assertions": [
+       "a_ASSERT_and_RELEASE_work"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_counts_disagreement +1",
+     "killed_by": {
+      "assertions": [
+       "a_counter_counts_disagreement",
        "a_ASSERT_and_RELEASE_work"
       ],
       "tests": [],
@@ -582,6 +776,21 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_gap1_counter_clear_in_reset +3",
+     "killed_by": {
+      "assertions": [
+       "a_gap1_counter_clear_in_reset",
+       "a_long_count_is_assert_window",
+       "a_flag_out_qualified",
+       "a_gap2_flag_out_qualified_strict"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -604,6 +813,19 @@
      "detail": "assertion a_ASSERT_and_RELEASE_work",
      "killed_by": {
       "assertions": [
+       "a_ASSERT_and_RELEASE_work"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_counts_disagreement +1",
+     "killed_by": {
+      "assertions": [
+       "a_counter_counts_disagreement",
        "a_ASSERT_and_RELEASE_work"
       ],
       "tests": [],
@@ -636,6 +858,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_assert_terminal_count_flips +2",
+     "killed_by": {
+      "assertions": [
+       "a_assert_terminal_count_flips",
+       "a_ASSERT_and_RELEASE_work",
+       "a_release_terminal_count_flips"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -663,6 +899,21 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_steps_or_clears +3",
+     "killed_by": {
+      "assertions": [
+       "a_counter_steps_or_clears",
+       "a_counter_clear_on_flip",
+       "a_flag_out_qualified",
+       "a_gap2_flag_out_qualified_strict"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -681,6 +932,10 @@
    "outcomes": [
     {
      "run": 6,
+     "status": "survived"
+    },
+    {
+     "run": 16,
      "status": "survived"
     }
    ],
@@ -711,6 +966,10 @@
    "outcomes": [
     {
      "run": 6,
+     "status": "survived"
+    },
+    {
+     "run": 16,
      "status": "survived"
     }
    ],
@@ -743,6 +1002,11 @@
      "run": 6,
      "status": "lint",
      "detail": "make lint: UNDRIVEN"
+    },
+    {
+     "run": 16,
+     "status": "lint",
+     "detail": "make lint: UNDRIVEN"
     }
    ],
    "judgements": [],
@@ -768,6 +1032,24 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_long_count_is_assert_window +6",
+     "killed_by": {
+      "assertions": [
+       "a_long_count_is_assert_window",
+       "a_release_terminal_count_flips",
+       "a_ASSERT_and_RELEASE_work",
+       "a_abandoned_assert_count_cleared",
+       "a_flag_out_qualified",
+       "a_gap2_flag_out_qualified_strict",
+       "a_counter_counts_disagreement"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -783,6 +1065,11 @@
    "outcomes": [
     {
      "run": 6,
+     "status": "lint",
+     "detail": "make lint: WIDTHTRUNC"
+    },
+    {
+     "run": 16,
      "status": "lint",
      "detail": "make lint: WIDTHTRUNC"
     }
@@ -809,6 +1096,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_flag_out_qualified +2",
+     "killed_by": {
+      "assertions": [
+       "a_flag_out_qualified",
+       "a_gap2_flag_out_qualified_strict",
+       "a_counter_counts_disagreement"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -824,6 +1125,11 @@
    "outcomes": [
     {
      "run": 6,
+     "status": "lint",
+     "detail": "make lint: WIDTHTRUNC"
+    },
+    {
+     "run": 16,
      "status": "lint",
      "detail": "make lint: WIDTHTRUNC"
     }
@@ -846,6 +1152,21 @@
      "killed_by": {
       "assertions": [
        "a_ASSERT_and_RELEASE_work"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_long_count_is_assert_window +3",
+     "killed_by": {
+      "assertions": [
+       "a_long_count_is_assert_window",
+       "a_release_terminal_count_flips",
+       "a_ASSERT_and_RELEASE_work",
+       "a_abandoned_assert_count_cleared"
       ],
       "tests": [],
       "checks": 0
@@ -874,6 +1195,23 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_long_count_is_assert_window +5",
+     "killed_by": {
+      "assertions": [
+       "a_long_count_is_assert_window",
+       "a_release_terminal_count_flips",
+       "a_counter_below_cnt_max",
+       "a_assert_terminal_count_flips",
+       "a_ASSERT_and_RELEASE_work",
+       "a_abandoned_assert_count_cleared"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -894,6 +1232,23 @@
      "killed_by": {
       "assertions": [
        "a_ASSERT_and_RELEASE_work"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_long_count_is_assert_window +5",
+     "killed_by": {
+      "assertions": [
+       "a_long_count_is_assert_window",
+       "a_release_terminal_count_flips",
+       "a_counter_below_cnt_max",
+       "a_assert_terminal_count_flips",
+       "a_ASSERT_and_RELEASE_work",
+       "a_abandoned_assert_count_cleared"
       ],
       "tests": [],
       "checks": 0
@@ -923,6 +1278,24 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_long_count_is_assert_window +6",
+     "killed_by": {
+      "assertions": [
+       "a_long_count_is_assert_window",
+       "a_release_terminal_count_flips",
+       "a_ASSERT_and_RELEASE_work",
+       "a_abandoned_assert_count_cleared",
+       "a_flag_out_qualified",
+       "a_gap2_flag_out_qualified_strict",
+       "a_counter_counts_disagreement"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -942,6 +1315,23 @@
      "detail": "assertion a_ASSERT_and_RELEASE_work +1",
      "killed_by": {
       "assertions": [
+       "a_ASSERT_and_RELEASE_work",
+       "a_flag_out_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_long_count_is_assert_window +5",
+     "killed_by": {
+      "assertions": [
+       "a_long_count_is_assert_window",
+       "a_release_terminal_count_flips",
+       "a_gap2_flag_out_qualified_strict",
+       "a_counter_counts_disagreement",
        "a_ASSERT_and_RELEASE_work",
        "a_flag_out_qualified"
       ],
@@ -973,6 +1363,24 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_gap2_flag_out_qualified_strict +6",
+     "killed_by": {
+      "assertions": [
+       "a_gap2_flag_out_qualified_strict",
+       "a_agree_low_clears_counter",
+       "a_agree_high_clears_counter",
+       "a_counter_counts_disagreement",
+       "a_window_abandoned",
+       "a_counter_clear_on_flip",
+       "a_flag_out_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -992,6 +1400,20 @@
     },
     {
      "run": 15,
+     "status": "killed",
+     "detail": "assertion a_gap1_counter_clear_in_reset +2",
+     "killed_by": {
+      "assertions": [
+       "a_gap1_counter_clear_in_reset",
+       "a_flag_out_qualified",
+       "a_gap2_flag_out_qualified_strict"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
      "status": "killed",
      "detail": "assertion a_gap1_counter_clear_in_reset +2",
      "killed_by": {
@@ -1041,6 +1463,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_counts_disagreement +1",
+     "killed_by": {
+      "assertions": [
+       "a_counter_counts_disagreement",
+       "a_ASSERT_and_RELEASE_work"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1065,6 +1500,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_gap1_counter_clear_in_reset +2",
+     "killed_by": {
+      "assertions": [
+       "a_gap1_counter_clear_in_reset",
+       "a_counter_counts_disagreement",
+       "a_ASSERT_and_RELEASE_work"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1084,6 +1533,19 @@
     },
     {
      "run": 15,
+     "status": "killed",
+     "detail": "assertion a_gap1_counter_clear_in_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_gap1_counter_clear_in_reset",
+       "a_gap2_flag_out_qualified_strict"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
      "status": "killed",
      "detail": "assertion a_gap1_counter_clear_in_reset +1",
      "killed_by": {
@@ -1138,6 +1600,21 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_gap1_counter_clear_in_reset +3",
+     "killed_by": {
+      "assertions": [
+       "a_gap1_counter_clear_in_reset",
+       "a_long_count_is_assert_window",
+       "a_flag_out_qualified",
+       "a_gap2_flag_out_qualified_strict"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1176,6 +1653,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_counts_disagreement +1",
+     "killed_by": {
+      "assertions": [
+       "a_counter_counts_disagreement",
+       "a_ASSERT_and_RELEASE_work"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1201,6 +1691,23 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_agree_low_clears_counter +5",
+     "killed_by": {
+      "assertions": [
+       "a_agree_low_clears_counter",
+       "a_flag_out_qualified",
+       "a_gap2_flag_out_qualified_strict",
+       "a_agree_high_clears_counter",
+       "a_window_abandoned",
+       "a_long_count_is_assert_window"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1220,6 +1727,19 @@
      "detail": "assertion a_ASSERT_and_RELEASE_work",
      "killed_by": {
       "assertions": [
+       "a_ASSERT_and_RELEASE_work"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_counts_disagreement +1",
+     "killed_by": {
+      "assertions": [
+       "a_counter_counts_disagreement",
        "a_ASSERT_and_RELEASE_work"
       ],
       "tests": [],
@@ -1251,6 +1771,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_agree_low_clears_counter +7",
+     "killed_by": {
+      "assertions": [
+       "a_agree_low_clears_counter",
+       "a_counter_counts_disagreement",
+       "a_agree_high_clears_counter",
+       "a_window_abandoned",
+       "a_long_count_is_assert_window",
+       "a_ASSERT_and_RELEASE_work",
+       "a_flag_out_qualified",
+       "a_gap2_flag_out_qualified_strict"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1270,6 +1809,19 @@
      "detail": "assertion a_ASSERT_and_RELEASE_work",
      "killed_by": {
       "assertions": [
+       "a_ASSERT_and_RELEASE_work"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_counts_disagreement +1",
+     "killed_by": {
+      "assertions": [
+       "a_counter_counts_disagreement",
        "a_ASSERT_and_RELEASE_work"
       ],
       "tests": [],
@@ -1299,6 +1851,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_counts_disagreement +1",
+     "killed_by": {
+      "assertions": [
+       "a_counter_counts_disagreement",
+       "a_ASSERT_and_RELEASE_work"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1323,6 +1888,22 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_clear_on_flip +4",
+     "killed_by": {
+      "assertions": [
+       "a_counter_clear_on_flip",
+       "a_counter_below_cnt_max",
+       "a_long_count_is_assert_window",
+       "a_flag_out_qualified",
+       "a_gap2_flag_out_qualified_strict"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1342,6 +1923,19 @@
      "detail": "assertion a_ASSERT_and_RELEASE_work",
      "killed_by": {
       "assertions": [
+       "a_ASSERT_and_RELEASE_work"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_counts_disagreement +1",
+     "killed_by": {
+      "assertions": [
+       "a_counter_counts_disagreement",
        "a_ASSERT_and_RELEASE_work"
       ],
       "tests": [],
@@ -1371,6 +1965,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_counts_disagreement +1",
+     "killed_by": {
+      "assertions": [
+       "a_counter_counts_disagreement",
+       "a_ASSERT_and_RELEASE_work"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1391,6 +1998,23 @@
      "killed_by": {
       "assertions": [
        "a_flag_out_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_clear_on_flip +5",
+     "killed_by": {
+      "assertions": [
+       "a_counter_clear_on_flip",
+       "a_counter_below_cnt_max",
+       "a_long_count_is_assert_window",
+       "a_flag_out_qualified",
+       "a_gap2_flag_out_qualified_strict",
+       "a_abandoned_assert_count_cleared"
       ],
       "tests": [],
       "checks": 0
@@ -1419,6 +2043,22 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_clear_on_flip +4",
+     "killed_by": {
+      "assertions": [
+       "a_counter_clear_on_flip",
+       "a_counter_below_cnt_max",
+       "a_long_count_is_assert_window",
+       "a_flag_out_qualified",
+       "a_gap2_flag_out_qualified_strict"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1443,6 +2083,22 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_clear_on_flip +4",
+     "killed_by": {
+      "assertions": [
+       "a_counter_clear_on_flip",
+       "a_counter_below_cnt_max",
+       "a_long_count_is_assert_window",
+       "a_flag_out_qualified",
+       "a_gap2_flag_out_qualified_strict"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1462,6 +2118,19 @@
      "detail": "assertion a_ASSERT_and_RELEASE_work",
      "killed_by": {
       "assertions": [
+       "a_ASSERT_and_RELEASE_work"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_counts_disagreement +1",
+     "killed_by": {
+      "assertions": [
+       "a_counter_counts_disagreement",
        "a_ASSERT_and_RELEASE_work"
       ],
       "tests": [],
@@ -1492,6 +2161,24 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_below_cnt_max +6",
+     "killed_by": {
+      "assertions": [
+       "a_counter_below_cnt_max",
+       "a_long_count_is_assert_window",
+       "a_counter_steps_or_clears",
+       "a_gap2_flag_out_qualified_strict",
+       "a_counter_counts_disagreement",
+       "a_flag_out_qualified",
+       "a_ASSERT_and_RELEASE_work"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1511,6 +2198,19 @@
      "detail": "assertion a_ASSERT_and_RELEASE_work",
      "killed_by": {
       "assertions": [
+       "a_ASSERT_and_RELEASE_work"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_counts_disagreement +1",
+     "killed_by": {
+      "assertions": [
+       "a_counter_counts_disagreement",
        "a_ASSERT_and_RELEASE_work"
       ],
       "tests": [],
@@ -1540,6 +2240,23 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_steps_or_clears +5",
+     "killed_by": {
+      "assertions": [
+       "a_counter_steps_or_clears",
+       "a_gap2_flag_out_qualified_strict",
+       "a_counter_counts_disagreement",
+       "a_flag_out_qualified",
+       "a_counter_below_cnt_max",
+       "a_long_count_is_assert_window"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1559,6 +2276,19 @@
      "detail": "assertion a_ASSERT_and_RELEASE_work",
      "killed_by": {
       "assertions": [
+       "a_ASSERT_and_RELEASE_work"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_counts_disagreement +1",
+     "killed_by": {
+      "assertions": [
+       "a_counter_counts_disagreement",
        "a_ASSERT_and_RELEASE_work"
       ],
       "tests": [],
@@ -1588,6 +2318,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_counts_disagreement +1",
+     "killed_by": {
+      "assertions": [
+       "a_counter_counts_disagreement",
+       "a_ASSERT_and_RELEASE_work"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1607,6 +2350,24 @@
      "detail": "assertion a_flag_out_qualified +1",
      "killed_by": {
       "assertions": [
+       "a_flag_out_qualified",
+       "a_ASSERT_and_RELEASE_work"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_below_cnt_max +6",
+     "killed_by": {
+      "assertions": [
+       "a_counter_below_cnt_max",
+       "a_long_count_is_assert_window",
+       "a_counter_steps_or_clears",
+       "a_gap2_flag_out_qualified_strict",
+       "a_counter_counts_disagreement",
        "a_flag_out_qualified",
        "a_ASSERT_and_RELEASE_work"
       ],
@@ -1638,6 +2399,24 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_below_cnt_max +6",
+     "killed_by": {
+      "assertions": [
+       "a_counter_below_cnt_max",
+       "a_long_count_is_assert_window",
+       "a_counter_steps_or_clears",
+       "a_gap2_flag_out_qualified_strict",
+       "a_counter_counts_disagreement",
+       "a_flag_out_qualified",
+       "a_ASSERT_and_RELEASE_work"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1661,6 +2440,20 @@
      "detail": "assertion a_gap2_flag_out_qualified_strict",
      "killed_by": {
       "assertions": [
+       "a_gap2_flag_out_qualified_strict"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_steps_or_clears +2",
+     "killed_by": {
+      "assertions": [
+       "a_counter_steps_or_clears",
+       "a_counter_clear_on_flip",
        "a_gap2_flag_out_qualified_strict"
       ],
       "tests": [],
@@ -1704,6 +2497,23 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_steps_or_clears +5",
+     "killed_by": {
+      "assertions": [
+       "a_counter_steps_or_clears",
+       "a_counter_clear_on_flip",
+       "a_long_count_is_assert_window",
+       "a_flag_out_qualified",
+       "a_gap2_flag_out_qualified_strict",
+       "a_abandoned_assert_count_cleared"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1724,6 +2534,22 @@
      "killed_by": {
       "assertions": [
        "a_window_abandoned"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_steps_or_clears +4",
+     "killed_by": {
+      "assertions": [
+       "a_counter_steps_or_clears",
+       "a_agree_low_clears_counter",
+       "a_agree_high_clears_counter",
+       "a_window_abandoned",
+       "a_gap2_flag_out_qualified_strict"
       ],
       "tests": [],
       "checks": 0
@@ -1753,6 +2579,24 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_steps_or_clears +6",
+     "killed_by": {
+      "assertions": [
+       "a_counter_steps_or_clears",
+       "a_abandoned_assert_count_cleared",
+       "a_agree_low_clears_counter",
+       "a_window_abandoned",
+       "a_flag_out_qualified",
+       "a_gap2_flag_out_qualified_strict",
+       "a_agree_high_clears_counter"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1777,6 +2621,21 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_gap2_flag_out_qualified_strict +3",
+     "killed_by": {
+      "assertions": [
+       "a_gap2_flag_out_qualified_strict",
+       "a_counter_clear_on_flip",
+       "a_long_count_is_assert_window",
+       "a_flag_out_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1792,6 +2651,18 @@
    "outcomes": [
     {
      "run": 6,
+     "status": "killed",
+     "detail": "assertion a_flag_out_takes_RESET",
+     "killed_by": {
+      "assertions": [
+       "a_flag_out_takes_RESET"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
      "status": "killed",
      "detail": "assertion a_flag_out_takes_RESET",
      "killed_by": {
@@ -1825,6 +2696,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_release_terminal_count_flips +2",
+     "killed_by": {
+      "assertions": [
+       "a_release_terminal_count_flips",
+       "a_assert_terminal_count_flips",
+       "a_ASSERT_and_RELEASE_work"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1851,6 +2736,23 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_flag_out_takes_RESET +5",
+     "killed_by": {
+      "assertions": [
+       "a_flag_out_takes_RESET",
+       "a_flag_out_qualified",
+       "a_gap2_flag_out_qualified_strict",
+       "a_assert_terminal_count_flips",
+       "a_ASSERT_and_RELEASE_work",
+       "a_release_terminal_count_flips"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1866,6 +2768,18 @@
    "outcomes": [
     {
      "run": 6,
+     "status": "killed",
+     "detail": "assertion a_flag_out_takes_RESET",
+     "killed_by": {
+      "assertions": [
+       "a_flag_out_takes_RESET"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
      "status": "killed",
      "detail": "assertion a_flag_out_takes_RESET",
      "killed_by": {
@@ -1899,6 +2813,18 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_flag_out_takes_RESET",
+     "killed_by": {
+      "assertions": [
+       "a_flag_out_takes_RESET"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1914,6 +2840,18 @@
    "outcomes": [
     {
      "run": 6,
+     "status": "killed",
+     "detail": "assertion a_flag_out_takes_RESET",
+     "killed_by": {
+      "assertions": [
+       "a_flag_out_takes_RESET"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
      "status": "killed",
      "detail": "assertion a_flag_out_takes_RESET",
      "killed_by": {
@@ -1947,6 +2885,18 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_flag_out_takes_RESET",
+     "killed_by": {
+      "assertions": [
+       "a_flag_out_takes_RESET"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1966,6 +2916,20 @@
      "detail": "assertion a_ASSERT_and_RELEASE_work",
      "killed_by": {
       "assertions": [
+       "a_ASSERT_and_RELEASE_work"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_release_terminal_count_flips +2",
+     "killed_by": {
+      "assertions": [
+       "a_release_terminal_count_flips",
+       "a_assert_terminal_count_flips",
        "a_ASSERT_and_RELEASE_work"
       ],
       "tests": [],
@@ -1995,6 +2959,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_flag_out_qualified +2",
+     "killed_by": {
+      "assertions": [
+       "a_flag_out_qualified",
+       "a_gap2_flag_out_qualified_strict",
+       "a_counter_clear_on_flip"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -2015,6 +2993,20 @@
      "killed_by": {
       "assertions": [
        "a_flag_out_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_clear_on_flip +2",
+     "killed_by": {
+      "assertions": [
+       "a_counter_clear_on_flip",
+       "a_flag_out_qualified",
+       "a_gap2_flag_out_qualified_strict"
       ],
       "tests": [],
       "checks": 0
@@ -2043,6 +3035,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_release_terminal_count_flips +2",
+     "killed_by": {
+      "assertions": [
+       "a_release_terminal_count_flips",
+       "a_assert_terminal_count_flips",
+       "a_ASSERT_and_RELEASE_work"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -2058,6 +3064,10 @@
    "outcomes": [
     {
      "run": 6,
+     "status": "survived"
+    },
+    {
+     "run": 16,
      "status": "survived"
     }
    ],
@@ -2097,6 +3107,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_flag_out_qualified +2",
+     "killed_by": {
+      "assertions": [
+       "a_flag_out_qualified",
+       "a_gap2_flag_out_qualified_strict",
+       "a_counter_clear_on_flip"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -2116,6 +3140,20 @@
      "detail": "assertion a_ASSERT_and_RELEASE_work",
      "killed_by": {
       "assertions": [
+       "a_ASSERT_and_RELEASE_work"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_release_terminal_count_flips +2",
+     "killed_by": {
+      "assertions": [
+       "a_release_terminal_count_flips",
+       "a_assert_terminal_count_flips",
        "a_ASSERT_and_RELEASE_work"
       ],
       "tests": [],
@@ -2145,6 +3183,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_flag_out_qualified +2",
+     "killed_by": {
+      "assertions": [
+       "a_flag_out_qualified",
+       "a_gap2_flag_out_qualified_strict",
+       "a_counter_clear_on_flip"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -2164,6 +3216,20 @@
      "detail": "assertion a_ASSERT_and_RELEASE_work",
      "killed_by": {
       "assertions": [
+       "a_ASSERT_and_RELEASE_work"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_release_terminal_count_flips +2",
+     "killed_by": {
+      "assertions": [
+       "a_release_terminal_count_flips",
+       "a_assert_terminal_count_flips",
        "a_ASSERT_and_RELEASE_work"
       ],
       "tests": [],
@@ -2193,6 +3259,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_flag_out_qualified +2",
+     "killed_by": {
+      "assertions": [
+       "a_flag_out_qualified",
+       "a_gap2_flag_out_qualified_strict",
+       "a_counter_clear_on_flip"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -2212,6 +3292,20 @@
      "detail": "assertion a_ASSERT_and_RELEASE_work",
      "killed_by": {
       "assertions": [
+       "a_ASSERT_and_RELEASE_work"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_release_terminal_count_flips +2",
+     "killed_by": {
+      "assertions": [
+       "a_release_terminal_count_flips",
+       "a_assert_terminal_count_flips",
        "a_ASSERT_and_RELEASE_work"
       ],
       "tests": [],
@@ -2241,6 +3335,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_flag_out_qualified +2",
+     "killed_by": {
+      "assertions": [
+       "a_flag_out_qualified",
+       "a_gap2_flag_out_qualified_strict",
+       "a_counter_clear_on_flip"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -2260,6 +3368,20 @@
      "detail": "assertion a_ASSERT_and_RELEASE_work",
      "killed_by": {
       "assertions": [
+       "a_ASSERT_and_RELEASE_work"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_release_terminal_count_flips +2",
+     "killed_by": {
+      "assertions": [
+       "a_release_terminal_count_flips",
+       "a_assert_terminal_count_flips",
        "a_ASSERT_and_RELEASE_work"
       ],
       "tests": [],
@@ -2289,6 +3411,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_release_terminal_count_flips +2",
+     "killed_by": {
+      "assertions": [
+       "a_release_terminal_count_flips",
+       "a_assert_terminal_count_flips",
+       "a_ASSERT_and_RELEASE_work"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -2308,6 +3444,20 @@
      "detail": "assertion a_ASSERT_and_RELEASE_work",
      "killed_by": {
       "assertions": [
+       "a_ASSERT_and_RELEASE_work"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_release_terminal_count_flips +2",
+     "killed_by": {
+      "assertions": [
+       "a_release_terminal_count_flips",
+       "a_assert_terminal_count_flips",
        "a_ASSERT_and_RELEASE_work"
       ],
       "tests": [],
@@ -2337,6 +3487,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_release_terminal_count_flips +2",
+     "killed_by": {
+      "assertions": [
+       "a_release_terminal_count_flips",
+       "a_assert_terminal_count_flips",
+       "a_ASSERT_and_RELEASE_work"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -2356,6 +3520,19 @@
      "detail": "assertion a_ASSERT_and_RELEASE_work",
      "killed_by": {
       "assertions": [
+       "a_ASSERT_and_RELEASE_work"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_assert_terminal_count_flips +1",
+     "killed_by": {
+      "assertions": [
+       "a_assert_terminal_count_flips",
        "a_ASSERT_and_RELEASE_work"
       ],
       "tests": [],
@@ -2385,6 +3562,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_release_terminal_count_flips +1",
+     "killed_by": {
+      "assertions": [
+       "a_release_terminal_count_flips",
+       "a_ASSERT_and_RELEASE_work"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -2404,6 +3594,20 @@
      "detail": "assertion a_ASSERT_and_RELEASE_work",
      "killed_by": {
       "assertions": [
+       "a_ASSERT_and_RELEASE_work"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_release_terminal_count_flips +2",
+     "killed_by": {
+      "assertions": [
+       "a_release_terminal_count_flips",
+       "a_assert_terminal_count_flips",
        "a_ASSERT_and_RELEASE_work"
       ],
       "tests": [],
