@@ -1285,6 +1285,37 @@ class Miner():
         conds.sort(key=lambda y: (-self.fires(y), y.key))
         copies = {(c["x"], c["y"]) for c in self.found["past"] if c["kind"] == "copy"}
         n_all = sum(t.V.bit_count() for t in tr)
+        # since also: every relation is tested as a near-rule too - its misses are kept, up to 16 times
+        # near_max_breaks (past that the scan stops), and emit() keeps it as an anomaly when they are few
+        lim = 16 * cfg["near_max_breaks"]
+
+        def misses(fn, masks=None):
+
+            """
+            Purpose: Since also: the clocks where fn(trace, i) fails, as
+                     {trace: mask} over the masks given (every counted clock
+                     by default), or None past lim misses.
+            """
+            out, n = {}, 0
+            for t in tr:
+                mk = 0
+                for i in positions(masks[t.name] if masks else t.V):
+                    if not fn(t, i):
+                        n += 1
+                        if n > lim:
+                            return None
+                        mk |= 1 << i
+                out[t.name] = mk
+            return out
+
+        def mode(vals):
+
+            """Purpose: Since also: the most frequent of a list of values (the least of a tie), or None."""
+            cnt = {}
+            for v in vals:
+                cnt[v] = cnt.get(v, 0) + 1
+            return min(cnt, key=lambda v: (-cnt[v], v)) if cnt else None
+
         for x in vec:
             if self.is_input(x) or self.changes(x) < cfg["min_changes"]:
                 continue
@@ -1292,25 +1323,31 @@ class Miner():
             for y in vec:
                 if y == x or nvals[y] < cfg["min_distinct"]:
                     continue
-                # offset: the difference is one nonzero constant per trace
+                # offset: the difference is one nonzero constant per trace (since also: the most frequent one,
+                # and a few clocks of another difference make it a near-rule)
                 d = {}
                 for t in tr:
                     ps = positions(t.V)
                     if ps:
-                        d[t.name] = t.values[x][ps[0]] - t.values[y][ps[0]]
-                if d and all(d.values()) and every(lambda t, i: t.values[x][i] - t.values[y][i] == d[t.name]):
+                        d[t.name] = mode(t.values[x][i] - t.values[y][i] for i in ps[:64])
+                brk = misses(lambda t, i: t.values[x][i] - t.values[y][i] == d[t.name]) if d and all(d.values()) \
+                    else None
+                if brk is not None:
                     k = list(d.values())[0]
                     names = self.const_names({t.name: abs(d.get(t.name, 0)) for t in tr})
                     if len(set(d.values())) == 1 or names:
-                        self.emit("offset", {"x": x, "y": y, "signals": [x, y], "value": k, "names": names}, {},
+                        self.emit("offset", {"x": x, "y": y, "signals": [x, y], "value": k, "names": names}, brk,
                                   n_all)
                 for z in vec:
                     if z in (x, y) or nvals[z] < cfg["min_distinct"]:
                         continue
-                    if y < z and every(lambda t, i: t.values[x][i] == t.values[y][i] + t.values[z][i]):
-                        self.emit("sum", {"x": x, "y": y, "z": z, "op": "+", "signals": [x, y, z]}, {}, n_all)
-                    elif every(lambda t, i: t.values[x][i] == t.values[y][i] - t.values[z][i]):
-                        self.emit("sum", {"x": x, "y": y, "z": z, "op": "-", "signals": [x, y, z]}, {}, n_all)
+                    brk = misses(lambda t, i: t.values[x][i] == t.values[y][i] + t.values[z][i]) if y < z else None
+                    if brk is not None:
+                        self.emit("sum", {"x": x, "y": y, "z": z, "op": "+", "signals": [x, y, z]}, brk, n_all)
+                        continue
+                    brk = misses(lambda t, i: t.values[x][i] == t.values[y][i] - t.values[z][i])
+                    if brk is not None:
+                        self.emit("sum", {"x": x, "y": y, "z": z, "op": "-", "signals": [x, y, z]}, brk, n_all)
             # under a condition
             wide = nvals[x] > cfg["max_state_values"]
             for tmpl in ("cond_const", "cond_eq", "cond_load"):
@@ -1327,7 +1364,7 @@ class Miner():
                         continue  # x == y and y == x are one rule: listed from the first name
                     if tmpl == "cond_load" and (x, y) in copies:
                         continue
-                    kept = []
+                    kept, best = [], None
                     for c in conds:
                         if c.signal in (x, y) or len(kept) >= cfg["max_causes"]:
                             continue
@@ -1336,22 +1373,18 @@ class Miner():
                         mask = {t.name: c.masks[t.name] & (t.P if tmpl == "cond_load" else t.V) for t in tr}
                         if tmpl == "cond_load" and popcount(mask) < cfg["min_support"]:
                             continue
-                        val, ok = {}, True
-                        for t in tr:
-                            vals = vx[t.name]
-                            for i in positions(mask[t.name]):
-                                if tmpl == "cond_const":
-                                    if val.setdefault(t.name, vals[i]) != vals[i]:
-                                        ok = False
-                                elif tmpl == "cond_eq":
-                                    ok = vals[i] == t.values[y][i]
-                                else:
-                                    ok = vals[i + 1] == t.values[y][i]
-                                if not ok:
-                                    break
-                            if not ok:
-                                break
-                        if not ok:
+                        val = {}
+                        if tmpl == "cond_const":
+                            for t in tr:
+                                v = mode(vx[t.name][i] for i in positions(mask[t.name])[:64])
+                                if v is not None:
+                                    val[t.name] = v
+                            brk = misses(lambda t, i: vx[t.name][i] == val[t.name], mask)
+                        elif tmpl == "cond_eq":
+                            brk = misses(lambda t, i: vx[t.name][i] == t.values[y][i], mask)
+                        else:
+                            brk = misses(lambda t, i: vx[t.name][i + 1] == t.values[y][i], mask)
+                        if brk is None:
                             continue
                         rec = {"x": x, "a": c, "signals": [x, c.signal] + ([y] if y else []),
                                "support_clocks": popcount(mask)}
@@ -1364,8 +1397,16 @@ class Miner():
                             rec.update(value=min(ks), names=names)
                         else:
                             rec["y"] = y
+                        if popcount(brk):
+                            # since also: a near-rule - only the condition with the fewest misses, and only when
+                            # no condition gives the relation exactly
+                            if best is None or popcount(brk) < popcount(best[1]):
+                                best = (rec, brk, popcount(mask))
+                            continue
                         if self.emit(tmpl, rec, {}, popcount(mask)) == "rule":
                             kept.append((c, y))
+                    if best and not kept:
+                        self.emit(tmpl, best[0], best[1], best[2], at=1 if tmpl == "cond_load" else 0)
 
     def change_links(self, sigs):
 
@@ -1401,8 +1442,10 @@ class Miner():
                         both = (gch[y] << k) & ok & ~gx
                         found.append((k, self.changes(y), y, not both))
                         break
-                    if miss.bit_count() <= cfg["near_max_breaks"] and k == 0:
-                        near.append((y, miss))
+                    if miss.bit_count() <= cfg["near_max_breaks"] and not any(n[0] == y for n in near):
+                        # since also: the smallest lag k at which only a few changes of x have no change of y
+                        # k clocks before (it was k 0 only)
+                        near.append((y, miss, k))
             found.sort(key=lambda r: (r[0], r[1], r[2]))
             for k, _, y, iff in found[:cfg["max_causes"]]:
                 self.emit("change_follows", {"x": x, "y": y, "delay": k, "iff": iff, "signals": [x, y]}, {},
@@ -1410,9 +1453,9 @@ class Miner():
             if len(found) > cfg["max_causes"]:
                 self.drop("a cause past max_causes", len(found) - cfg["max_causes"])
             if not found:
-                near.sort(key=lambda r: (r[1].bit_count(), self.changes(r[0]), r[0]))
-                for y, miss in near[:1]:
-                    self.emit("change_follows", {"x": x, "y": y, "delay": 0, "iff": False, "signals": [x, y]},
+                near.sort(key=lambda r: (r[1].bit_count(), r[2], self.changes(r[0]), r[0]))
+                for y, miss, k in near[:1]:
+                    self.emit("change_follows", {"x": x, "y": y, "delay": k, "iff": False, "signals": [x, y]},
                               self.split(miss), self.changes(x), at=1)
 
     def after_reset_rules(self, lits):
