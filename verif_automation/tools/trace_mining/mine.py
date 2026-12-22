@@ -4212,7 +4212,17 @@ def cache_of(module, cfg, view):
              empty one).
     """
     h = hashlib.sha256()
-    h.update((OUT / module / "traces.json").read_bytes())
+    # since: traces.json without what a recapture always changes and the mining never reads - each trace's
+    # and the capture's wall-clock time (secs) and the commit it was made at (the scripts, the checker and
+    # the binds are hashed themselves below) - so a recapture of the same design keeps the proofs, which
+    # over a large checker (reg_file's) take hours to make again
+    man = json.loads((OUT / module / "traces.json").read_text())
+    man.pop("commit", None)
+    for r in man.get("traces", []):
+        r.pop("secs", None)
+    if isinstance(man.get("saturation"), dict):
+        man["saturation"].pop("secs", None)
+    h.update(json.dumps(man, sort_keys=True).encode())
     h.update(json.dumps(cfg, sort_keys=True).encode())
     for f in sorted(HERE.glob("*.py")):
         h.update(f.name.encode() + f.read_bytes())

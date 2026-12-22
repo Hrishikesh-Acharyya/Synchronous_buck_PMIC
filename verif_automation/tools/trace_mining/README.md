@@ -670,7 +670,11 @@ module's checker and `sva/bind_sva.sv` - is the same, so a rerun of the
 same mining (`make mine_again`) reads them back and gives the same
 `candidates.json` byte for byte. Mining the 14 modules with a checker
 took about 480 s cold and 300 s with the cache (about 415 s before the
-proofs were added). A
+proofs were added).
+Since: the key leaves out of `traces.json` what every recapture changes and
+the mining never reads - the capture's wall-clock times and its commit - so
+a recapture of the same design reuses the proofs too.
+A
 saturated capture of `pgood_gen` (5 traces, 120,000 clocks) takes about 40
 seconds and its mining 2; `supervisor` (6 traces, 380,000 clocks) about
 2 minutes and 15 seconds. `python3 tools/trace_mining/quality.py --module m`
