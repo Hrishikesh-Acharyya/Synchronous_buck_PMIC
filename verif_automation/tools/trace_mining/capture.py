@@ -145,6 +145,49 @@ class ShadowModel():
         """Purpose: Every output undefined."""
         return {{name: None for name in OUTPUTS}}
 '''
+# COCOTB: since: the modules a cocotb suite tests, with the sim target that runs the suite - the
+#         modules whose testbench is not a SystemVerilog module testbench
+COCOTB = {"reg_file": "tb_host_if", "spi_slave": "tb_host_if"}
+# COCOTB_SUITES: since: each cocotb sim target's suite, and the default slice of it a capture runs:
+#   top        the result name (the build folder TBBUILD/sv/<top>/)
+#   dir        the suite's folder: its Makefile, test module (test) and toplevel SystemVerilog file
+#   toplevel   the toplevel module, the root of every scope in its VCD
+#   events     the make variable of sim/mk/cocotb.mk that sets random_walk's events in the suite run
+#   tests      the directed tests the first trace runs (cocotb's TESTCASE), in the suite's own order -
+#              the whole suite is far longer than the miner's traces (host_if: 102 tests, about 18
+#              million clocks), so a capture runs a slice: every directed test of at most about
+#              1.1 ms of simulated time in a full run (38 tests, about 0.86 million clocks).
+#              random_walk is added with first_events events (0: left out), and every later round
+#              reruns random_walk alone with a new seed and rerun_events events.
+#              All of it is set by capture.py's --cocotb-* options and recorded in quality.md.
+#   vars       make variables for the suite (none: it runs as make -C sim runs it, with every
+#              checker bound)
+COCOTB_SUITES = {
+    "tb_host_if": {
+        "top": "host_if_tb", "dir": "tb/telemetry/host_if", "test": "test_host_if.py",
+        "toplevel": "host_if_wrapper", "events": "HOSTIF_EVENTS", "first_events": 30, "rerun_events": 60,
+        "vars": {},
+        "tests": ["idle_bus_after_reset", "read_identity_register", "crc8_model_check", "write_scratch_read_back",
+                  "bad_crc_write_rejected", "thresholds_reset_defaults", "clamp_model_check", "scratch_through_model",
+                  "telemetry_through_model", "timestamp_coherent_across_carry", "fault_record_clear_pulse",
+                  "bus_error_counter_saturates", "miso_first_bit_and_wdata", "crc_remainder_top_bit",
+                  "wdata_holds_between_strobes", "reset_restarts_idle_timeout", "reset_with_sck_high",
+                  "time_first_byte_live_counter", "bus_err_high_byte", "fault_clear_first_byte",
+                  "time_2_first_byte_live_counter", "fault_clear_alone_at_each_speed",
+                  "time_before_first_snapshot_after_reset", "reset_with_disable_key_armed",
+                  "key_registers_read_in_short_key_frames", "watchdog_expires_on_write_clock",
+                  "watchdog_expires_with_enable_pending", "watchdog_expires_with_disable_pending",
+                  "watchdog_expires_on_abort_clock", "watchdog_expires_on_enable_commit_clock",
+                  "watchdog_expires_with_scratch_pending", "watchdog_expires_on_disable_commit_clock",
+                  "arm_timer_under_veto_and_other_writes", "switch_press_beside_armed_keys",
+                  "switch_press_beside_pending_control", "switch_press_on_disable_commit_clock",
+                  "write_key_register_refuses_disable_key", "ftime0_first_bit_on_miso"]},
+}
+# COCOTB_SLICE: since: the slice options a capture was given (capture.py's --cocotb-* options; None
+#               keeps each suite's default above)
+COCOTB_SLICE = {"tests": None, "events": None, "rerun_events": None, "checkers": None}
+# TEST_DEF: since: a cocotb test's name in its test module (`@cocotb.test(...)` then `async def name`)
+TEST_DEF = re.compile(r"@cocotb\.test\([^)]*\)\s*\n(?:@[^\n]*\n)*async def (\w+)")
 
 
 def contract_of(module):
@@ -173,6 +216,9 @@ def instance_names(module):
     """
     _, top = R.target_of(module)
     files = sorted((REPO / "tb").rglob(f"{top}.sv"))
+    # since: a module a cocotb suite tests is named by the suite's toplevel SystemVerilog file
+    if module in COCOTB:
+        files = [REPO / COCOTB_SUITES[COCOTB[module]]["dir"] / f"{COCOTB_SUITES[COCOTB[module]]['toplevel']}.sv"]
     if not files:
         return []
     text = re.sub(r"/\*.*?\*/|//[^\n]*", " ", files[0].read_text(errors="replace"), flags=re.S)
@@ -274,6 +320,9 @@ def tb_random(module):
     """Purpose: True when the module's SystemVerilog testbench draws random numbers, so a new seed gives a new trace."""
     _, top = R.target_of(module)
     files = sorted((REPO / "tb").rglob(f"{top}.sv"))
+    # since: a cocotb suite's later rounds rerun its random_walk with a new seed, when they run any events
+    if module in COCOTB:
+        return cocotb_slice(module)["rerun_events"] > 0
     return bool(files) and bool(TB_RANDOM.search(re.sub(r"/\*.*?\*/|//[^\n]*", " ",
                                                          files[0].read_text(errors="replace"), flags=re.S)))
 
@@ -288,6 +337,9 @@ def tb_trace(module, out, seed, label="testbench"):
              does not overwrite it.
     """
     target, top = R.target_of(module)
+    # since: a module a cocotb suite tests is captured from the suite (cocotb_trace())
+    if module in COCOTB:
+        return cocotb_trace(module, out, seed, label, rerun=label != "testbench")
     if target != f"tb_{module}":
         return None, f"its testbench is {target}, not a SystemVerilog module testbench: not captured"
     build = out / "tb"
@@ -310,6 +362,124 @@ def tb_trace(module, out, seed, label="testbench"):
     return {"name": label, "kind": "testbench", "target": target, "vcd": str(vcd.relative_to(REPO)),
             "verdict": verdict, "seed": seed, "secs": round(time.time() - start, 1),
             "command": f"make -C sim {target} WAVES=1 (RANDOM_SEED={seed})"}, ""
+
+
+def cocotb_slice(module):
+
+    """
+    Purpose: Since: the slice of the module's cocotb suite a capture runs -
+             {"target", "tests", "events", "rerun_events", "checkers",
+             "missing"}: the suite's defaults (COCOTB_SUITES) with the
+             command line's --cocotb-* options over them. "tests" are the
+             directed tests the first trace runs, each checked against the
+             suite's test module (a name it does not define is left out and
+             listed in "missing"); "all" runs every test the module defines
+             but random_walk.
+    """
+    target = COCOTB[module]
+    suite = COCOTB_SUITES[target]
+    defined = TEST_DEF.findall((REPO / suite["dir"] / suite["test"]).read_text(errors="replace"))
+    asked = COCOTB_SLICE["tests"]
+    if asked in (None, "default"):
+        asked = suite["tests"]
+    elif asked == "all":
+        asked = [t for t in defined if t != "random_walk"]
+    elif isinstance(asked, str):
+        asked = [t.strip() for t in asked.split(",") if t.strip()]
+    tests = [t for t in asked if t in defined and t != "random_walk"]
+    pick = lambda k, d: d if COCOTB_SLICE[k] is None else COCOTB_SLICE[k]  # noqa: E731
+    checkers = pick("checkers", suite["vars"].get("CHECKERS", "all"))
+    return {"target": target, "tests": tests, "events": int(pick("events", suite["first_events"])),
+            "rerun_events": int(pick("rerun_events", suite["rerun_events"])), "checkers": checkers,
+            "missing": [t for t in asked if t not in defined]}
+
+
+def trace_scopes(module):
+
+    """
+    Purpose: Since: the scopes a cocotb capture traces - each instance of
+             the module under the suite's toplevel, with everything below it
+             (its bound checker), and the packages. Everything else in the
+             build (the testbench's own wrapper, the board model, the other
+             blocks) is left out of the VCD, which keeps it a fraction of
+             the size. Returns (scope pattern, levels or None) pairs, as
+             Verilator's tracing_on -scope and -levels take them.
+    """
+    suite = COCOTB_SUITES[COCOTB[module]]
+    return [(f"{suite['toplevel']}.{i}*", None) for i in instance_names(module)] + [("*_pkg", None)]
+
+
+def cocotb_trace(module, out, seed, label="testbench", rerun=False):
+
+    """
+    Purpose: Since: run the slice of the module's cocotb suite (cocotb_slice())
+             through its sim target with a VCD dumped, into out/tb, and return
+             the trace's record (None, with the reason, when the run did not
+             pass). The suite runs exactly as make -C sim <target> runs it -
+             run_cocotb.sh, the same sources, flags and bound checkers, the
+             same verdict from result.tsv - with three things added from the
+             environment only, as cocotb's own make variables: VERILATOR_TRACE=1
+             (cocotb's Verilator flow adds --trace and dumps dump.vcd),
+             COMPILE_ARGS naming a Verilator configuration file that traces
+             only the module's instances (trace_scopes()), and TESTCASE, the
+             tests of the slice (rerun: random_walk alone). RANDOM_SEED is the
+             seed. Nothing in the suite, its testbench or the RTL is edited.
+             The VCD is moved to out/tb/<label>.vcd.
+    """
+    sl = cocotb_slice(module)
+    tests = [] if rerun else list(sl["tests"])
+    events = sl["rerun_events"] if rerun else sl["events"]
+    return run_suite(sl["target"], tests, events, trace_scopes(module), sl["checkers"], seed, out / "tb", label)
+
+
+def run_suite(target, tests, events, scopes, checkers, seed, build, label):
+
+    """
+    Purpose: Since: one run of a cocotb suite's sim target with a VCD of the
+             given scopes ((pattern, levels) pairs), the given directed tests
+             and random_walk with events events (0: left out), the checker
+             set (CHECKERS) and seed; the VCD kept as build/<label>.vcd.
+             Returns (record, "") or (None, the reason), as cocotb_trace().
+    """
+    suite = COCOTB_SUITES[target]
+    top = suite["top"]
+    tests = list(tests) + (["random_walk"] if events > 0 else [])
+    if not tests:
+        return None, "the cocotb slice names no test to run"
+    build.mkdir(parents=True, exist_ok=True)
+    vlt = build / "trace_scope.vlt"
+    vlt.write_text("`verilator_config\n// Written by tools/trace_mining/capture.py: trace only the module's own "
+                   "scopes\ntracing_off -scope \"*\"\n"
+                   + "".join(f"tracing_on -scope \"{s}\"" + (f" -levels {n}" if n else "") + "\n"
+                             for s, n in scopes))
+    start = time.time()
+    make_vars = [f"{suite['events']}={events}"]
+    env_vars = {**{k: str(v) for k, v in suite["vars"].items()}, "CHECKERS": checkers}
+    cmd = ["make", "-s", "-C", str(REPO / "sim"), target, f"SV_DIR={REPO / 'rtl-systemverilog'}",
+           f"TBBUILD={build}", "QUIET=1", "NOFAIL=1", "COLOR=0", *make_vars]
+    subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                   env={**os.environ, "MAKEFLAGS": "", "RANDOM_SEED": str(seed), "VERILATOR_TRACE": "1",
+                        "COMPILE_ARGS": str(vlt), "TESTCASE": ",".join(tests), **env_vars})
+    d = build / "sv" / top
+    res = (d / "result.tsv").read_text().split("\t") if (d / "result.tsv").exists() else []
+    verdict = res[2] if len(res) > 2 else "none"
+    xml = (d / "results.xml").read_text() if (d / "results.xml").exists() else ""
+    ran = len(re.findall(r"<testcase\b", xml))
+    if verdict not in ("PASS", "INCONCLUSIVE"):
+        return None, f"the cocotb suite ({target}, {len(tests)} test(s)) gave verdict {verdict}: not mined"
+    if ran != len(tests):
+        return None, f"the cocotb suite ran {ran} of the {len(tests)} test(s) asked for: not mined"
+    vcd = d / "dump.vcd"
+    if not vcd.exists():
+        return None, "the cocotb suite ran but wrote no dump.vcd"
+    kept = build / f"{label}.vcd"
+    vcd.replace(kept)
+    named = ",".join(tests) if len(tests) <= 4 else f"{len(tests)} tests"
+    return {"name": label, "kind": "testbench", "target": target, "suite": "cocotb",
+            "vcd": str(kept.relative_to(REPO)), "verdict": verdict, "seed": seed, "tests": tests,
+            "random_events": events, "checkers": checkers, "secs": round(time.time() - start, 1),
+            "command": (f"make -C sim {target} {' '.join(make_vars)} (cocotb, RANDOM_SEED={seed}, VERILATOR_TRACE=1, "
+                        f"CHECKERS={checkers}, TESTCASE={named})")}, ""
 
 
 def shadow_trace(module, out, contract_file, contract, seeds, cycles, first=None, label="shadow"):
@@ -454,6 +624,10 @@ def capture(module, shadow=True, seed=1, seeds=None, cycles=None, sat=None):
             stopped = "no shadow stimulus and a directed testbench: one trace, nothing more to run"
             break
         total = sum(r["clocks"] for r in rounds)
+        # since: a cocotb suite's first trace is bounded by its own slice (COCOTB_SUITES), and is not counted
+        # against the cap, so that the shadow stimulus and the reruns still get their rounds
+        if module in COCOTB:
+            total -= sum(r["clocks"] for r in rounds if r["round"] == 0)
         if total >= sat["max_clocks"]:
             stopped = f"the clock cap: {total} clocks captured, max_clocks {sat['max_clocks']}"
             break
@@ -503,6 +677,9 @@ def capture(module, shadow=True, seed=1, seeds=None, cycles=None, sat=None):
                f"per seed x{sat['grow']} the last, at most {sat['max_seed_cycles']}.")
     saturation = {"settings": sat, "rounds": rounds, "stopped": stopped, "secs": secs, "summary": summary}
     manifest["saturation"] = {"stopped": stopped, "rounds": len(rounds), "secs": secs}
+    # since: the slice of a cocotb suite the testbench traces ran, for quality.md and the manifest
+    if module in COCOTB:
+        saturation["cocotb"] = manifest["cocotb"] = cocotb_slice(module)
     (out / "traces.json").write_text(json.dumps(manifest, indent=1) + "\n")
     res = q.result(saturation)
     (out / "quality.json").write_text(json.dumps(res, indent=1) + "\n")
@@ -524,7 +701,15 @@ def main():
     for k, v in SATURATION.items():
         ap.add_argument("--" + k.replace("_", "-"), type=type(v), default=v)
     ap.add_argument("--no-saturate", action="store_true", help="one round only: the capture without the loop")
+    # since: the slice of a cocotb suite (reg_file, spi_slave) - see COCOTB_SUITES
+    ap.add_argument("--cocotb-tests", help="the directed tests of the first cocotb trace: a comma-separated list, "
+                                           "'default' (the suite's slice) or 'all'")
+    ap.add_argument("--cocotb-events", type=int, help="random_walk events in the first cocotb trace (0: none)")
+    ap.add_argument("--cocotb-rerun-events", type=int, help="random_walk events in each later round's cocotb "
+                                                            "trace (0: no reruns)")
     a = ap.parse_args()
+    COCOTB_SLICE.update(tests=a.cocotb_tests, events=a.cocotb_events, rerun_events=a.cocotb_rerun_events,
+                        checkers=None)
     sat = {k: getattr(a, k) for k in SATURATION}
     if a.no_saturate:
         sat["rounds"] = 1

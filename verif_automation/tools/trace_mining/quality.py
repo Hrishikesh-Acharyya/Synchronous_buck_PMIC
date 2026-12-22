@@ -581,6 +581,24 @@ def report_md(q):
         for r in sat["rounds"]:
             lines.append(f"| {r['round']} | {r['trace']} | {r.get('seeds_text', '-')} | {r.get('cycles') or '-'} | "
                          f"{r['new']} | {r['total']} | {'; '.join(r['examples']) or '-'} |")
+    # since: a module tested by a cocotb suite is captured from a slice of it: which, and what was left out
+    cs = (sat or {}).get("cocotb")
+    if cs:
+        lines += ["", "## The cocotb suite's slice", "",
+                  f"The testbench traces come from the cocotb suite (`make -C sim {cs['target']}`), not the whole "
+                  "of it: the whole suite runs millions of clocks more than a trace can be mined over. The first "
+                  f"testbench trace ran {len(cs['tests'])} directed test(s)"
+                  + (f" and random_walk with {cs['events']} events" if cs["events"] else ", no random_walk")
+                  + "; each later round's testbench trace "
+                  + (f"reran random_walk alone, {cs['rerun_events']} events, with a new seed"
+                     if cs["rerun_events"] else "did not run (no reruns)")
+                  + f". Checker set: {cs['checkers']}. Set by capture.py's --cocotb-tests, --cocotb-events, "
+                  "--cocotb-rerun-events and --cocotb-checkers (CAPTURE_OPTS= from make). What the other "
+                  "tests reach is not in these traces: a rule they would break can be listed here.", "",
+                  "Directed tests run: " + (", ".join(f"`{t}`" for t in cs["tests"]) or "none") + "."]
+        if cs.get("missing"):
+            lines.append("Asked for but not defined by the suite (left out): "
+                         + ", ".join(f"`{t}`" for t in cs["missing"]) + ".")
     varied = [s for s, r in q["signals"].items() if len(r.get("widths") or []) > 1]
     lines += ["", "## Signals", ""]
     if varied:
