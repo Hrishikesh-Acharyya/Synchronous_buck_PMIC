@@ -45,6 +45,8 @@ A trace is mined only from a run that passed: the testbench with verdict
 PASS (or INCONCLUSIVE: every assertion held, a cover was not hit), the
 harness with every seed run. A module with a cocotb testbench (`reg_file`,
 `spi_slave`, `pmic_top`) has only its harness trace, where it has a profile.
+Since: those three have testbench traces from their cocotb suites too (the
+next section, "The cocotb suites and the real system").
 
 The traces may be built with different parameter values - the harness's
 profile often cuts a count shorter than the testbench does. The miner keeps
@@ -55,6 +57,71 @@ reads each trace's own widths, `quality.md`'s Width column and
 `candidates.md`'s signal list give every build's width, and a drafted
 property writes a constant of such a signal unsized (`24`, not `3'd24`) -
 never a sized literal too narrow for its value.
+
+## The cocotb suites and the real system (since)
+
+Since: the modules a cocotb suite tests are captured from that suite too.
+`reg_file` and `spi_slave` from the host-interface suite
+(`tb/telemetry/host_if`, `make -C sim tb_host_if`), `pmic_top` from the
+whole-supervisor suite (`tb/top/pmic_top`, `make -C sim tb_top_cocotb`:
+pmic_top's own target, `tb_top`, is the plain-Verilog integration testbench,
+which binds no checker). The suite runs through its sim target exactly as
+`make -C sim` runs it - `run_cocotb.sh`, the same sources, flags and bound
+checkers, the verdict from `result.tsv` (PASS or INCONCLUSIVE, and every test
+asked for ran) - with three things added from the environment, all of them
+cocotb's own make variables: `VERILATOR_TRACE=1` (cocotb's Verilator flow
+adds `--trace` and writes `dump.vcd`), `COMPILE_ARGS` naming a Verilator
+configuration file (`tb/trace_scope.vlt` in the build) that traces only the
+module's own scopes, and `TESTCASE`, the tests to run. `RANDOM_SEED` is the
+seed. No testbench, suite Makefile, checker or RTL file is edited.
+
+- **Scope.** The VCD holds the module's instance under the suite's toplevel
+  (`host_if_wrapper.u_reg_file`, `host_if_wrapper.u_spi_slave`,
+  `pmic_top_harness.u_dut`), its bound checker (`u_sva`, which the prover
+  reads its parameters from) and the packages; nothing else of the build.
+  For `pmic_top` the instance and its checker are traced one level each
+  (`tracing_on -levels 1`): its own ports, wires and registers - every signal
+  `pmic_top_sva` can see - and not the blocks below it, which would make the
+  VCD about four times larger.
+- **A slice of the suite.** The whole suites are far longer than a trace can
+  be mined over: host_if's 102 tests run about 18 million clocks, pmic_top's
+  about 100 million (a board event costs milliseconds of simulated time). The
+  first testbench trace runs a slice - `capture.py`'s `COCOTB_SUITES` holds
+  the defaults, the `--cocotb-*` options (from make, `CAPTURE_OPTS=`) change
+  them, and `quality.md`'s section "The cocotb suite's slice" records which:
+
+  | Option | host_if default | pmic_top default | Meaning |
+  |---|---|---|---|
+  | `--cocotb-tests` | the 38 directed tests of at most about 1.1 ms of simulated time in a full run (about 0.86 million clocks) | `reset_is_safe`, `power_up_to_run_and_pgood`, `pwm_passed_and_capped`, `overcurrent_hiccup_and_retry`, `spi_pause_shorter_than_timeout` (about 5.2 million clocks) | the first trace's directed tests: a comma-separated list, `default`, or `all` (every test but random_walk) |
+  | `--cocotb-events` | 30 | 0 | random_walk's events in the first trace (0: no random_walk) |
+  | `--cocotb-rerun-events` | 60 | 0 | each later round's trace: random_walk alone with a new seed and this many events (0: no reruns) |
+  | `--cocotb-checkers` | all | all | pmic_top's `CHECKERS`: `all`, as the sim flow builds it, or `top`, `pmic_top_sva` alone (about ten times faster) |
+
+  A name the suite's test module does not define is left out and listed.
+  The first trace is not counted against `max_clocks` (its size is the
+  slice's), so the shadow rounds and the reruns still run; they are counted
+  as before. What the tests left out reach is not in the traces, so a rule
+  they would break can be listed: the gate (below) runs the whole suite.
+- **The traces are testbench traces.** They are of the `testbench` kind, as
+  a SystemVerilog testbench's are (the differential compares them with the
+  shadow traces), and the first is the build the prover reads the bound
+  checker's parameter values from. `reg_file` and `spi_slave` keep their
+  shadow traces beside them; `pmic_top` has no shadow profile, so its
+  traces are the suite's alone.
+- **pmic_top's reset.** Its reset pin `rst_n_pin` is asynchronous; its
+  checker, like every block, reads the synchronised `rst_n`
+  (`reset_sync`'s output), so the miner counts a clock by `rst_n`, and a
+  drafted property's `$past(rst_n)` guard is the checker's own.
+- **The module in the real system (`--in-system`).** Opt-in, for any block
+  pmic_top instances (`make mine MODULE=supervisor CAPTURE_OPTS=--in-system`):
+  after the rounds, one run of pmic_top's suite slice, every checker bound,
+  traces each of pmic_top's instances of the module (the first
+  `--in-system-max`, default 4, in pmic_top's order; `--in-system-tests`
+  changes the tests) with everything below it. Each instance is a trace of
+  its own - the first named `system`, each other `system_<instance>` - of the
+  testbench kind, with its own parameter values, so what the rest of the
+  supervisor does to the block feeds the block's own mining. Without the
+  option nothing changes for any module.
 
 ## How long the traces are: saturation
 
@@ -581,6 +648,14 @@ or directly:
 python3 tools/trace_mining/capture.py --module pgood_gen [--no-shadow] [--seed N] [--seeds N] [--cycles N]
 python3 tools/trace_mining/mine.py --module pgood_gen [--min-support N ...]
 python3 tools/trace_mining/vcd.py <file.vcd> [--scope a.b]
+```
+
+Since: for a module a cocotb suite tests, the slice is set the same way:
+
+```
+make mine MODULE=reg_file CAPTURE_OPTS="--cocotb-tests all --cocotb-rerun-events 0"
+make mine MODULE=pmic_top CAPTURE_OPTS="--cocotb-checkers top"
+make mine MODULE=supervisor CAPTURE_OPTS=--in-system
 ```
 
 Output goes to `verif_automation/build/trace_mining/<module>/` (git-ignored):

@@ -179,3 +179,22 @@ used.
     on every trace: it holds on every value, not only those reached. A trace
     named `testbench_<instance>` is the testbench's second instance of the
     module, with its own parameters.
+
+## Traces from a cocotb suite (since)
+
+16. **A module tested by a cocotb suite** (`reg_file`, `spi_slave`,
+    `pmic_top`) has testbench traces from a slice of that suite - the tests
+    `quality.md`'s section "The cocotb suite's slice" lists, not the whole
+    suite - beside its shadow traces where it has a profile (`pmic_top` has
+    none). The rest of the suite can break a rule these traces never did:
+    judge every candidate against the module's promise, as always, and know
+    that the gate runs the whole suite (rule 10), so a coincidence of the
+    slice is refused there when another test reaches the case. `ref/tb/` is
+    the suite's folder: its toplevel SystemVerilog file shows how the module
+    is wired in it. For `pmic_top` the traces are its own scope - its ports,
+    its wires between the blocks and its own registers, everything
+    `pmic_top_sva` sees - and the gate runs the whole-supervisor suite
+    (`tb/top/pmic_top`) with `pmic_top_sva` bound; the reset the traces count
+    by is the synchronised `rst_n`, as in the checker. A trace named
+    `system` or `system_<instance>` is the module's instance inside pmic_top's
+    suite: the real supervisor drives it.

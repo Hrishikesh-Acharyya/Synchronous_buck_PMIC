@@ -357,6 +357,25 @@ anomaly. A module with a cocotb testbench (`reg_file`, `spi_slave`,
 `pmic_top`) has only its shadow-harness trace, and one with no shadow
 profile only its testbench trace; where the profile's stimulus is weak,
 `quality.md` names what it never did.
+Since: those three are captured from their cocotb suites too - `reg_file`
+and `spi_slave` from the host-interface suite (`tb_host_if`), beside their
+shadow traces, and `pmic_top` from the whole-supervisor suite
+(`tb_top_cocotb`), at its top level: its own ports and wires, every signal
+`pmic_top_sva` sees. Each capture runs a slice of its suite (the whole of
+one is millions of clocks longer than a trace can be mined over), recorded in
+`quality.md`; `CAPTURE_OPTS="--cocotb-tests ..."` and the other `--cocotb-*`
+options change it, and `CAPTURE_OPTS=--in-system` adds, for any block
+pmic_top instances, a trace of each instance in the real system
+(`../tools/trace_mining/README.md`). The gate runs each module's whole
+suite with its checker bound: `tb_host_if` for `reg_file` and `spi_slave`
+(the build binds both checkers), and for `pmic_top`, whose own target
+`tb_top` binds none, `tb_top_cocotb`, whose build binds `pmic_top_sva` - the
+step picks it itself, as `CLOSE_TARGET=tb_top_cocotb` does for the other
+steps (`pmic_top_sva`'s covers decide that suite's verdict). A gate run on
+pmic_top runs the suite at least twice (before and after), about half an
+hour each with every checker; `CHECKERS=top` in the environment builds it
+with `pmic_top_sva` alone, about ten times faster, and the properties are
+checked the same, since they are in that checker.
 
 `make mine_traces_recheck` runs the gate again on the kept answer, with no
 AI. The step refuses a contract not extracted at HEAD, and candidates mined
