@@ -134,6 +134,7 @@ import expand_checkers as E  # noqa: E402
 R, T, REC = C.R, C.T, C.REC
 sys.path.insert(0, str(C.REPO / "verif_automation" / "tools" / "trace_mining"))
 import mine as MINE  # noqa: E402
+import capture as CAPTURE  # noqa: E402
 
 # REPO: the repository root
 REPO = C.REPO
@@ -165,6 +166,33 @@ SV_WORDS = {"not", "and", "or", "until", "s_until", "until_with", "throughout", 
 NAME = re.compile(r"^[a-z][a-z0-9_]{2,60}$")
 # SPANS: what makes a property span two edges (lint P4)
 SPANS = re.compile(r"\$(?:past|stable|changed|rose|fell)\b|\|=>|##")
+
+
+def gate_target(module):
+
+    """
+    Purpose: Since: the testbench the gate runs for a module whose own sim
+             target binds no checker (pmic_top's tb_top, the plain-Verilog
+             integration testbench): the cocotb suite its traces were mined
+             from (capture.py's COCOTB, tb_top_cocotb for pmic_top), when the
+             mutation tool knows that suite as a testbench of the module
+             (run_mutation's EXTRA_TARGETS) and the suite's build binds the
+             module's checker (sva/bind_sva.sv, which the suite compiles) -
+             the same override CLOSE_TARGET=tb_top_cocotb gives. A target set
+             already (CLOSE_TARGET) is left as it is. Returns the target the
+             gate will run.
+    """
+    target = R.target_of(module)[0]
+    suite = CAPTURE.COCOTB.get(module)
+    if target not in C.NO_SVA_TARGETS or suite not in R.EXTRA_TARGETS:
+        return target
+    bind = re.sub(r"/\*.*?\*/|//[^\n]*", " ", (REPO / "sva" / "bind_sva.sv").read_text(errors="replace"), flags=re.S)
+    if not re.search(rf"\bbind\s+{re.escape(module)}\s+{re.escape(module)}_sva\b", bind):
+        return target
+    R.OVERRIDE[module] = (suite, R.EXTRA_TARGETS[suite])
+    print(f"{module}: its sim target {target} binds no checker; the gate runs its cocotb suite ({suite}), whose "
+          f"build binds {module}_sva - the suite its traces were mined from", flush=True)
+    return suite
 
 
 def candidates_of(module, rtl):
@@ -878,6 +906,8 @@ def do_run(args):
     """
     keep = not args.no_record and not args.dry_run
     for module in args.modules.split(","):
+        # since: a module whose own target binds no checker is gated on the cocotb suite it was mined from
+        gate_target(module)
         if R.target_of(module)[0] in C.NO_SVA_TARGETS:
             sys.exit(f"{module}: its testbench ({R.target_of(module)[0]}) binds no checkers, so a new check is "
                      "never run - set CLOSE_TARGET=tb_top_cocotb in the environment for pmic_top's cocotb suite")
@@ -1000,6 +1030,8 @@ def do_recheck(args):
              updated; nothing is added to the evidence.
     """
     module = args.modules
+    # since: the same testbench as the run (gate_target())
+    gate_target(module)
     run_dir = latest(module, args.run)
     rec_dir = run_dir / "record"
     if not (rec_dir / "answer.json").exists():
