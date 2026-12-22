@@ -104,6 +104,7 @@ CAPTURE_OPTS ?=
 # MUTANTS: for make mine_traces - MUTANTS=1 also runs the module's surviving
 #           mutants (its mutation record) against the checker with the kept
 #           properties, and records which they kill
+#           since: MUTANTS=0 leaves them out, as an empty MUTANTS does
 MUTANTS   ?=
 # CLOSE_ARGS: the gap-closure settings as script options
 CLOSE_ARGS = --modules $(MODULE) $(if $(RUN),--run $(RUN)) $(NO_RECORD)
@@ -364,12 +365,12 @@ mine_again:  ## mine the traces already captured again, no AI - other thresholds
 #   Every run is logged to evidence/ai_runs/ (RECORD=0 leaves it out).
 mine_traces:  ## AI judges a module's mined candidates and writes the intended ones as properties, gated in scratch (MODULE=, MODEL=, EFFORT=, MUTANTS=1, DRY=1)
 	@test -n "$(MODULE)" || { echo "MODULE=<module> is required"; exit 1; }
-	@$(PYTHON) ai/scripts/mine_traces.py run --modules $(MODULE) $(AGENT_ARGS) $(if $(MUTANTS),--mutants) \
+	@$(PYTHON) ai/scripts/mine_traces.py run --modules $(MODULE) $(AGENT_ARGS) $(if $(filter-out 0,$(MUTANTS)),--mutants) \
 	    $(if $(DRY),--dry-run) $(NO_RECORD)
 
 mine_traces_recheck:  ## run the gate again on a scratch run's kept answer, no AI (MODULE=, RUN=, MUTANTS=1)
 	@test -n "$(MODULE)" || { echo "MODULE=<module> is required"; exit 1; }
-	@$(PYTHON) ai/scripts/mine_traces.py recheck --modules $(MODULE) $(if $(RUN),--run $(RUN)) $(if $(MUTANTS),--mutants)
+	@$(PYTHON) ai/scripts/mine_traces.py recheck --modules $(MODULE) $(if $(RUN),--run $(RUN)) $(if $(filter-out 0,$(MUTANTS)),--mutants)
 
 mine_traces_show:  ## read the scratch run: the verdicts, the kept and refused properties, the new section (MODULE=, RUN=)
 	@test -n "$(MODULE)" || { echo "MODULE=<module> is required"; exit 1; }
