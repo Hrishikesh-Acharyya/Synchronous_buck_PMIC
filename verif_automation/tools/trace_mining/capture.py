@@ -146,8 +146,10 @@ class ShadowModel():
         return {{name: None for name in OUTPUTS}}
 '''
 # COCOTB: since: the modules a cocotb suite tests, with the sim target that runs the suite - the
-#         modules whose testbench is not a SystemVerilog module testbench
-COCOTB = {"reg_file": "tb_host_if", "spi_slave": "tb_host_if"}
+#         modules whose testbench is not a SystemVerilog module testbench. pmic_top's own sim
+#         target is tb_top, the plain-Verilog integration testbench, which binds no checker; its
+#         cocotb suite (tb_top_cocotb) binds pmic_top_sva, so that is the run captured for it.
+COCOTB = {"reg_file": "tb_host_if", "spi_slave": "tb_host_if", "pmic_top": "tb_top_cocotb"}
 # COCOTB_SUITES: since: each cocotb sim target's suite, and the default slice of it a capture runs:
 #   top        the result name (the build folder TBBUILD/sv/<top>/)
 #   dir        the suite's folder: its Makefile, test module (test) and toplevel SystemVerilog file
@@ -155,18 +157,29 @@ COCOTB = {"reg_file": "tb_host_if", "spi_slave": "tb_host_if"}
 #   events     the make variable of sim/mk/cocotb.mk that sets random_walk's events in the suite run
 #   tests      the directed tests the first trace runs (cocotb's TESTCASE), in the suite's own order -
 #              the whole suite is far longer than the miner's traces (host_if: 102 tests, about 18
-#              million clocks), so a capture runs a slice: every directed test of at most about
-#              1.1 ms of simulated time in a full run (38 tests, about 0.86 million clocks).
-#              random_walk is added with first_events events (0: left out), and every later round
-#              reruns random_walk alone with a new seed and rerun_events events.
+#              million clocks; pmic_top: about 100 million, a board event costs milliseconds), so a
+#              capture runs a slice: for host_if every directed test of at most about 1.1 ms of
+#              simulated time in a full run (38 tests, about 0.86 million clocks); for pmic_top the
+#              reset and SPI-pause tests, a power-up to run with PGOOD qualified and dropped, the
+#              PWM passed and capped, and an overcurrent hiccup and retry (about 5.2 million clocks;
+#              without the PGOOD test PGOOD never rose in the traces). random_walk is added with
+#              first_events events (0: left out), and every later round reruns random_walk alone
+#              with a new seed and rerun_events events (pmic_top: none by default - one board event
+#              costs 1 to 100 ms, and four came to about 2.4 million clocks).
 #              All of it is set by capture.py's --cocotb-* options and recorded in quality.md.
 #   vars       make variables for the suite (none: it runs as make -C sim runs it, with every
-#              checker bound)
+#              checker bound; --cocotb-checkers top builds pmic_top with pmic_top_sva alone, the
+#              suite's own lean set, about ten times faster)
+#   shallow    trace the module's instance and its bound checker one level each, not the blocks
+#              below it (pmic_top: the whole supervisor would make the VCD about four times larger)
+#   reset      the reset the module's checker reads, where the contract names none it sees:
+#              pmic_top's pin rst_n_pin is asynchronous, and its checker, like every block, reads
+#              the synchronised rst_n (reset_sync's output)
 COCOTB_SUITES = {
     "tb_host_if": {
         "top": "host_if_tb", "dir": "tb/telemetry/host_if", "test": "test_host_if.py",
         "toplevel": "host_if_wrapper", "events": "HOSTIF_EVENTS", "first_events": 30, "rerun_events": 60,
-        "vars": {},
+        "vars": {}, "reset": None,
         "tests": ["idle_bus_after_reset", "read_identity_register", "crc8_model_check", "write_scratch_read_back",
                   "bad_crc_write_rejected", "thresholds_reset_defaults", "clamp_model_check", "scratch_through_model",
                   "telemetry_through_model", "timestamp_coherent_across_carry", "fault_record_clear_pulse",
@@ -182,10 +195,22 @@ COCOTB_SUITES = {
                   "arm_timer_under_veto_and_other_writes", "switch_press_beside_armed_keys",
                   "switch_press_beside_pending_control", "switch_press_on_disable_commit_clock",
                   "write_key_register_refuses_disable_key", "ftime0_first_bit_on_miso"]},
+    "tb_top_cocotb": {
+        "top": "pmic_top_cocotb", "dir": "tb/top/pmic_top", "test": "test_pmic_top.py",
+        "toplevel": "pmic_top_harness", "events": "TOPCOCO_EVENTS", "first_events": 0, "rerun_events": 0,
+        "vars": {}, "reset": {"port": "rst_n", "active": 0}, "shallow": True,
+        "tests": ["reset_is_safe", "power_up_to_run_and_pgood", "pwm_passed_and_capped",
+                  "overcurrent_hiccup_and_retry", "spi_pause_shorter_than_timeout"]},
 }
 # COCOTB_SLICE: since: the slice options a capture was given (capture.py's --cocotb-* options; None
 #               keeps each suite's default above)
 COCOTB_SLICE = {"tests": None, "events": None, "rerun_events": None, "checkers": None}
+# SYSTEM: since: the cocotb suite whose run is the real system - pmic_top inside its board model - from
+#         which --in-system takes a trace of each of pmic_top's instances of a block
+SYSTEM = "tb_top_cocotb"
+# IN_SYSTEM: since: the --in-system options: on, the most instances traced, the directed tests (None:
+#            the system suite's default slice)
+IN_SYSTEM = {"on": False, "max": 4, "tests": None}
 # TEST_DEF: since: a cocotb test's name in its test module (`@cocotb.test(...)` then `async def name`)
 TEST_DEF = re.compile(r"@cocotb\.test\([^)]*\)\s*\n(?:@[^\n]*\n)*async def (\w+)")
 
@@ -226,7 +251,7 @@ def instance_names(module):
     return rx.findall(text)
 
 
-def dut_scope(vcd, ports, module):
+def dut_scope(vcd, ports, module, names=None):
 
     """
     Purpose: The VCD scope that holds the module under test: among the
@@ -239,14 +264,15 @@ def dut_scope(vcd, ports, module):
     """
     scopes = vcd.scopes()
     found = [s for s, vs in scopes.items() if set(ports) <= {v.name for v in vs}]
-    names = set(instance_names(module)) | {module}
+    # since: names, when given, are the instance names to look for (a trace of the real system, system_trace())
+    names = set(names) if names is not None else set(instance_names(module)) | {module}
     named = [s for s in found if s.split(".")[-1] in names]
     if named:
         return min(named, key=lambda s: (s.count("."), s))
     return min(found, key=lambda s: (-len(scopes[s]), s.count("."), s)) if found else None
 
 
-def dut_scopes(vcd, ports, module):
+def dut_scopes(vcd, ports, module, names=None):
 
     """
     Purpose: Since: every VCD scope that holds an instance of the module -
@@ -256,11 +282,11 @@ def dut_scopes(vcd, ports, module):
              build the module twice, with other parameters: input_debounce's
              u_dut_sym). Returns a list of dotted paths (empty for none).
     """
-    first = dut_scope(vcd, ports, module)
+    first = dut_scope(vcd, ports, module, names)
     if first is None:
         return []
     scopes = vcd.scopes()
-    names = set(instance_names(module))
+    names = set(names) if names is not None else set(instance_names(module))
     more = sorted(s for s, vs in scopes.items() if s != first and s.split(".")[-1] in names
                   and set(ports) <= {v.name for v in vs})
     return [first] + more
@@ -312,6 +338,9 @@ def reset_of(contract):
     """Purpose: The reset as {"port", "active"}, as the shadow harness finds it, or None."""
     _, profile = RS.profile_of(contract["unit"])
     r = stimulus.clock_and_reset(contract, profile)[1]
+    # since: a cocotb suite may name the reset the module's checker reads (pmic_top's synchronised rst_n)
+    if contract["unit"] in COCOTB and COCOTB_SUITES[COCOTB[contract["unit"]]]["reset"]:
+        return dict(COCOTB_SUITES[COCOTB[contract["unit"]]]["reset"])
     return {"port": r["port"], "active": int(r["active"])} if r else None
 
 
@@ -406,6 +435,11 @@ def trace_scopes(module):
              Verilator's tracing_on -scope and -levels take them.
     """
     suite = COCOTB_SUITES[COCOTB[module]]
+    # - a suite marked shallow (pmic_top's: the whole supervisor) traces its instance's own scope and its bound
+    # checker's only, one level each - not every block below it, which would make the VCD many times larger
+    if suite.get("shallow"):
+        return [(f"{suite['toplevel']}.{i}{c}", 1) for i in instance_names(module) for c in ("", ".u_sva")] \
+            + [("*_pkg", None)]
     return [(f"{suite['toplevel']}.{i}*", None) for i in instance_names(module)] + [("*_pkg", None)]
 
 
@@ -480,6 +514,54 @@ def run_suite(target, tests, events, scopes, checkers, seed, build, label):
             "random_events": events, "checkers": checkers, "secs": round(time.time() - start, 1),
             "command": (f"make -C sim {target} {' '.join(make_vars)} (cocotb, RANDOM_SEED={seed}, VERILATOR_TRACE=1, "
                         f"CHECKERS={checkers}, TESTCASE={named})")}, ""
+
+
+def system_instances(module):
+
+    """
+    Purpose: Since: the names pmic_top gives its instances of the module
+             (`<module> #(...) <name> (` in its RTL file, comments blanked) -
+             names only, in the file's order. Empty for pmic_top itself and
+             for a module it does not instance.
+    """
+    if module == "pmic_top":
+        return []
+    text = re.sub(r"/\*.*?\*/|//[^\n]*", " ", (REPO / "rtl-systemverilog" / "pmic_top.sv").read_text(errors="replace"),
+                  flags=re.S)
+    rx = re.compile(rf"\b{re.escape(module)}\s*(?:#\s*\((?:[^()]|\([^()]*\))*\))?\s*(\w+)\s*\(")
+    return rx.findall(text)
+
+
+def system_trace(module, out, seed):
+
+    """
+    Purpose: Since: --in-system - a trace of the module as the real system
+             drives it: one run of the slice of pmic_top's cocotb suite
+             (SYSTEM; the tests IN_SYSTEM names, else that suite's default
+             slice, and its first random_walk events), with every checker
+             bound, tracing each of pmic_top's instances of the module (the
+             first IN_SYSTEM["max"], in pmic_top's order) and everything
+             below it. Each instance is a trace of its own (capture()'s
+             keep(): the first named system, each other system_<instance>),
+             of the testbench kind: it is a testbench run, of the whole
+             supervisor around the block. Returns (record, "") or (None, the
+             reason); the VCD is out/system/system.vcd.
+    """
+    insts = system_instances(module)[:IN_SYSTEM["max"]]
+    if not insts:
+        return None, f"pmic_top instances no {module}: no trace in the system"
+    suite = COCOTB_SUITES[SYSTEM]
+    tests = IN_SYSTEM["tests"]
+    tests = suite["tests"] if tests in (None, "default") else [t.strip() for t in tests.split(",") if t.strip()]
+    defined = TEST_DEF.findall((REPO / suite["dir"] / suite["test"]).read_text(errors="replace"))
+    tests = [t for t in tests if t in defined and t != "random_walk"]
+    scopes = [(f"{suite['toplevel']}.u_dut*.{i}*", None) for i in insts] + [("*_pkg", None)]
+    rec, why = run_suite(SYSTEM, tests, suite["first_events"], scopes, "all", seed, out / "system", "system")
+    if rec is not None:
+        rec["instances"] = insts
+        rec["source"] = "system"
+        rec["command"] = rec["command"] + f" - the system: pmic_top's {', '.join(insts)}"
+    return rec, why
 
 
 def shadow_trace(module, out, contract_file, contract, seeds, cycles, first=None, label="shadow"):
@@ -569,7 +651,8 @@ def capture(module, shadow=True, seed=1, seeds=None, cycles=None, sat=None):
     contract_file, contract = contract_of(module)
     out = OUT / module
     out.mkdir(parents=True, exist_ok=True)
-    for old in list((out / "shadow").glob("*.vcd")) + list((out / "tb").glob("*.vcd")) if out.exists() else []:
+    for old in list((out / "shadow").glob("*.vcd")) + list((out / "tb").glob("*.vcd")) + \
+            list((out / "system").glob("*.vcd")) if out.exists() else []:
         old.unlink()
     traces, skipped, rounds = [], [], []
     clock, reset = clock_of(contract), reset_of(contract)
@@ -584,7 +667,8 @@ def capture(module, shadow=True, seed=1, seeds=None, cycles=None, sat=None):
         # module twice, with other parameters): the first as before, each other named after its instance, with
         # its own scope and its own parameter values
         ports = {p["name"]: p["direction"] for p in contract["ports"]}
-        scopes = dut_scopes(V.Vcd(REPO / rec["vcd"]), ports, contract["unit"]) if rec["kind"] == "testbench" else []
+        scopes = dut_scopes(V.Vcd(REPO / rec["vcd"]), ports, contract["unit"], rec.get("instances")) \
+            if rec["kind"] == "testbench" else []
         recs = [rec] + [dict(rec, name=f"{rec['name']}_{sc.split('.')[-1]}", instance=sc.split(".")[-1])
                         for sc in scopes[1:]]
         if len(recs) > 1:
@@ -663,6 +747,15 @@ def capture(module, shadow=True, seed=1, seeds=None, cycles=None, sat=None):
     else:
         stopped = f"the round cap: {sat['rounds']} round(s), the last still adding features" if quiet == 0 else \
             f"the round cap: {sat['rounds']} round(s)"
+    # since: --in-system - the module's instances in the real system, after the rounds (system_trace())
+    if IN_SYSTEM["on"]:
+        print(f"{module}: capturing the module in the system (pmic_top's cocotb suite) ...", flush=True)
+        rec, why = system_trace(module, out, seed)
+        if rec is None:
+            skipped.append({"trace": "system", "why": why})
+            print(f"    skipped: {why}", flush=True)
+        else:
+            keep(rec, "system", str(seed), None)
     manifest = {"module": module, "contract": str(contract_file.relative_to(REPO)),
                 "commit": subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=REPO, capture_output=True,
                                          text=True).stdout.strip(),
@@ -701,15 +794,22 @@ def main():
     for k, v in SATURATION.items():
         ap.add_argument("--" + k.replace("_", "-"), type=type(v), default=v)
     ap.add_argument("--no-saturate", action="store_true", help="one round only: the capture without the loop")
-    # since: the slice of a cocotb suite (reg_file, spi_slave) - see COCOTB_SUITES
+    # since: the slice of a cocotb suite (reg_file, spi_slave, pmic_top) - see COCOTB_SUITES
     ap.add_argument("--cocotb-tests", help="the directed tests of the first cocotb trace: a comma-separated list, "
                                            "'default' (the suite's slice) or 'all'")
     ap.add_argument("--cocotb-events", type=int, help="random_walk events in the first cocotb trace (0: none)")
     ap.add_argument("--cocotb-rerun-events", type=int, help="random_walk events in each later round's cocotb "
                                                             "trace (0: no reruns)")
+    ap.add_argument("--cocotb-checkers", choices=("all", "top"), help="pmic_top's checker set (CHECKERS): all "
+                                                                      "(default) or top, pmic_top_sva alone")
+    ap.add_argument("--in-system", action="store_true", help="also trace the module's instances in the real "
+                                                              "system: pmic_top's cocotb suite, every checker bound")
+    ap.add_argument("--in-system-max", type=int, default=IN_SYSTEM["max"], help="the most instances traced")
+    ap.add_argument("--in-system-tests", help="the system run's directed tests (default: its suite's slice)")
     a = ap.parse_args()
+    IN_SYSTEM.update(on=a.in_system, max=a.in_system_max, tests=a.in_system_tests)
     COCOTB_SLICE.update(tests=a.cocotb_tests, events=a.cocotb_events, rerun_events=a.cocotb_rerun_events,
-                        checkers=None)
+                        checkers=a.cocotb_checkers)
     sat = {k: getattr(a, k) for k in SATURATION}
     if a.no_saturate:
         sat["rounds"] = 1
