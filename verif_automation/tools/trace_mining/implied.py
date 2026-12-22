@@ -348,13 +348,37 @@ class BDD():
         if g == 1 and h == 0:
             return f
         key = (f, g, h)
-        r = self.memo.get(key)
+        memo = self.memo
+        r = memo.get(key)
         if r is not None:
             return r
-        v = min(self.var[f], self.var[g], self.var[h])
-        cof = lambda n, b: (self.hi[n] if b else self.lo[n]) if self.var[n] == v else n  # noqa: E731
-        r = self.mk(v, self.ite(cof(f, 0), cof(g, 0), cof(h, 0)), self.ite(cof(f, 1), cof(g, 1), cof(h, 1)))
-        self.memo[key] = r
+        # since: the cofactors and mk() written out here, with the store's lists held locally - the same
+        # nodes, made in the same order (the low branch first), so the same proofs and the same budget, in
+        # about half the time; the proofs over a large checker (reg_file's) were the miner's longest step
+        var, lo, hi = self.var, self.lo, self.hi
+        vf, vg, vh = var[f], var[g], var[h]
+        v = vf if vf < vg else vg
+        if vh < v:
+            v = vh
+        f0, f1 = (lo[f], hi[f]) if vf == v else (f, f)
+        g0, g1 = (lo[g], hi[g]) if vg == v else (g, g)
+        h0, h1 = (lo[h], hi[h]) if vh == v else (h, h)
+        r0 = self.ite(f0, g0, h0)
+        r1 = self.ite(f1, g1, h1)
+        if r0 == r1:
+            r = r0
+        else:
+            k2 = (v, r0, r1)
+            r = self.uniq.get(k2)
+            if r is None:
+                r = len(var)
+                if r > self.limit:
+                    raise Budget()
+                var.append(v)
+                lo.append(r0)
+                hi.append(r1)
+                self.uniq[k2] = r
+        memo[key] = r
         return r
 
     def NOT(self, f):
