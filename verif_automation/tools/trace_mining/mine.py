@@ -193,8 +193,11 @@
 #                   (since also SELF_CHECK_SAME)
 
 import argparse
+import bisect
+import collections
 import datetime
 import hashlib
+import itertools
 import json
 import pathlib
 import re
@@ -256,6 +259,13 @@ SV_BUILTIN = {"int", "integer", "shortint", "longint", "byte", "bit", "logic", "
               "dist", "type", "const"}
 # PULSES_LISTED: the most unsampled pulses listed per trace in candidates.json and .md (all are counted)
 PULSES_LISTED = 20
+# POSITIONS_LONG / POSITIONS_KEPT / _POSITIONS: since: positions() keeps the set-bit list of a mask
+#                 of at least POSITIONS_LONG bits (a trace's counted clocks, its clock pairs), the
+#                 last POSITIONS_KEPT of them, oldest dropped first - enough for every trace's two
+#                 masks in one mining
+POSITIONS_LONG = 1 << 16
+POSITIONS_KEPT = 12
+_POSITIONS = {}
 # PRIORITY: the order anomalies are kept in when there are too many - the
 #           "should not change" shapes first: a quiet signal that pulsed, a
 #           change with no cause, a counter's odd step, a rare transition
@@ -283,8 +293,68 @@ def positions(mask):
     # took time quadratic in the trace's length
     if mask <= 0:
         return []
+    # since also: a long mask is read once and its list kept (POSITIONS_KEPT) - the templates over three
+    # signals (relations()) asked for a trace's counted clocks once per pair and triple, and over a module
+    # with many vectors and a million clocks (reg_file) that alone ran for hours; a sparse mask is read
+    # by searching its text for each set bit, a dense one by one pass. The list is the same either way,
+    # and callers only read it.
+    long_mask = mask.bit_length() >= POSITIONS_LONG
+    if long_mask and mask in _POSITIONS:
+        return _POSITIONS[mask]
     text = bin(mask)[:1:-1]
-    return [i for i, ch in enumerate(text) if ch == "1"]
+    if mask.bit_count() * 8 >= len(text):
+        out = [i for i, ch in enumerate(text) if ch == "1"]
+    else:
+        out, i, find = [], text.find("1"), text.find
+        while i >= 0:
+            out.append(i)
+            i = find("1", i + 1)
+    if long_mask:
+        if len(_POSITIONS) >= POSITIONS_KEPT:
+            _POSITIONS.pop(next(iter(_POSITIONS)))
+        _POSITIONS[mask] = out
+    return out
+
+
+def iter_positions(mask, chunk=4096):
+
+    """
+    Purpose: Since: the indices of the set bits of a mask, lowest first, as
+             positions() gives them, but read a chunk of bits at a time - for
+             a scan that stops at its first few misses (relations()), which
+             need not read a long mask whole.
+    """
+    base = 0
+    while mask > 0:
+        part = mask & ((1 << chunk) - 1)
+        if part:
+            text = bin(part)[:1:-1]
+            i = text.find("1")
+            while i >= 0:
+                yield base + i
+                i = text.find("1", i + 1)
+        mask >>= chunk
+        base += chunk
+
+
+def mask_sum(indices):
+
+    """
+    Purpose: Since: sum(1 << i for i in indices), built in one pass - the
+             sum of many shifted ones adds a long integer once per index,
+             time quadratic in the trace's length when a rule breaks on most
+             clocks. The same value: a repeated index is summed as before.
+    """
+    idx = list(indices)
+    if not idx:
+        return 0
+    top = max(idx)
+    if min(idx) < 0 or len(set(idx)) != len(idx):
+        return sum(1 << i for i in idx)
+    text = bytearray(b"0") * (top + 1)
+    for i in idx:
+        text[top - i] = 49
+    return int(text.decode(), 2)
 
 
 def popcount(masks):
@@ -872,7 +942,12 @@ class Miner():
     def counted(self, s):
 
         """Purpose: Every counted value of a signal, over all traces."""
-        return [v for t in self.traces for v, ok in zip(t.values[s], t.valid) if ok]
+        # since: built once per signal and kept (callers only read it) - the templates ask for it once per
+        # pair of signals, which over a module with many signals and a million clocks took most of an hour
+        kept = self.__dict__.setdefault("_counted", {})
+        if s not in kept:
+            kept[s] = [v for t in self.traces for v, ok in zip(t.values[s], t.valid) if ok]
+        return kept[s]
 
     def changes(self, s):
 
@@ -997,6 +1072,8 @@ class Miner():
         sub.traces = [t for t in self.traces if t.kind == kind]
         if not sub.traces or len(sub.traces) == len(self.traces):
             return None
+        # since: the counted values kept by counted() are this miner's traces', not the subset's
+        sub._counted = {}
         sub.cfg = dict(self.cfg, near_max_breaks=0)
         sub.found = {t: [] for t in TEMPLATES}
         sub.near = {t: [] for t in TEMPLATES}
@@ -1082,7 +1159,10 @@ class Miner():
                 else:
                     self.drop("below the support threshold")
                 continue
-            common = max(set(vals), key=lambda v: (vals.count(v), -v))
+            # since: the values counted once (collections.Counter) - list.count per distinct value was quadratic
+            # in the trace's length on a wide signal (reg_file's fault_time: thousands of values, a million clocks)
+            cnt = collections.Counter(vals)
+            common = max(cnt, key=lambda v: (cnt[v], -v))
             brk = {t.name: bits([v != common for v in t.values[s]]) & t.V for t in self.traces}
             if popcount(brk) <= 16 * cfg["near_max_breaks"]:
                 self.emit("constant", {"signals": [s], "value": common}, brk, len(vals))
@@ -1429,7 +1509,9 @@ class Miner():
             out, n = {}, 0
             for t in tr:
                 mk = 0
-                for i in positions(masks[t.name] if masks else t.V):
+                # since: a condition's mask is read a chunk at a time (iter_positions), as the scan stops at
+                # its first lim misses
+                for i in (iter_positions(masks[t.name]) if masks else positions(t.V)):
                     if not fn(t, i):
                         n += 1
                         if n > lim:
@@ -1506,7 +1588,8 @@ class Miner():
                         val = {}
                         if tmpl == "cond_const":
                             for t in tr:
-                                v = mode(vx[t.name][i] for i in positions(mask[t.name])[:64])
+                                # since: only the first 64 set bits are read (iter_positions)
+                                v = mode(vx[t.name][i] for i in itertools.islice(iter_positions(mask[t.name]), 64))
                                 if v is not None:
                                     val[t.name] = v
                             brk = misses(lambda t, i: vx[t.name][i] == val[t.name], mask)
@@ -1936,7 +2019,7 @@ class Miner():
         for x in self.signals:
             if self.widths[x] < 2 or self.is_input(x) or x in self.canon or self.changes(x) < cfg["min_changes"]:
                 continue
-            inc = self.g({t.name: sum(1 << i for i in positions(t.P) if t.values[x][i + 1] is not None and
+            inc = self.g({t.name: mask_sum(i for i in positions(t.P) if t.values[x][i + 1] is not None and
                                       t.values[x][i] is not None and t.values[x][i + 1] == t.values[x][i] + 1)
                           for t in self.traces})
             if inc.bit_count() < cfg["min_support"]:
@@ -1952,7 +2035,7 @@ class Miner():
             ok = [(m_, y) for m_, y in options if m_ and not m_ & ~inc]
             # - a count that also clears under its condition (at its bound) counts "or clears" there; such a
             # rule does not stand in for the per-value steps
-            clr = self.g({t.name: sum(1 << i for i in positions(t.P) if t.values[x][i + 1] == 0)
+            clr = self.g({t.name: mask_sum(i for i in positions(t.P) if t.values[x][i + 1] == 0)
                           for t in self.traces})
             okc = [] if ok else [(m_, y) for m_, y in options if m_ and not m_ & ~(inc | clr) and
                                  (m_ & clr).bit_count() >= cfg["min_support"] and
@@ -2124,23 +2207,29 @@ class Miner():
                  waits the trace ended before; a wait cut by the reset is
                  dropped, as `disable iff` drops it.
         """
+        # since: from the clocks where each literal holds and where the trace is not counted, each listed
+        # once and kept (on the literal and the trace), with a binary search for the next b and the next
+        # uncounted clock after each a - the same waits as one pass over every clock per pair, which over
+        # every pair of a module with many literals and a million clocks ran for hours
+        def held(lit, t):
+            kept = lit.__dict__.setdefault("_held", {})
+            if t.name not in kept:
+                kept[t.name] = [i for i, f in enumerate(lit.lists[t.name]) if f]
+            return kept[t.name]
+
         out, open_ = {}, 0
         for t in self.traces:
-            al, bl = a.lists[t.name], b.lists[t.name]
-            nxt, end = [None] * (t.n + 1), [None] * (t.n + 1)
-            nb, ne = None, None
-            for i in range(t.n - 1, -1, -1):
-                nxt[i] = nb
-                end[i] = ne
-                if bl[i]:
-                    nb = i
-                if not t.valid[i]:
-                    ne = i
+            bpos = held(b, t)
+            if "_uncounted" not in t.__dict__:
+                t._uncounted = [i for i, ok in enumerate(t.valid) if not ok]
+            gaps = t._uncounted
+            nb, ng = len(bpos), len(gaps)
             ws = []
-            for i in range(t.n):
-                if not al[i]:
-                    continue
-                j, e = nxt[i], end[i]
+            for i in held(a, t):
+                k = bisect.bisect_right(bpos, i)
+                g = bisect.bisect_right(gaps, i)
+                j = bpos[k] if k < nb else None
+                e = gaps[g] if g < ng else None
                 if j is not None and (e is None or j < e):
                     ws.append((i, j - i))
                 elif e is None:
@@ -2212,7 +2301,7 @@ class Miner():
                     continue
                 if len(flat) < cfg["min_support"]:
                     continue
-                late = {t.name: sum(1 << (i + cfg["max_delay"]) for i, w in ws[t.name] if w > cfg["max_delay"])
+                late = {t.name: mask_sum((i + cfg["max_delay"]) for i, w in ws[t.name] if w > cfg["max_delay"])
                         for t in self.traces}
                 nlate = popcount(late)
                 within = [w for w in flat if w <= cfg["max_delay"]]
@@ -2411,7 +2500,7 @@ class Miner():
             # a rare kind of step (a few -1 in an up counter) is an anomaly, not part of the set
             rare = [k for k in ("inc", "dec", "clear") if 0 < kinds[k] <= cfg["near_max_breaks"]
                     and kinds[k] * 50 < move]
-            brk = {t.name: sum(1 << p for p in odd[t.name]) for t in self.traces}
+            brk = {t.name: mask_sum(p for p in odd[t.name]) for t in self.traces}
             for k in rare:
                 for tn, i in steps[k]:
                     brk[tn] |= 1 << i
@@ -2422,7 +2511,7 @@ class Miner():
             held = len(from_hi.get("hold", []))
             other = from_hi.get("other", [])
             names = self.const_names(his, [s])
-            bad = {t.name: sum(1 << i for tn, i in other if tn == t.name) for t in self.traces}
+            bad = {t.name: mask_sum(i for tn, i in other if tn == t.name) for t in self.traces}
             if held >= cfg["min_support"]:
                 low = {t.name: los[t.name] for t in self.traces if los[t.name]}
                 rec = {"signals": [s], "value": max(v for v in his.values() if v is not None), "names": names,
@@ -2501,7 +2590,7 @@ class Miner():
                                                                     for (a, b), st in sorted(steps.items())},
                                           "state_names": reg.get("states")}, {}, total)
             for (a, b), st in sorted(steps.items()):
-                brk = {t.name: sum(1 << p for p in st.get(t.name, [])) for t in self.traces}
+                brk = {t.name: mask_sum(p for p in st.get(t.name, [])) for t in self.traces}
                 if popcount(brk) <= cfg["near_max_breaks"]:
                     self.emit("transitions", {"signals": [s], "never": [a, b], "state_names": reg.get("states")},
                               brk, total, at=1)
@@ -2550,7 +2639,7 @@ class Miner():
                             brk[t.name] = ((X >> 1) ^ f) & t.P
                         tried.append((kind, brk))
                 else:
-                    brk = {t.name: sum(1 << i for i in positions(t.P) if t.values[x][i + 1] != t.values[y][i])
+                    brk = {t.name: mask_sum(i for i in positions(t.P) if t.values[x][i + 1] != t.values[y][i])
                            for t in self.traces}
                     tried.append(("copy", brk))
                 done = False
@@ -2649,7 +2738,7 @@ class Miner():
                 bound = min(b for b in sorted({r[0] for r in hi}) if sum(r[0] > b for r in hi) <= k)
                 over = [r for r in hi if r[0] > bound]
                 if over and bound <= cfg["max_delay"] and len(hi) >= cfg["near_min_support"]:
-                    brk = {t.name: sum(1 << (i + bound) for _, _, tn, i in over if tn == t.name) for t in self.traces}
+                    brk = {t.name: mask_sum((i + bound) for _, _, tn, i in over if tn == t.name) for t in self.traces}
                     self.emit("pulse_width", {"signals": [x], "most": bound, "pulses": len(hi)}, brk, len(hi))
             lo = [r for r in runs[0] if r[1]]
             if len(lo) >= cfg["min_changes"]:
@@ -2659,7 +2748,7 @@ class Miner():
                 best = max(b for b in {r[0] for r in lo} if sum(r[0] < b for r in lo) <= k)
                 under = [r for r in lo if r[0] < best]
                 if under and 2 <= best <= cfg["max_delay"] and len(lo) >= cfg["near_min_support"]:
-                    brk = {t.name: sum(1 << (i + ln) for ln, _, tn, i in under if tn == t.name) for t in self.traces}
+                    brk = {t.name: mask_sum((i + ln) for ln, _, tn, i in under if tn == t.name) for t in self.traces}
                     self.emit("min_gap", {"signals": [x], "least": best, "gaps": len(lo)}, brk, len(lo))
 
     def holds_until(self, lits):
