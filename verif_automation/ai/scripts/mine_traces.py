@@ -675,7 +675,10 @@ def gate(module, agent, tree, sva, before_hash, before, answer, cands):
                     drop.setdefault(g, []).append(re.sub(r"^7\. ", "6. ", f))
                 if None in drop:
                     return [re.sub(r"^7\. ", "6. ", f) for f in drop[None]], facts
-                if not drop and (status != "survived" or after["verdict"] != "PASS"):
+                # since: an INCONCLUSIVE baseline (a zero-hit cover before any change) may stay INCONCLUSIVE; the
+                # new groups' own covers were checked per label above
+                ok = ("PASS",) if before.get("verdict") == "PASS" else ("PASS", "INCONCLUSIVE")
+                if not drop and (status != "survived" or after["verdict"] not in ok):
                     return [f"5. the testbench does not pass on the real RTL with the new checker: verdict "
                             f"{after['verdict']} ({status}{': ' + detail if detail else ''})\n" + C.why_failed(build)], facts
                 if not drop:
@@ -937,7 +940,10 @@ def do_run(args):
             continue
         before_hash = C.sha_tree("rtl-systemverilog", "sva", "tb")
         before = E.before_run(module, run_dir, tree)
-        if before["status"] != "survived" or before.get("verdict") != "PASS":
+        # since: a suite whose baseline already has a zero-hit cover - of another block's checker the build
+        # binds, as tb_host_if's input_debounce covers - reads INCONCLUSIVE before the agent; it is measured
+        # against as it is, and the per-label cover checks decide (as expand_checkers does)
+        if before["status"] != "survived" or before.get("verdict") not in ("PASS", "INCONCLUSIVE"):
             sys.exit(f"{module}: the testbench does not pass with the unchanged checker ({before['status']}, "
                      f"verdict {before.get('verdict')}) - nothing can be measured against it")
         failures, facts, answer, models, spend = [], {}, None, set(), []

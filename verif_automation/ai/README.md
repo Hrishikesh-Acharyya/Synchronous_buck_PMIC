@@ -376,6 +376,11 @@ pmic_top runs the suite at least twice (before and after), about half an
 hour each with every checker; `CHECKERS=top` in the environment builds it
 with `pmic_top_sva` alone, about ten times faster, and the properties are
 checked the same, since they are in that checker.
+Since also: a suite whose run with the unchanged checker already reads
+INCONCLUSIVE - a zero-hit cover of another block's checker the build binds,
+as `tb_host_if`'s input_debounce covers - is measured against as it is: the
+run after may read INCONCLUSIVE too, and each new property's own cover, and
+every cover of the module's checker hit before, are checked one by one.
 
 `make mine_traces_recheck` runs the gate again on the kept answer, with no
 AI. The step refuses a contract not extracted at HEAD, and candidates mined
