@@ -2239,14 +2239,16 @@ class Miner():
         def held(lit, t):
             kept = lit.__dict__.setdefault("_held", {})
             if t.name not in kept:
-                kept[t.name] = [i for i, f in enumerate(lit.lists[t.name]) if f]
+                # since: as an array of machine integers, a fifth of a list's memory (pmic_top's five million
+                # clocks)
+                kept[t.name] = array.array("q", (i for i, f in enumerate(lit.lists[t.name]) if f))
             return kept[t.name]
 
         out, open_ = {}, 0
         for t in self.traces:
             bpos = held(b, t)
             if "_uncounted" not in t.__dict__:
-                t._uncounted = [i for i, ok in enumerate(t.valid) if not ok]
+                t._uncounted = array.array("q", (i for i, ok in enumerate(t.valid) if not ok))
             gaps = t._uncounted
             nb, ng = len(bpos), len(gaps)
             ws = []
