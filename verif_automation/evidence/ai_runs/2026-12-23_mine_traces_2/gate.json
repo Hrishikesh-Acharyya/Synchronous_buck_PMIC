@@ -1,0 +1,66 @@
+{
+ "problems": [],
+ "kept": [
+  "M2",
+  "M24",
+  "M25",
+  "M315",
+  "M321",
+  "M402",
+  "M403",
+  "M421"
+ ],
+ "refused": {},
+ "mutants": null,
+ "facts": {
+  "kept": [
+   "M2",
+   "M24",
+   "M25",
+   "M315",
+   "M321",
+   "M402",
+   "M403",
+   "M421"
+  ],
+  "refused": {},
+  "warnings": [],
+  "lint": " task and function has a Purpose block, inside it\n  S1   error         0  multi-line if / else use begin / end\n  S2   error         0  blank line after every block opener, and after a block's Purpose block\n  S3   error         0  blank line before every block closer\n  S4   warning       0  module body at the indentation of module / endmodule\n  S5   error         0  multi-line always / initial / loop bodies use begin / end\n  S6   error         0  every line inside a block sits deeper than its opening line\n  K1   error         0  parameters and localparams in ALL CAPS\n  N1   error         0  a_ / c_ / p_ naming in checkers\n  N2   error         0  every property used; a_X asserts p_X\n  N3   error         0  every PAC group with an assertion has a cover, or says why not\n  N4   error         0  assertions report through note_failure() with a label-first message\n  N5   error         0  no $error / $fatal in checkers, no $fatal in testbenches\n  P1   error         0  a property about reset has no disable iff\n  P2   error         0  no === / !== in checkers\n  P3   error         0  no $rose / $fell on multi-bit signals\n  P4   error         0  a property reaching back one edge is guarded by $past(rst_n) or an out-of-reset helper\n  B2   error         0  checkers reach DUT internals through dut_ ports, not hierarchical names\n  T1   error         0  testbench stimulus after a clock edge is offset by #(DRIVE_OFFSET_NS)\n  B1   error         0  every checker bound, every bind's checker exists",
+  "verdict": "INCONCLUSIVE",
+  "cover_hits": {
+   "c_cs_n_d_is_last_cs_n": 138126,
+   "c_idle_counter_never_past_timeout": 768,
+   "c_idle_counter_steps": 16298125,
+   "c_idle_counter_zero_after_cs_high": 1169003,
+   "c_no_strobe_with_sck_quiet_low": 9927821,
+   "c_sck_d_is_last_sck": 596272,
+   "c_sck_edge_clears_idle_counter": 596244,
+   "c_strobe_follows_byte_done": 12888
+  },
+  "asserts_before": 34,
+  "asserts_after": 42,
+  "covers_before": 34,
+  "covers_after": 42,
+  "covers_total_before": 34,
+  "covers_total_after": 42,
+  "kept_labels": {
+   "M2": "a_idle_counter_never_past_timeout",
+   "M24": "a_sck_d_is_last_sck",
+   "M25": "a_cs_n_d_is_last_cs_n",
+   "M315": "a_idle_counter_steps",
+   "M321": "a_no_strobe_with_sck_quiet_low",
+   "M402": "a_idle_counter_zero_after_cs_high",
+   "M403": "a_sck_edge_clears_idle_counter",
+   "M421": "a_strobe_follows_byte_done"
+  },
+  "spend": [
+   {
+    "attempt": 1,
+    "turns": null,
+    "cost_usd": 0,
+    "tokens_in": 0,
+    "tokens_out": 0
+   }
+  ]
+ }
+}
