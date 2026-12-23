@@ -9,7 +9,7 @@
 #                   Run from this folder:  make help
 #
 # Global variables: PYTHON, SV_LINT, CONTRACT, MUTATION, EVIDENCE, RULES, FILES,
-#                   MODULE, OPERATORS, SAMPLE, SEED, JOBS, IDS, SIM_ARGS,
+#                   MODULE, OPERATORS, SAMPLE, SEED, JOBS, IDS, SIM_ARGS, TWO_PASS, SLICE,
 #                   TRIAGE, AUDIT, CHUNK, MODEL, EFFORT, RESUME, DRY, COUNT,
 #                   RECORD, AS, WHY, SEEDS, CYCLES, SHADOW, MINE_OPTS, MUTANTS - see below
 
@@ -40,6 +40,12 @@ JOBS      ?=
 #                 SIM_ARGS="HOSTIF_EVENTS=4000" for a longer random walk
 IDS       ?=
 SIM_ARGS  ?=
+# TWO_PASS / SLICE: optional - TWO_PASS=1 runs every mutant first on its
+#                 suite's fast slice (tools/mutation/slices.py) and only the
+#                 ones the slice does not kill on the whole suite; SLICE=
+#                 names the slices to use instead of each suite's default
+TWO_PASS  ?=
+SLICE     ?=
 # TRIAGE / AUDIT: optional - the AI triage's output (make triage writes
 #                 build/mutation/triage.json), and how many of the mutants it
 #                 judged equivalent are simulated anyway: all (default), a
@@ -115,7 +121,8 @@ NO_RECORD = $(if $(filter 0,$(RECORD)),--no-record)
 MUTATION_ARGS = $(if $(MODULE),--modules $(MODULE)) $(if $(OPERATORS),--operators $(OPERATORS)) \
                 $(if $(SAMPLE),--sample $(SAMPLE)) --seed $(SEED) $(if $(JOBS),--jobs $(JOBS)) \
                 $(if $(IDS),--ids $(IDS)) $(if $(TARGET),--target $(TARGET)) $(if $(SIM_ARGS),--sim-args "$(SIM_ARGS)") \
-                $(if $(TRIAGE),--triage $(TRIAGE) --audit $(AUDIT)) $(if $(RESUME),--resume $(RESUME)) $(NO_RECORD)
+                $(if $(TRIAGE),--triage $(TRIAGE) --audit $(AUDIT)) $(if $(RESUME),--resume $(RESUME)) $(NO_RECORD) \
+                $(if $(filter 1,$(TWO_PASS)),--two-pass) $(if $(SLICE),--slice $(SLICE))
 
 # TRIAGE_ARGS: the triage settings as script options
 TRIAGE_ARGS = $(if $(MODULE),--modules $(MODULE)) $(if $(CHUNK),--chunk $(CHUNK)) $(AGENT_ARGS) \
@@ -394,7 +401,7 @@ setup_check:  ## check that the tools these commands need are installed
 #         your machine, a module at a time if you like. The report lands in
 #         build/mutation/<run>/, and each mutant's outcome is added to its
 #         module's record in evidence/mutation/.
-mutate:  ## run mutation testing (MODULE=, OPERATORS=, SAMPLE=, SEED=, JOBS=, IDS=, TARGET=tb_top_cocotb, SIM_ARGS=, RESUME=) - hours for all
+mutate:  ## run mutation testing (MODULE=, OPERATORS=, SAMPLE=, SEED=, JOBS=, IDS=, TARGET=tb_top_cocotb, SIM_ARGS=, RESUME=, TWO_PASS=1, SLICE=) - hours for all
 	@$(PYTHON) $(MUTATION) $(MUTATION_ARGS)
 
 check_scripts:  ## syntax-check every script in this folder

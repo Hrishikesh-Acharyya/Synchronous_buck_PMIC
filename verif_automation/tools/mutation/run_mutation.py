@@ -75,7 +75,8 @@
 #                                          [--ids ID,ID] [--sim-args "V=1 ..."]
 #                                          [--triage FILE] [--audit all|N|0]
 #                                          [--list] [--check] [--no-record]
-#                                          [--resume DIR]
+#                                          [--resume DIR] [--two-pass]
+#                                          [--slice NAME,NAME]
 #                     --seed      the seed for --sample and for the suites'
 #                                 random tests (default 1)
 #                     --sim-args  extra make variables for the sim/ target,
@@ -89,6 +90,18 @@
 #                                 a health check of the mutant generator
 #                     --no-record do not add this run to the module records
 #                                 (a trial of the tool, not of the design)
+#                     --two-pass  pass 1 runs every mutant on its target's
+#                                 fast slice of the suite (slices.py); the
+#                                 mutants the slice does not kill - survived,
+#                                 timeout, caught only by a lost cover, or
+#                                 killed with no failing check named - are
+#                                 run again on the whole suite in pass 2, and
+#                                 only that outcome is kept. A target with no
+#                                 slice (a unit testbench) runs whole in pass
+#                                 1. Each outcome records the pass that
+#                                 decided it ("pass": screen, slice or full)
+#                     --slice     the slices to use, by name (default: each
+#                                 target's default slice in slices.py)
 #                   Output: verif_automation/build/mutation/<run>/report.txt
 #                   and results.json; and every finished run is added to the
 #                   record of each module it touched, evidence/mutation/
@@ -117,6 +130,7 @@ import xml.etree.ElementTree
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import mutants as M  # noqa: E402
 import record as REC  # noqa: E402
+import slices as SL  # noqa: E402
 
 # REPO: the repository root
 REPO = pathlib.Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True,
@@ -240,7 +254,7 @@ def screen(sv_dir):
 RUN = {"seed": 1, "sim_args": [], "covers": {}, "stale": [], "stopping": False}
 
 
-def run_target(target, top, sv_dir, build, timeout):
+def run_target(target, top, sv_dir, build, timeout, extra=()):
 
     """
     Purpose: Run one sim/ target against the RTL tree in sv_dir, building in
@@ -248,10 +262,12 @@ def run_target(target, top, sv_dir, build, timeout):
              the environment), so every run of a target draws the same
              random tests. Returns (status, seconds, detail, covers hit -
              None when nothing was simulated).
+             extra: more make variables, after --sim-args - a slice's
+             TESTCASE and shorter random walk (slices.make_vars)
     """
     build.mkdir(parents=True, exist_ok=True)
     cmd = ["make", "-s", "-C", str(SIM), target, f"SV_DIR={sv_dir}", f"TBBUILD={build}",
-           "QUIET=1", "NOFAIL=1", "VJOBS=1", "COLOR=0", *RUN["sim_args"]]
+           "QUIET=1", "NOFAIL=1", "VJOBS=1", "COLOR=0", *RUN["sim_args"], *extra]
     seed = str(RUN["seed"])
     start = time.time()
     # its own process group: at the timeout make, the simulator and anything
@@ -345,13 +361,17 @@ def killed_text(k):
     return ", ".join(parts) if parts else f"NO FAILING CHECK NAMED - log ends: {k.get('log_end', '')}"
 
 
-def run_one(m, work, timeout, keep, simulate=True):
+def run_one(m, work, timeout, keep, simulate=True, slice_name=None, two_pass=False):
 
     """
     Purpose: Make one mutant in a scratch copy of the RTL, screen it with
              make lint, and - if lint accepts it and simulate is set - test
              it. Returns (status, seconds, detail, extra); extra holds
              "killed_by" for a killed mutant.
+             slice_name: run the target's fast slice (slices.py), not the
+             whole suite. two_pass: say in extra["pass"] what decided the
+             outcome - screen (make lint, before any simulation), slice or
+             full (the whole suite)
     """
     root = work / m.id
     extra = {}
@@ -367,10 +387,16 @@ def run_one(m, work, timeout, keep, simulate=True):
         start = time.time()
         status, detail = screen(tree)
         secs = time.time() - start
+        if two_pass:
+            extra["pass"] = "screen"
         if status == "clean" and simulate:
             target, top = target_of(m.unit, m)
-            status, secs, detail, covers = run_target(target, top, tree, root / "build", timeout)
-            base = RUN["covers"].get(target)
+            status, secs, detail, covers = run_target(target, top, tree, root / "build", timeout,
+                                                      SL.make_vars(slice_name) if slice_name else ())
+            if two_pass:
+                extra["pass"] = "slice" if slice_name else "full"
+            # the covers to compare with: the unmutated run of the same target and slice
+            base = RUN["covers"].get((target, slice_name))
             if status == "killed":
                 extra["killed_by"] = detail
                 detail = killed_text(detail)
@@ -559,6 +585,10 @@ def main():
     ap.add_argument("--target", choices=sorted(EXTRA_TARGETS),
                     help="test the selected module's mutants with this testbench instead of its usual one")
     ap.add_argument("--resume")
+    ap.add_argument("--two-pass", action="store_true",
+                    help="pass 1 on each target's fast slice (slices.py), pass 2 on the whole suite for what it "
+                         "did not kill")
+    ap.add_argument("--slice", help="the slices for --two-pass, by name (default: each target's default)")
     args = ap.parse_args()
     if args.target:
         if not args.modules or "," in args.modules:
@@ -566,20 +596,35 @@ def main():
         OVERRIDE[args.modules] = (args.target, EXTRA_TARGETS[args.target])
 
     # --resume: the stopped run's own selection, whatever is given now
-    selection = ("modules", "operators", "ids", "sample", "seed", "sim_args", "triage", "audit", "check")
-    done_before, meta = {}, {}
+    selection = ("modules", "operators", "ids", "sample", "seed", "sim_args", "triage", "audit", "check",
+                 "two_pass", "slice")
+    done_before, meta, pending_before = {}, {}, {}
     out = pathlib.Path(args.resume).resolve() if args.resume else \
         REPO / "verif_automation" / "build" / "mutation" / datetime.datetime.now().strftime("%Y-%m-%d_%H%M%S")
     if args.resume:
         if not (out / "progress.jsonl").exists():
             sys.exit(f"{out} has no progress.jsonl - not a run that can be continued")
         lines = [json.loads(x) for x in (out / "progress.jsonl").read_text().splitlines() if x.strip()]
-        meta, done_before = lines[0], {r["id"]: r for r in lines[1:]}
+        # a two-pass run also holds provisional lines: pass 1's outcome of a mutant still to be run in pass 2
+        meta, done_before = lines[0], {r["id"]: r for r in lines[1:] if not r.get("provisional")}
+        pending_before = {r["id"]: r for r in lines[1:] if r.get("provisional")}
         for k in selection:
-            setattr(args, k, meta["selection"][k])
+            # a run started before an option existed did not use it: its default
+            setattr(args, k, meta["selection"].get(k, ap.get_default(k)))
 
     RUN["seed"] = args.seed
     RUN["sim_args"] = args.sim_args.split()
+    # --two-pass: the slice each target is run on in pass 1, checked against its suite
+    slices = {}
+    if args.two_pass and not args.check:
+        if any(a.startswith("TESTCASE=") for a in RUN["sim_args"]):
+            sys.exit("--two-pass chooses the tests of pass 1 itself - leave TESTCASE out of --sim-args")
+        slices = dict(SL.DEFAULT)
+        for name in (args.slice.split(",") if args.slice else []):
+            SL.check(name)
+            slices[SL.SLICES[name]["target"]] = name
+        for name in slices.values():
+            SL.check(name)
     ms = every = all_mutants()
     total_found = len(ms)
     if args.modules:
@@ -593,6 +638,13 @@ def main():
         ms = [m for m in ms if m.id in want]
     if args.sample and args.sample < len(ms):
         ms = sorted(random.Random(args.seed).sample(ms, args.sample), key=lambda m: (m.file, m.start))
+    if slices:
+        # only the slices of the targets this run uses; a continued run must use the very same slices
+        used = {target_of(m.unit, m)[0] for m in ms}
+        slices = {t: name for t, name in slices.items() if t in used}
+        digests = {name: SL.digest(name) for name in sorted(slices.values())}
+        if args.resume and meta.get("slices", digests) != digests:
+            sys.exit(f"that run used the slices {meta.get('slices')}; they are now {digests} - start a new run")
     # triage: which mutants were judged equivalent, and which of those to audit
     triage, skip = {}, set()
     if args.triage:
@@ -622,11 +674,15 @@ def main():
         # an outcome is kept only if the mutant is still the same edit; an error is run again
         kept = {m.id: done_before[m.id] for m in ms if m.id in done_before
                 and done_before[m.id]["description"] == m.description and done_before[m.id]["status"] != "error"}
+        # pending: pass 1 done, the slice did not kill it, pass 2 still to run (or it failed with an error)
+        pending = {m.id: pending_before[m.id] for m in ms if m.id in pending_before and m.id not in kept
+                   and pending_before[m.id]["description"] == m.description}
     else:
         out.mkdir(parents=True, exist_ok=True)
-        kept = {}
+        kept, pending = {}, {}
         (out / "progress.jsonl").write_text(json.dumps({
-            "commit": commit, "dirty": bool(dirty), "selection": {k: getattr(args, k) for k in selection}}) + "\n")
+            "commit": commit, "dirty": bool(dirty), "selection": {k: getattr(args, k) for k in selection},
+            **({"slices": {name: SL.digest(name) for name in sorted(slices.values())}} if slices else {})}) + "\n")
     scratch = SCRATCH / out.name
     work = scratch / "work"
     work.mkdir(parents=True, exist_ok=True)
@@ -638,19 +694,44 @@ def main():
     status, detail = screen(REPO / "rtl-systemverilog")
     if status != "clean":
         sys.exit(f"baseline: make lint does not pass on the unmutated RTL ({detail}) - fix that first")
-    baseline = {}
-    for target, top in sorted({target_of(m.unit, m) for m in ms} if not args.check else []):
-        print(f"baseline  {target} ...", flush=True)
-        status, secs, detail, covers = run_target(target, top, REPO / "rtl-systemverilog",
-                                                  scratch / "baseline" / target, 3600)
-        if status != "survived":
-            why = killed_text(detail) if status == "killed" else detail
-            sys.exit(f"baseline: {target} fails on the unmutated RTL ({status}: {why}) - fix that first")
-        baseline[target] = secs
-        RUN["covers"][target] = covers
-    todo = [m for m in ms if m.id not in kept]
+    # baseline: "<target>" or "<target>, slice <name>" -> seconds, as the report and the records show it;
+    # base_secs: the same by (target, slice or None), for the time limits
+    baseline, base_secs = {}, {}
+
+    def run_baselines(wanted):
+        """Purpose: run each (target, top, slice) not run yet on the unmutated RTL; any failure stops the run."""
+        for target, top, sl in sorted(wanted, key=lambda w: (w[0], w[2] or "")):
+            if (target, sl) in base_secs:
+                continue
+            label = target + (f", slice {sl}" if sl else "")
+            print(f"baseline  {label} ...", flush=True)
+            status, secs, detail, covers = run_target(target, top, REPO / "rtl-systemverilog",
+                                                      scratch / "baseline" / (target + (f"_{sl}" if sl else "")),
+                                                      3600, SL.make_vars(sl) if sl else ())
+            if status != "survived":
+                why = killed_text(detail) if status == "killed" else detail
+                sys.exit(f"baseline: {label} fails on the unmutated RTL ({status}: {why}) - fix that first")
+            baseline[label], base_secs[(target, sl)] = secs, secs
+            RUN["covers"][(target, sl)] = covers
+
+    def slice_of(m):
+        """Purpose: the slice a mutant runs on in pass 1 - None in a one-pass run, or where its target has none."""
+        return slices.get(target_of(m.unit, m)[0])
+
+    def limit(m, sl):
+        """Purpose: a mutant's time limit - the factor times the unmutated run of the same target and slice."""
+        return max(120.0, args.timeout_factor * base_secs.get((target_of(m.unit, m)[0], sl), 0))
+
+    todo = [m for m in ms if m.id not in kept and m.id not in pending]
+    if args.check:
+        pass
+    elif slices:
+        run_baselines({(*target_of(m.unit, m), slice_of(m)) for m in todo})
+    else:
+        run_baselines({(*target_of(m.unit, m), None) for m in ms})
     print(f"running {len(todo)} mutants on {args.jobs} jobs"
-          + (f" ({len(kept)} already done in {out.name})" if kept else ""), flush=True)
+          + (" - pass 1, on the fast slices" if slices else "")
+          + (f" ({len(kept) + len(pending)} already done in {out.name})" if kept or pending else ""), flush=True)
 
     # an interrupt, a kill or a closed terminal all stop the run the same clean way
     def interrupted(signum, frame):
@@ -658,36 +739,70 @@ def main():
     for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
         signal.signal(sig, interrupted)
 
-    results, done, started, told = list(kept.values()), len(kept), time.time(), time.time()
+    results, done = list(kept.values()), len(kept) + len(pending)
     pool = concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs)
-    futures = {pool.submit(run_one, m, work,
-                           max(120.0, args.timeout_factor * baseline.get(target_of(m.unit, m)[0], 0)),
-                           args.keep, not args.check and m.id not in skip): m
-               for m in todo}
+
+    def run_pass(batch, sl_of, progress, second):
+        """
+        Purpose: Run a batch of mutants, each on sl_of(m) (a slice, or None
+                 for the whole suite), and write each outcome to progress as
+                 it finishes. In pass 1 of a two-pass run, an outcome the
+                 slice cannot decide is written as provisional and kept in
+                 pending for pass 2; in pass 2 the outcome is the result.
+        """
+        nonlocal done
+        futures = {pool.submit(run_one, m, work, limit(m, sl_of(m)), args.keep,
+                               not args.check and m.id not in skip, sl_of(m), bool(slices)): m
+                   for m in batch}
+        started, told, count = time.time(), time.time(), 0
+        for fut in concurrent.futures.as_completed(futures):
+            m = futures[fut]
+            status, secs, detail, extra = fut.result()
+            if status == "clean" and m.id in skip:
+                status, detail = "ai_equiv", "judged equivalent by the triage; not simulated"
+            before, after = line_pair(m)
+            r = {"id": m.id, "file": m.file, "unit": m.unit, "line": m.line, "operator": m.operator,
+                 "description": m.description, "status": status, "detail": detail,
+                 "seconds": round(secs, 1), "before": before, "after": after, **extra}
+            if m.id in triage:
+                r["triage"] = triage[m.id]
+            if second:
+                # what the slice said, beside what the whole suite decided
+                r["slice_status"] = pending[m.id]["status"]
+            elif sl_of(m) and (status in ("survived", "covers", "timeout")
+                               or (status == "killed" and not extra["killed_by"]["named"])):
+                # the slice cannot decide it: provisional, run on the whole suite in pass 2
+                r["provisional"] = True
+                pending[m.id] = r
+            if not r.get("provisional"):
+                results.append(r)
+            progress.write(json.dumps(r) + "\n")
+            progress.flush()
+            count += 1
+            if not second:
+                done += 1
+            if not args.check or status != "clean":
+                where = f"[pass 2: {count}/{len(batch)}]" if second else f"[{done}/{len(ms)}]"
+                print(f"{where} {status:9s} {m.id}  {m.description}"
+                      + (f"  [{detail}]" if detail and status in ("lint", "stillborn", "killed", "error") else "")
+                      + ("  - to the whole suite in pass 2" if r.get("provisional") else ""), flush=True)
+            if time.time() - told > 300 and count < len(batch):
+                told, gone = time.time(), time.time() - started
+                left = gone / count * (len(batch) - count)
+                print(f"    {gone / 60:.0f} min so far in this pass, about {left / 60:.0f} min left in it",
+                      flush=True)
+
+    second = []
     try:
         with (out / "progress.jsonl").open("a") as progress:
-            for fut in concurrent.futures.as_completed(futures):
-                m = futures[fut]
-                status, secs, detail, extra = fut.result()
-                if status == "clean" and m.id in skip:
-                    status, detail = "ai_equiv", "judged equivalent by the triage; not simulated"
-                before, after = line_pair(m)
-                results.append({"id": m.id, "file": m.file, "unit": m.unit, "line": m.line, "operator": m.operator,
-                                "description": m.description, "status": status, "detail": detail,
-                                "seconds": round(secs, 1), "before": before, "after": after, **extra})
-                if m.id in triage:
-                    results[-1]["triage"] = triage[m.id]
-                progress.write(json.dumps(results[-1]) + "\n")
-                progress.flush()
-                done += 1
-                if not args.check or status != "clean":
-                    print(f"[{done}/{len(ms)}] {status:9s} {m.id}  {m.description}"
-                          + (f"  [{detail}]" if detail and status in ("lint", "stillborn", "killed", "error") else ""),
-                          flush=True)
-                if time.time() - told > 300 and done < len(ms):
-                    told, gone = time.time(), time.time() - started
-                    left = gone / max(1, done - len(kept)) * (len(ms) - done)
-                    print(f"    {gone / 60:.0f} min so far, about {left / 60:.0f} min left", flush=True)
+            run_pass(todo, slice_of if slices else (lambda m: None), progress, False)
+            # pass 2: every mutant the slice did not kill, on the whole suite; only this outcome is kept
+            second = sorted((m for m in ms if m.id in pending), key=lambda m: (m.file, m.start, m.id))
+            if second:
+                run_baselines({(*target_of(m.unit, m), None) for m in second})
+                print(f"pass 2: running the {len(second)} mutants the slices did not kill on the whole suite",
+                      flush=True)
+                run_pass(second, lambda m: None, progress, True)
     except KeyboardInterrupt:
         # stop cleanly: nothing new starts, running simulations are ended, what is done is kept
         RUN["stopping"] = True
@@ -698,12 +813,23 @@ def main():
             stop(proc)
         pool.shutdown(wait=True)
         shutil.rmtree(scratch, ignore_errors=True)
-        sys.exit(f"\nstopped after {done} of {len(ms)} mutants. Continue with:  make mutate RESUME={out}")
+        sys.exit(f"\nstopped after {done} of {len(ms)} mutants"
+                 + (f" ({len(pending) - sum(r['id'] in pending for r in results)} still to run in pass 2)"
+                    if slices else "") + f". Continue with:  make mutate RESUME={out}")
     pool.shutdown(wait=True)
     results.sort(key=lambda r: (r["file"], r["line"], r["id"]))
     if not args.keep:
         shutil.rmtree(scratch, ignore_errors=True)
 
+    # two_pass_text: what the two passes ran and what each decided, for the report and the records
+    two_pass_text = ""
+    if slices:
+        by = {k: sum(r.get("pass") == k for r in results) for k in ("screen", "slice", "full")}
+        two_pass_text = (f"two-pass: pass 1 ran every mutant on the fast slice {'; '.join(SL.describe(n) for n in sorted(set(slices.values())))}"
+                         f"; the {sum(bool(r.get('slice_status')) for r in results)} it did not kill (survived, "
+                         "timeout, lost cover, or killed with no failing check named) were run on the whole suite in "
+                         f"pass 2, and only that outcome is kept. Decided by the lint screen: {by['screen']}, on the "
+                         f"slice: {by['slice']}, on the whole suite: {by['full']}")
     scope = (f"{len(ms)} mutants" + (f" (a sample of the design's {total_found}, seed {args.seed})" if args.sample
                                      else f" (the whole design has {total_found})"))
     header = [f"mutation report - {datetime.date.today().isoformat()} - commit {commit}"
@@ -717,6 +843,7 @@ def main():
               f"random tests: seed {args.seed}" + (f"; extra sim settings: {args.sim_args}" if args.sim_args else ""),
               *([f"triage: {args.triage}; audit of the mutants it judged equivalent: {args.audit}"]
                 if args.triage else []),
+              *([two_pass_text] if two_pass_text else []),
               "score = (killed + lint + covers + timeout) / (mutants - stillborn - ai_equiv - error); a survivor "
               "is a gap or an equivalent mutant"]
     if args.check:
@@ -740,7 +867,8 @@ def main():
                                            ("triage audit", args.audit if args.triage else None)) if v]
         units = {r["unit"] for r in results}
         paths = REC.add_mutation(results, describe([m for m in every if m.unit in units]),
-                                 ", ".join(narrowed) or None, baseline, args.seed, RUN["sim_args"])
+                                 ", ".join(narrowed) or None, baseline, args.seed, RUN["sim_args"],
+                                 two_pass_text or None)
         print("recorded in: " + ", ".join(str(p) for p in paths))
 
 if __name__ == "__main__":
