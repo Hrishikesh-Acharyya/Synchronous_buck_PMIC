@@ -11,6 +11,7 @@ nothing.
 | `mutants.py` | Finds the mutation sites and makes the mutants. The operators are in `OPERATORS.md`. |
 | `run_mutation.py` | Runs the mutants and writes the report. |
 | `record.py` | Keeps each module's mutation record: every step run on it, every mutant's outcome in every run. |
+| `slices.py` | The named fast slices of the cocotb suites, for a two-pass run (below). |
 | `OPERATORS.md` | The operators, where they apply, and what each outcome means. |
 
 ## How a run works
@@ -131,6 +132,189 @@ mutant. A mutant's outcome is therefore the same every time it is run.
 A mutant is run only against its own module's testbench, not the whole
 regression, so the score measures each unit's own verification.
 
+## Two passes: a fast slice first
+
+The cocotb suites are long: the host_if suite (`reg_file`, `spi_slave`) runs
+for 15 to 20 minutes unmutated, the whole-supervisor suite (`pmic_top` with
+`TARGET=tb_top_cocotb`) for over an hour on a loaded machine. Most mutants
+fail within the first few tests that touch the edited code, but cocotb runs
+every test of the suite whatever fails, so a one-pass run spends hours on
+mutants that were dead in the first minute. `TWO_PASS=1` splits the run:
+
+1. **Pass 1** runs every mutant on its suite's **fast slice**: a named,
+   fixed list of the suite's own tests and a shorter random walk
+   (`slices.py`; `python3 tools/mutation/slices.py --list` shows them). A
+   mutant the slice kills is recorded as killed, with the assertions and
+   tests that failed, as in any run.
+2. **Pass 2** runs every mutant the slice did not kill - it survived, timed
+   out, was caught only by a lost cover (the slice hits fewer covers than
+   the suite), was killed with no failing check named in the log, or was
+   killed only by the short random walk's closing checks (below) - again
+   on the **whole suite**, and only that outcome is recorded. Every survivor
+   in the record was therefore judged on the whole suite.
+
+A target with no slice (a unit testbench, or `tb_top_notel`) runs whole in
+pass 1. The lint screen comes before either pass, as always.
+
+**Why a kill on the slice is a kill.** A slice changes which tests run, never
+a test:
+
+- each test in it is the suite's own test function, with the same seed, run
+  in the suite's own order;
+- cocotb (1.9) reseeds Python's random generator at the start of every test
+  from the run's seed and the test's own name, so a test draws the same
+  values whichever tests ran before it;
+- every test starts from its suite's common start - idle inputs and a reset
+  (`start_test()` for host_if, `board.start()` for pmic_top). The suite's
+  first test is always in the slice, because pmic_top's first test also
+  runs the once-per-simulation power-on;
+- `random_walk`, the one test that draws random values, is run with fewer
+  events; its events are the whole suite's walk's first events (checked:
+  the first 40 events of `host_if_fast`'s walk are the first 40 of the
+  400-event walk, line for line), with the same scoreboard every 10
+  events and a closing scoreboard. Checked again on 2026-12-23 from the
+  unmutated logs: the 40 event lines of the slice's walk equal the whole
+  walk's first 40, and `top_fast`'s 4 events (applied event and the board
+  after it) equal the first 4 of the 12-event walk. A failure inside the
+  short walk's events is therefore the whole walk's failure too: the same
+  events, on the same state, with the same check after each one;
+- a failure in the short walk's **closing** checks is not known to be: after
+  its last event the short walk reads the scoreboard once more (host_if) and
+  counts the SVA failures, on a state the whole walk passes through without
+  stopping. (An assertion that fired during the events would fail the whole
+  walk too - the SVA count only grows - but the simulator's lines are not in
+  order with cocotb's in the log, so the tool does not tell that case apart
+  and treats every closing failure alike.) A kill whose only failing test is
+  the short walk, failing after its last event (its log line
+  `random_walk: events drawn per kind` comes before the failure), is
+  therefore not taken as a kill: it is
+  provisional and run on the whole suite in pass 2. Such a kill keeps the
+  walk under `"past_cut"` in `killed_by`, and `"slice_only": true`;
+- the slice is run on the unmutated RTL first and must pass, as every
+  target must, so a test that fails on a mutant fails because of the edit.
+
+So a pass-1 kill is the mutated design failing a check of the module's own
+suite that the unmutated design passes. What the record cannot say is that
+the *whole* suite run would list the same failing tests - it would list more.
+
+One assumption is left, and it is the suite's, not the slice's: that a test
+starts from the same state whichever tests ran before it. Every test resets
+the DUT, so this holds for the design - but a mutant that breaks the reset
+itself (`CSK` on `if (!rst_n)`, a deleted reset assignment) can carry state
+from one test into the next, and the slice's tests have fewer tests before
+them than in the suite. Such a mutant could fail a slice test that would pass
+in the suite. In the comparison below every such mutant (`261.BDL.1`,
+`261.UOD.1`, `263.SDL.1`, `264.SDL.1`, `428.CSK.1`) got the same outcome
+both ways; a reset mutant that a later audit doubts can be rerun on the
+whole suite alone (`IDS=` without `TWO_PASS`).
+Each outcome says which pass decided it: `"pass": "screen"` (make lint, no
+simulation), `"slice"` (pass 1) or `"full"` (the whole suite: pass 2, or a
+target with no slice), in `results.json`, `progress.jsonl` and the module
+record; a pass-2 outcome also keeps `"slice_status"`, what the slice said.
+The run's record and report name the slice and its hash.
+
+**Time limits and covers per pass.** Each pass has its own unmutated
+baseline - the slice's and the whole suite's - and each mutant's time limit
+and cover comparison use the baseline of the pass it is run in. The whole
+suite's baseline is run only when pass 2 has something to run.
+
+**Stop and continue.** `RESUME=` works across both passes: pass 1's
+undecided outcomes are kept in `progress.jsonl` as provisional lines, so a
+continued run skips what pass 1 has done and goes on with pass 1, or with
+pass 2 for what is left. It refuses to continue if a slice has changed
+since the run began (each slice's hash is kept in the run's first line).
+
+**How the slices were chosen.** From the module records and the newest
+whole-suite run: every mutant a test of the present suite has killed, with
+the tests that failed on it. A greedy cover then took, one at a time, the
+test that kills the most mutants not yet killed per second of its run. The
+reasons are written beside each slice in `slices.py`; change a slice there
+(a new name for a different list) and every later record names the one it
+used. That is how `host_if_fast` was chosen. The whole-supervisor suite's
+records hold too few whole-suite kills for a cover of their own, so
+`top_fast` keeps every test of that suite that took 30 s or less in the
+unmutated run (5141 s for all 80 tests), `power_up_to_run_and_pgood`, and
+three tests the recorded kills favour, with `random_walk` cut to its first 4 of 12 events:
+25 of 80 tests, about 12% of the suite's time (the slice ran in 673 s
+unmutated).
+
+## Ending a suite at its first failing test
+
+cocotb runs every test of a suite whatever fails, so a mutant that is dead in
+its first test still costs the whole suite's time, in either pass.
+`FIRST_FAIL=1` (`--first-fail`) ends each run of a cocotb suite at the first
+test that fails: the runner reads the suite's log as it grows (the
+simulator and cocotb are run line-buffered so the log is in order) and
+stops the simulation at the first `<test> failed` line. The mutant is
+killed, and its record names that one test and the assertions that fired up
+to it, not every test that would have failed; the run's record says
+`first_fail`.
+
+The kill is the same kill: a test of the suite failed, as it would have in
+the full run, which would only have gone on to list more. On a slice, a
+failure of the short walk after its last event (above) does not end the
+run - the next failing test does, or the run ends by itself and the usual
+rules decide. A mutant that survives runs the whole suite (or slice) as
+before, so survivors, timeouts and lost covers are found exactly as without
+it. Baselines and the unit testbenches always run whole. It works with or
+without `TWO_PASS=1`.
+
+**Determinism.** Unchanged: the seed is fixed, the slice is fixed, so a
+two-pass run gives the same outcome every time. A two-pass run and a
+one-pass run give the same status for every mutant except a mutant the
+slice kills and the whole suite would not - which would mean a test that
+passes in the whole suite fails when run with fewer tests before it, a
+fault of the suite to fix, not a result. Compared on mutants of the
+2026-12-21 whole-suite run of `spi_slave`, every two-pass outcome was the
+same (see the time estimates below): 22 mutants (15 killed, 5 survived,
+2 lint), 10 of them also with `FIRST_FAIL=1`, every outcome equal to the
+whole suite's.
+
+**Time.** Measured per mutant, one job, on spi_slave (the host_if suite):
+
+| | earlier runs (whole baseline 861-929 s) | beside another long simulation (1596 s) |
+|---|---|---|
+| pass 1, slice, killed | 110 s | 147 s |
+| pass 1, slice, killed, `FIRST_FAIL=1` | - | 37 s mean, 8 s median |
+| pass 1, slice, survived | 120 s | 231 s |
+| pass 2, whole suite, survived | 930 s | 1550 s |
+| baselines: slice / whole suite | 119 s / 861 s | 216 s / 1596 s |
+
+A one-pass run of the whole suite took, in the 2026-12-21 run, about 0.27 of
+a survivor's time for a killed mutant (735 s against 2706 s, on a loaded
+machine): about 250 s at the speeds of the first column. The time a run
+takes then follows from its outcomes. What pass 2 gets is the survivors and
+covers of the newest records plus the kills the slice may miss - recorded
+kills whose failing tests are all outside the slice (spi_slave 10 of 564,
+reg_file 83 of 1368). Estimated in job-hours at the first column's speeds,
+and in hours at `JOBS=2` (half that; about 1.7 times longer when the machine
+is shared):
+
+| module (mutants) | one pass | two-pass | two-pass, `FIRST_FAIL=1` |
+|---|---|---|---|
+| spi_slave (657) | 50 h - 25 h at `JOBS=2` | 29 h - 15 h | 17 h - 8 h |
+| reg_file (1705) | 123 h - 61 h | 75 h - 38 h | 42 h - 21 h |
+| pmic_top (533, `tb_top_cocotb`) | see below | | |
+
+pmic_top's whole cocotb suite takes 5141 s unmutated and `top_fast` 673 s; a
+slice kill took 760-880 s in a trial (the slice runs whole), a whole-suite
+survivor about as long as the baseline. Its records hold too few kills by
+this suite to say how many the slice will miss: 68 of the 138 recorded kills
+with a failing cocotb test fail a `top_fast` test. Pass 1 is about 100
+job-hours (about 40 with `FIRST_FAIL=1`, taking a kill as a third of the
+slice); pass 2 is 1.4 job-hours a mutant, so between about 55 job-hours (the
+38 survivors and covers alone) and 400 (if half the kills are missed). Run a
+sample first (`SAMPLE=40 TWO_PASS=1 FIRST_FAIL=1`) to see how many reach
+pass 2 before the whole module.
+
+**Running it by hand.** `slices.py NAME` prints the `sim/` make variables
+that run a slice (`TESTCASE=` for cocotb, and the shorter walk), so a slice
+can be run on its own:
+
+```
+make -C ../sim tb_host_if $(python3 tools/mutation/slices.py host_if_fast)
+```
+
 ## Commands
 
 From `verif_automation/`:
@@ -143,6 +327,11 @@ make mutate SAMPLE=50                           # a random 50 of all mutants
 make mutate RESUME=build/mutation/<run>         # continue a run that was stopped
 make mutate IDS=reg_file.554.TRN.1 SIM_ARGS="HOSTIF_EVENTS=4000"
                                                 # re-run survivors against a longer random walk
+make mutate MODULE=spi_slave TWO_PASS=1 JOBS=2  # a fast slice first, the whole suite for the rest
+make mutate MODULE=spi_slave TWO_PASS=1 FIRST_FAIL=1 JOBS=2
+                                                # the same, each suite stopped at its first failing test
+make mutate MODULE=pmic_top TARGET=tb_top_cocotb TWO_PASS=1
+make mutate RESUME=build/mutation/<run>         # continues a two-pass run too, in whichever pass
 ```
 
 `JOBS=` sets the parallel runs (default: every core). Each run builds its own
