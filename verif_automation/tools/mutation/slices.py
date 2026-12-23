@@ -36,6 +36,10 @@
 #                   suite: a survivor, a timeout, a mutant caught only by a
 #                   lost cover (the slice hits fewer covers than the suite),
 #                   and a kill with no failing check named in the log.
+#                   Also a kill by the short walk alone when the walk failed
+#                   after its last event (past_cut): its closing checks run
+#                   on a state the whole suite's walk never stops at, so that
+#                   failure is not known to be the whole suite's.
 #
 #                   How the tests were chosen: from the module records
 #                   (evidence/mutation/<module>.json) and the newest
@@ -56,7 +60,7 @@
 #                            make -C ../sim tb_host_if $(python3 tools/mutation/slices.py host_if_fast)
 #                          slices.py --list   every slice, its target and size
 #
-# Global variables: SLICES, DEFAULT, SUITES - see below
+# Global variables: SLICES, DEFAULT, SUITES, CUT, END_OF_EVENTS - see below
 
 import hashlib
 import json
@@ -130,6 +134,12 @@ SLICES = {
 # DEFAULT: the slice a two-pass run uses for each target, when none is named
 DEFAULT = {"tb_host_if": "host_if_fast", "tb_top_cocotb": "top_fast"}
 
+# CUT: the test a slice's variable shortens, by variable - the random walk's event count
+CUT = {"HOSTIF_EVENTS": "random_walk", "TOPCOCO_EVENTS": "random_walk"}
+
+# END_OF_EVENTS: the line both suites' random_walk logs once its last event is done, before its closing
+#                checks (host_if: one more scoreboard read, then the SVA count; pmic_top: the SVA count)
+END_OF_EVENTS = "random_walk: events drawn per kind"
 
 
 def suite_order(target):
@@ -169,6 +179,29 @@ def tests(name):
 def make_vars(name):
     """Purpose: the sim/ make variables that run the slice: TESTCASE (read by cocotb) and the slice's own."""
     return [f"TESTCASE={','.join(tests(name))}"] + [f"{k}={v}" for k, v in sorted(SLICES[name]["vars"].items())]
+
+
+def past_cut(name, log, test):
+
+    """
+    Purpose: True when test is the walk the slice shortens (CUT) and, in the
+             cocotb log text log, it failed after its last event: in its
+             closing checks, which the whole suite's longer walk runs only
+             after more events, on a different state. Such a failure is the
+             slice's alone - it is not known to fail the whole suite - so a
+             mutant killed by nothing else is run again in pass 2. A failure
+             inside the walk's events is the whole walk's too: the short
+             walk's events are the long walk's first events, drawn from the
+             same seed, with the same checks after each one. A failure line
+             that cannot be found counts as past the cut.
+    """
+    if test not in {CUT[k] for k in SLICES[name]["vars"] if k in CUT}:
+        return False
+    end = re.search(rf"cocotb\.regression\s+{re.escape(test)} failed\b", log)
+    if not end:
+        return True
+    begin = log.rfind(f"running {test} ", 0, end.start())
+    return END_OF_EVENTS in log[max(begin, 0):end.start()]
 
 
 def digest(name):

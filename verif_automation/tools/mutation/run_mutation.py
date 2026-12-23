@@ -95,7 +95,10 @@
 #                                 mutants the slice does not kill - survived,
 #                                 timeout, caught only by a lost cover, or
 #                                 killed with no failing check named - are
-#                                 run again on the whole suite in pass 2, and
+#                                 run again on the whole suite in pass 2 (so
+#                                 is a kill by the slice's short random walk
+#                                 alone, when it failed after its last event:
+#                                 slices.past_cut), and
 #                                 only that outcome is kept. A target with no
 #                                 slice (a unit testbench) runs whole in pass
 #                                 1. Each outcome records the pass that
@@ -254,7 +257,7 @@ def screen(sv_dir):
 RUN = {"seed": 1, "sim_args": [], "covers": {}, "stale": [], "stopping": False}
 
 
-def run_target(target, top, sv_dir, build, timeout, extra=()):
+def run_target(target, top, sv_dir, build, timeout, extra=(), cut=None):
 
     """
     Purpose: Run one sim/ target against the RTL tree in sv_dir, building in
@@ -264,6 +267,9 @@ def run_target(target, top, sv_dir, build, timeout, extra=()):
              None when nothing was simulated).
              extra: more make variables, after --sim-args - a slice's
              TESTCASE and shorter random walk (slices.make_vars)
+             cut: the slice the run uses, if any - a kill's tests that failed
+             past the slice's cut (slices.past_cut) are listed apart as
+             "past_cut", and a kill by those alone is marked "slice_only"
     """
     build.mkdir(parents=True, exist_ok=True)
     cmd = ["make", "-s", "-C", str(SIM), target, f"SV_DIR={sv_dir}", f"TBBUILD={build}",
@@ -302,7 +308,14 @@ def run_target(target, top, sv_dir, build, timeout, extra=()):
             return "lint", secs, "Verilator: " + ", ".join(warnings), None
         return "stillborn", secs, (errors[0][:120] if errors else "build failed"), None
     if verdict == "FAIL":
-        return "killed", secs, killed_by(d), covers
+        k = killed_by(d)
+        if cut and k["tests"]:
+            log = (d / "run.log").read_text(errors="replace") if (d / "run.log").exists() else ""
+            past = [t for t in k["tests"] if SL.past_cut(cut, log, t)]
+            if past:
+                k["past_cut"] = past
+                k["slice_only"] = len(past) == len(k["tests"])
+        return "killed", secs, k, covers
     return "survived", secs, "", covers
 
 
@@ -392,7 +405,8 @@ def run_one(m, work, timeout, keep, simulate=True, slice_name=None, two_pass=Fal
         if status == "clean" and simulate:
             target, top = target_of(m.unit, m)
             status, secs, detail, covers = run_target(target, top, tree, root / "build", timeout,
-                                                      SL.make_vars(slice_name) if slice_name else ())
+                                                      SL.make_vars(slice_name) if slice_name else (),
+                                                      cut=slice_name)
             if two_pass:
                 extra["pass"] = "slice" if slice_name else "full"
             # the covers to compare with: the unmutated run of the same target and slice
@@ -770,8 +784,10 @@ def main():
                 # what the slice said, beside what the whole suite decided
                 r["slice_status"] = pending[m.id]["status"]
             elif sl_of(m) and (status in ("survived", "covers", "timeout")
-                               or (status == "killed" and not extra["killed_by"]["named"])):
-                # the slice cannot decide it: provisional, run on the whole suite in pass 2
+                               or (status == "killed" and (not extra["killed_by"]["named"]
+                                                           or extra["killed_by"].get("slice_only")))):
+                # the slice cannot decide it: provisional, run on the whole suite in pass 2 - a kill by the
+                # short walk's closing checks alone (slices.past_cut) is not known to be the whole suite's
                 r["provisional"] = True
                 pending[m.id] = r
             if not r.get("provisional"):
@@ -827,7 +843,8 @@ def main():
         by = {k: sum(r.get("pass") == k for r in results) for k in ("screen", "slice", "full")}
         two_pass_text = (f"two-pass: pass 1 ran every mutant on the fast slice {'; '.join(SL.describe(n) for n in sorted(set(slices.values())))}"
                          f"; the {sum(bool(r.get('slice_status')) for r in results)} it did not kill (survived, "
-                         "timeout, lost cover, or killed with no failing check named) were run on the whole suite in "
+                         "timeout, lost cover, killed with no failing check named, or killed only by the short walk "
+                         "after its last event) were run on the whole suite in "
                          f"pass 2, and only that outcome is kept. Decided by the lint screen: {by['screen']}, on the "
                          f"slice: {by['slice']}, on the whole suite: {by['full']}")
     scope = (f"{len(ms)} mutants" + (f" (a sample of the design's {total_found}, seed {args.seed})" if args.sample
