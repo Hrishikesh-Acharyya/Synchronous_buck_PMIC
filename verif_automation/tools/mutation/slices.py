@@ -44,7 +44,10 @@
 #                   greedy cover then takes, one at a time, the test that
 #                   kills the most mutants not yet killed per second of its
 #                   run, while that is at least 0.3 mutants a second. The
-#                   suite's first test is always kept. The tests and their
+#                   suite's first test is always kept. top_fast, where the
+#                   records hold too few kills by that suite, keeps its
+#                   shortest tests and a few the kills favour (its "about").
+#                   The tests and their
 #                   reason are kept here, so a run's record names the slice
 #                   it used and the slice can be read back.
 #
@@ -99,10 +102,34 @@ SLICES = {
                  "kills) and random_walk cut to its first 40 of 400 events; about 13% of the suite's "
                  "run time",
     },
+    "top_fast": {
+        "target": "tb_top_cocotb",
+        "tests": [
+            "reset_is_safe", "power_up_to_run_and_pgood", "pwm_passed_and_capped",
+            "overcurrent_hiccup_and_retry", "host_disable_and_enable", "max_on_lowered_while_running",
+            "modulator_stall", "spi_pause_shorter_than_timeout", "host_access_while_disabled",
+            "status_in_hiccup", "fault_time_is_episode_start", "fault_log_ignores_undebounced_flags",
+            "fault_log_ignores_sub_window_overcurrent", "fault_log_soft_start_overcurrent",
+            "a_telemetry_counters_off_and_soft_start", "c_fault_flags_otp_uvlo_debounced",
+            "gate_ramp_steps_after_each_pulse", "gate_ramp_slower_than_default_step", "gate_max_on_zero_write",
+            "gate_pwm_through_host_disable", "g_window_sample_instant_and_trip_latency",
+            "g_ramp_end_handover_to_the_clock", "g_first_run_sample_and_fcount_ss_after_ramp",
+            "i_duty_count_takes_a_pulse_on_its_own_clock",
+            "random_walk",
+        ],
+        "vars": {"TOPCOCO_EVENTS": "4"},
+        "about": "24 directed tests of the 80: every test that took 30 s or less in the unmutated run "
+                 "(power-up, PWM pass and cap, hiccup, host access, status, fault log, telemetry, gate and "
+                 "window tests), power_up_to_run_and_pgood and three the records' kills favour "
+                 "(host_disable_and_enable, fault_time_is_episode_start, c_fault_flags_otp_uvlo_debounced) - "
+                 "the records hold too few whole-suite kills of this suite for a cover of their own - and "
+                 "random_walk cut to its first 4 of 12 events; about 12% of the suite's run time",
+    },
 }
 
 # DEFAULT: the slice a two-pass run uses for each target, when none is named
-DEFAULT = {"tb_host_if": "host_if_fast"}
+DEFAULT = {"tb_host_if": "host_if_fast", "tb_top_cocotb": "top_fast"}
+
 
 
 def suite_order(target):
