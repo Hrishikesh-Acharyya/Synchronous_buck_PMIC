@@ -193,12 +193,14 @@
 #                   (since also SELF_CHECK_SAME)
 
 import argparse
+import array
 import bisect
 import collections
 import datetime
 import hashlib
 import itertools
 import json
+import operator
 import pathlib
 import re
 import sys
@@ -312,7 +314,8 @@ def positions(mask):
     if long_mask:
         if len(_POSITIONS) >= POSITIONS_KEPT:
             _POSITIONS.pop(next(iter(_POSITIONS)))
-        _POSITIONS[mask] = out
+        # since also: kept as an array of machine integers, a fifth of a list's memory
+        _POSITIONS[mask] = out = array.array("q", out)
     return out
 
 
@@ -499,7 +502,26 @@ class Literal():
             raw = bits(flags)
             self.rmasks[t.name] = raw & t.R
             self.masks[t.name] = raw & t.V
-            self.lists[t.name] = [f and ok for f, ok in zip(flags, t.valid)]
+            # since: as a bytearray (1 or 0 per clock, the same truth) - a list of booleans per literal and trace
+            # took most of the memory over pmic_top's five million clocks
+            self.lists[t.name] = bytearray(map(operator.and_, flags, t.valid))
+
+
+class _Lists(dict):
+
+    """Purpose: Since: a {trace name: list} dict whose entries are made by a function the first time each is read."""
+
+    def __init__(self, make):
+
+        """Purpose: Hold the function that makes an entry from its trace's name."""
+        super().__init__()
+        self.make = make
+
+    def __missing__(self, name):
+
+        """Purpose: Make the entry, keep it and give it."""
+        self[name] = self.make(name)
+        return self[name]
 
 
 class Conj():
@@ -515,7 +537,9 @@ class Conj():
         """Purpose: a && b over every trace's counted clocks."""
         self.a, self.b, self.kind, self.signal = a, b, "and", None
         self.masks = {t.name: a.masks[t.name] & b.masks[t.name] for t in traces}
-        self.lists = {t.name: [p and q for p, q in zip(a.lists[t.name], b.lists[t.name])] for t in traces}
+        # since: a bytearray, made only when read (_Lists) - a three-signal rule's conjunctions are many, and their
+        # lists were made and never read
+        self.lists = _Lists(lambda name: bytearray(map(operator.and_, a.lists[name], b.lists[name])))
 
     @property
     def key(self):
@@ -544,10 +568,11 @@ class InSet():
         self.masks, self.lists = {}, {}
         for t in traces:
             self.masks[t.name] = 0
-            self.lists[t.name] = [False] * t.n
+            # since: a bytearray, as a Literal's
+            self.lists[t.name] = bytearray(t.n)
             for mlit in members:
                 self.masks[t.name] |= mlit.masks[t.name]
-                self.lists[t.name] = [p or q for p, q in zip(self.lists[t.name], mlit.lists[t.name])]
+                self.lists[t.name] = bytearray(map(operator.or_, self.lists[t.name], mlit.lists[t.name]))
 
     @property
     def key(self):
