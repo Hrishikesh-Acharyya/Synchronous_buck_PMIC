@@ -113,6 +113,7 @@
 #
 # Global variables: REPO, TASK, WORK, MINED, MAX_ATTEMPTS, VERDICTS, BANNER,
 #                   SECTION_TITLE, SYSFUNCS, SV_WORDS, NAME, SPANS - see below
+#                   Since also: SUITE_TIMEOUT
 
 import argparse
 import datetime
@@ -166,6 +167,10 @@ SV_WORDS = {"not", "and", "or", "until", "s_until", "until_with", "throughout", 
 NAME = re.compile(r"^[a-z][a-z0-9_]{2,60}$")
 # SPANS: what makes a property span two edges (lint P4)
 SPANS = re.compile(r"\$(?:past|stable|changed|rose|fell)\b|\|=>|##")
+# SUITE_TIMEOUT: since: seconds one testbench run of the gate may take, for a module whose suite outlasts
+#                close_gaps' SIM_TIMEOUT - pmic_top's whole-supervisor cocotb suite (tb_top_cocotb) runs
+#                about 100 minutes, and the gate runs it twice; any other module keeps SIM_TIMEOUT
+SUITE_TIMEOUT = {"pmic_top": 4 * 3600}
 
 
 def gate_target(module):
@@ -939,6 +944,8 @@ def do_run(args):
             print(f"{module}: dry run - prompt and command in {rec_dir}")
             continue
         before_hash = C.sha_tree("rtl-systemverilog", "sva", "tb")
+        # since: a suite that outlasts SIM_TIMEOUT gets its own allowance, for both of the gate's runs
+        C.SIM_TIMEOUT = max(C.SIM_TIMEOUT, SUITE_TIMEOUT.get(module, 0))
         before = E.before_run(module, run_dir, tree)
         # since: a suite whose baseline already has a zero-hit cover - of another block's checker the build
         # binds, as tb_host_if's input_debounce covers - reads INCONCLUSIVE before the agent; it is measured
@@ -1046,6 +1053,7 @@ def do_recheck(args):
     mrec = json.loads((rec_dir / "candidates.json").read_text())
     cands = mrec["candidates"]
     agent, tree, sva, _ = C.prepare_tree(module, run_dir)
+    C.SIM_TIMEOUT = max(C.SIM_TIMEOUT, SUITE_TIMEOUT.get(module, 0))  # since: as do_run
     before = E.before_run(module, run_dir, tree)
     problems, facts = gate(module, agent, tree, sva, C.sha_tree("rtl-systemverilog", "sva", "tb"), before, answer,
                            cands)
