@@ -1,0 +1,20 @@
+{
+ "problems": [],
+ "facts": {
+  "seeds": 4,
+  "cycles": 4000,
+  "first_seed": 1,
+  "unexplained": [],
+  "warnings": [],
+  "harness_ok": true,
+  "harness_secs": 11.5,
+  "compares": 31182,
+  "dont_care": 854,
+  "parameters": {
+   "CLEAN_RUN_W": 19,
+   "STRIKE_W": 2
+  },
+  "classes": {},
+  "harness_dir": "harness/01"
+ }
+}

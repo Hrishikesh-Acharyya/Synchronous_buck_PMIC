@@ -1,0 +1,31 @@
+{
+ "permissions": {
+  "defaultMode": "dontAsk",
+  "allow": [
+   "Read(./**)",
+   "Grep(./**)",
+   "Glob(./**)"
+  ],
+  "deny": [
+   "Edit",
+   "Write",
+   "NotebookEdit",
+   "Bash",
+   "WebFetch",
+   "WebSearch",
+   "Agent",
+   "mcp__*",
+   "Read(/<repo>/verif_automation/build/mine_traces/input_sync/2026-12-21_153259_mine_traces/tree/**)",
+   "Read(/<repo>/verif_automation/build/mine_traces/input_sync/2026-12-21_153259_mine_traces/mutants/**)",
+   "Read(/<repo>/rtl-systemverilog/**)",
+   "Read(/<repo>/rtl-verilog/**)",
+   "Read(/<repo>/sva/**)",
+   "Read(/<repo>/tb/**)",
+   "Read(/<repo>/sim/**)",
+   "Read(/<repo>/verif_automation/evidence/**)",
+   "Read(/<repo>/verif_automation/ai/**)",
+   "Read(/<repo>/verif_automation/tools/**)",
+   "Read(/<repo>/.git/**)"
+  ]
+ }
+}

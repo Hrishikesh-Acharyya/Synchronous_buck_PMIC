@@ -1,0 +1,140 @@
+{
+ "candidates": [
+  {
+   "id": "M1",
+   "verdict": "already_checked",
+   "reason": "Group 2 bounds the prescaler by PRESCALE_MAX, PRESCALE_VAL - 1; both builds used PRESCALE_VAL 5, so the mined 4 is that bound in numbers.",
+   "existing": [
+    "a_prescalar_in_range"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M2",
+   "verdict": "already_checked",
+   "reason": "Group 3: below PRESCALE_MAX the prescaler advances by exactly one on the next clock; this is its case 0 -> 1 for PRESCALE_VAL 5.",
+   "existing": [
+    "a_prescalar_advances_by_one"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M3",
+   "verdict": "already_checked",
+   "reason": "Group 3's case 1 -> 2.",
+   "existing": [
+    "a_prescalar_advances_by_one"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M4",
+   "verdict": "already_checked",
+   "reason": "Group 3's case 2 -> 3.",
+   "existing": [
+    "a_prescalar_advances_by_one"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M5",
+   "verdict": "already_checked",
+   "reason": "Group 3's case 3 -> 4.",
+   "existing": [
+    "a_prescalar_advances_by_one"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M6",
+   "verdict": "already_checked",
+   "reason": "Group 4: at PRESCALE_MAX (4 for PRESCALE_VAL 5) the prescaler returns to zero on the next clock.",
+   "existing": [
+    "a_prescalar_wraps_to_zero"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M7",
+   "verdict": "already_checked",
+   "reason": "Group 6: timestamp_ms is stable on the clock after every clock where the prescaler is not at PRESCALE_MAX.",
+   "existing": [
+    "a_timestamp_stable_otherwise"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M8",
+   "verdict": "already_checked",
+   "reason": "A change of timestamp_ms needs the prescaler at PRESCALE_MAX on the clock before (group 6), and the prescaler is then 0 on the clock of the change (group 4).",
+   "existing": [
+    "a_timestamp_stable_otherwise",
+    "a_prescalar_wraps_to_zero"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M9",
+   "verdict": "already_checked",
+   "reason": "timestamp_ms holds on every non-wrap clock (group 6) and steps by exactly +1, modulo 2**TIMESTAMP_W, on a wrap (group 5); group 7 also pins its value to the elapsed ticks.",
+   "existing": [
+    "a_timestamp_stable_otherwise",
+    "a_timestamp_increments_on_wrap",
+    "a_timestamp_counts_elapsed_ticks"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M10",
+   "verdict": "already_checked",
+   "reason": "Groups 3 and 4: +1 below PRESCALE_MAX, 0 after it; no hold is possible.",
+   "existing": [
+    "a_prescalar_advances_by_one",
+    "a_prescalar_wraps_to_zero"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  }
+ ],
+ "anomalies": [],
+ "note": "Every candidate restates groups 2 to 7, which already pin both counters exactly; no property is added. The module has no inputs but clock and reset, so the traces leave nothing unreached beyond the parameters: both builds use PRESCALE_VAL 5, so the prescaler rules come out as numbers and were judged against the PRESCALE_MAX forms already checked; the 4-bit timestamp wrap (15 -> 0) is seen only in the testbench (once) and the 6-bit wrap only in the shadow traces. No anomaly was found."
+}

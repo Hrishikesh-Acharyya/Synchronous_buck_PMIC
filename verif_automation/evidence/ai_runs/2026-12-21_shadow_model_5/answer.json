@@ -1,0 +1,125 @@
+{
+ "clauses": [
+  {
+   "id": "C1",
+   "text": "Generates the ramping on-time count ceiling used during soft start.",
+   "source": "description",
+   "status": "modelled",
+   "how": "max_on_counts is the ramp of C2 and C5."
+  },
+  {
+   "id": "C2",
+   "text": "Counts switching cycles of the incoming PWM and widens max_on_counts by one clk count every cycles_per_step cycles, from MIN_ON_COUNTS up to max_on_limit, then asserts SS_done.",
+   "source": "description",
+   "status": "modelled",
+   "how": "In S_SS each cycles_per_step-th pwm_sync fall widens the ceiling by one while it is below max_on_limit; SS_done rises once the ceiling is >= max_on_limit. Whether SS_done follows the ceiling after this edge or the registered one before it is not stated; both are kept (None on the clock where they differ). Whether SS_done, once set in S_SS, stays set or is recomputed (the ramp going on if the limit is raised again) is not stated; both are kept."
+  },
+  {
+   "id": "C3",
+   "text": "The ceiling is held through S_RUN as a digital backstop sitting above the 70% analog duty clamp, and resets to the floor in any other state so that a hiccup retry always re-ramps.",
+   "source": "description",
+   "status": "modelled",
+   "how": "On a clock with run_active 1 the ceiling and SS_done keep their values whatever max_on_limit does; on a clock with neither ss_active nor run_active the ceiling is MIN_ON_COUNTS. The analog clamp is outside this module."
+  },
+  {
+   "id": "C4",
+   "text": "A max_on_limit lowered during S_RUN is therefore applied at the next ramp, not under the running loop; the held ceiling passed reg_file's downward-only clamp when it was reached, so it is never above the safe maximum.",
+   "source": "description",
+   "status": "modelled",
+   "how": "No clamp in S_RUN (C3); the next ramp ramps to the limit then sampled. reg_file's clamp is outside this module."
+  },
+  {
+   "id": "C5",
+   "text": "The ceiling widens on every cycles_per_step-th pwm_sync falling edge counted from the first clock of S_SS, so the partial first cycle counts toward the first step.",
+   "source": "description",
+   "status": "modelled",
+   "how": "A fall is a clock with pwm_sync 0 whose previous sample was 1 (both values tried after a reset); falls are counted from the first clock with ss_active 1, and the cycles_per_step-th widens the ceiling and restarts the count. Whether a fall on that very first clock counts (the delayed copy may be cleared outside S_SS) and whether the widening shows at the edge of that fall or one edge later are not stated; all are kept, None where they differ."
+  },
+  {
+   "id": "C6",
+   "text": "cycles_per_step changes only in S_OFF (reg_file), and S_SS is entered only from S_OFF or S_HICCUP, where the step count is cleared, so it is stable through a ramp.",
+   "source": "description",
+   "status": "modelled",
+   "how": "The step count is 0 on every clock with neither state active; cycles_per_step is used as sampled."
+  },
+  {
+   "id": "C7",
+   "text": "SS_done is held with the ceiling through S_RUN; in reset and in any state other than S_SS and S_RUN it is 0 and the ceiling is MIN_ON_COUNTS.",
+   "source": "description",
+   "status": "modelled",
+   "how": "In reset and on clocks with neither state active: SS_done 0, max_on_counts MIN_ON_COUNTS; in S_RUN both held (C3). Since S_RUN holds SS_done and is entered only after a completed ramp (the profile), a reading whose SS_done is still 0 on the first clock of S_RUN is dropped for that ramp (unless every reading has it 0); every reading is taken up again outside S_SS and S_RUN."
+  },
+  {
+   "id": "C8",
+   "text": "A max_on_limit lowered below the ceiling during S_SS clamps it and ends the ramp.",
+   "source": "description",
+   "status": "modelled",
+   "how": "In S_SS a ceiling above max_on_limit becomes max_on_limit and SS_done rises (ceiling >= limit). The clamp is kept at the edge that samples the lowered limit and one edge later; None where they differ."
+  },
+  {
+   "id": "C9",
+   "text": "MIN_ON_COUNTS: starting on-time ceiling in clk counts",
+   "source": "param:MIN_ON_COUNTS",
+   "status": "modelled",
+   "how": "The floor: the ceiling in reset, outside S_SS and S_RUN, and at the start of a ramp (12 in this build)."
+  },
+  {
+   "id": "C10",
+   "text": "ON_TIME_W: width of the on-time ceiling bus",
+   "source": "param:ON_TIME_W",
+   "status": "modelled",
+   "how": "max_on_counts is ON_TIME_W bits; the ramp stops at max_on_limit, which fits the same width."
+  },
+  {
+   "id": "C11",
+   "text": "synchronised raw PWM from the analog modulator",
+   "source": "port:pwm_sync",
+   "status": "modelled",
+   "how": "Its falls are the switching cycles counted (C5)."
+  },
+  {
+   "id": "C12",
+   "text": "high only while the supervisor is in S_SS",
+   "source": "port:ss_active",
+   "status": "modelled",
+   "how": "ss_active 1 is S_SS, where the ramp runs."
+  },
+  {
+   "id": "C13",
+   "text": "high only while the supervisor is in S_RUN",
+   "source": "port:run_active",
+   "status": "modelled",
+   "how": "run_active 1 is S_RUN, where ceiling and SS_done hold."
+  },
+  {
+   "id": "C14",
+   "text": "switching cycles held at each ceiling before widening",
+   "source": "port:cycles_per_step",
+   "status": "modelled",
+   "how": "The number of falls per widening (C5)."
+  },
+  {
+   "id": "C15",
+   "text": "final target, from reg_file",
+   "source": "port:max_on_limit",
+   "status": "modelled",
+   "how": "The ramp's end and the S_SS clamp (C2, C8), as sampled on each clock."
+  },
+  {
+   "id": "C16",
+   "text": "on-time ceiling count handed to pwm_mask",
+   "source": "port:max_on_counts",
+   "status": "modelled",
+   "how": "As C2-C8; MIN_ON_COUNTS in reset."
+  },
+  {
+   "id": "C17",
+   "text": "ramp has reached MAX_ON_COUNTS",
+   "source": "port:SS_done",
+   "status": "modelled",
+   "how": "Read as the ceiling having reached max_on_limit (MAX_ON_COUNTS being that register's default), as C2; 0 in reset."
+  }
+ ],
+ "divergences": [],
+ "note": "Written from the contract alone, without the RTL, checker or testbench. The model is the contract's ramp: in S_SS a count of pwm_sync falls from the first clock of S_SS widens the ceiling by one every cycles_per_step falls up to max_on_limit, SS_done rises when the ceiling reaches the limit, a lowered limit clamps the ceiling in S_SS, both are held through S_RUN, and in reset and every other state SS_done is 0 and the ceiling MIN_ON_COUNTS. The readings the contract leaves open are kept as candidate states and an output is returned only where all agree: the clock of a widening, of SS_done after the ceiling, and of a clamp; SS_done held or recomputed once set in S_SS; whether a fall on S_SS's first clock counts; and pwm_sync's delayed copy after a reset. On the first clock of S_RUN a reading whose SS_done is still 0 is dropped for that ramp, as S_RUN holds a completed ramp; all readings come back outside S_SS and S_RUN."
+}

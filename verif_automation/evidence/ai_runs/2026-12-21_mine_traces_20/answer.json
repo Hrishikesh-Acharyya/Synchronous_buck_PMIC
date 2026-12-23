@@ -1,0 +1,748 @@
+{
+ "candidates": [
+  {
+   "id": "M1",
+   "verdict": "intended",
+   "reason": "The run count is promised to be the number of faulted samples held in fault_shifter_RUN (incremental update, plus the bit entering minus the bit leaving, both read before the edge; both cleared together, header and RTL comment). A population count never exceeds the register read as an unsigned number (each set bit i adds 1 to the count and 2^i to the value), so this is the weak form of count == $countones(fault_shifter_RUN), true for every parameter value. fault_shifter_RUN has no checker port and the checker's model_run_window is inferred from the count itself, so it cannot stand in; needs a dut_ port.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M2",
+   "verdict": "intended",
+   "reason": "As M1 for the soft-start window: the weak form of fault_count_ss == $countones(fault_shifter_SS), which the incremental update promises for every parameter value. fault_shifter_SS has no checker port and model_ss_window is built from the count, so it cannot be restated; needs a dut_ port.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M3",
+   "verdict": "already_checked",
+   "reason": "The DUT's pwm_sync_d is the one-clock delay of pwm_sync (RTL comment), but the drafted form replaces it with the checker's own pwm_sync_q, so it would only check the checker's helper against its own always_ff, never the DUT (and it would also fail legally on the edge after a reset pulse no edge sampled, where pwm_sync_q is cleared). The DUT's copy is seen only through its sample events: a pwm_sync_d that differs from the past pwm_sync gives a sample where the checker's run_sample / ss_sample is low, and a count that moves there fails a_run_count_holds or a_ss_count_holds. A missing sample (pwm_sync_d stuck high) leaves the counts still, which only the testbench's reference model sees, and a false strobe on entering a state from idle (pwm_sync already high, the window and lookback just cleared) shifts a 0 into an empty window and shows at no port - the mutation record's survivors 71 and 118 are of that kind, accepted there. So this is checked only as far as the ports can show it; the DUT-side rule needs a dut_ port for pwm_sync_d. No new property: the drafted one checks nothing of the DUT.",
+   "existing": [
+    "a_run_count_holds",
+    "a_ss_count_holds"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M4",
+   "verdict": "intended",
+   "reason": "pwm_rise is promised to be the one-clock pulse at the rising edge of pwm_sync, the sample event (RTL comment: one-clk enable pulse marking high-side turn-on). No checker port; over the ports it is the checker's own run_sample / ss_sample before the state gate, so the rule cannot be said about the DUT without a dut_ port. Its effects are partly held: a spurious pulse in an active state that moves a count fails a_run_count_holds or a_ss_count_holds.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M5",
+   "verdict": "coincidence",
+   "reason": "The ports allow S_SS to be entered straight from S_RUN (group 1 only makes the two states exclusive); the run count is held through S_SS and the soft-start count through S_RUN, so after such a move a held count is carried into the other state. The stimulus follows the supervisor's legal moves (S_SS only from S_OFF or S_HICCUP, whose inactive clock clears both windows; S_RUN only from S_SS), so the run count was 0 on every S_SS clock. That ordering is the supervisor's, a cross-module fact, not a promise of fault_arbiter (whose header only notes that the supervisor enters S_RUN from S_SS). A direct S_RUN to S_SS move with a filled run window breaks this bound (M49 is the exact form); the stimulus never made it.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M6",
+   "verdict": "coincidence",
+   "reason": "The soft-start count is frozen through S_RUN at whatever the last S_SS sample left (header: it holds through S_RUN for telemetry), up to WINDOW_SS on a legal soft start that ends on SS_done with a full window (trip_ss at WINDOW_SS is legal). The stimulus leaves S_SS two clocks after its trip and its S_SS dwell (60 to 400 clocks) rarely filled the 10-sample window before the move to S_RUN, so no S_RUN clock saw the frozen count at WINDOW_SS - 1 or more.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M7",
+   "verdict": "coincidence",
+   "reason": "trip_run is a host threshold that nothing in fault_arbiter ties to either count: each count is the faulted samples in its window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus (like the supervisor) leaves a state soon after its trip, so a count rarely climbed far under any one held threshold; with the state held, a sustained fault fills the window at any trip_run (N2 shows the run count at the full window under several trip_run values). trip_run 2 beside a nearly full run window is legal.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M8",
+   "verdict": "coincidence",
+   "reason": "trip_run is a host threshold that nothing in fault_arbiter ties to either count: each count is the faulted samples in its window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus (like the supervisor) leaves a state soon after its trip, so a count rarely climbed far under any one held threshold; with the state held, a sustained fault fills the window at any trip_run (N2 shows the run count at the full window under several trip_run values). trip_run 3 beside a nearly full run window is legal.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M9",
+   "verdict": "coincidence",
+   "reason": "The soft-start count is not compared with trip_run at all, so no trip_run value bounds it; the bound held only because the stimulus seldom filled the soft-start window under that particular held threshold (N1 shows the full soft-start window under twelve trip_run values).",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M10",
+   "verdict": "coincidence",
+   "reason": "trip_run is a host threshold that nothing in fault_arbiter ties to either count: each count is the faulted samples in its window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus (like the supervisor) leaves a state soon after its trip, so a count rarely climbed far under any one held threshold; with the state held, a sustained fault fills the window at any trip_run (N2 shows the run count at the full window under several trip_run values). trip_run 4 beside a nearly full run window is legal.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M11",
+   "verdict": "coincidence",
+   "reason": "trip_run is a host threshold that nothing in fault_arbiter ties to either count: each count is the faulted samples in its window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus (like the supervisor) leaves a state soon after its trip, so a count rarely climbed far under any one held threshold; with the state held, a sustained fault fills the window at any trip_run (N2 shows the run count at the full window under several trip_run values). trip_run 5 beside a nearly full run window is legal.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M12",
+   "verdict": "coincidence",
+   "reason": "The soft-start count is not compared with trip_run at all, so no trip_run value bounds it; the bound held only because the stimulus seldom filled the soft-start window under that particular held threshold (N1 shows the full soft-start window under twelve trip_run values).",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M13",
+   "verdict": "coincidence",
+   "reason": "Nothing promises the two counts are never high together. The soft-start count frozen into S_RUN (header) can sit near WINDOW_SS while the run window fills; the stimulus never handed over with a soft-start count past WINDOW_SS - 3 and then filled the run window. N3, N5, N6 and N7 (E22, E24) show the frozen soft-start count at 8 beside a run count of 3 and 4.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M14",
+   "verdict": "coincidence",
+   "reason": "As M13, one value lower: a frozen soft-start count of WINDOW_SS - 1 in S_RUN beside a run count of WINDOW_RUN - 2 is legal and was never reached.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M15",
+   "verdict": "coincidence",
+   "reason": "As M13 from the other side: a soft-start count of WINDOW_SS - 1 or more frozen through S_RUN beside a run count of WINDOW_RUN - 2 or more needs both windows filled, legal in S_RUN after a soft start that ended with a nearly full window; never reached.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M16",
+   "verdict": "coincidence",
+   "reason": "As M15, one value lower; E22 and E24 already show a frozen soft-start count of 8 (WINDOW_SS - 2) beside run counts of 3 and 4, one short of this bound.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M17",
+   "verdict": "coincidence",
+   "reason": "The ports allow S_SS to be entered straight from S_RUN (group 1 only makes the two states exclusive); the run count is held through S_SS and the soft-start count through S_RUN, so after such a move a held count is carried into the other state. The stimulus follows the supervisor's legal moves (S_SS only from S_OFF or S_HICCUP, whose inactive clock clears both windows; S_RUN only from S_SS), so the run count was 0 on every S_SS clock. That ordering is the supervisor's, a cross-module fact, not a promise of fault_arbiter (whose header only notes that the supervisor enters S_RUN from S_SS). The soft-start count is frozen through S_RUN, so after a direct S_RUN to S_SS move a count left at or above trip_ss raises window_trip_SS on the first S_SS clock. From idle the clear lands first and trip_ss >= 1 keeps the trip low (a_inactive_clears, a_window_trip_ss_decode, a_trip_signals_within_bounds), but the S_RUN case is open and the stimulus never made the move.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M18",
+   "verdict": "coincidence",
+   "reason": "Outside S_SS the soft-start count is either cleared (idle) or frozen (S_RUN, header); frozen at WINDOW_SS - 1 or WINDOW_SS after a legal soft start it breaks this bound on the next clock. The stimulus never froze one that high (as M6).",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M19",
+   "verdict": "coincidence",
+   "reason": "The ports allow S_SS to be entered straight from S_RUN (group 1 only makes the two states exclusive); the run count is held through S_SS and the soft-start count through S_RUN, so after such a move a held count is carried into the other state. The stimulus follows the supervisor's legal moves (S_SS only from S_OFF or S_HICCUP, whose inactive clock clears both windows; S_RUN only from S_SS), so the run count was 0 on every S_SS clock. That ordering is the supervisor's, a cross-module fact, not a promise of fault_arbiter (whose header only notes that the supervisor enters S_RUN from S_SS). The run count is held through S_SS into S_RUN, so window_trip on the first S_RUN clock needs a run count carried through S_SS at or above trip_run - only after an S_RUN to S_SS to S_RUN sequence. From idle (or S_SS entered from idle) the count is 0 and trip_run >= 1 keeps the trip low.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M20",
+   "verdict": "coincidence",
+   "reason": "The ports allow S_SS to be entered straight from S_RUN (group 1 only makes the two states exclusive); the run count is held through S_SS and the soft-start count through S_RUN, so after such a move a held count is carried into the other state. The stimulus follows the supervisor's legal moves (S_SS only from S_OFF or S_HICCUP, whose inactive clock clears both windows; S_RUN only from S_SS), so the run count was 0 on every S_SS clock. That ordering is the supervisor's, a cross-module fact, not a promise of fault_arbiter (whose header only notes that the supervisor enters S_RUN from S_SS). Outside S_RUN the run count is cleared (idle) or held (S_SS); held at a high value after a direct S_RUN to S_SS move it breaks this bound.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M21",
+   "verdict": "coincidence",
+   "reason": "Next-clock form of the same trip_run bound: trip_run is a host threshold that nothing in fault_arbiter ties to either count: each count is the faulted samples in its window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus (like the supervisor) leaves a state soon after its trip, so a count rarely climbed far under any one held threshold; with the state held, a sustained fault fills the window at any trip_run (N2 shows the run count at the full window under several trip_run values).",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M22",
+   "verdict": "coincidence",
+   "reason": "Next-clock form of the same trip_run bound: trip_run is a host threshold that nothing in fault_arbiter ties to either count: each count is the faulted samples in its window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus (like the supervisor) leaves a state soon after its trip, so a count rarely climbed far under any one held threshold; with the state held, a sustained fault fills the window at any trip_run (N2 shows the run count at the full window under several trip_run values).",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M23",
+   "verdict": "coincidence",
+   "reason": "Next-clock form: The soft-start count is not compared with trip_run at all, so no trip_run value bounds it; the bound held only because the stimulus seldom filled the soft-start window under that particular held threshold (N1 shows the full soft-start window under twelve trip_run values).",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M24",
+   "verdict": "coincidence",
+   "reason": "Next-clock form of the same trip_run bound: trip_run is a host threshold that nothing in fault_arbiter ties to either count: each count is the faulted samples in its window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus (like the supervisor) leaves a state soon after its trip, so a count rarely climbed far under any one held threshold; with the state held, a sustained fault fills the window at any trip_run (N2 shows the run count at the full window under several trip_run values).",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M25",
+   "verdict": "coincidence",
+   "reason": "Next-clock form of the same trip_run bound: trip_run is a host threshold that nothing in fault_arbiter ties to either count: each count is the faulted samples in its window whatever trip_run is, and the threshold only decides window_trip (group 3). The bound held because the stimulus (like the supervisor) leaves a state soon after its trip, so a count rarely climbed far under any one held threshold; with the state held, a sustained fault fills the window at any trip_run (N2 shows the run count at the full window under several trip_run values).",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M26",
+   "verdict": "coincidence",
+   "reason": "Next-clock form: The soft-start count is not compared with trip_run at all, so no trip_run value bounds it; the bound held only because the stimulus seldom filled the soft-start window under that particular held threshold (N1 shows the full soft-start window under twelve trip_run values).",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M27",
+   "verdict": "coincidence",
+   "reason": "Next-clock form of M13: no promise keeps the frozen soft-start count low while the run window is nearly full; never reached.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M28",
+   "verdict": "coincidence",
+   "reason": "Next-clock form of M16: a frozen soft-start count of WINDOW_SS - 2 beside a run count of WINDOW_RUN - 1 on the next clock is legal; never reached.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M29",
+   "verdict": "coincidence",
+   "reason": "The stimulus's pace: trip_run 12 is held only in the testbench, whose switching cycle (PWM_LOW_CLKS + PWM_HIGH_CLKS = 11 clocks) brings pwm_sync high within 8 clocks from any clock of those stretches. pwm_sync is an input; nothing promises its period, and a slower PWM (N9's breaks at trip_run 16) breaks it.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M30",
+   "verdict": "coincidence",
+   "reason": "Nothing links a nearly full run window to a later run trip: trip_run at WINDOW_RUN (legal) with a count that stops at WINDOW_RUN - 1, then S_RUN ending, gives no trip. Waits of up to 2490 clocks show the trip that followed was a later run's - the stimulus's pace.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M31",
+   "verdict": "coincidence",
+   "reason": "No link from a run count to a later soft-start trip: different windows in different states. The wait of up to 10045 clocks is a later soft start in the stimulus's state sequence.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M32",
+   "verdict": "coincidence",
+   "reason": "As M31, one value lower (waits up to 11167 clocks).",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M33",
+   "verdict": "coincidence",
+   "reason": "A soft-start count of WINDOW_SS - 2 need not be followed by a soft-start trip: trip_ss above it (legal) and a soft start that ends on SS_done gives none. Waits of up to 2110 clocks are the stimulus's pace.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M34",
+   "verdict": "coincidence",
+   "reason": "The ports allow S_SS to be entered straight from S_RUN (group 1 only makes the two states exclusive); the run count is held through S_SS and the soft-start count through S_RUN, so after such a move a held count is carried into the other state. The stimulus follows the supervisor's legal moves (S_SS only from S_OFF or S_HICCUP, whose inactive clock clears both windows; S_RUN only from S_SS), so the run count was 0 on every S_SS clock. That ordering is the supervisor's, a cross-module fact, not a promise of fault_arbiter (whose header only notes that the supervisor enters S_RUN from S_SS). With run_active low window_trip is low (a_trip_run_confined), so the rule says only that window_trip never rises on the first S_RUN clock, which needs a run count carried in through S_SS at or above trip_run - only after a direct S_RUN to S_SS move.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M35",
+   "verdict": "coincidence",
+   "reason": "With ss_active low window_trip_SS is low (a_trip_ss_confined), so the rule says window_trip_SS never rises on the first S_SS clock. From idle the clear has landed and trip_ss >= 1, but after a direct S_RUN to S_SS move the soft-start count frozen through S_RUN is still standing and can be at or above trip_ss: legal at the ports, never done by the supervisor or the stimulus.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M36",
+   "verdict": "intended",
+   "reason": "The header promises the soft-start window is not cleared on S_SS to S_RUN and holds through S_RUN for telemetry: the RTL moves fault_shifter_SS only on an S_SS sample or the clear, neither of which happens in S_RUN. No checker port; its count is held by a_ss_count_holds (L9), but the register itself needs a dut_ port.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M37",
+   "verdict": "intended",
+   "reason": "As M36 for fault_shifter_RUN through S_SS: the RTL moves it only on an S_RUN sample or the clear. No checker port; needs a dut_ port (the count form is L8).",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M38",
+   "verdict": "coincidence",
+   "reason": "window_trip is low whenever ss_active is high (a_trip_run_confined, mutual exclusion), so a change of window_trip on an S_SS clock is window_trip falling as the inputs go from S_RUN straight to S_SS with the run trip high. Legal at the ports, never done by the supervisor (it leaves S_RUN for S_HICCUP on the trip), never in the stimulus.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M39",
+   "verdict": "coincidence",
+   "reason": "As M38 the other way: window_trip_SS changes on an S_RUN clock only when the inputs go from S_SS to S_RUN with the soft-start trip high (a soft start whose SS_done lands within the two clocks the stimulus waits after the trip). Legal at the ports, not promised; the stimulus never did it.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M40",
+   "verdict": "coincidence",
+   "reason": "A run-count change on an S_SS clock follows either an S_RUN sample on the clock before (a direct S_RUN to S_SS move) or the clear on a single idle clock between S_RUN and S_SS with the run count still non-zero. Both are legal at the ports; the stimulus's OFF and HICCUP dwells are 10 clocks or more and it never moves S_RUN to S_SS directly.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M41",
+   "verdict": "coincidence",
+   "reason": "As M40 for fault_shifter_RUN (which changes on the same clocks as the run count or on a sample that leaves the count unchanged): legal on a direct S_RUN to S_SS move or a one-clock idle between them, never in the stimulus. Not expressible in any case (no fault_shifter_RUN port).",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M42",
+   "verdict": "already_checked",
+   "reason": "window_trip is the same-clock decode of run_active, trip_run and the run count (a_window_trip_decode); run_active and trip_run are inputs (a change there is delay 0), and the run count changes only on the clock after an S_RUN sample (a pwm_sync rise, a_run_count_holds) or after an idle clock that is the first after a state with a non-zero count (a_inactive_clears; on a later idle clock the count is already 0). So every change of window_trip is within one clock of an input change whatever cp_sync does; the rule mentions cp_sync only because the template counts every input.",
+   "existing": [
+    "a_window_trip_decode",
+    "a_run_count_holds",
+    "a_inactive_clears"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M43",
+   "verdict": "already_checked",
+   "reason": "As M42 for window_trip_SS: a_window_trip_ss_decode makes it a same-clock function of ss_active, trip_ss and the soft-start count, which moves only on the clock after an S_SS sample (a_ss_count_holds) or the first idle clock (a_inactive_clears).",
+   "existing": [
+    "a_window_trip_ss_decode",
+    "a_ss_count_holds",
+    "a_inactive_clears"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M44",
+   "verdict": "already_checked",
+   "reason": "a_run_count_holds keeps the run count still on the next clock unless an S_RUN sample (a pwm_sync rise) or an idle clock comes first; a_inactive_clears makes the count 0 on the clock after every idle clock, so after two idle clocks running it cannot change. Every change is therefore within one clock of a pwm_sync rise or of an active input falling.",
+   "existing": [
+    "a_run_count_holds",
+    "a_inactive_clears"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M45",
+   "verdict": "already_checked",
+   "reason": "As M44 for the soft-start count: a_ss_count_holds and a_inactive_clears allow a change only on the clock after an S_SS sample or the first idle clock.",
+   "existing": [
+    "a_ss_count_holds",
+    "a_inactive_clears"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M46",
+   "verdict": "intended",
+   "reason": "fault_shifter_SS is promised to move only on an S_SS sample (a pwm_sync rise) or the clear (both states inactive), so every change follows an input change by one clock. Needs dut_ ports (fault_shifter_SS; cp_sync only because the template counts every input); the count form is M45.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M47",
+   "verdict": "intended",
+   "reason": "As M46 for fault_shifter_RUN: it moves only on an S_RUN sample or the clear. Needs a dut_ port; the count form is M44.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M48",
+   "verdict": "coincidence",
+   "reason": "The module promises that cp_delay is a BLANK_CLKS-deep lookback of cp_sync, cleared when idle, so it changes only within BLANK_CLKS clocks of a change of cp_sync or of an active input. The mined bound 5 is the testbench build's BLANK_CLKS (the shadow build's is 3): with BLANK_CLKS above 5 the rule breaks, so as mined it holds only for the traces' parameter values (rule 6). Not expressible either way (cp_delay, cp_sync and BLANK_CLKS are not in the checker).",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M49",
+   "verdict": "coincidence",
+   "reason": "The ports allow S_SS to be entered straight from S_RUN (group 1 only makes the two states exclusive); the run count is held through S_SS and the soft-start count through S_RUN, so after such a move a held count is carried into the other state. The stimulus follows the supervisor's legal moves (S_SS only from S_OFF or S_HICCUP, whose inactive clock clears both windows; S_RUN only from S_SS), so the run count was 0 on every S_SS clock. That ordering is the supervisor's, a cross-module fact, not a promise of fault_arbiter (whose header only notes that the supervisor enters S_RUN from S_SS). This is the exact form of M5: the run count is 0 through S_SS only because S_SS was always entered through an idle clock. If the designer wants the supervisor's ordering pinned here it belongs in group 1 as an input contract (S_SS only after an idle clock), owned by the supervisor.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M50",
+   "verdict": "coincidence",
+   "reason": "A soft-start count of WINDOW_SS - 1 or more can stand frozen through S_RUN (header) while the run window fills, so the run count is not 0 beside it; the stimulus never froze a soft-start count that high (M6) and then sampled faults in S_RUN.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M51",
+   "verdict": "coincidence",
+   "reason": "As M49 for fault_shifter_RUN: empty through S_SS only because S_SS was always entered through an idle clock (the supervisor's ordering). Not expressible either.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M52",
+   "verdict": "coincidence",
+   "reason": "As M50 for fault_shifter_RUN; not expressible either.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M53",
+   "verdict": "intended",
+   "reason": "The incremental update promises the count changes only together with its window: a step is an entering bit unequal to the leaving bit, which also changes fault_shifter_RUN, and the clear empties both. A count change with the shifter unchanged would be a fault. Needs a dut_ port for fault_shifter_RUN.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M54",
+   "verdict": "intended",
+   "reason": "As M53 for the soft-start count and fault_shifter_SS; needs a dut_ port.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M55",
+   "verdict": "coincidence",
+   "reason": "With trip_run at 1, window_trip low means run_active low or the run count 0. A count of 0 steps only to 0 or 1, but a run count held non-zero through S_SS (after a direct S_RUN to S_SS move) stays the same on the next clock, neither +1 nor 0, which breaks the rule; it held only because the run count was 0 on every S_SS clock (the gap of M49).",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M56",
+   "verdict": "coincidence",
+   "reason": "As M55 for fault_shifter_RUN, which is a register value, not a count: +1 or 0 held only because the window was empty or cleared on every such clock in the traces. Not expressible either.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  }
+ ],
+ "anomalies": [
+  {
+   "id": "N1",
+   "verdict": "legal_corner_case",
+   "reason": "Every event (E6 in the testbench, the rest in the shadow traces) shows the soft-start count at its full window or one short in S_SS with cp_sync held high, under whatever trip_run happened to be held (6, 16, 1, 2, ...). The soft-start count never reads trip_run, so the family's bounds are stimulus artefacts; at E6 the count reaches WINDOW_SS (32) and window_trip_SS rises at trip_ss 32, the legal fencepost. The weaker rule that holds is the window bound, already a_ss_count_bounded.",
+   "existing": [
+    "a_ss_count_bounded"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N2",
+   "verdict": "legal_corner_case",
+   "reason": "The events show the run count filling its window under a sustained fault in S_RUN: E2 to E5 in the testbench (13, 14, 15, 16 with trip_run 16; window_trip rises at 16, the c_run_trip_at_window fencepost), E12 and the other shadow events reaching WINDOW_RUN - 1 or WINDOW_RUN with run_active falling a clock or two after the trip. trip_run does not bound the count; the weaker rule that holds is the window bound, a_run_count_bounded.",
+   "existing": [
+    "a_run_count_bounded"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N3",
+   "verdict": "legal_corner_case",
+   "reason": "E24: in S_RUN a sample with cp_sync high steps the run count 3 -> 4 (WINDOW_RUN - 2) while the soft-start count frozen from the previous soft start stands at 8 (WINDOW_SS - 2); at the next clock run_active falls and the clear empties both on the clock after. The frozen soft-start count is the header's documented telemetry hold, so the two counts can be high together.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N4",
+   "verdict": "legal_corner_case",
+   "reason": "E4 (testbench): with trip_run at WINDOW_RUN (16), a sustained fault fills the run window, 15 -> 16, and window_trip rises - the reaches-not-exceeds fencepost at the largest legal threshold that c_run_trip_at_window covers and a_window_trip_decode checks. A trip at trip_run 16 is legal.",
+   "existing": [
+    "a_window_trip_decode"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N5",
+   "verdict": "legal_corner_case",
+   "reason": "E24, from the soft-start side: the frozen soft-start count 8 (WINDOW_SS - 2) beside a run count reaching 4 (WINDOW_RUN - 2) in S_RUN; legal as N3.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N6",
+   "verdict": "legal_corner_case",
+   "reason": "E22 and E24: window_trip rises in S_RUN (run count reaches trip_run 3 and 4) while the soft-start count frozen through S_RUN stands at 8 (WINDOW_SS - 2), below trip_ss (10 and 9) so window_trip_SS stays low (a_trip_ss_confined would fail otherwise). A run trip beside a high frozen soft-start count is legal; the rule only held because frozen counts were usually low.",
+   "existing": [
+    "a_window_trip_decode",
+    "a_trip_ss_confined"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N7",
+   "verdict": "legal_corner_case",
+   "reason": "Same events as N6 seen from the soft-start count: a soft-start count of WINDOW_SS - 2 frozen through S_RUN does not keep the run trip low; legal.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N8",
+   "verdict": "legal_corner_case",
+   "reason": "E17: in S_SS the soft-start count sits at 9 (WINDOW_SS - 1) and pwm_sync stays low for 10 clocks before its next rise (period up to 24 in the shadow profile); the bounded response is the PWM period, an input's pace, not a promise. The sample at the rise moves the count by entering 1 minus leaving 1 (shifter 767 -> 511), as the window promises.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N9",
+   "verdict": "legal_corner_case",
+   "reason": "E1, E7 and E8 (testbench): the testbench's PWM pauses (pwm_sync low for more than 8 clocks around state changes and directed groups) while trip_run sits at 16; pwm_sync is an input and its gaps are the stimulus's, not the module's.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  }
+ ],
+ "note": "Most coincidences (M5, M17, M19, M20, M34, M35, M38 to M41, M49, M51, M55, M56) rest on one gap: the stimulus, following the supervisor, never moves S_RUN straight to S_SS (or with a single idle clock between) or back, so a count held through the other state is never carried in non-zero. The ports allow it and the RTL holds each count through the other state; if the designer wants the supervisor's ordering pinned, it is an input contract for group 1, owned by the supervisor. The shadow profile could add rare direct S_RUN to S_SS moves and one-clock idle gaps to exercise the held-count paths (a_run_count_holds through S_SS with a non-zero count, the first-clock trip decode). The trip_run bounds on the counts (M7 to M12, M21 to M26, N1, N2) are a second, smaller gap: a state is left soon after its trip, so a full window under a low held threshold is rare. The shifter rules (M1, M2, M36, M37, M46, M47, M53, M54) would all become properties with dut_ ports for fault_shifter_RUN and fault_shifter_SS; the designer decides."
+}

@@ -252,6 +252,19 @@ Purpose: PAC(Property, Assertion, Cover) Group 3:
          clock fails here.
 
          One cover per path.
+
+         Stricter than the RTL on one clock: the clock a clean run is due
+         while run_active has just fallen. The RTL clears the strikes on the
+         first clock clean_counter equals clean_run_target, with no
+         run_active test, and the counter itself is cleared only on the edge
+         after run_active falls - so a run that completes on the edge before
+         S_RUN is left still forgives. That is intended, by the reasoning
+         group 11 takes from the header - a trip breaks a streak in
+         progress, not one already earned - which holds for leaving S_RUN
+         as well. This property demands run_active on that clock, so a test
+         that builds it makes this group fire until the owner relaxes it;
+         group 18 in the TRACE-MINED CHECKERS section states the rule as
+         the RTL makes it.
 */
 
 property p_level_moves_by_known_path;
@@ -401,6 +414,16 @@ Purpose: PAC(Property, Assertion, Cover) Group 7:
          S_RUN - and so forgave strikes a persistent fault had earned - fails
          here, as does one counting clocks instead of cycles. Group 8 is the
          upper bound.
+
+         Stricter than the RTL on one clock: the clock a clean run is due
+         while run_active has just fallen. The RTL clears the strikes there
+         (its clean-run branch has no run_active test, and clean_counter
+         still holds the target until the edge after run_active falls), and
+         that is intended, by the same reasoning as group 11 - a streak
+         already earned is not broken by leaving S_RUN. This property demands run_active on that
+         clock, so a test that builds it makes this group fire until the
+         owner relaxes it; group 17 in the TRACE-MINED CHECKERS section
+         states the clear as the RTL makes it.
 */
 
 property p_clear_earned;
@@ -697,6 +720,321 @@ c_reset_after_pwm_high: cover property (@(posedge clk)
 /*
 ////////////////////////////////////////////////////////////////////////////////
 */
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+
+Section: TRACE-MINED CHECKERS
+         From candidates M4, M5, M17, M19 (judged intended) of the
+         strike_counter trace-mining run (make mine), by the mine_traces task,
+         passed by its gate: lint clean, the module's testbench passing on the
+         real RTL, every cover hit. Everything above this banner is unchanged.
+
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 13 (trace-mined candidate M4):
+         pwm_sync_d, the stored half of the cycle-boundary detector, holds the
+         value pwm_sync had on the previous clock on every clock out of reset,
+         in every supervisor state. A copy that froze outside S_RUN, or lagged,
+         would start a run comparing against a stale level and add or drop a
+         clean cycle; group 12 checks only its reset value. Trace mining found
+         the relation on every counted clock pair of eight traces (648,760).
+*/
+
+// mined: past `pwm_sync_d == $past(pwm_sync)`, support 648760 (tested on
+// testbench 90400, shadow 11911, shadow_r2 23869, shadow_r3 47652, shadow_r4
+// 95305, shadow_r5 127074, shadow_r6 127148, shadow_r7 127037 clocks)
+
+property p_pwm_sync_d_is_last_pwm_sync;
+
+  @(posedge clk) disable iff (!rst_n)
+    $past(rst_n) && out_of_reset |-> (dut_pwm_sync_d == $past(pwm_sync));
+
+endproperty
+
+a_pwm_sync_d_is_last_pwm_sync: assert property (p_pwm_sync_d_is_last_pwm_sync)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+     "a_pwm_sync_d_is_last_pwm_sync: pwm_sync_d is not the value pwm_sync had on the previous clock"));
+
+  end
+
+c_pwm_sync_d_is_last_pwm_sync: cover property (@(posedge clk) disable iff (!rst_n)
+  $past(rst_n) && out_of_reset && dut_pwm_sync_d && !pwm_sync);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 14 (trace-mined candidate M5):
+         The DUT's clean-run count equals the checker's own count of pwm_sync
+         falling edges seen in S_RUN with no window_trip, cleared on either
+         break and held at clean_run_target, on every clock. This checks the
+         cycle-boundary pulse pwm_fall and the counter it drives, which the
+         strike groups see only on the clock a clean run completes with strikes
+         held: a spurious or missing boundary, a boundary that wins over the
+         streak break, or a count that does not hold at its target fails here
+         at once. Restated from the trace-mined pwm_fall == $fell(pwm_sync)
+         (648,760 clock pairs), which has no checker port.
+*/
+
+// mined: past `pwm_fall == $fell(pwm_sync)`, support 648760 (tested on
+// testbench 90400, shadow 11911, shadow_r2 23869, shadow_r3 47652, shadow_r4
+// 95305, shadow_r5 127074, shadow_r6 127148, shadow_r7 127037 clocks)
+
+property p_clean_counter_matches_model;
+
+  @(posedge clk) disable iff (!rst_n)
+    dut_clean_counter == clean_cycles;
+
+endproperty
+
+a_clean_counter_matches_model: assert property (p_clean_counter_matches_model)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+     "a_clean_counter_matches_model: clean_counter differs from the checker count of fault-free switching cycles"));
+
+  end
+
+c_clean_counter_matches_model: cover property (@(posedge clk) disable iff (!rst_n)
+  run_active && !window_trip && fall && clean_run_due);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 15 (trace-mined candidate M17):
+         The clean-run count changes only on the clock after a pwm_sync falling
+         edge (a counted cycle) or after a streak break (run_active low or
+         window_trip high, which clear it). A count that moved with no
+         boundary, counted clocks, or stepped on its own would forgive strikes
+         on a run that was not clean. Trace mining found every one of 10,395
+         changes of the count within a clock of an input change.
+*/
+
+// mined: changes_need_input `clean_counter changes only within 1 clock of a
+// change of an input`, support 10395 (tested on testbench 90400, shadow 11911,
+// shadow_r2 23869, shadow_r3 47652, shadow_r4 95305, shadow_r5 127074,
+// shadow_r6 127148, shadow_r7 127037 clocks)
+
+property p_clean_counter_moves_on_cause;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && out_of_reset && $changed(dut_clean_counter)) |-> $past(fall || !run_active || window_trip);
+
+endproperty
+
+a_clean_counter_moves_on_cause: assert property (p_clean_counter_moves_on_cause)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+     "a_clean_counter_moves_on_cause: clean_counter changed without a switching-cycle boundary or a streak break"));
+
+  end
+
+c_clean_counter_moves_on_cause: cover property (@(posedge clk) disable iff (!rst_n)
+  $past(rst_n) && out_of_reset && $changed(dut_clean_counter) && (dut_clean_counter != '0));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 16 (trace-mined candidate M19):
+         The clean-run count only holds, adds one on a counted cycle, or clears
+         to zero on a streak break; it never loads, skips or counts down. A
+         step of more than one would forgive strikes early. Trace mining found
+         8,916 increments and 1,479 clears and no other step over eight traces.
+*/
+
+// mined: counter_step `clean_counter steps only by hold, +1, clear to 0`,
+// support 8916 (tested on testbench 90400, shadow 11911, shadow_r2 23869,
+// shadow_r3 47652, shadow_r4 95305, shadow_r5 127074, shadow_r6 127148,
+// shadow_r7 127037 clocks)
+
+property p_clean_counter_steps;
+
+  @(posedge clk) disable iff (!rst_n)
+    $past(rst_n) && out_of_reset |-> ((dut_clean_counter == $past(dut_clean_counter)) || (dut_clean_counter == $past(dut_clean_counter) + 1'b1) || (dut_clean_counter == '0));
+
+endproperty
+
+a_clean_counter_steps: assert property (p_clean_counter_steps)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+     "a_clean_counter_steps: clean_counter stepped by something other than hold, plus one or a clear"));
+
+  end
+
+c_clean_counter_steps: cover property (@(posedge clk) disable iff (!rst_n)
+  $past(rst_n) && out_of_reset && (dut_clean_counter == $past(dut_clean_counter) + 1'b1));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+
+// Owner decision: the clean-run clear as the RTL makes it (groups 3 and 7
+// are stricter than the RTL on one clock; see their Purpose blocks)
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 17:
+         THE CLEAN-RUN CLEAR, EXACTLY WHEN IT IS DUE. On an edge with no
+         hiccup entry, a non-zero count goes to zero if and only if the
+         clean run had reached clean_run_target on that clock - whatever
+         run_active did that clock. The RTL's clean-run branch has no
+         run_active test and clean_counter is cleared only on the edge after
+         run_active falls, so a run that completes on the edge before S_RUN
+         is left still forgives; group 11's reasoning (a break ends a streak
+         in progress, not one already earned) says that is intended. Groups
+         3 and 7 stay as written and are stricter on that one clock. The
+         lower bound and the upper bound in one: a DUT that forgave a short
+         run, or never forgave a completed one, fails here.
+
+         Two covers: the ordinary clear of a non-zero count, and a clock
+         with the clean run due and run_active already low (no entry) - the
+         clock the RTL's clear branch runs with run_active fallen. The
+         testbench builds that clock only with strike_level already zero,
+         so the case where it clears a non-zero count is not hit; a cover
+         for it would read zero, and the testbench gate takes every cover
+         being hit for a pass, so it is left out. A directed test that drops
+         run_active on the first clock a clean run is due, with strikes
+         held, would hit it, and would make groups 3 and 7 fire.
+*/
+
+property p_clear_exactly_when_due;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && out_of_reset && !$past(entry) && ($past(strike_level) != '0))
+      |-> ((strike_level == '0) == $past(clean_run_due));
+
+endproperty
+
+a_clear_exactly_when_due: assert property (p_clear_exactly_when_due)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_clear_exactly_when_due: strike_level %0d -> %0d with clean run %0d of %0d (run_active = %b)",
+      $past(strike_level), strike_level, $past(clean_cycles), $past(clean_run_target),
+      $past(run_active)));
+
+  end
+
+c_clear_exactly_when_due: cover property (@(posedge clk) disable iff (!rst_n)
+    $past(rst_n) && out_of_reset && !$past(entry) && ($past(strike_level) != '0)
+      && $past(clean_run_due));
+
+c_due_with_run_fallen: cover property (@(posedge clk) disable iff (!rst_n)
+    $past(rst_n) && out_of_reset && !entry && clean_run_due && !run_active);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 18:
+         THE COUNT MOVES ONLY BY A KNOWN PATH, AS THE RTL MAKES THEM. Group 3
+         with the clean-run path taken as the RTL takes it: every change of
+         strike_level out of reset is
+           - a hiccup entry, by +1 (group 2), or
+           - an edge with no entry at which the clean run had reached
+             clean_run_target, to zero - with run_active high or just fallen.
+         No saturation path and no clear on latching, as in group 3.
+
+         Two covers: the +1 path and the clear path. The clock with the clean
+         run due and run_active already low is covered in group 17
+         (c_due_with_run_fallen), hit only with strike_level already zero;
+         the clear of a non-zero count on that clock is not hit, as group 17
+         says.
+*/
+
+property p_level_moves_by_rtl_path;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && out_of_reset && $changed(strike_level)) |->
+         ($past(entry) && (strike_level == $past(strike_level) + 1'b1))
+      || ($past(!entry && clean_run_due) && (strike_level == '0));
+
+endproperty
+
+a_level_moves_by_rtl_path: assert property (p_level_moves_by_rtl_path)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_level_moves_by_rtl_path: strike_level %0d -> %0d with entry = %b, run_active = %b, clean run %0d of %0d",
+      $past(strike_level), strike_level, $past(entry), $past(run_active),
+      $past(clean_cycles), $past(clean_run_target)));
+
+  end
+
+c_level_up_rtl_path: cover property (@(posedge clk) disable iff (!rst_n)
+    $past(rst_n) && out_of_reset && $past(entry) && $changed(strike_level));
+
+c_level_cleared_rtl_path: cover property (@(posedge clk) disable iff (!rst_n)
+    $past(rst_n) && out_of_reset && !$past(entry) && $changed(strike_level)
+      && (strike_level == '0));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+// Owner decision: the reset values on the first edge after a reset, sampled
+// or not
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 19:
+         RESET VALUES ON THE FIRST EDGE AFTER A RESET, SAMPLED OR NOT. On the
+         first edge with rst_n high after any reset, every register the
+         checker sees holds its reset value: strike_level zero, latch_assert
+         low, and the internal clean_counter and pwm_sync_d zero. Group 1 and
+         group 12 check only edges that sample rst_n low, and every
+         next-clock group is disarmed by out_of_reset on this edge, so a
+         reset pulse that falls wholly between two edges was checked by
+         nothing; a register left off the asynchronous reset (reset only
+         synchronously, or not at all) holds its old value across such a
+         pulse and fails here. out_of_reset is cleared asynchronously, so it
+         reads 0 on exactly this edge. What the edge after it holds is the
+         next-clock groups' business.
+
+         One cover, rst_n high with out_of_reset low. The testbench never
+         makes a reset pulse between two edges, so it is hit by the first
+         edge after each ordinary reset release (the reset values held from
+         a sampled reset); a cover of the unsampled case itself (that edge
+         with $past(rst_n) high) reads zero and is left out, since the
+         testbench gate takes every cover being hit for a pass.
+*/
+
+property p_reset_values_after_pulse;
+
+  @(posedge clk)
+    rst_n && !out_of_reset |->
+      (strike_level == '0) && !latch_assert
+        && (dut_clean_counter == '0) && !dut_pwm_sync_d;
+
+endproperty
+
+a_reset_values_after_pulse: assert property (p_reset_values_after_pulse)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_reset_values_after_pulse: first edge after reset with strike_level = %0d, latch_assert = %b, clean_counter = %0d, pwm_sync_d = %b",
+      strike_level, latch_assert, dut_clean_counter, dut_pwm_sync_d));
+
+  end
+
+c_reset_values_after_pulse: cover property (@(posedge clk) rst_n && !out_of_reset);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
 
 endmodule
 

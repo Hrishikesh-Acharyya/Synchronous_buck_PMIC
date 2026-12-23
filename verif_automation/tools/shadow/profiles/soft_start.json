@@ -1,13 +1,119 @@
 {
- "about": "soft_start: pwm_sync a PWM of 6 to 14 clocks a period (the real one is about 111); cycles_per_step held between 1 and 4 switching cycles and max_on_limit between 13 and 24 counts (the real ramp, 12 to 83 counts at 16 cycles a step, is thousands of switching cycles) so a ramp completes inside a stay in S_SS; ss_active held for a few hundred clocks at a time and run_active for longer, so ramps both complete and are cut short, the ceiling is held in S_RUN and drops to the floor outside both; cycles_per_step and max_on_limit change rarely, as registers do. The generators are independent, so ss_active and run_active are sometimes high together, and S_RUN is sometimes entered without a ramp, which no supervisor sequence does.",
+ "about": "soft_start: ss_active and run_active come from one states group with the supervisor's legal moves, so they are never high together: S_SS is entered only from S_OFF or S_HICCUP and left for S_RUN two clocks after SS_done rises, as the supervisor does, or for S_HICCUP or S_OFF (a window trip or a hard fault, not inputs here) once a dwell of 100 to 1500 clocks runs out, so ramps both complete and are cut short; S_RUN is held for 200 to 1500 clocks and left for S_HICCUP or S_OFF, and S_HICCUP returns to S_SS, so a hiccup retry always re-ramps and S_RUN is never entered without a completed ramp. cycles_per_step, reg_file's S_OFF-only register, changes only on clocks the group is in S_OFF and was the clock before, drawn between 1 and 4 switching cycles, so it is stable through every ramp; max_on_limit held between 12 (MIN_ON_COUNTS, the clamp's floor, where the ramp is done at once) and 24 counts and changed rarely in any state, as that register may be, so a limit is sometimes raised or lowered under a ramp or a held ceiling (the real ramp, 12 to 83 counts at 16 cycles a step, is thousands of switching cycles); pwm_sync a PWM of 6 to 14 clocks a period (the real one is about 111).",
  "seeds": 4,
  "cycles": 4000,
- "reset": {"cycles": [2, 5], "rate": 0.001, "length": [1, 4]},
+ "reset": {
+  "cycles": [
+   2,
+   5
+  ],
+  "rate": 0.001,
+  "length": [
+   1,
+   4
+  ]
+ },
  "inputs": {
-  "pwm_sync": {"kind": "pwm", "period": [6, 14], "high": [0.2, 0.8]},
-  "ss_active": {"kind": "hold", "change": 0.004, "values": [0, 1]},
-  "run_active": {"kind": "hold", "change": 0.004, "values": [0, 0, 1]},
-  "cycles_per_step": {"kind": "hold", "change": 0.001, "range": [1, 4]},
-  "max_on_limit": {"kind": "hold", "change": 0.001, "range": [13, 24]}
+  "pwm_sync": {
+   "kind": "pwm",
+   "period": [
+    6,
+    14
+   ],
+   "high": [
+    0.2,
+    0.8
+   ]
+  },
+  "ss_active": {
+   "kind": "states",
+   "drive": {
+    "ss_active": [
+     "SS"
+    ],
+    "run_active": [
+     "RUN"
+    ]
+   },
+   "start": "OFF",
+   "reset": "start",
+   "dwell": {
+    "OFF": [
+     10,
+     80
+    ],
+    "SS": [
+     100,
+     1500
+    ],
+    "RUN": [
+     200,
+     1500
+    ],
+    "HICCUP": [
+     20,
+     200
+    ]
+   },
+   "transitions": [
+    {
+     "from": [
+      "SS"
+     ],
+     "to": "RUN",
+     "urgent": true,
+     "when": {
+      "outputs": {
+       "SS_done": 1
+      }
+     }
+    },
+    {
+     "from": [
+      "OFF"
+     ],
+     "to": "SS"
+    },
+    {
+     "from": [
+      "HICCUP"
+     ],
+     "to": "SS",
+     "weight": 1
+    },
+    {
+     "from": [
+      "SS",
+      "RUN"
+     ],
+     "to": "HICCUP",
+     "weight": 1
+    },
+    {
+     "from": "*",
+     "to": "OFF",
+     "weight": 0.25
+    }
+   ]
+  },
+  "cycles_per_step": {
+   "kind": "hold",
+   "change": 0.1,
+   "range": [
+    1,
+    4
+   ],
+   "change_in": [
+    "OFF"
+   ]
+  },
+  "max_on_limit": {
+   "kind": "hold",
+   "change": 0.001,
+   "range": [
+    12,
+    24
+   ]
+  }
  }
 }

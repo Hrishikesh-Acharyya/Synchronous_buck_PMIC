@@ -1,0 +1,1537 @@
+{
+ "module": "hiccup_timer",
+ "commit": "2775bfb",
+ "clock": "clk",
+ "reset": {
+  "port": "rst_n",
+  "active": 0
+ },
+ "checker": "sva/protect/hiccup_timer_sva.sv",
+ "thresholds": {
+  "min_support": 10,
+  "min_changes": 5,
+  "min_distinct": 3,
+  "max_state_values": 8,
+  "max_delay": 8,
+  "max_causes": 2,
+  "max_density": 0.5,
+  "near_max_breaks": 3,
+  "near_max_rate": 0.01,
+  "near_min_support": 50,
+  "window": 8,
+  "reset_window": 2,
+  "max_anomalies": 60,
+  "near_per_event": 8,
+  "max_triples": 40
+ },
+ "signals": [
+  {
+   "name": "hiccup_active",
+   "role": "input",
+   "width": 1
+  },
+  {
+   "name": "strike_level",
+   "role": "input",
+   "width": 2
+  },
+  {
+   "name": "base_clks",
+   "role": "input",
+   "width": 20
+  },
+  {
+   "name": "hiccup_done",
+   "role": "output",
+   "width": 1
+  },
+  {
+   "name": "cool_down_target",
+   "role": "internal",
+   "width": 22,
+   "widths": {
+    "testbench": 6,
+    "shadow": 22,
+    "shadow_r2": 22,
+    "shadow_r3": 22
+   }
+  },
+  {
+   "name": "cool_counter",
+   "role": "internal",
+   "width": 22,
+   "widths": {
+    "testbench": 6,
+    "shadow": 22,
+    "shadow_r2": 22,
+    "shadow_r3": 22
+   }
+  }
+ ],
+ "state_registers": [],
+ "aliases": {},
+ "traces": [
+  {
+   "name": "testbench",
+   "kind": "testbench",
+   "vcd": "verif_automation/build/trace_mining/hiccup_timer/tb/testbench.vcd",
+   "scope": "hiccup_timer_tb.dut",
+   "verdict": "PASS",
+   "seeds": [
+    1
+   ],
+   "clocks": 100311,
+   "counted": 100302,
+   "in_reset": 9,
+   "x_clocks": 0,
+   "parameters": {
+    "STRIKE_W": 2,
+    "TIMER_W": 6
+   },
+   "command": "make -C sim tb_hiccup_timer WAVES=1 (RANDOM_SEED=1)",
+   "unsampled_pulses": 0,
+   "pulses": []
+  },
+  {
+   "name": "shadow",
+   "kind": "shadow",
+   "vcd": "verif_automation/build/trace_mining/hiccup_timer/shadow/shadow.vcd",
+   "scope": "hiccup_timer",
+   "verdict": "ran",
+   "seeds": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "clocks": 16015,
+   "counted": 15967,
+   "in_reset": 48,
+   "x_clocks": 0,
+   "parameters": {
+    "STRIKE_W": 2,
+    "TIMER_W": 22
+   },
+   "command": "tools/shadow harness, null model, SUITE_VARS=\"SHADOW_UNIT=hiccup_timer VERILATOR_TRACE=1\"",
+   "unsampled_pulses": 0,
+   "pulses": []
+  },
+  {
+   "name": "shadow_r2",
+   "kind": "shadow",
+   "vcd": "verif_automation/build/trace_mining/hiccup_timer/shadow/shadow_r2.vcd",
+   "scope": "hiccup_timer",
+   "verdict": "ran",
+   "seeds": [
+    5,
+    6,
+    7,
+    8
+   ],
+   "clocks": 32010,
+   "counted": 31893,
+   "in_reset": 117,
+   "x_clocks": 0,
+   "parameters": {
+    "STRIKE_W": 2,
+    "TIMER_W": 22
+   },
+   "command": "tools/shadow harness, null model, SUITE_VARS=\"SHADOW_UNIT=hiccup_timer VERILATOR_TRACE=1\"",
+   "unsampled_pulses": 0,
+   "pulses": []
+  },
+  {
+   "name": "shadow_r3",
+   "kind": "shadow",
+   "vcd": "verif_automation/build/trace_mining/hiccup_timer/shadow/shadow_r3.vcd",
+   "scope": "hiccup_timer",
+   "verdict": "ran",
+   "seeds": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "clocks": 64013,
+   "counted": 63851,
+   "in_reset": 162,
+   "x_clocks": 0,
+   "parameters": {
+    "STRIKE_W": 2,
+    "TIMER_W": 22
+   },
+   "command": "tools/shadow harness, null model, SUITE_VARS=\"SHADOW_UNIT=hiccup_timer VERILATOR_TRACE=1\"",
+   "unsampled_pulses": 0,
+   "pulses": []
+  }
+ ],
+ "skipped_traces": [],
+ "saturation": {
+  "stopped": "saturated: 2 round(s) in a row added no new feature (stopped after round 3)",
+  "rounds": 4
+ },
+ "quality_gaps": {
+  "never_toggled": [],
+  "bits_stuck": {
+   "base_clks": {
+    "never_rose": [
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19
+    ],
+    "never_fell": [
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19
+    ]
+   },
+   "cool_down_target": {
+    "never_rose": [
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21
+    ],
+    "never_fell": [
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21
+    ]
+   },
+   "cool_counter": {
+    "never_rose": [
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21
+    ],
+    "never_fell": [
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21
+    ]
+   }
+  },
+  "states_never_reached": {},
+  "undeclared_state_values": {},
+  "events_never_seen": [],
+  "shadow_never_moved_inputs": [],
+  "shadow_never_toggled": [],
+  "shadow_never_reached_states": {},
+  "testbench_only_features": [
+   "max cool_down_target 63"
+  ],
+  "shadow_only_features": []
+ },
+ "mixed_parameters": true,
+ "dropped": {
+  "over inputs alone (stimulus, not design)": 2
+ },
+ "counts": {
+  "constant": 0,
+  "range": 1,
+  "encoding": 0,
+  "onehot": 0,
+  "onehot0": 0,
+  "onehot_group": 0,
+  "eq": 0,
+  "neq": 0,
+  "le": 3,
+  "past": 0,
+  "implies": 0,
+  "mutex": 0,
+  "next": 1,
+  "bounded_response": 0,
+  "not_before": 0,
+  "eventually": 0,
+  "sticky": 0,
+  "holds_until": 2,
+  "changes_only_when": 0,
+  "changes_with": 2,
+  "changes_need_input": 1,
+  "pulse_width": 0,
+  "min_gap": 0,
+  "counter_step": 1,
+  "counter_bound": 1,
+  "transitions": 0,
+  "recurs": 0,
+  "implies_and": 0,
+  "next_and": 0,
+  "offset": 0,
+  "sum": 0,
+  "cond_const": 0,
+  "cond_eq": 1,
+  "cond_load": 0,
+  "change_follows": 0,
+  "after_reset": 1,
+  "cond_step": 0
+ },
+ "anomaly_counts": {
+  "constant": 0,
+  "range": 0,
+  "encoding": 0,
+  "onehot": 0,
+  "onehot0": 0,
+  "onehot_group": 0,
+  "eq": 0,
+  "neq": 0,
+  "le": 0,
+  "past": 0,
+  "implies": 1,
+  "mutex": 0,
+  "next": 1,
+  "bounded_response": 0,
+  "not_before": 0,
+  "eventually": 0,
+  "sticky": 0,
+  "holds_until": 0,
+  "changes_only_when": 0,
+  "changes_with": 0,
+  "changes_need_input": 0,
+  "pulse_width": 1,
+  "min_gap": 0,
+  "counter_step": 0,
+  "counter_bound": 0,
+  "transitions": 0,
+  "recurs": 0,
+  "implies_and": 0,
+  "next_and": 0,
+  "offset": 0,
+  "sum": 0,
+  "cond_const": 0,
+  "cond_eq": 0,
+  "cond_load": 0,
+  "change_follows": 0,
+  "after_reset": 0,
+  "cond_step": 0
+ },
+ "candidates": [
+  {
+   "template": "range",
+   "signals": [
+    "cool_down_target"
+   ],
+   "rule": "cool_down_target >= 1",
+   "sva_dut": "cool_down_target >= 1",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "cool_down_target"
+   ],
+   "roles": {
+    "cool_down_target": "internal"
+   },
+   "support": 212013,
+   "per_trace": {
+    "testbench": 100302,
+    "shadow": 15967,
+    "shadow_r2": 31893,
+    "shadow_r3": 63851
+   },
+   "value": 1,
+   "names": [],
+   "op": ">=",
+   "distinct": 61,
+   "at_bound": 681,
+   "note": "numeric bound over traces built with different parameters",
+   "id": "M1"
+  },
+  {
+   "template": "le",
+   "signals": [
+    "strike_level",
+    "cool_down_target"
+   ],
+   "rule": "strike_level <= cool_down_target",
+   "sva_dut": "strike_level <= cool_down_target",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "cool_down_target"
+   ],
+   "roles": {
+    "strike_level": "input",
+    "cool_down_target": "internal"
+   },
+   "support": 212013,
+   "per_trace": {
+    "testbench": 100302,
+    "shadow": 15967,
+    "shadow_r2": 31893,
+    "shadow_r3": 63851
+   },
+   "strict": 212013,
+   "id": "M2"
+  },
+  {
+   "template": "le",
+   "signals": [
+    "base_clks",
+    "cool_down_target"
+   ],
+   "rule": "base_clks <= cool_down_target",
+   "sva_dut": "base_clks <= cool_down_target",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "cool_down_target"
+   ],
+   "roles": {
+    "base_clks": "input",
+    "cool_down_target": "internal"
+   },
+   "support": 212013,
+   "per_trace": {
+    "testbench": 100302,
+    "shadow": 15967,
+    "shadow_r2": 31893,
+    "shadow_r3": 63851
+   },
+   "strict": 204857,
+   "id": "M3"
+  },
+  {
+   "template": "le",
+   "signals": [
+    "cool_counter",
+    "cool_down_target"
+   ],
+   "rule": "cool_counter <= cool_down_target",
+   "sva_dut": "cool_counter <= cool_down_target",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "cool_counter",
+    "cool_down_target"
+   ],
+   "roles": {
+    "cool_counter": "internal",
+    "cool_down_target": "internal"
+   },
+   "support": 212013,
+   "per_trace": {
+    "testbench": 100302,
+    "shadow": 15967,
+    "shadow_r2": 31893,
+    "shadow_r3": 63851
+   },
+   "strict": 109795,
+   "id": "M4"
+  },
+  {
+   "template": "next",
+   "signals": [
+    "hiccup_active",
+    "hiccup_done"
+   ],
+   "rule": "!hiccup_active |=> !hiccup_done",
+   "sva_dut": "$past(rst_n) && !hiccup_active |=> !hiccup_done",
+   "sva": "$past(rst_n) && !hiccup_active |=> !hiccup_done",
+   "cover": "!hiccup_active",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "hiccup_active": "input",
+    "hiccup_done": "output"
+   },
+   "support": 66155,
+   "per_trace": {
+    "testbench": 46,
+    "shadow": 8676,
+    "shadow_r2": 18553,
+    "shadow_r3": 38880
+   },
+   "antecedent": "!hiccup_active",
+   "consequent": "!hiccup_done",
+   "id": "M5"
+  },
+  {
+   "template": "holds_until",
+   "signals": [
+    "hiccup_done",
+    "hiccup_active"
+   ],
+   "rule": "hiccup_done, once true, ends only on the clock after !hiccup_active",
+   "sva_dut": "$past(rst_n) && hiccup_done && hiccup_active |=> hiccup_done",
+   "sva": "$past(rst_n) && hiccup_done && hiccup_active |=> hiccup_done",
+   "cover": "$past(rst_n) && hiccup_done && !hiccup_active",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "hiccup_done": "output",
+    "hiccup_active": "input"
+   },
+   "support": 101476,
+   "per_trace": {
+    "testbench": 100019,
+    "shadow": 204,
+    "shadow_r2": 377,
+    "shadow_r3": 876
+   },
+   "ends": 738,
+   "antecedent": "hiccup_done",
+   "consequent": "!hiccup_active",
+   "id": "M6"
+  },
+  {
+   "template": "holds_until",
+   "signals": [
+    "hiccup_done",
+    "hiccup_active"
+   ],
+   "rule": "!hiccup_done, once true, ends only on the clock after hiccup_active",
+   "sva_dut": "$past(rst_n) && !hiccup_done && !hiccup_active |=> !hiccup_done",
+   "sva": "$past(rst_n) && !hiccup_done && !hiccup_active |=> !hiccup_done",
+   "cover": "$past(rst_n) && !hiccup_done && hiccup_active",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "hiccup_done": "output",
+    "hiccup_active": "input"
+   },
+   "support": 110537,
+   "per_trace": {
+    "testbench": 283,
+    "shadow": 15763,
+    "shadow_r2": 31516,
+    "shadow_r3": 62975
+   },
+   "ends": 739,
+   "antecedent": "!hiccup_done",
+   "consequent": "hiccup_active",
+   "id": "M7"
+  },
+  {
+   "template": "changes_with",
+   "signals": [
+    "cool_down_target",
+    "hiccup_done"
+   ],
+   "rule": "cool_down_target changes only on a clock where !hiccup_done",
+   "sva_dut": "($past(rst_n) && $changed(cool_down_target)) |-> !hiccup_done",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "cool_down_target"
+   ],
+   "roles": {
+    "cool_down_target": "internal",
+    "hiccup_done": "output"
+   },
+   "support": 1929,
+   "per_trace": {
+    "testbench": 100302,
+    "shadow": 15967,
+    "shadow_r2": 31893,
+    "shadow_r3": 63851
+   },
+   "id": "M8"
+  },
+  {
+   "template": "changes_with",
+   "signals": [
+    "cool_counter",
+    "hiccup_done"
+   ],
+   "rule": "cool_counter changes only on a clock where !hiccup_done",
+   "sva_dut": "($past(rst_n) && $changed(cool_counter)) |-> !hiccup_done",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "cool_counter"
+   ],
+   "roles": {
+    "cool_counter": "internal",
+    "hiccup_done": "output"
+   },
+   "support": 45066,
+   "per_trace": {
+    "testbench": 100302,
+    "shadow": 15967,
+    "shadow_r2": 31893,
+    "shadow_r3": 63851
+   },
+   "id": "M9"
+  },
+  {
+   "template": "changes_need_input",
+   "signals": [
+    "cool_down_target",
+    "hiccup_active",
+    "strike_level",
+    "base_clks"
+   ],
+   "rule": "cool_down_target changes only within 0 clocks of a change of an input",
+   "sva_dut": "($past(rst_n) && $changed(cool_down_target)) |-> ($changed(hiccup_active) || $changed(strike_level) || $changed(base_clks))",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "cool_down_target"
+   ],
+   "roles": {
+    "cool_down_target": "internal",
+    "hiccup_active": "input",
+    "strike_level": "input",
+    "base_clks": "input"
+   },
+   "support": 1929,
+   "per_trace": {
+    "testbench": 100302,
+    "shadow": 15967,
+    "shadow_r2": 31893,
+    "shadow_r3": 63851
+   },
+   "delay": 0,
+   "id": "M10"
+  },
+  {
+   "template": "counter_step",
+   "signals": [
+    "cool_counter"
+   ],
+   "rule": "cool_counter steps only by hold, +1, clear to 0",
+   "sva_dut": "$past(rst_n) |-> ((cool_counter == $past(cool_counter)) || (cool_counter == $past(cool_counter) + 1'b1) || (cool_counter == '0))",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "cool_counter"
+   ],
+   "roles": {
+    "cool_counter": "internal"
+   },
+   "support": 44253,
+   "per_trace": {
+    "testbench": 100302,
+    "shadow": 15967,
+    "shadow_r2": 31893,
+    "shadow_r3": 63851
+   },
+   "steps": {
+    "hold": 166817,
+    "inc": 44253,
+    "dec": 0,
+    "clear": 813
+   },
+   "id": "M11"
+  },
+  {
+   "template": "counter_bound",
+   "signals": [
+    "cool_counter"
+   ],
+   "rule": "cool_counter tops out at 192: from there it only holds or clears",
+   "sva_dut": "($past(rst_n) && ($past(cool_counter) == 192)) |-> ((cool_counter == 192) || (cool_counter == '0))",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "cool_counter"
+   ],
+   "roles": {
+    "cool_counter": "internal"
+   },
+   "support": 34,
+   "per_trace": {
+    "testbench": 100302,
+    "shadow": 15967,
+    "shadow_r2": 31893,
+    "shadow_r3": 63851
+   },
+   "value": 192,
+   "names": [],
+   "held": 34,
+   "cleared": 15,
+   "returned": 0,
+   "bound_kind": "bound",
+   "note": "numeric bound over traces built with different parameters",
+   "id": "M12"
+  },
+  {
+   "template": "cond_eq",
+   "signals": [
+    "cool_counter",
+    "hiccup_done",
+    "cool_down_target"
+   ],
+   "rule": "hiccup_done -> cool_counter == cool_down_target",
+   "sva_dut": "hiccup_done |-> (cool_counter == cool_down_target)",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "cool_counter",
+    "cool_down_target"
+   ],
+   "roles": {
+    "cool_counter": "internal",
+    "hiccup_done": "output",
+    "cool_down_target": "internal"
+   },
+   "support": 101476,
+   "per_trace": {
+    "testbench": 100019,
+    "shadow": 204,
+    "shadow_r2": 377,
+    "shadow_r3": 876
+   },
+   "id": "M13"
+  },
+  {
+   "template": "after_reset",
+   "signals": [
+    "hiccup_done"
+   ],
+   "rule": "!hiccup_done holds on the first 6 clocks after every reset release",
+   "sva_dut": "(!$past(rst_n) || !$past(rst_n, 2) || !$past(rst_n, 3) || !$past(rst_n, 4) || !$past(rst_n, 5) || !$past(rst_n, 6)) |-> !hiccup_done",
+   "sva": "(!$past(rst_n) || !$past(rst_n, 2) || !$past(rst_n, 3) || !$past(rst_n, 4) || !$past(rst_n, 5) || !$past(rst_n, 6)) |-> !hiccup_done",
+   "cover": "!$past(rst_n) && !hiccup_done",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "hiccup_done": "output"
+   },
+   "support": 130,
+   "per_trace": {
+    "testbench": 283,
+    "shadow": 15763,
+    "shadow_r2": 31516,
+    "shadow_r3": 62975
+   },
+   "delay": 6,
+   "releases": 130,
+   "id": "M14"
+  }
+ ],
+ "anomalies": [
+  {
+   "template": "pulse_width",
+   "signals": [
+    "hiccup_done"
+   ],
+   "rule": "hiccup_done is high at most 2 clocks at a time",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(hiccup_done) && $past(hiccup_done, 2)) |-> !hiccup_done",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(hiccup_done) && $past(hiccup_done, 2)) |-> !hiccup_done",
+   "cover": "$fell(hiccup_done)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "hiccup_done": "output"
+   },
+   "support": 739,
+   "per_trace": {
+    "testbench": 100302,
+    "shadow": 15967,
+    "shadow_r2": 31893,
+    "shadow_r3": 63851
+   },
+   "most": 2,
+   "pulses": 739,
+   "breaks": [
+    {
+     "trace": "testbench",
+     "clock": 15,
+     "clocks": 1,
+     "time": 310000,
+     "since_release": 12,
+     "after_reset": false,
+     "event": "E1"
+    },
+    {
+     "trace": "testbench",
+     "clock": 275,
+     "clocks": 1,
+     "time": 5510000,
+     "since_release": 91,
+     "after_reset": false,
+     "event": "E2"
+    },
+    {
+     "trace": "testbench",
+     "clock": 296,
+     "clocks": 1,
+     "time": 5930000,
+     "since_release": 112,
+     "after_reset": false,
+     "event": "E3"
+    }
+   ],
+   "episodes": 3,
+   "only_after_reset": false,
+   "after_pulse": 0,
+   "id": "N1"
+  },
+  {
+   "template": "next",
+   "signals": [
+    "hiccup_done",
+    "strike_level"
+   ],
+   "rule": "(strike_level == 2'd0) |=> !hiccup_done",
+   "sva_dut": "$past(rst_n) && (strike_level == 2'd0) |=> !hiccup_done",
+   "sva": "$past(rst_n) && (strike_level == 2'd0) |=> !hiccup_done",
+   "cover": "(strike_level == 2'd0)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "hiccup_done": "output",
+    "strike_level": "input"
+   },
+   "support": 7146,
+   "per_trace": {
+    "testbench": 100,
+    "shadow": 1147,
+    "shadow_r2": 2151,
+    "shadow_r3": 3748
+   },
+   "antecedent": "strike_level==0",
+   "consequent": "!hiccup_done",
+   "breaks": [
+    {
+     "trace": "testbench",
+     "clock": 13,
+     "clocks": 8,
+     "time": 270000,
+     "since_release": 10,
+     "after_reset": false,
+     "event": "E1"
+    },
+    {
+     "trace": "testbench",
+     "clock": 273,
+     "clocks": 6,
+     "time": 5470000,
+     "since_release": 89,
+     "after_reset": false,
+     "event": "E2"
+    }
+   ],
+   "episodes": 2,
+   "only_after_reset": false,
+   "after_pulse": 0,
+   "id": "N2"
+  },
+  {
+   "template": "implies",
+   "signals": [
+    "strike_level",
+    "hiccup_done"
+   ],
+   "rule": "(strike_level == 2'd0) -> !hiccup_done",
+   "sva_dut": "(strike_level == 2'd0) |-> !hiccup_done",
+   "sva": "(strike_level == 2'd0) |-> !hiccup_done",
+   "cover": "(strike_level == 2'd0)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "strike_level": "input",
+    "hiccup_done": "output"
+   },
+   "support": 7156,
+   "per_trace": {
+    "testbench": 100,
+    "shadow": 1149,
+    "shadow_r2": 2156,
+    "shadow_r3": 3751
+   },
+   "antecedent": "strike_level==0",
+   "consequent": "!hiccup_done",
+   "breaks": [
+    {
+     "trace": "testbench",
+     "clock": 13,
+     "clocks": 8,
+     "time": 270000,
+     "since_release": 10,
+     "after_reset": false,
+     "event": "E1"
+    },
+    {
+     "trace": "testbench",
+     "clock": 273,
+     "clocks": 6,
+     "time": 5470000,
+     "since_release": 89,
+     "after_reset": false,
+     "event": "E2"
+    }
+   ],
+   "episodes": 2,
+   "only_after_reset": false,
+   "after_pulse": 0,
+   "id": "N3"
+  }
+ ],
+ "events": [
+  {
+   "trace": "testbench",
+   "clock": 15,
+   "time": 310000,
+   "since_release": 12,
+   "after_reset": true,
+   "anomalies": [
+    "N1",
+    "N2",
+    "N3"
+   ],
+   "signals": [
+    "hiccup_done",
+    "strike_level"
+   ],
+   "id": "E1",
+   "window": {
+    "first": 7,
+    "break_at": 8,
+    "reset": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "rows": {
+     "hiccup_active": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      1
+     ],
+     "strike_level": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "base_clks": [
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5
+     ],
+     "hiccup_done": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0
+     ],
+     "cool_down_target": [
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5
+     ],
+     "cool_counter": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      0,
+      0,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "trace": "testbench",
+   "clock": 275,
+   "time": 5510000,
+   "since_release": 91,
+   "after_reset": true,
+   "anomalies": [
+    "N1",
+    "N2",
+    "N3"
+   ],
+   "signals": [
+    "hiccup_done",
+    "strike_level"
+   ],
+   "id": "E2",
+   "window": {
+    "first": 267,
+    "break_at": 8,
+    "reset": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "rows": {
+     "hiccup_active": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     "strike_level": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "base_clks": [
+      63,
+      63,
+      63,
+      63,
+      63,
+      63,
+      63,
+      63,
+      63,
+      63,
+      63,
+      63,
+      63,
+      63,
+      5,
+      5,
+      5
+     ],
+     "hiccup_done": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "cool_down_target": [
+      63,
+      63,
+      63,
+      63,
+      63,
+      63,
+      63,
+      63,
+      63,
+      63,
+      63,
+      63,
+      63,
+      63,
+      5,
+      5,
+      5
+     ],
+     "cool_counter": [
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      63,
+      63,
+      63,
+      63,
+      63,
+      63,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "trace": "testbench",
+   "clock": 296,
+   "time": 5930000,
+   "since_release": 112,
+   "after_reset": true,
+   "anomalies": [
+    "N1"
+   ],
+   "signals": [
+    "hiccup_done"
+   ],
+   "id": "E3",
+   "window": {
+    "first": 288,
+    "break_at": 8,
+    "reset": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "rows": {
+     "hiccup_active": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "strike_level": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "base_clks": [
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5
+     ],
+     "hiccup_done": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "cool_down_target": [
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10
+     ],
+     "cool_counter": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10
+     ]
+    }
+   }
+  }
+ ],
+ "definitions": {},
+ "port_wishlist": [
+  {
+   "signal": "cool_down_target",
+   "role": "internal",
+   "width": 22,
+   "alone": [
+    "M1",
+    "M2",
+    "M3",
+    "M8",
+    "M10"
+   ],
+   "with_others": [
+    "M4",
+    "M13"
+   ],
+   "note": "no definition over the checker's ports was found"
+  },
+  {
+   "signal": "cool_counter",
+   "role": "internal",
+   "width": 22,
+   "alone": [
+    "M9",
+    "M11",
+    "M12"
+   ],
+   "with_others": [
+    "M4",
+    "M13"
+   ],
+   "note": "no definition over the checker's ports was found"
+  }
+ ],
+ "rare": {
+  "rare_value": [],
+  "rare_step": [],
+  "rare_pair": [],
+  "one_kind_pair": [],
+  "unseen_inputs": []
+ },
+ "differential": {
+  "holds_only_on_testbench": [
+   {
+    "rule": "cool_down_target changes only on the clock after !hiccup_done",
+    "support": 1929,
+    "signals": [
+     "cool_down_target",
+     "hiccup_done"
+    ],
+    "template": "changes_only_when",
+    "on_shadow": {
+     "fired": 151,
+     "broken": 1,
+     "at": {
+      "trace": "shadow",
+      "clock": 11843
+     }
+    }
+   }
+  ],
+  "holds_only_on_shadow": [
+   {
+    "rule": "hiccup_done is high at most 2 clocks at a time",
+    "support": 730,
+    "signals": [
+     "hiccup_done"
+    ],
+    "template": "pulse_width",
+    "on_testbench": {
+     "fired": 1,
+     "broken": 1,
+     "at": {
+      "trace": "testbench",
+      "clock": 15
+     }
+    }
+   },
+   {
+    "rule": "cool_counter saturates at 192: from there it only holds or clears",
+    "support": 28,
+    "signals": [
+     "cool_counter"
+    ],
+    "template": "counter_bound",
+    "on_testbench": {
+     "fired": 0,
+     "broken": 0
+    }
+   }
+  ]
+ },
+ "likely_checked": [],
+ "likely_checked_counts": {
+  "constant": 0,
+  "range": 0,
+  "encoding": 0,
+  "onehot": 0,
+  "onehot0": 0,
+  "onehot_group": 0,
+  "eq": 0,
+  "neq": 0,
+  "le": 0,
+  "past": 0,
+  "implies": 0,
+  "mutex": 0,
+  "next": 0,
+  "bounded_response": 0,
+  "not_before": 0,
+  "eventually": 0,
+  "sticky": 0,
+  "holds_until": 0,
+  "changes_only_when": 0,
+  "changes_with": 0,
+  "changes_need_input": 0,
+  "pulse_width": 0,
+  "min_gap": 0,
+  "counter_step": 0,
+  "counter_bound": 0,
+  "transitions": 0,
+  "recurs": 0,
+  "implies_and": 0,
+  "next_and": 0,
+  "offset": 0,
+  "sum": 0,
+  "cond_const": 0,
+  "cond_eq": 0,
+  "cond_load": 0,
+  "change_follows": 0,
+  "after_reset": 0,
+  "cond_step": 0
+ },
+ "stimulus_pace": []
+}

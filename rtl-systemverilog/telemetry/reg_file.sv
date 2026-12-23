@@ -346,6 +346,13 @@ always_comb begin
            loses nothing. A read that covers 0x20 clears the record,
            including a one-byte read of 0x20 alone.
 
+           Note (added later): "loses nothing" holds only for what was
+           already captured when the 0x1D byte was sent. A cause captured
+           after FAULT_CAUSE (0x1D) is shifted out but before the 0x20 byte
+           completes is cleared without the host ever seeing it, and a read
+           of 0x1E-0x20 or of 0x20 alone clears causes never sent. Known
+           limitation, kept as designed (see fault_cause LIMITATIONS).
+
            A command byte loading the address, or a write releasing a
            byte, moves addr but is not a read, and cannot clear it. The
            earlier form compared the address one clock apart and masked

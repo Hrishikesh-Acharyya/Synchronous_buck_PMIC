@@ -60,6 +60,11 @@ example:
   drawn from `period` with a high share from `high`).
 - `inputs` may also hold an `spi_frames` group: one entry that drives three
   1-bit ports together with whole SPI frames - see below.
+- `inputs` may also hold a `states` group: one entry that drives a module's
+  supervisor-state lines (`ss_active`, `run_active`, `hiccup_active`) from
+  one state machine, and a `hold` or `random` entry may follow it
+  (`change_in`, `live_in`, `on_entry`) or carry a `glitch` or be `sticky` -
+  see below.
 
 ### Whole SPI frames: the `spi_frames` kind
 
@@ -116,6 +121,62 @@ without the group, and a profile with no `spi_frames` entry gives the same
 stimulus as before the kind existed. The group runs through mid-run resets
 as a host would, so a reset can cut a frame. `python3 stimulus.py` checks
 the CRC and the frame schedule.
+
+### The supervisor's states: the `states` kind
+
+Many units take two or three of the supervisor's one-hot state lines, and
+some take an input their contract lets change only in one state (a
+register "changeable only while sup_state == S_OFF"). Independent
+generators break both: two state lines high together, or a register moving
+in the middle of a ramp. A `states` entry drives the lines from one state
+machine whose states, dwell times and legal moves the profile writes, and
+the other inputs can then follow its state. Example, for `soft_start`:
+
+```json
+"ss_active": {"kind": "states", "drive": {"ss_active": ["SS"], "run_active": ["RUN"]},
+              "start": "OFF", "reset": "start",
+              "dwell": {"OFF": [10, 80], "SS": [100, 1500], "RUN": [200, 1500], "HICCUP": [20, 200]},
+              "transitions": [
+               {"from": ["OFF", "HICCUP"], "to": "SS"},
+               {"from": ["SS"], "to": "RUN", "urgent": true, "when": {"outputs": {"SS_done": 1}}},
+               {"from": ["SS", "RUN"], "to": "HICCUP", "weight": 3},
+               {"from": "*", "to": "OFF"}]},
+"cycles_per_step": {"kind": "hold", "change": 0.05, "range": [1, 4], "change_in": ["OFF"]}
+```
+
+| Field | Default | Meaning |
+|---|---|---|
+| `drive` | required | `{port: [states]}`: each 1-bit port is high in the states listed; the entry sits under one of these ports, the others get no entry of their own |
+| `start` | `OFF` | the state at the first clock |
+| `dwell` | required | `{state: [lo, hi]}`: every state of the machine, and the clocks it stays in before an ordinary move may be taken, drawn at each entry |
+| `transitions` | `[]` | the legal moves: `from` (a list, or `"*"` for any other state), `to`, `weight` (1), `when` (`{"inputs": {port: value}, "outputs": {port: value}}`, all of which must hold), `urgent` (false) |
+| `reset` | `start` | `start`: back in `start` from the clock after a reset is seen, as the supervisor is held in S_OFF by the same reset; `keep`: the machine runs on through resets |
+
+On every clock the first urgent move whose `when` holds is taken at once;
+otherwise, once the dwell is over, an ordinary move is drawn by weight from
+those whose `when` holds, and if none holds the state is kept and the moves
+are looked at again on the next clock. `when` reads an input as it was on
+the clock before and an output as the harness read it after the edge before
+that: what the supervisor, a registered consumer of both, acts on, so the
+line a move drives changes two clocks after the output that allowed it. A
+move that waits on an output is never taken by a caller that passes none.
+
+A `hold` or `random` entry may add:
+
+| Field | Meaning |
+|---|---|
+| `change_in` | `[states]`: a new value only on a clock where the group is in one of these states and was on the clock before - a register changeable only in S_OFF is `["OFF"]` |
+| `live_in`, `idle` | `[states]`: outside them the input is `idle` (default 0) and its held value goes back to idle, so a trip that only its own state can raise (window_trip in S_RUN) is low everywhere else |
+| `on_entry` | `{"state", "clock" (1), "add" (1), "max"}`: on the `clock`-th clock after the group enters `state` (the entry clock is 0) the value steps by `add`, saturating at `max` - strike_counter's strike landing one clock after hiccup entry |
+| `glitch` | a 1-bit input is driven inverted for one clock with this chance per clock, its held level unchanged |
+| `sticky` | `true`: a 1-bit input, once high, stays high until a reset; it is low from the clock after a reset is seen until the generator raises it again |
+
+`glitch` and `sticky` need no group. The group, like `spi_frames`, draws
+from its own stream seeded from the seed and the entry's port, so the
+inputs that use none of these get exactly the values they would get
+without it, and a profile that uses none of them gives the same stimulus as
+before they existed. `python3 stimulus.py` checks the group and every field
+above on a made-up unit.
 
 The profile is stimulus, not design: the agent is shown it, so its model can
 expect the inputs it will get. Keep it legal for the contract - a stimulus

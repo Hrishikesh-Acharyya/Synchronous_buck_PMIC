@@ -1,15 +1,135 @@
 {
- "about": "fault_arbiter: WINDOW_RUN overridden to 6 and WINDOW_SS to 10 switching cycles, and BLANK_CLKS to 3 clocks (the smallest legal value is 2), so each window fills within a few hundred clocks; pwm_sync a PWM of 8 to 24 clocks a period with a high share of 20 to 80%; cp_sync held for tens of clocks at a time and high about half the time, so the faulted count of each window sweeps from empty to full; trip_run held between 0 and 7 and trip_ss between 0 and 11 and changed rarely, so every threshold is met, exceeded and missed; ss_active high about a quarter and run_active about half of the time, each held for hundreds of clocks, so each window fills in its own state, the soft-start count is held through S_RUN, and both are left for idle. The generators are independent, so ss_active and run_active are sometimes high together, which their port descriptions rule out.",
- "parameters": {"WINDOW_RUN": 6, "WINDOW_SS": 10, "BLANK_CLKS": 3},
+ "about": "fault_arbiter: WINDOW_RUN overridden to 6 and WINDOW_SS to 10 switching cycles, and BLANK_CLKS to 3 clocks (the smallest legal value is 2), so each window fills within a few hundred clocks; ss_active and run_active come from one states group with the supervisor's legal moves (S_OFF -> S_SS, S_SS -> S_RUN after a dwell of 60 to 400 clocks, since SS_done is not an input here, S_HICCUP -> S_SS, any state -> S_OFF now and then), so they are never high together, and S_SS and S_RUN are left for S_HICCUP two clocks after window_trip_SS or window_trip rises, as the supervisor does: a window that reaches its threshold ends its state, S_SS is entered from S_OFF and from S_HICCUP (the cleared lookback), S_RUN only from S_SS on the edge, and the soft-start count is carried into S_RUN. pwm_sync a PWM of 8 to 24 clocks a period with a high share of 20 to 80%; cp_sync held for tens of clocks at a time and high about a third of the time, so the faulted count of each window sweeps from empty to full; trip_run held between 1 and WINDOW_RUN and trip_ss between 1 and WINDOW_SS (reg_file's clamp) and changed rarely, in any state as the register may be, so every threshold is met and missed and a threshold sometimes moves under a filled window.",
+ "parameters": {
+  "WINDOW_RUN": 6,
+  "WINDOW_SS": 10,
+  "BLANK_CLKS": 3
+ },
  "seeds": 4,
  "cycles": 8000,
- "reset": {"cycles": [2, 5], "rate": 0.0003, "length": [1, 4]},
+ "reset": {
+  "cycles": [
+   2,
+   5
+  ],
+  "rate": 0.0003,
+  "length": [
+   1,
+   4
+  ]
+ },
  "inputs": {
-  "pwm_sync": {"kind": "pwm", "period": [8, 24], "high": [0.2, 0.8]},
-  "cp_sync": {"kind": "hold", "change": 0.03, "values": [0, 1]},
-  "trip_run": {"kind": "hold", "change": 0.004, "range": [0, 7]},
-  "trip_ss": {"kind": "hold", "change": 0.004, "range": [0, 11]},
-  "ss_active": {"kind": "hold", "change": 0.004, "values": [0, 0, 0, 1]},
-  "run_active": {"kind": "hold", "change": 0.004, "values": [0, 1]}
+  "pwm_sync": {
+   "kind": "pwm",
+   "period": [
+    8,
+    24
+   ],
+   "high": [
+    0.2,
+    0.8
+   ]
+  },
+  "cp_sync": {
+   "kind": "hold",
+   "change": 0.03,
+   "values": [
+    0,
+    0,
+    1
+   ]
+  },
+  "trip_run": {
+   "kind": "hold",
+   "change": 0.004,
+   "range": [
+    1,
+    6
+   ]
+  },
+  "trip_ss": {
+   "kind": "hold",
+   "change": 0.004,
+   "range": [
+    1,
+    10
+   ]
+  },
+  "ss_active": {
+   "kind": "states",
+   "drive": {
+    "ss_active": [
+     "SS"
+    ],
+    "run_active": [
+     "RUN"
+    ]
+   },
+   "start": "OFF",
+   "reset": "start",
+   "dwell": {
+    "OFF": [
+     10,
+     100
+    ],
+    "SS": [
+     60,
+     400
+    ],
+    "RUN": [
+     300,
+     3000
+    ],
+    "HICCUP": [
+     20,
+     200
+    ]
+   },
+   "transitions": [
+    {
+     "from": [
+      "SS"
+     ],
+     "to": "HICCUP",
+     "urgent": true,
+     "when": {
+      "outputs": {
+       "window_trip_SS": 1
+      }
+     }
+    },
+    {
+     "from": [
+      "RUN"
+     ],
+     "to": "HICCUP",
+     "urgent": true,
+     "when": {
+      "outputs": {
+       "window_trip": 1
+      }
+     }
+    },
+    {
+     "from": [
+      "OFF",
+      "HICCUP"
+     ],
+     "to": "SS"
+    },
+    {
+     "from": [
+      "SS"
+     ],
+     "to": "RUN",
+     "weight": 3
+    },
+    {
+     "from": "*",
+     "to": "OFF",
+     "weight": 0.3
+    }
+   ]
+  }
  }
 }

@@ -1,0 +1,153 @@
+{
+ "clauses": [
+  {
+   "id": "C1",
+   "text": "Drives the front-panel indicators.",
+   "source": "description",
+   "status": "modelled",
+   "how": "The five outputs are computed as the indicator map below says."
+  },
+  {
+   "id": "C2",
+   "text": "Shows what is wrong RIGHT NOW, which is a different question from the one fault_cause answers.",
+   "source": "description",
+   "status": "modelled",
+   "how": "Each indicator is a function of the inputs sampled at the current edge (no memory but the blink timebase); one register stage and a combinational path give the same value where the harness reads."
+  },
+  {
+   "id": "C3",
+   "text": "Green_LED solid while the converter is running unfaulted",
+   "source": "description",
+   "status": "modelled",
+   "how": "Green_LED = (ss_active or run_active) and none of otp_state, uvlo_state, latch_state, latch_assert."
+  },
+  {
+   "id": "C4",
+   "text": "Note: running means S_SS or S_RUN (ss_active or run_active), with no OTP, UVLO, latch_state or latch_assert.",
+   "source": "description",
+   "status": "modelled",
+   "how": "As C3: running is ss_active or run_active; any of the four fault inputs clears Green_LED."
+  },
+  {
+   "id": "C5",
+   "text": "pgood_LED follows the power-good comparator",
+   "source": "description",
+   "status": "modelled",
+   "how": "pgood_LED = pgood at every edge out of reset."
+  },
+  {
+   "id": "C6",
+   "text": "Red_LED1 solid on a latched trip, blinking while strikes are outstanding",
+   "source": "description",
+   "status": "modelled",
+   "how": "Red_LED1 = 1 on a latched trip, else the blink level while strike_level != 0, else 0. Which input is 'a latched trip' is open: latch_state alone, or latch_state or latch_assert; both are kept, so Red_LED1 is None while latch_assert is high with latch_state low unless both readings give the same value."
+  },
+  {
+   "id": "C7",
+   "text": "Note: the blink timebase is free-running from reset and starts low; the blink on Red_LED1 rises on the (LED_BLINK_HALF_CLKS+1)-th clock edge that samples rst_n high, then toggles every LED_BLINK_HALF_CLKS clocks.",
+   "source": "description",
+   "status": "modelled",
+   "how": "The model counts edges sampling rst_n high since the last reset (n = 1, 2, ...); blink = ((n - 1) div LED_BLINK_HALF_CLKS) mod 2, so 0 for n = 1..H, 1 from n = H+1, toggling every H edges; a mid-run reset restarts the count. The timebase runs whether or not strikes are outstanding."
+  },
+  {
+   "id": "C8",
+   "text": "Red_LED2 over-temperature",
+   "source": "description",
+   "status": "modelled",
+   "how": "Red_LED2 = otp_state."
+  },
+  {
+   "id": "C9",
+   "text": "Red_LED3 input undervoltage",
+   "source": "description",
+   "status": "modelled",
+   "how": "Red_LED3 = uvlo_state."
+  },
+  {
+   "id": "C10",
+   "text": "Green and Red_LED1 are both lit during the clean-run window: the board genuinely is running while strikes are still outstanding, and showing both is more informative than suppressing either.",
+   "source": "description",
+   "status": "modelled",
+   "how": "strike_level does not enter Green_LED, and the blink is shown on Red_LED1 whatever Green_LED is."
+  },
+  {
+   "id": "C11",
+   "text": "Status only. Drives no control path and takes no part in any protection decision; removing this module leaves the converter functionally identical.",
+   "source": "description",
+   "status": "not_modelled",
+   "how": "A system-level statement; the module has only LED outputs."
+  },
+  {
+   "id": "C12",
+   "text": "LED_BLINK_HALF_CLKS: half the blink period, giving a 4 Hz blink.",
+   "source": "param:LED_BLINK_HALF_CLKS",
+   "status": "modelled",
+   "how": "H of C7, from the parameters (4 in this build), so the blink period is 2H clocks."
+  },
+  {
+   "id": "C13",
+   "text": "Sized against the clean-run window rather than chosen for looks: strikes clear after clean_run_target cycles, about 1 s at the switching frequency, so a slower blink would show only one or two cycles on a board that recovers - which reads as a glitch rather than a pattern.",
+   "source": "param:LED_BLINK_HALF_CLKS",
+   "status": "not_modelled",
+   "how": "Rationale for the value."
+  },
+  {
+   "id": "C14",
+   "text": "A parameter rather than a localparam so simulation can override it: at 6.25 M clocks one blink edge is 125 ms of simulated time and no property about the timebase is reachable.",
+   "source": "param:LED_BLINK_HALF_CLKS",
+   "status": "not_modelled",
+   "how": "Elaboration fact; the override is taken from the parameters."
+  },
+  {
+   "id": "C15",
+   "text": "BLINK_W: derived from the half-period rather than taken independently, so an override cannot leave the two disagreeing.",
+   "source": "param:BLINK_W",
+   "status": "not_modelled",
+   "how": "Elaboration fact: a counter width, not visible at the ports."
+  },
+  {
+   "id": "C16",
+   "text": "strike_level: hiccup strikes outstanding; non-zero from the first hiccup entry until clean_run_target fault-free cycles clear it",
+   "source": "port:strike_level",
+   "status": "modelled",
+   "how": "Strikes are outstanding when strike_level != 0 (C6)."
+  },
+  {
+   "id": "C17",
+   "text": "running, no fault present",
+   "source": "port:Green_LED",
+   "status": "modelled",
+   "how": "As C3-C4."
+  },
+  {
+   "id": "C18",
+   "text": "output rail in regulation",
+   "source": "port:pgood_LED",
+   "status": "modelled",
+   "how": "As C5."
+  },
+  {
+   "id": "C19",
+   "text": "latched trip (solid) or strikes outstanding (blink)",
+   "source": "port:Red_LED1",
+   "status": "modelled",
+   "how": "As C6-C7."
+  },
+  {
+   "id": "C20",
+   "text": "over-temperature",
+   "source": "port:Red_LED2",
+   "status": "modelled",
+   "how": "As C8."
+  },
+  {
+   "id": "C21",
+   "text": "input undervoltage",
+   "source": "port:Red_LED3",
+   "status": "modelled",
+   "how": "As C9."
+  }
+ ],
+ "divergences": [],
+ "note": "Written from the contract alone, without the RTL, checker or testbench. Every indicator is a function of the inputs at the edge; Red_LED1's blink comes from an edge count since reset (low for LED_BLINK_HALF_CLKS edges sampling rst_n high, then toggling every LED_BLINK_HALF_CLKS). 'A latched trip' is kept in two readings (latch_state alone, or latch_state or latch_assert), so Red_LED1 is None where they differ. No indicator's value in reset is stated, so all five are None while rst_n is low."
+}

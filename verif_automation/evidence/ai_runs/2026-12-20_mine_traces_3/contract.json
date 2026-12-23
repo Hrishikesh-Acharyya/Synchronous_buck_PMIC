@@ -1,0 +1,50 @@
+{
+  "unit": "input_sync",
+  "kind": "module",
+  "file": "rtl-systemverilog/inputs/input_sync.sv",
+  "description": "Two-flop synchronizer for a single asynchronous data\ninput. rst_n gives both flops a known, defined value at\npower-up -- it does not represent or override the real\nstate of async_in. Async clear is used (rather than a\nsynchronous reset) so both flops reach a known state\nimmediately, without waiting for a first clock edge that\nmay be arbitrarily far away after power-on.",
+  "global_variables": "None",
+  "parameters": [
+    {
+      "name": "RESET_VALUE",
+      "kind": "parameter",
+      "type": "logic",
+      "default": "1'b0",
+      "description": "RESET_VALUE: Safe value on sync_out before a real sample has\npropagated through. For a fault input, set this to the\nvalue that means \"fault asserted\" -- assume the worst\nuntil a real reading proves otherwise."
+    }
+  ],
+  "ports": [
+    {
+      "name": "clk",
+      "direction": "input",
+      "type": "wire logic",
+      "description": ""
+    },
+    {
+      "name": "rst_n",
+      "direction": "input",
+      "type": "wire logic",
+      "description": ""
+    },
+    {
+      "name": "async_in",
+      "direction": "input",
+      "type": "wire logic",
+      "description": ""
+    },
+    {
+      "name": "sync_out",
+      "direction": "output",
+      "type": "logic",
+      "description": ""
+    }
+  ],
+  "gaps": [
+    "port async_in: no description",
+    "port sync_out: no description"
+  ],
+  "extracted": {
+    "date": "2026-12-20",
+    "commit": "18f61a9"
+  }
+}

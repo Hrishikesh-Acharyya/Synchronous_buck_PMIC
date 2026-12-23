@@ -42,11 +42,32 @@
 #                   from its own random stream. The entry sits under one of
 #                   those ports; the other two must have no entry of their own.
 #
+#                   An input entry of kind "states" is a STATE group: one
+#                   state machine, with the supervisor's states and its legal
+#                   moves written in the profile, drives the 1-bit ports its
+#                   "drive" field names, each high in the states listed for
+#                   it, so a module that takes two of ss_active, run_active
+#                   and hiccup_active never sees two of them high together. A
+#                   move may wait for an input or an output of the module,
+#                   one clock late as a registered consumer would see it -
+#                   the harness hands next() the outputs it read after each
+#                   edge. See StateGroup and STATE_DEFAULTS. Other inputs
+#                   can then follow the group: "change_in" (change only while
+#                   the group stays in the states listed), "live_in" (held
+#                   at "idle" outside them), "on_entry" (a step on the n-th
+#                   clock of a state); and, without a group, "glitch" (a
+#                   one-clock inversion of a held 1-bit level) and "sticky"
+#                   (a 1-bit level that, once high, stays high until the next
+#                   reset). A profile that uses none of these gets the same
+#                   stimulus as before they existed.
+#
 # Global variables: CLOCK_NAME, RESET_LOW, RESET_HIGH, DEFAULT_CHANGE,
 #                   DEFAULT_CORNERS, DEFAULT_SEEDS, DEFAULT_CYCLES,
 #                   DEFAULT_RESET, GENERATORS - see below
 #                   SPI_ROLES, SPI_ERRORS, SPI_DEFAULTS - the SPI frame
 #                   core's, see below
+#                   STATE_DEFAULTS, FOLLOW_FIELDS - the state group's and
+#                   the per-input conditions', see below
 
 import collections
 import json
@@ -79,7 +100,44 @@ DEFAULT_RESET = {"cycles": [2, 5], "rate": 0.001, "length": [1, 4]}
 #   spi_frames {"ports": {"sck": port, "cs_n": port, "mosi": port}, and the
 #              fields of SPI_DEFAULTS} - whole SPI frames on three 1-bit
 #              ports; see SpiFrames
-GENERATORS = ("hold", "random", "const", "pwm", "spi_frames")
+#   states  {"drive": {port: [states it is high in]}, and the fields of
+#           STATE_DEFAULTS} - 1-bit ports driven from one state machine;
+#           see StateGroup
+GENERATORS = ("hold", "random", "const", "pwm", "spi_frames", "states")
+# STATE_DEFAULTS: a state group's fields when its profile entry leaves them out.
+#   start        the state at the first clock, and after a reset when reset
+#                is "start"
+#   dwell        {state: [lo, hi]} - every state of the machine, and the
+#                clocks it stays in before an ordinary move may be taken
+#   transitions  a list of moves, each {"from": [states] or "*", "to":
+#                state, "weight": w (default 1), "when": {"inputs": {port:
+#                value}, "outputs": {port: value}} (default: always),
+#                "urgent": bool (default false)}. An urgent move is taken
+#                on the first clock its "when" holds, whatever the dwell; an
+#                ordinary one only once the dwell is over, drawn by weight
+#                from those whose "when" holds (none: stay, look again next
+#                clock). "when" reads an input as it was on the clock
+#                before, and an output as read after the edge before that,
+#                which is what a registered consumer of either acts on.
+#   reset        "start" - the group is back in start from the clock after
+#                a reset is seen, as the supervisor is held in S_OFF by the
+#                same reset; "keep" - it runs on through resets
+STATE_DEFAULTS = {"start": "OFF", "dwell": {"OFF": [1, 1]}, "transitions": [], "reset": "start"}
+# FOLLOW_FIELDS: the per-input conditions a "hold" or "random" entry may add
+#   change_in   [states] - a new value only on a clock where the state group
+#               is in one of these states and was on the clock before
+#   live_in     [states] - outside these states (this clock) the input is
+#               "idle" (default 0), and its held value is put back to idle
+#   on_entry    {"state": s, "clock": n (default 1), "add": a (default 1),
+#               "max": m (default all ones)} - on the n-th clock after the
+#               group enters s (the entry clock is 0) the value steps by a,
+#               saturating at m
+#   glitch      p - a 1-bit input is driven inverted for one clock with
+#               chance p per clock, its held level unchanged
+#   sticky      true - a 1-bit input, once high, stays high until a reset;
+#               it is low from the clock after a reset is seen until the
+#               generator raises it again
+FOLLOW_FIELDS = ("change_in", "live_in", "idle", "on_entry", "glitch", "sticky")
 # SPI_ROLES: the three 1-bit lines an SPI frame group drives together, in
 #            the order of a SpiFrames sample
 SPI_ROLES = ("sck", "cs_n", "mosi")
@@ -164,7 +222,18 @@ class Stimulus():
         self.reset = reset
         self.state = {}
         self.values = {}
+        # held: the generator's own level of each input with a glitch, the
+        #       driven value being that level or, for one clock, its inverse
+        self.held = {}
+        # outputs_prev: the module's outputs handed to the previous next(),
+        #               which a state group's "when" reads
+        self.outputs_prev = None
         self.groups, self.members = self._groups()
+        states = [grp for grp in self.groups.values() if isinstance(grp, StateGroup)]
+        if len(states) > 1:
+            raise ValueError("a profile may hold one states group only")
+        # sgroup: the profile's state group, or None
+        self.sgroup = states[0] if states else None
         for name in widths:
             if reset and name == reset["port"]:
                 continue
@@ -182,8 +251,26 @@ class Stimulus():
                  Uses no draw from the seed's main stream, so every other
                  input's values are the same with or without a group.
         """
+        # Also the states groups: {entry's port: StateGroup} in the first
+        # dict, {driven port: (entry's port, index in its drive)} in the
+        # second; they too draw nothing from the main stream.
         groups, members = {}, {}
         for name, g in self.spec.items():
+            if (g or {}).get("kind") == "states":
+                drive = list((g.get("drive") or {}))
+                if name not in drive:
+                    raise ValueError(f"input {name}: a states entry must sit under one of the ports it drives")
+                for i, port in enumerate(drive):
+                    if port not in self.widths or (self.reset and port == self.reset["port"]):
+                        raise ValueError(f"input {name}: states drives {port}, which is not a driven input")
+                    if self.widths[port] != 1:
+                        raise ValueError(f"input {name}: states drives {port}, which is not 1 bit wide")
+                    if port in members or (port != name and port in self.spec):
+                        raise ValueError(f"input {port}: driven by the states group under {name}; "
+                                         "it can have no other entry")
+                    members[port] = (name, i)
+                groups[name] = StateGroup(self.seed, name, g, self.widths)
+                continue
             if (g or {}).get("kind") != "spi_frames":
                 continue
             s = spi_settings(g)
@@ -211,6 +298,14 @@ class Stimulus():
             raise ValueError(f"input {name}: unknown generator kind {g['kind']} (one of {', '.join(GENERATORS)})")
         if g["kind"] == "pwm" and self.widths[name] != 1:
             raise ValueError(f"input {name}: a pwm generator drives a 1-bit input only")
+        if any(k in g for k in ("change_in", "live_in", "on_entry")) and self.sgroup is None:
+            raise ValueError(f"input {name}: change_in, live_in and on_entry need a states group in the profile")
+        if any(k in g for k in ("glitch", "sticky")) and self.widths[name] != 1:
+            raise ValueError(f"input {name}: glitch and sticky are for a 1-bit input only")
+        for k in ("change_in", "live_in"):
+            bad = [x for x in g.get(k) or [] if x not in self.sgroup.dwell_of]
+            if bad:
+                raise ValueError(f"input {name}: {k} names an unknown state {', '.join(bad)}")
         return g
 
     def _draw(self, name, g):
@@ -237,7 +332,36 @@ class Stimulus():
         if g["kind"] == "pwm":
             self.state[name] = {"left": 0, "high": 0, "period": 0}
             return 0
-        return self._draw(name, g)
+        v = self._draw(name, g)
+        if any(k in g for k in FOLLOW_FIELDS):
+            # the first clock: the group is in its start state, no reset seen yet
+            v = self._follow(name, g, v, v, False)
+            self.held[name] = v
+        return v
+
+    def _may_change(self, g):
+
+        """Purpose: False when the entry's change_in holds its value on this clock."""
+        states = g.get("change_in")
+        return not states or (self.sgroup.state in states and self.sgroup.prev_state in states)
+
+    def _follow(self, name, g, old, v, prev_reset):
+
+        """
+        Purpose: The value after the entry's sticky, live_in and on_entry
+                 (FOLLOW_FIELDS), from the generator's new value v and the
+                 held value of the clock before, old. The glitch is applied
+                 by the caller, to the driven value only.
+        """
+        if g.get("sticky"):
+            v = 0 if prev_reset else (1 if old == 1 else v)
+        if g.get("live_in") is not None and self.sgroup.state not in g["live_in"]:
+            v = int(g.get("idle", 0))
+        e = g.get("on_entry")
+        if e and self.sgroup.state == e["state"] and self.sgroup.age == int(e.get("clock", 1)):
+            top = (1 << self.widths[name]) - 1
+            v = min(v + int(e.get("add", 1)), int(e.get("max", top)), top)
+        return v
 
     def _pwm(self, name, g):
 
@@ -258,15 +382,24 @@ class Stimulus():
             a = int(self.reset["active"])
             self.values[self.reset["port"]] = a if self.reset_left > 0 else 1 - a
 
-    def next(self):
+    def next(self, outputs=None):
 
         """
         Purpose: Advance one clock and return every driven input's value.
                  A reset in progress counts down; a new one starts with the
                  profile's rate.
+                 outputs: the module's outputs read just after the last
+                 rising edge ({port: value}), for a state group's "when";
+                 None when the caller has none.
         """
+        # prev_reset: the values last returned held the reset asserted
+        prev_reset = bool(self.reset) and self.reset_left > 0
         for group in self.groups.values():
-            group.next()
+            if isinstance(group, StateGroup):
+                group.next(self.values, self.outputs_prev, prev_reset)
+            else:
+                group.next()
+        self.outputs_prev = outputs
         for name in self.values:
             if self.reset and name == self.reset["port"]:
                 continue
@@ -275,12 +408,25 @@ class Stimulus():
                 self.values[name] = self.groups[leader].sample[i]
                 continue
             g = self._gen(name)
+            follow = name in self.held
+            if follow:
+                self.values[name] = self.held[name]
+            old = self.values[name]
             if g["kind"] == "pwm":
                 self.values[name] = self._pwm(name, g)
+            elif g["kind"] == "random" and (not follow or self._may_change(g)):
+                self.values[name] = self._draw(name, g)
             elif g["kind"] == "random":
+                self._draw(name, g)
+            elif g["kind"] == "hold" and self.rng.random() < g.get("change", DEFAULT_CHANGE) \
+                    and (not follow or self._may_change(g)):
                 self.values[name] = self._draw(name, g)
-            elif g["kind"] == "hold" and self.rng.random() < g.get("change", DEFAULT_CHANGE):
-                self.values[name] = self._draw(name, g)
+            if follow:
+                v = self._follow(name, g, old, self.values[name], prev_reset)
+                self.held[name] = v
+                if g.get("glitch") and self.rng.random() < g["glitch"]:
+                    v ^= 1
+                self.values[name] = v
         if self.reset:
             if self.reset_left > 0:
                 self.reset_left -= 1
@@ -293,6 +439,109 @@ class Stimulus():
 
         """Purpose: True while the reset is asserted."""
         return bool(self.reset) and self.reset_left > 0
+
+
+# ==================================================================
+# States - the state machine of the states generator
+# ==================================================================
+
+class StateGroup():
+
+    """
+    Purpose: A states group's machine: the state on every clock, from its
+             own random stream, seeded from the seed and the group's name,
+             so every other input's values are the same with or without it.
+             next() moves it one clock; sample is the value of each port it
+             drives, in the order of its "drive" field; state, prev_state
+             and age (clocks already spent in the state, 0 on the entry
+             clock) are what the per-input conditions read.
+    """
+
+    def __init__(self, seed, name, g, widths):
+
+        """Purpose: The machine in its start state, its fields checked. Raises ValueError on a bad field."""
+        self.rng = random.Random(f"states/{seed}/{name}")
+        s = dict(STATE_DEFAULTS, **{k: v for k, v in g.items() if k != "kind"})
+        self.name = name
+        self.drive = [(port, set(states)) for port, states in (s.get("drive") or {}).items()]
+        self.dwell_of = {st: [int(r[0]), int(r[1])] for st, r in s["dwell"].items()}
+        self.start = s["start"]
+        self.on_reset = s["reset"]
+        if self.on_reset not in ("start", "keep"):
+            raise ValueError(f"states {name}: reset must be start or keep, not {self.on_reset}")
+        known = set(self.dwell_of)
+        if self.start not in known:
+            raise ValueError(f"states {name}: start {self.start} has no dwell")
+        for port, states in self.drive:
+            if states - known:
+                raise ValueError(f"states {name}: {port} is high in unknown state(s) {', '.join(sorted(states - known))}")
+        self.moves = []
+        for t in s["transitions"]:
+            frm = known if t.get("from", "*") == "*" else set(t["from"])
+            if (frm | {t.get("to")}) - known:
+                raise ValueError(f"states {name}: a move names an unknown state: {t}")
+            when = t.get("when") or {}
+            for port in when.get("inputs") or {}:
+                if port not in widths:
+                    raise ValueError(f"states {name}: a move waits on {port}, which is not an input")
+            self.moves.append({"from": frm, "to": t["to"], "weight": float(t.get("weight", 1)),
+                               "when": when, "urgent": bool(t.get("urgent", False))})
+        self.prev_state = self.start
+        self._enter(self.start)
+
+    def _enter(self, state):
+
+        """Purpose: Take the state, with its entry clock and a new dwell."""
+        self.state = state
+        self.age = 0
+        self.dwell = self.rng.randint(*self.dwell_of[state])
+        self.sample = tuple(int(state in states) for _, states in self.drive)
+
+    def _holds(self, when, values, outputs):
+
+        """
+        Purpose: True when every input and output the move waits on has its
+                 value: values are the inputs of the clock before, outputs
+                 those read after the edge before that (None: no output
+                 seen yet, so a move that waits on one cannot be taken).
+        """
+        for port, v in (when.get("inputs") or {}).items():
+            if values.get(port) != v:
+                return False
+        outs = when.get("outputs") or {}
+        if outs and outputs is None:
+            return False
+        for port, v in outs.items():
+            if port not in outputs:
+                raise ValueError(f"states {self.name}: a move waits on output {port}, which the module does not have")
+            if outputs[port] != v:
+                return False
+        return True
+
+    def next(self, values, outputs, prev_reset):
+
+        """
+        Purpose: Move one clock: back to start after a reset (reset
+                 "start"), else the first urgent move whose "when" holds,
+                 else - once the dwell is over - an ordinary move drawn by
+                 weight from those whose "when" holds, else stay.
+        """
+        self.prev_state = self.state
+        if prev_reset and self.on_reset == "start":
+            self._enter(self.start)
+            return self.sample
+        here = [t for t in self.moves if self.state in t["from"] and t["to"] != self.state]
+        for t in here:
+            if t["urgent"] and self._holds(t["when"], values, outputs):
+                self._enter(t["to"])
+                return self.sample
+        if self.age + 1 >= self.dwell:
+            ok = [t for t in here if not t["urgent"] and self._holds(t["when"], values, outputs)]
+            if ok:
+                self._enter(self.rng.choices(ok, weights=[t["weight"] for t in ok])[0]["to"])
+                return self.sample
+        self.age += 1
+        return self.sample
 
 
 # ==================================================================
@@ -479,9 +728,69 @@ def spi_self_check():
                 assert crc8(f["bytes"]) != 0, f"bad CRC of {f['bytes']}"
 
 
+def states_self_check():
+
+    """
+    Purpose: Check the states group and the per-input conditions on a made-up
+             unit: the driven ports one-hot, the urgent move one clock after
+             its input, the ordinary move only after its output, change_in,
+             live_in, on_entry, sticky and the glitch. Raises AssertionError
+             on a fault.
+    """
+    widths = {"rst_n": 1, "a": 1, "b": 1, "trip": 1, "cfg": 4, "lvl": 2, "lat": 1, "gl": 1}
+    prof = {"inputs": {
+        "a": {"kind": "states", "drive": {"a": ["A"], "b": ["B"]}, "start": "OFF",
+              "dwell": {"OFF": [2, 9], "A": [3, 30], "B": [5, 60]},
+              "transitions": [{"from": ["OFF"], "to": "A"},
+                              {"from": ["A"], "to": "B", "when": {"outputs": {"done": 1}}},
+                              {"from": ["B"], "to": "OFF", "urgent": True, "when": {"inputs": {"trip": 1}}},
+                              {"from": "*", "to": "OFF", "weight": 0.2}]},
+        "trip": {"kind": "hold", "change": 0.05, "values": [0, 1], "live_in": ["B"]},
+        "cfg": {"kind": "hold", "change": 0.3, "change_in": ["OFF"]},
+        "lvl": {"kind": "hold", "change": 0.02, "values": [0, 1], "change_in": ["OFF"],
+                "on_entry": {"state": "A", "clock": 1, "add": 1, "max": 3}},
+        "lat": {"kind": "hold", "change": 0.02, "values": [0, 1], "sticky": True},
+        "gl": {"kind": "hold", "change": 0.01, "values": [1], "glitch": 0.05}}}
+    reset = {"port": "rst_n", "active": 0, "cycles": [2, 3], "rate": 0.002, "length": [1, 3]}
+    st = Stimulus(3, widths, prof, reset)
+    hist, outs = [dict(st.values)], {"done": 0}
+    for k in range(20000):
+        outs = {"done": int(k % 7 == 0)}
+        hist.append(st.next(outs))
+    seen = collections.Counter()
+    for k in range(2, len(hist)):
+        v, p, pp = hist[k], hist[k - 1], hist[k - 2]
+        assert not (v["a"] and v["b"]), f"clock {k}: a and b together"
+        assert not v["trip"] or v["b"], f"clock {k}: trip outside B"
+        if p["rst_n"] and v["rst_n"]:
+            if p["b"] and p["trip"]:
+                assert not v["b"], f"clock {k}: B held after trip"
+                seen["urgent"] += 1
+            if v["b"] and not p["b"]:
+                assert p["a"] and (k - 2) % 7 == 0, f"clock {k}: B entered without done two clocks back"
+                seen["gated"] += 1
+            if v["cfg"] != p["cfg"]:
+                assert not (v["a"] or v["b"] or p["a"] or p["b"]), f"clock {k}: cfg changed outside OFF"
+                seen["cfg"] += 1
+            if v["lvl"] != p["lvl"] and (v["a"] or v["b"]):
+                assert p["a"] and not pp["a"] and v["lvl"] == min(p["lvl"] + 1, 3), f"clock {k}: lvl step"
+                seen["step"] += 1
+            if p["lat"] and pp["rst_n"]:
+                assert v["lat"], f"clock {k}: sticky fell"
+        if not p["rst_n"] and v["rst_n"]:
+            assert not v["a"] and not v["b"], f"clock {k}: not back in OFF after reset"
+        if v["gl"] == 0:
+            seen["glitch"] += 1
+    # the glitch: its held level is always 1, so every 0 is an independent one-clock inversion
+    runs = "".join(str(h["gl"]) for h in hist).split("1")
+    assert max(len(r) for r in runs) <= 3 and 0.03 < seen["glitch"] / len(hist) < 0.07, "glitch share or run"
+    assert all(seen[x] for x in ("urgent", "gated", "cfg", "step", "glitch")), f"not reached: {seen}"
+
+
 if __name__ == "__main__":
     import doctest
     spi_self_check()
+    states_self_check()
     fails = doctest.testmod().failed
     print("stimulus.py self-check:", "FAILED" if fails else "ok")
     raise SystemExit(1 if fails else 0)

@@ -1,0 +1,261 @@
+{
+  "unit": "reg_file",
+  "kind": "module",
+  "file": "rtl-systemverilog/telemetry/reg_file.sv",
+  "description": "Register map for the PMIC supervisor. Presents a\nbyte-addressable view of supervisor status to a host, and holds the\nwritable control bits and protection thresholds..\n\n---- Register map (added). Values at the 50 MHz pmic_types_pkg build ----\nEvery address not listed reads 0x00 and ignores writes: 0x04-0x0F,\n0x17, 0x21-0x3F, 0x42-0x4E, 0x5B-0x7F. R = read only (writes ignored).\nMulti-byte values are little endian (byte 0 = bits 7:0); narrow fields\nread zero-extended.\nAddr       Name           Acc  Reset      Read value\n0x00       PMIC_ID        R    -          PMIC_ID parameter (0xB5)\n0x01       VERSION        R    -          VERSION_ID parameter (0x01)\n0x02       CAPABILITY     R    -          0x3D\n0x03       SCRATCH        RW   0x00       last committed SCRATCH write\n0x10       STATUS         R    -          {write_rejected, disable_armed,\nspi_enable, en_switch, latch_state,\npgood, sup_state[1:0]}\n0x11       FAULT_FLAGS    R    -          {5'b0, cp_state, otp_state, uvlo_state}\n0x12       STRIKE_LEVEL   R    -          strike_level (2 bits)\n0x13       DUTY_COUNT     R    -          duty_count (CNT_W = 8 bits)\n0x14       PREV_PERIOD    R    -          prev_period (8 bits)\n0x15       FCOUNT_RUN     R    -          fault_count_run (5 bits)\n0x16       FCOUNT_SS      R    -          fault_count_ss (6 bits)\n0x18-0x1A  TIME_0..2      R    -          timestamp_ms bytes; the live value\nwhile rd_first = 1, else timestamp_snap\n0x1B-0x1C  BUS_ERR_L/H    R    0x0000     bus_err_count\n0x1D       FAULT_CAUSE    R    -          fault_reg (5 bits)\n0x1E-0x20  FTIME_0..2     R    -          fault_time bytes\n0x40       DISABLE_KEY    RW*  0          {7'b0, disable_armed}\n0x41       CONTROL        RW*  0x01       {4'b0, wd_restored, en_pending,\ndisable_armed, spi_enable}\n0x4F       WRITE_KEY      RW*  0          {7'b0, unlock_armed}\n0x50       TRIP_RUN       RW   12         trip_run, clamp 1..WINDOW_RUN (16)\n0x51       TRIP_SS        RW   28         trip_ss, clamp 1..WINDOW_SS (32)\n0x52       MAX_STRIKES    RW   3          max_strikes, clamp 1..3\n0x53       MAX_ON         RW   83         max_on_limit, clamp MIN_ON_COUNTS\n(12)..MAX_ON_COUNTS_DEFAULT (83)\n0x54-0x56  HICCUP_0..2    RW#  250000     hiccup_base (20 bits), clamp\n(0x03D090) 50000..1000000 (1 ms..20 ms)\n0x57       CYC_PER_STEP   RW#  16         cycles_per_step, clamp 1..64\n0x58-0x5A  CLEAN_RUN_0..2 RW#  450000     clean_run_target (19 bits), clamp\n(0x06DDD0) 45000..524287 (2^19 - 1)\nRW* = read value is state, not the byte written (see below).\nRW# = S_OFF-only: changeable only while sup_state == S_OFF.\nReset 1 for spi_enable; 0 for write_rejected, wd_restored, keys.\nsup_state encoding (pmic_types_pkg::state_t): S_OFF = 2'b00,\nS_SS = 2'b01, S_RUN = 2'b10, S_HICCUP = 2'b11.\n\n---- Access timing (added) ----\nRead: rdata is combinational from addr - no strobe, no latency. Reads\nhave no side effect except: at a clk edge with rd_first = 1,\ntimestamp_snap <= timestamp_ms; and fault_reg_read_done =\nrd_byte_done && (addr == 0x20), combinational (clears the fault record\nin fault_cause once its top byte has been read).\nWrite, step 1 - at a clk edge with wr_en = 1, wdata is staged by addr:\nSCRATCH -> scratch_temp; 0x50-0x5A -> a temp byte and its dirty bit;\nCONTROL -> en_pending (below). The KEY addresses act at once:\ndisable_armed / unlock_armed <= (wdata == DISABLE_KEY_ID 0xD1 /\nWRITE_ACCESS_KEY_ID 0xA7), so a wrong byte disarms.\nCONTROL write uses bit 0 only: 1 = pending enable (no key needed; also\ndisarms the disable key); 0 = pending disable only if disable_armed,\nwhich it consumes; 0 with no arm is ignored.\nStep 2 - at a clk edge with integrity_OK = 1 the staged values commit\n(visible from the next cycle). At integrity_OK OR txn_abort every\ndirty bit, scratch_pending, en_pending, disable_armed and unlock_armed\nis cleared, so a key lives for one frame: unlock_armed must still be 1\nwhen integrity_OK arrives (a frame from 0x4F auto-increments into\n0x50), and disable_armed must already be 1 when CONTROL is written\n(0x40 then 0x41). arm_timer counts every clk while either key is armed\nand disarms both 2^ARM_TIMEOUT_W clks after it started.\nThreshold commit (only when the frame wrote a threshold): the whole set\nis rejected - nothing changes, write_rejected <= 1 - if unlock_armed is\n0 at the commit, or a HICCUP or CLEAN_RUN group was written partly (all\nthree bytes or none), or sup_state != S_OFF and the RAW staged\nCYC_PER_STEP / HICCUP / CLEAN_RUN value differs from the live value\n(rewriting the present value is allowed in any state). Otherwise each\nwritten register takes its clamped value and write_rejected <= 0.\nClamps saturate, never reject. A frame with no threshold write leaves\nwrite_rejected unchanged.\nspi_enable: takes the pending value at integrity_OK; then the watchdog\n(while spi_enable = 0 and timestamp_ms - wd_mark >= 5000 ms, 24-bit\nunsigned: spi_enable <= 1, wd_restored <= 1) and last en_switch_rise\n(spi_enable <= 1) override. wd_mark follows timestamp_ms every clk\nwhile spi_enable = 1 and at each integrity_OK. A committed disable\nclears wd_restored.\nbus_err_count: +1 per txn_abort, saturating at 0xFFFF, reset only by\nrst_n.",
+  "global_variables": "None",
+  "parameters": [
+    {
+      "name": "PMIC_ID",
+      "kind": "parameter",
+      "type": "logic [7:0]",
+      "default": "8'hB5",
+      "description": "PMIC_ID: fixed identifier byte; lets the host confirm it is talking to this\ndevice rather than another slave answering on the same select"
+    },
+    {
+      "name": "VERSION_ID",
+      "kind": "parameter",
+      "type": "logic [7:0]",
+      "default": "8'h01",
+      "description": "VERSION_ID: {major[3:0], minor[3:0]} revision of the REGISTER MAP, not the RTL.\nBump it when an address changes meaning, so firmware can refuse a\nmap it does not understand"
+    },
+    {
+      "name": "DISABLE_KEY_ID",
+      "kind": "parameter",
+      "type": "logic [7:0]",
+      "default": "8'hD1",
+      "description": "DISABLE_KEY_ID: magic byte arming a host-commanded disable"
+    },
+    {
+      "name": "WRITE_ACCESS_KEY_ID",
+      "kind": "parameter",
+      "type": "logic [7:0]",
+      "default": "8'hA7",
+      "description": "WRITE_ACCESS_KEY_ID: magic byte unlocking the threshold bank"
+    },
+    {
+      "name": "ARM_TIMEOUT_W",
+      "kind": "parameter",
+      "type": "int",
+      "default": "16",
+      "description": "ARM_TIMEOUT_W: width of the arm expiry counter. At 50 MHz, 16 bits is about\n1.3 ms - far longer than any legal transaction, far shorter\nthan a human notices."
+    }
+  ],
+  "ports": [
+    {
+      "name": "clk",
+      "direction": "input",
+      "type": "wire logic",
+      "description": ""
+    },
+    {
+      "name": "rst_n",
+      "direction": "input",
+      "type": "wire logic",
+      "description": ""
+    },
+    {
+      "name": "addr",
+      "direction": "input",
+      "type": "wire logic [6:0]",
+      "description": "addr: 7 bit address"
+    },
+    {
+      "name": "wr_en",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "wr_en: Indicates write command"
+    },
+    {
+      "name": "wdata",
+      "direction": "input",
+      "type": "wire logic [7:0]",
+      "description": "wdata: host -> supervisor. Data that is to be written into supervisor by MCU"
+    },
+    {
+      "name": "rdata",
+      "direction": "output",
+      "type": "logic [7:0]",
+      "description": "rdata: supervisor -> host. Data that supervisor gives"
+    },
+    {
+      "name": "rd_first",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "rd_first : first data byte of a read  -> triggers snapshot"
+    },
+    {
+      "name": "rd_byte_done",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "rd_byte_done : the read data byte at addr has just been clocked out to the host"
+    },
+    {
+      "name": "integrity_OK",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "integrity_OK   : write transaction passed length check and CRC"
+    },
+    {
+      "name": "txn_abort",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "txn_abort    : transaction ended unvalidated -> discard temporary flop data."
+    },
+    {
+      "name": "sup_state",
+      "direction": "input",
+      "type": "state_t",
+      "description": "sup_state: supervisor FSM state. Telemetry, and ALSO the gate on hiccup_base,\ncycles_per_step and clean_run_target - those never change\noutside S_OFF (writing back their present value is allowed\nin any state)"
+    },
+    {
+      "name": "pgood",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "pgood: read at STATUS (0x10) bit 2"
+    },
+    {
+      "name": "latch_state",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "latch_state: read at STATUS (0x10) bit 3"
+    },
+    {
+      "name": "en_switch",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "en_switch: read at STATUS (0x10) bit 4"
+    },
+    {
+      "name": "en_switch_rise",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "en_switch_rise: one-clk pulse; sets spi_enable to 1, overriding all else"
+    },
+    {
+      "name": "cp_state",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "cp_state: read at FAULT_FLAGS (0x11) bit 2"
+    },
+    {
+      "name": "otp_state",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "otp_state: read at FAULT_FLAGS (0x11) bit 1"
+    },
+    {
+      "name": "uvlo_state",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "uvlo_state: read at FAULT_FLAGS (0x11) bit 0"
+    },
+    {
+      "name": "strike_level",
+      "direction": "input",
+      "type": "wire logic [STRIKE_W-1:0]",
+      "description": "strike_level: read at 0x12, zero-extended"
+    },
+    {
+      "name": "duty_count",
+      "direction": "input",
+      "type": "wire logic [CNT_W-1:0]",
+      "description": "duty_count: read at 0x13"
+    },
+    {
+      "name": "prev_period",
+      "direction": "input",
+      "type": "wire logic [CNT_W-1:0]",
+      "description": "prev_period: read at 0x14"
+    },
+    {
+      "name": "fault_count_run",
+      "direction": "input",
+      "type": "wire logic [4:0]",
+      "description": "fault_count_run: read at 0x15, zero-extended"
+    },
+    {
+      "name": "fault_count_ss",
+      "direction": "input",
+      "type": "wire logic [5:0]",
+      "description": "fault_count_ss: read at 0x16, zero-extended"
+    },
+    {
+      "name": "fault_reg",
+      "direction": "input",
+      "type": "wire logic [FAULT_CAUSE_W-1:0]",
+      "description": "fault_reg: read at FAULT_CAUSE (0x1D), zero-extended"
+    },
+    {
+      "name": "fault_time",
+      "direction": "input",
+      "type": "wire logic [TIMESTAMP_W-1:0]",
+      "description": "fault_time: read at 0x1E-0x20, low byte first"
+    },
+    {
+      "name": "timestamp_ms",
+      "direction": "input",
+      "type": "wire logic [TIMESTAMP_W-1:0]",
+      "description": "timestamp_ms: free-running millisecond counter; timestamp source for the fault log"
+    },
+    {
+      "name": "spi_enable",
+      "direction": "output",
+      "type": "logic",
+      "description": "---------------- control out ----------------\nWhat registers the MCU can write"
+    },
+    {
+      "name": "trip_run",
+      "direction": "output",
+      "type": "logic [TRIP_W-1:0]",
+      "description": "---------------- control out ----------------\nWhat registers the MCU can write"
+    },
+    {
+      "name": "trip_ss",
+      "direction": "output",
+      "type": "logic [TRIP_W-1:0]",
+      "description": "---------------- control out ----------------\nWhat registers the MCU can write"
+    },
+    {
+      "name": "max_strikes",
+      "direction": "output",
+      "type": "logic [STRIKE_W-1:0]",
+      "description": "---------------- control out ----------------\nWhat registers the MCU can write"
+    },
+    {
+      "name": "max_on_limit",
+      "direction": "output",
+      "type": "logic [ON_TIME_W-1:0]",
+      "description": "---------------- control out ----------------\nWhat registers the MCU can write"
+    },
+    {
+      "name": "hiccup_base",
+      "direction": "output",
+      "type": "logic [HICCUP_BASE_W-1:0]",
+      "description": "hiccup_base: strike-level-0 cool-down in clk counts, not milliseconds"
+    },
+    {
+      "name": "cycles_per_step",
+      "direction": "output",
+      "type": "logic [CYC_STEP_W-1:0]",
+      "description": "cycles_per_step: switching cycles per soft-start ramp step"
+    },
+    {
+      "name": "clean_run_target",
+      "direction": "output",
+      "type": "logic [CLEAN_RUN_W-1:0]",
+      "description": "clean_run_target: fault-free switching cycles in S_RUN that clear the\nstrike count"
+    },
+    {
+      "name": "fault_reg_read_done",
+      "direction": "output",
+      "type": "logic",
+      "description": "fault_reg_read_done: Indicated that the fault_register was read"
+    }
+  ],
+  "gaps": [],
+  "extracted": {
+    "date": "2026-12-21",
+    "commit": "68c3366"
+  }
+}

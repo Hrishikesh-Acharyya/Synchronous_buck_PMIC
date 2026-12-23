@@ -1,0 +1,1836 @@
+{
+ "candidates": [
+  {
+   "id": "M1",
+   "verdict": "already_checked",
+   "reason": "3 is BLINK_MAX (LED_BLINK_HALF_CLKS - 1) of the build the traces used; group 7's range property is this rule in the parameter's terms.",
+   "existing": [
+    "a_blink_counter_in_range"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M2",
+   "verdict": "already_checked",
+   "reason": "Group 2's pgood_LED property is this rule, the same body.",
+   "existing": [
+    "a_pgood_led_follows_pgood"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M3",
+   "verdict": "already_checked",
+   "reason": "Group 2's Red_LED2 property is this rule, the same body.",
+   "existing": [
+    "a_red2_follows_otp"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M4",
+   "verdict": "already_checked",
+   "reason": "Group 2's Red_LED3 property is this rule, the same body.",
+   "existing": [
+    "a_red3_follows_uvlo"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M5",
+   "verdict": "already_checked",
+   "reason": "currently_faulted is the internal OR of the four fault inputs; its only effect is Green_LED, which group 3 pins one clock later against the checker's own copy of the OR (fault_live, which contains otp_state), so a currently_faulted that missed otp_state would light Green_LED under that fault and fail group 3.",
+   "existing": [
+    "a_green_shows_healthy_running"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M6",
+   "verdict": "already_checked",
+   "reason": "currently_faulted is the internal OR of the four fault inputs; its only effect is Green_LED, which group 3 pins one clock later against the checker's own copy of the OR (fault_live, which contains uvlo_state), so a currently_faulted that missed uvlo_state would light Green_LED under that fault and fail group 3.",
+   "existing": [
+    "a_green_shows_healthy_running"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M7",
+   "verdict": "already_checked",
+   "reason": "currently_faulted is the internal OR of the four fault inputs; its only effect is Green_LED, which group 3 pins one clock later against the checker's own copy of the OR (fault_live, which contains latch_state), so a currently_faulted that missed latch_state would light Green_LED under that fault and fail group 3.",
+   "existing": [
+    "a_green_shows_healthy_running"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M8",
+   "verdict": "already_checked",
+   "reason": "currently_faulted is the internal OR of the four fault inputs; its only effect is Green_LED, which group 3 pins one clock later against the checker's own copy of the OR (fault_live, which contains latch_assert), so a currently_faulted that missed latch_assert would light Green_LED under that fault and fail group 3.",
+   "existing": [
+    "a_green_shows_healthy_running"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M9",
+   "verdict": "already_checked",
+   "reason": "Green_LED is the previous clock's running-and-no-fault (group 3) and Red_LED2 the previous clock's otp_state (group 2); otp_state is in fault_live, so both cannot be high together.",
+   "existing": [
+    "a_green_shows_healthy_running",
+    "a_red2_follows_otp"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M10",
+   "verdict": "already_checked",
+   "reason": "Green_LED is the previous clock's running-and-no-fault (group 3) and Red_LED3 the previous clock's uvlo_state (group 2); uvlo_state is in fault_live, so both cannot be high together.",
+   "existing": [
+    "a_green_shows_healthy_running",
+    "a_red3_follows_uvlo"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M11",
+   "verdict": "already_checked",
+   "reason": "latch_state is half of the checker's latch_live, and group 4 makes Red_LED1 solid on the clock after either latch input.",
+   "existing": [
+    "a_red1_solid_on_latch"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M12",
+   "verdict": "already_checked",
+   "reason": "latch_assert is half of the checker's latch_live, and group 4 makes Red_LED1 solid on the clock after either latch input.",
+   "existing": [
+    "a_red1_solid_on_latch"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M13",
+   "verdict": "already_checked",
+   "reason": "Below BLINK_MAX the counter advances by one (group 7); 0 to 1 is that step in the build the traces used (LED_BLINK_HALF_CLKS = 4).",
+   "existing": [
+    "a_blink_counter_advances"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M14",
+   "verdict": "already_checked",
+   "reason": "Below BLINK_MAX the counter advances by one (group 7); 1 to 2 is that step in the build the traces used (LED_BLINK_HALF_CLKS = 4).",
+   "existing": [
+    "a_blink_counter_advances"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M15",
+   "verdict": "already_checked",
+   "reason": "Below BLINK_MAX the counter advances by one (group 7); 2 to 3 is that step in the build the traces used (LED_BLINK_HALF_CLKS = 4).",
+   "existing": [
+    "a_blink_counter_advances"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M16",
+   "verdict": "already_checked",
+   "reason": "3 is BLINK_MAX in the build the traces used; group 7's wrap property returns the counter to zero after it.",
+   "existing": [
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M17",
+   "verdict": "already_checked",
+   "reason": "currently_faulted is the internal OR of the four fault inputs, which the checker recomputes as fault_live; group 3 makes Green_LED dark on the clock after any of them.",
+   "existing": [
+    "a_green_shows_healthy_running"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M18",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M19",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M20",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M21",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M22",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 and 8 pin blink to a square wave of half-period LED_BLINK_HALF_CLKS and group 9 clears it in reset, so a blink that stayed low longer fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps",
+    "a_blink_toggles_on_wrap",
+    "a_blink_stable_otherwise"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M23",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M24",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M25",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M26",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M27",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 and 8 pin blink to a square wave of half-period LED_BLINK_HALF_CLKS and group 9 clears it in reset, so a blink that stayed low longer fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps",
+    "a_blink_toggles_on_wrap",
+    "a_blink_stable_otherwise"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M28",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M29",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M30",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M31",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M32",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 and 8 pin blink to a square wave of half-period LED_BLINK_HALF_CLKS and group 9 clears it in reset, so a blink that stayed low longer fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps",
+    "a_blink_toggles_on_wrap",
+    "a_blink_stable_otherwise"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M33",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M34",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M35",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M36",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M37",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 and 8 pin blink to a square wave of half-period LED_BLINK_HALF_CLKS and group 9 clears it in reset, so a blink that stayed low longer fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps",
+    "a_blink_toggles_on_wrap",
+    "a_blink_stable_otherwise"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M38",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M39",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M40",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M41",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M42",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 and 8 pin blink to a square wave of half-period LED_BLINK_HALF_CLKS and group 9 clears it in reset, so a blink that stayed low longer fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps",
+    "a_blink_toggles_on_wrap",
+    "a_blink_stable_otherwise"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M43",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M44",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M45",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M46",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M47",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 and 8 pin blink to a square wave of half-period LED_BLINK_HALF_CLKS and group 9 clears it in reset, so a blink that stayed low longer fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps",
+    "a_blink_toggles_on_wrap",
+    "a_blink_stable_otherwise"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M48",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M49",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M50",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M51",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M52",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 and 8 pin blink to a square wave of half-period LED_BLINK_HALF_CLKS and group 9 clears it in reset, so a blink that stayed low longer fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps",
+    "a_blink_toggles_on_wrap",
+    "a_blink_stable_otherwise"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M53",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M54",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M55",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M56",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M57",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 and 8 pin blink to a square wave of half-period LED_BLINK_HALF_CLKS and group 9 clears it in reset, so a blink that stayed low longer fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps",
+    "a_blink_toggles_on_wrap",
+    "a_blink_stable_otherwise"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M58",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M59",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M60",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M61",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M62",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 and 8 pin blink to a square wave of half-period LED_BLINK_HALF_CLKS and group 9 clears it in reset, so a blink that stayed low longer fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps",
+    "a_blink_toggles_on_wrap",
+    "a_blink_stable_otherwise"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M63",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M64",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M65",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M66",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M67",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 and 8 pin blink to a square wave of half-period LED_BLINK_HALF_CLKS and group 9 clears it in reset, so a blink that stayed low longer fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps",
+    "a_blink_toggles_on_wrap",
+    "a_blink_stable_otherwise"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M68",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M69",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M70",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M71",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M72",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 and 8 pin blink to a square wave of half-period LED_BLINK_HALF_CLKS and group 9 clears it in reset, so a blink that stayed low longer fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps",
+    "a_blink_toggles_on_wrap",
+    "a_blink_stable_otherwise"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M73",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M74",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M75",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M76",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M77",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 and 8 pin blink to a square wave of half-period LED_BLINK_HALF_CLKS and group 9 clears it in reset, so a blink that stayed low longer fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps",
+    "a_blink_toggles_on_wrap",
+    "a_blink_stable_otherwise"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M78",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M79",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M80",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M81",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M82",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 and 8 pin blink to a square wave of half-period LED_BLINK_HALF_CLKS and group 9 clears it in reset, so a blink that stayed low longer fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps",
+    "a_blink_toggles_on_wrap",
+    "a_blink_stable_otherwise"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M83",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M84",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M85",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M86",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M87",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 and 8 pin blink to a square wave of half-period LED_BLINK_HALF_CLKS and group 9 clears it in reset, so a blink that stayed low longer fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps",
+    "a_blink_toggles_on_wrap",
+    "a_blink_stable_otherwise"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M88",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M89",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M90",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M91",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M92",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 and 8 pin blink to a square wave of half-period LED_BLINK_HALF_CLKS and group 9 clears it in reset, so a blink that stayed low longer fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps",
+    "a_blink_toggles_on_wrap",
+    "a_blink_stable_otherwise"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M93",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M94",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M95",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M96",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M97",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 and 8 pin blink to a square wave of half-period LED_BLINK_HALF_CLKS and group 9 clears it in reset, so a blink that stayed low longer fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps",
+    "a_blink_toggles_on_wrap",
+    "a_blink_stable_otherwise"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M98",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 and 8 pin blink to a square wave of half-period LED_BLINK_HALF_CLKS and group 9 clears it in reset, so a blink that stayed low longer fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps",
+    "a_blink_toggles_on_wrap",
+    "a_blink_stable_otherwise"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M99",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 and 8 pin blink to a square wave of half-period LED_BLINK_HALF_CLKS and group 9 clears it in reset, so a blink that stayed low longer fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps",
+    "a_blink_toggles_on_wrap",
+    "a_blink_stable_otherwise"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M100",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 and 8 pin blink to a square wave of half-period LED_BLINK_HALF_CLKS and group 9 clears it in reset, so a blink that stayed low longer fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps",
+    "a_blink_toggles_on_wrap",
+    "a_blink_stable_otherwise"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M101",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 and 8 pin blink to a square wave of half-period LED_BLINK_HALF_CLKS and group 9 clears it in reset, so a blink that stayed low longer fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps",
+    "a_blink_toggles_on_wrap",
+    "a_blink_stable_otherwise"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M102",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M103",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M104",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M105",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M106",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M107",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M108",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M109",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 (in range, +1 below the wrap, wrap to zero) imply it for this build: a counter that failed to reach the value in time fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M110",
+   "verdict": "already_checked",
+   "reason": "The antecedent plays no part: blink_counter and blink are a free-running timebase that no input touches (the RTL header and checker group 7 say so), so the consequent holds from any clock. The bound is the build's half-period (LED_BLINK_HALF_CLKS = 4 in every trace; 5 for blink, one more for the first half-period after a reset) - in general the counter visits every value once per LED_BLINK_HALF_CLKS clocks and blink is high within LED_BLINK_HALF_CLKS + 1. Groups 7 and 8 pin blink to a square wave of half-period LED_BLINK_HALF_CLKS and group 9 clears it in reset, so a blink that stayed low longer fails one of them.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps",
+    "a_blink_toggles_on_wrap",
+    "a_blink_stable_otherwise"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M111",
+   "verdict": "already_checked",
+   "reason": "Restated over the ports: Green_LED rises only on the clock after a clock with no fault input high. Group 3 pins Green_LED to the previous clock's running-and-not-fault_live, fault_live being the checker's copy of currently_faulted.",
+   "existing": [
+    "a_green_shows_healthy_running"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M112",
+   "verdict": "already_checked",
+   "reason": "With latch_state high, group 4 makes Red_LED1 high on the next clock whatever it was.",
+   "existing": [
+    "a_red1_solid_on_latch"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M113",
+   "verdict": "already_checked",
+   "reason": "With latch_assert high, group 4 makes Red_LED1 high on the next clock whatever it was.",
+   "existing": [
+    "a_red1_solid_on_latch"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M114",
+   "verdict": "coincidence",
+   "reason": "currently_faulted is a combinational OR of inputs and Red_LED2 is otp_state one clock late, so the rule only says that no fault input (uvlo_state, latch_state, latch_assert, or otp_state again) rose on the clock right after otp_state fell - a statement about the stimulus, not the module. Nothing in the module or its callers forbids a second fault appearing one clock after over-temperature clears; the testbench and the shadow profile simply never did it.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M115",
+   "verdict": "already_checked",
+   "reason": "3 is BLINK_MAX in the build the traces used; group 8's stability property holds blink on every clock after one with the counter below BLINK_MAX.",
+   "existing": [
+    "a_blink_stable_otherwise"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M116",
+   "verdict": "already_checked",
+   "reason": "blink changes only on the clock after the counter was at BLINK_MAX (group 8), and that counter wraps to zero on the same clock (group 7), so blink changes only where the counter reads zero. A reset is left out by the guard.",
+   "existing": [
+    "a_blink_stable_otherwise",
+    "a_blink_toggles_on_wrap",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M117",
+   "verdict": "already_checked",
+   "reason": "Group 3 pins Green_LED to a function of the previous clock's inputs, so it can change only when one of ss_active, run_active or the four fault inputs changed one clock earlier.",
+   "existing": [
+    "a_green_shows_healthy_running"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M118",
+   "verdict": "already_checked",
+   "reason": "currently_faulted is the combinational OR of four inputs, so it changes only with them; its only effect, Green_LED, is pinned to the inputs by group 3 through the checker's own copy fault_live.",
+   "existing": [
+    "a_green_shows_healthy_running"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M119",
+   "verdict": "already_checked",
+   "reason": "4 is LED_BLINK_HALF_CLKS of the build. blink toggles only at a counter wrap (group 8) and the counter wraps once every LED_BLINK_HALF_CLKS clocks (group 7), so a high half-period is exactly that long.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps",
+    "a_blink_toggles_on_wrap",
+    "a_blink_stable_otherwise"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M120",
+   "verdict": "already_checked",
+   "reason": "As M119: groups 7 and 8 make every high half-period exactly LED_BLINK_HALF_CLKS clocks.",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps",
+    "a_blink_toggles_on_wrap",
+    "a_blink_stable_otherwise"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M121",
+   "verdict": "already_checked",
+   "reason": "As M119: groups 7 and 8 make every low half-period LED_BLINK_HALF_CLKS clocks (the first after a reset one longer, as the RTL header notes).",
+   "existing": [
+    "a_blink_counter_in_range",
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps",
+    "a_blink_toggles_on_wrap",
+    "a_blink_stable_otherwise",
+    "a_blink_timebase_clear_in_reset"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M122",
+   "verdict": "already_checked",
+   "reason": "Group 7: +1 below BLINK_MAX, zero after it; no hold or other step.",
+   "existing": [
+    "a_blink_counter_advances",
+    "a_blink_counter_wraps"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  }
+ ],
+ "anomalies": [],
+ "note": "No property is added: the checker already pins every indicator against the previous clock's inputs and the blink timebase exactly, and 93 of the 122 candidates are bounded responses whose consequent is the free-running timebase - their antecedents play no part. Trace quality: every trace was built with LED_BLINK_HALF_CLKS = 4 (BLINK_W = 3), so bit 2 of blink_counter never toggled and every timing number mined (4, 5, the counter values) is this build's half-period; a second build with another half-period (for instance an odd one such as 5, which also exercises bit 2 and a non-power-of-two wrap) would make the miner write them in the parameter's terms. The testbench trace is short (434 counted clocks); the shadow stimulus carries the rest. One coincidence (M114): the stimulus never raised a second fault input on the clock right after otp_state fell."
+}

@@ -1,0 +1,161 @@
+{
+  "unit": "pmic_top",
+  "kind": "module",
+  "file": "rtl-systemverilog/pmic_top.sv",
+  "description": "Top level of the CPLD supervisor. Instantiates the reset\nsynchroniser and one input synchroniser per asynchronous\npin, then wires the supervisor FSM to the soft-start\nramp, per-cycle PWM mask, rolling fault window, hiccup\ncool-down, strike counter and power-good generator.\n\nAll clock domain crossing lives here: every signal from\nthe analog side is comparator output with no relation to\nclk, and no submodule sees a raw pin. Each asynchronous\ninput is synchronised once and the result distributed.\n\nOTP, UVLO, latch_stat and the enable switch pass\nthrough input_debounce between the synchroniser and\nthe supervisor. CP_trig does not: fault_arbiter's\nrolling window already provides the duration filter.\nPGOOD_comp does not either: pgood_gen's deassert is\nimmediate by design so the rail hands back before the\noutput collapses.\n\nTELEMETRY_EN selects the host-facing blocks in or out:\nSPI slave, register file, fault log, timestamp and PWM\nstatistics, with the SPI line synchronisers and filters\nthat exist only for them. With it 0 the control path runs\non the package defaults - the same values reg_file resets\nto - so a disabled build behaves exactly as an enabled one\nthe host never writes. The Silicluster submission is the\nenabled build; the disabled build only costs the telemetry.",
+  "global_variables": "None",
+  "parameters": [
+    {
+      "name": "TELEMETRY_EN",
+      "kind": "parameter",
+      "type": "bit",
+      "default": "1'b1",
+      "description": "TELEMETRY_EN: 1 builds the SPI host interface, register file, fault log,\ntimestamp and PWM statistics; 0 leaves them out and ties the\ncontrol values to their package defaults. A generate\ncondition, so sv2v and synthesis see only one configuration."
+    }
+  ],
+  "ports": [
+    {
+      "name": "clk",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "Clk_Ext, 50 MHz external oscillator"
+    },
+    {
+      "name": "rst_n_pin",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "asynchronous external reset, active low"
+    },
+    {
+      "name": "SCK",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "---SPI pins: 4-wire, a separate data line each way"
+    },
+    {
+      "name": "CS_n",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "---SPI pins: 4-wire, a separate data line each way"
+    },
+    {
+      "name": "MOSI",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "SPI data in, master to supervisor"
+    },
+    {
+      "name": "MISO",
+      "direction": "output",
+      "type": "logic",
+      "description": "SPI data out, supervisor to master"
+    },
+    {
+      "name": "Osc_in",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "Master_PWM from the analog modulator"
+    },
+    {
+      "name": "CP_trig",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "valley-current comparator"
+    },
+    {
+      "name": "OTP_trig",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "over-temperature comparator"
+    },
+    {
+      "name": "UVLO_trig",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "input undervoltage lockout comparator"
+    },
+    {
+      "name": "latch_stat",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "SCR protection latch, read back"
+    },
+    {
+      "name": "PGOOD_comp",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "output rail comparator"
+    },
+    {
+      "name": "en_from_switch",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "Hardware switch input, driven by user physically"
+    },
+    {
+      "name": "PWM_out",
+      "direction": "output",
+      "type": "logic",
+      "description": "masked PWM to the LM5106 IN pin"
+    },
+    {
+      "name": "En",
+      "direction": "output",
+      "type": "logic",
+      "description": "LM5106 enable driven by the supervisor FSM"
+    },
+    {
+      "name": "PGOOD",
+      "direction": "output",
+      "type": "logic",
+      "description": "supply changeover and telemetry"
+    },
+    {
+      "name": "latch_out",
+      "direction": "output",
+      "type": "logic",
+      "description": "CPLD-driven trip into the shared latch"
+    },
+    {
+      "name": "switch_supply",
+      "direction": "output",
+      "type": "logic",
+      "description": "NPN drive for the housekeeping rail changeover"
+    },
+    {
+      "name": "Green_LED",
+      "direction": "output",
+      "type": "logic",
+      "description": "running, no fault present"
+    },
+    {
+      "name": "pgood_LED",
+      "direction": "output",
+      "type": "logic",
+      "description": "output rail in regulation"
+    },
+    {
+      "name": "Red_LED1",
+      "direction": "output",
+      "type": "logic",
+      "description": "latched trip (solid) or strikes outstanding (blink)"
+    },
+    {
+      "name": "Red_LED2",
+      "direction": "output",
+      "type": "logic",
+      "description": "over-temperature"
+    },
+    {
+      "name": "Red_LED3",
+      "direction": "output",
+      "type": "logic",
+      "description": "input undervoltage"
+    }
+  ],
+  "gaps": [],
+  "extracted": {
+    "date": "2026-12-23",
+    "commit": "23040f5"
+  }
+}

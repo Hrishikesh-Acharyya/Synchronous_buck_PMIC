@@ -1,0 +1,21 @@
+{
+ "problems": [],
+ "kept": [],
+ "refused": {},
+ "mutants": null,
+ "facts": {
+  "kept": [],
+  "refused": {},
+  "warnings": [],
+  "kept_labels": {},
+  "spend": [
+   {
+    "attempt": 1,
+    "turns": null,
+    "cost_usd": 0,
+    "tokens_in": 0,
+    "tokens_out": 0
+   }
+  ]
+ }
+}

@@ -1,0 +1,95 @@
+{
+ "problems": [],
+ "kept": [
+  "M13",
+  "M14",
+  "M15",
+  "M16",
+  "M18",
+  "M20"
+ ],
+ "refused": {},
+ "mutants": [
+  {
+   "id": "input_debounce.84.CST.1",
+   "key": "54bff2c448#1",
+   "status": "survived",
+   "detail": "",
+   "secs": 0.6,
+   "by_mined": [],
+   "killers": [],
+   "decision": "equivalent"
+  },
+  {
+   "id": "input_debounce.84.CST.2",
+   "key": "38a008cf42#1",
+   "status": "survived",
+   "detail": "",
+   "secs": 0.6,
+   "by_mined": [],
+   "killers": [],
+   "decision": "equivalent"
+  },
+  {
+   "id": "input_debounce.176.CTD.1",
+   "key": "c403cb5db0#1",
+   "status": "survived",
+   "detail": "",
+   "secs": 0.5,
+   "by_mined": [],
+   "killers": [],
+   "decision": "equivalent"
+  }
+ ],
+ "facts": {
+  "kept": [
+   "M13",
+   "M14",
+   "M15",
+   "M16",
+   "M18",
+   "M20"
+  ],
+  "refused": {},
+  "warnings": [
+   "new cover c_abandoned_assert_count_cleared is thin: 1 hits (under 10)",
+   "new cover c_agree_high_clears_counter is thin: 1 hits (under 10)",
+   "new cover c_agree_low_clears_counter is thin: 2 hits (under 10)",
+   "new cover c_assert_terminal_count_flips is thin: 4 hits (under 10)",
+   "new cover c_release_terminal_count_flips is thin: 6 hits (under 10)"
+  ],
+  "lint": " task and function has a Purpose block, inside it\n  S1   error         0  multi-line if / else use begin / end\n  S2   error         0  blank line after every block opener, and after a block's Purpose block\n  S3   error         0  blank line before every block closer\n  S4   warning       0  module body at the indentation of module / endmodule\n  S5   error         0  multi-line always / initial / loop bodies use begin / end\n  S6   error         0  every line inside a block sits deeper than its opening line\n  K1   error         0  parameters and localparams in ALL CAPS\n  N1   error         0  a_ / c_ / p_ naming in checkers\n  N2   error         0  every property used; a_X asserts p_X\n  N3   error         0  every PAC group with an assertion has a cover, or says why not\n  N4   error         0  assertions report through note_failure() with a label-first message\n  N5   error         0  no $error / $fatal in checkers, no $fatal in testbenches\n  P1   error         0  a property about reset has no disable iff\n  P2   error         0  no === / !== in checkers\n  P3   error         0  no $rose / $fell on multi-bit signals\n  P4   error         0  a property reaching back one edge is guarded by $past(rst_n) or an out-of-reset helper\n  B2   error         0  checkers reach DUT internals through dut_ ports, not hierarchical names\n  T1   error         0  testbench stimulus after a clock edge is offset by #(DRIVE_OFFSET_NS)\n  B1   error         0  every checker bound, every bind's checker exists",
+  "verdict": "PASS",
+  "cover_hits": {
+   "c_abandoned_assert_count_cleared": 1,
+   "c_agree_high_clears_counter": 1,
+   "c_agree_low_clears_counter": 2,
+   "c_assert_terminal_count_flips": 4,
+   "c_counter_counts_disagreement": 42,
+   "c_release_terminal_count_flips": 6
+  },
+  "asserts_before": 11,
+  "asserts_after": 17,
+  "covers_before": 12,
+  "covers_after": 18,
+  "covers_total_before": 12,
+  "covers_total_after": 18,
+  "kept_labels": {
+   "M13": "a_release_terminal_count_flips",
+   "M14": "a_assert_terminal_count_flips",
+   "M15": "a_agree_low_clears_counter",
+   "M16": "a_counter_counts_disagreement",
+   "M18": "a_agree_high_clears_counter",
+   "M20": "a_abandoned_assert_count_cleared"
+  },
+  "spend": [
+   {
+    "attempt": 1,
+    "turns": null,
+    "cost_usd": 0,
+    "tokens_in": 0,
+    "tokens_out": 0
+   }
+  ]
+ }
+}

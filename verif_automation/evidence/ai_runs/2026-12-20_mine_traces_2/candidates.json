@@ -1,0 +1,3936 @@
+{
+ "module": "fault_LED",
+ "date": "2026-12-20",
+ "commit": "17b0828",
+ "clock": "clk",
+ "reset": {
+  "port": "rst_n",
+  "active": 0
+ },
+ "checker": "sva/status/fault_LED_sva.sv",
+ "thresholds": {
+  "min_support": 10,
+  "min_changes": 5,
+  "min_distinct": 3,
+  "max_state_values": 8,
+  "max_delay": 8,
+  "max_causes": 2,
+  "max_density": 0.5,
+  "near_max_breaks": 3,
+  "near_max_rate": 0.01,
+  "near_min_support": 50,
+  "window": 8,
+  "reset_window": 2,
+  "max_anomalies": 60,
+  "near_per_event": 8
+ },
+ "signals": [
+  {
+   "name": "otp_state",
+   "role": "input",
+   "width": 1
+  },
+  {
+   "name": "uvlo_state",
+   "role": "input",
+   "width": 1
+  },
+  {
+   "name": "latch_state",
+   "role": "input",
+   "width": 1
+  },
+  {
+   "name": "latch_assert",
+   "role": "input",
+   "width": 1
+  },
+  {
+   "name": "strike_level",
+   "role": "input",
+   "width": 2
+  },
+  {
+   "name": "ss_active",
+   "role": "input",
+   "width": 1
+  },
+  {
+   "name": "run_active",
+   "role": "input",
+   "width": 1
+  },
+  {
+   "name": "pgood",
+   "role": "input",
+   "width": 1
+  },
+  {
+   "name": "Green_LED",
+   "role": "output",
+   "width": 1
+  },
+  {
+   "name": "pgood_LED",
+   "role": "output",
+   "width": 1
+  },
+  {
+   "name": "Red_LED1",
+   "role": "output",
+   "width": 1
+  },
+  {
+   "name": "Red_LED2",
+   "role": "output",
+   "width": 1
+  },
+  {
+   "name": "Red_LED3",
+   "role": "output",
+   "width": 1
+  },
+  {
+   "name": "blink_counter",
+   "role": "internal",
+   "width": 3
+  },
+  {
+   "name": "blink",
+   "role": "internal",
+   "width": 1
+  },
+  {
+   "name": "currently_faulted",
+   "role": "internal",
+   "width": 1
+  }
+ ],
+ "state_registers": [
+  {
+   "name": "blink_counter",
+   "source": "small"
+  }
+ ],
+ "aliases": {},
+ "traces": [
+  {
+   "name": "testbench",
+   "kind": "testbench",
+   "vcd": "verif_automation/build/trace_mining/fault_LED/tb/testbench.vcd",
+   "scope": "fault_LED_tb.u_dut",
+   "verdict": "PASS",
+   "seeds": [
+    1
+   ],
+   "clocks": 446,
+   "counted": 434,
+   "in_reset": 12,
+   "x_clocks": 0,
+   "parameters": {
+    "LED_BLINK_HALF_CLKS": 4,
+    "BLINK_W": 3
+   },
+   "command": "make -C sim tb_fault_LED WAVES=1 (RANDOM_SEED=1)"
+  },
+  {
+   "name": "shadow",
+   "kind": "shadow",
+   "vcd": "verif_automation/build/trace_mining/fault_LED/shadow/shadow.vcd",
+   "scope": "fault_LED",
+   "verdict": "ran",
+   "seeds": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "clocks": 16013,
+   "counted": 15947,
+   "in_reset": 66,
+   "x_clocks": 0,
+   "parameters": {
+    "LED_BLINK_HALF_CLKS": 4,
+    "BLINK_W": 3
+   },
+   "command": "tools/shadow harness, null model, SUITE_VARS=\"SHADOW_UNIT=fault_LED VERILATOR_TRACE=1\""
+  },
+  {
+   "name": "shadow_r2",
+   "kind": "shadow",
+   "vcd": "verif_automation/build/trace_mining/fault_LED/shadow/shadow_r2.vcd",
+   "scope": "fault_LED",
+   "verdict": "ran",
+   "seeds": [
+    5,
+    6,
+    7,
+    8
+   ],
+   "clocks": 32012,
+   "counted": 31909,
+   "in_reset": 103,
+   "x_clocks": 0,
+   "parameters": {
+    "LED_BLINK_HALF_CLKS": 4,
+    "BLINK_W": 3
+   },
+   "command": "tools/shadow harness, null model, SUITE_VARS=\"SHADOW_UNIT=fault_LED VERILATOR_TRACE=1\""
+  },
+  {
+   "name": "shadow_r3",
+   "kind": "shadow",
+   "vcd": "verif_automation/build/trace_mining/fault_LED/shadow/shadow_r3.vcd",
+   "scope": "fault_LED",
+   "verdict": "ran",
+   "seeds": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "clocks": 64017,
+   "counted": 63840,
+   "in_reset": 177,
+   "x_clocks": 0,
+   "parameters": {
+    "LED_BLINK_HALF_CLKS": 4,
+    "BLINK_W": 3
+   },
+   "command": "tools/shadow harness, null model, SUITE_VARS=\"SHADOW_UNIT=fault_LED VERILATOR_TRACE=1\""
+  }
+ ],
+ "skipped_traces": [],
+ "saturation": {
+  "stopped": "saturated: 2 round(s) in a row added no new feature (stopped after round 3)",
+  "rounds": 4,
+  "secs": 40.3
+ },
+ "quality_gaps": {
+  "never_toggled": [],
+  "bits_stuck": {
+   "blink_counter": {
+    "never_rose": [
+     2
+    ],
+    "never_fell": [
+     2
+    ]
+   }
+  },
+  "states_never_reached": {},
+  "undeclared_state_values": {},
+  "events_never_seen": [],
+  "shadow_never_moved_inputs": [],
+  "shadow_never_toggled": [],
+  "shadow_never_reached_states": {},
+  "testbench_only_features": []
+ },
+ "mixed_parameters": false,
+ "dropped": {
+  "over inputs alone (stimulus, not design)": 1,
+  "a contrapositive twin": 6,
+  "implied through another listed implication": 6,
+  "a weaker cause of a listed stability rule": 4,
+  "follows from a past relation over an input and the stimulus": 14
+ },
+ "counts": {
+  "constant": 0,
+  "range": 1,
+  "encoding": 0,
+  "onehot": 0,
+  "onehot0": 0,
+  "onehot_group": 0,
+  "eq": 0,
+  "neq": 0,
+  "le": 0,
+  "past": 3,
+  "implies": 4,
+  "mutex": 2,
+  "next": 7,
+  "bounded_response": 93,
+  "not_before": 0,
+  "eventually": 0,
+  "sticky": 0,
+  "holds_until": 4,
+  "changes_only_when": 1,
+  "changes_with": 1,
+  "changes_need_input": 2,
+  "pulse_width": 2,
+  "min_gap": 1,
+  "counter_step": 1,
+  "counter_bound": 0,
+  "transitions": 0
+ },
+ "anomaly_counts": {
+  "constant": 0,
+  "range": 0,
+  "encoding": 0,
+  "onehot": 0,
+  "onehot0": 0,
+  "onehot_group": 0,
+  "eq": 0,
+  "neq": 0,
+  "le": 0,
+  "past": 0,
+  "implies": 0,
+  "mutex": 0,
+  "next": 0,
+  "bounded_response": 0,
+  "not_before": 0,
+  "eventually": 0,
+  "sticky": 0,
+  "holds_until": 0,
+  "changes_only_when": 0,
+  "changes_with": 0,
+  "changes_need_input": 0,
+  "pulse_width": 0,
+  "min_gap": 0,
+  "counter_step": 0,
+  "counter_bound": 0,
+  "transitions": 0
+ },
+ "candidates": [
+  {
+   "template": "range",
+   "signals": [
+    "blink_counter"
+   ],
+   "rule": "blink_counter <= 3",
+   "sva_dut": "blink_counter <= 3'd3",
+   "sva": "dut_blink_counter <= 3'd3",
+   "cover": "dut_blink_counter == 3'd3",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "blink_counter": "internal"
+   },
+   "support": 112130,
+   "per_trace": {
+    "testbench": 434,
+    "shadow": 15947,
+    "shadow_r2": 31909,
+    "shadow_r3": 63840
+   },
+   "value": 3,
+   "names": [],
+   "op": "<=",
+   "distinct": 4,
+   "at_bound": 27983,
+   "id": "M1"
+  },
+  {
+   "template": "past",
+   "signals": [
+    "pgood_LED",
+    "pgood"
+   ],
+   "rule": "pgood_LED == $past(pgood)",
+   "sva_dut": "$past(rst_n) |-> (pgood_LED == $past(pgood))",
+   "sva": "$past(rst_n) |-> (pgood_LED == $past(pgood))",
+   "cover": "$past(rst_n) && $changed(pgood_LED)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "pgood_LED": "output",
+    "pgood": "input"
+   },
+   "support": 111995,
+   "per_trace": {
+    "testbench": 434,
+    "shadow": 15947,
+    "shadow_r2": 31909,
+    "shadow_r3": 63840
+   },
+   "kind": "copy",
+   "id": "M2"
+  },
+  {
+   "template": "past",
+   "signals": [
+    "Red_LED2",
+    "otp_state"
+   ],
+   "rule": "Red_LED2 == $past(otp_state)",
+   "sva_dut": "$past(rst_n) |-> (Red_LED2 == $past(otp_state))",
+   "sva": "$past(rst_n) |-> (Red_LED2 == $past(otp_state))",
+   "cover": "$past(rst_n) && $changed(Red_LED2)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "Red_LED2": "output",
+    "otp_state": "input"
+   },
+   "support": 111995,
+   "per_trace": {
+    "testbench": 434,
+    "shadow": 15947,
+    "shadow_r2": 31909,
+    "shadow_r3": 63840
+   },
+   "kind": "copy",
+   "id": "M3"
+  },
+  {
+   "template": "past",
+   "signals": [
+    "Red_LED3",
+    "uvlo_state"
+   ],
+   "rule": "Red_LED3 == $past(uvlo_state)",
+   "sva_dut": "$past(rst_n) |-> (Red_LED3 == $past(uvlo_state))",
+   "sva": "$past(rst_n) |-> (Red_LED3 == $past(uvlo_state))",
+   "cover": "$past(rst_n) && $changed(Red_LED3)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "Red_LED3": "output",
+    "uvlo_state": "input"
+   },
+   "support": 111995,
+   "per_trace": {
+    "testbench": 434,
+    "shadow": 15947,
+    "shadow_r2": 31909,
+    "shadow_r3": 63840
+   },
+   "kind": "copy",
+   "id": "M4"
+  },
+  {
+   "template": "implies",
+   "signals": [
+    "otp_state",
+    "currently_faulted"
+   ],
+   "rule": "otp_state -> currently_faulted",
+   "sva_dut": "otp_state |-> currently_faulted",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "currently_faulted"
+   ],
+   "roles": {
+    "otp_state": "input",
+    "currently_faulted": "internal"
+   },
+   "support": 11959,
+   "per_trace": {
+    "testbench": 83,
+    "shadow": 2011,
+    "shadow_r2": 2994,
+    "shadow_r3": 6871
+   },
+   "in_reset": {
+    "clocks": 358,
+    "breaks": 0
+   },
+   "antecedent": "otp_state",
+   "consequent": "currently_faulted",
+   "id": "M5"
+  },
+  {
+   "template": "implies",
+   "signals": [
+    "uvlo_state",
+    "currently_faulted"
+   ],
+   "rule": "uvlo_state -> currently_faulted",
+   "sva_dut": "uvlo_state |-> currently_faulted",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "currently_faulted"
+   ],
+   "roles": {
+    "uvlo_state": "input",
+    "currently_faulted": "internal"
+   },
+   "support": 11099,
+   "per_trace": {
+    "testbench": 67,
+    "shadow": 1862,
+    "shadow_r2": 2834,
+    "shadow_r3": 6336
+   },
+   "in_reset": {
+    "clocks": 358,
+    "breaks": 0
+   },
+   "antecedent": "uvlo_state",
+   "consequent": "currently_faulted",
+   "id": "M6"
+  },
+  {
+   "template": "implies",
+   "signals": [
+    "latch_state",
+    "currently_faulted"
+   ],
+   "rule": "latch_state -> currently_faulted",
+   "sva_dut": "latch_state |-> currently_faulted",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "currently_faulted"
+   ],
+   "roles": {
+    "latch_state": "input",
+    "currently_faulted": "internal"
+   },
+   "support": 12250,
+   "per_trace": {
+    "testbench": 32,
+    "shadow": 1392,
+    "shadow_r2": 3581,
+    "shadow_r3": 7245
+   },
+   "in_reset": {
+    "clocks": 358,
+    "breaks": 0
+   },
+   "antecedent": "latch_state",
+   "consequent": "currently_faulted",
+   "id": "M7"
+  },
+  {
+   "template": "implies",
+   "signals": [
+    "latch_assert",
+    "currently_faulted"
+   ],
+   "rule": "latch_assert -> currently_faulted",
+   "sva_dut": "latch_assert |-> currently_faulted",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "currently_faulted"
+   ],
+   "roles": {
+    "latch_assert": "input",
+    "currently_faulted": "internal"
+   },
+   "support": 11347,
+   "per_trace": {
+    "testbench": 33,
+    "shadow": 1841,
+    "shadow_r2": 3165,
+    "shadow_r3": 6308
+   },
+   "in_reset": {
+    "clocks": 358,
+    "breaks": 0
+   },
+   "antecedent": "latch_assert",
+   "consequent": "currently_faulted",
+   "id": "M8"
+  },
+  {
+   "template": "mutex",
+   "signals": [
+    "Green_LED",
+    "Red_LED2"
+   ],
+   "rule": "never Green_LED and Red_LED2 together",
+   "sva_dut": "!(Green_LED && Red_LED2)",
+   "sva": "!(Green_LED && Red_LED2)",
+   "cover": "Green_LED || Red_LED2",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "Green_LED": "output",
+    "Red_LED2": "output"
+   },
+   "support": 11943,
+   "per_trace": {
+    "testbench": 434,
+    "shadow": 15947,
+    "shadow_r2": 31909,
+    "shadow_r3": 63840
+   },
+   "both": [
+    45514,
+    11943
+   ],
+   "in_reset": {
+    "clocks": 358,
+    "breaks": 0
+   },
+   "id": "M9"
+  },
+  {
+   "template": "mutex",
+   "signals": [
+    "Green_LED",
+    "Red_LED3"
+   ],
+   "rule": "never Green_LED and Red_LED3 together",
+   "sva_dut": "!(Green_LED && Red_LED3)",
+   "sva": "!(Green_LED && Red_LED3)",
+   "cover": "Green_LED || Red_LED3",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "Green_LED": "output",
+    "Red_LED3": "output"
+   },
+   "support": 11082,
+   "per_trace": {
+    "testbench": 434,
+    "shadow": 15947,
+    "shadow_r2": 31909,
+    "shadow_r3": 63840
+   },
+   "both": [
+    45514,
+    11082
+   ],
+   "in_reset": {
+    "clocks": 358,
+    "breaks": 0
+   },
+   "id": "M10"
+  },
+  {
+   "template": "next",
+   "signals": [
+    "Red_LED1",
+    "latch_state"
+   ],
+   "rule": "latch_state |=> Red_LED1",
+   "sva_dut": "$past(rst_n) && latch_state |=> Red_LED1",
+   "sva": "$past(rst_n) && latch_state |=> Red_LED1",
+   "cover": "latch_state",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "Red_LED1": "output",
+    "latch_state": "input"
+   },
+   "support": 12237,
+   "per_trace": {
+    "testbench": 32,
+    "shadow": 1392,
+    "shadow_r2": 3575,
+    "shadow_r3": 7238
+   },
+   "antecedent": "latch_state",
+   "consequent": "Red_LED1",
+   "id": "M11"
+  },
+  {
+   "template": "next",
+   "signals": [
+    "Red_LED1",
+    "latch_assert"
+   ],
+   "rule": "latch_assert |=> Red_LED1",
+   "sva_dut": "$past(rst_n) && latch_assert |=> Red_LED1",
+   "sva": "$past(rst_n) && latch_assert |=> Red_LED1",
+   "cover": "latch_assert",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "Red_LED1": "output",
+    "latch_assert": "input"
+   },
+   "support": 11337,
+   "per_trace": {
+    "testbench": 33,
+    "shadow": 1839,
+    "shadow_r2": 3160,
+    "shadow_r3": 6305
+   },
+   "antecedent": "latch_assert",
+   "consequent": "Red_LED1",
+   "id": "M12"
+  },
+  {
+   "template": "next",
+   "signals": [
+    "blink_counter"
+   ],
+   "rule": "(blink_counter == 3'd0) |=> (blink_counter == 3'd1)",
+   "sva_dut": "$past(rst_n) && (blink_counter == 3'd0) |=> (blink_counter == 3'd1)",
+   "sva": "$past(rst_n) && (dut_blink_counter == 3'd0) |=> (dut_blink_counter == 3'd1)",
+   "cover": "(dut_blink_counter == 3'd0)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "blink_counter": "internal"
+   },
+   "support": 28050,
+   "per_trace": {
+    "testbench": 109,
+    "shadow": 3992,
+    "shadow_r2": 7981,
+    "shadow_r3": 15968
+   },
+   "antecedent": "blink_counter==0",
+   "consequent": "blink_counter==1",
+   "id": "M13"
+  },
+  {
+   "template": "next",
+   "signals": [
+    "blink_counter"
+   ],
+   "rule": "(blink_counter == 3'd1) |=> (blink_counter == 3'd2)",
+   "sva_dut": "$past(rst_n) && (blink_counter == 3'd1) |=> (blink_counter == 3'd2)",
+   "sva": "$past(rst_n) && (dut_blink_counter == 3'd1) |=> (dut_blink_counter == 3'd2)",
+   "cover": "(dut_blink_counter == 3'd1)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "blink_counter": "internal"
+   },
+   "support": 28012,
+   "per_trace": {
+    "testbench": 108,
+    "shadow": 3981,
+    "shadow_r2": 7971,
+    "shadow_r3": 15952
+   },
+   "antecedent": "blink_counter==1",
+   "consequent": "blink_counter==2",
+   "id": "M14"
+  },
+  {
+   "template": "next",
+   "signals": [
+    "blink_counter"
+   ],
+   "rule": "(blink_counter == 3'd2) |=> (blink_counter == 3'd3)",
+   "sva_dut": "$past(rst_n) && (blink_counter == 3'd2) |=> (blink_counter == 3'd3)",
+   "sva": "$past(rst_n) && (dut_blink_counter == 3'd2) |=> (dut_blink_counter == 3'd3)",
+   "cover": "(dut_blink_counter == 3'd2)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "blink_counter": "internal"
+   },
+   "support": 27983,
+   "per_trace": {
+    "testbench": 107,
+    "shadow": 3978,
+    "shadow_r2": 7963,
+    "shadow_r3": 15935
+   },
+   "antecedent": "blink_counter==2",
+   "consequent": "blink_counter==3",
+   "id": "M15"
+  },
+  {
+   "template": "next",
+   "signals": [
+    "blink_counter"
+   ],
+   "rule": "(blink_counter == 3'd3) |=> (blink_counter == 3'd0)",
+   "sva_dut": "$past(rst_n) && (blink_counter == 3'd3) |=> (blink_counter == 3'd0)",
+   "sva": "$past(rst_n) && (dut_blink_counter == 3'd3) |=> (dut_blink_counter == 3'd0)",
+   "cover": "(dut_blink_counter == 3'd3)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "blink_counter": "internal"
+   },
+   "support": 27950,
+   "per_trace": {
+    "testbench": 106,
+    "shadow": 3973,
+    "shadow_r2": 7956,
+    "shadow_r3": 15915
+   },
+   "antecedent": "blink_counter==3",
+   "consequent": "blink_counter==0",
+   "id": "M16"
+  },
+  {
+   "template": "next",
+   "signals": [
+    "Green_LED",
+    "currently_faulted"
+   ],
+   "rule": "currently_faulted |=> !Green_LED",
+   "sva_dut": "$past(rst_n) && currently_faulted |=> !Green_LED",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "currently_faulted"
+   ],
+   "roles": {
+    "Green_LED": "output",
+    "currently_faulted": "internal"
+   },
+   "support": 40104,
+   "per_trace": {
+    "testbench": 172,
+    "shadow": 5992,
+    "shadow_r2": 11126,
+    "shadow_r3": 22814
+   },
+   "antecedent": "currently_faulted",
+   "consequent": "!Green_LED",
+   "id": "M17"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "otp_state",
+    "blink_counter"
+   ],
+   "rule": "otp_state |-> ##[1:4] (blink_counter == 3'd0)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(otp_state, 4) && !$past((blink_counter == 3'd0)) && !$past((blink_counter == 3'd0), 2) && !$past((blink_counter == 3'd0), 3)) |-> (blink_counter == 3'd0)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(otp_state, 4) && !$past((dut_blink_counter == 3'd0)) && !$past((dut_blink_counter == 3'd0), 2) && !$past((dut_blink_counter == 3'd0), 3)) |-> (dut_blink_counter == 3'd0)",
+   "cover": "otp_state",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "otp_state": "input",
+    "blink_counter": "internal"
+   },
+   "support": 11921,
+   "per_trace": {
+    "testbench": 83,
+    "shadow": 2011,
+    "shadow_r2": 2994,
+    "shadow_r3": 6871
+   },
+   "delay": 4,
+   "open": 0,
+   "median": 3,
+   "antecedent": "otp_state",
+   "consequent": "blink_counter==0",
+   "id": "M18"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "otp_state",
+    "blink_counter"
+   ],
+   "rule": "otp_state |-> ##[1:4] (blink_counter == 3'd1)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(otp_state, 4) && !$past((blink_counter == 3'd1)) && !$past((blink_counter == 3'd1), 2) && !$past((blink_counter == 3'd1), 3)) |-> (blink_counter == 3'd1)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(otp_state, 4) && !$past((dut_blink_counter == 3'd1)) && !$past((dut_blink_counter == 3'd1), 2) && !$past((dut_blink_counter == 3'd1), 3)) |-> (dut_blink_counter == 3'd1)",
+   "cover": "otp_state",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "otp_state": "input",
+    "blink_counter": "internal"
+   },
+   "support": 11929,
+   "per_trace": {
+    "testbench": 83,
+    "shadow": 2011,
+    "shadow_r2": 2994,
+    "shadow_r3": 6871
+   },
+   "delay": 4,
+   "open": 0,
+   "median": 2,
+   "antecedent": "otp_state",
+   "consequent": "blink_counter==1",
+   "id": "M19"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "otp_state",
+    "blink_counter"
+   ],
+   "rule": "otp_state |-> ##[1:4] (blink_counter == 3'd2)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(otp_state, 4) && !$past((blink_counter == 3'd2)) && !$past((blink_counter == 3'd2), 2) && !$past((blink_counter == 3'd2), 3)) |-> (blink_counter == 3'd2)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(otp_state, 4) && !$past((dut_blink_counter == 3'd2)) && !$past((dut_blink_counter == 3'd2), 2) && !$past((dut_blink_counter == 3'd2), 3)) |-> (dut_blink_counter == 3'd2)",
+   "cover": "otp_state",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "otp_state": "input",
+    "blink_counter": "internal"
+   },
+   "support": 11910,
+   "per_trace": {
+    "testbench": 83,
+    "shadow": 2011,
+    "shadow_r2": 2994,
+    "shadow_r3": 6871
+   },
+   "delay": 4,
+   "open": 0,
+   "median": 2,
+   "antecedent": "otp_state",
+   "consequent": "blink_counter==2",
+   "id": "M20"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "otp_state",
+    "blink_counter"
+   ],
+   "rule": "otp_state |-> ##[1:4] (blink_counter == 3'd3)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(otp_state, 4) && !$past((blink_counter == 3'd3)) && !$past((blink_counter == 3'd3), 2) && !$past((blink_counter == 3'd3), 3)) |-> (blink_counter == 3'd3)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(otp_state, 4) && !$past((dut_blink_counter == 3'd3)) && !$past((dut_blink_counter == 3'd3), 2) && !$past((dut_blink_counter == 3'd3), 3)) |-> (dut_blink_counter == 3'd3)",
+   "cover": "otp_state",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "otp_state": "input",
+    "blink_counter": "internal"
+   },
+   "support": 11917,
+   "per_trace": {
+    "testbench": 83,
+    "shadow": 2011,
+    "shadow_r2": 2994,
+    "shadow_r3": 6871
+   },
+   "delay": 4,
+   "open": 0,
+   "median": 2,
+   "antecedent": "otp_state",
+   "consequent": "blink_counter==3",
+   "id": "M21"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "otp_state",
+    "blink"
+   ],
+   "rule": "otp_state |-> ##[1:5] blink",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(rst_n, 5) && $past(otp_state, 5) && !$past(blink) && !$past(blink, 2) && !$past(blink, 3) && !$past(blink, 4)) |-> blink",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(rst_n, 5) && $past(otp_state, 5) && !$past(dut_blink) && !$past(dut_blink, 2) && !$past(dut_blink, 3) && !$past(dut_blink, 4)) |-> dut_blink",
+   "cover": "otp_state",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "otp_state": "input",
+    "blink": "internal"
+   },
+   "support": 11929,
+   "per_trace": {
+    "testbench": 83,
+    "shadow": 2011,
+    "shadow_r2": 2994,
+    "shadow_r3": 6871
+   },
+   "delay": 5,
+   "open": 0,
+   "median": 1,
+   "antecedent": "otp_state",
+   "consequent": "blink",
+   "id": "M22"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "uvlo_state",
+    "blink_counter"
+   ],
+   "rule": "uvlo_state |-> ##[1:4] (blink_counter == 3'd0)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(uvlo_state, 4) && !$past((blink_counter == 3'd0)) && !$past((blink_counter == 3'd0), 2) && !$past((blink_counter == 3'd0), 3)) |-> (blink_counter == 3'd0)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(uvlo_state, 4) && !$past((dut_blink_counter == 3'd0)) && !$past((dut_blink_counter == 3'd0), 2) && !$past((dut_blink_counter == 3'd0), 3)) |-> (dut_blink_counter == 3'd0)",
+   "cover": "uvlo_state",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "uvlo_state": "input",
+    "blink_counter": "internal"
+   },
+   "support": 11064,
+   "per_trace": {
+    "testbench": 67,
+    "shadow": 1862,
+    "shadow_r2": 2834,
+    "shadow_r3": 6336
+   },
+   "delay": 4,
+   "open": 0,
+   "median": 3,
+   "antecedent": "uvlo_state",
+   "consequent": "blink_counter==0",
+   "id": "M23"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "uvlo_state",
+    "blink_counter"
+   ],
+   "rule": "uvlo_state |-> ##[1:4] (blink_counter == 3'd1)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(uvlo_state, 4) && !$past((blink_counter == 3'd1)) && !$past((blink_counter == 3'd1), 2) && !$past((blink_counter == 3'd1), 3)) |-> (blink_counter == 3'd1)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(uvlo_state, 4) && !$past((dut_blink_counter == 3'd1)) && !$past((dut_blink_counter == 3'd1), 2) && !$past((dut_blink_counter == 3'd1), 3)) |-> (dut_blink_counter == 3'd1)",
+   "cover": "uvlo_state",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "uvlo_state": "input",
+    "blink_counter": "internal"
+   },
+   "support": 11056,
+   "per_trace": {
+    "testbench": 67,
+    "shadow": 1862,
+    "shadow_r2": 2834,
+    "shadow_r3": 6336
+   },
+   "delay": 4,
+   "open": 0,
+   "median": 3,
+   "antecedent": "uvlo_state",
+   "consequent": "blink_counter==1",
+   "id": "M24"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "uvlo_state",
+    "blink_counter"
+   ],
+   "rule": "uvlo_state |-> ##[1:4] (blink_counter == 3'd2)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(uvlo_state, 4) && !$past((blink_counter == 3'd2)) && !$past((blink_counter == 3'd2), 2) && !$past((blink_counter == 3'd2), 3)) |-> (blink_counter == 3'd2)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(uvlo_state, 4) && !$past((dut_blink_counter == 3'd2)) && !$past((dut_blink_counter == 3'd2), 2) && !$past((dut_blink_counter == 3'd2), 3)) |-> (dut_blink_counter == 3'd2)",
+   "cover": "uvlo_state",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "uvlo_state": "input",
+    "blink_counter": "internal"
+   },
+   "support": 11057,
+   "per_trace": {
+    "testbench": 67,
+    "shadow": 1862,
+    "shadow_r2": 2834,
+    "shadow_r3": 6336
+   },
+   "delay": 4,
+   "open": 0,
+   "median": 2,
+   "antecedent": "uvlo_state",
+   "consequent": "blink_counter==2",
+   "id": "M25"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "uvlo_state",
+    "blink_counter"
+   ],
+   "rule": "uvlo_state |-> ##[1:4] (blink_counter == 3'd3)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(uvlo_state, 4) && !$past((blink_counter == 3'd3)) && !$past((blink_counter == 3'd3), 2) && !$past((blink_counter == 3'd3), 3)) |-> (blink_counter == 3'd3)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(uvlo_state, 4) && !$past((dut_blink_counter == 3'd3)) && !$past((dut_blink_counter == 3'd3), 2) && !$past((dut_blink_counter == 3'd3), 3)) |-> (dut_blink_counter == 3'd3)",
+   "cover": "uvlo_state",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "uvlo_state": "input",
+    "blink_counter": "internal"
+   },
+   "support": 11053,
+   "per_trace": {
+    "testbench": 67,
+    "shadow": 1862,
+    "shadow_r2": 2834,
+    "shadow_r3": 6336
+   },
+   "delay": 4,
+   "open": 0,
+   "median": 2,
+   "antecedent": "uvlo_state",
+   "consequent": "blink_counter==3",
+   "id": "M26"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "uvlo_state",
+    "blink"
+   ],
+   "rule": "uvlo_state |-> ##[1:5] blink",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(rst_n, 5) && $past(uvlo_state, 5) && !$past(blink) && !$past(blink, 2) && !$past(blink, 3) && !$past(blink, 4)) |-> blink",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(rst_n, 5) && $past(uvlo_state, 5) && !$past(dut_blink) && !$past(dut_blink, 2) && !$past(dut_blink, 3) && !$past(dut_blink, 4)) |-> dut_blink",
+   "cover": "uvlo_state",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "uvlo_state": "input",
+    "blink": "internal"
+   },
+   "support": 11076,
+   "per_trace": {
+    "testbench": 67,
+    "shadow": 1862,
+    "shadow_r2": 2834,
+    "shadow_r3": 6336
+   },
+   "delay": 5,
+   "open": 0,
+   "median": 2,
+   "antecedent": "uvlo_state",
+   "consequent": "blink",
+   "id": "M27"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "latch_state",
+    "blink_counter"
+   ],
+   "rule": "latch_state |-> ##[1:4] (blink_counter == 3'd0)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(latch_state, 4) && !$past((blink_counter == 3'd0)) && !$past((blink_counter == 3'd0), 2) && !$past((blink_counter == 3'd0), 3)) |-> (blink_counter == 3'd0)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(latch_state, 4) && !$past((dut_blink_counter == 3'd0)) && !$past((dut_blink_counter == 3'd0), 2) && !$past((dut_blink_counter == 3'd0), 3)) |-> (dut_blink_counter == 3'd0)",
+   "cover": "latch_state",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "latch_state": "input",
+    "blink_counter": "internal"
+   },
+   "support": 12213,
+   "per_trace": {
+    "testbench": 32,
+    "shadow": 1392,
+    "shadow_r2": 3581,
+    "shadow_r3": 7245
+   },
+   "delay": 4,
+   "open": 0,
+   "median": 3,
+   "antecedent": "latch_state",
+   "consequent": "blink_counter==0",
+   "id": "M28"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "latch_state",
+    "blink_counter"
+   ],
+   "rule": "latch_state |-> ##[1:4] (blink_counter == 3'd1)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(latch_state, 4) && !$past((blink_counter == 3'd1)) && !$past((blink_counter == 3'd1), 2) && !$past((blink_counter == 3'd1), 3)) |-> (blink_counter == 3'd1)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(latch_state, 4) && !$past((dut_blink_counter == 3'd1)) && !$past((dut_blink_counter == 3'd1), 2) && !$past((dut_blink_counter == 3'd1), 3)) |-> (dut_blink_counter == 3'd1)",
+   "cover": "latch_state",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "latch_state": "input",
+    "blink_counter": "internal"
+   },
+   "support": 12220,
+   "per_trace": {
+    "testbench": 32,
+    "shadow": 1392,
+    "shadow_r2": 3581,
+    "shadow_r3": 7245
+   },
+   "delay": 4,
+   "open": 0,
+   "median": 2,
+   "antecedent": "latch_state",
+   "consequent": "blink_counter==1",
+   "id": "M29"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "latch_state",
+    "blink_counter"
+   ],
+   "rule": "latch_state |-> ##[1:4] (blink_counter == 3'd2)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(latch_state, 4) && !$past((blink_counter == 3'd2)) && !$past((blink_counter == 3'd2), 2) && !$past((blink_counter == 3'd2), 3)) |-> (blink_counter == 3'd2)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(latch_state, 4) && !$past((dut_blink_counter == 3'd2)) && !$past((dut_blink_counter == 3'd2), 2) && !$past((dut_blink_counter == 3'd2), 3)) |-> (dut_blink_counter == 3'd2)",
+   "cover": "latch_state",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "latch_state": "input",
+    "blink_counter": "internal"
+   },
+   "support": 12214,
+   "per_trace": {
+    "testbench": 32,
+    "shadow": 1392,
+    "shadow_r2": 3581,
+    "shadow_r3": 7245
+   },
+   "delay": 4,
+   "open": 0,
+   "median": 2,
+   "antecedent": "latch_state",
+   "consequent": "blink_counter==2",
+   "id": "M30"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "latch_state",
+    "blink_counter"
+   ],
+   "rule": "latch_state |-> ##[1:4] (blink_counter == 3'd3)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(latch_state, 4) && !$past((blink_counter == 3'd3)) && !$past((blink_counter == 3'd3), 2) && !$past((blink_counter == 3'd3), 3)) |-> (blink_counter == 3'd3)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(latch_state, 4) && !$past((dut_blink_counter == 3'd3)) && !$past((dut_blink_counter == 3'd3), 2) && !$past((dut_blink_counter == 3'd3), 3)) |-> (dut_blink_counter == 3'd3)",
+   "cover": "latch_state",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "latch_state": "input",
+    "blink_counter": "internal"
+   },
+   "support": 12216,
+   "per_trace": {
+    "testbench": 32,
+    "shadow": 1392,
+    "shadow_r2": 3581,
+    "shadow_r3": 7245
+   },
+   "delay": 4,
+   "open": 0,
+   "median": 2,
+   "antecedent": "latch_state",
+   "consequent": "blink_counter==3",
+   "id": "M31"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "latch_state",
+    "blink"
+   ],
+   "rule": "latch_state |-> ##[1:5] blink",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(rst_n, 5) && $past(latch_state, 5) && !$past(blink) && !$past(blink, 2) && !$past(blink, 3) && !$past(blink, 4)) |-> blink",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(rst_n, 5) && $past(latch_state, 5) && !$past(dut_blink) && !$past(dut_blink, 2) && !$past(dut_blink, 3) && !$past(dut_blink, 4)) |-> dut_blink",
+   "cover": "latch_state",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "latch_state": "input",
+    "blink": "internal"
+   },
+   "support": 12215,
+   "per_trace": {
+    "testbench": 32,
+    "shadow": 1392,
+    "shadow_r2": 3581,
+    "shadow_r3": 7245
+   },
+   "delay": 5,
+   "open": 0,
+   "median": 2,
+   "antecedent": "latch_state",
+   "consequent": "blink",
+   "id": "M32"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "latch_assert",
+    "blink_counter"
+   ],
+   "rule": "latch_assert |-> ##[1:4] (blink_counter == 3'd0)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(latch_assert, 4) && !$past((blink_counter == 3'd0)) && !$past((blink_counter == 3'd0), 2) && !$past((blink_counter == 3'd0), 3)) |-> (blink_counter == 3'd0)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(latch_assert, 4) && !$past((dut_blink_counter == 3'd0)) && !$past((dut_blink_counter == 3'd0), 2) && !$past((dut_blink_counter == 3'd0), 3)) |-> (dut_blink_counter == 3'd0)",
+   "cover": "latch_assert",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "latch_assert": "input",
+    "blink_counter": "internal"
+   },
+   "support": 11322,
+   "per_trace": {
+    "testbench": 33,
+    "shadow": 1841,
+    "shadow_r2": 3165,
+    "shadow_r3": 6308
+   },
+   "delay": 4,
+   "open": 0,
+   "median": 2,
+   "antecedent": "latch_assert",
+   "consequent": "blink_counter==0",
+   "id": "M33"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "latch_assert",
+    "blink_counter"
+   ],
+   "rule": "latch_assert |-> ##[1:4] (blink_counter == 3'd1)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(latch_assert, 4) && !$past((blink_counter == 3'd1)) && !$past((blink_counter == 3'd1), 2) && !$past((blink_counter == 3'd1), 3)) |-> (blink_counter == 3'd1)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(latch_assert, 4) && !$past((dut_blink_counter == 3'd1)) && !$past((dut_blink_counter == 3'd1), 2) && !$past((dut_blink_counter == 3'd1), 3)) |-> (dut_blink_counter == 3'd1)",
+   "cover": "latch_assert",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "latch_assert": "input",
+    "blink_counter": "internal"
+   },
+   "support": 11324,
+   "per_trace": {
+    "testbench": 33,
+    "shadow": 1841,
+    "shadow_r2": 3165,
+    "shadow_r3": 6308
+   },
+   "delay": 4,
+   "open": 0,
+   "median": 3,
+   "antecedent": "latch_assert",
+   "consequent": "blink_counter==1",
+   "id": "M34"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "latch_assert",
+    "blink_counter"
+   ],
+   "rule": "latch_assert |-> ##[1:4] (blink_counter == 3'd2)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(latch_assert, 4) && !$past((blink_counter == 3'd2)) && !$past((blink_counter == 3'd2), 2) && !$past((blink_counter == 3'd2), 3)) |-> (blink_counter == 3'd2)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(latch_assert, 4) && !$past((dut_blink_counter == 3'd2)) && !$past((dut_blink_counter == 3'd2), 2) && !$past((dut_blink_counter == 3'd2), 3)) |-> (dut_blink_counter == 3'd2)",
+   "cover": "latch_assert",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "latch_assert": "input",
+    "blink_counter": "internal"
+   },
+   "support": 11319,
+   "per_trace": {
+    "testbench": 33,
+    "shadow": 1841,
+    "shadow_r2": 3165,
+    "shadow_r3": 6308
+   },
+   "delay": 4,
+   "open": 0,
+   "median": 3,
+   "antecedent": "latch_assert",
+   "consequent": "blink_counter==2",
+   "id": "M35"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "latch_assert",
+    "blink_counter"
+   ],
+   "rule": "latch_assert |-> ##[1:4] (blink_counter == 3'd3)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(latch_assert, 4) && !$past((blink_counter == 3'd3)) && !$past((blink_counter == 3'd3), 2) && !$past((blink_counter == 3'd3), 3)) |-> (blink_counter == 3'd3)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(latch_assert, 4) && !$past((dut_blink_counter == 3'd3)) && !$past((dut_blink_counter == 3'd3), 2) && !$past((dut_blink_counter == 3'd3), 3)) |-> (dut_blink_counter == 3'd3)",
+   "cover": "latch_assert",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "latch_assert": "input",
+    "blink_counter": "internal"
+   },
+   "support": 11324,
+   "per_trace": {
+    "testbench": 33,
+    "shadow": 1841,
+    "shadow_r2": 3165,
+    "shadow_r3": 6308
+   },
+   "delay": 4,
+   "open": 0,
+   "median": 2,
+   "antecedent": "latch_assert",
+   "consequent": "blink_counter==3",
+   "id": "M36"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "latch_assert",
+    "blink"
+   ],
+   "rule": "latch_assert |-> ##[1:5] blink",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(rst_n, 5) && $past(latch_assert, 5) && !$past(blink) && !$past(blink, 2) && !$past(blink, 3) && !$past(blink, 4)) |-> blink",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(rst_n, 5) && $past(latch_assert, 5) && !$past(dut_blink) && !$past(dut_blink, 2) && !$past(dut_blink, 3) && !$past(dut_blink, 4)) |-> dut_blink",
+   "cover": "latch_assert",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "latch_assert": "input",
+    "blink": "internal"
+   },
+   "support": 11324,
+   "per_trace": {
+    "testbench": 33,
+    "shadow": 1841,
+    "shadow_r2": 3165,
+    "shadow_r3": 6308
+   },
+   "delay": 5,
+   "open": 0,
+   "median": 1,
+   "antecedent": "latch_assert",
+   "consequent": "blink",
+   "id": "M37"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "strike_level",
+    "blink_counter"
+   ],
+   "rule": "(strike_level == 2'd0) |-> ##[1:4] (blink_counter == 3'd0)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past((strike_level == 2'd0), 4) && !$past((blink_counter == 3'd0)) && !$past((blink_counter == 3'd0), 2) && !$past((blink_counter == 3'd0), 3)) |-> (blink_counter == 3'd0)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past((strike_level == 2'd0), 4) && !$past((dut_blink_counter == 3'd0)) && !$past((dut_blink_counter == 3'd0), 2) && !$past((dut_blink_counter == 3'd0), 3)) |-> (dut_blink_counter == 3'd0)",
+   "cover": "(strike_level == 2'd0)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "strike_level": "input",
+    "blink_counter": "internal"
+   },
+   "support": 54100,
+   "per_trace": {
+    "testbench": 255,
+    "shadow": 8664,
+    "shadow_r2": 17028,
+    "shadow_r3": 28324
+   },
+   "delay": 4,
+   "open": 5,
+   "median": 2,
+   "antecedent": "strike_level==0",
+   "consequent": "blink_counter==0",
+   "id": "M38"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "strike_level",
+    "blink_counter"
+   ],
+   "rule": "(strike_level == 2'd0) |-> ##[1:4] (blink_counter == 3'd1)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past((strike_level == 2'd0), 4) && !$past((blink_counter == 3'd1)) && !$past((blink_counter == 3'd1), 2) && !$past((blink_counter == 3'd1), 3)) |-> (blink_counter == 3'd1)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past((strike_level == 2'd0), 4) && !$past((dut_blink_counter == 3'd1)) && !$past((dut_blink_counter == 3'd1), 2) && !$past((dut_blink_counter == 3'd1), 3)) |-> (dut_blink_counter == 3'd1)",
+   "cover": "(strike_level == 2'd0)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "strike_level": "input",
+    "blink_counter": "internal"
+   },
+   "support": 54079,
+   "per_trace": {
+    "testbench": 255,
+    "shadow": 8664,
+    "shadow_r2": 17028,
+    "shadow_r3": 28324
+   },
+   "delay": 4,
+   "open": 7,
+   "median": 2,
+   "antecedent": "strike_level==0",
+   "consequent": "blink_counter==1",
+   "id": "M39"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "strike_level",
+    "blink_counter"
+   ],
+   "rule": "(strike_level == 2'd0) |-> ##[1:4] (blink_counter == 3'd2)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past((strike_level == 2'd0), 4) && !$past((blink_counter == 3'd2)) && !$past((blink_counter == 3'd2), 2) && !$past((blink_counter == 3'd2), 3)) |-> (blink_counter == 3'd2)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past((strike_level == 2'd0), 4) && !$past((dut_blink_counter == 3'd2)) && !$past((dut_blink_counter == 3'd2), 2) && !$past((dut_blink_counter == 3'd2), 3)) |-> (dut_blink_counter == 3'd2)",
+   "cover": "(strike_level == 2'd0)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "strike_level": "input",
+    "blink_counter": "internal"
+   },
+   "support": 54093,
+   "per_trace": {
+    "testbench": 255,
+    "shadow": 8664,
+    "shadow_r2": 17028,
+    "shadow_r3": 28324
+   },
+   "delay": 4,
+   "open": 5,
+   "median": 2,
+   "antecedent": "strike_level==0",
+   "consequent": "blink_counter==2",
+   "id": "M40"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "strike_level",
+    "blink_counter"
+   ],
+   "rule": "(strike_level == 2'd0) |-> ##[1:4] (blink_counter == 3'd3)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past((strike_level == 2'd0), 4) && !$past((blink_counter == 3'd3)) && !$past((blink_counter == 3'd3), 2) && !$past((blink_counter == 3'd3), 3)) |-> (blink_counter == 3'd3)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past((strike_level == 2'd0), 4) && !$past((dut_blink_counter == 3'd3)) && !$past((dut_blink_counter == 3'd3), 2) && !$past((dut_blink_counter == 3'd3), 3)) |-> (dut_blink_counter == 3'd3)",
+   "cover": "(strike_level == 2'd0)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "strike_level": "input",
+    "blink_counter": "internal"
+   },
+   "support": 54105,
+   "per_trace": {
+    "testbench": 255,
+    "shadow": 8664,
+    "shadow_r2": 17028,
+    "shadow_r3": 28324
+   },
+   "delay": 4,
+   "open": 3,
+   "median": 2,
+   "antecedent": "strike_level==0",
+   "consequent": "blink_counter==3",
+   "id": "M41"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "strike_level",
+    "blink"
+   ],
+   "rule": "(strike_level == 2'd0) |-> ##[1:5] blink",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(rst_n, 5) && $past((strike_level == 2'd0), 5) && !$past(blink) && !$past(blink, 2) && !$past(blink, 3) && !$past(blink, 4)) |-> blink",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(rst_n, 5) && $past((strike_level == 2'd0), 5) && !$past(dut_blink) && !$past(dut_blink, 2) && !$past(dut_blink, 3) && !$past(dut_blink, 4)) |-> dut_blink",
+   "cover": "(strike_level == 2'd0)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "strike_level": "input",
+    "blink": "internal"
+   },
+   "support": 54128,
+   "per_trace": {
+    "testbench": 255,
+    "shadow": 8664,
+    "shadow_r2": 17028,
+    "shadow_r3": 28324
+   },
+   "delay": 5,
+   "open": 2,
+   "median": 1,
+   "antecedent": "strike_level==0",
+   "consequent": "blink",
+   "id": "M42"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "strike_level",
+    "blink_counter"
+   ],
+   "rule": "(strike_level == 2'd1) |-> ##[1:4] (blink_counter == 3'd0)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past((strike_level == 2'd1), 4) && !$past((blink_counter == 3'd0)) && !$past((blink_counter == 3'd0), 2) && !$past((blink_counter == 3'd0), 3)) |-> (blink_counter == 3'd0)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past((strike_level == 2'd1), 4) && !$past((dut_blink_counter == 3'd0)) && !$past((dut_blink_counter == 3'd0), 2) && !$past((dut_blink_counter == 3'd0), 3)) |-> (dut_blink_counter == 3'd0)",
+   "cover": "(strike_level == 2'd1)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "strike_level": "input",
+    "blink_counter": "internal"
+   },
+   "support": 18243,
+   "per_trace": {
+    "testbench": 107,
+    "shadow": 2617,
+    "shadow_r2": 4419,
+    "shadow_r3": 11152
+   },
+   "delay": 4,
+   "open": 0,
+   "median": 3,
+   "antecedent": "strike_level==1",
+   "consequent": "blink_counter==0",
+   "id": "M43"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "strike_level",
+    "blink_counter"
+   ],
+   "rule": "(strike_level == 2'd1) |-> ##[1:4] (blink_counter == 3'd1)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past((strike_level == 2'd1), 4) && !$past((blink_counter == 3'd1)) && !$past((blink_counter == 3'd1), 2) && !$past((blink_counter == 3'd1), 3)) |-> (blink_counter == 3'd1)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past((strike_level == 2'd1), 4) && !$past((dut_blink_counter == 3'd1)) && !$past((dut_blink_counter == 3'd1), 2) && !$past((dut_blink_counter == 3'd1), 3)) |-> (dut_blink_counter == 3'd1)",
+   "cover": "(strike_level == 2'd1)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "strike_level": "input",
+    "blink_counter": "internal"
+   },
+   "support": 18247,
+   "per_trace": {
+    "testbench": 107,
+    "shadow": 2617,
+    "shadow_r2": 4419,
+    "shadow_r3": 11152
+   },
+   "delay": 4,
+   "open": 0,
+   "median": 2,
+   "antecedent": "strike_level==1",
+   "consequent": "blink_counter==1",
+   "id": "M44"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "strike_level",
+    "blink_counter"
+   ],
+   "rule": "(strike_level == 2'd1) |-> ##[1:4] (blink_counter == 3'd2)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past((strike_level == 2'd1), 4) && !$past((blink_counter == 3'd2)) && !$past((blink_counter == 3'd2), 2) && !$past((blink_counter == 3'd2), 3)) |-> (blink_counter == 3'd2)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past((strike_level == 2'd1), 4) && !$past((dut_blink_counter == 3'd2)) && !$past((dut_blink_counter == 3'd2), 2) && !$past((dut_blink_counter == 3'd2), 3)) |-> (dut_blink_counter == 3'd2)",
+   "cover": "(strike_level == 2'd1)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "strike_level": "input",
+    "blink_counter": "internal"
+   },
+   "support": 18240,
+   "per_trace": {
+    "testbench": 107,
+    "shadow": 2617,
+    "shadow_r2": 4419,
+    "shadow_r3": 11152
+   },
+   "delay": 4,
+   "open": 0,
+   "median": 2,
+   "antecedent": "strike_level==1",
+   "consequent": "blink_counter==2",
+   "id": "M45"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "strike_level",
+    "blink_counter"
+   ],
+   "rule": "(strike_level == 2'd1) |-> ##[1:4] (blink_counter == 3'd3)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past((strike_level == 2'd1), 4) && !$past((blink_counter == 3'd3)) && !$past((blink_counter == 3'd3), 2) && !$past((blink_counter == 3'd3), 3)) |-> (blink_counter == 3'd3)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past((strike_level == 2'd1), 4) && !$past((dut_blink_counter == 3'd3)) && !$past((dut_blink_counter == 3'd3), 2) && !$past((dut_blink_counter == 3'd3), 3)) |-> (dut_blink_counter == 3'd3)",
+   "cover": "(strike_level == 2'd1)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "strike_level": "input",
+    "blink_counter": "internal"
+   },
+   "support": 18247,
+   "per_trace": {
+    "testbench": 107,
+    "shadow": 2617,
+    "shadow_r2": 4419,
+    "shadow_r3": 11152
+   },
+   "delay": 4,
+   "open": 0,
+   "median": 2,
+   "antecedent": "strike_level==1",
+   "consequent": "blink_counter==3",
+   "id": "M46"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "strike_level",
+    "blink"
+   ],
+   "rule": "(strike_level == 2'd1) |-> ##[1:5] blink",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(rst_n, 5) && $past((strike_level == 2'd1), 5) && !$past(blink) && !$past(blink, 2) && !$past(blink, 3) && !$past(blink, 4)) |-> blink",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(rst_n, 5) && $past((strike_level == 2'd1), 5) && !$past(dut_blink) && !$past(dut_blink, 2) && !$past(dut_blink, 3) && !$past(dut_blink, 4)) |-> dut_blink",
+   "cover": "(strike_level == 2'd1)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "strike_level": "input",
+    "blink": "internal"
+   },
+   "support": 18257,
+   "per_trace": {
+    "testbench": 107,
+    "shadow": 2617,
+    "shadow_r2": 4419,
+    "shadow_r3": 11152
+   },
+   "delay": 5,
+   "open": 0,
+   "median": 2,
+   "antecedent": "strike_level==1",
+   "consequent": "blink",
+   "id": "M47"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "strike_level",
+    "blink_counter"
+   ],
+   "rule": "(strike_level == 2'd2) |-> ##[1:4] (blink_counter == 3'd0)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past((strike_level == 2'd2), 4) && !$past((blink_counter == 3'd0)) && !$past((blink_counter == 3'd0), 2) && !$past((blink_counter == 3'd0), 3)) |-> (blink_counter == 3'd0)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past((strike_level == 2'd2), 4) && !$past((dut_blink_counter == 3'd0)) && !$past((dut_blink_counter == 3'd0), 2) && !$past((dut_blink_counter == 3'd0), 3)) |-> (dut_blink_counter == 3'd0)",
+   "cover": "(strike_level == 2'd2)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "strike_level": "input",
+    "blink_counter": "internal"
+   },
+   "support": 20406,
+   "per_trace": {
+    "testbench": 48,
+    "shadow": 2107,
+    "shadow_r2": 5694,
+    "shadow_r3": 12611
+   },
+   "delay": 4,
+   "open": 0,
+   "median": 3,
+   "antecedent": "strike_level==2",
+   "consequent": "blink_counter==0",
+   "id": "M48"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "strike_level",
+    "blink_counter"
+   ],
+   "rule": "(strike_level == 2'd2) |-> ##[1:4] (blink_counter == 3'd1)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past((strike_level == 2'd2), 4) && !$past((blink_counter == 3'd1)) && !$past((blink_counter == 3'd1), 2) && !$past((blink_counter == 3'd1), 3)) |-> (blink_counter == 3'd1)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past((strike_level == 2'd2), 4) && !$past((dut_blink_counter == 3'd1)) && !$past((dut_blink_counter == 3'd1), 2) && !$past((dut_blink_counter == 3'd1), 3)) |-> (dut_blink_counter == 3'd1)",
+   "cover": "(strike_level == 2'd2)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "strike_level": "input",
+    "blink_counter": "internal"
+   },
+   "support": 20416,
+   "per_trace": {
+    "testbench": 48,
+    "shadow": 2107,
+    "shadow_r2": 5694,
+    "shadow_r3": 12611
+   },
+   "delay": 4,
+   "open": 0,
+   "median": 2,
+   "antecedent": "strike_level==2",
+   "consequent": "blink_counter==1",
+   "id": "M49"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "strike_level",
+    "blink_counter"
+   ],
+   "rule": "(strike_level == 2'd2) |-> ##[1:4] (blink_counter == 3'd2)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past((strike_level == 2'd2), 4) && !$past((blink_counter == 3'd2)) && !$past((blink_counter == 3'd2), 2) && !$past((blink_counter == 3'd2), 3)) |-> (blink_counter == 3'd2)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past((strike_level == 2'd2), 4) && !$past((dut_blink_counter == 3'd2)) && !$past((dut_blink_counter == 3'd2), 2) && !$past((dut_blink_counter == 3'd2), 3)) |-> (dut_blink_counter == 3'd2)",
+   "cover": "(strike_level == 2'd2)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "strike_level": "input",
+    "blink_counter": "internal"
+   },
+   "support": 20406,
+   "per_trace": {
+    "testbench": 48,
+    "shadow": 2107,
+    "shadow_r2": 5694,
+    "shadow_r3": 12611
+   },
+   "delay": 4,
+   "open": 0,
+   "median": 2,
+   "antecedent": "strike_level==2",
+   "consequent": "blink_counter==2",
+   "id": "M50"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "strike_level",
+    "blink_counter"
+   ],
+   "rule": "(strike_level == 2'd2) |-> ##[1:4] (blink_counter == 3'd3)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past((strike_level == 2'd2), 4) && !$past((blink_counter == 3'd3)) && !$past((blink_counter == 3'd3), 2) && !$past((blink_counter == 3'd3), 3)) |-> (blink_counter == 3'd3)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past((strike_level == 2'd2), 4) && !$past((dut_blink_counter == 3'd3)) && !$past((dut_blink_counter == 3'd3), 2) && !$past((dut_blink_counter == 3'd3), 3)) |-> (dut_blink_counter == 3'd3)",
+   "cover": "(strike_level == 2'd2)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "strike_level": "input",
+    "blink_counter": "internal"
+   },
+   "support": 20392,
+   "per_trace": {
+    "testbench": 48,
+    "shadow": 2107,
+    "shadow_r2": 5694,
+    "shadow_r3": 12611
+   },
+   "delay": 4,
+   "open": 0,
+   "median": 2,
+   "antecedent": "strike_level==2",
+   "consequent": "blink_counter==3",
+   "id": "M51"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "strike_level",
+    "blink"
+   ],
+   "rule": "(strike_level == 2'd2) |-> ##[1:5] blink",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(rst_n, 5) && $past((strike_level == 2'd2), 5) && !$past(blink) && !$past(blink, 2) && !$past(blink, 3) && !$past(blink, 4)) |-> blink",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(rst_n, 5) && $past((strike_level == 2'd2), 5) && !$past(dut_blink) && !$past(dut_blink, 2) && !$past(dut_blink, 3) && !$past(dut_blink, 4)) |-> dut_blink",
+   "cover": "(strike_level == 2'd2)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "strike_level": "input",
+    "blink": "internal"
+   },
+   "support": 20406,
+   "per_trace": {
+    "testbench": 48,
+    "shadow": 2107,
+    "shadow_r2": 5694,
+    "shadow_r3": 12611
+   },
+   "delay": 5,
+   "open": 0,
+   "median": 1,
+   "antecedent": "strike_level==2",
+   "consequent": "blink",
+   "id": "M52"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "strike_level",
+    "blink_counter"
+   ],
+   "rule": "(strike_level == 2'd3) |-> ##[1:4] (blink_counter == 3'd0)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past((strike_level == 2'd3), 4) && !$past((blink_counter == 3'd0)) && !$past((blink_counter == 3'd0), 2) && !$past((blink_counter == 3'd0), 3)) |-> (blink_counter == 3'd0)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past((strike_level == 2'd3), 4) && !$past((dut_blink_counter == 3'd0)) && !$past((dut_blink_counter == 3'd0), 2) && !$past((dut_blink_counter == 3'd0), 3)) |-> (dut_blink_counter == 3'd0)",
+   "cover": "(strike_level == 2'd3)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "strike_level": "input",
+    "blink_counter": "internal"
+   },
+   "support": 19051,
+   "per_trace": {
+    "testbench": 24,
+    "shadow": 2559,
+    "shadow_r2": 4768,
+    "shadow_r3": 11753
+   },
+   "delay": 4,
+   "open": 3,
+   "median": 2,
+   "antecedent": "strike_level==3",
+   "consequent": "blink_counter==0",
+   "id": "M53"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "strike_level",
+    "blink_counter"
+   ],
+   "rule": "(strike_level == 2'd3) |-> ##[1:4] (blink_counter == 3'd1)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past((strike_level == 2'd3), 4) && !$past((blink_counter == 3'd1)) && !$past((blink_counter == 3'd1), 2) && !$past((blink_counter == 3'd1), 3)) |-> (blink_counter == 3'd1)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past((strike_level == 2'd3), 4) && !$past((dut_blink_counter == 3'd1)) && !$past((dut_blink_counter == 3'd1), 2) && !$past((dut_blink_counter == 3'd1), 3)) |-> (dut_blink_counter == 3'd1)",
+   "cover": "(strike_level == 2'd3)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "strike_level": "input",
+    "blink_counter": "internal"
+   },
+   "support": 19053,
+   "per_trace": {
+    "testbench": 24,
+    "shadow": 2559,
+    "shadow_r2": 4768,
+    "shadow_r3": 11753
+   },
+   "delay": 4,
+   "open": 5,
+   "median": 2,
+   "antecedent": "strike_level==3",
+   "consequent": "blink_counter==1",
+   "id": "M54"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "strike_level",
+    "blink_counter"
+   ],
+   "rule": "(strike_level == 2'd3) |-> ##[1:4] (blink_counter == 3'd2)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past((strike_level == 2'd3), 4) && !$past((blink_counter == 3'd2)) && !$past((blink_counter == 3'd2), 2) && !$past((blink_counter == 3'd2), 3)) |-> (blink_counter == 3'd2)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past((strike_level == 2'd3), 4) && !$past((dut_blink_counter == 3'd2)) && !$past((dut_blink_counter == 3'd2), 2) && !$past((dut_blink_counter == 3'd2), 3)) |-> (dut_blink_counter == 3'd2)",
+   "cover": "(strike_level == 2'd3)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "strike_level": "input",
+    "blink_counter": "internal"
+   },
+   "support": 19039,
+   "per_trace": {
+    "testbench": 24,
+    "shadow": 2559,
+    "shadow_r2": 4768,
+    "shadow_r3": 11753
+   },
+   "delay": 4,
+   "open": 7,
+   "median": 2,
+   "antecedent": "strike_level==3",
+   "consequent": "blink_counter==2",
+   "id": "M55"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "strike_level",
+    "blink_counter"
+   ],
+   "rule": "(strike_level == 2'd3) |-> ##[1:4] (blink_counter == 3'd3)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past((strike_level == 2'd3), 4) && !$past((blink_counter == 3'd3)) && !$past((blink_counter == 3'd3), 2) && !$past((blink_counter == 3'd3), 3)) |-> (blink_counter == 3'd3)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past((strike_level == 2'd3), 4) && !$past((dut_blink_counter == 3'd3)) && !$past((dut_blink_counter == 3'd3), 2) && !$past((dut_blink_counter == 3'd3), 3)) |-> (dut_blink_counter == 3'd3)",
+   "cover": "(strike_level == 2'd3)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "strike_level": "input",
+    "blink_counter": "internal"
+   },
+   "support": 19053,
+   "per_trace": {
+    "testbench": 24,
+    "shadow": 2559,
+    "shadow_r2": 4768,
+    "shadow_r3": 11753
+   },
+   "delay": 4,
+   "open": 5,
+   "median": 2,
+   "antecedent": "strike_level==3",
+   "consequent": "blink_counter==3",
+   "id": "M56"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "strike_level",
+    "blink"
+   ],
+   "rule": "(strike_level == 2'd3) |-> ##[1:5] blink",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(rst_n, 5) && $past((strike_level == 2'd3), 5) && !$past(blink) && !$past(blink, 2) && !$past(blink, 3) && !$past(blink, 4)) |-> blink",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(rst_n, 5) && $past((strike_level == 2'd3), 5) && !$past(dut_blink) && !$past(dut_blink, 2) && !$past(dut_blink, 3) && !$past(dut_blink, 4)) |-> dut_blink",
+   "cover": "(strike_level == 2'd3)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "strike_level": "input",
+    "blink": "internal"
+   },
+   "support": 19059,
+   "per_trace": {
+    "testbench": 24,
+    "shadow": 2559,
+    "shadow_r2": 4768,
+    "shadow_r3": 11753
+   },
+   "delay": 5,
+   "open": 3,
+   "median": 2,
+   "antecedent": "strike_level==3",
+   "consequent": "blink",
+   "id": "M57"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "ss_active",
+    "blink_counter"
+   ],
+   "rule": "ss_active |-> ##[1:4] (blink_counter == 3'd0)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(ss_active, 4) && !$past((blink_counter == 3'd0)) && !$past((blink_counter == 3'd0), 2) && !$past((blink_counter == 3'd0), 3)) |-> (blink_counter == 3'd0)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(ss_active, 4) && !$past((dut_blink_counter == 3'd0)) && !$past((dut_blink_counter == 3'd0), 2) && !$past((dut_blink_counter == 3'd0), 3)) |-> (dut_blink_counter == 3'd0)",
+   "cover": "ss_active",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "ss_active": "input",
+    "blink_counter": "internal"
+   },
+   "support": 30519,
+   "per_trace": {
+    "testbench": 48,
+    "shadow": 4343,
+    "shadow_r2": 9428,
+    "shadow_r3": 16774
+   },
+   "delay": 4,
+   "open": 0,
+   "median": 3,
+   "antecedent": "ss_active",
+   "consequent": "blink_counter==0",
+   "id": "M58"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "ss_active",
+    "blink_counter"
+   ],
+   "rule": "ss_active |-> ##[1:4] (blink_counter == 3'd1)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(ss_active, 4) && !$past((blink_counter == 3'd1)) && !$past((blink_counter == 3'd1), 2) && !$past((blink_counter == 3'd1), 3)) |-> (blink_counter == 3'd1)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(ss_active, 4) && !$past((dut_blink_counter == 3'd1)) && !$past((dut_blink_counter == 3'd1), 2) && !$past((dut_blink_counter == 3'd1), 3)) |-> (dut_blink_counter == 3'd1)",
+   "cover": "ss_active",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "ss_active": "input",
+    "blink_counter": "internal"
+   },
+   "support": 30504,
+   "per_trace": {
+    "testbench": 48,
+    "shadow": 4343,
+    "shadow_r2": 9428,
+    "shadow_r3": 16774
+   },
+   "delay": 4,
+   "open": 0,
+   "median": 2,
+   "antecedent": "ss_active",
+   "consequent": "blink_counter==1",
+   "id": "M59"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "ss_active",
+    "blink_counter"
+   ],
+   "rule": "ss_active |-> ##[1:4] (blink_counter == 3'd2)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(ss_active, 4) && !$past((blink_counter == 3'd2)) && !$past((blink_counter == 3'd2), 2) && !$past((blink_counter == 3'd2), 3)) |-> (blink_counter == 3'd2)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(ss_active, 4) && !$past((dut_blink_counter == 3'd2)) && !$past((dut_blink_counter == 3'd2), 2) && !$past((dut_blink_counter == 3'd2), 3)) |-> (dut_blink_counter == 3'd2)",
+   "cover": "ss_active",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "ss_active": "input",
+    "blink_counter": "internal"
+   },
+   "support": 30494,
+   "per_trace": {
+    "testbench": 48,
+    "shadow": 4343,
+    "shadow_r2": 9428,
+    "shadow_r3": 16774
+   },
+   "delay": 4,
+   "open": 0,
+   "median": 2,
+   "antecedent": "ss_active",
+   "consequent": "blink_counter==2",
+   "id": "M60"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "ss_active",
+    "blink_counter"
+   ],
+   "rule": "ss_active |-> ##[1:4] (blink_counter == 3'd3)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(ss_active, 4) && !$past((blink_counter == 3'd3)) && !$past((blink_counter == 3'd3), 2) && !$past((blink_counter == 3'd3), 3)) |-> (blink_counter == 3'd3)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(ss_active, 4) && !$past((dut_blink_counter == 3'd3)) && !$past((dut_blink_counter == 3'd3), 2) && !$past((dut_blink_counter == 3'd3), 3)) |-> (dut_blink_counter == 3'd3)",
+   "cover": "ss_active",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "ss_active": "input",
+    "blink_counter": "internal"
+   },
+   "support": 30512,
+   "per_trace": {
+    "testbench": 48,
+    "shadow": 4343,
+    "shadow_r2": 9428,
+    "shadow_r3": 16774
+   },
+   "delay": 4,
+   "open": 0,
+   "median": 2,
+   "antecedent": "ss_active",
+   "consequent": "blink_counter==3",
+   "id": "M61"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "ss_active",
+    "blink"
+   ],
+   "rule": "ss_active |-> ##[1:5] blink",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(rst_n, 5) && $past(ss_active, 5) && !$past(blink) && !$past(blink, 2) && !$past(blink, 3) && !$past(blink, 4)) |-> blink",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(rst_n, 5) && $past(ss_active, 5) && !$past(dut_blink) && !$past(dut_blink, 2) && !$past(dut_blink, 3) && !$past(dut_blink, 4)) |-> dut_blink",
+   "cover": "ss_active",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "ss_active": "input",
+    "blink": "internal"
+   },
+   "support": 30524,
+   "per_trace": {
+    "testbench": 48,
+    "shadow": 4343,
+    "shadow_r2": 9428,
+    "shadow_r3": 16774
+   },
+   "delay": 5,
+   "open": 0,
+   "median": 2,
+   "antecedent": "ss_active",
+   "consequent": "blink",
+   "id": "M62"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "run_active",
+    "blink_counter"
+   ],
+   "rule": "run_active |-> ##[1:4] (blink_counter == 3'd0)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(run_active, 4) && !$past((blink_counter == 3'd0)) && !$past((blink_counter == 3'd0), 2) && !$past((blink_counter == 3'd0), 3)) |-> (blink_counter == 3'd0)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(run_active, 4) && !$past((dut_blink_counter == 3'd0)) && !$past((dut_blink_counter == 3'd0), 2) && !$past((dut_blink_counter == 3'd0), 3)) |-> (dut_blink_counter == 3'd0)",
+   "cover": "run_active",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "run_active": "input",
+    "blink_counter": "internal"
+   },
+   "support": 54955,
+   "per_trace": {
+    "testbench": 277,
+    "shadow": 8158,
+    "shadow_r2": 15653,
+    "shadow_r3": 31018
+   },
+   "delay": 4,
+   "open": 2,
+   "median": 2,
+   "antecedent": "run_active",
+   "consequent": "blink_counter==0",
+   "id": "M63"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "run_active",
+    "blink_counter"
+   ],
+   "rule": "run_active |-> ##[1:4] (blink_counter == 3'd1)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(run_active, 4) && !$past((blink_counter == 3'd1)) && !$past((blink_counter == 3'd1), 2) && !$past((blink_counter == 3'd1), 3)) |-> (blink_counter == 3'd1)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(run_active, 4) && !$past((dut_blink_counter == 3'd1)) && !$past((dut_blink_counter == 3'd1), 2) && !$past((dut_blink_counter == 3'd1), 3)) |-> (dut_blink_counter == 3'd1)",
+   "cover": "run_active",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "run_active": "input",
+    "blink_counter": "internal"
+   },
+   "support": 54961,
+   "per_trace": {
+    "testbench": 277,
+    "shadow": 8158,
+    "shadow_r2": 15653,
+    "shadow_r3": 31018
+   },
+   "delay": 4,
+   "open": 1,
+   "median": 2,
+   "antecedent": "run_active",
+   "consequent": "blink_counter==1",
+   "id": "M64"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "run_active",
+    "blink_counter"
+   ],
+   "rule": "run_active |-> ##[1:4] (blink_counter == 3'd2)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(run_active, 4) && !$past((blink_counter == 3'd2)) && !$past((blink_counter == 3'd2), 2) && !$past((blink_counter == 3'd2), 3)) |-> (blink_counter == 3'd2)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(run_active, 4) && !$past((dut_blink_counter == 3'd2)) && !$past((dut_blink_counter == 3'd2), 2) && !$past((dut_blink_counter == 3'd2), 3)) |-> (dut_blink_counter == 3'd2)",
+   "cover": "run_active",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "run_active": "input",
+    "blink_counter": "internal"
+   },
+   "support": 54940,
+   "per_trace": {
+    "testbench": 277,
+    "shadow": 8158,
+    "shadow_r2": 15653,
+    "shadow_r3": 31018
+   },
+   "delay": 4,
+   "open": 4,
+   "median": 2,
+   "antecedent": "run_active",
+   "consequent": "blink_counter==2",
+   "id": "M65"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "run_active",
+    "blink_counter"
+   ],
+   "rule": "run_active |-> ##[1:4] (blink_counter == 3'd3)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(run_active, 4) && !$past((blink_counter == 3'd3)) && !$past((blink_counter == 3'd3), 2) && !$past((blink_counter == 3'd3), 3)) |-> (blink_counter == 3'd3)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(run_active, 4) && !$past((dut_blink_counter == 3'd3)) && !$past((dut_blink_counter == 3'd3), 2) && !$past((dut_blink_counter == 3'd3), 3)) |-> (dut_blink_counter == 3'd3)",
+   "cover": "run_active",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "run_active": "input",
+    "blink_counter": "internal"
+   },
+   "support": 54951,
+   "per_trace": {
+    "testbench": 277,
+    "shadow": 8158,
+    "shadow_r2": 15653,
+    "shadow_r3": 31018
+   },
+   "delay": 4,
+   "open": 3,
+   "median": 2,
+   "antecedent": "run_active",
+   "consequent": "blink_counter==3",
+   "id": "M66"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "run_active",
+    "blink"
+   ],
+   "rule": "run_active |-> ##[1:5] blink",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(rst_n, 5) && $past(run_active, 5) && !$past(blink) && !$past(blink, 2) && !$past(blink, 3) && !$past(blink, 4)) |-> blink",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(rst_n, 5) && $past(run_active, 5) && !$past(dut_blink) && !$past(dut_blink, 2) && !$past(dut_blink, 3) && !$past(dut_blink, 4)) |-> dut_blink",
+   "cover": "run_active",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "run_active": "input",
+    "blink": "internal"
+   },
+   "support": 54984,
+   "per_trace": {
+    "testbench": 277,
+    "shadow": 8158,
+    "shadow_r2": 15653,
+    "shadow_r3": 31018
+   },
+   "delay": 5,
+   "open": 1,
+   "median": 2,
+   "antecedent": "run_active",
+   "consequent": "blink",
+   "id": "M67"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "pgood",
+    "blink_counter"
+   ],
+   "rule": "pgood |-> ##[1:4] (blink_counter == 3'd0)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(pgood, 4) && !$past((blink_counter == 3'd0)) && !$past((blink_counter == 3'd0), 2) && !$past((blink_counter == 3'd0), 3)) |-> (blink_counter == 3'd0)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(pgood, 4) && !$past((dut_blink_counter == 3'd0)) && !$past((dut_blink_counter == 3'd0), 2) && !$past((dut_blink_counter == 3'd0), 3)) |-> (dut_blink_counter == 3'd0)",
+   "cover": "pgood",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "pgood": "input",
+    "blink_counter": "internal"
+   },
+   "support": 55399,
+   "per_trace": {
+    "testbench": 268,
+    "shadow": 8325,
+    "shadow_r2": 15364,
+    "shadow_r3": 31616
+   },
+   "delay": 4,
+   "open": 1,
+   "median": 2,
+   "antecedent": "pgood",
+   "consequent": "blink_counter==0",
+   "id": "M68"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "pgood",
+    "blink_counter"
+   ],
+   "rule": "pgood |-> ##[1:4] (blink_counter == 3'd1)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(pgood, 4) && !$past((blink_counter == 3'd1)) && !$past((blink_counter == 3'd1), 2) && !$past((blink_counter == 3'd1), 3)) |-> (blink_counter == 3'd1)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(pgood, 4) && !$past((dut_blink_counter == 3'd1)) && !$past((dut_blink_counter == 3'd1), 2) && !$past((dut_blink_counter == 3'd1), 3)) |-> (dut_blink_counter == 3'd1)",
+   "cover": "pgood",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "pgood": "input",
+    "blink_counter": "internal"
+   },
+   "support": 55392,
+   "per_trace": {
+    "testbench": 268,
+    "shadow": 8325,
+    "shadow_r2": 15364,
+    "shadow_r3": 31616
+   },
+   "delay": 4,
+   "open": 3,
+   "median": 2,
+   "antecedent": "pgood",
+   "consequent": "blink_counter==1",
+   "id": "M69"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "pgood",
+    "blink_counter"
+   ],
+   "rule": "pgood |-> ##[1:4] (blink_counter == 3'd2)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(pgood, 4) && !$past((blink_counter == 3'd2)) && !$past((blink_counter == 3'd2), 2) && !$past((blink_counter == 3'd2), 3)) |-> (blink_counter == 3'd2)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(pgood, 4) && !$past((dut_blink_counter == 3'd2)) && !$past((dut_blink_counter == 3'd2), 2) && !$past((dut_blink_counter == 3'd2), 3)) |-> (dut_blink_counter == 3'd2)",
+   "cover": "pgood",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "pgood": "input",
+    "blink_counter": "internal"
+   },
+   "support": 55367,
+   "per_trace": {
+    "testbench": 268,
+    "shadow": 8325,
+    "shadow_r2": 15364,
+    "shadow_r3": 31616
+   },
+   "delay": 4,
+   "open": 3,
+   "median": 2,
+   "antecedent": "pgood",
+   "consequent": "blink_counter==2",
+   "id": "M70"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "pgood",
+    "blink_counter"
+   ],
+   "rule": "pgood |-> ##[1:4] (blink_counter == 3'd3)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(pgood, 4) && !$past((blink_counter == 3'd3)) && !$past((blink_counter == 3'd3), 2) && !$past((blink_counter == 3'd3), 3)) |-> (blink_counter == 3'd3)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(pgood, 4) && !$past((dut_blink_counter == 3'd3)) && !$past((dut_blink_counter == 3'd3), 2) && !$past((dut_blink_counter == 3'd3), 3)) |-> (dut_blink_counter == 3'd3)",
+   "cover": "pgood",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "pgood": "input",
+    "blink_counter": "internal"
+   },
+   "support": 55400,
+   "per_trace": {
+    "testbench": 268,
+    "shadow": 8325,
+    "shadow_r2": 15364,
+    "shadow_r3": 31616
+   },
+   "delay": 4,
+   "open": 2,
+   "median": 2,
+   "antecedent": "pgood",
+   "consequent": "blink_counter==3",
+   "id": "M71"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "pgood",
+    "blink"
+   ],
+   "rule": "pgood |-> ##[1:5] blink",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(rst_n, 5) && $past(pgood, 5) && !$past(blink) && !$past(blink, 2) && !$past(blink, 3) && !$past(blink, 4)) |-> blink",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(rst_n, 5) && $past(pgood, 5) && !$past(dut_blink) && !$past(dut_blink, 2) && !$past(dut_blink, 3) && !$past(dut_blink, 4)) |-> dut_blink",
+   "cover": "pgood",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "pgood": "input",
+    "blink": "internal"
+   },
+   "support": 55414,
+   "per_trace": {
+    "testbench": 268,
+    "shadow": 8325,
+    "shadow_r2": 15364,
+    "shadow_r3": 31616
+   },
+   "delay": 5,
+   "open": 1,
+   "median": 1,
+   "antecedent": "pgood",
+   "consequent": "blink",
+   "id": "M72"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "Green_LED",
+    "blink_counter"
+   ],
+   "rule": "Green_LED |-> ##[1:4] (blink_counter == 3'd0)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(Green_LED, 4) && !$past((blink_counter == 3'd0)) && !$past((blink_counter == 3'd0), 2) && !$past((blink_counter == 3'd0), 3)) |-> (blink_counter == 3'd0)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(Green_LED, 4) && !$past((dut_blink_counter == 3'd0)) && !$past((dut_blink_counter == 3'd0), 2) && !$past((dut_blink_counter == 3'd0), 3)) |-> (dut_blink_counter == 3'd0)",
+   "cover": "Green_LED",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "Green_LED": "output",
+    "blink_counter": "internal"
+   },
+   "support": 45395,
+   "per_trace": {
+    "testbench": 198,
+    "shadow": 6418,
+    "shadow_r2": 13038,
+    "shadow_r3": 25860
+   },
+   "delay": 4,
+   "open": 2,
+   "median": 2,
+   "antecedent": "Green_LED",
+   "consequent": "blink_counter==0",
+   "id": "M73"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "Green_LED",
+    "blink_counter"
+   ],
+   "rule": "Green_LED |-> ##[1:4] (blink_counter == 3'd1)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(Green_LED, 4) && !$past((blink_counter == 3'd1)) && !$past((blink_counter == 3'd1), 2) && !$past((blink_counter == 3'd1), 3)) |-> (blink_counter == 3'd1)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(Green_LED, 4) && !$past((dut_blink_counter == 3'd1)) && !$past((dut_blink_counter == 3'd1), 2) && !$past((dut_blink_counter == 3'd1), 3)) |-> (dut_blink_counter == 3'd1)",
+   "cover": "Green_LED",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "Green_LED": "output",
+    "blink_counter": "internal"
+   },
+   "support": 45380,
+   "per_trace": {
+    "testbench": 198,
+    "shadow": 6418,
+    "shadow_r2": 13038,
+    "shadow_r3": 25860
+   },
+   "delay": 4,
+   "open": 1,
+   "median": 2,
+   "antecedent": "Green_LED",
+   "consequent": "blink_counter==1",
+   "id": "M74"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "Green_LED",
+    "blink_counter"
+   ],
+   "rule": "Green_LED |-> ##[1:4] (blink_counter == 3'd2)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(Green_LED, 4) && !$past((blink_counter == 3'd2)) && !$past((blink_counter == 3'd2), 2) && !$past((blink_counter == 3'd2), 3)) |-> (blink_counter == 3'd2)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(Green_LED, 4) && !$past((dut_blink_counter == 3'd2)) && !$past((dut_blink_counter == 3'd2), 2) && !$past((dut_blink_counter == 3'd2), 3)) |-> (dut_blink_counter == 3'd2)",
+   "cover": "Green_LED",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "Green_LED": "output",
+    "blink_counter": "internal"
+   },
+   "support": 45379,
+   "per_trace": {
+    "testbench": 198,
+    "shadow": 6418,
+    "shadow_r2": 13038,
+    "shadow_r3": 25860
+   },
+   "delay": 4,
+   "open": 4,
+   "median": 2,
+   "antecedent": "Green_LED",
+   "consequent": "blink_counter==2",
+   "id": "M75"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "Green_LED",
+    "blink_counter"
+   ],
+   "rule": "Green_LED |-> ##[1:4] (blink_counter == 3'd3)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(Green_LED, 4) && !$past((blink_counter == 3'd3)) && !$past((blink_counter == 3'd3), 2) && !$past((blink_counter == 3'd3), 3)) |-> (blink_counter == 3'd3)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(Green_LED, 4) && !$past((dut_blink_counter == 3'd3)) && !$past((dut_blink_counter == 3'd3), 2) && !$past((dut_blink_counter == 3'd3), 3)) |-> (dut_blink_counter == 3'd3)",
+   "cover": "Green_LED",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "Green_LED": "output",
+    "blink_counter": "internal"
+   },
+   "support": 45395,
+   "per_trace": {
+    "testbench": 198,
+    "shadow": 6418,
+    "shadow_r2": 13038,
+    "shadow_r3": 25860
+   },
+   "delay": 4,
+   "open": 3,
+   "median": 2,
+   "antecedent": "Green_LED",
+   "consequent": "blink_counter==3",
+   "id": "M76"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "Green_LED",
+    "blink"
+   ],
+   "rule": "Green_LED |-> ##[1:5] blink",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(rst_n, 5) && $past(Green_LED, 5) && !$past(blink) && !$past(blink, 2) && !$past(blink, 3) && !$past(blink, 4)) |-> blink",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(rst_n, 5) && $past(Green_LED, 5) && !$past(dut_blink) && !$past(dut_blink, 2) && !$past(dut_blink, 3) && !$past(dut_blink, 4)) |-> dut_blink",
+   "cover": "Green_LED",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "Green_LED": "output",
+    "blink": "internal"
+   },
+   "support": 45420,
+   "per_trace": {
+    "testbench": 198,
+    "shadow": 6418,
+    "shadow_r2": 13038,
+    "shadow_r3": 25860
+   },
+   "delay": 5,
+   "open": 1,
+   "median": 1,
+   "antecedent": "Green_LED",
+   "consequent": "blink",
+   "id": "M77"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "pgood_LED",
+    "blink_counter"
+   ],
+   "rule": "pgood_LED |-> ##[1:4] (blink_counter == 3'd0)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(pgood_LED, 4) && !$past((blink_counter == 3'd0)) && !$past((blink_counter == 3'd0), 2) && !$past((blink_counter == 3'd0), 3)) |-> (blink_counter == 3'd0)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(pgood_LED, 4) && !$past((dut_blink_counter == 3'd0)) && !$past((dut_blink_counter == 3'd0), 2) && !$past((dut_blink_counter == 3'd0), 3)) |-> (dut_blink_counter == 3'd0)",
+   "cover": "pgood_LED",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "pgood_LED": "output",
+    "blink_counter": "internal"
+   },
+   "support": 55327,
+   "per_trace": {
+    "testbench": 265,
+    "shadow": 8308,
+    "shadow_r2": 15341,
+    "shadow_r3": 31584
+   },
+   "delay": 4,
+   "open": 1,
+   "median": 2,
+   "antecedent": "pgood_LED",
+   "consequent": "blink_counter==0",
+   "id": "M78"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "pgood_LED",
+    "blink_counter"
+   ],
+   "rule": "pgood_LED |-> ##[1:4] (blink_counter == 3'd1)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(pgood_LED, 4) && !$past((blink_counter == 3'd1)) && !$past((blink_counter == 3'd1), 2) && !$past((blink_counter == 3'd1), 3)) |-> (blink_counter == 3'd1)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(pgood_LED, 4) && !$past((dut_blink_counter == 3'd1)) && !$past((dut_blink_counter == 3'd1), 2) && !$past((dut_blink_counter == 3'd1), 3)) |-> (dut_blink_counter == 3'd1)",
+   "cover": "pgood_LED",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "pgood_LED": "output",
+    "blink_counter": "internal"
+   },
+   "support": 55321,
+   "per_trace": {
+    "testbench": 265,
+    "shadow": 8308,
+    "shadow_r2": 15341,
+    "shadow_r3": 31584
+   },
+   "delay": 4,
+   "open": 2,
+   "median": 2,
+   "antecedent": "pgood_LED",
+   "consequent": "blink_counter==1",
+   "id": "M79"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "pgood_LED",
+    "blink_counter"
+   ],
+   "rule": "pgood_LED |-> ##[1:4] (blink_counter == 3'd2)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(pgood_LED, 4) && !$past((blink_counter == 3'd2)) && !$past((blink_counter == 3'd2), 2) && !$past((blink_counter == 3'd2), 3)) |-> (blink_counter == 3'd2)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(pgood_LED, 4) && !$past((dut_blink_counter == 3'd2)) && !$past((dut_blink_counter == 3'd2), 2) && !$past((dut_blink_counter == 3'd2), 3)) |-> (dut_blink_counter == 3'd2)",
+   "cover": "pgood_LED",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "pgood_LED": "output",
+    "blink_counter": "internal"
+   },
+   "support": 55297,
+   "per_trace": {
+    "testbench": 265,
+    "shadow": 8308,
+    "shadow_r2": 15341,
+    "shadow_r3": 31584
+   },
+   "delay": 4,
+   "open": 2,
+   "median": 2,
+   "antecedent": "pgood_LED",
+   "consequent": "blink_counter==2",
+   "id": "M80"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "pgood_LED",
+    "blink_counter"
+   ],
+   "rule": "pgood_LED |-> ##[1:4] (blink_counter == 3'd3)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(pgood_LED, 4) && !$past((blink_counter == 3'd3)) && !$past((blink_counter == 3'd3), 2) && !$past((blink_counter == 3'd3), 3)) |-> (blink_counter == 3'd3)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(pgood_LED, 4) && !$past((dut_blink_counter == 3'd3)) && !$past((dut_blink_counter == 3'd3), 2) && !$past((dut_blink_counter == 3'd3), 3)) |-> (dut_blink_counter == 3'd3)",
+   "cover": "pgood_LED",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "pgood_LED": "output",
+    "blink_counter": "internal"
+   },
+   "support": 55327,
+   "per_trace": {
+    "testbench": 265,
+    "shadow": 8308,
+    "shadow_r2": 15341,
+    "shadow_r3": 31584
+   },
+   "delay": 4,
+   "open": 2,
+   "median": 2,
+   "antecedent": "pgood_LED",
+   "consequent": "blink_counter==3",
+   "id": "M81"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "pgood_LED",
+    "blink"
+   ],
+   "rule": "pgood_LED |-> ##[1:5] blink",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(rst_n, 5) && $past(pgood_LED, 5) && !$past(blink) && !$past(blink, 2) && !$past(blink, 3) && !$past(blink, 4)) |-> blink",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(rst_n, 5) && $past(pgood_LED, 5) && !$past(dut_blink) && !$past(dut_blink, 2) && !$past(dut_blink, 3) && !$past(dut_blink, 4)) |-> dut_blink",
+   "cover": "pgood_LED",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "pgood_LED": "output",
+    "blink": "internal"
+   },
+   "support": 55341,
+   "per_trace": {
+    "testbench": 265,
+    "shadow": 8308,
+    "shadow_r2": 15341,
+    "shadow_r3": 31584
+   },
+   "delay": 5,
+   "open": 1,
+   "median": 1,
+   "antecedent": "pgood_LED",
+   "consequent": "blink",
+   "id": "M82"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "Red_LED1",
+    "blink_counter"
+   ],
+   "rule": "Red_LED1 |-> ##[1:4] (blink_counter == 3'd0)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(Red_LED1, 4) && !$past((blink_counter == 3'd0)) && !$past((blink_counter == 3'd0), 2) && !$past((blink_counter == 3'd0), 3)) |-> (blink_counter == 3'd0)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(Red_LED1, 4) && !$past((dut_blink_counter == 3'd0)) && !$past((dut_blink_counter == 3'd0), 2) && !$past((dut_blink_counter == 3'd0), 3)) |-> (dut_blink_counter == 3'd0)",
+   "cover": "Red_LED1",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "Red_LED1": "output",
+    "blink_counter": "internal"
+   },
+   "support": 45472,
+   "per_trace": {
+    "testbench": 143,
+    "shadow": 6130,
+    "shadow_r2": 12401,
+    "shadow_r3": 26927
+   },
+   "delay": 4,
+   "open": 2,
+   "median": 2,
+   "antecedent": "Red_LED1",
+   "consequent": "blink_counter==0",
+   "id": "M83"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "Red_LED1",
+    "blink_counter"
+   ],
+   "rule": "Red_LED1 |-> ##[1:4] (blink_counter == 3'd1)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(Red_LED1, 4) && !$past((blink_counter == 3'd1)) && !$past((blink_counter == 3'd1), 2) && !$past((blink_counter == 3'd1), 3)) |-> (blink_counter == 3'd1)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(Red_LED1, 4) && !$past((dut_blink_counter == 3'd1)) && !$past((dut_blink_counter == 3'd1), 2) && !$past((dut_blink_counter == 3'd1), 3)) |-> (dut_blink_counter == 3'd1)",
+   "cover": "Red_LED1",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "Red_LED1": "output",
+    "blink_counter": "internal"
+   },
+   "support": 45486,
+   "per_trace": {
+    "testbench": 143,
+    "shadow": 6130,
+    "shadow_r2": 12401,
+    "shadow_r3": 26927
+   },
+   "delay": 4,
+   "open": 5,
+   "median": 2,
+   "antecedent": "Red_LED1",
+   "consequent": "blink_counter==1",
+   "id": "M84"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "Red_LED1",
+    "blink_counter"
+   ],
+   "rule": "Red_LED1 |-> ##[1:4] (blink_counter == 3'd2)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(Red_LED1, 4) && !$past((blink_counter == 3'd2)) && !$past((blink_counter == 3'd2), 2) && !$past((blink_counter == 3'd2), 3)) |-> (blink_counter == 3'd2)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(Red_LED1, 4) && !$past((dut_blink_counter == 3'd2)) && !$past((dut_blink_counter == 3'd2), 2) && !$past((dut_blink_counter == 3'd2), 3)) |-> (dut_blink_counter == 3'd2)",
+   "cover": "Red_LED1",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "Red_LED1": "output",
+    "blink_counter": "internal"
+   },
+   "support": 45475,
+   "per_trace": {
+    "testbench": 143,
+    "shadow": 6130,
+    "shadow_r2": 12401,
+    "shadow_r3": 26927
+   },
+   "delay": 4,
+   "open": 4,
+   "median": 2,
+   "antecedent": "Red_LED1",
+   "consequent": "blink_counter==2",
+   "id": "M85"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "Red_LED1",
+    "blink_counter"
+   ],
+   "rule": "Red_LED1 |-> ##[1:4] (blink_counter == 3'd3)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(Red_LED1, 4) && !$past((blink_counter == 3'd3)) && !$past((blink_counter == 3'd3), 2) && !$past((blink_counter == 3'd3), 3)) |-> (blink_counter == 3'd3)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(Red_LED1, 4) && !$past((dut_blink_counter == 3'd3)) && !$past((dut_blink_counter == 3'd3), 2) && !$past((dut_blink_counter == 3'd3), 3)) |-> (dut_blink_counter == 3'd3)",
+   "cover": "Red_LED1",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "Red_LED1": "output",
+    "blink_counter": "internal"
+   },
+   "support": 45478,
+   "per_trace": {
+    "testbench": 143,
+    "shadow": 6130,
+    "shadow_r2": 12401,
+    "shadow_r3": 26927
+   },
+   "delay": 4,
+   "open": 3,
+   "median": 2,
+   "antecedent": "Red_LED1",
+   "consequent": "blink_counter==3",
+   "id": "M86"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "Red_LED1",
+    "blink"
+   ],
+   "rule": "Red_LED1 |-> ##[1:5] blink",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(rst_n, 5) && $past(Red_LED1, 5) && !$past(blink) && !$past(blink, 2) && !$past(blink, 3) && !$past(blink, 4)) |-> blink",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(rst_n, 5) && $past(Red_LED1, 5) && !$past(dut_blink) && !$past(dut_blink, 2) && !$past(dut_blink, 3) && !$past(dut_blink, 4)) |-> dut_blink",
+   "cover": "Red_LED1",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "Red_LED1": "output",
+    "blink": "internal"
+   },
+   "support": 45472,
+   "per_trace": {
+    "testbench": 143,
+    "shadow": 6130,
+    "shadow_r2": 12401,
+    "shadow_r3": 26927
+   },
+   "delay": 5,
+   "open": 3,
+   "median": 1,
+   "antecedent": "Red_LED1",
+   "consequent": "blink",
+   "id": "M87"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "Red_LED2",
+    "blink_counter"
+   ],
+   "rule": "Red_LED2 |-> ##[1:4] (blink_counter == 3'd0)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(Red_LED2, 4) && !$past((blink_counter == 3'd0)) && !$past((blink_counter == 3'd0), 2) && !$past((blink_counter == 3'd0), 3)) |-> (blink_counter == 3'd0)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(Red_LED2, 4) && !$past((dut_blink_counter == 3'd0)) && !$past((dut_blink_counter == 3'd0), 2) && !$past((dut_blink_counter == 3'd0), 3)) |-> (dut_blink_counter == 3'd0)",
+   "cover": "Red_LED2",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "Red_LED2": "output",
+    "blink_counter": "internal"
+   },
+   "support": 11905,
+   "per_trace": {
+    "testbench": 82,
+    "shadow": 2007,
+    "shadow_r2": 2991,
+    "shadow_r3": 6863
+   },
+   "delay": 4,
+   "open": 0,
+   "median": 2,
+   "antecedent": "Red_LED2",
+   "consequent": "blink_counter==0",
+   "id": "M88"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "Red_LED2",
+    "blink_counter"
+   ],
+   "rule": "Red_LED2 |-> ##[1:4] (blink_counter == 3'd1)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(Red_LED2, 4) && !$past((blink_counter == 3'd1)) && !$past((blink_counter == 3'd1), 2) && !$past((blink_counter == 3'd1), 3)) |-> (blink_counter == 3'd1)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(Red_LED2, 4) && !$past((dut_blink_counter == 3'd1)) && !$past((dut_blink_counter == 3'd1), 2) && !$past((dut_blink_counter == 3'd1), 3)) |-> (dut_blink_counter == 3'd1)",
+   "cover": "Red_LED2",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "Red_LED2": "output",
+    "blink_counter": "internal"
+   },
+   "support": 11913,
+   "per_trace": {
+    "testbench": 82,
+    "shadow": 2007,
+    "shadow_r2": 2991,
+    "shadow_r3": 6863
+   },
+   "delay": 4,
+   "open": 0,
+   "median": 3,
+   "antecedent": "Red_LED2",
+   "consequent": "blink_counter==1",
+   "id": "M89"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "Red_LED2",
+    "blink_counter"
+   ],
+   "rule": "Red_LED2 |-> ##[1:4] (blink_counter == 3'd2)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(Red_LED2, 4) && !$past((blink_counter == 3'd2)) && !$past((blink_counter == 3'd2), 2) && !$past((blink_counter == 3'd2), 3)) |-> (blink_counter == 3'd2)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(Red_LED2, 4) && !$past((dut_blink_counter == 3'd2)) && !$past((dut_blink_counter == 3'd2), 2) && !$past((dut_blink_counter == 3'd2), 3)) |-> (dut_blink_counter == 3'd2)",
+   "cover": "Red_LED2",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "Red_LED2": "output",
+    "blink_counter": "internal"
+   },
+   "support": 11895,
+   "per_trace": {
+    "testbench": 82,
+    "shadow": 2007,
+    "shadow_r2": 2991,
+    "shadow_r3": 6863
+   },
+   "delay": 4,
+   "open": 0,
+   "median": 2,
+   "antecedent": "Red_LED2",
+   "consequent": "blink_counter==2",
+   "id": "M90"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "Red_LED2",
+    "blink_counter"
+   ],
+   "rule": "Red_LED2 |-> ##[1:4] (blink_counter == 3'd3)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(Red_LED2, 4) && !$past((blink_counter == 3'd3)) && !$past((blink_counter == 3'd3), 2) && !$past((blink_counter == 3'd3), 3)) |-> (blink_counter == 3'd3)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(Red_LED2, 4) && !$past((dut_blink_counter == 3'd3)) && !$past((dut_blink_counter == 3'd3), 2) && !$past((dut_blink_counter == 3'd3), 3)) |-> (dut_blink_counter == 3'd3)",
+   "cover": "Red_LED2",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "Red_LED2": "output",
+    "blink_counter": "internal"
+   },
+   "support": 11901,
+   "per_trace": {
+    "testbench": 82,
+    "shadow": 2007,
+    "shadow_r2": 2991,
+    "shadow_r3": 6863
+   },
+   "delay": 4,
+   "open": 0,
+   "median": 2,
+   "antecedent": "Red_LED2",
+   "consequent": "blink_counter==3",
+   "id": "M91"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "Red_LED2",
+    "blink"
+   ],
+   "rule": "Red_LED2 |-> ##[1:5] blink",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(rst_n, 5) && $past(Red_LED2, 5) && !$past(blink) && !$past(blink, 2) && !$past(blink, 3) && !$past(blink, 4)) |-> blink",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(rst_n, 5) && $past(Red_LED2, 5) && !$past(dut_blink) && !$past(dut_blink, 2) && !$past(dut_blink, 3) && !$past(dut_blink, 4)) |-> dut_blink",
+   "cover": "Red_LED2",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "Red_LED2": "output",
+    "blink": "internal"
+   },
+   "support": 11913,
+   "per_trace": {
+    "testbench": 82,
+    "shadow": 2007,
+    "shadow_r2": 2991,
+    "shadow_r3": 6863
+   },
+   "delay": 5,
+   "open": 0,
+   "median": 1,
+   "antecedent": "Red_LED2",
+   "consequent": "blink",
+   "id": "M92"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "Red_LED3",
+    "blink_counter"
+   ],
+   "rule": "Red_LED3 |-> ##[1:4] (blink_counter == 3'd0)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(Red_LED3, 4) && !$past((blink_counter == 3'd0)) && !$past((blink_counter == 3'd0), 2) && !$past((blink_counter == 3'd0), 3)) |-> (blink_counter == 3'd0)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(Red_LED3, 4) && !$past((dut_blink_counter == 3'd0)) && !$past((dut_blink_counter == 3'd0), 2) && !$past((dut_blink_counter == 3'd0), 3)) |-> (dut_blink_counter == 3'd0)",
+   "cover": "Red_LED3",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "Red_LED3": "output",
+    "blink_counter": "internal"
+   },
+   "support": 11048,
+   "per_trace": {
+    "testbench": 66,
+    "shadow": 1859,
+    "shadow_r2": 2828,
+    "shadow_r3": 6329
+   },
+   "delay": 4,
+   "open": 0,
+   "median": 2,
+   "antecedent": "Red_LED3",
+   "consequent": "blink_counter==0",
+   "id": "M93"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "Red_LED3",
+    "blink_counter"
+   ],
+   "rule": "Red_LED3 |-> ##[1:4] (blink_counter == 3'd1)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(Red_LED3, 4) && !$past((blink_counter == 3'd1)) && !$past((blink_counter == 3'd1), 2) && !$past((blink_counter == 3'd1), 3)) |-> (blink_counter == 3'd1)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(Red_LED3, 4) && !$past((dut_blink_counter == 3'd1)) && !$past((dut_blink_counter == 3'd1), 2) && !$past((dut_blink_counter == 3'd1), 3)) |-> (dut_blink_counter == 3'd1)",
+   "cover": "Red_LED3",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "Red_LED3": "output",
+    "blink_counter": "internal"
+   },
+   "support": 11040,
+   "per_trace": {
+    "testbench": 66,
+    "shadow": 1859,
+    "shadow_r2": 2828,
+    "shadow_r3": 6329
+   },
+   "delay": 4,
+   "open": 0,
+   "median": 3,
+   "antecedent": "Red_LED3",
+   "consequent": "blink_counter==1",
+   "id": "M94"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "Red_LED3",
+    "blink_counter"
+   ],
+   "rule": "Red_LED3 |-> ##[1:4] (blink_counter == 3'd2)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(Red_LED3, 4) && !$past((blink_counter == 3'd2)) && !$past((blink_counter == 3'd2), 2) && !$past((blink_counter == 3'd2), 3)) |-> (blink_counter == 3'd2)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(Red_LED3, 4) && !$past((dut_blink_counter == 3'd2)) && !$past((dut_blink_counter == 3'd2), 2) && !$past((dut_blink_counter == 3'd2), 3)) |-> (dut_blink_counter == 3'd2)",
+   "cover": "Red_LED3",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "Red_LED3": "output",
+    "blink_counter": "internal"
+   },
+   "support": 11042,
+   "per_trace": {
+    "testbench": 66,
+    "shadow": 1859,
+    "shadow_r2": 2828,
+    "shadow_r3": 6329
+   },
+   "delay": 4,
+   "open": 0,
+   "median": 3,
+   "antecedent": "Red_LED3",
+   "consequent": "blink_counter==2",
+   "id": "M95"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "Red_LED3",
+    "blink_counter"
+   ],
+   "rule": "Red_LED3 |-> ##[1:4] (blink_counter == 3'd3)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(Red_LED3, 4) && !$past((blink_counter == 3'd3)) && !$past((blink_counter == 3'd3), 2) && !$past((blink_counter == 3'd3), 3)) |-> (blink_counter == 3'd3)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(Red_LED3, 4) && !$past((dut_blink_counter == 3'd3)) && !$past((dut_blink_counter == 3'd3), 2) && !$past((dut_blink_counter == 3'd3), 3)) |-> (dut_blink_counter == 3'd3)",
+   "cover": "Red_LED3",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "Red_LED3": "output",
+    "blink_counter": "internal"
+   },
+   "support": 11036,
+   "per_trace": {
+    "testbench": 66,
+    "shadow": 1859,
+    "shadow_r2": 2828,
+    "shadow_r3": 6329
+   },
+   "delay": 4,
+   "open": 0,
+   "median": 2,
+   "antecedent": "Red_LED3",
+   "consequent": "blink_counter==3",
+   "id": "M96"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "Red_LED3",
+    "blink"
+   ],
+   "rule": "Red_LED3 |-> ##[1:5] blink",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(rst_n, 5) && $past(Red_LED3, 5) && !$past(blink) && !$past(blink, 2) && !$past(blink, 3) && !$past(blink, 4)) |-> blink",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(rst_n, 5) && $past(Red_LED3, 5) && !$past(dut_blink) && !$past(dut_blink, 2) && !$past(dut_blink, 3) && !$past(dut_blink, 4)) |-> dut_blink",
+   "cover": "Red_LED3",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "Red_LED3": "output",
+    "blink": "internal"
+   },
+   "support": 11060,
+   "per_trace": {
+    "testbench": 66,
+    "shadow": 1859,
+    "shadow_r2": 2828,
+    "shadow_r3": 6329
+   },
+   "delay": 5,
+   "open": 0,
+   "median": 2,
+   "antecedent": "Red_LED3",
+   "consequent": "blink",
+   "id": "M97"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "blink_counter",
+    "blink"
+   ],
+   "rule": "(blink_counter == 3'd0) |-> ##[1:4] blink",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past((blink_counter == 3'd0), 4) && !$past(blink) && !$past(blink, 2) && !$past(blink, 3)) |-> blink",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past((dut_blink_counter == 3'd0), 4) && !$past(dut_blink) && !$past(dut_blink, 2) && !$past(dut_blink, 3)) |-> dut_blink",
+   "cover": "(dut_blink_counter == 3'd0)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "blink_counter": "internal",
+    "blink": "internal"
+   },
+   "support": 28008,
+   "per_trace": {
+    "testbench": 110,
+    "shadow": 3996,
+    "shadow_r2": 7994,
+    "shadow_r3": 15985
+   },
+   "delay": 4,
+   "open": 2,
+   "median": 4,
+   "antecedent": "blink_counter==0",
+   "consequent": "blink",
+   "id": "M98"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "blink_counter",
+    "blink"
+   ],
+   "rule": "(blink_counter == 3'd1) |-> ##[1:3] blink",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past((blink_counter == 3'd1), 3) && !$past(blink) && !$past(blink, 2)) |-> blink",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past((dut_blink_counter == 3'd1), 3) && !$past(dut_blink) && !$past(dut_blink, 2)) |-> dut_blink",
+   "cover": "(dut_blink_counter == 3'd1)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "blink_counter": "internal",
+    "blink": "internal"
+   },
+   "support": 27984,
+   "per_trace": {
+    "testbench": 109,
+    "shadow": 3992,
+    "shadow_r2": 7981,
+    "shadow_r3": 15968
+   },
+   "delay": 3,
+   "open": 1,
+   "median": 3,
+   "antecedent": "blink_counter==1",
+   "consequent": "blink",
+   "id": "M99"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "blink_counter",
+    "blink"
+   ],
+   "rule": "(blink_counter == 3'd2) |-> ##[1:2] blink",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past((blink_counter == 3'd2), 2) && !$past(blink)) |-> blink",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past((dut_blink_counter == 3'd2), 2) && !$past(dut_blink)) |-> dut_blink",
+   "cover": "(dut_blink_counter == 3'd2)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "blink_counter": "internal",
+    "blink": "internal"
+   },
+   "support": 27965,
+   "per_trace": {
+    "testbench": 108,
+    "shadow": 3981,
+    "shadow_r2": 7971,
+    "shadow_r3": 15952
+   },
+   "delay": 2,
+   "open": 0,
+   "median": 2,
+   "antecedent": "blink_counter==2",
+   "consequent": "blink",
+   "id": "M100"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "blink_counter",
+    "blink"
+   ],
+   "rule": "(blink_counter == 3'd3) |-> ##[1:5] blink",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(rst_n, 5) && $past((blink_counter == 3'd3), 5) && !$past(blink) && !$past(blink, 2) && !$past(blink, 3) && !$past(blink, 4)) |-> blink",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(rst_n, 5) && $past((dut_blink_counter == 3'd3), 5) && !$past(dut_blink) && !$past(dut_blink, 2) && !$past(dut_blink, 3) && !$past(dut_blink, 4)) |-> dut_blink",
+   "cover": "(dut_blink_counter == 3'd3)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "blink_counter": "internal",
+    "blink": "internal"
+   },
+   "support": 27893,
+   "per_trace": {
+    "testbench": 107,
+    "shadow": 3978,
+    "shadow_r2": 7963,
+    "shadow_r3": 15935
+   },
+   "delay": 5,
+   "open": 2,
+   "median": 1,
+   "antecedent": "blink_counter==3",
+   "consequent": "blink",
+   "id": "M101"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "blink",
+    "blink_counter"
+   ],
+   "rule": "blink |-> ##[1:4] (blink_counter == 3'd0)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(blink, 4) && !$past((blink_counter == 3'd0)) && !$past((blink_counter == 3'd0), 2) && !$past((blink_counter == 3'd0), 3)) |-> (blink_counter == 3'd0)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(dut_blink, 4) && !$past((dut_blink_counter == 3'd0)) && !$past((dut_blink_counter == 3'd0), 2) && !$past((dut_blink_counter == 3'd0), 3)) |-> (dut_blink_counter == 3'd0)",
+   "cover": "dut_blink",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "blink": "internal",
+    "blink_counter": "internal"
+   },
+   "support": 55744,
+   "per_trace": {
+    "testbench": 214,
+    "shadow": 7951,
+    "shadow_r2": 15915,
+    "shadow_r3": 31849
+   },
+   "delay": 4,
+   "open": 7,
+   "median": 3,
+   "antecedent": "blink",
+   "consequent": "blink_counter==0",
+   "id": "M102"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "blink",
+    "blink_counter"
+   ],
+   "rule": "blink |-> ##[1:4] (blink_counter == 3'd1)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(blink, 4) && !$past((blink_counter == 3'd1)) && !$past((blink_counter == 3'd1), 2) && !$past((blink_counter == 3'd1), 3)) |-> (blink_counter == 3'd1)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(dut_blink, 4) && !$past((dut_blink_counter == 3'd1)) && !$past((dut_blink_counter == 3'd1), 2) && !$past((dut_blink_counter == 3'd1), 3)) |-> (dut_blink_counter == 3'd1)",
+   "cover": "dut_blink",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "blink": "internal",
+    "blink_counter": "internal"
+   },
+   "support": 55757,
+   "per_trace": {
+    "testbench": 214,
+    "shadow": 7951,
+    "shadow_r2": 15915,
+    "shadow_r3": 31849
+   },
+   "delay": 4,
+   "open": 8,
+   "median": 2,
+   "antecedent": "blink",
+   "consequent": "blink_counter==1",
+   "id": "M103"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "blink",
+    "blink_counter"
+   ],
+   "rule": "blink |-> ##[1:4] (blink_counter == 3'd2)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(blink, 4) && !$past((blink_counter == 3'd2)) && !$past((blink_counter == 3'd2), 2) && !$past((blink_counter == 3'd2), 3)) |-> (blink_counter == 3'd2)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(dut_blink, 4) && !$past((dut_blink_counter == 3'd2)) && !$past((dut_blink_counter == 3'd2), 2) && !$past((dut_blink_counter == 3'd2), 3)) |-> (dut_blink_counter == 3'd2)",
+   "cover": "dut_blink",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "blink": "internal",
+    "blink_counter": "internal"
+   },
+   "support": 55754,
+   "per_trace": {
+    "testbench": 214,
+    "shadow": 7951,
+    "shadow_r2": 15915,
+    "shadow_r3": 31849
+   },
+   "delay": 4,
+   "open": 7,
+   "median": 2,
+   "antecedent": "blink",
+   "consequent": "blink_counter==2",
+   "id": "M104"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "blink",
+    "blink_counter"
+   ],
+   "rule": "blink |-> ##[1:4] (blink_counter == 3'd3)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(blink, 4) && !$past((blink_counter == 3'd3)) && !$past((blink_counter == 3'd3), 2) && !$past((blink_counter == 3'd3), 3)) |-> (blink_counter == 3'd3)",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(dut_blink, 4) && !$past((dut_blink_counter == 3'd3)) && !$past((dut_blink_counter == 3'd3), 2) && !$past((dut_blink_counter == 3'd3), 3)) |-> (dut_blink_counter == 3'd3)",
+   "cover": "dut_blink",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "blink": "internal",
+    "blink_counter": "internal"
+   },
+   "support": 55750,
+   "per_trace": {
+    "testbench": 214,
+    "shadow": 7951,
+    "shadow_r2": 15915,
+    "shadow_r3": 31849
+   },
+   "delay": 4,
+   "open": 5,
+   "median": 2,
+   "antecedent": "blink",
+   "consequent": "blink_counter==3",
+   "id": "M105"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "currently_faulted",
+    "blink_counter"
+   ],
+   "rule": "currently_faulted |-> ##[1:4] (blink_counter == 3'd0)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(currently_faulted, 4) && !$past((blink_counter == 3'd0)) && !$past((blink_counter == 3'd0), 2) && !$past((blink_counter == 3'd0), 3)) |-> (blink_counter == 3'd0)",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "currently_faulted"
+   ],
+   "roles": {
+    "currently_faulted": "internal",
+    "blink_counter": "internal"
+   },
+   "support": 40035,
+   "per_trace": {
+    "testbench": 173,
+    "shadow": 6000,
+    "shadow_r2": 11143,
+    "shadow_r3": 22837
+   },
+   "delay": 4,
+   "open": 0,
+   "median": 3,
+   "antecedent": "currently_faulted",
+   "consequent": "blink_counter==0",
+   "id": "M106"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "currently_faulted",
+    "blink_counter"
+   ],
+   "rule": "currently_faulted |-> ##[1:4] (blink_counter == 3'd1)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(currently_faulted, 4) && !$past((blink_counter == 3'd1)) && !$past((blink_counter == 3'd1), 2) && !$past((blink_counter == 3'd1), 3)) |-> (blink_counter == 3'd1)",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "currently_faulted"
+   ],
+   "roles": {
+    "currently_faulted": "internal",
+    "blink_counter": "internal"
+   },
+   "support": 40040,
+   "per_trace": {
+    "testbench": 173,
+    "shadow": 6000,
+    "shadow_r2": 11143,
+    "shadow_r3": 22837
+   },
+   "delay": 4,
+   "open": 0,
+   "median": 2,
+   "antecedent": "currently_faulted",
+   "consequent": "blink_counter==1",
+   "id": "M107"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "currently_faulted",
+    "blink_counter"
+   ],
+   "rule": "currently_faulted |-> ##[1:4] (blink_counter == 3'd2)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(currently_faulted, 4) && !$past((blink_counter == 3'd2)) && !$past((blink_counter == 3'd2), 2) && !$past((blink_counter == 3'd2), 3)) |-> (blink_counter == 3'd2)",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "currently_faulted"
+   ],
+   "roles": {
+    "currently_faulted": "internal",
+    "blink_counter": "internal"
+   },
+   "support": 40022,
+   "per_trace": {
+    "testbench": 173,
+    "shadow": 6000,
+    "shadow_r2": 11143,
+    "shadow_r3": 22837
+   },
+   "delay": 4,
+   "open": 0,
+   "median": 2,
+   "antecedent": "currently_faulted",
+   "consequent": "blink_counter==2",
+   "id": "M108"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "currently_faulted",
+    "blink_counter"
+   ],
+   "rule": "currently_faulted |-> ##[1:4] (blink_counter == 3'd3)",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(currently_faulted, 4) && !$past((blink_counter == 3'd3)) && !$past((blink_counter == 3'd3), 2) && !$past((blink_counter == 3'd3), 3)) |-> (blink_counter == 3'd3)",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "currently_faulted"
+   ],
+   "roles": {
+    "currently_faulted": "internal",
+    "blink_counter": "internal"
+   },
+   "support": 40029,
+   "per_trace": {
+    "testbench": 173,
+    "shadow": 6000,
+    "shadow_r2": 11143,
+    "shadow_r3": 22837
+   },
+   "delay": 4,
+   "open": 0,
+   "median": 2,
+   "antecedent": "currently_faulted",
+   "consequent": "blink_counter==3",
+   "id": "M109"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "currently_faulted",
+    "blink"
+   ],
+   "rule": "currently_faulted |-> ##[1:5] blink",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(rst_n, 5) && $past(currently_faulted, 5) && !$past(blink) && !$past(blink, 2) && !$past(blink, 3) && !$past(blink, 4)) |-> blink",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "currently_faulted"
+   ],
+   "roles": {
+    "currently_faulted": "internal",
+    "blink": "internal"
+   },
+   "support": 40054,
+   "per_trace": {
+    "testbench": 173,
+    "shadow": 6000,
+    "shadow_r2": 11143,
+    "shadow_r3": 22837
+   },
+   "delay": 5,
+   "open": 0,
+   "median": 2,
+   "antecedent": "currently_faulted",
+   "consequent": "blink",
+   "id": "M110"
+  },
+  {
+   "template": "holds_until",
+   "signals": [
+    "Green_LED",
+    "currently_faulted"
+   ],
+   "rule": "!Green_LED, once true, ends only on the clock after !currently_faulted",
+   "sva_dut": "$past(rst_n) && !Green_LED && currently_faulted |=> !Green_LED",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "currently_faulted"
+   ],
+   "roles": {
+    "Green_LED": "output",
+    "currently_faulted": "internal"
+   },
+   "support": 66616,
+   "per_trace": {
+    "testbench": 236,
+    "shadow": 9529,
+    "shadow_r2": 18871,
+    "shadow_r3": 37980
+   },
+   "ends": 858,
+   "antecedent": "!Green_LED",
+   "consequent": "!currently_faulted",
+   "id": "M111"
+  },
+  {
+   "template": "holds_until",
+   "signals": [
+    "Red_LED1",
+    "latch_state"
+   ],
+   "rule": "Red_LED1, once true, ends only on the clock after !latch_state",
+   "sva_dut": "$past(rst_n) && Red_LED1 && latch_state |=> Red_LED1",
+   "sva": "$past(rst_n) && Red_LED1 && latch_state |=> Red_LED1",
+   "cover": "$past(rst_n) && Red_LED1 && !latch_state",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "Red_LED1": "output",
+    "latch_state": "input"
+   },
+   "support": 45601,
+   "per_trace": {
+    "testbench": 143,
+    "shadow": 6130,
+    "shadow_r2": 12401,
+    "shadow_r3": 26927
+   },
+   "ends": 6103,
+   "antecedent": "Red_LED1",
+   "consequent": "!latch_state",
+   "id": "M112"
+  },
+  {
+   "template": "holds_until",
+   "signals": [
+    "Red_LED1",
+    "latch_assert"
+   ],
+   "rule": "Red_LED1, once true, ends only on the clock after !latch_assert",
+   "sva_dut": "$past(rst_n) && Red_LED1 && latch_assert |=> Red_LED1",
+   "sva": "$past(rst_n) && Red_LED1 && latch_assert |=> Red_LED1",
+   "cover": "$past(rst_n) && Red_LED1 && !latch_assert",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "Red_LED1": "output",
+    "latch_assert": "input"
+   },
+   "support": 45601,
+   "per_trace": {
+    "testbench": 143,
+    "shadow": 6130,
+    "shadow_r2": 12401,
+    "shadow_r3": 26927
+   },
+   "ends": 6103,
+   "antecedent": "Red_LED1",
+   "consequent": "!latch_assert",
+   "id": "M113"
+  },
+  {
+   "template": "holds_until",
+   "signals": [
+    "currently_faulted",
+    "Red_LED2"
+   ],
+   "rule": "!currently_faulted, once true, ends only on the clock after !Red_LED2",
+   "sva_dut": "$past(rst_n) && !currently_faulted && Red_LED2 |=> !currently_faulted",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "currently_faulted"
+   ],
+   "roles": {
+    "currently_faulted": "internal",
+    "Red_LED2": "output"
+   },
+   "support": 71977,
+   "per_trace": {
+    "testbench": 261,
+    "shadow": 9947,
+    "shadow_r2": 20766,
+    "shadow_r3": 41003
+   },
+   "ends": 616,
+   "antecedent": "!currently_faulted",
+   "consequent": "!Red_LED2",
+   "id": "M114"
+  },
+  {
+   "template": "changes_only_when",
+   "signals": [
+    "blink",
+    "blink_counter"
+   ],
+   "rule": "blink changes only on the clock after (blink_counter == 3'd3)",
+   "sva_dut": "$past(rst_n) && !(blink_counter == 3'd3) |=> $stable(blink)",
+   "sva": "$past(rst_n) && !(dut_blink_counter == 3'd3) |=> $stable(dut_blink)",
+   "cover": "$past(rst_n) && $changed(dut_blink)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "blink": "internal",
+    "blink_counter": "internal"
+   },
+   "support": 27950,
+   "per_trace": {
+    "testbench": 434,
+    "shadow": 15947,
+    "shadow_r2": 31909,
+    "shadow_r3": 63840
+   },
+   "id": "M115"
+  },
+  {
+   "template": "changes_with",
+   "signals": [
+    "blink",
+    "blink_counter"
+   ],
+   "rule": "blink changes only on a clock where (blink_counter == 3'd0)",
+   "sva_dut": "($past(rst_n) && $changed(blink)) |-> (blink_counter == 3'd0)",
+   "sva": "($past(rst_n) && $changed(dut_blink)) |-> (dut_blink_counter == 3'd0)",
+   "cover": "$past(rst_n) && $changed(dut_blink)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "blink": "internal",
+    "blink_counter": "internal"
+   },
+   "support": 27950,
+   "per_trace": {
+    "testbench": 434,
+    "shadow": 15947,
+    "shadow_r2": 31909,
+    "shadow_r3": 63840
+   },
+   "id": "M116"
+  },
+  {
+   "template": "changes_need_input",
+   "signals": [
+    "Green_LED",
+    "otp_state",
+    "uvlo_state",
+    "latch_state",
+    "latch_assert",
+    "strike_level",
+    "ss_active",
+    "run_active",
+    "pgood"
+   ],
+   "rule": "Green_LED changes only within 1 clock of a change of an input",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $changed(Green_LED)) |-> ($changed(otp_state) || $changed(uvlo_state) || $changed(latch_state) || $changed(latch_assert) || $changed(strike_level) || $changed(ss_active) || $changed(run_active) || $changed(pgood) || ($past(otp_state, 1) != $past(otp_state, 2)) || ($past(uvlo_state, 1) != $past(uvlo_state, 2)) || ($past(latch_state, 1) != $past(latch_state, 2)) || ($past(latch_assert, 1) != $past(latch_assert, 2)) || ($past(strike_level, 1) != $past(strike_level, 2)) || ($past(ss_active, 1) != $past(ss_active, 2)) || ($past(run_active, 1) != $past(run_active, 2)) || ($past(pgood, 1) != $past(pgood, 2)))",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $changed(Green_LED)) |-> ($changed(otp_state) || $changed(uvlo_state) || $changed(latch_state) || $changed(latch_assert) || $changed(strike_level) || $changed(ss_active) || $changed(run_active) || $changed(pgood) || ($past(otp_state, 1) != $past(otp_state, 2)) || ($past(uvlo_state, 1) != $past(uvlo_state, 2)) || ($past(latch_state, 1) != $past(latch_state, 2)) || ($past(latch_assert, 1) != $past(latch_assert, 2)) || ($past(strike_level, 1) != $past(strike_level, 2)) || ($past(ss_active, 1) != $past(ss_active, 2)) || ($past(run_active, 1) != $past(run_active, 2)) || ($past(pgood, 1) != $past(pgood, 2)))",
+   "cover": "$past(rst_n) && $changed(Green_LED)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "Green_LED": "output",
+    "otp_state": "input",
+    "uvlo_state": "input",
+    "latch_state": "input",
+    "latch_assert": "input",
+    "strike_level": "input",
+    "ss_active": "input",
+    "run_active": "input",
+    "pgood": "input"
+   },
+   "support": 1613,
+   "per_trace": {
+    "testbench": 434,
+    "shadow": 15947,
+    "shadow_r2": 31909,
+    "shadow_r3": 63840
+   },
+   "delay": 1,
+   "id": "M117"
+  },
+  {
+   "template": "changes_need_input",
+   "signals": [
+    "currently_faulted",
+    "otp_state",
+    "uvlo_state",
+    "latch_state",
+    "latch_assert",
+    "strike_level",
+    "ss_active",
+    "run_active",
+    "pgood"
+   ],
+   "rule": "currently_faulted changes only within 0 clocks of a change of an input",
+   "sva_dut": "($past(rst_n) && $changed(currently_faulted)) |-> ($changed(otp_state) || $changed(uvlo_state) || $changed(latch_state) || $changed(latch_assert) || $changed(strike_level) || $changed(ss_active) || $changed(run_active) || $changed(pgood))",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "currently_faulted"
+   ],
+   "roles": {
+    "currently_faulted": "internal",
+    "otp_state": "input",
+    "uvlo_state": "input",
+    "latch_state": "input",
+    "latch_assert": "input",
+    "strike_level": "input",
+    "ss_active": "input",
+    "run_active": "input",
+    "pgood": "input"
+   },
+   "support": 1235,
+   "per_trace": {
+    "testbench": 434,
+    "shadow": 15947,
+    "shadow_r2": 31909,
+    "shadow_r3": 63840
+   },
+   "delay": 0,
+   "id": "M118"
+  },
+  {
+   "template": "pulse_width",
+   "signals": [
+    "blink"
+   ],
+   "rule": "blink is high at most 4 clocks at a time",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(blink) && $past(blink, 2) && $past(blink, 3) && $past(blink, 4)) |-> !blink",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(dut_blink) && $past(dut_blink, 2) && $past(dut_blink, 3) && $past(dut_blink, 4)) |-> !dut_blink",
+   "cover": "$fell(dut_blink)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "blink": "internal"
+   },
+   "support": 14014,
+   "per_trace": {
+    "testbench": 434,
+    "shadow": 15947,
+    "shadow_r2": 31909,
+    "shadow_r3": 63840
+   },
+   "most": 4,
+   "pulses": 14014,
+   "id": "M119"
+  },
+  {
+   "template": "pulse_width",
+   "signals": [
+    "blink"
+   ],
+   "rule": "blink is high at least 4 clocks at a time",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $fell(blink)) |-> ($past(blink, 2) && $past(blink, 3) && $past(blink, 4))",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $fell(dut_blink)) |-> ($past(dut_blink, 2) && $past(dut_blink, 3) && $past(dut_blink, 4))",
+   "cover": "$fell(dut_blink)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "blink": "internal"
+   },
+   "support": 14014,
+   "per_trace": {
+    "testbench": 434,
+    "shadow": 15947,
+    "shadow_r2": 31909,
+    "shadow_r3": 63840
+   },
+   "least": 4,
+   "pulses": 14014,
+   "id": "M120"
+  },
+  {
+   "template": "min_gap",
+   "signals": [
+    "blink"
+   ],
+   "rule": "blink stays low at least 4 clocks between pulses",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $rose(blink)) |-> (!$past(blink, 2) && !$past(blink, 3) && !$past(blink, 4))",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $rose(dut_blink)) |-> (!$past(dut_blink, 2) && !$past(dut_blink, 3) && !$past(dut_blink, 4))",
+   "cover": "$rose(dut_blink)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "blink": "internal"
+   },
+   "support": 13879,
+   "per_trace": {
+    "testbench": 434,
+    "shadow": 15947,
+    "shadow_r2": 31909,
+    "shadow_r3": 63840
+   },
+   "least": 4,
+   "gaps": 13879,
+   "id": "M121"
+  },
+  {
+   "template": "counter_step",
+   "signals": [
+    "blink_counter"
+   ],
+   "rule": "blink_counter steps only by +1, clear to 0",
+   "sva_dut": "$past(rst_n) |-> ((blink_counter == $past(blink_counter) + 1'b1) || (blink_counter == '0))",
+   "sva": "$past(rst_n) |-> ((dut_blink_counter == $past(dut_blink_counter) + 1'b1) || (dut_blink_counter == '0))",
+   "cover": "(dut_blink_counter == $past(dut_blink_counter) + 1'b1)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "blink_counter": "internal"
+   },
+   "support": 84045,
+   "per_trace": {
+    "testbench": 434,
+    "shadow": 15947,
+    "shadow_r2": 31909,
+    "shadow_r3": 63840
+   },
+   "steps": {
+    "hold": 0,
+    "inc": 84045,
+    "dec": 0,
+    "clear": 27950
+   },
+   "id": "M122"
+  }
+ ],
+ "anomalies": [],
+ "events": []
+}

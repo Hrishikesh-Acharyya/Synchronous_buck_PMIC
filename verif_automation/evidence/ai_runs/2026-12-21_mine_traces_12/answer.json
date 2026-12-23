@@ -1,0 +1,111 @@
+{
+ "candidates": [
+  {
+   "id": "M1",
+   "verdict": "coincidence",
+   "reason": "96 is the largest max_on_counts the testbench drives; the shadow's ceilings stop at 30. run_counter saturates at max_on_counts, which ON_TIME_W 7 lets reach 127 (soft_start ramps it from MIN_ON_COUNTS to MAX_ON_COUNTS), so a larger legal ceiling breaks the bound. The real bound, the hold at the ceiling, is the trace-mined group 8.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M2",
+   "verdict": "already_checked",
+   "reason": "pulse_allowed has no port, but it is a register of ports the checker sees: pulse_allowed == $past(!pwm_sync || (dut_run_counter < max_on_counts)) out of reset (RTL: armed on the low phase, kept while the count is below the ceiling, cleared once it is not). So the rule is that the low phase re-arms the envelope. A DUT that left it closed after the low phase would cut the first clock of the next pulse, where the count is 0 and below the ceiling: group 5 (a high pwm_sync with the count below the ceiling reaches pwm_out on the next edge) fails, and so does the gap group 2 pass claim.",
+   "existing": [
+    "a_short_pulses_pass",
+    "a_gc2_pulse_passes_to_ceiling"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M3",
+   "verdict": "already_checked",
+   "reason": "pulse_allowed has no port, but it is a register of ports the checker sees: pulse_allowed == $past(!pwm_sync || (dut_run_counter < max_on_counts)) out of reset (RTL: armed on the low phase, kept while the count is below the ceiling, cleared once it is not). So !pulse_allowed means the clock before had pwm_sync high with the count at or past the ceiling, and the rule says pwm_out is low on the next edge - two edges after that clock: exactly group 6.",
+   "existing": [
+    "a_long_pulses_truncated"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M4",
+   "verdict": "already_checked",
+   "reason": "Once pwm_out is low it rises again only on the edge after the envelope is open; with pulse_allowed restated as in M3, a rise with the envelope closed is a pulse past the ceiling on the edge group 6 forbids, and a rise without pwm_sync is group 1.",
+   "existing": [
+    "a_long_pulses_truncated",
+    "a_mask_doesnt_produce_pwm"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M5",
+   "verdict": "already_checked",
+   "reason": "pulse_allowed has no port, but it is a register of ports the checker sees: pulse_allowed == $past(!pwm_sync || (dut_run_counter < max_on_counts)) out of reset (RTL: armed on the low phase, kept while the count is below the ceiling, cleared once it is not). pulse_allowed falls only on the clock after one with pwm_sync high at the ceiling. A DUT that closed the envelope in the low phase would cut the first clock of the next pulse, which group 5 forbids.",
+   "existing": [
+    "a_short_pulses_pass"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M6",
+   "verdict": "already_checked",
+   "reason": "With pulse_allowed restated as in M2, the rule says the count moves only on the clock after it was below the ceiling (a +1) or after a low phase (the clear). The checker allows only hold, +1 or clear (trace-mined group 7), a count at or past the ceiling only holds or clears (group 8), and a clear in mid-pulse at the ceiling would reopen the envelope with pwm_sync still high, which group 2 and gap group 4 forbid.",
+   "existing": [
+    "a_run_counter_steps",
+    "a_run_counter_holds_at_ceiling",
+    "a_pwm_out_cannot_go_back_up_once_truncated",
+    "a_counter_0_in_low_phase"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M7",
+   "verdict": "already_checked",
+   "reason": "The trace-mined group 8 already states the saturation, restated from 96 to the ceiling itself (the count at or past max_on_counts only holds or clears).",
+   "existing": [
+    "a_run_counter_holds_at_ceiling"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M8",
+   "verdict": "intended",
+   "reason": "pulse_allowed has no port, but it is a register of ports the checker sees: pulse_allowed == $past(!pwm_sync || (dut_run_counter < max_on_counts)) out of reset (RTL: armed on the low phase, kept while the count is below the ceiling, cleared once it is not). Restated over the ports, the rule is the output register's definition: a high pwm_sync with the envelope open reaches pwm_out on the next edge (RTL: pwm_out <= pwm_sync & pulse_allowed, flopped so the gate driver sees no glitch). Group 5 says it only where the count is still below the ceiling on this clock, and gap group 2 only where max_on_counts was steady for the whole pulse. Neither covers the clock on which the count has just reached the ceiling while the ceiling was moved in mid-pulse (a MAX_ON write during soft start), nor a ceiling of 0, where the envelope is still open and the RTL passes the pulse for that clock - the documented max_on_counts + 1 on-time. A DUT that cut there one clock early, or decided the envelope from the post-edge count, passes every existing group; this one fails it. The lower bound of the envelope, beside group 6's upper bound.",
+   "existing": [],
+   "name": "pwm_out_follows_envelope",
+   "property": "$past(rst_n) && pwm_sync && $past(!pwm_sync || (dut_run_counter < max_on_counts)) |=> pwm_out",
+   "cover": "$past(rst_n) && pwm_sync && $past(pwm_sync) && $past(dut_run_counter < max_on_counts) && (dut_run_counter >= max_on_counts)",
+   "message": "pwm_sync was high with the envelope open but pwm_out stayed low on the next edge",
+   "purpose": "The envelope's lower bound, over the ports: pulse_allowed is the register of (pwm_sync low, or the on-time count below the ceiling) from the clock before, and pwm_out is the register of pwm_sync and pulse_allowed. So a high pwm_sync with that condition true on the clock before reaches pwm_out on the next edge. This covers the clock the count reaches the ceiling - the +1 of the documented max_on_counts + 1 on-time - also when the ceiling was moved in mid-pulse or is 0, which group 5 and gap group 2 leave out. The cover is that last passed clock."
+  }
+ ],
+ "anomalies": [],
+ "note": "Eight candidates, no anomaly. Seven of them are over pulse_allowed, which has no port; it is a register of ports the checker sees, pulse_allowed == $past(!pwm_sync || (dut_run_counter < max_on_counts)), and restated so the rules are either the definitions of the registers or already said by groups 1, 2, 5, 6 and the trace-mined 7 and 8. One property is added (M8, restated): pwm_out follows the envelope, the lower bound of the on-time stated for every clock, including the last passed clock after a mid-pulse ceiling change and a ceiling of 0, which the existing pass claims exclude. Tool note: the port wishlist says no definition over the checker's ports was found for pulse_allowed; it is a one-clock-later function (a registered condition, not a copy of one signal), which the miner's restatement does not try. Test weaknesses: the shadow's ceilings stop at 30 and the testbench's reach 96, so no trace has a ceiling above 96 or the 7-bit maximum 127 (M1); the testbench never builds a pulse shorter than 3 clocks or a gap shorter than 4 (the differential: pwm_out is high at least 3 and low at least 4 clocks only there), so single-clock pulses and back-to-back pulses come from the shadow alone; and pulse_allowed holding for the first two clocks after every reset release is only the stimulus's pace (no input moved then)."
+}

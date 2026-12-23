@@ -1,0 +1,2106 @@
+{
+ "module": "pgood_gen",
+ "commit": "04fc5d0",
+ "clock": "clk",
+ "reset": {
+  "port": "rst_n",
+  "active": 0
+ },
+ "checker": "sva/status/pgood_gen_sva.sv",
+ "thresholds": {
+  "min_support": 10,
+  "min_changes": 5,
+  "min_distinct": 3,
+  "max_state_values": 8,
+  "max_delay": 8,
+  "max_causes": 2,
+  "max_density": 0.5,
+  "near_max_breaks": 3,
+  "near_max_rate": 0.01,
+  "near_min_support": 50,
+  "window": 8,
+  "reset_window": 2,
+  "max_anomalies": 60,
+  "near_per_event": 8,
+  "max_triples": 40
+ },
+ "signals": [
+  {
+   "name": "pwm_sync",
+   "role": "input",
+   "width": 1
+  },
+  {
+   "name": "pgood_comp",
+   "role": "input",
+   "width": 1
+  },
+  {
+   "name": "run_active",
+   "role": "input",
+   "width": 1
+  },
+  {
+   "name": "PGOOD",
+   "role": "output",
+   "width": 1
+  },
+  {
+   "name": "pwm_sync_d",
+   "role": "internal",
+   "width": 1
+  },
+  {
+   "name": "pwm_fall",
+   "role": "internal",
+   "width": 1
+  },
+  {
+   "name": "qualify_counter",
+   "role": "internal",
+   "width": 3
+  }
+ ],
+ "state_registers": [],
+ "aliases": {},
+ "traces": [
+  {
+   "name": "testbench",
+   "kind": "testbench",
+   "vcd": "verif_automation/build/trace_mining/pgood_gen/tb/testbench.vcd",
+   "scope": "pgood_gen_tb.dut",
+   "verdict": "PASS",
+   "seeds": [
+    1
+   ],
+   "clocks": 359,
+   "counted": 353,
+   "in_reset": 6,
+   "x_clocks": 0,
+   "parameters": {
+    "PGOOD_DELAY_CYCLES": 5,
+    "PGOOD_DELAY_W": 3,
+    "TARGET": 5
+   },
+   "command": "make -C sim tb_pgood_gen WAVES=1 (RANDOM_SEED=1)",
+   "unsampled_pulses": 0,
+   "pulses": []
+  },
+  {
+   "name": "shadow",
+   "kind": "shadow",
+   "vcd": "verif_automation/build/trace_mining/pgood_gen/shadow/shadow.vcd",
+   "scope": "pgood_gen",
+   "verdict": "ran",
+   "seeds": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "clocks": 8012,
+   "counted": 7991,
+   "in_reset": 21,
+   "x_clocks": 0,
+   "parameters": {
+    "PGOOD_DELAY_CYCLES": 4,
+    "PGOOD_DELAY_W": 3,
+    "TARGET": 4
+   },
+   "command": "tools/shadow harness, null model, SUITE_VARS=\"SHADOW_UNIT=pgood_gen VERILATOR_TRACE=1\"",
+   "unsampled_pulses": 0,
+   "pulses": []
+  },
+  {
+   "name": "shadow_r2",
+   "kind": "shadow",
+   "vcd": "verif_automation/build/trace_mining/pgood_gen/shadow/shadow_r2.vcd",
+   "scope": "pgood_gen",
+   "verdict": "ran",
+   "seeds": [
+    5,
+    6,
+    7,
+    8
+   ],
+   "clocks": 16010,
+   "counted": 15957,
+   "in_reset": 53,
+   "x_clocks": 0,
+   "parameters": {
+    "PGOOD_DELAY_CYCLES": 4,
+    "PGOOD_DELAY_W": 3,
+    "TARGET": 4
+   },
+   "command": "tools/shadow harness, null model, SUITE_VARS=\"SHADOW_UNIT=pgood_gen VERILATOR_TRACE=1\"",
+   "unsampled_pulses": 0,
+   "pulses": []
+  },
+  {
+   "name": "shadow_r3",
+   "kind": "shadow",
+   "vcd": "verif_automation/build/trace_mining/pgood_gen/shadow/shadow_r3.vcd",
+   "scope": "pgood_gen",
+   "verdict": "ran",
+   "seeds": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "clocks": 32011,
+   "counted": 31942,
+   "in_reset": 69,
+   "x_clocks": 0,
+   "parameters": {
+    "PGOOD_DELAY_CYCLES": 4,
+    "PGOOD_DELAY_W": 3,
+    "TARGET": 4
+   },
+   "command": "tools/shadow harness, null model, SUITE_VARS=\"SHADOW_UNIT=pgood_gen VERILATOR_TRACE=1\"",
+   "unsampled_pulses": 0,
+   "pulses": []
+  },
+  {
+   "name": "shadow_r4",
+   "kind": "shadow",
+   "vcd": "verif_automation/build/trace_mining/pgood_gen/shadow/shadow_r4.vcd",
+   "scope": "pgood_gen",
+   "verdict": "ran",
+   "seeds": [
+    13,
+    14,
+    15,
+    16
+   ],
+   "clocks": 64014,
+   "counted": 63834,
+   "in_reset": 180,
+   "x_clocks": 0,
+   "parameters": {
+    "PGOOD_DELAY_CYCLES": 4,
+    "PGOOD_DELAY_W": 3,
+    "TARGET": 4
+   },
+   "command": "tools/shadow harness, null model, SUITE_VARS=\"SHADOW_UNIT=pgood_gen VERILATOR_TRACE=1\"",
+   "unsampled_pulses": 0,
+   "pulses": []
+  },
+  {
+   "name": "shadow_r5",
+   "kind": "shadow",
+   "vcd": "verif_automation/build/trace_mining/pgood_gen/shadow/shadow_r5.vcd",
+   "scope": "pgood_gen",
+   "verdict": "ran",
+   "seeds": [
+    17,
+    18,
+    19,
+    20
+   ],
+   "clocks": 128015,
+   "counted": 127688,
+   "in_reset": 327,
+   "x_clocks": 0,
+   "parameters": {
+    "PGOOD_DELAY_CYCLES": 4,
+    "PGOOD_DELAY_W": 3,
+    "TARGET": 4
+   },
+   "command": "tools/shadow harness, null model, SUITE_VARS=\"SHADOW_UNIT=pgood_gen VERILATOR_TRACE=1\"",
+   "unsampled_pulses": 0,
+   "pulses": []
+  },
+  {
+   "name": "shadow_r6",
+   "kind": "shadow",
+   "vcd": "verif_automation/build/trace_mining/pgood_gen/shadow/shadow_r6.vcd",
+   "scope": "pgood_gen",
+   "verdict": "ran",
+   "seeds": [
+    21,
+    22,
+    23,
+    24
+   ],
+   "clocks": 128010,
+   "counted": 127732,
+   "in_reset": 278,
+   "x_clocks": 0,
+   "parameters": {
+    "PGOOD_DELAY_CYCLES": 4,
+    "PGOOD_DELAY_W": 3,
+    "TARGET": 4
+   },
+   "command": "tools/shadow harness, null model, SUITE_VARS=\"SHADOW_UNIT=pgood_gen VERILATOR_TRACE=1\"",
+   "unsampled_pulses": 0,
+   "pulses": []
+  },
+  {
+   "name": "shadow_r7",
+   "kind": "shadow",
+   "vcd": "verif_automation/build/trace_mining/pgood_gen/shadow/shadow_r7.vcd",
+   "scope": "pgood_gen",
+   "verdict": "ran",
+   "seeds": [
+    25,
+    26,
+    27,
+    28
+   ],
+   "clocks": 128011,
+   "counted": 127648,
+   "in_reset": 363,
+   "x_clocks": 0,
+   "parameters": {
+    "PGOOD_DELAY_CYCLES": 4,
+    "PGOOD_DELAY_W": 3,
+    "TARGET": 4
+   },
+   "command": "tools/shadow harness, null model, SUITE_VARS=\"SHADOW_UNIT=pgood_gen VERILATOR_TRACE=1\"",
+   "unsampled_pulses": 0,
+   "pulses": []
+  },
+  {
+   "name": "shadow_r8",
+   "kind": "shadow",
+   "vcd": "verif_automation/build/trace_mining/pgood_gen/shadow/shadow_r8.vcd",
+   "scope": "pgood_gen",
+   "verdict": "ran",
+   "seeds": [
+    29,
+    30,
+    31,
+    32
+   ],
+   "clocks": 128012,
+   "counted": 127717,
+   "in_reset": 295,
+   "x_clocks": 0,
+   "parameters": {
+    "PGOOD_DELAY_CYCLES": 4,
+    "PGOOD_DELAY_W": 3,
+    "TARGET": 4
+   },
+   "command": "tools/shadow harness, null model, SUITE_VARS=\"SHADOW_UNIT=pgood_gen VERILATOR_TRACE=1\"",
+   "unsampled_pulses": 0,
+   "pulses": []
+  }
+ ],
+ "skipped_traces": [],
+ "saturation": {
+  "stopped": "the round cap: 8 round(s), the last still adding features",
+  "rounds": 9
+ },
+ "quality_gaps": {
+  "never_toggled": [],
+  "bits_stuck": {},
+  "states_never_reached": {},
+  "undeclared_state_values": {},
+  "events_never_seen": [
+   {
+    "input": "run_active",
+    "edge": "rise",
+    "register": "qualify_counter",
+    "never_at": [
+     2,
+     3,
+     5
+    ]
+   }
+  ],
+  "shadow_never_moved_inputs": [],
+  "shadow_never_toggled": [],
+  "shadow_never_reached_states": {
+   "qualify_counter": [
+    "5"
+   ]
+  },
+  "testbench_only_features": [
+   "max qualify_counter 5",
+   "step qualify_counter 4 5",
+   "step qualify_counter 5 0",
+   "value qualify_counter 5"
+  ],
+  "shadow_only_features": [
+   "step qualify_counter 1 0",
+   "step qualify_counter 3 0",
+   "step qualify_counter 4 0"
+  ]
+ },
+ "mixed_parameters": true,
+ "dropped": {
+  "a contrapositive twin": 4,
+  "the contrapositive of a listed implication": 1,
+  "implied through another listed implication": 23,
+  "a response whose consequent recurs within the bound on its own (the antecedent plays no part)": 4,
+  "a weaker cause of a listed stability rule": 7,
+  "a cause past max_causes": 1,
+  "a weaker startup rule than a listed one": 2,
+  "follows from a past relation over an input and the stimulus": 9,
+  "a weaker consequent of a listed implication": 2
+ },
+ "counts": {
+  "constant": 0,
+  "range": 1,
+  "encoding": 0,
+  "onehot": 0,
+  "onehot0": 0,
+  "onehot_group": 0,
+  "eq": 0,
+  "neq": 0,
+  "le": 0,
+  "past": 1,
+  "implies": 0,
+  "mutex": 0,
+  "next": 0,
+  "bounded_response": 0,
+  "not_before": 0,
+  "eventually": 0,
+  "sticky": 0,
+  "holds_until": 0,
+  "changes_only_when": 0,
+  "changes_with": 0,
+  "changes_need_input": 0,
+  "pulse_width": 0,
+  "min_gap": 0,
+  "counter_step": 0,
+  "counter_bound": 0,
+  "transitions": 0,
+  "recurs": 0,
+  "implies_and": 1,
+  "next_and": 1,
+  "offset": 0,
+  "sum": 0,
+  "cond_const": 0,
+  "cond_eq": 0,
+  "cond_load": 0,
+  "change_follows": 0,
+  "after_reset": 0,
+  "cond_step": 0
+ },
+ "anomaly_counts": {
+  "constant": 0,
+  "range": 0,
+  "encoding": 0,
+  "onehot": 0,
+  "onehot0": 0,
+  "onehot_group": 0,
+  "eq": 0,
+  "neq": 0,
+  "le": 0,
+  "past": 0,
+  "implies": 0,
+  "mutex": 0,
+  "next": 0,
+  "bounded_response": 0,
+  "not_before": 0,
+  "eventually": 0,
+  "sticky": 0,
+  "holds_until": 0,
+  "changes_only_when": 0,
+  "changes_with": 0,
+  "changes_need_input": 0,
+  "pulse_width": 0,
+  "min_gap": 0,
+  "counter_step": 0,
+  "counter_bound": 0,
+  "transitions": 0,
+  "recurs": 0,
+  "implies_and": 1,
+  "next_and": 0,
+  "offset": 0,
+  "sum": 0,
+  "cond_const": 0,
+  "cond_eq": 0,
+  "cond_load": 0,
+  "change_follows": 0,
+  "after_reset": 0,
+  "cond_step": 0
+ },
+ "candidates": [
+  {
+   "template": "range",
+   "signals": [
+    "qualify_counter"
+   ],
+   "rule": "qualify_counter <= PGOOD_DELAY_CYCLES",
+   "sva_dut": "qualify_counter <= PGOOD_DELAY_CYCLES",
+   "sva": "dut_qualify_counter <= QUAL_CYCLES",
+   "cover": "dut_qualify_counter == QUAL_CYCLES",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "qualify_counter": "internal"
+   },
+   "support": 630862,
+   "per_trace": {
+    "testbench": 353,
+    "shadow": 7991,
+    "shadow_r2": 15957,
+    "shadow_r3": 31942,
+    "shadow_r4": 63834,
+    "shadow_r5": 127688,
+    "shadow_r6": 127732,
+    "shadow_r7": 127648,
+    "shadow_r8": 127717
+   },
+   "value": 5,
+   "names": [
+    "PGOOD_DELAY_CYCLES",
+    "TARGET"
+   ],
+   "op": "<=",
+   "distinct": 6,
+   "at_bound": 61,
+   "id": "M1"
+  },
+  {
+   "template": "past",
+   "signals": [
+    "pwm_sync_d",
+    "pwm_sync"
+   ],
+   "rule": "pwm_sync_d == $past(pwm_sync)",
+   "sva_dut": "$past(rst_n) |-> (pwm_sync_d == $past(pwm_sync))",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "pwm_sync_d"
+   ],
+   "roles": {
+    "pwm_sync_d": "internal",
+    "pwm_sync": "input"
+   },
+   "support": 630231,
+   "per_trace": {
+    "testbench": 353,
+    "shadow": 7991,
+    "shadow_r2": 15957,
+    "shadow_r3": 31942,
+    "shadow_r4": 63834,
+    "shadow_r5": 127688,
+    "shadow_r6": 127732,
+    "shadow_r7": 127648,
+    "shadow_r8": 127717
+   },
+   "kind": "copy",
+   "id": "M2"
+  },
+  {
+   "template": "implies_and",
+   "signals": [
+    "pwm_sync",
+    "qualify_counter",
+    "PGOOD"
+   ],
+   "rule": "(pwm_sync && (qualify_counter == 3'd5)) -> PGOOD",
+   "sva_dut": "(pwm_sync && (qualify_counter == 3'd5)) |-> PGOOD",
+   "sva": "(pwm_sync && (dut_qualify_counter == 3'd5)) |-> PGOOD",
+   "cover": "(pwm_sync && (dut_qualify_counter == 3'd5))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "pwm_sync": "input",
+    "qualify_counter": "internal",
+    "PGOOD": "output"
+   },
+   "support": 15,
+   "per_trace": {
+    "testbench": 15,
+    "shadow": 0,
+    "shadow_r2": 0,
+    "shadow_r3": 0,
+    "shadow_r4": 0,
+    "shadow_r5": 0,
+    "shadow_r6": 0,
+    "shadow_r7": 0,
+    "shadow_r8": 0
+   },
+   "antecedent": "pwm_sync&&qualify_counter==5",
+   "consequent": "PGOOD",
+   "id": "M3"
+  },
+  {
+   "template": "next_and",
+   "signals": [
+    "pwm_sync",
+    "qualify_counter",
+    "PGOOD"
+   ],
+   "rule": "(pwm_sync && (qualify_counter == 3'd5)) |=> PGOOD",
+   "sva_dut": "$past(rst_n) && (pwm_sync && (qualify_counter == 3'd5)) |=> PGOOD",
+   "sva": "$past(rst_n) && (pwm_sync && (dut_qualify_counter == 3'd5)) |=> PGOOD",
+   "cover": "(pwm_sync && (dut_qualify_counter == 3'd5))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "pwm_sync": "input",
+    "qualify_counter": "internal",
+    "PGOOD": "output"
+   },
+   "support": 15,
+   "per_trace": {
+    "testbench": 15,
+    "shadow": 0,
+    "shadow_r2": 0,
+    "shadow_r3": 0,
+    "shadow_r4": 0,
+    "shadow_r5": 0,
+    "shadow_r6": 0,
+    "shadow_r7": 0,
+    "shadow_r8": 0
+   },
+   "antecedent": "pwm_sync&&qualify_counter==5",
+   "consequent": "PGOOD",
+   "id": "M4"
+  }
+ ],
+ "anomalies": [
+  {
+   "template": "implies_and",
+   "signals": [
+    "pgood_comp",
+    "run_active",
+    "qualify_counter"
+   ],
+   "rule": "(!pgood_comp && !run_active) -> (qualify_counter == 3'd0)",
+   "sva_dut": "(!pgood_comp && !run_active) |-> (qualify_counter == 3'd0)",
+   "sva": "(!pgood_comp && !run_active) |-> (dut_qualify_counter == 3'd0)",
+   "cover": "(!pgood_comp && !run_active)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "pgood_comp": "input",
+    "run_active": "input",
+    "qualify_counter": "internal"
+   },
+   "support": 155394,
+   "per_trace": {
+    "testbench": 3,
+    "shadow": 2549,
+    "shadow_r2": 3414,
+    "shadow_r3": 8777,
+    "shadow_r4": 14116,
+    "shadow_r5": 28709,
+    "shadow_r6": 34328,
+    "shadow_r7": 33909,
+    "shadow_r8": 29589
+   },
+   "antecedent": "!pgood_comp&&!run_active",
+   "consequent": "qualify_counter==0",
+   "breaks": [
+    {
+     "trace": "shadow_r3",
+     "clock": 8269,
+     "clocks": 1,
+     "time": 82700000,
+     "since_release": 55,
+     "after_reset": false,
+     "event": "E1"
+    },
+    {
+     "trace": "shadow_r5",
+     "clock": 56600,
+     "clocks": 1,
+     "time": 566010000,
+     "since_release": 413,
+     "after_reset": false,
+     "event": "E2"
+    },
+    {
+     "trace": "shadow_r5",
+     "clock": 106735,
+     "clocks": 1,
+     "time": 1067360000,
+     "since_release": 234,
+     "after_reset": false,
+     "event": "E3"
+    }
+   ],
+   "episodes": 3,
+   "only_after_reset": false,
+   "after_pulse": 0,
+   "id": "N1"
+  }
+ ],
+ "events": [
+  {
+   "trace": "shadow_r3",
+   "clock": 8269,
+   "time": 82700000,
+   "since_release": 55,
+   "after_reset": true,
+   "anomalies": [
+    "N1"
+   ],
+   "signals": [
+    "pgood_comp",
+    "qualify_counter",
+    "run_active"
+   ],
+   "id": "E1",
+   "window": {
+    "first": 8261,
+    "break_at": 8,
+    "reset": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "rows": {
+     "pwm_sync": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "pgood_comp": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "run_active": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "PGOOD": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "pwm_sync_d": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1
+     ],
+     "pwm_fall": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "qualify_counter": [
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "trace": "shadow_r5",
+   "clock": 56600,
+   "time": 566010000,
+   "since_release": 413,
+   "after_reset": true,
+   "anomalies": [
+    "N1"
+   ],
+   "signals": [
+    "pgood_comp",
+    "qualify_counter",
+    "run_active"
+   ],
+   "id": "E2",
+   "window": {
+    "first": 56592,
+    "break_at": 8,
+    "reset": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "rows": {
+     "pwm_sync": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "pgood_comp": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      1,
+      1
+     ],
+     "run_active": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "PGOOD": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "pwm_sync_d": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "pwm_fall": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "qualify_counter": [
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "trace": "shadow_r5",
+   "clock": 106735,
+   "time": 1067360000,
+   "since_release": 234,
+   "after_reset": true,
+   "anomalies": [
+    "N1"
+   ],
+   "signals": [
+    "pgood_comp",
+    "qualify_counter",
+    "run_active"
+   ],
+   "id": "E3",
+   "window": {
+    "first": 106727,
+    "break_at": 8,
+    "reset": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "rows": {
+     "pwm_sync": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1
+     ],
+     "pgood_comp": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "run_active": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "PGOOD": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "pwm_sync_d": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1
+     ],
+     "pwm_fall": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "qualify_counter": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   }
+  }
+ ],
+ "definitions": {},
+ "port_wishlist": [
+  {
+   "signal": "pwm_sync_d",
+   "role": "internal",
+   "width": 1,
+   "alone": [
+    "M2"
+   ],
+   "with_others": [],
+   "note": "a registered copy is restated with $past"
+  }
+ ],
+ "rare": {
+  "rare_value": [],
+  "rare_step": [],
+  "rare_pair": [],
+  "one_kind_pair": [],
+  "unseen_inputs": []
+ },
+ "differential": {
+  "holds_only_on_testbench": [
+   {
+    "rule": "qualify_counter changes only on the clock after !pwm_sync",
+    "support": 10254,
+    "signals": [
+     "qualify_counter",
+     "pwm_sync"
+    ],
+    "template": "changes_only_when",
+    "on_shadow": {
+     "fired": 58,
+     "broken": 1,
+     "at": {
+      "trace": "shadow",
+      "clock": 123
+     }
+    }
+   },
+   {
+    "rule": "qualify_counter changes only on a clock where !pwm_sync_d",
+    "support": 10254,
+    "signals": [
+     "qualify_counter",
+     "pwm_sync_d"
+    ],
+    "template": "changes_with",
+    "on_shadow": {
+     "fired": 5,
+     "broken": 1,
+     "at": {
+      "trace": "shadow",
+      "clock": 123
+     }
+    }
+   },
+   {
+    "rule": "PGOOD changes only on the clock after !pwm_sync",
+    "support": 2432,
+    "signals": [
+     "PGOOD",
+     "pwm_sync"
+    ],
+    "template": "changes_only_when",
+    "on_shadow": {
+     "fired": 97,
+     "broken": 1,
+     "at": {
+      "trace": "shadow",
+      "clock": 203
+     }
+    }
+   },
+   {
+    "rule": "PGOOD changes only on a clock where !pwm_sync",
+    "support": 2432,
+    "signals": [
+     "PGOOD",
+     "pwm_sync"
+    ],
+    "template": "changes_with",
+    "on_shadow": {
+     "fired": 2,
+     "broken": 1,
+     "at": {
+      "trace": "shadow",
+      "clock": 122
+     }
+    }
+   }
+  ],
+  "holds_only_on_shadow": []
+ },
+ "likely_checked": [
+  {
+   "template": "past",
+   "signals": [
+    "pwm_fall",
+    "pwm_sync"
+   ],
+   "rule": "pwm_fall == $fell(pwm_sync)",
+   "sva_dut": "$past(rst_n) |-> (pwm_fall == $fell(pwm_sync))",
+   "sva": "$past(rst_n) |-> (dut_pwm_fall == $fell(pwm_sync))",
+   "cover": "$past(rst_n) && $changed(dut_pwm_fall)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "pwm_fall": "internal",
+    "pwm_sync": "input"
+   },
+   "support": 630231,
+   "per_trace": {
+    "testbench": 353,
+    "shadow": 7991,
+    "shadow_r2": 15957,
+    "shadow_r3": 31942,
+    "shadow_r4": 63834,
+    "shadow_r5": 127688,
+    "shadow_r6": 127732,
+    "shadow_r7": 127648,
+    "shadow_r8": 127717
+   },
+   "kind": "fall",
+   "id": "L1",
+   "checked_by": [
+    "a_pwm_fall_is_pwm_sync_falling_edge"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "implies",
+   "signals": [
+    "PGOOD",
+    "pgood_comp"
+   ],
+   "rule": "PGOOD -> pgood_comp",
+   "sva_dut": "PGOOD |-> pgood_comp",
+   "sva": "PGOOD |-> pgood_comp",
+   "cover": "PGOOD",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "PGOOD": "output",
+    "pgood_comp": "input"
+   },
+   "support": 71678,
+   "per_trace": {
+    "testbench": 55,
+    "shadow": 1117,
+    "shadow_r2": 1942,
+    "shadow_r3": 2767,
+    "shadow_r4": 7327,
+    "shadow_r5": 16545,
+    "shadow_r6": 14510,
+    "shadow_r7": 12845,
+    "shadow_r8": 14570
+   },
+   "in_reset": {
+    "clocks": 1592,
+    "breaks": 0
+   },
+   "antecedent": "PGOOD",
+   "consequent": "pgood_comp",
+   "id": "L2",
+   "checked_by": [
+    "a_pgood_drops_immediately"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "implies",
+   "signals": [
+    "PGOOD",
+    "run_active"
+   ],
+   "rule": "PGOOD -> run_active",
+   "sva_dut": "PGOOD |-> run_active",
+   "sva": "PGOOD |-> run_active",
+   "cover": "PGOOD",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "PGOOD": "output",
+    "run_active": "input"
+   },
+   "support": 71678,
+   "per_trace": {
+    "testbench": 55,
+    "shadow": 1117,
+    "shadow_r2": 1942,
+    "shadow_r3": 2767,
+    "shadow_r4": 7327,
+    "shadow_r5": 16545,
+    "shadow_r6": 14510,
+    "shadow_r7": 12845,
+    "shadow_r8": 14570
+   },
+   "in_reset": {
+    "clocks": 1592,
+    "breaks": 0
+   },
+   "antecedent": "PGOOD",
+   "consequent": "run_active",
+   "id": "L3",
+   "checked_by": [
+    "a_pgood_drops_immediately"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "implies",
+   "signals": [
+    "PGOOD",
+    "qualify_counter"
+   ],
+   "rule": "PGOOD -> (qualify_counter == PGOOD_DELAY_CYCLES)",
+   "sva_dut": "PGOOD |-> (qualify_counter == PGOOD_DELAY_CYCLES)",
+   "sva": "PGOOD |-> (dut_qualify_counter == QUAL_CYCLES)",
+   "cover": "PGOOD",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "PGOOD": "output",
+    "qualify_counter": "internal"
+   },
+   "support": 71678,
+   "per_trace": {
+    "testbench": 55,
+    "shadow": 1117,
+    "shadow_r2": 1942,
+    "shadow_r3": 2767,
+    "shadow_r4": 7327,
+    "shadow_r5": 16545,
+    "shadow_r6": 14510,
+    "shadow_r7": 12845,
+    "shadow_r8": 14570
+   },
+   "in_reset": {
+    "clocks": 1592,
+    "breaks": 0
+   },
+   "antecedent": "PGOOD",
+   "consequent": "qualify_counter==PGOOD_DELAY_CYCLES",
+   "id": "L4",
+   "checked_by": [
+    "a_pgood_assertion"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "next",
+   "signals": [
+    "pgood_comp",
+    "qualify_counter"
+   ],
+   "rule": "!pgood_comp |=> (qualify_counter == 3'd0)",
+   "sva_dut": "$past(rst_n) && !pgood_comp |=> (qualify_counter == 3'd0)",
+   "sva": "$past(rst_n) && !pgood_comp |=> (dut_qualify_counter == 3'd0)",
+   "cover": "!pgood_comp",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "pgood_comp": "input",
+    "qualify_counter": "internal"
+   },
+   "support": 307722,
+   "per_trace": {
+    "testbench": 14,
+    "shadow": 4042,
+    "shadow_r2": 6984,
+    "shadow_r3": 14646,
+    "shadow_r4": 31259,
+    "shadow_r5": 62174,
+    "shadow_r6": 62343,
+    "shadow_r7": 62119,
+    "shadow_r8": 64141
+   },
+   "antecedent": "!pgood_comp",
+   "consequent": "qualify_counter==0",
+   "id": "L5",
+   "checked_by": [
+    "a_qualify_counter_resets"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "next",
+   "signals": [
+    "qualify_counter",
+    "run_active"
+   ],
+   "rule": "!run_active |=> (qualify_counter == 3'd0)",
+   "sva_dut": "$past(rst_n) && !run_active |=> (qualify_counter == 3'd0)",
+   "sva": "$past(rst_n) && !run_active |=> (dut_qualify_counter == 3'd0)",
+   "cover": "!run_active",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "qualify_counter": "internal",
+    "run_active": "input"
+   },
+   "support": 312870,
+   "per_trace": {
+    "testbench": 10,
+    "shadow": 4287,
+    "shadow_r2": 8019,
+    "shadow_r3": 18804,
+    "shadow_r4": 29397,
+    "shadow_r5": 57500,
+    "shadow_r6": 67448,
+    "shadow_r7": 67660,
+    "shadow_r8": 59745
+   },
+   "antecedent": "!run_active",
+   "consequent": "qualify_counter==0",
+   "id": "L6",
+   "checked_by": [
+    "a_qualify_counter_resets"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "next",
+   "signals": [
+    "PGOOD",
+    "qualify_counter"
+   ],
+   "rule": "PGOOD |=> (qualify_counter == PGOOD_DELAY_CYCLES)",
+   "sva_dut": "$past(rst_n) && PGOOD |=> (qualify_counter == PGOOD_DELAY_CYCLES)",
+   "sva": "$past(rst_n) && PGOOD |=> (dut_qualify_counter == QUAL_CYCLES)",
+   "cover": "PGOOD",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "PGOOD": "output",
+    "qualify_counter": "internal"
+   },
+   "support": 71596,
+   "per_trace": {
+    "testbench": 54,
+    "shadow": 1117,
+    "shadow_r2": 1941,
+    "shadow_r3": 2764,
+    "shadow_r4": 7315,
+    "shadow_r5": 16528,
+    "shadow_r6": 14496,
+    "shadow_r7": 12830,
+    "shadow_r8": 14551
+   },
+   "antecedent": "PGOOD",
+   "consequent": "qualify_counter==PGOOD_DELAY_CYCLES",
+   "id": "L7",
+   "checked_by": [
+    "a_pgood_low_until_timed_qualified",
+    "a_qualify_counter_matches_pwm_sync_falls",
+    "a_pgood_drops_immediately"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "holds_until",
+   "signals": [
+    "PGOOD",
+    "pwm_fall"
+   ],
+   "rule": "!PGOOD, once true, ends only on the clock after pwm_fall",
+   "sva_dut": "$past(rst_n) && !PGOOD && !pwm_fall |=> !PGOOD",
+   "sva": "$past(rst_n) && !PGOOD && !dut_pwm_fall |=> !PGOOD",
+   "cover": "$past(rst_n) && !PGOOD && dut_pwm_fall",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "PGOOD": "output",
+    "pwm_fall": "internal"
+   },
+   "support": 559184,
+   "per_trace": {
+    "testbench": 298,
+    "shadow": 6874,
+    "shadow_r2": 14015,
+    "shadow_r3": 29175,
+    "shadow_r4": 56507,
+    "shadow_r5": 111143,
+    "shadow_r6": 113222,
+    "shadow_r7": 114803,
+    "shadow_r8": 113147
+   },
+   "ends": 1257,
+   "antecedent": "!PGOOD",
+   "consequent": "pwm_fall",
+   "id": "L8",
+   "checked_by": [
+    "a_pgood_low_until_timed_qualified",
+    "a_pwm_fall_is_pwm_sync_falling_edge",
+    "a_pgood_asserts_when_qualified"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "holds_until",
+   "signals": [
+    "PGOOD",
+    "pgood_comp"
+   ],
+   "rule": "!PGOOD, once true, ends only on the clock after pgood_comp",
+   "sva_dut": "$past(rst_n) && !PGOOD && !pgood_comp |=> !PGOOD",
+   "sva": "$past(rst_n) && !PGOOD && !pgood_comp |=> !PGOOD",
+   "cover": "$past(rst_n) && !PGOOD && pgood_comp",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "PGOOD": "output",
+    "pgood_comp": "input"
+   },
+   "support": 559184,
+   "per_trace": {
+    "testbench": 298,
+    "shadow": 6874,
+    "shadow_r2": 14015,
+    "shadow_r3": 29175,
+    "shadow_r4": 56507,
+    "shadow_r5": 111143,
+    "shadow_r6": 113222,
+    "shadow_r7": 114803,
+    "shadow_r8": 113147
+   },
+   "ends": 1257,
+   "antecedent": "!PGOOD",
+   "consequent": "pgood_comp",
+   "id": "L9",
+   "checked_by": [
+    "a_pgood_low_until_timed_qualified"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "changes_only_when",
+   "signals": [
+    "PGOOD",
+    "qualify_counter"
+   ],
+   "rule": "PGOOD changes only on the clock after (qualify_counter >= PGOOD_DELAY_CYCLES - 1)",
+   "sva_dut": "$past(rst_n) && !(qualify_counter >= PGOOD_DELAY_CYCLES - 1) |=> $stable(PGOOD)",
+   "sva": "$past(rst_n) && !(dut_qualify_counter >= QUAL_CYCLES - 1) |=> $stable(PGOOD)",
+   "cover": "$past(rst_n) && $changed(PGOOD)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "PGOOD": "output",
+    "qualify_counter": "internal"
+   },
+   "support": 2432,
+   "per_trace": {
+    "testbench": 353,
+    "shadow": 7991,
+    "shadow_r2": 15957,
+    "shadow_r3": 31942,
+    "shadow_r4": 63834,
+    "shadow_r5": 127688,
+    "shadow_r6": 127732,
+    "shadow_r7": 127648,
+    "shadow_r8": 127717
+   },
+   "id": "L10",
+   "checked_by": [
+    "a_pgood_low_until_timed_qualified",
+    "a_qualify_counter_matches_pwm_sync_falls"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "changes_only_when",
+   "signals": [
+    "PGOOD",
+    "run_active"
+   ],
+   "rule": "PGOOD changes only on the clock after run_active",
+   "sva_dut": "$past(rst_n) && !run_active |=> $stable(PGOOD)",
+   "sva": "$past(rst_n) && !run_active |=> $stable(PGOOD)",
+   "cover": "$past(rst_n) && $changed(PGOOD)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "PGOOD": "output",
+    "run_active": "input"
+   },
+   "support": 2432,
+   "per_trace": {
+    "testbench": 353,
+    "shadow": 7991,
+    "shadow_r2": 15957,
+    "shadow_r3": 31942,
+    "shadow_r4": 63834,
+    "shadow_r5": 127688,
+    "shadow_r6": 127732,
+    "shadow_r7": 127648,
+    "shadow_r8": 127717
+   },
+   "id": "L11",
+   "checked_by": [
+    "a_pgood_drops_immediately",
+    "a_pgood_low_until_timed_qualified"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "changes_only_when",
+   "signals": [
+    "qualify_counter",
+    "PGOOD"
+   ],
+   "rule": "qualify_counter changes only on the clock after !PGOOD",
+   "sva_dut": "$past(rst_n) && PGOOD |=> $stable(qualify_counter)",
+   "sva": "$past(rst_n) && PGOOD |=> $stable(dut_qualify_counter)",
+   "cover": "$past(rst_n) && $changed(dut_qualify_counter)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "qualify_counter": "internal",
+    "PGOOD": "output"
+   },
+   "support": 10254,
+   "per_trace": {
+    "testbench": 353,
+    "shadow": 7991,
+    "shadow_r2": 15957,
+    "shadow_r3": 31942,
+    "shadow_r4": 63834,
+    "shadow_r5": 127688,
+    "shadow_r6": 127732,
+    "shadow_r7": 127648,
+    "shadow_r8": 127717
+   },
+   "id": "L12",
+   "checked_by": [
+    "a_pgood_low_until_timed_qualified",
+    "a_qualify_counter_matches_pwm_sync_falls",
+    "a_pgood_drops_immediately"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "changes_with",
+   "signals": [
+    "PGOOD",
+    "qualify_counter"
+   ],
+   "rule": "PGOOD changes only on a clock where (qualify_counter == PGOOD_DELAY_CYCLES)",
+   "sva_dut": "($past(rst_n) && $changed(PGOOD)) |-> (qualify_counter == PGOOD_DELAY_CYCLES)",
+   "sva": "($past(rst_n) && $changed(PGOOD)) |-> (dut_qualify_counter == QUAL_CYCLES)",
+   "cover": "$past(rst_n) && $changed(PGOOD)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "PGOOD": "output",
+    "qualify_counter": "internal"
+   },
+   "support": 2432,
+   "per_trace": {
+    "testbench": 353,
+    "shadow": 7991,
+    "shadow_r2": 15957,
+    "shadow_r3": 31942,
+    "shadow_r4": 63834,
+    "shadow_r5": 127688,
+    "shadow_r6": 127732,
+    "shadow_r7": 127648,
+    "shadow_r8": 127717
+   },
+   "id": "L13",
+   "checked_by": [
+    "a_pgood_low_until_timed_qualified",
+    "a_qualify_counter_matches_pwm_sync_falls",
+    "a_pgood_drops_immediately"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "changes_need_input",
+   "signals": [
+    "PGOOD",
+    "pwm_sync",
+    "pgood_comp",
+    "run_active"
+   ],
+   "rule": "PGOOD changes only within 1 clock of a change of an input",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $changed(PGOOD)) |-> ($changed(pwm_sync) || $changed(pgood_comp) || $changed(run_active) || ($past(pwm_sync, 1) != $past(pwm_sync, 2)) || ($past(pgood_comp, 1) != $past(pgood_comp, 2)) || ($past(run_active, 1) != $past(run_active, 2)))",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $changed(PGOOD)) |-> ($changed(pwm_sync) || $changed(pgood_comp) || $changed(run_active) || ($past(pwm_sync, 1) != $past(pwm_sync, 2)) || ($past(pgood_comp, 1) != $past(pgood_comp, 2)) || ($past(run_active, 1) != $past(run_active, 2)))",
+   "cover": "$past(rst_n) && $changed(PGOOD)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "PGOOD": "output",
+    "pwm_sync": "input",
+    "pgood_comp": "input",
+    "run_active": "input"
+   },
+   "support": 2432,
+   "per_trace": {
+    "testbench": 353,
+    "shadow": 7991,
+    "shadow_r2": 15957,
+    "shadow_r3": 31942,
+    "shadow_r4": 63834,
+    "shadow_r5": 127688,
+    "shadow_r6": 127732,
+    "shadow_r7": 127648,
+    "shadow_r8": 127717
+   },
+   "delay": 1,
+   "id": "L14",
+   "checked_by": [
+    "a_pgood_asserts_when_qualified",
+    "a_pgood_low_until_timed_qualified"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "changes_need_input",
+   "signals": [
+    "qualify_counter",
+    "pwm_sync",
+    "pgood_comp",
+    "run_active"
+   ],
+   "rule": "qualify_counter changes only within 1 clock of a change of an input",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $changed(qualify_counter)) |-> ($changed(pwm_sync) || $changed(pgood_comp) || $changed(run_active) || ($past(pwm_sync, 1) != $past(pwm_sync, 2)) || ($past(pgood_comp, 1) != $past(pgood_comp, 2)) || ($past(run_active, 1) != $past(run_active, 2)))",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $changed(dut_qualify_counter)) |-> ($changed(pwm_sync) || $changed(pgood_comp) || $changed(run_active) || ($past(pwm_sync, 1) != $past(pwm_sync, 2)) || ($past(pgood_comp, 1) != $past(pgood_comp, 2)) || ($past(run_active, 1) != $past(run_active, 2)))",
+   "cover": "$past(rst_n) && $changed(dut_qualify_counter)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "qualify_counter": "internal",
+    "pwm_sync": "input",
+    "pgood_comp": "input",
+    "run_active": "input"
+   },
+   "support": 10254,
+   "per_trace": {
+    "testbench": 353,
+    "shadow": 7991,
+    "shadow_r2": 15957,
+    "shadow_r3": 31942,
+    "shadow_r4": 63834,
+    "shadow_r5": 127688,
+    "shadow_r6": 127732,
+    "shadow_r7": 127648,
+    "shadow_r8": 127717
+   },
+   "delay": 1,
+   "id": "L15",
+   "checked_by": [
+    "a_qualify_counter_matches_pwm_sync_falls"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "counter_step",
+   "signals": [
+    "qualify_counter"
+   ],
+   "rule": "qualify_counter steps only by hold, +1, clear to 0",
+   "sva_dut": "$past(rst_n) |-> ((qualify_counter == $past(qualify_counter)) || (qualify_counter == $past(qualify_counter) + 1'b1) || (qualify_counter == '0))",
+   "sva": "$past(rst_n) |-> ((dut_qualify_counter == $past(dut_qualify_counter)) || (dut_qualify_counter == $past(dut_qualify_counter) + 1'b1) || (dut_qualify_counter == '0))",
+   "cover": "(dut_qualify_counter == $past(dut_qualify_counter) + 1'b1)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "qualify_counter": "internal"
+   },
+   "support": 7706,
+   "per_trace": {
+    "testbench": 353,
+    "shadow": 7991,
+    "shadow_r2": 15957,
+    "shadow_r3": 31942,
+    "shadow_r4": 63834,
+    "shadow_r5": 127688,
+    "shadow_r6": 127732,
+    "shadow_r7": 127648,
+    "shadow_r8": 127717
+   },
+   "steps": {
+    "hold": 619977,
+    "inc": 7706,
+    "dec": 0,
+    "clear": 2548
+   },
+   "id": "L16",
+   "checked_by": [
+    "a_qualify_counter_matches_pwm_sync_falls"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "counter_bound",
+   "signals": [
+    "qualify_counter"
+   ],
+   "rule": "qualify_counter tops out at PGOOD_DELAY_CYCLES: from there it only holds or clears",
+   "sva_dut": "($past(rst_n) && ($past(qualify_counter) == PGOOD_DELAY_CYCLES)) |-> ((qualify_counter == PGOOD_DELAY_CYCLES) || (qualify_counter == '0))",
+   "sva": "($past(rst_n) && ($past(dut_qualify_counter) == QUAL_CYCLES)) |-> ((dut_qualify_counter == QUAL_CYCLES) || (dut_qualify_counter == '0))",
+   "cover": "$past(rst_n) && ($past(dut_qualify_counter) == QUAL_CYCLES) && (dut_qualify_counter == QUAL_CYCLES)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "qualify_counter": "internal"
+   },
+   "support": 71596,
+   "per_trace": {
+    "testbench": 353,
+    "shadow": 7991,
+    "shadow_r2": 15957,
+    "shadow_r3": 31942,
+    "shadow_r4": 63834,
+    "shadow_r5": 127688,
+    "shadow_r6": 127732,
+    "shadow_r7": 127648,
+    "shadow_r8": 127717
+   },
+   "value": 5,
+   "names": [
+    "PGOOD_DELAY_CYCLES",
+    "TARGET"
+   ],
+   "held": 71596,
+   "cleared": 1198,
+   "returned": 0,
+   "bound_kind": "bound",
+   "id": "L17",
+   "checked_by": [
+    "a_qualify_counter_matches_pwm_sync_falls"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "next_and",
+   "signals": [
+    "PGOOD",
+    "qualify_counter"
+   ],
+   "rule": "(!PGOOD && (qualify_counter == PGOOD_DELAY_CYCLES)) |=> (qualify_counter == 3'd0)",
+   "sva_dut": "$past(rst_n) && (!PGOOD && (qualify_counter == PGOOD_DELAY_CYCLES)) |=> (qualify_counter == 3'd0)",
+   "sva": "$past(rst_n) && (!PGOOD && (dut_qualify_counter == QUAL_CYCLES)) |=> (dut_qualify_counter == 3'd0)",
+   "cover": "(!PGOOD && (dut_qualify_counter == QUAL_CYCLES))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "PGOOD": "output",
+    "qualify_counter": "internal"
+   },
+   "support": 1198,
+   "per_trace": {
+    "testbench": 6,
+    "shadow": 17,
+    "shadow_r2": 33,
+    "shadow_r3": 59,
+    "shadow_r4": 119,
+    "shadow_r5": 254,
+    "shadow_r6": 238,
+    "shadow_r7": 231,
+    "shadow_r8": 241
+   },
+   "antecedent": "!PGOOD&&qualify_counter==PGOOD_DELAY_CYCLES",
+   "consequent": "qualify_counter==0",
+   "id": "L18",
+   "checked_by": [
+    "a_qualify_counter_matches_pwm_sync_falls",
+    "a_pgood_asserts_when_qualified"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "after_reset",
+   "signals": [
+    "PGOOD"
+   ],
+   "rule": "!PGOOD holds on the first 3 clocks after every reset release",
+   "sva_dut": "(!$past(rst_n) || !$past(rst_n, 2) || !$past(rst_n, 3)) |-> !PGOOD",
+   "sva": "(!$past(rst_n) || !$past(rst_n, 2) || !$past(rst_n, 3)) |-> !PGOOD",
+   "cover": "!$past(rst_n) && !PGOOD",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "PGOOD": "output"
+   },
+   "support": 631,
+   "per_trace": {
+    "testbench": 298,
+    "shadow": 6874,
+    "shadow_r2": 14015,
+    "shadow_r3": 29175,
+    "shadow_r4": 56507,
+    "shadow_r5": 111143,
+    "shadow_r6": 113222,
+    "shadow_r7": 114803,
+    "shadow_r8": 113147
+   },
+   "delay": 3,
+   "releases": 631,
+   "id": "L19",
+   "checked_by": [
+    "a_pgood_low_until_timed_qualified"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "after_reset",
+   "signals": [
+    "qualify_counter"
+   ],
+   "rule": "(qualify_counter < PGOOD_DELAY_CYCLES - 2) holds on the first 3 clocks after every reset release",
+   "sva_dut": "(!$past(rst_n) || !$past(rst_n, 2) || !$past(rst_n, 3)) |-> (qualify_counter < PGOOD_DELAY_CYCLES - 2)",
+   "sva": "(!$past(rst_n) || !$past(rst_n, 2) || !$past(rst_n, 3)) |-> (dut_qualify_counter < QUAL_CYCLES - 2)",
+   "cover": "!$past(rst_n) && (dut_qualify_counter < QUAL_CYCLES - 2)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "qualify_counter": "internal"
+   },
+   "support": 631,
+   "per_trace": {
+    "testbench": 204,
+    "shadow": 6385,
+    "shadow_r2": 12867,
+    "shadow_r3": 27022,
+    "shadow_r4": 51909,
+    "shadow_r5": 101844,
+    "shadow_r6": 104774,
+    "shadow_r7": 106289,
+    "shadow_r8": 104279
+   },
+   "delay": 3,
+   "releases": 631,
+   "id": "L20",
+   "checked_by": [
+    "a_qualify_counter_matches_pwm_sync_falls"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "after_reset",
+   "signals": [
+    "qualify_counter"
+   ],
+   "rule": "(qualify_counter == 3'd0) holds on the first 2 clocks after every reset release",
+   "sva_dut": "(!$past(rst_n) || !$past(rst_n, 2)) |-> (qualify_counter == 3'd0)",
+   "sva": "(!$past(rst_n) || !$past(rst_n, 2)) |-> (dut_qualify_counter == 3'd0)",
+   "cover": "!$past(rst_n) && (dut_qualify_counter == 3'd0)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "qualify_counter": "internal"
+   },
+   "support": 631,
+   "per_trace": {
+    "testbench": 84,
+    "shadow": 6013,
+    "shadow_r2": 12098,
+    "shadow_r3": 25612,
+    "shadow_r4": 48747,
+    "shadow_r5": 95292,
+    "shadow_r6": 99259,
+    "shadow_r7": 100027,
+    "shadow_r8": 98303
+   },
+   "delay": 2,
+   "releases": 631,
+   "id": "L21",
+   "checked_by": [
+    "a_qualify_counter_matches_pwm_sync_falls"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "cond_step",
+   "signals": [
+    "qualify_counter",
+    "PGOOD",
+    "pwm_fall"
+   ],
+   "rule": "(!PGOOD && pwm_fall) |=> qualify_counter == $past(qualify_counter) + 1 or 0",
+   "sva_dut": "$past(rst_n) && (!PGOOD && pwm_fall) |=> ((qualify_counter == $past(qualify_counter) + 1'b1) || (qualify_counter == '0))",
+   "sva": "$past(rst_n) && (!PGOOD && dut_pwm_fall) |=> ((dut_qualify_counter == $past(dut_qualify_counter) + 1'b1) || (dut_qualify_counter == '0))",
+   "cover": "(!PGOOD && dut_pwm_fall)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "qualify_counter": "internal",
+    "PGOOD": "output",
+    "pwm_fall": "internal"
+   },
+   "support": 43592,
+   "per_trace": {
+    "testbench": 44,
+    "shadow": 529,
+    "shadow_r2": 1106,
+    "shadow_r3": 2265,
+    "shadow_r4": 4401,
+    "shadow_r5": 8653,
+    "shadow_r6": 8816,
+    "shadow_r7": 8947,
+    "shadow_r8": 8831
+   },
+   "or_clear": true,
+   "id": "L22",
+   "checked_by": [
+    "a_pwm_fall_is_pwm_sync_falling_edge",
+    "a_qualify_counter_matches_pwm_sync_falls",
+    "a_pgood_asserts_when_qualified"
+   ],
+   "checked_how": "implied"
+  }
+ ],
+ "likely_checked_counts": {
+  "constant": 0,
+  "range": 0,
+  "encoding": 0,
+  "onehot": 0,
+  "onehot0": 0,
+  "onehot_group": 0,
+  "eq": 0,
+  "neq": 0,
+  "le": 0,
+  "past": 1,
+  "implies": 3,
+  "mutex": 0,
+  "next": 3,
+  "bounded_response": 0,
+  "not_before": 0,
+  "eventually": 0,
+  "sticky": 0,
+  "holds_until": 2,
+  "changes_only_when": 3,
+  "changes_with": 1,
+  "changes_need_input": 2,
+  "pulse_width": 0,
+  "min_gap": 0,
+  "counter_step": 1,
+  "counter_bound": 1,
+  "transitions": 0,
+  "recurs": 0,
+  "implies_and": 0,
+  "next_and": 1,
+  "offset": 0,
+  "sum": 0,
+  "cond_const": 0,
+  "cond_eq": 0,
+  "cond_load": 0,
+  "change_follows": 0,
+  "after_reset": 3,
+  "cond_step": 1
+ },
+ "stimulus_pace": []
+}

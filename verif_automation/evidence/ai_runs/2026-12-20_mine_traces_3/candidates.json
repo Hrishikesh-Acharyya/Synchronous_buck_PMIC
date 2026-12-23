@@ -1,0 +1,419 @@
+{
+ "module": "input_sync",
+ "date": "2026-12-20",
+ "commit": "18f61a9",
+ "clock": "clk",
+ "reset": {
+  "port": "rst_n",
+  "active": 0
+ },
+ "checker": "sva/inputs/input_sync_sva.sv",
+ "thresholds": {
+  "min_support": 10,
+  "min_changes": 5,
+  "min_distinct": 3,
+  "max_state_values": 8,
+  "max_delay": 8,
+  "max_causes": 2,
+  "max_density": 0.5,
+  "near_max_breaks": 3,
+  "near_max_rate": 0.01,
+  "near_min_support": 50,
+  "window": 8,
+  "reset_window": 2,
+  "max_anomalies": 60,
+  "near_per_event": 8
+ },
+ "signals": [
+  {
+   "name": "async_in",
+   "role": "input",
+   "width": 1
+  },
+  {
+   "name": "sync_out",
+   "role": "output",
+   "width": 1
+  },
+  {
+   "name": "meta_ff",
+   "role": "internal",
+   "width": 1
+  }
+ ],
+ "state_registers": [],
+ "aliases": {},
+ "traces": [
+  {
+   "name": "testbench",
+   "kind": "testbench",
+   "vcd": "verif_automation/build/trace_mining/input_sync/tb/testbench.vcd",
+   "scope": "input_sync_tb.u_dut_hi",
+   "verdict": "PASS",
+   "seeds": [
+    1
+   ],
+   "clocks": 29,
+   "counted": 22,
+   "in_reset": 7,
+   "x_clocks": 0,
+   "parameters": {
+    "RESET_VALUE": 1
+   },
+   "command": "make -C sim tb_input_sync WAVES=1 (RANDOM_SEED=1)"
+  },
+  {
+   "name": "shadow",
+   "kind": "shadow",
+   "vcd": "verif_automation/build/trace_mining/input_sync/shadow/shadow.vcd",
+   "scope": "input_sync",
+   "verdict": "ran",
+   "seeds": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "clocks": 16010,
+   "counted": 15799,
+   "in_reset": 211,
+   "x_clocks": 0,
+   "parameters": {
+    "RESET_VALUE": 1
+   },
+   "command": "tools/shadow harness, null model, SUITE_VARS=\"SHADOW_UNIT=input_sync VERILATOR_TRACE=1\""
+  },
+  {
+   "name": "shadow_r2",
+   "kind": "shadow",
+   "vcd": "verif_automation/build/trace_mining/input_sync/shadow/shadow_r2.vcd",
+   "scope": "input_sync",
+   "verdict": "ran",
+   "seeds": [
+    5,
+    6,
+    7,
+    8
+   ],
+   "clocks": 32015,
+   "counted": 31602,
+   "in_reset": 413,
+   "x_clocks": 0,
+   "parameters": {
+    "RESET_VALUE": 1
+   },
+   "command": "tools/shadow harness, null model, SUITE_VARS=\"SHADOW_UNIT=input_sync VERILATOR_TRACE=1\""
+  }
+ ],
+ "skipped_traces": [],
+ "saturation": {
+  "stopped": "saturated: 2 round(s) in a row added no new feature (stopped after round 2)",
+  "rounds": 3,
+  "secs": 17.9
+ },
+ "quality_gaps": {
+  "never_toggled": [],
+  "bits_stuck": {},
+  "states_never_reached": {},
+  "undeclared_state_values": {},
+  "events_never_seen": [],
+  "shadow_never_moved_inputs": [],
+  "shadow_never_toggled": [],
+  "shadow_never_reached_states": {},
+  "testbench_only_features": []
+ },
+ "mixed_parameters": false,
+ "dropped": {
+  "follows from a past relation over an input and the stimulus": 5
+ },
+ "counts": {
+  "constant": 0,
+  "range": 0,
+  "encoding": 0,
+  "onehot": 0,
+  "onehot0": 0,
+  "onehot_group": 0,
+  "eq": 0,
+  "neq": 0,
+  "le": 0,
+  "past": 2,
+  "implies": 0,
+  "mutex": 0,
+  "next": 2,
+  "bounded_response": 1,
+  "not_before": 0,
+  "eventually": 0,
+  "sticky": 0,
+  "holds_until": 2,
+  "changes_only_when": 0,
+  "changes_with": 0,
+  "changes_need_input": 1,
+  "pulse_width": 0,
+  "min_gap": 0,
+  "counter_step": 0,
+  "counter_bound": 0,
+  "transitions": 0
+ },
+ "anomaly_counts": {
+  "constant": 0,
+  "range": 0,
+  "encoding": 0,
+  "onehot": 0,
+  "onehot0": 0,
+  "onehot_group": 0,
+  "eq": 0,
+  "neq": 0,
+  "le": 0,
+  "past": 0,
+  "implies": 0,
+  "mutex": 0,
+  "next": 0,
+  "bounded_response": 0,
+  "not_before": 0,
+  "eventually": 0,
+  "sticky": 0,
+  "holds_until": 0,
+  "changes_only_when": 0,
+  "changes_with": 0,
+  "changes_need_input": 0,
+  "pulse_width": 0,
+  "min_gap": 0,
+  "counter_step": 0,
+  "counter_bound": 0,
+  "transitions": 0
+ },
+ "candidates": [
+  {
+   "template": "past",
+   "signals": [
+    "sync_out",
+    "meta_ff"
+   ],
+   "rule": "sync_out == $past(meta_ff)",
+   "sva_dut": "$past(rst_n) |-> (sync_out == $past(meta_ff))",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "meta_ff"
+   ],
+   "roles": {
+    "sync_out": "output",
+    "meta_ff": "internal"
+   },
+   "support": 47175,
+   "per_trace": {
+    "testbench": 22,
+    "shadow": 15799,
+    "shadow_r2": 31602
+   },
+   "kind": "copy",
+   "id": "M1"
+  },
+  {
+   "template": "past",
+   "signals": [
+    "meta_ff",
+    "async_in"
+   ],
+   "rule": "meta_ff == $past(async_in)",
+   "sva_dut": "$past(rst_n) |-> (meta_ff == $past(async_in))",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "meta_ff"
+   ],
+   "roles": {
+    "meta_ff": "internal",
+    "async_in": "input"
+   },
+   "support": 47175,
+   "per_trace": {
+    "testbench": 22,
+    "shadow": 15799,
+    "shadow_r2": 31602
+   },
+   "kind": "copy",
+   "id": "M2"
+  },
+  {
+   "template": "next",
+   "signals": [
+    "meta_ff",
+    "sync_out"
+   ],
+   "rule": "meta_ff |=> sync_out",
+   "sva_dut": "$past(rst_n) && meta_ff |=> sync_out",
+   "sva": "$past(rst_n) && $past(async_in) |=> sync_out",
+   "cover": "$past(async_in)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "meta_ff": "internal",
+    "sync_out": "output"
+   },
+   "support": 24357,
+   "per_trace": {
+    "testbench": 12,
+    "shadow": 8280,
+    "shadow_r2": 16065
+   },
+   "restated": {
+    "meta_ff": "$past(async_in)"
+   },
+   "note": "restated: meta_ff as $past(async_in)",
+   "antecedent": "meta_ff",
+   "consequent": "sync_out",
+   "id": "M3"
+  },
+  {
+   "template": "next",
+   "signals": [
+    "meta_ff",
+    "sync_out"
+   ],
+   "rule": "!meta_ff |=> !sync_out",
+   "sva_dut": "$past(rst_n) && !meta_ff |=> !sync_out",
+   "sva": "$past(rst_n) && !$past(async_in) |=> !sync_out",
+   "cover": "!$past(async_in)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "meta_ff": "internal",
+    "sync_out": "output"
+   },
+   "support": 22818,
+   "per_trace": {
+    "testbench": 7,
+    "shadow": 7438,
+    "shadow_r2": 15373
+   },
+   "restated": {
+    "meta_ff": "$past(async_in)"
+   },
+   "note": "restated: meta_ff as $past(async_in)",
+   "antecedent": "!meta_ff",
+   "consequent": "!sync_out",
+   "id": "M4"
+  },
+  {
+   "template": "bounded_response",
+   "signals": [
+    "async_in",
+    "sync_out"
+   ],
+   "rule": "!async_in |-> ##[1:2] !sync_out",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(!async_in, 2) && !$past(!sync_out)) |-> !sync_out",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(!async_in, 2) && !$past(!sync_out)) |-> !sync_out",
+   "cover": "!async_in",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "async_in": "input",
+    "sync_out": "output"
+   },
+   "support": 22935,
+   "per_trace": {
+    "testbench": 9,
+    "shadow": 7526,
+    "shadow_r2": 15531
+   },
+   "delay": 2,
+   "open": 1,
+   "median": 1,
+   "antecedent": "!async_in",
+   "consequent": "!sync_out",
+   "id": "M5"
+  },
+  {
+   "template": "holds_until",
+   "signals": [
+    "sync_out",
+    "meta_ff"
+   ],
+   "rule": "sync_out, once true, ends only on the clock after !meta_ff",
+   "sva_dut": "$past(rst_n) && sync_out && meta_ff |=> sync_out",
+   "sva": "$past(rst_n) && sync_out && $past(async_in) |=> sync_out",
+   "cover": "$past(rst_n) && sync_out && !$past(async_in)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "sync_out": "output",
+    "meta_ff": "internal"
+   },
+   "support": 24605,
+   "per_trace": {
+    "testbench": 15,
+    "shadow": 8361,
+    "shadow_r2": 16229
+   },
+   "ends": 2462,
+   "restated": {
+    "meta_ff": "$past(async_in)"
+   },
+   "note": "restated: meta_ff as $past(async_in)",
+   "antecedent": "sync_out",
+   "consequent": "!meta_ff",
+   "id": "M6"
+  },
+  {
+   "template": "holds_until",
+   "signals": [
+    "sync_out",
+    "meta_ff"
+   ],
+   "rule": "!sync_out, once true, ends only on the clock after meta_ff",
+   "sva_dut": "$past(rst_n) && !sync_out && !meta_ff |=> !sync_out",
+   "sva": "$past(rst_n) && !sync_out && !$past(async_in) |=> !sync_out",
+   "cover": "$past(rst_n) && !sync_out && $past(async_in)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "sync_out": "output",
+    "meta_ff": "internal"
+   },
+   "support": 22818,
+   "per_trace": {
+    "testbench": 7,
+    "shadow": 7438,
+    "shadow_r2": 15373
+   },
+   "ends": 2330,
+   "restated": {
+    "meta_ff": "$past(async_in)"
+   },
+   "note": "restated: meta_ff as $past(async_in)",
+   "antecedent": "!sync_out",
+   "consequent": "meta_ff",
+   "id": "M7"
+  },
+  {
+   "template": "changes_need_input",
+   "signals": [
+    "sync_out",
+    "async_in"
+   ],
+   "rule": "sync_out changes only within 2 clocks of a change of an input",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $changed(sync_out)) |-> ($changed(async_in) || ($past(async_in, 1) != $past(async_in, 2)) || ($past(async_in, 2) != $past(async_in, 3)))",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $changed(sync_out)) |-> ($changed(async_in) || ($past(async_in, 1) != $past(async_in, 2)) || ($past(async_in, 2) != $past(async_in, 3)))",
+   "cover": "$past(rst_n) && $changed(sync_out)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "sync_out": "output",
+    "async_in": "input"
+   },
+   "support": 4664,
+   "per_trace": {
+    "testbench": 22,
+    "shadow": 15799,
+    "shadow_r2": 31602
+   },
+   "delay": 2,
+   "id": "M8"
+  }
+ ],
+ "anomalies": [],
+ "events": []
+}

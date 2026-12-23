@@ -1,0 +1,120 @@
+{
+  "unit": "fault_LED",
+  "kind": "module",
+  "file": "rtl-systemverilog/status/fault_LED.sv",
+  "description": "Drives the front-panel indicators. Shows what is wrong RIGHT\nNOW, which is a different question from the one fault_cause\nanswers.\n\n\nIndicator map:\nGreen_LED  solid while the converter is running unfaulted\nNote: running means S_SS or S_RUN (ss_active or\nrun_active), with no OTP, UVLO, latch_state or\nlatch_assert.\npgood_LED  follows the power-good comparator\nRed_LED1   solid on a latched trip, blinking while strikes\nare outstanding\nNote: the blink timebase is free-running from\nreset and starts low; the blink on Red_LED1 rises\non the (LED_BLINK_HALF_CLKS+1)-th clock edge that\nsamples rst_n high, then toggles every\nLED_BLINK_HALF_CLKS clocks.\nRed_LED2   over-temperature\nRed_LED3   input undervoltage\n\nGreen and Red_LED1 are both lit during the clean-run window: the\nboard genuinely is running while strikes are still outstanding,\nand showing both is more informative than suppressing either.\n\nStatus only. Drives no control path and takes no part in any\nprotection decision; removing this module leaves the converter\nfunctionally identical.",
+  "global_variables": "None",
+  "parameters": [
+    {
+      "name": "LED_BLINK_HALF_CLKS",
+      "kind": "parameter",
+      "type": "int",
+      "default": "pmic_types_pkg::ms_to_clks(125)",
+      "description": "LED_BLINK_HALF_CLKS: half the blink period, giving a 4 Hz blink. Sized\nagainst the clean-run window rather than chosen for\nlooks: strikes clear after clean_run_target cycles,\nabout 1 s at the switching frequency, so a slower\nblink would show only one or two cycles on a board\nthat recovers - which reads as a glitch rather than\na pattern. At 125 ms the recovery shows four clean\ncycles.\n\nA parameter rather than a localparam so simulation\ncan override it: at 6.25 M clocks one blink edge is\n125 ms of simulated time and no property about the\ntimebase is reachable."
+    },
+    {
+      "name": "BLINK_W",
+      "kind": "parameter",
+      "type": "int",
+      "default": "$clog2(LED_BLINK_HALF_CLKS + 1)",
+      "description": "BLINK_W: derived from the half-period rather than taken independently,\nso an override cannot leave the two disagreeing."
+    }
+  ],
+  "ports": [
+    {
+      "name": "clk",
+      "direction": "input",
+      "type": "wire logic",
+      "description": ""
+    },
+    {
+      "name": "rst_n",
+      "direction": "input",
+      "type": "wire logic",
+      "description": ""
+    },
+    {
+      "name": "otp_state",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "debounced OTP comparator"
+    },
+    {
+      "name": "uvlo_state",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "debounced input UVLO comparator"
+    },
+    {
+      "name": "latch_state",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "debounced SCR readback"
+    },
+    {
+      "name": "latch_assert",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "CPLD's own trip into the latch"
+    },
+    {
+      "name": "strike_level",
+      "direction": "input",
+      "type": "wire logic [STRIKE_W-1:0]",
+      "description": "---- supervisor state ----\nstrike_level: hiccup strikes outstanding; non-zero from the first hiccup\nentry until clean_run_target fault-free cycles clear it"
+    },
+    {
+      "name": "ss_active",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "---- supervisor state ----\nstrike_level: hiccup strikes outstanding; non-zero from the first hiccup\nentry until clean_run_target fault-free cycles clear it"
+    },
+    {
+      "name": "run_active",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "---- supervisor state ----\nstrike_level: hiccup strikes outstanding; non-zero from the first hiccup\nentry until clean_run_target fault-free cycles clear it"
+    },
+    {
+      "name": "pgood",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "---- supervisor state ----\nstrike_level: hiccup strikes outstanding; non-zero from the first hiccup\nentry until clean_run_target fault-free cycles clear it"
+    },
+    {
+      "name": "Green_LED",
+      "direction": "output",
+      "type": "logic",
+      "description": "running, no fault present"
+    },
+    {
+      "name": "pgood_LED",
+      "direction": "output",
+      "type": "logic",
+      "description": "output rail in regulation"
+    },
+    {
+      "name": "Red_LED1",
+      "direction": "output",
+      "type": "logic",
+      "description": "latched trip (solid) or strikes outstanding (blink)"
+    },
+    {
+      "name": "Red_LED2",
+      "direction": "output",
+      "type": "logic",
+      "description": "over-temperature"
+    },
+    {
+      "name": "Red_LED3",
+      "direction": "output",
+      "type": "logic",
+      "description": "input undervoltage"
+    }
+  ],
+  "gaps": [],
+  "extracted": {
+    "date": "2026-12-21",
+    "commit": "6863876"
+  }
+}

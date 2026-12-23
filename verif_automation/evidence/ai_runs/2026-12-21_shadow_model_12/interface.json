@@ -1,0 +1,29 @@
+{
+ "unit": "pwm_mask",
+ "clock": "clk",
+ "reset": {
+  "cycles": [
+   2,
+   5
+  ],
+  "rate": 0.001,
+  "length": [
+   1,
+   4
+  ],
+  "port": "rst_n",
+  "active": 0
+ },
+ "inputs": {
+  "rst_n": 1,
+  "pwm_sync": 1,
+  "max_on_counts": 7
+ },
+ "outputs": {
+  "pwm_out": 1
+ },
+ "parameters": {
+  "ON_TIME_W": 7
+ },
+ "parameters_unread": []
+}

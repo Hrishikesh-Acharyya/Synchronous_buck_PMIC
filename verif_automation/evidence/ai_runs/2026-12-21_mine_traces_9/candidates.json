@@ -1,0 +1,1689 @@
+{
+ "module": "input_debounce",
+ "commit": "2b9f381",
+ "clock": "clk",
+ "reset": {
+  "port": "rst_n",
+  "active": 0
+ },
+ "checker": "sva/inputs/input_debounce_sva.sv",
+ "thresholds": {
+  "min_support": 10,
+  "min_changes": 5,
+  "min_distinct": 3,
+  "max_state_values": 8,
+  "max_delay": 8,
+  "max_causes": 2,
+  "max_density": 0.5,
+  "near_max_breaks": 3,
+  "near_max_rate": 0.01,
+  "near_min_support": 50,
+  "window": 8,
+  "reset_window": 2,
+  "max_anomalies": 60,
+  "near_per_event": 8,
+  "max_triples": 40
+ },
+ "signals": [
+  {
+   "name": "flag_in",
+   "role": "input",
+   "width": 1
+  },
+  {
+   "name": "flag_out",
+   "role": "output",
+   "width": 1
+  },
+  {
+   "name": "disagree_counter",
+   "role": "internal",
+   "width": 4,
+   "widths": {
+    "testbench": 3,
+    "shadow": 4,
+    "shadow_r2": 4,
+    "shadow_r3": 4
+   }
+  },
+  {
+   "name": "target_clks",
+   "role": "internal",
+   "width": 4,
+   "widths": {
+    "testbench": 3,
+    "shadow": 4,
+    "shadow_r2": 4,
+    "shadow_r3": 4
+   }
+  }
+ ],
+ "state_registers": [],
+ "aliases": {},
+ "traces": [
+  {
+   "name": "testbench",
+   "kind": "testbench",
+   "vcd": "verif_automation/build/trace_mining/input_debounce/tb/testbench.vcd",
+   "scope": "input_debounce_tb.u_dut_asym",
+   "verdict": "PASS",
+   "seeds": [
+    1
+   ],
+   "clocks": 132,
+   "counted": 123,
+   "in_reset": 9,
+   "x_clocks": 0,
+   "parameters": {
+    "ASSERT_CLKS": 5,
+    "RELEASE_CLKS": 3,
+    "RESET_VALUE": 1,
+    "CNT_MAX": 5,
+    "CNT_W": 3
+   },
+   "command": "make -C sim tb_input_debounce WAVES=1 (RANDOM_SEED=1)",
+   "unsampled_pulses": 0,
+   "pulses": []
+  },
+  {
+   "name": "shadow",
+   "kind": "shadow",
+   "vcd": "verif_automation/build/trace_mining/input_debounce/shadow/shadow.vcd",
+   "scope": "input_debounce",
+   "verdict": "ran",
+   "seeds": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "clocks": 12010,
+   "counted": 11890,
+   "in_reset": 120,
+   "x_clocks": 0,
+   "parameters": {
+    "ASSERT_CLKS": 8,
+    "RELEASE_CLKS": 4,
+    "RESET_VALUE": 1,
+    "CNT_MAX": 8,
+    "CNT_W": 4
+   },
+   "command": "tools/shadow harness, null model, SUITE_VARS=\"SHADOW_UNIT=input_debounce VERILATOR_TRACE=1\"",
+   "unsampled_pulses": 0,
+   "pulses": []
+  },
+  {
+   "name": "shadow_r2",
+   "kind": "shadow",
+   "vcd": "verif_automation/build/trace_mining/input_debounce/shadow/shadow_r2.vcd",
+   "scope": "input_debounce",
+   "verdict": "ran",
+   "seeds": [
+    5,
+    6,
+    7,
+    8
+   ],
+   "clocks": 24015,
+   "counted": 23814,
+   "in_reset": 201,
+   "x_clocks": 0,
+   "parameters": {
+    "ASSERT_CLKS": 8,
+    "RELEASE_CLKS": 4,
+    "RESET_VALUE": 1,
+    "CNT_MAX": 8,
+    "CNT_W": 4
+   },
+   "command": "tools/shadow harness, null model, SUITE_VARS=\"SHADOW_UNIT=input_debounce VERILATOR_TRACE=1\"",
+   "unsampled_pulses": 0,
+   "pulses": []
+  },
+  {
+   "name": "shadow_r3",
+   "kind": "shadow",
+   "vcd": "verif_automation/build/trace_mining/input_debounce/shadow/shadow_r3.vcd",
+   "scope": "input_debounce",
+   "verdict": "ran",
+   "seeds": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "clocks": 48017,
+   "counted": 47654,
+   "in_reset": 363,
+   "x_clocks": 0,
+   "parameters": {
+    "ASSERT_CLKS": 8,
+    "RELEASE_CLKS": 4,
+    "RESET_VALUE": 1,
+    "CNT_MAX": 8,
+    "CNT_W": 4
+   },
+   "command": "tools/shadow harness, null model, SUITE_VARS=\"SHADOW_UNIT=input_debounce VERILATOR_TRACE=1\"",
+   "unsampled_pulses": 0,
+   "pulses": []
+  }
+ ],
+ "skipped_traces": [],
+ "saturation": {
+  "stopped": "saturated: 2 round(s) in a row added no new feature (stopped after round 3)",
+  "rounds": 4
+ },
+ "quality_gaps": {
+  "never_toggled": [],
+  "bits_stuck": {
+   "disagree_counter": {
+    "never_rose": [
+     3
+    ],
+    "never_fell": [
+     3
+    ]
+   },
+   "target_clks": {
+    "never_rose": [
+     0
+    ],
+    "never_fell": [
+     0
+    ]
+   }
+  },
+  "states_never_reached": {},
+  "undeclared_state_values": {},
+  "events_never_seen": [],
+  "shadow_never_moved_inputs": [],
+  "shadow_never_toggled": [],
+  "shadow_never_reached_states": {
+   "target_clks": [
+    "3",
+    "5"
+   ]
+  },
+  "testbench_only_features": [
+   "max target_clks 5",
+   "min target_clks 3",
+   "step target_clks 3 5",
+   "step target_clks 5 3",
+   "value target_clks 3",
+   "value target_clks 5"
+  ],
+  "shadow_only_features": [
+   "max disagree_counter 7",
+   "max target_clks 8",
+   "min target_clks 4",
+   "step disagree_counter 1 0",
+   "step disagree_counter 3 0",
+   "step disagree_counter 4 5",
+   "step disagree_counter 5 0",
+   "step disagree_counter 5 6",
+   "step disagree_counter 6 0",
+   "step disagree_counter 6 7",
+   "step disagree_counter 7 0",
+   "step target_clks 4 8",
+   "step target_clks 8 4",
+   "value disagree_counter 5",
+   "value disagree_counter 6",
+   "value disagree_counter 7",
+   "value target_clks 4",
+   "value target_clks 8"
+  ]
+ },
+ "mixed_parameters": true,
+ "dropped": {
+  "the contrapositive of a listed implication": 5,
+  "implied through another listed implication": 4,
+  "a three-signal rule merged into one over a set of values": 3,
+  "a weaker cause of a listed stability rule": 5,
+  "a weaker consequent of a listed implication": 5
+ },
+ "counts": {
+  "constant": 0,
+  "range": 2,
+  "encoding": 0,
+  "onehot": 0,
+  "onehot0": 0,
+  "onehot_group": 0,
+  "eq": 0,
+  "neq": 0,
+  "le": 0,
+  "past": 0,
+  "implies": 0,
+  "mutex": 0,
+  "next": 3,
+  "bounded_response": 0,
+  "not_before": 0,
+  "eventually": 0,
+  "sticky": 0,
+  "holds_until": 2,
+  "changes_only_when": 0,
+  "changes_with": 0,
+  "changes_need_input": 3,
+  "pulse_width": 1,
+  "min_gap": 1,
+  "counter_step": 0,
+  "counter_bound": 0,
+  "transitions": 0,
+  "recurs": 0,
+  "implies_and": 0,
+  "next_and": 8,
+  "offset": 0,
+  "sum": 0,
+  "cond_const": 0,
+  "cond_eq": 0,
+  "cond_load": 0,
+  "change_follows": 2,
+  "after_reset": 0,
+  "cond_step": 0
+ },
+ "anomaly_counts": {
+  "constant": 0,
+  "range": 0,
+  "encoding": 0,
+  "onehot": 0,
+  "onehot0": 0,
+  "onehot_group": 0,
+  "eq": 0,
+  "neq": 0,
+  "le": 0,
+  "past": 0,
+  "implies": 0,
+  "mutex": 0,
+  "next": 0,
+  "bounded_response": 0,
+  "not_before": 0,
+  "eventually": 0,
+  "sticky": 0,
+  "holds_until": 0,
+  "changes_only_when": 0,
+  "changes_with": 0,
+  "changes_need_input": 0,
+  "pulse_width": 0,
+  "min_gap": 1,
+  "counter_step": 0,
+  "counter_bound": 0,
+  "transitions": 0,
+  "recurs": 0,
+  "implies_and": 0,
+  "next_and": 0,
+  "offset": 0,
+  "sum": 0,
+  "cond_const": 0,
+  "cond_eq": 0,
+  "cond_load": 0,
+  "change_follows": 0,
+  "after_reset": 0,
+  "cond_step": 0
+ },
+ "candidates": [
+  {
+   "template": "range",
+   "signals": [
+    "target_clks"
+   ],
+   "rule": "target_clks <= ASSERT_CLKS",
+   "sva_dut": "target_clks <= ASSERT_CLKS",
+   "sva": "((!flag_in) ? RELEASE_CLKS : ASSERT_CLKS) <= ASSERT_CLKS",
+   "cover": "((!flag_in) ? RELEASE_CLKS : ASSERT_CLKS) == ASSERT_CLKS",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "target_clks": "internal"
+   },
+   "support": 83481,
+   "per_trace": {
+    "testbench": 123,
+    "shadow": 11890,
+    "shadow_r2": 23814,
+    "shadow_r3": 47654
+   },
+   "value": 8,
+   "names": [
+    "ASSERT_CLKS",
+    "CNT_MAX"
+   ],
+   "op": "<=",
+   "distinct": 4,
+   "at_bound": 42272,
+   "restated": {
+    "target_clks": "((!flag_in) ? RELEASE_CLKS : ASSERT_CLKS)"
+   },
+   "note": "restated: target_clks as ((!flag_in) ? RELEASE_CLKS : ASSERT_CLKS) (target_clks defined on the value combinations the traces reached)",
+   "id": "M1"
+  },
+  {
+   "template": "range",
+   "signals": [
+    "target_clks"
+   ],
+   "rule": "target_clks >= RELEASE_CLKS",
+   "sva_dut": "target_clks >= RELEASE_CLKS",
+   "sva": "((!flag_in) ? RELEASE_CLKS : ASSERT_CLKS) >= RELEASE_CLKS",
+   "cover": "((!flag_in) ? RELEASE_CLKS : ASSERT_CLKS) == RELEASE_CLKS",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "target_clks": "internal"
+   },
+   "support": 83481,
+   "per_trace": {
+    "testbench": 123,
+    "shadow": 11890,
+    "shadow_r2": 23814,
+    "shadow_r3": 47654
+   },
+   "value": 3,
+   "names": [
+    "RELEASE_CLKS"
+   ],
+   "op": ">=",
+   "distinct": 4,
+   "at_bound": 60,
+   "restated": {
+    "target_clks": "((!flag_in) ? RELEASE_CLKS : ASSERT_CLKS)"
+   },
+   "note": "restated: target_clks as ((!flag_in) ? RELEASE_CLKS : ASSERT_CLKS) (target_clks defined on the value combinations the traces reached)",
+   "id": "M2"
+  },
+  {
+   "template": "next",
+   "signals": [
+    "disagree_counter",
+    "flag_out"
+   ],
+   "rule": "(disagree_counter == RELEASE_CLKS) |=> !flag_out",
+   "sva_dut": "$past(rst_n) && (disagree_counter == RELEASE_CLKS) |=> !flag_out",
+   "sva": "$past(rst_n) && (dut_disagree_counter == RELEASE_CLKS) |=> !flag_out",
+   "cover": "(dut_disagree_counter == RELEASE_CLKS)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "disagree_counter": "internal",
+    "flag_out": "output"
+   },
+   "support": 2070,
+   "per_trace": {
+    "testbench": 5,
+    "shadow": 283,
+    "shadow_r2": 609,
+    "shadow_r3": 1173
+   },
+   "antecedent": "disagree_counter==RELEASE_CLKS",
+   "consequent": "!flag_out",
+   "id": "M3"
+  },
+  {
+   "template": "next",
+   "signals": [
+    "disagree_counter",
+    "flag_out"
+   ],
+   "rule": "(disagree_counter == 5) |=> !flag_out",
+   "sva_dut": "$past(rst_n) && (disagree_counter == 5) |=> !flag_out",
+   "sva": "$past(rst_n) && (dut_disagree_counter == 5) |=> !flag_out",
+   "cover": "(dut_disagree_counter == 5)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "disagree_counter": "internal",
+    "flag_out": "output"
+   },
+   "support": 1920,
+   "per_trace": {
+    "testbench": 0,
+    "shadow": 265,
+    "shadow_r2": 561,
+    "shadow_r3": 1094
+   },
+   "antecedent": "disagree_counter==5",
+   "consequent": "!flag_out",
+   "id": "M4"
+  },
+  {
+   "template": "next",
+   "signals": [
+    "disagree_counter",
+    "flag_out"
+   ],
+   "rule": "(disagree_counter == 6) |=> !flag_out",
+   "sva_dut": "$past(rst_n) && (disagree_counter == 6) |=> !flag_out",
+   "sva": "$past(rst_n) && (dut_disagree_counter == 6) |=> !flag_out",
+   "cover": "(dut_disagree_counter == 6)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "disagree_counter": "internal",
+    "flag_out": "output"
+   },
+   "support": 1800,
+   "per_trace": {
+    "testbench": 0,
+    "shadow": 243,
+    "shadow_r2": 532,
+    "shadow_r3": 1025
+   },
+   "antecedent": "disagree_counter==6",
+   "consequent": "!flag_out",
+   "id": "M5"
+  },
+  {
+   "template": "holds_until",
+   "signals": [
+    "flag_out",
+    "flag_in"
+   ],
+   "rule": "flag_out, once true, ends only on the clock after !flag_in",
+   "sva_dut": "$past(rst_n) && flag_out && flag_in |=> flag_out",
+   "sva": "$past(rst_n) && flag_out && flag_in |=> flag_out",
+   "cover": "$past(rst_n) && flag_out && !flag_in",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "flag_out": "output",
+    "flag_in": "input"
+   },
+   "support": 33615,
+   "per_trace": {
+    "testbench": 56,
+    "shadow": 4999,
+    "shadow_r2": 9678,
+    "shadow_r3": 18882
+   },
+   "ends": 1678,
+   "antecedent": "flag_out",
+   "consequent": "!flag_in",
+   "id": "M6"
+  },
+  {
+   "template": "holds_until",
+   "signals": [
+    "flag_out",
+    "flag_in"
+   ],
+   "rule": "!flag_out, once true, ends only on the clock after flag_in",
+   "sva_dut": "$past(rst_n) && !flag_out && !flag_in |=> !flag_out",
+   "sva": "$past(rst_n) && !flag_out && !flag_in |=> !flag_out",
+   "cover": "$past(rst_n) && !flag_out && flag_in",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "flag_out": "output",
+    "flag_in": "input"
+   },
+   "support": 49866,
+   "per_trace": {
+    "testbench": 67,
+    "shadow": 6891,
+    "shadow_r2": 14136,
+    "shadow_r3": 28772
+   },
+   "ends": 1522,
+   "antecedent": "!flag_out",
+   "consequent": "flag_in",
+   "id": "M7"
+  },
+  {
+   "template": "changes_need_input",
+   "signals": [
+    "flag_out",
+    "flag_in"
+   ],
+   "rule": "flag_out changes only within 8 clocks of a change of an input",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(rst_n, 5) && $past(rst_n, 6) && $past(rst_n, 7) && $past(rst_n, 8) && $past(rst_n, 9) && $changed(flag_out)) |-> ($changed(flag_in) || ($past(flag_in, 1) != $past(flag_in, 2)) || ($past(flag_in, 2) != $past(flag_in, 3)) || ($past(flag_in, 3) != $past(flag_in, 4)) || ($past(flag_in, 4) != $past(flag_in, 5)) || ($past(flag_in, 5) != $past(flag_in, 6)) || ($past(flag_in, 6) != $past(flag_in, 7)) || ($past(flag_in, 7) != $past(flag_in, 8)) || ($past(flag_in, 8) != $past(flag_in, 9)))",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(rst_n, 5) && $past(rst_n, 6) && $past(rst_n, 7) && $past(rst_n, 8) && $past(rst_n, 9) && $changed(flag_out)) |-> ($changed(flag_in) || ($past(flag_in, 1) != $past(flag_in, 2)) || ($past(flag_in, 2) != $past(flag_in, 3)) || ($past(flag_in, 3) != $past(flag_in, 4)) || ($past(flag_in, 4) != $past(flag_in, 5)) || ($past(flag_in, 5) != $past(flag_in, 6)) || ($past(flag_in, 6) != $past(flag_in, 7)) || ($past(flag_in, 7) != $past(flag_in, 8)) || ($past(flag_in, 8) != $past(flag_in, 9)))",
+   "cover": "$past(rst_n) && $changed(flag_out)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "flag_out": "output",
+    "flag_in": "input"
+   },
+   "support": 3057,
+   "per_trace": {
+    "testbench": 123,
+    "shadow": 11890,
+    "shadow_r2": 23814,
+    "shadow_r3": 47654
+   },
+   "delay": 8,
+   "id": "M8"
+  },
+  {
+   "template": "changes_need_input",
+   "signals": [
+    "disagree_counter",
+    "flag_in"
+   ],
+   "rule": "disagree_counter changes only within 8 clocks of a change of an input",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(rst_n, 5) && $past(rst_n, 6) && $past(rst_n, 7) && $past(rst_n, 8) && $past(rst_n, 9) && $changed(disagree_counter)) |-> ($changed(flag_in) || ($past(flag_in, 1) != $past(flag_in, 2)) || ($past(flag_in, 2) != $past(flag_in, 3)) || ($past(flag_in, 3) != $past(flag_in, 4)) || ($past(flag_in, 4) != $past(flag_in, 5)) || ($past(flag_in, 5) != $past(flag_in, 6)) || ($past(flag_in, 6) != $past(flag_in, 7)) || ($past(flag_in, 7) != $past(flag_in, 8)) || ($past(flag_in, 8) != $past(flag_in, 9)))",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(rst_n, 5) && $past(rst_n, 6) && $past(rst_n, 7) && $past(rst_n, 8) && $past(rst_n, 9) && $changed(dut_disagree_counter)) |-> ($changed(flag_in) || ($past(flag_in, 1) != $past(flag_in, 2)) || ($past(flag_in, 2) != $past(flag_in, 3)) || ($past(flag_in, 3) != $past(flag_in, 4)) || ($past(flag_in, 4) != $past(flag_in, 5)) || ($past(flag_in, 5) != $past(flag_in, 6)) || ($past(flag_in, 6) != $past(flag_in, 7)) || ($past(flag_in, 7) != $past(flag_in, 8)) || ($past(flag_in, 8) != $past(flag_in, 9)))",
+   "cover": "$past(rst_n) && $changed(dut_disagree_counter)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "disagree_counter": "internal",
+    "flag_in": "input"
+   },
+   "support": 24600,
+   "per_trace": {
+    "testbench": 123,
+    "shadow": 11890,
+    "shadow_r2": 23814,
+    "shadow_r3": 47654
+   },
+   "delay": 8,
+   "id": "M9"
+  },
+  {
+   "template": "changes_need_input",
+   "signals": [
+    "target_clks",
+    "flag_in"
+   ],
+   "rule": "target_clks changes only within 0 clocks of a change of an input",
+   "sva_dut": "($past(rst_n) && $changed(target_clks)) |-> ($changed(flag_in))",
+   "sva": "($past(rst_n) && $changed(((!flag_in) ? RELEASE_CLKS : ASSERT_CLKS))) |-> ($changed(flag_in))",
+   "cover": "$past(rst_n) && $changed(((!flag_in) ? RELEASE_CLKS : ASSERT_CLKS))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "target_clks": "internal",
+    "flag_in": "input"
+   },
+   "support": 6192,
+   "per_trace": {
+    "testbench": 123,
+    "shadow": 11890,
+    "shadow_r2": 23814,
+    "shadow_r3": 47654
+   },
+   "delay": 0,
+   "restated": {
+    "target_clks": "((!flag_in) ? RELEASE_CLKS : ASSERT_CLKS)"
+   },
+   "note": "restated: target_clks as ((!flag_in) ? RELEASE_CLKS : ASSERT_CLKS) (target_clks defined on the value combinations the traces reached)",
+   "id": "M10"
+  },
+  {
+   "template": "pulse_width",
+   "signals": [
+    "flag_out"
+   ],
+   "rule": "flag_out is high at least 3 clocks at a time",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $fell(flag_out)) |-> ($past(flag_out, 2) && $past(flag_out, 3))",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $fell(flag_out)) |-> ($past(flag_out, 2) && $past(flag_out, 3))",
+   "cover": "$fell(flag_out)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "flag_out": "output"
+   },
+   "support": 1799,
+   "per_trace": {
+    "testbench": 123,
+    "shadow": 11890,
+    "shadow_r2": 23814,
+    "shadow_r3": 47654
+   },
+   "least": 3,
+   "pulses": 1799,
+   "id": "M11"
+  },
+  {
+   "template": "min_gap",
+   "signals": [
+    "flag_out"
+   ],
+   "rule": "flag_out stays low at least 5 clocks between pulses",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(rst_n, 5) && $rose(flag_out)) |-> (!$past(flag_out, 2) && !$past(flag_out, 3) && !$past(flag_out, 4) && !$past(flag_out, 5))",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(rst_n, 5) && $rose(flag_out)) |-> (!$past(flag_out, 2) && !$past(flag_out, 3) && !$past(flag_out, 4) && !$past(flag_out, 5))",
+   "cover": "$rose(flag_out)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "flag_out": "output"
+   },
+   "support": 1522,
+   "per_trace": {
+    "testbench": 123,
+    "shadow": 11890,
+    "shadow_r2": 23814,
+    "shadow_r3": 47654
+   },
+   "least": 5,
+   "gaps": 1522,
+   "id": "M12"
+  },
+  {
+   "template": "next_and",
+   "signals": [
+    "flag_in",
+    "disagree_counter",
+    "flag_out"
+   ],
+   "rule": "(!flag_in && (disagree_counter == 3)) |=> !flag_out",
+   "sva_dut": "$past(rst_n) && (!flag_in && (disagree_counter == 3)) |=> !flag_out",
+   "sva": "$past(rst_n) && (!flag_in && (dut_disagree_counter == 3)) |=> !flag_out",
+   "cover": "(!flag_in && (dut_disagree_counter == 3))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "flag_in": "input",
+    "disagree_counter": "internal",
+    "flag_out": "output"
+   },
+   "support": 1829,
+   "per_trace": {
+    "testbench": 0,
+    "shadow": 261,
+    "shadow_r2": 538,
+    "shadow_r3": 1030
+   },
+   "antecedent": "!flag_in&&disagree_counter==3",
+   "consequent": "!flag_out",
+   "id": "M13"
+  },
+  {
+   "template": "next_and",
+   "signals": [
+    "flag_in",
+    "disagree_counter",
+    "flag_out"
+   ],
+   "rule": "(flag_in && (disagree_counter == 7)) |=> flag_out",
+   "sva_dut": "$past(rst_n) && (flag_in && (disagree_counter == 7)) |=> flag_out",
+   "sva": "$past(rst_n) && (flag_in && (dut_disagree_counter == 7)) |=> flag_out",
+   "cover": "(flag_in && (dut_disagree_counter == 7))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "flag_in": "input",
+    "disagree_counter": "internal",
+    "flag_out": "output"
+   },
+   "support": 1518,
+   "per_trace": {
+    "testbench": 0,
+    "shadow": 203,
+    "shadow_r2": 450,
+    "shadow_r3": 865
+   },
+   "antecedent": "flag_in&&disagree_counter==7",
+   "consequent": "flag_out",
+   "id": "M14"
+  },
+  {
+   "template": "next_and",
+   "signals": [
+    "flag_in",
+    "flag_out",
+    "disagree_counter"
+   ],
+   "rule": "(!flag_in && !flag_out) |=> (disagree_counter == 0)",
+   "sva_dut": "$past(rst_n) && (!flag_in && !flag_out) |=> (disagree_counter == 0)",
+   "sva": "$past(rst_n) && (!flag_in && !flag_out) |=> (dut_disagree_counter == 0)",
+   "cover": "(!flag_in && !flag_out)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "flag_in": "input",
+    "flag_out": "output",
+    "disagree_counter": "internal"
+   },
+   "support": 33412,
+   "per_trace": {
+    "testbench": 39,
+    "shadow": 4625,
+    "shadow_r2": 9316,
+    "shadow_r3": 19432
+   },
+   "antecedent": "!flag_in&&!flag_out",
+   "consequent": "disagree_counter==0",
+   "id": "M15"
+  },
+  {
+   "template": "next_and",
+   "signals": [
+    "flag_in",
+    "disagree_counter"
+   ],
+   "rule": "(flag_in && (disagree_counter == 5)) |=> (disagree_counter == 6)",
+   "sva_dut": "$past(rst_n) && (flag_in && (disagree_counter == 5)) |=> (disagree_counter == 6)",
+   "sva": "$past(rst_n) && (flag_in && (dut_disagree_counter == 5)) |=> (dut_disagree_counter == 6)",
+   "cover": "(flag_in && (dut_disagree_counter == 5))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "flag_in": "input",
+    "disagree_counter": "internal"
+   },
+   "support": 1807,
+   "per_trace": {
+    "testbench": 0,
+    "shadow": 243,
+    "shadow_r2": 533,
+    "shadow_r3": 1031
+   },
+   "antecedent": "flag_in&&disagree_counter==5",
+   "consequent": "disagree_counter==6",
+   "id": "M16"
+  },
+  {
+   "template": "next_and",
+   "signals": [
+    "flag_in",
+    "disagree_counter"
+   ],
+   "rule": "(flag_in && (disagree_counter == 6)) |=> (disagree_counter == 7)",
+   "sva_dut": "$past(rst_n) && (flag_in && (disagree_counter == 6)) |=> (disagree_counter == 7)",
+   "sva": "$past(rst_n) && (flag_in && (dut_disagree_counter == 6)) |=> (dut_disagree_counter == 7)",
+   "cover": "(flag_in && (dut_disagree_counter == 6))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "flag_in": "input",
+    "disagree_counter": "internal"
+   },
+   "support": 1653,
+   "per_trace": {
+    "testbench": 0,
+    "shadow": 226,
+    "shadow_r2": 485,
+    "shadow_r3": 942
+   },
+   "antecedent": "flag_in&&disagree_counter==6",
+   "consequent": "disagree_counter==7",
+   "id": "M17"
+  },
+  {
+   "template": "next_and",
+   "signals": [
+    "flag_in",
+    "flag_out",
+    "disagree_counter"
+   ],
+   "rule": "(flag_in && flag_out) |=> (disagree_counter == 0)",
+   "sva_dut": "$past(rst_n) && (flag_in && flag_out) |=> (disagree_counter == 0)",
+   "sva": "$past(rst_n) && (flag_in && flag_out) |=> (dut_disagree_counter == 0)",
+   "cover": "(flag_in && flag_out)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "flag_in": "input",
+    "flag_out": "output",
+    "disagree_counter": "internal"
+   },
+   "support": 25900,
+   "per_trace": {
+    "testbench": 36,
+    "shadow": 3911,
+    "shadow_r2": 7377,
+    "shadow_r3": 14576
+   },
+   "antecedent": "flag_in&&flag_out",
+   "consequent": "disagree_counter==0",
+   "id": "M18"
+  },
+  {
+   "template": "next_and",
+   "signals": [
+    "flag_in",
+    "disagree_counter"
+   ],
+   "rule": "(!flag_in && (disagree_counter inside {3, 4, 5, 6})) |=> (disagree_counter == 0)",
+   "sva_dut": "$past(rst_n) && (!flag_in && (disagree_counter inside {3, 4, 5, 6})) |=> (disagree_counter == 0)",
+   "sva": "$past(rst_n) && (!flag_in && (dut_disagree_counter inside {3, 4, 5, 6})) |=> (dut_disagree_counter == 0)",
+   "cover": "(!flag_in && (dut_disagree_counter inside {3, 4, 5, 6}))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "flag_in": "input",
+    "disagree_counter": "internal"
+   },
+   "support": 2232,
+   "per_trace": {
+    "testbench": 1,
+    "shadow": 318,
+    "shadow_r2": 660,
+    "shadow_r3": 1253
+   },
+   "antecedent": "!flag_in&&disagree_counter in {3,4,5,6}",
+   "consequent": "disagree_counter==0",
+   "id": "M19"
+  },
+  {
+   "template": "next_and",
+   "signals": [
+    "flag_in",
+    "disagree_counter"
+   ],
+   "rule": "(!flag_in && (disagree_counter == RELEASE_CLKS)) |=> (disagree_counter == 0)",
+   "sva_dut": "$past(rst_n) && (!flag_in && (disagree_counter == RELEASE_CLKS)) |=> (disagree_counter == 0)",
+   "sva": "$past(rst_n) && (!flag_in && (dut_disagree_counter == RELEASE_CLKS)) |=> (dut_disagree_counter == 0)",
+   "cover": "(!flag_in && (dut_disagree_counter == RELEASE_CLKS))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "flag_in": "input",
+    "disagree_counter": "internal"
+   },
+   "support": 142,
+   "per_trace": {
+    "testbench": 0,
+    "shadow": 18,
+    "shadow_r2": 47,
+    "shadow_r3": 77
+   },
+   "antecedent": "!flag_in&&disagree_counter==RELEASE_CLKS",
+   "consequent": "disagree_counter==0",
+   "id": "M20"
+  },
+  {
+   "template": "change_follows",
+   "signals": [
+    "flag_out",
+    "disagree_counter"
+   ],
+   "rule": "flag_out changes only 0 clocks after a change of disagree_counter",
+   "sva_dut": "($past(rst_n) && $changed(flag_out)) |-> $changed(disagree_counter)",
+   "sva": "($past(rst_n) && $changed(flag_out)) |-> $changed(dut_disagree_counter)",
+   "cover": "$past(rst_n) && $changed(flag_out)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "flag_out": "output",
+    "disagree_counter": "internal"
+   },
+   "support": 3200,
+   "per_trace": {
+    "testbench": 123,
+    "shadow": 11890,
+    "shadow_r2": 23814,
+    "shadow_r3": 47654
+   },
+   "delay": 0,
+   "iff": false,
+   "id": "M21"
+  },
+  {
+   "template": "change_follows",
+   "signals": [
+    "target_clks",
+    "flag_in"
+   ],
+   "rule": "target_clks changes only 0 clocks after a change of flag_in (and after every one)",
+   "sva_dut": "($past(rst_n) && $changed(target_clks)) |-> $changed(flag_in)",
+   "sva": "($past(rst_n) && $changed(((!flag_in) ? RELEASE_CLKS : ASSERT_CLKS))) |-> $changed(flag_in)",
+   "cover": "$past(rst_n) && $changed(((!flag_in) ? RELEASE_CLKS : ASSERT_CLKS))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "target_clks": "internal",
+    "flag_in": "input"
+   },
+   "support": 6192,
+   "per_trace": {
+    "testbench": 123,
+    "shadow": 11890,
+    "shadow_r2": 23814,
+    "shadow_r3": 47654
+   },
+   "delay": 0,
+   "iff": true,
+   "restated": {
+    "target_clks": "((!flag_in) ? RELEASE_CLKS : ASSERT_CLKS)"
+   },
+   "note": "restated: target_clks as ((!flag_in) ? RELEASE_CLKS : ASSERT_CLKS) (target_clks defined on the value combinations the traces reached)",
+   "id": "M22"
+  }
+ ],
+ "anomalies": [
+  {
+   "template": "min_gap",
+   "signals": [
+    "flag_out"
+   ],
+   "rule": "flag_out stays low at least 8 clocks between pulses",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(rst_n, 5) && $past(rst_n, 6) && $past(rst_n, 7) && $past(rst_n, 8) && $rose(flag_out)) |-> (!$past(flag_out, 2) && !$past(flag_out, 3) && !$past(flag_out, 4) && !$past(flag_out, 5) && !$past(flag_out, 6) && !$past(flag_out, 7) && !$past(flag_out, 8))",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $past(rst_n, 3) && $past(rst_n, 4) && $past(rst_n, 5) && $past(rst_n, 6) && $past(rst_n, 7) && $past(rst_n, 8) && $rose(flag_out)) |-> (!$past(flag_out, 2) && !$past(flag_out, 3) && !$past(flag_out, 4) && !$past(flag_out, 5) && !$past(flag_out, 6) && !$past(flag_out, 7) && !$past(flag_out, 8))",
+   "cover": "$rose(flag_out)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "flag_out": "output"
+   },
+   "support": 1522,
+   "per_trace": {
+    "testbench": 123,
+    "shadow": 11890,
+    "shadow_r2": 23814,
+    "shadow_r3": 47654
+   },
+   "least": 8,
+   "gaps": 1522,
+   "breaks": [
+    {
+     "trace": "testbench",
+     "clock": 11,
+     "clocks": 1,
+     "time": 230000,
+     "since_release": 8,
+     "after_reset": false,
+     "event": "E1"
+    },
+    {
+     "trace": "testbench",
+     "clock": 55,
+     "clocks": 1,
+     "time": 1110000,
+     "since_release": 52,
+     "after_reset": false,
+     "event": "E2"
+    }
+   ],
+   "episodes": 2,
+   "only_after_reset": false,
+   "after_pulse": 0,
+   "id": "N1"
+  }
+ ],
+ "events": [
+  {
+   "trace": "testbench",
+   "clock": 11,
+   "time": 230000,
+   "since_release": 8,
+   "after_reset": true,
+   "anomalies": [
+    "N1"
+   ],
+   "signals": [
+    "flag_out"
+   ],
+   "id": "E1",
+   "window": {
+    "first": 3,
+    "break_at": 8,
+    "reset": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "rows": {
+     "flag_in": [
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0
+     ],
+     "flag_out": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "disagree_counter": [
+      0,
+      1,
+      2,
+      0,
+      1,
+      2,
+      3,
+      4,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     "target_clks": [
+      3,
+      3,
+      3,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      3,
+      3
+     ]
+    }
+   }
+  },
+  {
+   "trace": "testbench",
+   "clock": 55,
+   "time": 1110000,
+   "since_release": 52,
+   "after_reset": true,
+   "anomalies": [
+    "N1"
+   ],
+   "signals": [
+    "flag_out"
+   ],
+   "id": "E2",
+   "window": {
+    "first": 47,
+    "break_at": 8,
+    "reset": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "rows": {
+     "flag_in": [
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0
+     ],
+     "flag_out": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "disagree_counter": [
+      0,
+      1,
+      2,
+      0,
+      1,
+      2,
+      3,
+      4,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     "target_clks": [
+      3,
+      3,
+      3,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      3,
+      3
+     ]
+    }
+   }
+  }
+ ],
+ "definitions": {
+  "target_clks": {
+   "rule": "target_clks == ((!flag_in) ? RELEASE_CLKS : ASSERT_CLKS)",
+   "sva": "((!flag_in) ? RELEASE_CLKS : ASSERT_CLKS)",
+   "vars": [
+    "flag_in"
+   ],
+   "combos": 2,
+   "support": 83481
+  }
+ },
+ "port_wishlist": [],
+ "rare": {
+  "rare_value": [],
+  "rare_step": [],
+  "rare_pair": [],
+  "one_kind_pair": [],
+  "unseen_inputs": []
+ },
+ "differential": {
+  "holds_only_on_testbench": [],
+  "holds_only_on_shadow": [
+   {
+    "rule": "flag_out is high at least 4 clocks at a time",
+    "support": 1792,
+    "signals": [
+     "flag_out"
+    ],
+    "template": "pulse_width",
+    "on_testbench": {
+     "fired": 4,
+     "broken": 1,
+     "at": {
+      "trace": "testbench",
+      "clock": 82
+     }
+    }
+   },
+   {
+    "rule": "flag_out stays low at least 8 clocks between pulses",
+    "support": 1518,
+    "signals": [
+     "flag_out"
+    ],
+    "template": "min_gap",
+    "on_testbench": {
+     "fired": 1,
+     "broken": 1,
+     "at": {
+      "trace": "testbench",
+      "clock": 11
+     }
+    }
+   }
+  ]
+ },
+ "likely_checked": [
+  {
+   "template": "range",
+   "signals": [
+    "disagree_counter"
+   ],
+   "rule": "disagree_counter <= 7",
+   "sva_dut": "disagree_counter <= 7",
+   "sva": "dut_disagree_counter <= 7",
+   "cover": "dut_disagree_counter == 7",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "disagree_counter": "internal"
+   },
+   "support": 83481,
+   "per_trace": {
+    "testbench": 123,
+    "shadow": 11890,
+    "shadow_r2": 23814,
+    "shadow_r3": 47654
+   },
+   "value": 7,
+   "names": [],
+   "op": "<=",
+   "distinct": 8,
+   "at_bound": 1653,
+   "note": "numeric bound over traces built with different parameters",
+   "id": "L1",
+   "checked_by": [
+    "a_counter_below_cnt_max"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "implies",
+   "signals": [
+    "disagree_counter",
+    "flag_out"
+   ],
+   "rule": "(disagree_counter == RELEASE_CLKS) -> !flag_out",
+   "sva_dut": "(disagree_counter == RELEASE_CLKS) |-> !flag_out",
+   "sva": "(dut_disagree_counter == RELEASE_CLKS) |-> !flag_out",
+   "cover": "(dut_disagree_counter == RELEASE_CLKS)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "disagree_counter": "internal",
+    "flag_out": "output"
+   },
+   "support": 2075,
+   "per_trace": {
+    "testbench": 5,
+    "shadow": 284,
+    "shadow_r2": 609,
+    "shadow_r3": 1177
+   },
+   "in_reset": {
+    "clocks": 693,
+    "breaks": 0
+   },
+   "antecedent": "disagree_counter==RELEASE_CLKS",
+   "consequent": "!flag_out",
+   "id": "L2",
+   "checked_by": [
+    "a_long_count_is_assert_window"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "implies",
+   "signals": [
+    "disagree_counter",
+    "flag_out"
+   ],
+   "rule": "(disagree_counter == 4) -> !flag_out",
+   "sva_dut": "(disagree_counter == 4) |-> !flag_out",
+   "sva": "(dut_disagree_counter == 4) |-> !flag_out",
+   "cover": "(dut_disagree_counter == 4)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "disagree_counter": "internal",
+    "flag_out": "output"
+   },
+   "support": 2075,
+   "per_trace": {
+    "testbench": 5,
+    "shadow": 284,
+    "shadow_r2": 609,
+    "shadow_r3": 1177
+   },
+   "in_reset": {
+    "clocks": 693,
+    "breaks": 0
+   },
+   "antecedent": "disagree_counter==4",
+   "consequent": "!flag_out",
+   "id": "L3",
+   "checked_by": [
+    "a_long_count_is_assert_window"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "implies",
+   "signals": [
+    "disagree_counter",
+    "flag_out"
+   ],
+   "rule": "(disagree_counter == 5) -> !flag_out",
+   "sva_dut": "(disagree_counter == 5) |-> !flag_out",
+   "sva": "(dut_disagree_counter == 5) |-> !flag_out",
+   "cover": "(dut_disagree_counter == 5)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "disagree_counter": "internal",
+    "flag_out": "output"
+   },
+   "support": 1923,
+   "per_trace": {
+    "testbench": 0,
+    "shadow": 265,
+    "shadow_r2": 562,
+    "shadow_r3": 1096
+   },
+   "in_reset": {
+    "clocks": 693,
+    "breaks": 0
+   },
+   "antecedent": "disagree_counter==5",
+   "consequent": "!flag_out",
+   "id": "L4",
+   "checked_by": [
+    "a_counter_below_cnt_max",
+    "a_long_count_is_assert_window"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "implies",
+   "signals": [
+    "disagree_counter",
+    "flag_out"
+   ],
+   "rule": "(disagree_counter == 6) -> !flag_out",
+   "sva_dut": "(disagree_counter == 6) |-> !flag_out",
+   "sva": "(dut_disagree_counter == 6) |-> !flag_out",
+   "cover": "(dut_disagree_counter == 6)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "disagree_counter": "internal",
+    "flag_out": "output"
+   },
+   "support": 1807,
+   "per_trace": {
+    "testbench": 0,
+    "shadow": 243,
+    "shadow_r2": 533,
+    "shadow_r3": 1031
+   },
+   "in_reset": {
+    "clocks": 693,
+    "breaks": 0
+   },
+   "antecedent": "disagree_counter==6",
+   "consequent": "!flag_out",
+   "id": "L5",
+   "checked_by": [
+    "a_counter_below_cnt_max",
+    "a_long_count_is_assert_window"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "implies",
+   "signals": [
+    "disagree_counter",
+    "flag_out"
+   ],
+   "rule": "(disagree_counter == 7) -> !flag_out",
+   "sva_dut": "(disagree_counter == 7) |-> !flag_out",
+   "sva": "(dut_disagree_counter == 7) |-> !flag_out",
+   "cover": "(dut_disagree_counter == 7)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "disagree_counter": "internal",
+    "flag_out": "output"
+   },
+   "support": 1653,
+   "per_trace": {
+    "testbench": 0,
+    "shadow": 226,
+    "shadow_r2": 485,
+    "shadow_r3": 942
+   },
+   "in_reset": {
+    "clocks": 693,
+    "breaks": 0
+   },
+   "antecedent": "disagree_counter==7",
+   "consequent": "!flag_out",
+   "id": "L6",
+   "checked_by": [
+    "a_counter_below_cnt_max",
+    "a_long_count_is_assert_window"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "next",
+   "signals": [
+    "disagree_counter"
+   ],
+   "rule": "(disagree_counter == 7) |=> (disagree_counter == 0)",
+   "sva_dut": "$past(rst_n) && (disagree_counter == 7) |=> (disagree_counter == 0)",
+   "sva": "$past(rst_n) && (dut_disagree_counter == 7) |=> (dut_disagree_counter == 0)",
+   "cover": "(dut_disagree_counter == 7)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "disagree_counter": "internal"
+   },
+   "support": 1643,
+   "per_trace": {
+    "testbench": 0,
+    "shadow": 226,
+    "shadow_r2": 482,
+    "shadow_r3": 935
+   },
+   "antecedent": "disagree_counter==7",
+   "consequent": "disagree_counter==0",
+   "id": "L7",
+   "checked_by": [
+    "a_counter_below_cnt_max",
+    "a_counter_steps_or_clears"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "changes_with",
+   "signals": [
+    "flag_out",
+    "disagree_counter"
+   ],
+   "rule": "flag_out changes only on a clock where (disagree_counter == 0)",
+   "sva_dut": "($past(rst_n) && $changed(flag_out)) |-> (disagree_counter == 0)",
+   "sva": "($past(rst_n) && $changed(flag_out)) |-> (dut_disagree_counter == 0)",
+   "cover": "$past(rst_n) && $changed(flag_out)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "flag_out": "output",
+    "disagree_counter": "internal"
+   },
+   "support": 3200,
+   "per_trace": {
+    "testbench": 123,
+    "shadow": 11890,
+    "shadow_r2": 23814,
+    "shadow_r3": 47654
+   },
+   "id": "L8",
+   "checked_by": [
+    "a_counter_clear_on_flip"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "counter_step",
+   "signals": [
+    "disagree_counter"
+   ],
+   "rule": "disagree_counter steps only by hold, +1, clear to 0",
+   "sva_dut": "$past(rst_n) |-> ((disagree_counter == $past(disagree_counter)) || (disagree_counter == $past(disagree_counter) + 1'b1) || (disagree_counter == '0))",
+   "sva": "$past(rst_n) |-> ((dut_disagree_counter == $past(dut_disagree_counter)) || (dut_disagree_counter == $past(dut_disagree_counter) + 1'b1) || (dut_disagree_counter == '0))",
+   "cover": "(dut_disagree_counter == $past(dut_disagree_counter) + 1'b1)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "disagree_counter": "internal"
+   },
+   "support": 20692,
+   "per_trace": {
+    "testbench": 123,
+    "shadow": 11890,
+    "shadow_r2": 23814,
+    "shadow_r3": 47654
+   },
+   "steps": {
+    "hold": 57789,
+    "inc": 20692,
+    "dec": 0,
+    "clear": 4723
+   },
+   "id": "L9",
+   "checked_by": [
+    "a_counter_steps_or_clears"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "next_and",
+   "signals": [
+    "flag_out",
+    "disagree_counter"
+   ],
+   "rule": "(flag_out && (disagree_counter == 3)) |=> (disagree_counter == 0)",
+   "sva_dut": "$past(rst_n) && (flag_out && (disagree_counter == 3)) |=> (disagree_counter == 0)",
+   "sva": "$past(rst_n) && (flag_out && (dut_disagree_counter == 3)) |=> (dut_disagree_counter == 0)",
+   "cover": "(flag_out && (dut_disagree_counter == 3))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "flag_out": "output",
+    "disagree_counter": "internal"
+   },
+   "support": 1794,
+   "per_trace": {
+    "testbench": 0,
+    "shadow": 246,
+    "shadow_r2": 539,
+    "shadow_r3": 1009
+   },
+   "antecedent": "flag_out&&disagree_counter==3",
+   "consequent": "disagree_counter==0",
+   "id": "L10",
+   "checked_by": [
+    "a_long_count_is_assert_window",
+    "a_counter_clear_on_flip",
+    "a_counter_steps_or_clears"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "cond_step",
+   "signals": [
+    "disagree_counter",
+    "flag_out"
+   ],
+   "rule": "!flag_out |=> disagree_counter == $past(disagree_counter) + 1 or 0",
+   "sva_dut": "$past(rst_n) && !flag_out |=> ((disagree_counter == $past(disagree_counter) + 1'b1) || (disagree_counter == '0))",
+   "sva": "$past(rst_n) && !flag_out |=> ((dut_disagree_counter == $past(dut_disagree_counter) + 1'b1) || (dut_disagree_counter == '0))",
+   "cover": "!flag_out",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "disagree_counter": "internal",
+    "flag_out": "output"
+   },
+   "support": 49710,
+   "per_trace": {
+    "testbench": 65,
+    "shadow": 6863,
+    "shadow_r2": 14088,
+    "shadow_r3": 28694
+   },
+   "or_clear": true,
+   "id": "L11",
+   "checked_by": [
+    "a_counter_steps_or_clears"
+   ],
+   "checked_how": "implied"
+  }
+ ],
+ "likely_checked_counts": {
+  "constant": 0,
+  "range": 1,
+  "encoding": 0,
+  "onehot": 0,
+  "onehot0": 0,
+  "onehot_group": 0,
+  "eq": 0,
+  "neq": 0,
+  "le": 0,
+  "past": 0,
+  "implies": 5,
+  "mutex": 0,
+  "next": 1,
+  "bounded_response": 0,
+  "not_before": 0,
+  "eventually": 0,
+  "sticky": 0,
+  "holds_until": 0,
+  "changes_only_when": 0,
+  "changes_with": 1,
+  "changes_need_input": 0,
+  "pulse_width": 0,
+  "min_gap": 0,
+  "counter_step": 1,
+  "counter_bound": 0,
+  "transitions": 0,
+  "recurs": 0,
+  "implies_and": 0,
+  "next_and": 1,
+  "offset": 0,
+  "sum": 0,
+  "cond_const": 0,
+  "cond_eq": 0,
+  "cond_load": 0,
+  "change_follows": 0,
+  "after_reset": 0,
+  "cond_step": 1
+ },
+ "stimulus_pace": []
+}

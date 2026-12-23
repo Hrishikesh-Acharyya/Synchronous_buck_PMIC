@@ -580,6 +580,27 @@
    "baseline": {
     "tb_strike_counter": 14.420779943466187
    }
+  },
+  {
+   "n": 34,
+   "kind": "mutation",
+   "date": "2026-12-21",
+   "time": "22:44",
+   "commit": "c1bb1bb",
+   "uncommitted": false,
+   "scope": "every mutant of the module",
+   "mutants": 151,
+   "counts": {
+    "killed": 117,
+    "lint": 28,
+    "survived": 6
+   },
+   "score": "96.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_strike_counter": 4.579937219619751
+   }
   }
  ],
  "mutants": {
@@ -600,13 +621,32 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_strike_per_entry +7",
+     "killed_by": {
+      "assertions": [
+       "a_strike_per_entry",
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path",
+       "a_last_strike_trips",
+       "a_latch_earned",
+       "a_clear_earned",
+       "a_clear_exactly_when_due",
+       "a_entry_after_release"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.93.AIM.1",
+   "id": "strike_counter.103.AIM.1",
    "operator": "AIM",
-   "line": 93,
+   "line": 103,
    "description": "A strike is counted when the supervisor leaves S_HICCUP instead of when it enters it",
    "before": "hiccup_entry = hiccup_active & ~hiccup_active_d;",
    "after": "hiccup_entry = ~hiccup_active & hiccup_active_d;",
@@ -628,13 +668,30 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_clean_counter_matches_model +5",
+     "killed_by": {
+      "assertions": [
+       "a_clean_counter_matches_model",
+       "a_clean_counter_moves_on_cause",
+       "a_clear_earned",
+       "a_clear_exactly_when_due",
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.94.AIM.2",
+   "id": "strike_counter.104.AIM.2",
    "operator": "AIM",
-   "line": 94,
+   "line": 104,
    "description": "The clean-run cycle boundary is taken on the PWM rising edge instead of the falling edge",
    "before": "pwm_fall = pwm_sync_d & ~pwm_sync;",
    "after": "pwm_fall = pwm_sync & ~pwm_sync_d;",
@@ -655,13 +712,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_last_strike_trips",
+     "killed_by": {
+      "assertions": [
+       "a_last_strike_trips"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.136.AIM.3",
+   "id": "strike_counter.146.AIM.3",
    "operator": "AIM",
-   "line": 136,
+   "line": 146,
    "description": "The latch test matches MAX_STRIKES-1 exactly instead of at-or-above, so a limit lowered below the count already reached is missed",
    "before": "if (strike_level >= max_strikes - 1'b1) latch_assert <= 1'b1;",
    "after": "if (strike_level == max_strikes - 1'b1) latch_assert <= 1'b1;",
@@ -683,13 +752,29 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_clean_counter_matches_model +4",
+     "killed_by": {
+      "assertions": [
+       "a_clean_counter_matches_model",
+       "a_clear_earned",
+       "a_clear_exactly_when_due",
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.176.AIM.4",
+   "id": "strike_counter.188.AIM.4",
    "operator": "AIM",
-   "line": 176,
+   "line": 188,
    "description": "window_trip pauses the clean-run count instead of restarting it",
    "before": "else if (!run_active || window_trip) begin /  / clean_counter <= 0; /  / end /  / else if(pwm_fall) begin",
    "after": "else if (!run_active) begin /  / clean_counter <= 0; /  / end /  / else if(pwm_fall && !window_trip) begin",
@@ -710,13 +795,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_latch_earned",
+     "killed_by": {
+      "assertions": [
+       "a_latch_earned"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.144.AIM.5",
+   "id": "strike_counter.154.AIM.5",
    "operator": "AIM",
-   "line": 144,
+   "line": 154,
    "description": "The latch also trips on the strike level alone, outside a hiccup entry",
    "before": "end",
    "after": "end /  / else if (strike_level >= max_strikes) begin /  / latch_assert <= 1'b1; /  / end",
@@ -738,13 +835,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_strike_per_entry +2",
+     "killed_by": {
+      "assertions": [
+       "a_strike_per_entry",
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.136.AIM.6",
+   "id": "strike_counter.146.AIM.6",
    "operator": "AIM",
-   "line": 136,
+   "line": 146,
    "description": "strike_level is zeroed when the latch trips, instead of keeping the count for telemetry",
    "before": "if (strike_level >= max_strikes - 1'b1) latch_assert <= 1'b1;",
    "after": "if (strike_level >= max_strikes - 1'b1) begin / latch_assert <= 1'b1; / strike_level <= '0; / end",
@@ -765,13 +876,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_latch_earned",
+     "killed_by": {
+      "assertions": [
+       "a_latch_earned"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.136.AIM.7",
+   "id": "strike_counter.146.AIM.7",
    "operator": "AIM",
-   "line": 136,
+   "line": 146,
    "description": "The latch test compares the post-increment strike count against MAX_STRIKES-1, so the -1 for the pre-increment value is applied twice",
    "before": "if (strike_level >= max_strikes - 1'b1) latch_assert <= 1'b1;",
    "after": "if (strike_level + 1'b1 >= max_strikes - 1'b1) latch_assert <= 1'b1;",
@@ -793,13 +916,30 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_clean_counter_matches_model +5",
+     "killed_by": {
+      "assertions": [
+       "a_clean_counter_matches_model",
+       "a_clean_counter_moves_on_cause",
+       "a_clear_earned",
+       "a_clear_exactly_when_due",
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.94.AIM.8",
+   "id": "strike_counter.104.AIM.8",
    "operator": "AIM",
-   "line": 94,
+   "line": 104,
    "description": "The switching-cycle boundary is taken on both PWM edges, so each switching cycle counts twice toward the clean run",
    "before": "pwm_fall = pwm_sync_d & ~pwm_sync;",
    "after": "pwm_fall = pwm_sync_d ^ pwm_sync;",
@@ -828,6 +968,18 @@
     {
      "run": 8,
      "status": "survived"
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_clean_counter_matches_model",
+     "killed_by": {
+      "assertions": [
+       "a_clean_counter_matches_model"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -846,9 +998,9 @@
      "reason": "differ only if clean_run_target is lowered below the running count; it changes only in S_OFF, where the counter is zero"
     }
    ],
-   "id": "strike_counter.184.AIM.10",
+   "id": "strike_counter.196.AIM.10",
    "operator": "AIM",
-   "line": 184,
+   "line": 196,
    "description": "The clean-run counter saturates at all-ones, the old fixed terminal, instead of holding at clean_run_target",
    "before": "if(clean_counter == clean_run_target) begin",
    "after": "if(&clean_counter) begin",
@@ -869,13 +1021,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_clean_run_clears +2",
+     "killed_by": {
+      "assertions": [
+       "a_clean_run_clears",
+       "a_clear_exactly_when_due",
+       "a_forgiven_despite_trip"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.140.AIM.11",
+   "id": "strike_counter.150.AIM.11",
    "operator": "AIM",
-   "line": 140,
+   "line": 150,
    "description": "The strike clear waits for the next switching-cycle boundary after the clean run completes, instead of happening on the next clock",
    "before": "else if (clean_counter == clean_run_target) begin",
    "after": "else if (pwm_fall && clean_counter == clean_run_target) begin",
@@ -898,13 +1064,29 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_clean_run_clears +4",
+     "killed_by": {
+      "assertions": [
+       "a_clean_run_clears",
+       "a_clear_exactly_when_due",
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path",
+       "a_clear_earned"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.142.AIM.12",
+   "id": "strike_counter.152.AIM.12",
    "operator": "AIM",
-   "line": 142,
+   "line": 152,
    "description": "A completed clean run forgives one strike instead of clearing the whole count, and keeps doing so while the clean count stays saturated",
    "before": "strike_level <= '0;",
    "after": "strike_level <= strike_level - 1'b1;",
@@ -927,13 +1109,29 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_level_moves_by_known_path +4",
+     "killed_by": {
+      "assertions": [
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path",
+       "a_clear_earned",
+       "a_clear_exactly_when_due",
+       "a_latch_earned"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.93.AIM.13",
+   "id": "strike_counter.103.AIM.13",
    "operator": "AIM",
-   "line": 93,
+   "line": 103,
    "description": "A strike is counted on every change of hiccup_active, so both entering and leaving S_HICCUP add a strike",
    "before": "hiccup_entry = hiccup_active & ~hiccup_active_d;",
    "after": "hiccup_entry = hiccup_active ^ hiccup_active_d;",
@@ -954,13 +1152,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_strike_per_entry",
+     "killed_by": {
+      "assertions": [
+       "a_strike_per_entry"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.134.AIM.14",
+   "id": "strike_counter.144.AIM.14",
    "operator": "AIM",
-   "line": 134,
+   "line": 144,
    "description": "strike_level is clamped at max_strikes-1, the deepest cool-down index, so the hiccup that trips the latch is not added to the count",
    "before": "strike_level <= strike_level + 1;",
    "after": "if (strike_level < max_strikes - 1'b1) strike_level <= strike_level + 1;",
@@ -982,13 +1192,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_last_strike_trips +1",
+     "killed_by": {
+      "assertions": [
+       "a_last_strike_trips",
+       "a_latch_earned"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.136.AIM.15",
+   "id": "strike_counter.146.AIM.15",
    "operator": "AIM",
-   "line": 136,
+   "line": 146,
    "description": "The latch is tested when the hiccup cool-down ends, on the post-increment count, instead of when the hiccup that reaches MAX_STRIKES begins",
    "before": "if (strike_level >= max_strikes - 1'b1) latch_assert <= 1'b1;",
    "after": "end /  / else if (hiccup_active_d & ~hiccup_active) begin /  / if (strike_level >= max_strikes) latch_assert <= 1'b1;",
@@ -1010,13 +1233,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_clear_earned +3",
+     "killed_by": {
+      "assertions": [
+       "a_clear_earned",
+       "a_clear_exactly_when_due",
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.140.AIM.16",
+   "id": "strike_counter.150.AIM.16",
    "operator": "AIM",
-   "line": 140,
+   "line": 150,
    "description": "The pre-increment -1 used by the latch test is copied into the clean-run clear, so strikes are forgiven one switching cycle before the clean run is complete",
    "before": "else if (clean_counter == clean_run_target) begin",
    "after": "else if (clean_counter == clean_run_target - 1'b1) begin",
@@ -1037,13 +1275,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_clean_counter_matches_model +3",
+     "killed_by": {
+      "assertions": [
+       "a_clean_counter_matches_model",
+       "a_clean_run_clears",
+       "a_clear_exactly_when_due",
+       "a_forgiven_despite_trip"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.184.AIM.17",
+   "id": "strike_counter.196.AIM.17",
    "operator": "AIM",
-   "line": 184,
+   "line": 196,
    "description": "The clean-run counter saturates one cycle below clean_run_target, so it never reaches the value the strike clear waits for",
    "before": "if(clean_counter == clean_run_target) begin",
    "after": "if(clean_counter == clean_run_target - 1'b1) begin",
@@ -1055,6 +1308,10 @@
    "outcomes": [
     {
      "run": 8,
+     "status": "survived"
+    },
+    {
+     "run": 34,
      "status": "survived"
     }
    ],
@@ -1074,9 +1331,9 @@
      "reason": "shifts of one clock or one switching cycle: forgiveness on a 1 s window, or the latch 100 ns before the hiccup entry that sets it anyway"
     }
    ],
-   "id": "strike_counter.176.AIM.18",
+   "id": "strike_counter.188.AIM.18",
    "operator": "AIM",
-   "line": 176,
+   "line": 188,
    "description": "A switching-cycle boundary outranks the streak break, so a PWM fall on the clock S_RUN is left still counts as a clean cycle",
    "before": "else if (!run_active || window_trip) begin",
    "after": "else if ((!run_active || window_trip) && !pwm_fall) begin",
@@ -1088,6 +1345,10 @@
    "outcomes": [
     {
      "run": 8,
+     "status": "survived"
+    },
+    {
+     "run": 34,
      "status": "survived"
     }
    ],
@@ -1107,9 +1368,9 @@
      "reason": "shifts of one clock or one switching cycle: forgiveness on a 1 s window, or the latch 100 ns before the hiccup entry that sets it anyway"
     }
    ],
-   "id": "strike_counter.72.AIM.19",
+   "id": "strike_counter.82.AIM.19",
    "operator": "AIM",
-   "line": 72,
+   "line": 82,
    "description": "The PWM delay flop updates only in S_RUN, so on re-entry to S_RUN it compares against a stale PWM level from the previous run",
    "before": "pwm_sync_d <= pwm_sync;",
    "after": "if (run_active) pwm_sync_d <= pwm_sync;",
@@ -1131,13 +1392,29 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_clean_counter_matches_model +4",
+     "killed_by": {
+      "assertions": [
+       "a_clean_counter_matches_model",
+       "a_clear_earned",
+       "a_clear_exactly_when_due",
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.176.AIM.20",
+   "id": "strike_counter.188.AIM.20",
    "operator": "AIM",
-   "line": 176,
+   "line": 188,
    "description": "The clean-run streak is broken only on a switching-cycle boundary, so leaving S_RUN or a window trip between PWM falls leaves the saturated clean count standing",
    "before": "else if (!run_active || window_trip) begin",
    "after": "else if (pwm_fall && (!run_active || window_trip)) begin",
@@ -1159,13 +1436,29 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_clean_counter_matches_model +4",
+     "killed_by": {
+      "assertions": [
+       "a_clean_counter_matches_model",
+       "a_clear_earned",
+       "a_clear_exactly_when_due",
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.176.AIM.21",
+   "id": "strike_counter.188.AIM.21",
    "operator": "AIM",
-   "line": 176,
+   "line": 188,
    "description": "Leaving S_RUN only pauses the clean-run count instead of clearing it; only window_trip restarts the streak",
    "before": "else if (!run_active || window_trip) begin /  / clean_counter <= 0; /  / end /  / else if(pwm_fall) begin",
    "after": "else if (window_trip) begin /  / clean_counter <= 0; /  / end /  / else if(pwm_fall && run_active) begin",
@@ -1177,6 +1470,10 @@
    "outcomes": [
     {
      "run": 8,
+     "status": "survived"
+    },
+    {
+     "run": 34,
      "status": "survived"
     }
    ],
@@ -1196,9 +1493,9 @@
      "reason": "shifts of one clock or one switching cycle: forgiveness on a 1 s window, or the latch 100 ns before the hiccup entry that sets it anyway"
     }
    ],
-   "id": "strike_counter.132.AIM.22",
+   "id": "strike_counter.142.AIM.22",
    "operator": "AIM",
-   "line": 132,
+   "line": 142,
    "description": "The latch is armed on the run-window trip that leads to the final hiccup, one clock before that hiccup is entered",
    "before": "else if (hiccup_entry) begin",
    "after": "else if (window_trip && strike_level >= max_strikes - 1'b1) begin /  / latch_assert <= 1'b1; /  / end /  / else if (hiccup_entry) begin",
@@ -1219,13 +1516,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_strike_per_entry",
+     "killed_by": {
+      "assertions": [
+       "a_strike_per_entry"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.134.AIM.23",
+   "id": "strike_counter.144.AIM.23",
    "operator": "AIM",
-   "line": 134,
+   "line": 144,
    "description": "The strike count saturates at MAX_STRIKES, so after the host lowers MAX_STRIKES below the count already reached, the latching hiccup is not counted",
    "before": "strike_level <= strike_level + 1;",
    "after": "if (strike_level < max_strikes) strike_level <= strike_level + 1;",
@@ -1246,13 +1555,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_last_strike_trips",
+     "killed_by": {
+      "assertions": [
+       "a_last_strike_trips"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.136.AIM.24",
+   "id": "strike_counter.146.AIM.24",
    "operator": "AIM",
-   "line": 136,
+   "line": 146,
    "description": "A guard against the max_strikes-1 underflow is written with the wrong limit, so MAX_STRIKES=1 disables the latch",
    "before": "if (strike_level >= max_strikes - 1'b1) latch_assert <= 1'b1;",
    "after": "if (max_strikes > STRIKE_W'(1) && strike_level >= max_strikes - 1'b1) latch_assert <= 1'b1;",
@@ -1264,6 +1585,10 @@
    "outcomes": [
     {
      "run": 8,
+     "status": "survived"
+    },
+    {
+     "run": 34,
      "status": "survived"
     }
    ],
@@ -1283,9 +1608,9 @@
      "reason": "differ only if clean_run_target is lowered below the running count; it changes only in S_OFF, where the counter is zero"
     }
    ],
-   "id": "strike_counter.184.AIM.25",
+   "id": "strike_counter.196.AIM.25",
    "operator": "AIM",
-   "line": 184,
+   "line": 196,
    "description": "The clean-run counter holds at any count at or above clean_run_target, but the strike clear still waits for an exact match. So if the target is lowered below the running count, the counter freezes at a value that can never equal it.",
    "before": "if(clean_counter == clean_run_target) begin",
    "after": "if(clean_counter >= clean_run_target) begin",
@@ -1307,13 +1632,29 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_clean_run_clears +4",
+     "killed_by": {
+      "assertions": [
+       "a_clean_run_clears",
+       "a_clear_exactly_when_due",
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path",
+       "a_forgiven_despite_trip"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.142.AIM.26",
+   "id": "strike_counter.152.AIM.26",
    "operator": "AIM",
-   "line": 142,
+   "line": 152,
    "description": "A completed clean run sets the strike count back to one strike, treated wrongly as the base cool-down level, instead of clearing it to no strikes.",
    "before": "strike_level <= '0;",
    "after": "strike_level <= STRIKE_W'(1);",
@@ -1335,13 +1676,30 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_clear_earned +5",
+     "killed_by": {
+      "assertions": [
+       "a_clear_earned",
+       "a_clear_exactly_when_due",
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path",
+       "a_forgiven_despite_trip",
+       "a_clean_run_clears"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.132.AIM.27",
+   "id": "strike_counter.142.AIM.27",
    "operator": "AIM",
-   "line": 132,
+   "line": 142,
    "description": "The run-window trip is counted as a strike as well as the hiccup entry it causes, so every hiccup out of S_RUN adds two strikes",
    "before": "else if (hiccup_entry) begin",
    "after": "else if (hiccup_entry || window_trip) begin",
@@ -1353,6 +1711,10 @@
    "outcomes": [
     {
      "run": 8,
+     "status": "survived"
+    },
+    {
+     "run": 34,
      "status": "survived"
     }
    ],
@@ -1372,9 +1734,9 @@
      "reason": "differ only if clean_run_target is lowered below the running count; it changes only in S_OFF, where the counter is zero"
     }
    ],
-   "id": "strike_counter.140.AIM.28",
+   "id": "strike_counter.150.AIM.28",
    "operator": "AIM",
-   "line": 140,
+   "line": 150,
    "description": "The strike clear fires when the clean count is at or above clean_run_target, while the clean-run counter itself saturates only on an exact match",
    "before": "else if (clean_counter == clean_run_target) begin",
    "after": "else if (clean_counter >= clean_run_target) begin",
@@ -1426,6 +1788,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_forgiven_despite_trip +2",
+     "killed_by": {
+      "assertions": [
+       "a_forgiven_despite_trip",
+       "a_clean_run_clears",
+       "a_clear_exactly_when_due"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1444,9 +1820,9 @@
      "reason": "a window trip on the clock the clean run completes is never tested; the earned forgiveness must still clear the strikes"
     }
    ],
-   "id": "strike_counter.140.AIM.29",
+   "id": "strike_counter.150.AIM.29",
    "operator": "AIM",
-   "line": 140,
+   "line": 150,
    "description": "A window_trip on the clock the clean run completes cancels the strike forgiveness, although the run had already earned it",
    "before": "else if (clean_counter == clean_run_target) begin",
    "after": "else if (clean_counter == clean_run_target && !window_trip) begin",
@@ -1483,13 +1859,29 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_pwm_sync_d_is_last_pwm_sync +4",
+     "killed_by": {
+      "assertions": [
+       "a_pwm_sync_d_is_last_pwm_sync",
+       "a_clean_counter_matches_model",
+       "a_clean_run_clears",
+       "a_clear_exactly_when_due",
+       "a_forgiven_despite_trip"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.72.AIM.31",
+   "id": "strike_counter.82.AIM.31",
    "operator": "AIM",
-   "line": 72,
+   "line": 82,
    "description": "Copy-paste slip in the delay-flop block: pwm_sync_d is loaded from hiccup_active instead of pwm_sync, so the switching-cycle boundary pwm_fall only fires around a hiccup exit and never while the converter is in S_RUN",
    "before": "pwm_sync_d <= pwm_sync;",
    "after": "pwm_sync_d <= hiccup_active;",
@@ -1512,13 +1904,29 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_level_moves_by_known_path +4",
+     "killed_by": {
+      "assertions": [
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path",
+       "a_latch_earned",
+       "a_clear_earned",
+       "a_clear_exactly_when_due"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.71.AIM.32",
+   "id": "strike_counter.81.AIM.32",
    "operator": "AIM",
-   "line": 71,
+   "line": 81,
    "description": "Copy-paste slip in the delay-flop block: hiccup_active_d is loaded from pwm_sync instead of hiccup_active, so hiccup_entry is no longer a single pulse on entry into S_HICCUP",
    "before": "hiccup_active_d <= hiccup_active;",
    "after": "hiccup_active_d <= pwm_sync;",
@@ -1540,13 +1948,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_clear_earned +3",
+     "killed_by": {
+      "assertions": [
+       "a_clear_earned",
+       "a_clear_exactly_when_due",
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.140.AIM.33",
+   "id": "strike_counter.150.AIM.33",
    "operator": "AIM",
-   "line": 140,
+   "line": 150,
    "description": "The strike clear tries to anticipate the clean-run counter reaching its target on the switching-cycle boundary, instead of waiting for the counter to actually hold clean_run_target",
    "before": "else if (clean_counter == clean_run_target) begin",
    "after": "else if (pwm_fall && clean_counter == clean_run_target - 1'b1) begin",
@@ -1598,6 +2021,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_latch_held +1",
+     "killed_by": {
+      "assertions": [
+       "a_latch_held",
+       "a_latch_survives_clean_run"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1616,9 +2052,9 @@
      "reason": "latch_assert must be cleared by reset alone, but no test runs a clean window after the latch; needs a clean run after latching with latch_assert checked to stay high"
     }
    ],
-   "id": "strike_counter.143.AIM.34",
+   "id": "strike_counter.153.AIM.34",
    "operator": "AIM",
-   "line": 143,
+   "line": 153,
    "description": "A completed clean run clears latch_assert along with the strike count, as though forgiveness reset the whole protection state, although latch_assert is meant to be set-only and cleared by rst_n alone",
    "before": "",
    "after": "latch_assert <= 1'b0; / ",
@@ -1640,13 +2076,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_last_strike_trips +1",
+     "killed_by": {
+      "assertions": [
+       "a_last_strike_trips",
+       "a_latch_earned"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.136.AIM.35",
+   "id": "strike_counter.146.AIM.35",
    "operator": "AIM",
-   "line": 136,
+   "line": 146,
    "description": "The latch test is moved out of the hiccup-entry branch to a later point in the cool-down. It compares the count after it has landed with MAX_STRIKES while hiccup_active is high, instead of testing the count about to land on the entry clock.",
    "before": "if (strike_level >= max_strikes - 1'b1) latch_assert <= 1'b1; / ",
    "after": " / end /  / else if (hiccup_active && strike_level >= max_strikes) begin / latch_assert <= 1'b1;",
@@ -1668,13 +2117,29 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_strike_per_entry +4",
+     "killed_by": {
+      "assertions": [
+       "a_strike_per_entry",
+       "a_last_strike_trips",
+       "a_pwm_sync_d_is_last_pwm_sync",
+       "a_clean_counter_matches_model",
+       "a_entry_after_release"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.54.EDG.1",
+   "id": "strike_counter.64.EDG.1",
    "operator": "EDG",
-   "line": 54,
+   "line": 64,
    "description": "posedge clk -> negedge clk",
    "before": "always_ff @(posedge clk or negedge rst_n) begin",
    "after": "always_ff @(negedge clk or negedge rst_n) begin"
@@ -1714,6 +2179,21 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_entry_after_release +3",
+     "killed_by": {
+      "assertions": [
+       "a_entry_after_release",
+       "a_strike_per_entry",
+       "a_reset_clears_internals",
+       "a_reset_values_after_pulse"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1732,10 +2212,10 @@
      "reason": "reset values of the delay flops and clean counter untested: reset only at time zero, where a two-state simulator holds 0; needs a reset applied mid-run"
     }
    ],
-   "id": "strike_counter.63.BDL.1",
+   "id": "strike_counter.73.BDL.1",
    "operator": "BDL",
-   "line": 63,
-   "description": "empty the 2-statement body of the if at line 63",
+   "line": 73,
+   "description": "empty the 2-statement body of the if at line 73",
    "before": "if(!rst_n) begin",
    "after": "if(!rst_n) begin end"
   },
@@ -1774,6 +2254,21 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_reset_clears_internals +3",
+     "killed_by": {
+      "assertions": [
+       "a_reset_clears_internals",
+       "a_reset_values_after_pulse",
+       "a_entry_after_release",
+       "a_strike_per_entry"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1792,9 +2287,9 @@
      "reason": "reset values of the delay flops and clean counter untested: reset only at time zero, where a two-state simulator holds 0; needs a reset applied mid-run"
     }
    ],
-   "id": "strike_counter.63.CSK.1",
+   "id": "strike_counter.73.CSK.1",
    "operator": "CSK",
-   "line": 63,
+   "line": 73,
    "description": "if (!rst_n) -> if (1'b0): never taken",
    "before": "if(!rst_n) begin",
    "after": "if(1'b0) begin"
@@ -1814,13 +2309,31 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_level_moves_by_known_path +6",
+     "killed_by": {
+      "assertions": [
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path",
+       "a_latch_earned",
+       "a_clear_earned",
+       "a_clear_exactly_when_due",
+       "a_pwm_sync_d_is_last_pwm_sync",
+       "a_clean_counter_matches_model"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.63.CSK.2",
+   "id": "strike_counter.73.CSK.2",
    "operator": "CSK",
-   "line": 63,
+   "line": 73,
    "description": "if (!rst_n) -> if (1'b1): always taken",
    "before": "if(!rst_n) begin",
    "after": "if(1'b1) begin"
@@ -1840,13 +2353,32 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_level_moves_by_known_path +10",
+     "killed_by": {
+      "assertions": [
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path",
+       "a_latch_earned",
+       "a_clear_earned",
+       "a_clear_exactly_when_due",
+       "a_pwm_sync_d_is_last_pwm_sync",
+       "a_clean_counter_matches_model",
+       "a_reset_clears_internals"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.63.UOD.1",
+   "id": "strike_counter.73.UOD.1",
    "operator": "UOD",
-   "line": 63,
+   "line": 73,
    "description": "drop the '!' before rst_n",
    "before": "if(!rst_n) begin",
    "after": "if(rst_n) begin"
@@ -1895,6 +2427,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_entry_after_release +1",
+     "killed_by": {
+      "assertions": [
+       "a_entry_after_release",
+       "a_strike_per_entry"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1913,9 +2458,9 @@
      "reason": "reset values of the delay flops and clean counter untested: reset only at time zero, where a two-state simulator holds 0; needs a reset applied mid-run"
     }
    ],
-   "id": "strike_counter.65.CST.1",
+   "id": "strike_counter.75.CST.1",
    "operator": "CST",
-   "line": 65,
+   "line": 75,
    "description": "0 -> 1",
    "before": "hiccup_active_d <= 0;",
    "after": "hiccup_active_d <= 1;"
@@ -1955,6 +2500,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_entry_after_release +1",
+     "killed_by": {
+      "assertions": [
+       "a_entry_after_release",
+       "a_strike_per_entry"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1973,9 +2531,9 @@
      "reason": "reset values of the delay flops and clean counter untested: reset only at time zero, where a two-state simulator holds 0; needs a reset applied mid-run"
     }
    ],
-   "id": "strike_counter.65.SDL.1",
+   "id": "strike_counter.75.SDL.1",
    "operator": "SDL",
-   "line": 65,
+   "line": 75,
    "description": "delete 'hiccup_active_d <= 0;'",
    "before": "hiccup_active_d <= 0;",
    "after": ";"
@@ -2017,6 +2575,21 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_reset_clears_internals +3",
+     "killed_by": {
+      "assertions": [
+       "a_reset_clears_internals",
+       "a_reset_values_after_pulse",
+       "a_clean_counter_matches_model",
+       "a_clean_counter_moves_on_cause"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -2035,9 +2608,9 @@
      "reason": "reset values of the delay flops and clean counter untested: reset only at time zero, where a two-state simulator holds 0; needs a reset applied mid-run"
     }
    ],
-   "id": "strike_counter.66.CST.1",
+   "id": "strike_counter.76.CST.1",
    "operator": "CST",
-   "line": 66,
+   "line": 76,
    "description": "0 -> 1",
    "before": "pwm_sync_d <= 0;",
    "after": "pwm_sync_d <= 1;"
@@ -2079,6 +2652,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_reset_clears_internals +1",
+     "killed_by": {
+      "assertions": [
+       "a_reset_clears_internals",
+       "a_reset_values_after_pulse"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -2097,9 +2683,9 @@
      "reason": "reset values of the delay flops and clean counter untested: reset only at time zero, where a two-state simulator holds 0; needs a reset applied mid-run"
     }
    ],
-   "id": "strike_counter.66.SDL.1",
+   "id": "strike_counter.76.SDL.1",
    "operator": "SDL",
-   "line": 66,
+   "line": 76,
    "description": "delete 'pwm_sync_d <= 0;'",
    "before": "pwm_sync_d <= 0;",
    "after": ";"
@@ -2119,14 +2705,32 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_level_moves_by_known_path +6",
+     "killed_by": {
+      "assertions": [
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path",
+       "a_latch_earned",
+       "a_clear_earned",
+       "a_clear_exactly_when_due",
+       "a_pwm_sync_d_is_last_pwm_sync",
+       "a_clean_counter_matches_model"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.69.EDL.1",
+   "id": "strike_counter.79.EDL.1",
    "operator": "EDL",
-   "line": 69,
-   "description": "delete the else branch at line 69",
+   "line": 79,
+   "description": "delete the else branch at line 79",
    "before": "else begin",
    "after": ""
   },
@@ -2145,13 +2749,29 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_level_moves_by_known_path +4",
+     "killed_by": {
+      "assertions": [
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path",
+       "a_latch_earned",
+       "a_clear_earned",
+       "a_clear_exactly_when_due"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.71.SDL.1",
+   "id": "strike_counter.81.SDL.1",
    "operator": "SDL",
-   "line": 71,
+   "line": 81,
    "description": "delete 'hiccup_active_d <= hiccup_active;'",
    "before": "hiccup_active_d <= hiccup_active;",
    "after": ";"
@@ -2171,13 +2791,29 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_level_moves_by_known_path +4",
+     "killed_by": {
+      "assertions": [
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path",
+       "a_clear_earned",
+       "a_clear_exactly_when_due",
+       "a_latch_earned"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.71.SIB.1",
+   "id": "strike_counter.81.SIB.1",
    "operator": "SIB",
-   "line": 71,
+   "line": 81,
    "description": "hiccup_active -> hiccup_entry",
    "before": "hiccup_active_d <= hiccup_active;",
    "after": "hiccup_active_d <= hiccup_entry;"
@@ -2198,13 +2834,30 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_level_moves_by_known_path +5",
+     "killed_by": {
+      "assertions": [
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path",
+       "a_latch_earned",
+       "a_clear_earned",
+       "a_clear_exactly_when_due",
+       "a_strike_per_entry"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.71.SIB.2",
+   "id": "strike_counter.81.SIB.2",
    "operator": "SIB",
-   "line": 71,
+   "line": 81,
    "description": "hiccup_active -> run_active",
    "before": "hiccup_active_d <= hiccup_active;",
    "after": "hiccup_active_d <= run_active;"
@@ -2224,13 +2877,29 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_level_moves_by_known_path +4",
+     "killed_by": {
+      "assertions": [
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path",
+       "a_latch_earned",
+       "a_clear_earned",
+       "a_clear_exactly_when_due"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.71.STK.1",
+   "id": "strike_counter.81.STK.1",
    "operator": "STK",
-   "line": 71,
+   "line": 81,
    "description": "hiccup_active_d stuck at all-zeros (was 'hiccup_active')",
    "before": "hiccup_active_d <= hiccup_active;",
    "after": "hiccup_active_d <= '0;"
@@ -2249,13 +2918,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_strike_per_entry +1",
+     "killed_by": {
+      "assertions": [
+       "a_strike_per_entry",
+       "a_last_strike_trips"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.71.STK.2",
+   "id": "strike_counter.81.STK.2",
    "operator": "STK",
-   "line": 71,
+   "line": 81,
    "description": "hiccup_active_d stuck at all-ones (was 'hiccup_active')",
    "before": "hiccup_active_d <= hiccup_active;",
    "after": "hiccup_active_d <= '1;"
@@ -2277,13 +2959,31 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_strike_per_entry +6",
+     "killed_by": {
+      "assertions": [
+       "a_strike_per_entry",
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path",
+       "a_latch_earned",
+       "a_clear_earned",
+       "a_clear_exactly_when_due",
+       "a_last_strike_trips"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.71.VNG.1",
+   "id": "strike_counter.81.VNG.1",
    "operator": "VNG",
-   "line": 71,
+   "line": 81,
    "description": "hiccup_active_d inverted (was 'hiccup_active')",
    "before": "hiccup_active_d <= hiccup_active;",
    "after": "hiccup_active_d <= ~(hiccup_active);"
@@ -2301,13 +3001,29 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_pwm_sync_d_is_last_pwm_sync +4",
+     "killed_by": {
+      "assertions": [
+       "a_pwm_sync_d_is_last_pwm_sync",
+       "a_clean_counter_matches_model",
+       "a_clean_run_clears",
+       "a_clear_exactly_when_due",
+       "a_forgiven_despite_trip"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.72.SDL.1",
+   "id": "strike_counter.82.SDL.1",
    "operator": "SDL",
-   "line": 72,
+   "line": 82,
    "description": "delete 'pwm_sync_d <= pwm_sync;'",
    "before": "pwm_sync_d <= pwm_sync;",
    "after": ";"
@@ -2325,13 +3041,29 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_pwm_sync_d_is_last_pwm_sync +4",
+     "killed_by": {
+      "assertions": [
+       "a_pwm_sync_d_is_last_pwm_sync",
+       "a_clean_counter_matches_model",
+       "a_clean_run_clears",
+       "a_clear_exactly_when_due",
+       "a_forgiven_despite_trip"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.72.SIB.1",
+   "id": "strike_counter.82.SIB.1",
    "operator": "SIB",
-   "line": 72,
+   "line": 82,
    "description": "pwm_sync -> pwm_fall",
    "before": "pwm_sync_d <= pwm_sync;",
    "after": "pwm_sync_d <= pwm_fall;"
@@ -2349,13 +3081,29 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_pwm_sync_d_is_last_pwm_sync +4",
+     "killed_by": {
+      "assertions": [
+       "a_pwm_sync_d_is_last_pwm_sync",
+       "a_clean_counter_matches_model",
+       "a_clean_run_clears",
+       "a_clear_exactly_when_due",
+       "a_forgiven_despite_trip"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.72.STK.1",
+   "id": "strike_counter.82.STK.1",
    "operator": "STK",
-   "line": 72,
+   "line": 82,
    "description": "pwm_sync_d stuck at all-zeros (was 'pwm_sync')",
    "before": "pwm_sync_d <= pwm_sync;",
    "after": "pwm_sync_d <= '0;"
@@ -2374,13 +3122,31 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_pwm_sync_d_is_last_pwm_sync +6",
+     "killed_by": {
+      "assertions": [
+       "a_pwm_sync_d_is_last_pwm_sync",
+       "a_clean_counter_matches_model",
+       "a_clean_counter_moves_on_cause",
+       "a_clear_earned",
+       "a_clear_exactly_when_due",
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.72.STK.2",
+   "id": "strike_counter.82.STK.2",
    "operator": "STK",
-   "line": 72,
+   "line": 82,
    "description": "pwm_sync_d stuck at all-ones (was 'pwm_sync')",
    "before": "pwm_sync_d <= pwm_sync;",
    "after": "pwm_sync_d <= '1;"
@@ -2400,13 +3166,32 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_pwm_sync_d_is_last_pwm_sync +8",
+     "killed_by": {
+      "assertions": [
+       "a_pwm_sync_d_is_last_pwm_sync",
+       "a_clean_counter_matches_model",
+       "a_clean_run_clears",
+       "a_clear_exactly_when_due",
+       "a_clean_counter_moves_on_cause",
+       "a_clear_earned",
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.72.VNG.1",
+   "id": "strike_counter.82.VNG.1",
    "operator": "VNG",
-   "line": 72,
+   "line": 82,
    "description": "pwm_sync_d inverted (was 'pwm_sync')",
    "before": "pwm_sync_d <= pwm_sync;",
    "after": "pwm_sync_d <= ~(pwm_sync);"
@@ -2427,13 +3212,31 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_level_moves_by_known_path +6",
+     "killed_by": {
+      "assertions": [
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path",
+       "a_latch_earned",
+       "a_clear_earned",
+       "a_clear_exactly_when_due",
+       "a_clean_run_clears",
+       "a_forgiven_despite_trip"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.93.CTD.1",
+   "id": "strike_counter.103.CTD.1",
    "operator": "CTD",
-   "line": 93,
+   "line": 103,
    "description": "drop the term 'hiccup_active'",
    "before": "hiccup_entry = hiccup_active & ~hiccup_active_d;",
    "after": "hiccup_entry = ~hiccup_active_d;"
@@ -2444,13 +3247,18 @@
      "run": 8,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 34,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.93.CTD.2",
+   "id": "strike_counter.103.CTD.2",
    "operator": "CTD",
-   "line": 93,
+   "line": 103,
    "description": "drop the term '~hiccup_active_d'",
    "before": "hiccup_entry = hiccup_active & ~hiccup_active_d;",
    "after": "hiccup_entry = hiccup_active;"
@@ -2472,13 +3280,32 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_level_moves_by_known_path +7",
+     "killed_by": {
+      "assertions": [
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path",
+       "a_latch_earned",
+       "a_clear_earned",
+       "a_clear_exactly_when_due",
+       "a_strike_per_entry",
+       "a_clean_run_clears",
+       "a_entry_after_release"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.93.CTN.1",
+   "id": "strike_counter.103.CTN.1",
    "operator": "CTN",
-   "line": 93,
+   "line": 103,
    "description": "negate the term 'hiccup_active'",
    "before": "hiccup_entry = hiccup_active & ~hiccup_active_d;",
    "after": "hiccup_entry = ~(hiccup_active) & ~hiccup_active_d;"
@@ -2497,13 +3324,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_strike_per_entry +2",
+     "killed_by": {
+      "assertions": [
+       "a_strike_per_entry",
+       "a_last_strike_trips",
+       "a_entry_after_release"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.93.DLY.1",
+   "id": "strike_counter.103.DLY.1",
    "operator": "DLY",
-   "line": 93,
+   "line": 103,
    "description": "hiccup_active -> hiccup_active_d",
    "before": "hiccup_entry = hiccup_active & ~hiccup_active_d;",
    "after": "hiccup_entry = hiccup_active_d & ~hiccup_active_d;"
@@ -2514,13 +3355,18 @@
      "run": 8,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 34,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.93.DLY.2",
+   "id": "strike_counter.103.DLY.2",
    "operator": "DLY",
-   "line": 93,
+   "line": 103,
    "description": "hiccup_active_d -> hiccup_active",
    "before": "hiccup_entry = hiccup_active & ~hiccup_active_d;",
    "after": "hiccup_entry = hiccup_active & ~hiccup_active;"
@@ -2541,13 +3387,30 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_level_moves_by_known_path +5",
+     "killed_by": {
+      "assertions": [
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path",
+       "a_latch_earned",
+       "a_clear_earned",
+       "a_clear_exactly_when_due",
+       "a_clean_run_clears"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.93.LCR.1",
+   "id": "strike_counter.103.LCR.1",
    "operator": "LCR",
-   "line": 93,
+   "line": 103,
    "description": "& -> |",
    "before": "hiccup_entry = hiccup_active & ~hiccup_active_d;",
    "after": "hiccup_entry = hiccup_active | ~hiccup_active_d;"
@@ -2558,13 +3421,18 @@
      "run": 8,
      "status": "lint",
      "detail": "make lint: UNDRIVEN, UNUSEDSIGNAL"
+    },
+    {
+     "run": 34,
+     "status": "lint",
+     "detail": "make lint: UNDRIVEN, UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.93.SDL.1",
+   "id": "strike_counter.103.SDL.1",
    "operator": "SDL",
-   "line": 93,
+   "line": 103,
    "description": "delete 'hiccup_entry = hiccup_active & ~hiccup_active_d;'",
    "before": "hiccup_entry = hiccup_active & ~hiccup_active_d;",
    "after": ";"
@@ -2575,13 +3443,18 @@
      "run": 8,
      "status": "lint",
      "detail": "make lint: ALWCOMBORDER, UNOPTFLAT"
+    },
+    {
+     "run": 34,
+     "status": "lint",
+     "detail": "make lint: ALWCOMBORDER, UNOPTFLAT"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.93.SIB.1",
+   "id": "strike_counter.103.SIB.1",
    "operator": "SIB",
-   "line": 93,
+   "line": 103,
    "description": "hiccup_active -> hiccup_entry",
    "before": "hiccup_entry = hiccup_active & ~hiccup_active_d;",
    "after": "hiccup_entry = hiccup_entry & ~hiccup_active_d;"
@@ -2604,13 +3477,32 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_strike_per_entry +9",
+     "killed_by": {
+      "assertions": [
+       "a_strike_per_entry",
+       "a_last_strike_trips",
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path",
+       "a_latch_earned",
+       "a_clear_earned",
+       "a_clear_exactly_when_due",
+       "a_clean_run_clears"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.93.SIB.2",
+   "id": "strike_counter.103.SIB.2",
    "operator": "SIB",
-   "line": 93,
+   "line": 103,
    "description": "hiccup_active -> run_active",
    "before": "hiccup_entry = hiccup_active & ~hiccup_active_d;",
    "after": "hiccup_entry = run_active & ~hiccup_active_d;"
@@ -2621,13 +3513,18 @@
      "run": 8,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 34,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.93.STK.1",
+   "id": "strike_counter.103.STK.1",
    "operator": "STK",
-   "line": 93,
+   "line": 103,
    "description": "hiccup_entry stuck at all-zeros (was 'hiccup_active & ~hiccup_active_d')",
    "before": "hiccup_entry = hiccup_active & ~hiccup_active_d;",
    "after": "hiccup_entry = '0;"
@@ -2638,13 +3535,18 @@
      "run": 8,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 34,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.93.STK.2",
+   "id": "strike_counter.103.STK.2",
    "operator": "STK",
-   "line": 93,
+   "line": 103,
    "description": "hiccup_entry stuck at all-ones (was 'hiccup_active & ~hiccup_active_d')",
    "before": "hiccup_entry = hiccup_active & ~hiccup_active_d;",
    "after": "hiccup_entry = '1;"
@@ -2666,13 +3568,32 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_strike_per_entry +7",
+     "killed_by": {
+      "assertions": [
+       "a_strike_per_entry",
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path",
+       "a_latch_earned",
+       "a_clear_earned",
+       "a_clear_exactly_when_due",
+       "a_last_strike_trips",
+       "a_entry_after_release"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.93.UOD.1",
+   "id": "strike_counter.103.UOD.1",
    "operator": "UOD",
-   "line": 93,
+   "line": 103,
    "description": "drop the '~' before hiccup_active_d",
    "before": "hiccup_entry = hiccup_active & ~hiccup_active_d;",
    "after": "hiccup_entry = hiccup_active & hiccup_active_d;"
@@ -2694,13 +3615,32 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_level_moves_by_known_path +7",
+     "killed_by": {
+      "assertions": [
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path",
+       "a_latch_earned",
+       "a_clear_earned",
+       "a_clear_exactly_when_due",
+       "a_strike_per_entry",
+       "a_clean_run_clears",
+       "a_entry_after_release"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.93.VNG.1",
+   "id": "strike_counter.103.VNG.1",
    "operator": "VNG",
-   "line": 93,
+   "line": 103,
    "description": "hiccup_entry inverted (was 'hiccup_active & ~hiccup_active_d')",
    "before": "hiccup_entry = hiccup_active & ~hiccup_active_d;",
    "after": "hiccup_entry = ~(hiccup_active & ~hiccup_active_d);"
@@ -2711,13 +3651,18 @@
      "run": 8,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 34,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.94.CTD.1",
+   "id": "strike_counter.104.CTD.1",
    "operator": "CTD",
-   "line": 94,
+   "line": 104,
    "description": "drop the term 'pwm_sync_d'",
    "before": "pwm_fall = pwm_sync_d & ~pwm_sync;",
    "after": "pwm_fall = ~pwm_sync;"
@@ -2736,13 +3681,30 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_clean_counter_matches_model +5",
+     "killed_by": {
+      "assertions": [
+       "a_clean_counter_matches_model",
+       "a_clean_counter_moves_on_cause",
+       "a_clear_earned",
+       "a_clear_exactly_when_due",
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.94.CTD.2",
+   "id": "strike_counter.104.CTD.2",
    "operator": "CTD",
-   "line": 94,
+   "line": 104,
    "description": "drop the term '~pwm_sync'",
    "before": "pwm_fall = pwm_sync_d & ~pwm_sync;",
    "after": "pwm_fall = pwm_sync_d;"
@@ -2762,13 +3724,32 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_clean_counter_matches_model +7",
+     "killed_by": {
+      "assertions": [
+       "a_clean_counter_matches_model",
+       "a_clean_run_clears",
+       "a_clear_exactly_when_due",
+       "a_clean_counter_moves_on_cause",
+       "a_clear_earned",
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path",
+       "a_forgiven_despite_trip"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.94.CTN.1",
+   "id": "strike_counter.104.CTN.1",
    "operator": "CTN",
-   "line": 94,
+   "line": 104,
    "description": "negate the term 'pwm_sync_d'",
    "before": "pwm_fall = pwm_sync_d & ~pwm_sync;",
    "after": "pwm_fall = ~(pwm_sync_d) & ~pwm_sync;"
@@ -2779,13 +3760,18 @@
      "run": 8,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 34,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.94.DLY.1",
+   "id": "strike_counter.104.DLY.1",
    "operator": "DLY",
-   "line": 94,
+   "line": 104,
    "description": "pwm_sync_d -> pwm_sync",
    "before": "pwm_fall = pwm_sync_d & ~pwm_sync;",
    "after": "pwm_fall = pwm_sync & ~pwm_sync;"
@@ -2803,13 +3789,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_clean_counter_matches_model +3",
+     "killed_by": {
+      "assertions": [
+       "a_clean_counter_matches_model",
+       "a_clean_run_clears",
+       "a_clear_exactly_when_due",
+       "a_forgiven_despite_trip"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.94.DLY.2",
+   "id": "strike_counter.104.DLY.2",
    "operator": "DLY",
-   "line": 94,
+   "line": 104,
    "description": "pwm_sync -> pwm_sync_d",
    "before": "pwm_fall = pwm_sync_d & ~pwm_sync;",
    "after": "pwm_fall = pwm_sync_d & ~pwm_sync_d;"
@@ -2828,13 +3829,30 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_clean_counter_matches_model +5",
+     "killed_by": {
+      "assertions": [
+       "a_clean_counter_matches_model",
+       "a_clean_counter_moves_on_cause",
+       "a_clear_earned",
+       "a_clear_exactly_when_due",
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.94.LCR.1",
+   "id": "strike_counter.104.LCR.1",
    "operator": "LCR",
-   "line": 94,
+   "line": 104,
    "description": "& -> |",
    "before": "pwm_fall = pwm_sync_d & ~pwm_sync;",
    "after": "pwm_fall = pwm_sync_d | ~pwm_sync;"
@@ -2845,13 +3863,18 @@
      "run": 8,
      "status": "lint",
      "detail": "make lint: UNDRIVEN, UNUSEDSIGNAL"
+    },
+    {
+     "run": 34,
+     "status": "lint",
+     "detail": "make lint: UNDRIVEN, UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.94.SDL.1",
+   "id": "strike_counter.104.SDL.1",
    "operator": "SDL",
-   "line": 94,
+   "line": 104,
    "description": "delete 'pwm_fall = pwm_sync_d & ~pwm_sync;'",
    "before": "pwm_fall = pwm_sync_d & ~pwm_sync;",
    "after": ";"
@@ -2862,13 +3885,18 @@
      "run": 8,
      "status": "lint",
      "detail": "make lint: ALWCOMBORDER, UNOPTFLAT"
+    },
+    {
+     "run": 34,
+     "status": "lint",
+     "detail": "make lint: ALWCOMBORDER, UNOPTFLAT"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.94.SIB.1",
+   "id": "strike_counter.104.SIB.1",
    "operator": "SIB",
-   "line": 94,
+   "line": 104,
    "description": "pwm_sync -> pwm_fall",
    "before": "pwm_fall = pwm_sync_d & ~pwm_sync;",
    "after": "pwm_fall = pwm_sync_d & ~pwm_fall;"
@@ -2879,13 +3907,18 @@
      "run": 8,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 34,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.94.STK.1",
+   "id": "strike_counter.104.STK.1",
    "operator": "STK",
-   "line": 94,
+   "line": 104,
    "description": "pwm_fall stuck at all-zeros (was 'pwm_sync_d & ~pwm_sync')",
    "before": "pwm_fall = pwm_sync_d & ~pwm_sync;",
    "after": "pwm_fall = '0;"
@@ -2896,13 +3929,18 @@
      "run": 8,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 34,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.94.STK.2",
+   "id": "strike_counter.104.STK.2",
    "operator": "STK",
-   "line": 94,
+   "line": 104,
    "description": "pwm_fall stuck at all-ones (was 'pwm_sync_d & ~pwm_sync')",
    "before": "pwm_fall = pwm_sync_d & ~pwm_sync;",
    "after": "pwm_fall = '1;"
@@ -2922,13 +3960,32 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_clean_counter_matches_model +7",
+     "killed_by": {
+      "assertions": [
+       "a_clean_counter_matches_model",
+       "a_clean_run_clears",
+       "a_clear_exactly_when_due",
+       "a_clean_counter_moves_on_cause",
+       "a_clear_earned",
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path",
+       "a_forgiven_despite_trip"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.94.UOD.1",
+   "id": "strike_counter.104.UOD.1",
    "operator": "UOD",
-   "line": 94,
+   "line": 104,
    "description": "drop the '~' before pwm_sync",
    "before": "pwm_fall = pwm_sync_d & ~pwm_sync;",
    "after": "pwm_fall = pwm_sync_d & pwm_sync;"
@@ -2947,13 +4004,30 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_clean_counter_matches_model +5",
+     "killed_by": {
+      "assertions": [
+       "a_clean_counter_matches_model",
+       "a_clean_counter_moves_on_cause",
+       "a_clear_earned",
+       "a_clear_exactly_when_due",
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.94.VNG.1",
+   "id": "strike_counter.104.VNG.1",
    "operator": "VNG",
-   "line": 94,
+   "line": 104,
    "description": "pwm_fall inverted (was 'pwm_sync_d & ~pwm_sync')",
    "before": "pwm_fall = pwm_sync_d & ~pwm_sync;",
    "after": "pwm_fall = ~(pwm_sync_d & ~pwm_sync);"
@@ -2975,13 +4049,32 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_level_moves_by_known_path +7",
+     "killed_by": {
+      "assertions": [
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path",
+       "a_strike_per_entry",
+       "a_last_strike_trips",
+       "a_latch_earned",
+       "a_clear_earned",
+       "a_clear_exactly_when_due",
+       "a_reset_values_after_pulse"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.99.EDG.1",
+   "id": "strike_counter.109.EDG.1",
    "operator": "EDG",
-   "line": 99,
+   "line": 109,
    "description": "posedge clk -> negedge clk",
    "before": "always_ff @(posedge clk or negedge rst_n) begin",
    "after": "always_ff @(negedge clk or negedge rst_n) begin"
@@ -2999,14 +4092,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_reset_clears +2",
+     "killed_by": {
+      "assertions": [
+       "a_reset_clears",
+       "a_reset_values_after_pulse",
+       "a_entry_after_release"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.125.BDL.1",
+   "id": "strike_counter.135.BDL.1",
    "operator": "BDL",
-   "line": 125,
-   "description": "empty the 2-statement body of the if at line 125",
+   "line": 135,
+   "description": "empty the 2-statement body of the if at line 135",
    "before": "if (!rst_n) begin",
    "after": "if (!rst_n) begin end"
   },
@@ -3023,13 +4130,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_reset_clears +2",
+     "killed_by": {
+      "assertions": [
+       "a_reset_clears",
+       "a_reset_values_after_pulse",
+       "a_entry_after_release"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.125.CSK.1",
+   "id": "strike_counter.135.CSK.1",
    "operator": "CSK",
-   "line": 125,
+   "line": 135,
    "description": "if (!rst_n) -> if (1'b0): never taken",
    "before": "if (!rst_n) begin",
    "after": "if (1'b0) begin"
@@ -3048,13 +4169,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_strike_per_entry +2",
+     "killed_by": {
+      "assertions": [
+       "a_strike_per_entry",
+       "a_last_strike_trips",
+       "a_entry_after_release"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.125.CSK.2",
+   "id": "strike_counter.135.CSK.2",
    "operator": "CSK",
-   "line": 125,
+   "line": 135,
    "description": "if (!rst_n) -> if (1'b1): always taken",
    "before": "if (!rst_n) begin",
    "after": "if (1'b1) begin"
@@ -3073,13 +4208,31 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_strike_per_entry +6",
+     "killed_by": {
+      "assertions": [
+       "a_strike_per_entry",
+       "a_last_strike_trips",
+       "a_entry_after_release",
+       "a_reset_clears",
+       "a_reset_values_after_pulse",
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.125.UOD.1",
+   "id": "strike_counter.135.UOD.1",
    "operator": "UOD",
-   "line": 125,
+   "line": 135,
    "description": "drop the '!' before rst_n",
    "before": "if (!rst_n) begin",
    "after": "if (rst_n) begin"
@@ -3097,13 +4250,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_reset_clears +1",
+     "killed_by": {
+      "assertions": [
+       "a_reset_clears",
+       "a_reset_values_after_pulse"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.127.CST.1",
+   "id": "strike_counter.137.CST.1",
    "operator": "CST",
-   "line": 127,
+   "line": 137,
    "description": "1'b0 -> 1'b1",
    "before": "latch_assert <= 1'b0;",
    "after": "latch_assert <= 1'b1;"
@@ -3121,13 +4287,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_reset_clears +1",
+     "killed_by": {
+      "assertions": [
+       "a_reset_clears",
+       "a_reset_values_after_pulse"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.127.SDL.1",
+   "id": "strike_counter.137.SDL.1",
    "operator": "SDL",
-   "line": 127,
+   "line": 137,
    "description": "delete 'latch_assert <= 1'b0;'",
    "before": "latch_assert <= 1'b0;",
    "after": ";"
@@ -3145,13 +4324,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_reset_clears +2",
+     "killed_by": {
+      "assertions": [
+       "a_reset_clears",
+       "a_reset_values_after_pulse",
+       "a_entry_after_release"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.128.CST.1",
+   "id": "strike_counter.138.CST.1",
    "operator": "CST",
-   "line": 128,
+   "line": 138,
    "description": "'0 -> '1",
    "before": "strike_level <= '0;",
    "after": "strike_level <= '1;"
@@ -3169,13 +4362,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_reset_clears +2",
+     "killed_by": {
+      "assertions": [
+       "a_reset_clears",
+       "a_reset_values_after_pulse",
+       "a_entry_after_release"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.128.SDL.1",
+   "id": "strike_counter.138.SDL.1",
    "operator": "SDL",
-   "line": 128,
+   "line": 138,
    "description": "delete 'strike_level <= '0;'",
    "before": "strike_level <= '0;",
    "after": ";"
@@ -3186,14 +4393,19 @@
      "run": 8,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 34,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.132.BDL.1",
+   "id": "strike_counter.142.BDL.1",
    "operator": "BDL",
-   "line": 132,
-   "description": "empty the 2-statement body of the if at line 132",
+   "line": 142,
+   "description": "empty the 2-statement body of the if at line 142",
    "before": "else if (hiccup_entry) begin",
    "after": "else if (hiccup_entry) begin end"
   },
@@ -3214,13 +4426,32 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_level_moves_by_known_path +7",
+     "killed_by": {
+      "assertions": [
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path",
+       "a_latch_earned",
+       "a_clear_earned",
+       "a_clear_exactly_when_due",
+       "a_strike_per_entry",
+       "a_clean_run_clears",
+       "a_entry_after_release"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.132.CND.1",
+   "id": "strike_counter.142.CND.1",
    "operator": "CND",
-   "line": 132,
+   "line": 142,
    "description": "if (hiccup_entry) -> if (!(...))",
    "before": "else if (hiccup_entry) begin",
    "after": "else if (!(hiccup_entry)) begin"
@@ -3231,13 +4462,18 @@
      "run": 8,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 34,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.132.CSK.1",
+   "id": "strike_counter.142.CSK.1",
    "operator": "CSK",
-   "line": 132,
+   "line": 142,
    "description": "if (hiccup_entry) -> if (1'b0): never taken",
    "before": "else if (hiccup_entry) begin",
    "after": "else if (1'b0) begin"
@@ -3248,13 +4484,18 @@
      "run": 8,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 34,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.132.CSK.2",
+   "id": "strike_counter.142.CSK.2",
    "operator": "CSK",
-   "line": 132,
+   "line": 142,
    "description": "if (hiccup_entry) -> if (1'b1): always taken",
    "before": "else if (hiccup_entry) begin",
    "after": "else if (1'b1) begin"
@@ -3265,14 +4506,19 @@
      "run": 8,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 34,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.132.EDL.1",
+   "id": "strike_counter.142.EDL.1",
    "operator": "EDL",
-   "line": 132,
-   "description": "delete the else branch at line 132",
+   "line": 142,
+   "description": "delete the else branch at line 142",
    "before": "else if (hiccup_entry) begin",
    "after": ""
   },
@@ -3282,13 +4528,18 @@
      "run": 8,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 34,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.132.SIB.1",
+   "id": "strike_counter.142.SIB.1",
    "operator": "SIB",
-   "line": 132,
+   "line": 142,
    "description": "hiccup_entry -> hiccup_active",
    "before": "else if (hiccup_entry) begin",
    "after": "else if (hiccup_active) begin"
@@ -3307,13 +4558,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_strike_per_entry +3",
+     "killed_by": {
+      "assertions": [
+       "a_strike_per_entry",
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path",
+       "a_entry_after_release"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.134.AOR.1",
+   "id": "strike_counter.144.AOR.1",
    "operator": "AOR",
-   "line": 134,
+   "line": 144,
    "description": "+ -> -",
    "before": "strike_level <= strike_level + 1;",
    "after": "strike_level <= strike_level - 1;"
@@ -3331,13 +4597,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_strike_per_entry +1",
+     "killed_by": {
+      "assertions": [
+       "a_strike_per_entry",
+       "a_entry_after_release"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.134.CST.1",
+   "id": "strike_counter.144.CST.1",
    "operator": "CST",
-   "line": 134,
+   "line": 144,
    "description": "1 -> 0",
    "before": "strike_level <= strike_level + 1;",
    "after": "strike_level <= strike_level + 0;"
@@ -3356,13 +4635,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_strike_per_entry +3",
+     "killed_by": {
+      "assertions": [
+       "a_strike_per_entry",
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path",
+       "a_entry_after_release"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.134.CST.2",
+   "id": "strike_counter.144.CST.2",
    "operator": "CST",
-   "line": 134,
+   "line": 144,
    "description": "1 -> 2",
    "before": "strike_level <= strike_level + 1;",
    "after": "strike_level <= strike_level + 2;"
@@ -3380,13 +4674,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_strike_per_entry +1",
+     "killed_by": {
+      "assertions": [
+       "a_strike_per_entry",
+       "a_entry_after_release"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.134.SDL.1",
+   "id": "strike_counter.144.SDL.1",
    "operator": "SDL",
-   "line": 134,
+   "line": 144,
    "description": "delete 'strike_level <= strike_level + 1;'",
    "before": "strike_level <= strike_level + 1;",
    "after": ";"
@@ -3404,13 +4711,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_strike_per_entry +1",
+     "killed_by": {
+      "assertions": [
+       "a_strike_per_entry",
+       "a_entry_after_release"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.134.STK.1",
+   "id": "strike_counter.144.STK.1",
    "operator": "STK",
-   "line": 134,
+   "line": 144,
    "description": "strike_level stuck at all-zeros (was 'strike_level + 1')",
    "before": "strike_level <= strike_level + 1;",
    "after": "strike_level <= '0;"
@@ -3429,13 +4749,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_strike_per_entry +3",
+     "killed_by": {
+      "assertions": [
+       "a_strike_per_entry",
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path",
+       "a_entry_after_release"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.134.STK.2",
+   "id": "strike_counter.144.STK.2",
    "operator": "STK",
-   "line": 134,
+   "line": 144,
    "description": "strike_level stuck at all-ones (was 'strike_level + 1')",
    "before": "strike_level <= strike_level + 1;",
    "after": "strike_level <= '1;"
@@ -3454,13 +4789,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_strike_per_entry +3",
+     "killed_by": {
+      "assertions": [
+       "a_strike_per_entry",
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path",
+       "a_entry_after_release"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.134.VNG.1",
+   "id": "strike_counter.144.VNG.1",
    "operator": "VNG",
-   "line": 134,
+   "line": 144,
    "description": "strike_level inverted (was 'strike_level + 1')",
    "before": "strike_level <= strike_level + 1;",
    "after": "strike_level <= ~(strike_level + 1);"
@@ -3479,13 +4829,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_latch_earned +1",
+     "killed_by": {
+      "assertions": [
+       "a_latch_earned",
+       "a_last_strike_trips"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.136.AOR.1",
+   "id": "strike_counter.146.AOR.1",
    "operator": "AOR",
-   "line": 136,
+   "line": 146,
    "description": "- -> +",
    "before": "if (strike_level >= max_strikes - 1'b1) latch_assert <= 1'b1;",
    "after": "if (strike_level >= max_strikes + 1'b1) latch_assert <= 1'b1;"
@@ -3504,13 +4867,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_latch_earned +1",
+     "killed_by": {
+      "assertions": [
+       "a_latch_earned",
+       "a_last_strike_trips"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.136.CND.1",
+   "id": "strike_counter.146.CND.1",
    "operator": "CND",
-   "line": 136,
+   "line": 146,
    "description": "if (strike_level >= max_strikes - 1'b1) -> if (!(...))",
    "before": "if (strike_level >= max_strikes - 1'b1) latch_assert <= 1'b1;",
    "after": "if (!(strike_level >= max_strikes - 1'b1)) latch_assert <= 1'b1;"
@@ -3521,13 +4897,18 @@
      "run": 8,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 34,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.136.CSK.1",
+   "id": "strike_counter.146.CSK.1",
    "operator": "CSK",
-   "line": 136,
+   "line": 146,
    "description": "if (strike_level >= max_strikes - 1'b1) -> if (1'b1): always taken",
    "before": "if (strike_level >= max_strikes - 1'b1) latch_assert <= 1'b1;",
    "after": "if (1'b1) latch_assert <= 1'b1;"
@@ -3545,13 +4926,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_last_strike_trips",
+     "killed_by": {
+      "assertions": [
+       "a_last_strike_trips"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.136.CST.1",
+   "id": "strike_counter.146.CST.1",
    "operator": "CST",
-   "line": 136,
+   "line": 146,
    "description": "1'b1 -> 1'b0",
    "before": "if (strike_level >= max_strikes - 1'b1) latch_assert <= 1'b1;",
    "after": "if (strike_level >= max_strikes - 1'b0) latch_assert <= 1'b1;"
@@ -3569,13 +4962,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_last_strike_trips",
+     "killed_by": {
+      "assertions": [
+       "a_last_strike_trips"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.136.CST.2",
+   "id": "strike_counter.146.CST.2",
    "operator": "CST",
-   "line": 136,
+   "line": 146,
    "description": "1'b1 -> 1'b0",
    "before": "if (strike_level >= max_strikes - 1'b1) latch_assert <= 1'b1;",
    "after": "if (strike_level >= max_strikes - 1'b1) latch_assert <= 1'b0;"
@@ -3593,13 +4998,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_latch_earned",
+     "killed_by": {
+      "assertions": [
+       "a_latch_earned"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.136.ROR.1",
+   "id": "strike_counter.146.ROR.1",
    "operator": "ROR",
-   "line": 136,
+   "line": 146,
    "description": ">= -> <=",
    "before": "if (strike_level >= max_strikes - 1'b1) latch_assert <= 1'b1;",
    "after": "if (strike_level <= max_strikes - 1'b1) latch_assert <= 1'b1;"
@@ -3617,13 +5034,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_last_strike_trips",
+     "killed_by": {
+      "assertions": [
+       "a_last_strike_trips"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.136.ROR.2",
+   "id": "strike_counter.146.ROR.2",
    "operator": "ROR",
-   "line": 136,
+   "line": 146,
    "description": ">= -> >",
    "before": "if (strike_level >= max_strikes - 1'b1) latch_assert <= 1'b1;",
    "after": "if (strike_level > max_strikes - 1'b1) latch_assert <= 1'b1;"
@@ -3641,13 +5070,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_last_strike_trips",
+     "killed_by": {
+      "assertions": [
+       "a_last_strike_trips"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.136.SDL.1",
+   "id": "strike_counter.146.SDL.1",
    "operator": "SDL",
-   "line": 136,
+   "line": 146,
    "description": "delete 'latch_assert <= 1'b1;'",
    "before": "if (strike_level >= max_strikes - 1'b1) latch_assert <= 1'b1;",
    "after": "if (strike_level >= max_strikes - 1'b1) ;"
@@ -3666,13 +5107,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_clear_earned +3",
+     "killed_by": {
+      "assertions": [
+       "a_clear_earned",
+       "a_clear_exactly_when_due",
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.140.CSK.1",
+   "id": "strike_counter.150.CSK.1",
    "operator": "CSK",
-   "line": 140,
+   "line": 150,
    "description": "if (clean_counter == clean_run_target) -> if (1'b1): always taken",
    "before": "else if (clean_counter == clean_run_target) begin",
    "after": "else if (1'b1) begin"
@@ -3690,14 +5146,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_clean_run_clears +2",
+     "killed_by": {
+      "assertions": [
+       "a_clean_run_clears",
+       "a_clear_exactly_when_due",
+       "a_forgiven_despite_trip"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.140.EDL.1",
+   "id": "strike_counter.150.EDL.1",
    "operator": "EDL",
-   "line": 140,
-   "description": "delete the else branch at line 140",
+   "line": 150,
+   "description": "delete the else branch at line 150",
    "before": "else if (clean_counter == clean_run_target) begin",
    "after": ""
   },
@@ -3715,13 +5185,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_clear_earned +3",
+     "killed_by": {
+      "assertions": [
+       "a_clear_earned",
+       "a_clear_exactly_when_due",
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.140.ROR.1",
+   "id": "strike_counter.150.ROR.1",
    "operator": "ROR",
-   "line": 140,
+   "line": 150,
    "description": "== -> !=",
    "before": "else if (clean_counter == clean_run_target) begin",
    "after": "else if (clean_counter != clean_run_target) begin"
@@ -3740,13 +5225,29 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_clean_run_clears +4",
+     "killed_by": {
+      "assertions": [
+       "a_clean_run_clears",
+       "a_clear_exactly_when_due",
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path",
+       "a_forgiven_despite_trip"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.142.CST.1",
+   "id": "strike_counter.152.CST.1",
    "operator": "CST",
-   "line": 142,
+   "line": 152,
    "description": "'0 -> '1",
    "before": "strike_level <= '0;",
    "after": "strike_level <= '1;"
@@ -3764,13 +5265,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_clean_run_clears +2",
+     "killed_by": {
+      "assertions": [
+       "a_clean_run_clears",
+       "a_clear_exactly_when_due",
+       "a_forgiven_despite_trip"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.142.SDL.1",
+   "id": "strike_counter.152.SDL.1",
    "operator": "SDL",
-   "line": 142,
+   "line": 152,
    "description": "delete 'strike_level <= '0;'",
    "before": "strike_level <= '0;",
    "after": ";"
@@ -3789,13 +5304,30 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_clean_counter_matches_model +5",
+     "killed_by": {
+      "assertions": [
+       "a_clean_counter_matches_model",
+       "a_clean_counter_moves_on_cause",
+       "a_clear_earned",
+       "a_clear_exactly_when_due",
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.150.EDG.1",
+   "id": "strike_counter.160.EDG.1",
    "operator": "EDG",
-   "line": 150,
+   "line": 160,
    "description": "posedge clk -> negedge clk",
    "before": "always_ff @(posedge clk or negedge rst_n) begin",
    "after": "always_ff @(negedge clk or negedge rst_n) begin"
@@ -3837,6 +5369,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_reset_clears_internals +2",
+     "killed_by": {
+      "assertions": [
+       "a_reset_clears_internals",
+       "a_clean_counter_matches_model",
+       "a_reset_values_after_pulse"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -3855,9 +5401,9 @@
      "reason": "reset values of the delay flops and clean counter untested: reset only at time zero, where a two-state simulator holds 0; needs a reset applied mid-run"
     }
    ],
-   "id": "strike_counter.165.CSK.1",
+   "id": "strike_counter.175.CSK.1",
    "operator": "CSK",
-   "line": 165,
+   "line": 175,
    "description": "if (!rst_n) -> if (1'b0): never taken",
    "before": "if(!rst_n) begin",
    "after": "if(1'b0) begin"
@@ -3875,13 +5421,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_clean_counter_matches_model +3",
+     "killed_by": {
+      "assertions": [
+       "a_clean_counter_matches_model",
+       "a_clean_run_clears",
+       "a_clear_exactly_when_due",
+       "a_forgiven_despite_trip"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.165.CSK.2",
+   "id": "strike_counter.175.CSK.2",
    "operator": "CSK",
-   "line": 165,
+   "line": 175,
    "description": "if (!rst_n) -> if (1'b1): always taken",
    "before": "if(!rst_n) begin",
    "after": "if(1'b1) begin"
@@ -3899,13 +5460,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_clean_counter_matches_model +3",
+     "killed_by": {
+      "assertions": [
+       "a_clean_counter_matches_model",
+       "a_clean_run_clears",
+       "a_clear_exactly_when_due",
+       "a_forgiven_despite_trip"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.165.UOD.1",
+   "id": "strike_counter.175.UOD.1",
    "operator": "UOD",
-   "line": 165,
+   "line": 175,
    "description": "drop the '!' before rst_n",
    "before": "if(!rst_n) begin",
    "after": "if(rst_n) begin"
@@ -3947,6 +5523,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_reset_clears_internals +2",
+     "killed_by": {
+      "assertions": [
+       "a_reset_clears_internals",
+       "a_clean_counter_matches_model",
+       "a_reset_values_after_pulse"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -3965,9 +5555,9 @@
      "reason": "reset values of the delay flops and clean counter untested: reset only at time zero, where a two-state simulator holds 0; needs a reset applied mid-run"
     }
    ],
-   "id": "strike_counter.167.CST.1",
+   "id": "strike_counter.177.CST.1",
    "operator": "CST",
-   "line": 167,
+   "line": 177,
    "description": "0 -> 1",
    "before": "clean_counter <= 0;",
    "after": "clean_counter <= 1;"
@@ -4009,6 +5599,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_reset_clears_internals +2",
+     "killed_by": {
+      "assertions": [
+       "a_reset_clears_internals",
+       "a_clean_counter_matches_model",
+       "a_reset_values_after_pulse"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -4027,9 +5631,9 @@
      "reason": "reset values of the delay flops and clean counter untested: reset only at time zero, where a two-state simulator holds 0; needs a reset applied mid-run"
     }
    ],
-   "id": "strike_counter.167.SDL.1",
+   "id": "strike_counter.177.SDL.1",
    "operator": "SDL",
-   "line": 167,
+   "line": 177,
    "description": "delete 'clean_counter <= 0;'",
    "before": "clean_counter <= 0;",
    "after": ";"
@@ -4047,13 +5651,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_clean_counter_matches_model +3",
+     "killed_by": {
+      "assertions": [
+       "a_clean_counter_matches_model",
+       "a_clean_run_clears",
+       "a_clear_exactly_when_due",
+       "a_forgiven_despite_trip"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.176.CND.1",
+   "id": "strike_counter.188.CND.1",
    "operator": "CND",
-   "line": 176,
+   "line": 188,
    "description": "if (!run_active || window_trip) -> if (!(...))",
    "before": "else if (!run_active || window_trip) begin",
    "after": "else if (!(!run_active || window_trip)) begin"
@@ -4064,13 +5683,18 @@
      "run": 8,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 34,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.176.CSK.1",
+   "id": "strike_counter.188.CSK.1",
    "operator": "CSK",
-   "line": 176,
+   "line": 188,
    "description": "if (!run_active || window_trip) -> if (1'b0): never taken",
    "before": "else if (!run_active || window_trip) begin",
    "after": "else if (1'b0) begin"
@@ -4081,13 +5705,18 @@
      "run": 8,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 34,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.176.CSK.2",
+   "id": "strike_counter.188.CSK.2",
    "operator": "CSK",
-   "line": 176,
+   "line": 188,
    "description": "if (!run_active || window_trip) -> if (1'b1): always taken",
    "before": "else if (!run_active || window_trip) begin",
    "after": "else if (1'b1) begin"
@@ -4098,13 +5727,18 @@
      "run": 8,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 34,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.176.CTD.1",
+   "id": "strike_counter.188.CTD.1",
    "operator": "CTD",
-   "line": 176,
+   "line": 188,
    "description": "drop the term '!run_active'",
    "before": "else if (!run_active || window_trip) begin",
    "after": "else if (window_trip) begin"
@@ -4115,13 +5749,18 @@
      "run": 8,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 34,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.176.CTD.2",
+   "id": "strike_counter.188.CTD.2",
    "operator": "CTD",
-   "line": 176,
+   "line": 188,
    "description": "drop the term 'window_trip'",
    "before": "else if (!run_active || window_trip) begin",
    "after": "else if (!run_active) begin"
@@ -4139,13 +5778,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_clean_counter_matches_model +3",
+     "killed_by": {
+      "assertions": [
+       "a_clean_counter_matches_model",
+       "a_clean_run_clears",
+       "a_clear_exactly_when_due",
+       "a_forgiven_despite_trip"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.176.CTN.1",
+   "id": "strike_counter.188.CTN.1",
    "operator": "CTN",
-   "line": 176,
+   "line": 188,
    "description": "negate the term 'window_trip'",
    "before": "else if (!run_active || window_trip) begin",
    "after": "else if (!run_active || !(window_trip)) begin"
@@ -4156,14 +5810,19 @@
      "run": 8,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 34,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.176.EDL.1",
+   "id": "strike_counter.188.EDL.1",
    "operator": "EDL",
-   "line": 176,
-   "description": "delete the else branch at line 176",
+   "line": 188,
+   "description": "delete the else branch at line 188",
    "before": "else if (!run_active || window_trip) begin",
    "after": ""
   },
@@ -4181,13 +5840,29 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_clean_counter_matches_model +4",
+     "killed_by": {
+      "assertions": [
+       "a_clean_counter_matches_model",
+       "a_clear_earned",
+       "a_clear_exactly_when_due",
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.176.LCR.1",
+   "id": "strike_counter.188.LCR.1",
    "operator": "LCR",
-   "line": 176,
+   "line": 188,
    "description": "|| -> &&",
    "before": "else if (!run_active || window_trip) begin",
    "after": "else if (!run_active && window_trip) begin"
@@ -4198,13 +5873,18 @@
      "run": 8,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 34,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.176.SIB.1",
+   "id": "strike_counter.188.SIB.1",
    "operator": "SIB",
-   "line": 176,
+   "line": 188,
    "description": "run_active -> hiccup_active",
    "before": "else if (!run_active || window_trip) begin",
    "after": "else if (!hiccup_active || window_trip) begin"
@@ -4222,13 +5902,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_clean_counter_matches_model +3",
+     "killed_by": {
+      "assertions": [
+       "a_clean_counter_matches_model",
+       "a_clean_run_clears",
+       "a_clear_exactly_when_due",
+       "a_forgiven_despite_trip"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.176.UOD.1",
+   "id": "strike_counter.188.UOD.1",
    "operator": "UOD",
-   "line": 176,
+   "line": 188,
    "description": "drop the '!' before run_active",
    "before": "else if (!run_active || window_trip) begin",
    "after": "else if (run_active || window_trip) begin"
@@ -4247,13 +5942,30 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_clean_counter_matches_model +5",
+     "killed_by": {
+      "assertions": [
+       "a_clean_counter_matches_model",
+       "a_clear_earned",
+       "a_clear_exactly_when_due",
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path",
+       "a_clean_counter_steps"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.178.CST.1",
+   "id": "strike_counter.190.CST.1",
    "operator": "CST",
-   "line": 178,
+   "line": 190,
    "description": "0 -> 1",
    "before": "clean_counter <= 0;",
    "after": "clean_counter <= 1;"
@@ -4272,13 +5984,29 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_clean_counter_matches_model +4",
+     "killed_by": {
+      "assertions": [
+       "a_clean_counter_matches_model",
+       "a_clear_earned",
+       "a_clear_exactly_when_due",
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.178.SDL.1",
+   "id": "strike_counter.190.SDL.1",
    "operator": "SDL",
-   "line": 178,
+   "line": 190,
    "description": "delete 'clean_counter <= 0;'",
    "before": "clean_counter <= 0;",
    "after": ";"
@@ -4297,13 +6025,30 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_clean_counter_matches_model +5",
+     "killed_by": {
+      "assertions": [
+       "a_clean_counter_matches_model",
+       "a_clean_counter_moves_on_cause",
+       "a_clear_earned",
+       "a_clear_exactly_when_due",
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.182.CND.1",
+   "id": "strike_counter.194.CND.1",
    "operator": "CND",
-   "line": 182,
+   "line": 194,
    "description": "if (pwm_fall) -> if (!(...))",
    "before": "else if(pwm_fall) begin",
    "after": "else if(!(pwm_fall)) begin"
@@ -4314,13 +6059,18 @@
      "run": 8,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 34,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.182.CSK.1",
+   "id": "strike_counter.194.CSK.1",
    "operator": "CSK",
-   "line": 182,
+   "line": 194,
    "description": "if (pwm_fall) -> if (1'b0): never taken",
    "before": "else if(pwm_fall) begin",
    "after": "else if(1'b0) begin"
@@ -4331,13 +6081,18 @@
      "run": 8,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 34,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.182.CSK.2",
+   "id": "strike_counter.194.CSK.2",
    "operator": "CSK",
-   "line": 182,
+   "line": 194,
    "description": "if (pwm_fall) -> if (1'b1): always taken",
    "before": "else if(pwm_fall) begin",
    "after": "else if(1'b1) begin"
@@ -4348,14 +6103,19 @@
      "run": 8,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 34,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.182.EDL.1",
+   "id": "strike_counter.194.EDL.1",
    "operator": "EDL",
-   "line": 182,
-   "description": "delete the else branch at line 182",
+   "line": 194,
+   "description": "delete the else branch at line 194",
    "before": "else if(pwm_fall) begin",
    "after": ""
   },
@@ -4365,13 +6125,18 @@
      "run": 8,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 34,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.182.SIB.1",
+   "id": "strike_counter.194.SIB.1",
    "operator": "SIB",
-   "line": 182,
+   "line": 194,
    "description": "pwm_fall -> pwm_sync",
    "before": "else if(pwm_fall) begin",
    "after": "else if(pwm_sync) begin"
@@ -4381,6 +6146,18 @@
     {
      "run": 8,
      "status": "survived"
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_clean_counter_matches_model",
+     "killed_by": {
+      "assertions": [
+       "a_clean_counter_matches_model"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -4399,9 +6176,9 @@
      "reason": "after the count reaches clean_run_target the strikes are cleared; strike_level then changes only on hiccup entry, which requires leaving S_RUN, which clears the counter, so its later value never reaches an output"
     }
    ],
-   "id": "strike_counter.184.CSK.1",
+   "id": "strike_counter.196.CSK.1",
    "operator": "CSK",
-   "line": 184,
+   "line": 196,
    "description": "if (clean_counter == clean_run_target) -> if (1'b0): never taken",
    "before": "if(clean_counter == clean_run_target) begin",
    "after": "if(1'b0) begin"
@@ -4419,13 +6196,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_clean_counter_matches_model +3",
+     "killed_by": {
+      "assertions": [
+       "a_clean_counter_matches_model",
+       "a_clean_run_clears",
+       "a_clear_exactly_when_due",
+       "a_forgiven_despite_trip"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.184.CSK.2",
+   "id": "strike_counter.196.CSK.2",
    "operator": "CSK",
-   "line": 184,
+   "line": 196,
    "description": "if (clean_counter == clean_run_target) -> if (1'b1): always taken",
    "before": "if(clean_counter == clean_run_target) begin",
    "after": "if(1'b1) begin"
@@ -4443,13 +6235,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_clean_counter_matches_model +3",
+     "killed_by": {
+      "assertions": [
+       "a_clean_counter_matches_model",
+       "a_clean_run_clears",
+       "a_clear_exactly_when_due",
+       "a_forgiven_despite_trip"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.184.ROR.1",
+   "id": "strike_counter.196.ROR.1",
    "operator": "ROR",
-   "line": 184,
+   "line": 196,
    "description": "== -> !=",
    "before": "if(clean_counter == clean_run_target) begin",
    "after": "if(clean_counter != clean_run_target) begin"
@@ -4458,6 +6265,10 @@
    "outcomes": [
     {
      "run": 8,
+     "status": "survived"
+    },
+    {
+     "run": 34,
      "status": "survived"
     }
    ],
@@ -4477,9 +6288,9 @@
      "reason": "after the count reaches clean_run_target the strikes are cleared; strike_level then changes only on hiccup entry, which requires leaving S_RUN, which clears the counter, so its later value never reaches an output"
     }
    ],
-   "id": "strike_counter.186.SDL.1",
+   "id": "strike_counter.198.SDL.1",
    "operator": "SDL",
-   "line": 186,
+   "line": 198,
    "description": "delete 'clean_counter <= clean_counter;'",
    "before": "clean_counter <= clean_counter;",
    "after": ";"
@@ -4489,6 +6300,18 @@
     {
      "run": 8,
      "status": "survived"
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_clean_counter_matches_model",
+     "killed_by": {
+      "assertions": [
+       "a_clean_counter_matches_model"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -4507,9 +6330,9 @@
      "reason": "after the count reaches clean_run_target the strikes are cleared; strike_level then changes only on hiccup entry, which requires leaving S_RUN, which clears the counter, so its later value never reaches an output"
     }
    ],
-   "id": "strike_counter.186.STK.1",
+   "id": "strike_counter.198.STK.1",
    "operator": "STK",
-   "line": 186,
+   "line": 198,
    "description": "clean_counter stuck at all-zeros (was 'clean_counter')",
    "before": "clean_counter <= clean_counter;",
    "after": "clean_counter <= '0;"
@@ -4519,6 +6342,19 @@
     {
      "run": 8,
      "status": "survived"
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_clean_counter_matches_model +1",
+     "killed_by": {
+      "assertions": [
+       "a_clean_counter_matches_model",
+       "a_clean_counter_steps"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -4537,9 +6373,9 @@
      "reason": "after the count reaches clean_run_target the strikes are cleared; strike_level then changes only on hiccup entry, which requires leaving S_RUN, which clears the counter, so its later value never reaches an output"
     }
    ],
-   "id": "strike_counter.186.STK.2",
+   "id": "strike_counter.198.STK.2",
    "operator": "STK",
-   "line": 186,
+   "line": 198,
    "description": "clean_counter stuck at all-ones (was 'clean_counter')",
    "before": "clean_counter <= clean_counter;",
    "after": "clean_counter <= '1;"
@@ -4549,6 +6385,19 @@
     {
      "run": 8,
      "status": "survived"
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_clean_counter_matches_model +1",
+     "killed_by": {
+      "assertions": [
+       "a_clean_counter_matches_model",
+       "a_clean_counter_steps"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -4567,9 +6416,9 @@
      "reason": "after the count reaches clean_run_target the strikes are cleared; strike_level then changes only on hiccup entry, which requires leaving S_RUN, which clears the counter, so its later value never reaches an output"
     }
    ],
-   "id": "strike_counter.186.VNG.1",
+   "id": "strike_counter.198.VNG.1",
    "operator": "VNG",
-   "line": 186,
+   "line": 198,
    "description": "clean_counter inverted (was 'clean_counter')",
    "before": "clean_counter <= clean_counter;",
    "after": "clean_counter <= ~(clean_counter);"
@@ -4587,13 +6436,29 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_clean_counter_matches_model +4",
+     "killed_by": {
+      "assertions": [
+       "a_clean_counter_matches_model",
+       "a_clean_counter_steps",
+       "a_clean_run_clears",
+       "a_clear_exactly_when_due",
+       "a_forgiven_despite_trip"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.191.AOR.1",
+   "id": "strike_counter.203.AOR.1",
    "operator": "AOR",
-   "line": 191,
+   "line": 203,
    "description": "+ -> -",
    "before": "clean_counter <= clean_counter + 1;",
    "after": "clean_counter <= clean_counter - 1;"
@@ -4611,13 +6476,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_clean_counter_matches_model +3",
+     "killed_by": {
+      "assertions": [
+       "a_clean_counter_matches_model",
+       "a_clean_run_clears",
+       "a_clear_exactly_when_due",
+       "a_forgiven_despite_trip"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.191.CST.1",
+   "id": "strike_counter.203.CST.1",
    "operator": "CST",
-   "line": 191,
+   "line": 203,
    "description": "1 -> 0",
    "before": "clean_counter <= clean_counter + 1;",
    "after": "clean_counter <= clean_counter + 0;"
@@ -4637,13 +6517,32 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_clean_counter_matches_model +7",
+     "killed_by": {
+      "assertions": [
+       "a_clean_counter_matches_model",
+       "a_clean_counter_steps",
+       "a_clean_run_clears",
+       "a_clear_exactly_when_due",
+       "a_clear_earned",
+       "a_level_moves_by_known_path",
+       "a_level_moves_by_rtl_path",
+       "a_forgiven_despite_trip"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.191.CST.2",
+   "id": "strike_counter.203.CST.2",
    "operator": "CST",
-   "line": 191,
+   "line": 203,
    "description": "1 -> 2",
    "before": "clean_counter <= clean_counter + 1;",
    "after": "clean_counter <= clean_counter + 2;"
@@ -4661,13 +6560,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_clean_counter_matches_model +3",
+     "killed_by": {
+      "assertions": [
+       "a_clean_counter_matches_model",
+       "a_clean_run_clears",
+       "a_clear_exactly_when_due",
+       "a_forgiven_despite_trip"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.191.SDL.1",
+   "id": "strike_counter.203.SDL.1",
    "operator": "SDL",
-   "line": 191,
+   "line": 203,
    "description": "delete 'clean_counter <= clean_counter + 1;'",
    "before": "clean_counter <= clean_counter + 1;",
    "after": ";"
@@ -4685,13 +6599,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_clean_counter_matches_model +3",
+     "killed_by": {
+      "assertions": [
+       "a_clean_counter_matches_model",
+       "a_clean_run_clears",
+       "a_clear_exactly_when_due",
+       "a_forgiven_despite_trip"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.191.STK.1",
+   "id": "strike_counter.203.STK.1",
    "operator": "STK",
-   "line": 191,
+   "line": 203,
    "description": "clean_counter stuck at all-zeros (was 'clean_counter + 1')",
    "before": "clean_counter <= clean_counter + 1;",
    "after": "clean_counter <= '0;"
@@ -4709,13 +6638,29 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_clean_counter_matches_model +4",
+     "killed_by": {
+      "assertions": [
+       "a_clean_counter_matches_model",
+       "a_clean_counter_steps",
+       "a_clean_run_clears",
+       "a_clear_exactly_when_due",
+       "a_forgiven_despite_trip"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.191.STK.2",
+   "id": "strike_counter.203.STK.2",
    "operator": "STK",
-   "line": 191,
+   "line": 203,
    "description": "clean_counter stuck at all-ones (was 'clean_counter + 1')",
    "before": "clean_counter <= clean_counter + 1;",
    "after": "clean_counter <= '1;"
@@ -4733,13 +6678,29 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 34,
+     "status": "killed",
+     "detail": "assertion a_clean_counter_matches_model +4",
+     "killed_by": {
+      "assertions": [
+       "a_clean_counter_matches_model",
+       "a_clean_counter_steps",
+       "a_clean_run_clears",
+       "a_clear_exactly_when_due",
+       "a_forgiven_despite_trip"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "strike_counter.191.VNG.1",
+   "id": "strike_counter.203.VNG.1",
    "operator": "VNG",
-   "line": 191,
+   "line": 203,
    "description": "clean_counter inverted (was 'clean_counter + 1')",
    "before": "clean_counter <= clean_counter + 1;",
    "after": "clean_counter <= ~(clean_counter + 1);"

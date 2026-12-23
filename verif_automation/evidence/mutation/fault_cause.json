@@ -620,6 +620,27 @@
    "baseline": {
     "tb_fault_cause": 27.687662601470947
    }
+  },
+  {
+   "n": 33,
+   "kind": "mutation",
+   "date": "2026-12-21",
+   "time": "23:09",
+   "commit": "c8d89d0",
+   "uncommitted": false,
+   "scope": "every mutant of the module",
+   "mutants": 246,
+   "counts": {
+    "killed": 222,
+    "lint": 22,
+    "survived": 2
+   },
+   "score": "99.2%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_fault_cause": 19.789735317230225
+   }
   }
  ],
  "mutants": {
@@ -636,13 +657,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_read_clears +1",
+     "killed_by": {
+      "assertions": [
+       "a_read_clears",
+       "a_time_at_episode_start"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.199.AIM.1",
+   "id": "fault_cause.212.AIM.1",
    "operator": "AIM",
-   "line": 199,
+   "line": 212,
    "description": "On a host read, capture wins over clear: fault_reg is loaded with the causes live on that clock instead of being emptied",
    "before": "fault_reg <= '0;",
    "after": "fault_reg <= {FAULT_CAUSE_W{convertor_running}} & {ovp, latch_assert, otp_state, uvlo_state, (window_trip || window_trip_SS)};",
@@ -658,6 +692,19 @@
     },
     {
      "run": 32,
+     "status": "killed",
+     "detail": "assertion a_read_clears +1",
+     "killed_by": {
+      "assertions": [
+       "a_read_clears",
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 33,
      "status": "killed",
      "detail": "assertion a_read_clears +1",
      "killed_by": {
@@ -686,9 +733,9 @@
      "reason": "host reads are only tested while running with causes gone: a read on the clock the first cause is captured, a read while stopped, and a read of an empty record with a cause live are untested"
     }
    ],
-   "id": "fault_cause.165.AIM.2",
+   "id": "fault_cause.173.AIM.2",
    "operator": "AIM",
-   "line": 165,
+   "line": 173,
    "description": "fault_time capture takes priority over its clear-on-read, the opposite of fault_reg",
    "before": "else if (fault_reg_read_done)     fault_time <= '0; / else if (episode_start)           fault_time <= timestamp_ms;",
    "after": "else if (episode_start)           fault_time <= timestamp_ms; / else if (fault_reg_read_done)     fault_time <= '0;",
@@ -710,13 +757,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start +1",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start",
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.138.AIM.3",
+   "id": "fault_cause.146.AIM.3",
    "operator": "AIM",
-   "line": 138,
+   "line": 146,
    "description": "Episode start is detected from fault_reg having gone non-empty rather than from the capture conditions, so fault_time is latched one clock after the first cause",
    "before": "episode_start = convertor_running && (fault_reg == '0) / && (otp_state || uvlo_state || ovp || latch_assert / || window_trip || window_trip_SS);",
    "after": "episode_start = (fault_reg != '0) && (fault_time == '0); /  / ",
@@ -728,6 +788,10 @@
    "outcomes": [
     {
      "run": 16,
+     "status": "survived"
+    },
+    {
+     "run": 33,
      "status": "survived"
     }
    ],
@@ -747,9 +811,9 @@
      "reason": "differs only for an episode stamped while timestamp_ms is 0: the 24-bit ms counter is 0 for 1 ms after reset (the converter cannot be running yet) and for 1 ms every 4.66 h after it wraps"
     }
    ],
-   "id": "fault_cause.138.AIM.4",
+   "id": "fault_cause.146.AIM.4",
    "operator": "AIM",
-   "line": 138,
+   "line": 146,
    "description": "The episode is judged empty by fault_time being zero instead of fault_reg being zero",
    "before": "episode_start = convertor_running && (fault_reg == '0)",
    "after": "episode_start = convertor_running && (fault_time == '0)",
@@ -770,13 +834,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.118.AIM.5",
+   "id": "fault_cause.126.AIM.5",
    "operator": "AIM",
-   "line": 118,
+   "line": 126,
    "description": "OVP is inferred against the recorded LATCH bit instead of the live latch_assert",
    "before": "if(latch_state & ~latch_assert) ovp = 1'b1;",
    "after": "if(latch_state & ~fault_reg[BIT_LATCH]) ovp = 1'b1;",
@@ -798,13 +874,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_hold_when_stopped +1",
+     "killed_by": {
+      "assertions": [
+       "a_hold_when_stopped",
+       "a_time_at_episode_start"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.203.AIM.6",
+   "id": "fault_cause.216.AIM.6",
    "operator": "AIM",
-   "line": 203,
+   "line": 216,
    "description": "Over-temperature bypasses the capture gate: with otp_state high, causes are recorded even while the converter is stopped",
    "before": "else if(convertor_running) begin",
    "after": "else if(convertor_running || otp_state) begin",
@@ -820,6 +909,18 @@
     },
     {
      "run": 32,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 33,
      "status": "killed",
      "detail": "assertion a_capture_while_running",
      "killed_by": {
@@ -847,9 +948,9 @@
      "reason": "no cause is raised during soft start: OTP, UVLO and OVP captured in S_SS, the episode stamp from S_SS and a second cause in S_SS are untested; needs causes in S_SS with fault_reg and fault_time checked"
     }
    ],
-   "id": "fault_cause.206.AIM.7",
+   "id": "fault_cause.219.AIM.7",
    "operator": "AIM",
-   "line": 206,
+   "line": 219,
    "description": "UVLO is recorded only in S_RUN; a UVLO that interrupts soft start is forgotten",
    "before": "if(uvlo_state)                      fault_reg[BIT_UVLO]  <= 1'b1;",
    "after": "if(uvlo_state && run_active)        fault_reg[BIT_UVLO]  <= 1'b1;",
@@ -870,13 +971,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_read_clears",
+     "killed_by": {
+      "assertions": [
+       "a_read_clears"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.199.AIM.8",
+   "id": "fault_cause.212.AIM.8",
    "operator": "AIM",
-   "line": 199,
+   "line": 212,
    "description": "The clear-on-read leaves the OVP bit set; only the four lower cause bits are cleared",
    "before": "fault_reg <= '0;",
    "after": "fault_reg[BIT_OVP-1:0] <= '0;",
@@ -897,13 +1010,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_read_clears",
+     "killed_by": {
+      "assertions": [
+       "a_read_clears"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.199.AIM.9",
+   "id": "fault_cause.212.AIM.9",
    "operator": "AIM",
-   "line": 199,
+   "line": 212,
    "description": "A host read clears only the recorded causes that have gone away; a recorded cause still asserted survives the read, even with the converter stopped",
    "before": "fault_reg <= '0;",
    "after": "fault_reg <= fault_reg & {ovp, latch_assert, otp_state, uvlo_state, (window_trip || window_trip_SS)};",
@@ -919,6 +1044,18 @@
     },
     {
      "run": 32,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 33,
      "status": "killed",
      "detail": "assertion a_capture_while_running",
      "killed_by": {
@@ -946,9 +1083,9 @@
      "reason": "no test raises two causes on the same clock: each cause is recorded alone, so a cause masked by another live cause goes unseen; needs simultaneous pairs of causes with every bit checked"
     }
    ],
-   "id": "fault_cause.206.AIM.10",
+   "id": "fault_cause.219.AIM.10",
    "operator": "AIM",
-   "line": 206,
+   "line": 219,
    "description": "Causes are captured through a priority chain, one per clock, instead of independently accumulated",
    "before": "if(uvlo_state)                      fault_reg[BIT_UVLO]  <= 1'b1; / if(window_trip || window_trip_SS)   fault_reg [BIT_OC]   <= 1'b1; / if(ovp)                             fault_reg[BIT_OVP]   <= 1'b1; / if(latch_assert)                    fault_reg[BIT_LATCH] <= 1'b1;",
    "after": "else if(uvlo_state)                 fault_reg[BIT_UVLO]  <= 1'b1; / else if(window_trip || window_trip_SS) fault_reg [BIT_OC] <= 1'b1; / else if(ovp)                        fault_reg[BIT_OVP]   <= 1'b1; / else if(latch_assert)               fault_reg[BIT_LATCH] <= 1'b1;",
@@ -969,13 +1106,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.207.AIM.11",
+   "id": "fault_cause.220.AIM.11",
    "operator": "AIM",
-   "line": 207,
+   "line": 220,
    "description": "The OVERCURRENT bit follows the live window trips while running instead of being set and held",
    "before": "if(window_trip || window_trip_SS)   fault_reg [BIT_OC]   <= 1'b1;",
    "after": "fault_reg [BIT_OC]   <= (window_trip || window_trip_SS);",
@@ -996,13 +1145,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_read_clears +1",
+     "killed_by": {
+      "assertions": [
+       "a_read_clears",
+       "a_time_at_episode_start"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.197.AIM.12",
+   "id": "fault_cause.210.AIM.12",
    "operator": "AIM",
-   "line": 197,
+   "line": 210,
    "description": "A host read clears fault_reg only when the converter is stopped; a read during S_SS or S_RUN does not clear it",
    "before": "else if (fault_reg_read_done) begin",
    "after": "else if (fault_reg_read_done && !convertor_running) begin",
@@ -1023,13 +1185,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.207.AIM.13",
+   "id": "fault_cause.220.AIM.13",
    "operator": "AIM",
-   "line": 207,
+   "line": 220,
    "description": "latch_assert also sets the OVERCURRENT bit, on the assumption that every CPLD latch trip is an overcurrent",
    "before": "if(window_trip || window_trip_SS)   fault_reg [BIT_OC]   <= 1'b1;",
    "after": "if(window_trip || window_trip_SS || latch_assert) fault_reg [BIT_OC] <= 1'b1;",
@@ -1050,13 +1224,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.138.AIM.14",
+   "id": "fault_cause.146.AIM.14",
    "operator": "AIM",
-   "line": 138,
+   "line": 146,
    "description": "The episode start is detected only in S_RUN: a first cause captured during soft start does not latch fault_time",
    "before": "episode_start = convertor_running && (fault_reg == '0)",
    "after": "episode_start = run_active && (fault_reg == '0)",
@@ -1072,6 +1258,18 @@
     },
     {
      "run": 32,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 33,
      "status": "killed",
      "detail": "assertion a_capture_while_running",
      "killed_by": {
@@ -1099,9 +1297,9 @@
      "reason": "no test raises two causes on the same clock: each cause is recorded alone, so a cause masked by another live cause goes unseen; needs simultaneous pairs of causes with every bit checked"
     }
    ],
-   "id": "fault_cause.118.AIM.15",
+   "id": "fault_cause.126.AIM.15",
    "operator": "AIM",
-   "line": 118,
+   "line": 126,
    "description": "OVP inference is suppressed while an overcurrent window trip is live, on the assumption that the latch trip then belongs to the overcurrent",
    "before": "if(latch_state & ~latch_assert) ovp = 1'b1;",
    "after": "if(latch_state & ~latch_assert & ~(window_trip | window_trip_SS)) ovp = 1'b1;",
@@ -1114,6 +1312,18 @@
     {
      "run": 16,
      "status": "survived"
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1132,9 +1342,9 @@
      "reason": "need latch_assert high while the converter runs, which never happens on the chip: strike_counter raises latch_assert on hiccup entry, after S_RUN has been left, and the supervisor then never restarts while it is high (top-level soak: c_capture_latch never hit). The LATCH_ASSERT bit is therefore never set on the chip - a design note, see the finding"
     }
    ],
-   "id": "fault_cause.209.AIM.16",
+   "id": "fault_cause.222.AIM.16",
    "operator": "AIM",
-   "line": 209,
+   "line": 222,
    "description": "Recording LATCH_ASSERT withdraws an already recorded OVP bit, treating the two latch origins as mutually exclusive in the record",
    "before": "if(latch_assert)                    fault_reg[BIT_LATCH] <= 1'b1;",
    "after": "if(latch_assert) begin / fault_reg[BIT_LATCH] <= 1'b1; / fault_reg[BIT_OVP]   <= 1'b0; / end",
@@ -1150,6 +1360,18 @@
     },
     {
      "run": 32,
+     "status": "killed",
+     "detail": "assertion a_time_moves_by_known_path",
+     "killed_by": {
+      "assertions": [
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 33,
      "status": "killed",
      "detail": "assertion a_time_moves_by_known_path",
      "killed_by": {
@@ -1177,9 +1399,9 @@
      "reason": "an episode opened by OVP alone and a UVLO record surviving a later soft start are untested; needs an OVP-only record followed by a second cause (fault_time held), and a restart after a recorded UVLO"
     }
    ],
-   "id": "fault_cause.138.AIM.17",
+   "id": "fault_cause.146.AIM.17",
    "operator": "AIM",
-   "line": 138,
+   "line": 146,
    "description": "The record is judged empty from the four lower cause bits only; a recorded OVP does not count as an open episode",
    "before": "episode_start = convertor_running && (fault_reg == '0)",
    "after": "episode_start = convertor_running && (fault_reg[BIT_LATCH:0] == '0)",
@@ -1195,6 +1417,18 @@
     },
     {
      "run": 32,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 33,
      "status": "killed",
      "detail": "assertion a_capture_while_running",
      "killed_by": {
@@ -1222,9 +1456,9 @@
      "reason": "no test adds a cause after another is already recorded in the orders that matter (UVLO second, a lower-priority cause after a higher one, OVP after any cause); needs causes arriving in several orders, each checked to be added"
     }
    ],
-   "id": "fault_cause.206.AIM.18",
+   "id": "fault_cause.219.AIM.18",
    "operator": "AIM",
-   "line": 206,
+   "line": 219,
    "description": "UVLO is recorded only as the first cause of an episode; a UVLO that follows another recorded cause is treated as a consequence and dropped",
    "before": "if(uvlo_state)                      fault_reg[BIT_UVLO]  <= 1'b1;",
    "after": "if(uvlo_state && (fault_reg == '0)) fault_reg[BIT_UVLO]  <= 1'b1;",
@@ -1245,13 +1479,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.209.AIM.19",
+   "id": "fault_cause.222.AIM.19",
    "operator": "AIM",
-   "line": 209,
+   "line": 222,
    "description": "LATCH_ASSERT is recorded only once the debounced SCR readback confirms it, not when the CPLD asserts the trip",
    "before": "if(latch_assert)                    fault_reg[BIT_LATCH] <= 1'b1;",
    "after": "if(latch_assert && latch_state)     fault_reg[BIT_LATCH] <= 1'b1;",
@@ -1272,13 +1518,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_read_clears +1",
+     "killed_by": {
+      "assertions": [
+       "a_read_clears",
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.165.AIM.20",
+   "id": "fault_cause.173.AIM.20",
    "operator": "AIM",
-   "line": 165,
+   "line": 173,
    "description": "fault_time is cleared by a host read only when the converter is stopped; a read during S_SS or S_RUN clears fault_reg but leaves the old start time",
    "before": "else if (fault_reg_read_done)     fault_time <= '0;",
    "after": "else if (fault_reg_read_done && !convertor_running) fault_time <= '0;",
@@ -1300,13 +1559,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start +1",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start",
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.166.AIM.21",
+   "id": "fault_cause.174.AIM.21",
    "operator": "AIM",
-   "line": 166,
+   "line": 174,
    "description": "The three bytes of timestamp_ms are latched into fault_time in reversed order",
    "before": "else if (episode_start)           fault_time <= timestamp_ms;",
    "after": "else if (episode_start)           fault_time <= {timestamp_ms[7:0], timestamp_ms[15:8], timestamp_ms[23:16]};",
@@ -1327,13 +1599,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_moves_by_known_path",
+     "killed_by": {
+      "assertions": [
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.166.AIM.22",
+   "id": "fault_cause.174.AIM.22",
    "operator": "AIM",
-   "line": 166,
+   "line": 174,
    "description": "fault_time is cleared when the converter stops, instead of being held until the host reads the record",
    "before": "else if (episode_start)           fault_time <= timestamp_ms;",
    "after": "else if (episode_start)           fault_time <= timestamp_ms; / else if (!convertor_running)      fault_time <= '0;",
@@ -1354,13 +1638,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.118.AIM.23",
+   "id": "fault_cause.126.AIM.23",
    "operator": "AIM",
-   "line": 118,
+   "line": 126,
    "description": "OVP is inferred from any disagreement between latch_state and latch_assert, not only from the latch set without the CPLD's trip",
    "before": "if(latch_state & ~latch_assert) ovp = 1'b1;",
    "after": "if(latch_state ^ latch_assert) ovp = 1'b1;",
@@ -1381,13 +1677,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_moves_by_known_path",
+     "killed_by": {
+      "assertions": [
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.138.AIM.24",
+   "id": "fault_cause.146.AIM.24",
    "operator": "AIM",
-   "line": 138,
+   "line": 146,
    "description": "fault_time is re-latched every time a cause not yet in the record is captured, so it holds the time of the most recent new cause instead of the start of the episode",
    "before": "episode_start = convertor_running && (fault_reg == '0) / && (otp_state || uvlo_state || ovp || latch_assert / || window_trip || window_trip_SS);",
    "after": "episode_start = convertor_running / && ((otp_state && !fault_reg[BIT_OTP]) || (uvlo_state && !fault_reg[BIT_UVLO]) / || (ovp && !fault_reg[BIT_OVP]) || (latch_assert && !fault_reg[BIT_LATCH]) / || ((window_trip || window_trip_SS) && !fault_reg[BIT_OC]));",
@@ -1408,13 +1716,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_hold_when_stopped",
+     "killed_by": {
+      "assertions": [
+       "a_hold_when_stopped"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.203.AIM.25",
+   "id": "fault_cause.216.AIM.25",
    "operator": "AIM",
-   "line": 203,
+   "line": 216,
    "description": "The capture gate only scopes the start of an episode: once fault_reg holds a cause, further causes are added even after the converter has stopped",
    "before": "else if(convertor_running) begin",
    "after": "else if(convertor_running || (fault_reg != '0)) begin",
@@ -1435,13 +1755,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.139.AIM.26",
+   "id": "fault_cause.147.AIM.26",
    "operator": "AIM",
-   "line": 139,
+   "line": 147,
    "description": "Episode start leaves out the overcurrent window trips, on the assumption that an overcurrent episode only starts when latch_assert trips, so the accumulator and the episode detector disagree",
    "before": "&& (otp_state || uvlo_state || ovp || latch_assert / || window_trip || window_trip_SS);",
    "after": "&& (otp_state || uvlo_state || ovp || latch_assert);",
@@ -1463,13 +1795,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start +1",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start",
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.138.AIM.27",
+   "id": "fault_cause.146.AIM.27",
    "operator": "AIM",
-   "line": 138,
+   "line": 146,
    "description": "fault_time records when the converter stopped with a non-empty record (the shutdown) instead of when the first cause of the episode was captured",
    "before": "episode_start = convertor_running && (fault_reg == '0) / && (otp_state || uvlo_state || ovp || latch_assert / || window_trip || window_trip_SS);",
    "after": "episode_start = !convertor_running && (fault_reg != '0) && (fault_time == '0);",
@@ -1491,13 +1836,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_read_clears +1",
+     "killed_by": {
+      "assertions": [
+       "a_read_clears",
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.165.AIM.28",
+   "id": "fault_cause.173.AIM.28",
    "operator": "AIM",
-   "line": 165,
+   "line": 173,
    "description": "A host read stamps fault_time with the read time instead of clearing it, so an empty record reports when it was last read",
    "before": "else if (fault_reg_read_done)     fault_time <= '0;",
    "after": "else if (fault_reg_read_done)     fault_time <= timestamp_ms;",
@@ -1534,13 +1892,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_hold_when_stopped",
+     "killed_by": {
+      "assertions": [
+       "a_hold_when_stopped"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.203.AIM.30",
+   "id": "fault_cause.216.AIM.30",
    "operator": "AIM",
-   "line": 203,
+   "line": 216,
    "description": "fault_reg is cleared when the converter stops, like the supervisor's window state, instead of being held until the host reads it",
    "before": "else if(convertor_running) begin",
    "after": "else if(!convertor_running) begin / fault_reg <= '0; / end / else begin",
@@ -1561,13 +1931,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.205.AIM.31",
+   "id": "fault_cause.218.AIM.31",
    "operator": "AIM",
-   "line": 205,
+   "line": 218,
    "description": "While running, any live cause overwrites the record with a snapshot of the currently live causes instead of OR-accumulating into it",
    "before": "if(otp_state)                       fault_reg[BIT_OTP]   <= 1'b1; / if(uvlo_state)                      fault_reg[BIT_UVLO]  <= 1'b1; / if(window_trip || window_trip_SS)   fault_reg [BIT_OC]   <= 1'b1; / if(ovp)                             fault_reg[BIT_OVP]   <= 1'b1; / if(latch_assert)                    fault_reg[BIT_LATCH] <= 1'b1;",
    "after": "if(otp_state || uvlo_state || ovp || latch_assert || window_trip || window_trip_SS) begin / fault_reg <= {ovp, latch_assert, otp_state, uvlo_state, (window_trip || window_trip_SS)}; / end",
@@ -1588,13 +1970,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.203.AIM.32",
+   "id": "fault_cause.216.AIM.32",
    "operator": "AIM",
-   "line": 203,
+   "line": 216,
    "description": "The accumulator's capture gate is S_RUN only, while episode_start still uses convertor_running (S_SS or S_RUN), so the two blocks no longer agree during soft start",
    "before": "else if(convertor_running) begin",
    "after": "else if(run_active) begin",
@@ -1615,13 +2009,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.207.AIM.33",
+   "id": "fault_cause.220.AIM.33",
    "operator": "AIM",
-   "line": 207,
+   "line": 220,
    "description": "OVERCURRENT is recorded only when the window trip has already led to a CPLD latch trip, as if an overcurrent only counts once strikes reach the trip",
    "before": "if(window_trip || window_trip_SS)   fault_reg [BIT_OC]   <= 1'b1;",
    "after": "if((window_trip || window_trip_SS) && latch_assert) fault_reg [BIT_OC]   <= 1'b1;",
@@ -1634,6 +2040,18 @@
     {
      "run": 16,
      "status": "survived"
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1652,9 +2070,9 @@
      "reason": "need latch_assert high while the converter runs, which never happens on the chip: strike_counter raises latch_assert on hiccup entry, after S_RUN has been left, and the supervisor then never restarts while it is high (top-level soak: c_capture_latch never hit). The LATCH_ASSERT bit is therefore never set on the chip - a design note, see the finding"
     }
    ],
-   "id": "fault_cause.209.AIM.34",
+   "id": "fault_cause.222.AIM.34",
    "operator": "AIM",
-   "line": 209,
+   "line": 222,
    "description": "LATCH_ASSERT is recorded only in S_RUN, on the assumption that the CPLD trips the latch only from run-time strikes, so a latch trip during soft start is forgotten",
    "before": "if(latch_assert)                    fault_reg[BIT_LATCH] <= 1'b1;",
    "after": "if(latch_assert && run_active)      fault_reg[BIT_LATCH] <= 1'b1;",
@@ -1675,13 +2093,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.207.AIM.35",
+   "id": "fault_cause.220.AIM.35",
    "operator": "AIM",
-   "line": 207,
+   "line": 220,
    "description": "A soft-start overcurrent window trip is filed under the LATCH_ASSERT (OCP/SCP) bit instead of the OVERCURRENT bit",
    "before": "if(window_trip || window_trip_SS)   fault_reg [BIT_OC]   <= 1'b1; / if(ovp)                             fault_reg[BIT_OVP]   <= 1'b1; / if(latch_assert)                    fault_reg[BIT_LATCH] <= 1'b1;",
    "after": "if(window_trip)                     fault_reg [BIT_OC]   <= 1'b1; / if(ovp)                             fault_reg[BIT_OVP]   <= 1'b1; / if(latch_assert || window_trip_SS)  fault_reg[BIT_LATCH] <= 1'b1;",
@@ -1702,13 +2132,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.84.AIM.36",
+   "id": "fault_cause.92.AIM.36",
    "operator": "AIM",
-   "line": 84,
+   "line": 92,
    "description": "The OTP and UVLO cause bits are laid out in swapped positions, with the priority order between them misremembered",
    "before": "localparam int BIT_OTP   = 2; / localparam int BIT_UVLO  = 1;",
    "after": "localparam int BIT_OTP   = 1; / localparam int BIT_UVLO  = 2;",
@@ -1724,6 +2166,18 @@
     },
     {
      "run": 32,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 33,
      "status": "killed",
      "detail": "assertion a_capture_while_running",
      "killed_by": {
@@ -1751,9 +2205,9 @@
      "reason": "no cause is raised during soft start: OTP, UVLO and OVP captured in S_SS, the episode stamp from S_SS and a second cause in S_SS are untested; needs causes in S_SS with fault_reg and fault_time checked"
     }
    ],
-   "id": "fault_cause.208.AIM.37",
+   "id": "fault_cause.221.AIM.37",
    "operator": "AIM",
-   "line": 208,
+   "line": 221,
    "description": "OVP is recorded only in S_RUN, on the assumption that overvoltage can only occur once the output is regulated, so an OVP overshoot during soft start is not recorded",
    "before": "if(ovp)                             fault_reg[BIT_OVP]   <= 1'b1;",
    "after": "if(ovp && run_active)               fault_reg[BIT_OVP]   <= 1'b1;",
@@ -1774,13 +2228,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.82.AIM.38",
+   "id": "fault_cause.90.AIM.38",
    "operator": "AIM",
-   "line": 82,
+   "line": 90,
    "description": "The OVP and LATCH_ASSERT cause bits are laid out in swapped positions, with the CPLD's measured trip misremembered as outranking the inferred OVP",
    "before": "localparam int BIT_OVP   = 4; / localparam int BIT_LATCH = 3;",
    "after": "localparam int BIT_OVP   = 3; / localparam int BIT_LATCH = 4;",
@@ -1801,13 +2267,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.118.AIM.39",
+   "id": "fault_cause.126.AIM.39",
    "operator": "AIM",
-   "line": 118,
+   "line": 126,
    "description": "OVP is inferred with the two latch signals confused: CPLD trip asserted while the SCR readback is still clear, instead of readback set without a CPLD trip",
    "before": "if(latch_state & ~latch_assert) ovp = 1'b1;",
    "after": "if(latch_assert & ~latch_state) ovp = 1'b1;",
@@ -1823,6 +2301,19 @@
     },
     {
      "run": 32,
+     "status": "killed",
+     "detail": "assertion a_hold_when_stopped +1",
+     "killed_by": {
+      "assertions": [
+       "a_hold_when_stopped",
+       "a_time_at_episode_start"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 33,
      "status": "killed",
      "detail": "assertion a_hold_when_stopped +1",
      "killed_by": {
@@ -1851,9 +2342,9 @@
      "reason": "nothing is raised while the converter is stopped: the header says a fault asserting while stopped is not captured and the record holds until read, but no test raises latch_state, latch_assert or OTP (or lets OTP clear) with the converter stopped and checks fault_reg and fault_time stay as they were"
     }
    ],
-   "id": "fault_cause.203.AIM.40",
+   "id": "fault_cause.216.AIM.40",
    "operator": "AIM",
-   "line": 203,
+   "line": 216,
    "description": "The capture gate is held open while the CPLD's latch trip is asserted, so the trip that stops the converter is sure to be seen. Because latch_assert is held until reset, the gate never closes after a latch trip.",
    "before": "else if(convertor_running) begin",
    "after": "else if(convertor_running || latch_assert) begin",
@@ -1874,13 +2365,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_read_clears +1",
+     "killed_by": {
+      "assertions": [
+       "a_read_clears",
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.165.AIM.41",
+   "id": "fault_cause.173.AIM.41",
    "operator": "AIM",
-   "line": 165,
+   "line": 173,
    "description": "A host read clears fault_time only when no cause is live. The episode is treated as still open while any cause persists, so its start time survives the read even though fault_reg is cleared.",
    "before": "else if (fault_reg_read_done)     fault_time <= '0;",
    "after": "else if (fault_reg_read_done && !(otp_state || uvlo_state || ovp || latch_assert / || window_trip || window_trip_SS)) fault_time <= '0;",
@@ -1901,13 +2405,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.209.AIM.42",
+   "id": "fault_cause.222.AIM.42",
    "operator": "AIM",
-   "line": 209,
+   "line": 222,
    "description": "The LATCH_ASSERT bit is set whenever the protection latch reads back set, so an analog OVP trip is recorded as both OVP and LATCH_ASSERT (OCP/SCP)",
    "before": "if(latch_assert)                    fault_reg[BIT_LATCH] <= 1'b1;",
    "after": "if(latch_assert || latch_state)     fault_reg[BIT_LATCH] <= 1'b1;",
@@ -1928,13 +2444,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.118.AIM.43",
+   "id": "fault_cause.126.AIM.43",
    "operator": "AIM",
-   "line": 118,
+   "line": 126,
    "description": "OVP is inferred as a latch trip with no recorded overcurrent, as if every CPLD trip is shown by a recorded window trip, instead of a latch trip without the CPLD's latch_assert",
    "before": "if(latch_state & ~latch_assert) ovp = 1'b1;",
    "after": "if(latch_state & ~fault_reg[BIT_OC]) ovp = 1'b1;",
@@ -1955,13 +2483,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_moves_by_known_path",
+     "killed_by": {
+      "assertions": [
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.138.AIM.44",
+   "id": "fault_cause.146.AIM.44",
    "operator": "AIM",
-   "line": 138,
+   "line": 146,
    "description": "fault_time is re-latched whenever a live cause outranks every cause already recorded, so it gives the time of the highest-priority cause instead of the start of the episode",
    "before": "episode_start = convertor_running && (fault_reg == '0) / && (otp_state || uvlo_state || ovp || latch_assert / || window_trip || window_trip_SS);",
    "after": "episode_start = convertor_running / && ({ovp, latch_assert, otp_state, uvlo_state, / (window_trip || window_trip_SS)} > fault_reg);",
@@ -1982,13 +2522,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.197.AIM.45",
+   "id": "fault_cause.210.AIM.45",
    "operator": "AIM",
-   "line": 197,
+   "line": 210,
    "description": "fault_reg is cleared all through soft start, as if each restart began a new record, as well as on a host read",
    "before": "else if (fault_reg_read_done) begin",
    "after": "else if (fault_reg_read_done || ss_active) begin",
@@ -2004,6 +2556,18 @@
     },
     {
      "run": 32,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 33,
      "status": "killed",
      "detail": "assertion a_capture_while_running",
      "killed_by": {
@@ -2031,9 +2595,9 @@
      "reason": "no test raises two causes on the same clock: each cause is recorded alone, so a cause masked by another live cause goes unseen; needs simultaneous pairs of causes with every bit checked"
     }
    ],
-   "id": "fault_cause.205.AIM.46",
+   "id": "fault_cause.218.AIM.46",
    "operator": "AIM",
-   "line": 205,
+   "line": 218,
    "description": "OTP is recorded only when UVLO is not live, as if a brown-out made the OTP reading unreliable and UVLO took precedence",
    "before": "if(otp_state)                       fault_reg[BIT_OTP]   <= 1'b1;",
    "after": "if(otp_state && !uvlo_state)        fault_reg[BIT_OTP]   <= 1'b1;",
@@ -2054,13 +2618,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.85.AIM.47",
+   "id": "fault_cause.93.AIM.47",
    "operator": "AIM",
-   "line": 85,
+   "line": 93,
    "description": "The UVLO and OVERCURRENT cause bits are laid out in swapped positions, so overcurrent is ranked above UVLO",
    "before": "localparam int BIT_UVLO  = 1; / localparam int BIT_OC    = 0;",
    "after": "localparam int BIT_UVLO  = 0; / localparam int BIT_OC    = 1;",
@@ -2082,13 +2658,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_read_clears +1",
+     "killed_by": {
+      "assertions": [
+       "a_read_clears",
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.165.AIM.48",
+   "id": "fault_cause.173.AIM.48",
    "operator": "AIM",
-   "line": 165,
+   "line": 173,
    "description": "fault_time is cleared when it sees the record empty, instead of on the host-read pulse itself, so it is cleared one clock after fault_reg",
    "before": "else if (fault_reg_read_done)     fault_time <= '0;",
    "after": "else if (fault_reg == '0 && !episode_start) fault_time <= '0;",
@@ -2109,13 +2698,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.83.AIM.49",
+   "id": "fault_cause.91.AIM.49",
    "operator": "AIM",
-   "line": 83,
+   "line": 91,
    "description": "The LATCH_ASSERT and OTP cause bits are laid out in swapped positions, so OTP is ranked above the CPLD's latch trip",
    "before": "localparam int BIT_LATCH = 3; / localparam int BIT_OTP   = 2;",
    "after": "localparam int BIT_LATCH = 2; / localparam int BIT_OTP   = 3;",
@@ -2136,13 +2737,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.203.AIM.50",
+   "id": "fault_cause.216.AIM.50",
    "operator": "AIM",
-   "line": 203,
+   "line": 216,
    "description": "The capture gate closes as soon as the protection latch reads back set, treating a set latch as a converter that has already stopped",
    "before": "else if(convertor_running) begin",
    "after": "else if(convertor_running && !latch_state) begin",
@@ -2163,13 +2776,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.208.AIM.51",
+   "id": "fault_cause.221.AIM.51",
    "operator": "AIM",
-   "line": 208,
+   "line": 221,
    "description": "The OVP bit is recorded from the raw latch readback instead of the inferred ovp, so every CPLD-originated latch trip is also recorded as OVP",
    "before": "if(ovp)                             fault_reg[BIT_OVP]   <= 1'b1;",
    "after": "if(latch_state)                     fault_reg[BIT_OVP]   <= 1'b1;",
@@ -2185,6 +2810,19 @@
     },
     {
      "run": 32,
+     "status": "killed",
+     "detail": "assertion a_hold_when_stopped +1",
+     "killed_by": {
+      "assertions": [
+       "a_hold_when_stopped",
+       "a_time_at_episode_start"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 33,
      "status": "killed",
      "detail": "assertion a_hold_when_stopped +1",
      "killed_by": {
@@ -2213,9 +2851,9 @@
      "reason": "nothing is raised while the converter is stopped: the header says a fault asserting while stopped is not captured and the record holds until read, but no test raises latch_state, latch_assert or OTP (or lets OTP clear) with the converter stopped and checks fault_reg and fault_time stay as they were"
     }
    ],
-   "id": "fault_cause.211.AIM.52",
+   "id": "fault_cause.224.AIM.52",
    "operator": "AIM",
-   "line": 211,
+   "line": 224,
    "description": "OVP is recorded even while the converter is stopped, on the assumption that the analog comparator can trip the latch at any time and should always be logged",
    "before": "end",
    "after": "end /  / else if(ovp) begin /  / fault_reg[BIT_OVP] <= 1'b1; /  / end",
@@ -2228,6 +2866,18 @@
     {
      "run": 16,
      "status": "survived"
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -2246,9 +2896,9 @@
      "reason": "need latch_assert high while the converter runs, which never happens on the chip: strike_counter raises latch_assert on hiccup entry, after S_RUN has been left, and the supervisor then never restarts while it is high (top-level soak: c_capture_latch never hit). The LATCH_ASSERT bit is therefore never set on the chip - a design note, see the finding"
     }
    ],
-   "id": "fault_cause.209.AIM.53",
+   "id": "fault_cause.222.AIM.53",
    "operator": "AIM",
-   "line": 209,
+   "line": 222,
    "description": "Recording the LATCH_ASSERT (OCP/SCP) trip withdraws the OVERCURRENT bit, on the assumption that the latch bit already covers the window trips that led to it",
    "before": "if(latch_assert)                    fault_reg[BIT_LATCH] <= 1'b1;",
    "after": "if(latch_assert) begin / fault_reg[BIT_LATCH] <= 1'b1; / fault_reg[BIT_OC]    <= 1'b0; / end",
@@ -2269,13 +2919,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.104.AIM.54",
+   "id": "fault_cause.112.AIM.54",
    "operator": "AIM",
-   "line": 104,
+   "line": 112,
    "description": "The capture gate is closed whenever UVLO is live, so every UVLO is treated as a routine power-down rather than only the ones that come after the converter has stopped",
    "before": "always_comb convertor_running = (ss_active||run_active);",
    "after": "always_comb convertor_running = (ss_active||run_active) && !uvlo_state;",
@@ -2296,13 +2958,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.206.AIM.55",
+   "id": "fault_cause.219.AIM.55",
    "operator": "AIM",
-   "line": 206,
+   "line": 219,
    "description": "UVLO is recorded only during soft start, on the belief that a UVLO in S_RUN is the routine power-down the capture gate is there to ignore",
    "before": "if(uvlo_state)                      fault_reg[BIT_UVLO]  <= 1'b1;",
    "after": "if(uvlo_state && ss_active)         fault_reg[BIT_UVLO]  <= 1'b1;",
@@ -2318,6 +2992,18 @@
     },
     {
      "run": 32,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 33,
      "status": "killed",
      "detail": "assertion a_capture_while_running",
      "killed_by": {
@@ -2345,9 +3031,9 @@
      "reason": "no cause is raised during soft start: OTP, UVLO and OVP captured in S_SS, the episode stamp from S_SS and a second cause in S_SS are untested; needs causes in S_SS with fault_reg and fault_time checked"
     }
    ],
-   "id": "fault_cause.205.AIM.56",
+   "id": "fault_cause.218.AIM.56",
    "operator": "AIM",
-   "line": 205,
+   "line": 218,
    "description": "OTP is recorded only in S_RUN, on the assumption that the board can only overheat under regulated load current, so an over-temperature during soft start is forgotten",
    "before": "if(otp_state)                       fault_reg[BIT_OTP]   <= 1'b1;",
    "after": "if(otp_state && run_active)         fault_reg[BIT_OTP]   <= 1'b1;",
@@ -2363,6 +3049,18 @@
     },
     {
      "run": 32,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 33,
      "status": "killed",
      "detail": "assertion a_capture_while_running",
      "killed_by": {
@@ -2390,9 +3088,9 @@
      "reason": "no test raises two causes on the same clock: each cause is recorded alone, so a cause masked by another live cause goes unseen; needs simultaneous pairs of causes with every bit checked"
     }
    ],
-   "id": "fault_cause.118.AIM.57",
+   "id": "fault_cause.126.AIM.57",
    "operator": "AIM",
-   "line": 118,
+   "line": 126,
    "description": "OVP inference is suppressed while UVLO is live, on the assumption that the SCR readback is not trustworthy during a brown-out",
    "before": "if(latch_state & ~latch_assert) ovp = 1'b1;",
    "after": "if(latch_state & ~latch_assert & ~uvlo_state) ovp = 1'b1;",
@@ -2414,13 +3112,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_hold_when_stopped +1",
+     "killed_by": {
+      "assertions": [
+       "a_hold_when_stopped",
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.104.AIM.58",
+   "id": "fault_cause.112.AIM.58",
    "operator": "AIM",
-   "line": 104,
+   "line": 112,
    "description": "The capture gate is held open while UVLO is asserted, so the brown-out that stops the converter is sure to be recorded. The side effect is that every routine power-down is logged as a UVLO episode.",
    "before": "always_comb convertor_running = (ss_active||run_active);",
    "after": "always_comb convertor_running = (ss_active||run_active||uvlo_state);",
@@ -2441,13 +3152,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start +1",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start",
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.165.AIM.59",
+   "id": "fault_cause.173.AIM.59",
    "operator": "AIM",
-   "line": 165,
+   "line": 173,
    "description": "fault_time is cleared all through soft start, as if each restart opened a new episode, while fault_reg keeps its record until the host reads it",
    "before": "else if (fault_reg_read_done)     fault_time <= '0;",
    "after": "else if (fault_reg_read_done || ss_active)     fault_time <= '0;",
@@ -2463,6 +3187,18 @@
     },
     {
      "run": 32,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 33,
      "status": "killed",
      "detail": "assertion a_capture_while_running",
      "killed_by": {
@@ -2490,9 +3226,9 @@
      "reason": "no test adds a cause after another is already recorded in the orders that matter (UVLO second, a lower-priority cause after a higher one, OVP after any cause); needs causes arriving in several orders, each checked to be added"
     }
    ],
-   "id": "fault_cause.118.AIM.60",
+   "id": "fault_cause.126.AIM.60",
    "operator": "AIM",
-   "line": 118,
+   "line": 126,
    "description": "OVP is inferred only into an empty record, on the belief that an analog latch trip after any other recorded cause must be a consequence of that cause",
    "before": "if(latch_state & ~latch_assert) ovp = 1'b1;",
    "after": "if(latch_state & ~latch_assert & (fault_reg == '0)) ovp = 1'b1;",
@@ -2508,6 +3244,18 @@
     },
     {
      "run": 32,
+     "status": "killed",
+     "detail": "assertion a_read_clears",
+     "killed_by": {
+      "assertions": [
+       "a_read_clears"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 33,
      "status": "killed",
      "detail": "assertion a_read_clears",
      "killed_by": {
@@ -2535,9 +3283,9 @@
      "reason": "host reads are only tested while running with causes gone: a read on the clock the first cause is captured, a read while stopped, and a read of an empty record with a cause live are untested"
     }
    ],
-   "id": "fault_cause.197.AIM.61",
+   "id": "fault_cause.210.AIM.61",
    "operator": "AIM",
-   "line": 197,
+   "line": 210,
    "description": "A host read clears fault_reg only while the converter is running, so the cause of a shutdown cannot be read away until the converter restarts",
    "before": "else if (fault_reg_read_done) begin",
    "after": "else if (fault_reg_read_done && convertor_running) begin",
@@ -2553,6 +3301,18 @@
     },
     {
      "run": 32,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 33,
      "status": "killed",
      "detail": "assertion a_capture_while_running",
      "killed_by": {
@@ -2580,9 +3340,9 @@
      "reason": "no test raises two causes on the same clock: each cause is recorded alone, so a cause masked by another live cause goes unseen; needs simultaneous pairs of causes with every bit checked"
     }
    ],
-   "id": "fault_cause.207.AIM.62",
+   "id": "fault_cause.220.AIM.62",
    "operator": "AIM",
-   "line": 207,
+   "line": 220,
    "description": "The OVERCURRENT bit is not recorded while an OVP is inferred, on the belief that a window trip during an analog overvoltage is only a consequence of the overshoot",
    "before": "if(window_trip || window_trip_SS)   fault_reg [BIT_OC]   <= 1'b1;",
    "after": "if((window_trip || window_trip_SS) && !ovp) fault_reg [BIT_OC]   <= 1'b1;",
@@ -2598,6 +3358,18 @@
     },
     {
      "run": 32,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 33,
      "status": "killed",
      "detail": "assertion a_capture_while_running",
      "killed_by": {
@@ -2625,9 +3397,9 @@
      "reason": "no test raises two causes on the same clock: each cause is recorded alone, so a cause masked by another live cause goes unseen; needs simultaneous pairs of causes with every bit checked"
     }
    ],
-   "id": "fault_cause.206.AIM.63",
+   "id": "fault_cause.219.AIM.63",
    "operator": "AIM",
-   "line": 206,
+   "line": 219,
    "description": "UVLO is not recorded while the protection latch reads back set, on the belief that an input droop after a latch trip is caused by the trip",
    "before": "if(uvlo_state)                      fault_reg[BIT_UVLO]  <= 1'b1;",
    "after": "if(uvlo_state && !latch_state)      fault_reg[BIT_UVLO]  <= 1'b1;",
@@ -2648,13 +3420,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.104.AIM.64",
+   "id": "fault_cause.112.AIM.64",
    "operator": "AIM",
-   "line": 104,
+   "line": 112,
    "description": "The capture gate is closed during a soft-start overcurrent window trip, treating a soft-start hiccup retry as routine rather than as a fault that interrupted operation",
    "before": "always_comb convertor_running = (ss_active||run_active);",
    "after": "always_comb convertor_running = (run_active || (ss_active && !window_trip_SS));",
@@ -2675,13 +3459,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_read_clears +1",
+     "killed_by": {
+      "assertions": [
+       "a_read_clears",
+       "a_time_at_episode_start"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.197.AIM.65",
+   "id": "fault_cause.210.AIM.65",
    "operator": "AIM",
-   "line": 197,
+   "line": 210,
    "description": "A host read is ignored by fault_reg while any cause is still live, as if a fault still asserted kept the whole record open, instead of always clearing and letting live causes re-set their own bits",
    "before": "else if (fault_reg_read_done) begin",
    "after": "else if (fault_reg_read_done && !(otp_state || uvlo_state || ovp || latch_assert / || window_trip || window_trip_SS)) begin",
@@ -2702,13 +3499,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_moves_by_known_path",
+     "killed_by": {
+      "assertions": [
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.138.AIM.66",
+   "id": "fault_cause.146.AIM.66",
    "operator": "AIM",
-   "line": 138,
+   "line": 146,
    "description": "An episode is treated as over once none of its recorded causes is still live, so a new cause after a quiet interval re-stamps fault_time instead of merging into the earlier episode as the header specifies",
    "before": "episode_start = convertor_running && (fault_reg == '0)",
    "after": "episode_start = convertor_running / && ((fault_reg & {ovp, latch_assert, otp_state, uvlo_state, / (window_trip || window_trip_SS)}) == '0)",
@@ -2724,6 +3533,19 @@
     },
     {
      "run": 32,
+     "status": "killed",
+     "detail": "assertion a_hold_when_stopped +1",
+     "killed_by": {
+      "assertions": [
+       "a_hold_when_stopped",
+       "a_time_at_episode_start"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 33,
      "status": "killed",
      "detail": "assertion a_hold_when_stopped +1",
      "killed_by": {
@@ -2752,9 +3574,9 @@
      "reason": "nothing is raised while the converter is stopped: the header says a fault asserting while stopped is not captured and the record holds until read, but no test raises latch_state, latch_assert or OTP (or lets OTP clear) with the converter stopped and checks fault_reg and fault_time stay as they were"
     }
    ],
-   "id": "fault_cause.211.AIM.67",
+   "id": "fault_cause.224.AIM.67",
    "operator": "AIM",
-   "line": 211,
+   "line": 224,
    "description": "The LATCH_ASSERT bit bypasses the capture gate on the assumption that the CPLD's latch trip is always worth logging. It is recorded even while the converter is stopped, unlike every other cause.",
    "before": "end",
    "after": "end /  / else if(latch_assert) begin / fault_reg[BIT_LATCH] <= 1'b1; / end",
@@ -2775,13 +3597,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.139.AIM.68",
+   "id": "fault_cause.147.AIM.68",
    "operator": "AIM",
-   "line": 139,
+   "line": 147,
    "description": "Episode start leaves out the latch causes (inferred OVP and latch_assert), on the belief that a latch trip always follows a window trip that has already opened the episode",
    "before": "&& (otp_state || uvlo_state || ovp || latch_assert",
    "after": "&& (otp_state || uvlo_state",
@@ -2802,13 +3636,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.139.AIM.69",
+   "id": "fault_cause.147.AIM.69",
    "operator": "AIM",
-   "line": 139,
+   "line": 147,
    "description": "Episode start leaves out the environmental causes (OTP and UVLO), as if only faults the converter itself causes could open an episode",
    "before": "&& (otp_state || uvlo_state || ovp || latch_assert",
    "after": "&& (ovp || latch_assert",
@@ -2824,6 +3670,18 @@
     },
     {
      "run": 32,
+     "status": "killed",
+     "detail": "assertion a_time_moves_by_known_path",
+     "killed_by": {
+      "assertions": [
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 33,
      "status": "killed",
      "detail": "assertion a_time_moves_by_known_path",
      "killed_by": {
@@ -2851,9 +3709,9 @@
      "reason": "no cause is raised during soft start: OTP, UVLO and OVP captured in S_SS, the episode stamp from S_SS and a second cause in S_SS are untested; needs causes in S_SS with fault_reg and fault_time checked"
     }
    ],
-   "id": "fault_cause.138.AIM.70",
+   "id": "fault_cause.146.AIM.70",
    "operator": "AIM",
-   "line": 138,
+   "line": 146,
    "description": "Each soft-start retry is treated as a new episode: a cause captured during S_SS re-stamps fault_time even when the record already holds causes",
    "before": "episode_start = convertor_running && (fault_reg == '0)",
    "after": "episode_start = convertor_running && ((fault_reg == '0) || ss_active)",
@@ -2874,13 +3732,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_moves_by_known_path",
+     "killed_by": {
+      "assertions": [
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.166.AIM.71",
+   "id": "fault_cause.174.AIM.71",
    "operator": "AIM",
-   "line": 166,
+   "line": 174,
    "description": "fault_time follows timestamp_ms whenever the record is empty and freezes once the first cause is captured, instead of being latched only at episode start",
    "before": "else if (episode_start)           fault_time <= timestamp_ms;",
    "after": "else if (episode_start || fault_reg == '0) fault_time <= timestamp_ms;",
@@ -2901,13 +3771,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_read_clears",
+     "killed_by": {
+      "assertions": [
+       "a_read_clears"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.199.AIM.72",
+   "id": "fault_cause.212.AIM.72",
    "operator": "AIM",
-   "line": 199,
+   "line": 212,
    "description": "The LATCH_ASSERT bit survives a host read and is made sticky until reset, like the CPLD's latch_assert, instead of being cleared with the rest of the record",
    "before": "fault_reg <= '0;",
    "after": "fault_reg            <= '0; / fault_reg[BIT_LATCH] <= fault_reg[BIT_LATCH];",
@@ -2923,6 +3805,18 @@
     },
     {
      "run": 32,
+     "status": "killed",
+     "detail": "assertion a_time_moves_by_known_path",
+     "killed_by": {
+      "assertions": [
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 33,
      "status": "killed",
      "detail": "assertion a_time_moves_by_known_path",
      "killed_by": {
@@ -2950,9 +3844,9 @@
      "reason": "nothing is raised while the converter is stopped: the header says a fault asserting while stopped is not captured and the record holds until read, but no test raises latch_state, latch_assert or OTP (or lets OTP clear) with the converter stopped and checks fault_reg and fault_time stay as they were"
     }
    ],
-   "id": "fault_cause.138.AIM.73",
+   "id": "fault_cause.146.AIM.73",
    "operator": "AIM",
-   "line": 138,
+   "line": 146,
    "description": "Episode start lets the latch causes (inferred OVP and latch_assert) bypass the capture gate, on the belief that a latch trip always marks an episode, while the accumulator still gates them, so the two blocks disagree once the converter has stopped",
    "before": "episode_start = convertor_running && (fault_reg == '0) / && (otp_state || uvlo_state || ovp || latch_assert / || window_trip || window_trip_SS);",
    "after": "episode_start = (fault_reg == '0) / && ((convertor_running && (otp_state || uvlo_state / || window_trip || window_trip_SS)) || ovp || latch_assert);",
@@ -2989,13 +3883,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.205.AIM.75",
+   "id": "fault_cause.218.AIM.75",
    "operator": "AIM",
-   "line": 205,
+   "line": 218,
    "description": "While the converter runs, the OTP bit follows the live comparator instead of being set and held",
    "before": "if(otp_state)                       fault_reg[BIT_OTP]   <= 1'b1;",
    "after": "fault_reg[BIT_OTP]   <= otp_state;",
@@ -3011,6 +3917,18 @@
     },
     {
      "run": 32,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 33,
      "status": "killed",
      "detail": "assertion a_capture_while_running",
      "killed_by": {
@@ -3038,9 +3956,9 @@
      "reason": "no test raises two causes on the same clock: each cause is recorded alone, so a cause masked by another live cause goes unseen; needs simultaneous pairs of causes with every bit checked"
     }
    ],
-   "id": "fault_cause.206.AIM.76",
+   "id": "fault_cause.219.AIM.76",
    "operator": "AIM",
-   "line": 206,
+   "line": 219,
    "description": "UVLO is not recorded while an overcurrent window trip is live, on the belief that an input droop under overcurrent is caused by the load current",
    "before": "if(uvlo_state)                      fault_reg[BIT_UVLO]  <= 1'b1;",
    "after": "if(uvlo_state && !(window_trip || window_trip_SS)) fault_reg[BIT_UVLO]  <= 1'b1;",
@@ -3053,6 +3971,18 @@
     {
      "run": 16,
      "status": "survived"
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -3071,9 +4001,9 @@
      "reason": "need latch_assert high while the converter runs, which never happens on the chip: strike_counter raises latch_assert on hiccup entry, after S_RUN has been left, and the supervisor then never restarts while it is high (top-level soak: c_capture_latch never hit). The LATCH_ASSERT bit is therefore never set on the chip - a design note, see the finding"
     }
    ],
-   "id": "fault_cause.209.AIM.77",
+   "id": "fault_cause.222.AIM.77",
    "operator": "AIM",
-   "line": 209,
+   "line": 222,
    "description": "LATCH_ASSERT is not recorded once OVERCURRENT is in the record, on the belief that the window trip already explains the CPLD's latch trip",
    "before": "if(latch_assert)                    fault_reg[BIT_LATCH] <= 1'b1;",
    "after": "if(latch_assert && !fault_reg[BIT_OC]) fault_reg[BIT_LATCH] <= 1'b1;",
@@ -3095,13 +4025,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start +1",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start",
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.138.AIM.78",
+   "id": "fault_cause.146.AIM.78",
    "operator": "AIM",
-   "line": 138,
+   "line": 146,
    "description": "fault_time stamps the converter's soft start, read as the start of an operating episode, instead of the capture of the first fault cause",
    "before": "episode_start = convertor_running && (fault_reg == '0) / && (otp_state || uvlo_state || ovp || latch_assert / || window_trip || window_trip_SS);",
    "after": "episode_start = ss_active && (fault_reg == '0);",
@@ -3170,13 +4113,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_moves_by_known_path",
+     "killed_by": {
+      "assertions": [
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.138.AIM.82",
+   "id": "fault_cause.146.AIM.82",
    "operator": "AIM",
-   "line": 138,
+   "line": 146,
    "description": "When deciding whether the record is empty, the episode detector ignores the OVERCURRENT bit, as if a recorded soft-start hiccup were routine and did not open an episode",
    "before": "episode_start = convertor_running && (fault_reg == '0)",
    "after": "episode_start = convertor_running && (fault_reg[FAULT_CAUSE_W-1:BIT_OC+1] == '0)",
@@ -3192,6 +4147,19 @@
     },
     {
      "run": 32,
+     "status": "killed",
+     "detail": "assertion a_read_clears +1",
+     "killed_by": {
+      "assertions": [
+       "a_read_clears",
+       "a_time_at_episode_start"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 33,
      "status": "killed",
      "detail": "assertion a_read_clears +1",
      "killed_by": {
@@ -3220,9 +4188,9 @@
      "reason": "host reads are only tested while running with causes gone: a read on the clock the first cause is captured, a read while stopped, and a read of an empty record with a cause live are untested"
     }
    ],
-   "id": "fault_cause.197.AIM.83",
+   "id": "fault_cause.210.AIM.83",
    "operator": "AIM",
-   "line": 197,
+   "line": 210,
    "description": "A host read clears fault_reg only when the record is non-empty, on the belief that an empty record has nothing to clear, so a cause live on the read clock is captured through the read instead of losing to the clear",
    "before": "else if (fault_reg_read_done) begin",
    "after": "else if (fault_reg_read_done && (fault_reg != '0)) begin",
@@ -3235,6 +4203,18 @@
     {
      "run": 16,
      "status": "survived"
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_moves_by_known_path",
+     "killed_by": {
+      "assertions": [
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -3253,9 +4233,9 @@
      "reason": "need latch_assert high while the converter runs, which never happens on the chip: strike_counter raises latch_assert on hiccup entry, after S_RUN has been left, and the supervisor then never restarts while it is high (top-level soak: c_capture_latch never hit). The LATCH_ASSERT bit is therefore never set on the chip - a design note, see the finding"
     }
    ],
-   "id": "fault_cause.138.AIM.84",
+   "id": "fault_cause.146.AIM.84",
    "operator": "AIM",
-   "line": 138,
+   "line": 146,
    "description": "When deciding whether the record is empty, the episode detector ignores the LATCH_ASSERT bit, as if the sticky CPLD trip were background state rather than an open episode",
    "before": "episode_start = convertor_running && (fault_reg == '0)",
    "after": "episode_start = convertor_running && (fault_reg[BIT_OVP] == 1'b0) && (fault_reg[BIT_OTP:BIT_OC] == '0)",
@@ -3284,6 +4264,10 @@
     {
      "run": 16,
      "status": "survived"
+    },
+    {
+     "run": 33,
+     "status": "survived"
     }
    ],
    "judgements": [
@@ -3302,9 +4286,9 @@
      "reason": "widens the capture gate by one clock (100 ns) after the converter stops; only a cause rising on exactly that clock differs, and the stopping cause was already captured on the clock before"
     }
    ],
-   "id": "fault_cause.104.AIM.86",
+   "id": "fault_cause.112.AIM.86",
    "operator": "AIM",
-   "line": 104,
+   "line": 112,
    "description": "The capture gate is held open one clock after the converter stops, so the trip that stopped it is sure to be seen, but it also captures a cause that only appears after the stop",
    "before": "always_comb convertor_running = (ss_active||run_active);",
    "after": "logic  running_q; / always_ff @ (posedge clk or negedge rst_n) begin / if(!rst_n) running_q <= 1'b0; / else       running_q <= (ss_active||run_active); / end / always_comb convertor_running = (ss_active||run_active||running_q);",
@@ -3320,6 +4304,18 @@
     },
     {
      "run": 32,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 33,
      "status": "killed",
      "detail": "assertion a_capture_while_running",
      "killed_by": {
@@ -3347,9 +4343,9 @@
      "reason": "no test adds a cause after another is already recorded in the orders that matter (UVLO second, a lower-priority cause after a higher one, OVP after any cause); needs causes arriving in several orders, each checked to be added"
     }
    ],
-   "id": "fault_cause.205.AIM.87",
+   "id": "fault_cause.218.AIM.87",
    "operator": "AIM",
-   "line": 205,
+   "line": 218,
    "description": "The bit-position priority is applied to recording: once a higher-priority cause is recorded, every lower-priority cause is dropped as its consequence, instead of all causes being OR-accumulated",
    "before": "if(otp_state)                       fault_reg[BIT_OTP]   <= 1'b1; / if(uvlo_state)                      fault_reg[BIT_UVLO]  <= 1'b1; / if(window_trip || window_trip_SS)   fault_reg [BIT_OC]   <= 1'b1; / if(ovp)                             fault_reg[BIT_OVP]   <= 1'b1; / if(latch_assert)                    fault_reg[BIT_LATCH] <= 1'b1;",
    "after": "if(otp_state && (fault_reg[BIT_OVP:BIT_LATCH] == '0))  fault_reg[BIT_OTP]   <= 1'b1; / if(uvlo_state && (fault_reg[BIT_OVP:BIT_OTP] == '0))   fault_reg[BIT_UVLO]  <= 1'b1; / if((window_trip || window_trip_SS) && (fault_reg[BIT_OVP:BIT_UVLO] == '0))   fault_reg [BIT_OC]   <= 1'b1; / if(ovp)                             fault_reg[BIT_OVP]   <= 1'b1; / if(latch_assert && !fault_reg[BIT_OVP])                fault_reg[BIT_LATCH] <= 1'b1;",
@@ -3371,13 +4367,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_hold_when_stopped +1",
+     "killed_by": {
+      "assertions": [
+       "a_hold_when_stopped",
+       "a_time_at_episode_start"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.211.AIM.88",
+   "id": "fault_cause.224.AIM.88",
    "operator": "AIM",
-   "line": 211,
+   "line": 224,
    "description": "UVLO bypasses the capture gate and is recorded even while the converter is stopped, on the belief that the debounced UVLO always arrives after the supervisor has already stopped the converter",
    "before": "end",
    "after": "end / else if(uvlo_state) begin / fault_reg[BIT_UVLO]  <= 1'b1; / end",
@@ -3398,13 +4407,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_moves_by_known_path",
+     "killed_by": {
+      "assertions": [
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.138.AIM.89",
+   "id": "fault_cause.146.AIM.89",
    "operator": "AIM",
-   "line": 138,
+   "line": 146,
    "description": "When deciding whether the record is empty, the episode detector ignores the UVLO bit, as if a recorded UVLO were the routine power-down the capture gate is there to ignore and did not open an episode",
    "before": "episode_start = convertor_running && (fault_reg == '0)",
    "after": "episode_start = convertor_running / && ({fault_reg[BIT_OVP], fault_reg[BIT_LATCH], fault_reg[BIT_OTP], fault_reg[BIT_OC]} == '0)",
@@ -3420,6 +4441,18 @@
     },
     {
      "run": 32,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 33,
      "status": "killed",
      "detail": "assertion a_capture_while_running",
      "killed_by": {
@@ -3447,9 +4480,9 @@
      "reason": "no test raises two causes on the same clock: each cause is recorded alone, so a cause masked by another live cause goes unseen; needs simultaneous pairs of causes with every bit checked"
     }
    ],
-   "id": "fault_cause.118.AIM.90",
+   "id": "fault_cause.126.AIM.90",
    "operator": "AIM",
-   "line": 118,
+   "line": 126,
    "description": "OVP inference is suppressed while OTP is live, as if the over-temperature comparator were a third trip source of the shared protection latch",
    "before": "if(latch_state & ~latch_assert) ovp = 1'b1;",
    "after": "if(latch_state & ~latch_assert & ~otp_state) ovp = 1'b1;",
@@ -3470,13 +4503,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.205.AIM.91",
+   "id": "fault_cause.218.AIM.91",
    "operator": "AIM",
-   "line": 205,
+   "line": 218,
    "description": "OTP is not recorded once OVERCURRENT is in the record, on the belief that an over-temperature after an overcurrent is only the heating the overcurrent caused",
    "before": "if(otp_state)                       fault_reg[BIT_OTP]   <= 1'b1;",
    "after": "if(otp_state && !fault_reg[BIT_OC]) fault_reg[BIT_OTP]   <= 1'b1;",
@@ -3497,13 +4542,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_moves_by_known_path",
+     "killed_by": {
+      "assertions": [
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.138.AIM.92",
+   "id": "fault_cause.146.AIM.92",
    "operator": "AIM",
-   "line": 138,
+   "line": 146,
    "description": "When deciding whether the record is empty, the episode detector ignores the OTP bit, as if a self-clearing over-temperature that has cooled off did not hold an episode open",
    "before": "episode_start = convertor_running && (fault_reg == '0)",
    "after": "episode_start = convertor_running / && (fault_reg[BIT_OVP:BIT_LATCH] == '0) && (fault_reg[BIT_UVLO:BIT_OC] == '0)",
@@ -3519,6 +4576,18 @@
     },
     {
      "run": 32,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 33,
      "status": "killed",
      "detail": "assertion a_capture_while_running",
      "killed_by": {
@@ -3546,9 +4615,9 @@
      "reason": "no test raises two causes on the same clock: each cause is recorded alone, so a cause masked by another live cause goes unseen; needs simultaneous pairs of causes with every bit checked"
     }
    ],
-   "id": "fault_cause.206.AIM.93",
+   "id": "fault_cause.219.AIM.93",
    "operator": "AIM",
-   "line": 206,
+   "line": 219,
    "description": "UVLO is not recorded while OTP is live, as if over-temperature outranked and explained a simultaneous input brown-out",
    "before": "if(uvlo_state)                      fault_reg[BIT_UVLO]  <= 1'b1;",
    "after": "if(uvlo_state && !otp_state)        fault_reg[BIT_UVLO]  <= 1'b1;",
@@ -3564,6 +4633,18 @@
     },
     {
      "run": 32,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 33,
      "status": "killed",
      "detail": "assertion a_capture_while_running",
      "killed_by": {
@@ -3591,9 +4672,9 @@
      "reason": "no test raises two causes on the same clock: each cause is recorded alone, so a cause masked by another live cause goes unseen; needs simultaneous pairs of causes with every bit checked"
     }
    ],
-   "id": "fault_cause.207.AIM.94",
+   "id": "fault_cause.220.AIM.94",
    "operator": "AIM",
-   "line": 207,
+   "line": 220,
    "description": "The OVERCURRENT bit is not recorded while UVLO is live, on the belief that a window trip during a brown-out is only the input-current surge the droop causes",
    "before": "if(window_trip || window_trip_SS)   fault_reg [BIT_OC]   <= 1'b1;",
    "after": "if((window_trip || window_trip_SS) && !uvlo_state)   fault_reg [BIT_OC]   <= 1'b1;",
@@ -3609,6 +4690,18 @@
     },
     {
      "run": 32,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 33,
      "status": "killed",
      "detail": "assertion a_capture_while_running",
      "killed_by": {
@@ -3636,9 +4729,9 @@
      "reason": "an episode opened by OVP alone and a UVLO record surviving a later soft start are untested; needs an OVP-only record followed by a second cause (fault_time held), and a restart after a recorded UVLO"
     }
    ],
-   "id": "fault_cause.206.AIM.95",
+   "id": "fault_cause.219.AIM.95",
    "operator": "AIM",
-   "line": 206,
+   "line": 219,
    "description": "The UVLO bit is withdrawn during soft start once Vin is back. A restart after a recovered brown-out is taken to mean the UVLO was a routine power cycle and not a fault.",
    "before": "if(uvlo_state)                      fault_reg[BIT_UVLO]  <= 1'b1;",
    "after": "if(uvlo_state)                      fault_reg[BIT_UVLO]  <= 1'b1; / else if(ss_active)                  fault_reg[BIT_UVLO]  <= 1'b0;",
@@ -3654,6 +4747,18 @@
     },
     {
      "run": 32,
+     "status": "killed",
+     "detail": "assertion a_read_clears",
+     "killed_by": {
+      "assertions": [
+       "a_read_clears"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 33,
      "status": "killed",
      "detail": "assertion a_read_clears",
      "killed_by": {
@@ -3681,9 +4786,9 @@
      "reason": "host reads are only tested while running with causes gone: a read on the clock the first cause is captured, a read while stopped, and a read of an empty record with a cause live are untested"
     }
    ],
-   "id": "fault_cause.165.AIM.96",
+   "id": "fault_cause.173.AIM.96",
    "operator": "AIM",
-   "line": 165,
+   "line": 173,
    "description": "A host read clears fault_time only while the converter is in S_SS or S_RUN. A read after a shutdown clears fault_reg but leaves the old episode start time.",
    "before": "else if (fault_reg_read_done)     fault_time <= '0;",
    "after": "else if (fault_reg_read_done && convertor_running)     fault_time <= '0;",
@@ -3736,13 +4841,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_read_clears",
+     "killed_by": {
+      "assertions": [
+       "a_read_clears"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.199.AIM.99",
+   "id": "fault_cause.212.AIM.99",
    "operator": "AIM",
-   "line": 199,
+   "line": 212,
    "description": "A host read acknowledges only the highest-priority recorded cause and leaves the lower-priority causes in the record, instead of clearing the whole record",
    "before": "fault_reg <= '0;",
    "after": "if(fault_reg[BIT_OVP])             fault_reg[BIT_OVP]   <= 1'b0; / else if(fault_reg[BIT_LATCH])      fault_reg[BIT_LATCH] <= 1'b0; / else if(fault_reg[BIT_OTP])        fault_reg[BIT_OTP]   <= 1'b0; / else if(fault_reg[BIT_UVLO])       fault_reg[BIT_UVLO]  <= 1'b0; / else                               fault_reg[BIT_OC]    <= 1'b0;",
@@ -3758,6 +4875,18 @@
     },
     {
      "run": 32,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 33,
      "status": "killed",
      "detail": "assertion a_time_at_episode_start",
      "killed_by": {
@@ -3785,9 +4914,9 @@
      "reason": "no cause is raised during soft start: OTP, UVLO and OVP captured in S_SS, the episode stamp from S_SS and a second cause in S_SS are untested; needs causes in S_SS with fault_reg and fault_time checked"
     }
    ],
-   "id": "fault_cause.139.AIM.100",
+   "id": "fault_cause.147.AIM.100",
    "operator": "AIM",
-   "line": 139,
+   "line": 147,
    "description": "UVLO opens an episode only in S_RUN: a Vin dip during soft start is treated as inrush sag and does not stamp fault_time, although the accumulator still records it",
    "before": "&& (otp_state || uvlo_state || ovp || latch_assert",
    "after": "&& (otp_state || (uvlo_state && run_active) || ovp || latch_assert",
@@ -3809,13 +4938,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_hold_when_stopped +1",
+     "killed_by": {
+      "assertions": [
+       "a_hold_when_stopped",
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.104.AIM.101",
+   "id": "fault_cause.112.AIM.101",
    "operator": "AIM",
-   "line": 104,
+   "line": 112,
    "description": "The capture gate is held open while the over-temperature comparator is asserted, so that an OTP the supervisor stops on is sure to be recorded. The gate then stays open after the stop for as long as the board stays hot.",
    "before": "always_comb convertor_running = (ss_active||run_active);",
    "after": "always_comb convertor_running = (ss_active||run_active||otp_state);",
@@ -3836,13 +4978,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_read_clears",
+     "killed_by": {
+      "assertions": [
+       "a_read_clears"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.199.AIM.102",
+   "id": "fault_cause.212.AIM.102",
    "operator": "AIM",
-   "line": 199,
+   "line": 212,
    "description": "A host read leaves the UVLO bit in place, as if it were a sticky brown-out status flag that only rst_n clears, while every other cause bit is cleared.",
    "before": "fault_reg <= '0;",
    "after": "fault_reg           <= '0; / fault_reg[BIT_UVLO] <= fault_reg[BIT_UVLO];",
@@ -3863,13 +5017,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_hold_when_stopped",
+     "killed_by": {
+      "assertions": [
+       "a_hold_when_stopped"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.211.AIM.103",
+   "id": "fault_cause.224.AIM.103",
    "operator": "AIM",
-   "line": 211,
+   "line": 224,
    "description": "The OVERCURRENT bit is cleared whenever the converter is stopped, copying the fault_arbiter window's reset on leaving S_RUN/S_SS into the record, so an overcurrent that stopped the converter is gone from the record",
    "before": "end",
    "after": "end /  / else begin / fault_reg[BIT_OC] <= 1'b0; / end",
@@ -3885,6 +5051,18 @@
     },
     {
      "run": 32,
+     "status": "killed",
+     "detail": "assertion a_hold_when_stopped",
+     "killed_by": {
+      "assertions": [
+       "a_hold_when_stopped"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 33,
      "status": "killed",
      "detail": "assertion a_hold_when_stopped",
      "killed_by": {
@@ -3912,9 +5090,9 @@
      "reason": "nothing is raised while the converter is stopped: the header says a fault asserting while stopped is not captured and the record holds until read, but no test raises latch_state, latch_assert or OTP (or lets OTP clear) with the converter stopped and checks fault_reg and fault_time stay as they were"
     }
    ],
-   "id": "fault_cause.211.AIM.104",
+   "id": "fault_cause.224.AIM.104",
    "operator": "AIM",
-   "line": 211,
+   "line": 224,
    "description": "Once the converter has stopped, the OTP bit is withdrawn as soon as the board cools, as if a self-clearing over-temperature should clear its own record before the next start",
    "before": "end",
    "after": "end /  / else begin / if(!otp_state)                      fault_reg[BIT_OTP]   <= 1'b0; / end",
@@ -3935,13 +5113,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_read_clears",
+     "killed_by": {
+      "assertions": [
+       "a_read_clears"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.200.AIM.105",
+   "id": "fault_cause.213.AIM.105",
    "operator": "AIM",
-   "line": 200,
+   "line": 213,
    "description": "A host read leaves the OTP bit in place, treating it as a latched thermal-shutdown flag that only rst_n clears, while every other cause bit is cleared",
    "before": "",
    "after": "fault_reg[BIT_OTP] <= fault_reg[BIT_OTP]; / ",
@@ -3962,13 +5152,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.104.AIM.106",
+   "id": "fault_cause.112.AIM.106",
    "operator": "AIM",
-   "line": 104,
+   "line": 112,
    "description": "The capture gate closes as soon as the CPLD asserts latch_assert, treating the CPLD's own trip into the latch as a converter that has already stopped",
    "before": "always_comb convertor_running = (ss_active||run_active);",
    "after": "always_comb convertor_running = (ss_active||run_active) && !latch_assert;",
@@ -3989,13 +5191,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_read_clears",
+     "killed_by": {
+      "assertions": [
+       "a_read_clears"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.199.AIM.107",
+   "id": "fault_cause.212.AIM.107",
    "operator": "AIM",
-   "line": 199,
+   "line": 212,
    "description": "A host read leaves the OVERCURRENT bit in place, treating the window-trip record like the strike history that only a long clean run or rst_n clears, while every other cause bit is cleared",
    "before": "fault_reg <= '0;",
    "after": "fault_reg <= fault_reg & (FAULT_CAUSE_W'(1) << BIT_OC);",
@@ -4011,6 +5225,19 @@
     },
     {
      "run": 32,
+     "status": "killed",
+     "detail": "assertion a_hold_when_stopped +1",
+     "killed_by": {
+      "assertions": [
+       "a_hold_when_stopped",
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 33,
      "status": "killed",
      "detail": "assertion a_hold_when_stopped +1",
      "killed_by": {
@@ -4039,9 +5266,9 @@
      "reason": "nothing is raised while the converter is stopped: the header says a fault asserting while stopped is not captured and the record holds until read, but no test raises latch_state, latch_assert or OTP (or lets OTP clear) with the converter stopped and checks fault_reg and fault_time stay as they were"
     }
    ],
-   "id": "fault_cause.104.AIM.108",
+   "id": "fault_cause.112.AIM.108",
    "operator": "AIM",
-   "line": 104,
+   "line": 112,
    "description": "The capture gate is held open while the protection latch reads back set, so that the analog OVP trip that stops the converter is sure to be recorded",
    "before": "always_comb convertor_running = (ss_active||run_active);",
    "after": "always_comb convertor_running = (ss_active||run_active||latch_state);",
@@ -4063,13 +5290,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_read_clears +3",
+     "killed_by": {
+      "assertions": [
+       "a_read_clears",
+       "a_capture_while_running",
+       "a_hold_when_stopped",
+       "a_time_at_episode_start"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.197.AIM.109",
+   "id": "fault_cause.210.AIM.109",
    "operator": "AIM",
-   "line": 197,
+   "line": 210,
    "description": "fault_reg is cleared when it sees fault_time already cleared and the record non-empty, so its clear follows the read pulse through fault_time instead of using the pulse itself",
    "before": "else if (fault_reg_read_done) begin",
    "after": "else if ((fault_time == '0) && (fault_reg != '0)) begin",
@@ -4090,13 +5332,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.203.AIM.110",
+   "id": "fault_cause.216.AIM.110",
    "operator": "AIM",
-   "line": 203,
+   "line": 216,
    "description": "Causes are recorded only on the clock the episode opens. A cause that appears later in the same episode is never added to fault_reg.",
    "before": "else if(convertor_running) begin",
    "after": "else if(episode_start) begin",
@@ -4117,13 +5371,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.206.AIM.111",
+   "id": "fault_cause.219.AIM.111",
    "operator": "AIM",
-   "line": 206,
+   "line": 219,
    "description": "While the converter runs, the UVLO bit follows the live debounced UVLO instead of being set and held",
    "before": "if(uvlo_state)                      fault_reg[BIT_UVLO]  <= 1'b1;",
    "after": "fault_reg[BIT_UVLO]  <= uvlo_state;",
@@ -4144,13 +5410,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.205.AIM.112",
+   "id": "fault_cause.218.AIM.112",
    "operator": "AIM",
-   "line": 205,
+   "line": 218,
    "description": "The over-temperature and over-voltage trips are confused: an inferred analog OVP trip is also recorded as OTP",
    "before": "if(otp_state)                       fault_reg[BIT_OTP]   <= 1'b1;",
    "after": "if(otp_state || ovp)                fault_reg[BIT_OTP]   <= 1'b1;",
@@ -4171,13 +5449,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.209.AIM.113",
+   "id": "fault_cause.222.AIM.113",
    "operator": "AIM",
-   "line": 209,
+   "line": 222,
    "description": "Every S_RUN window trip is also recorded as LATCH_ASSERT (OCP/SCP), as if each window trip were an OCP trip into the latch",
    "before": "if(latch_assert)                    fault_reg[BIT_LATCH] <= 1'b1;",
    "after": "if(latch_assert || window_trip)     fault_reg[BIT_LATCH] <= 1'b1;",
@@ -4198,13 +5488,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.207.AIM.114",
+   "id": "fault_cause.220.AIM.114",
    "operator": "AIM",
-   "line": 207,
+   "line": 220,
    "description": "Each overcurrent window trip is qualified with the other trip's supervisor state: the S_RUN window_trip is accepted only during soft start and window_trip_SS only in S_RUN",
    "before": "if(window_trip || window_trip_SS)   fault_reg [BIT_OC]   <= 1'b1;",
    "after": "if((window_trip && ss_active) || (window_trip_SS && run_active)) fault_reg [BIT_OC] <= 1'b1;",
@@ -4220,6 +5522,18 @@
     },
     {
      "run": 32,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 33,
      "status": "killed",
      "detail": "assertion a_capture_while_running",
      "killed_by": {
@@ -4247,9 +5561,9 @@
      "reason": "no test raises two causes on the same clock: each cause is recorded alone, so a cause masked by another live cause goes unseen; needs simultaneous pairs of causes with every bit checked"
     }
    ],
-   "id": "fault_cause.205.AIM.115",
+   "id": "fault_cause.218.AIM.115",
    "operator": "AIM",
-   "line": 205,
+   "line": 218,
    "description": "OTP is not recorded while the protection latch reads back set, on the belief that a latched converter is no longer heating the board, so any over-temperature then is not part of the fault",
    "before": "if(otp_state)                       fault_reg[BIT_OTP]   <= 1'b1;",
    "after": "if(otp_state && !latch_state)       fault_reg[BIT_OTP]   <= 1'b1;",
@@ -4270,13 +5584,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.208.AIM.116",
+   "id": "fault_cause.221.AIM.116",
    "operator": "AIM",
-   "line": 208,
+   "line": 221,
    "description": "OVP is recorded only during soft start, on the belief that an analog overvoltage can only be the overshoot at the end of the soft-start ramp, so an OVP trip in S_RUN (a load dump, say) is not recorded",
    "before": "if(ovp)                             fault_reg[BIT_OVP]   <= 1'b1;",
    "after": "if(ovp && ss_active)                fault_reg[BIT_OVP]   <= 1'b1;",
@@ -4297,13 +5623,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_read_clears",
+     "killed_by": {
+      "assertions": [
+       "a_read_clears"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.165.AIM.117",
+   "id": "fault_cause.173.AIM.117",
    "operator": "AIM",
-   "line": 165,
+   "line": 173,
    "description": "A host read clears only the top byte of fault_time (FTIME_2, the byte whose read raises the pulse), so the two low bytes keep the old episode start time",
    "before": "else if (fault_reg_read_done)     fault_time <= '0;",
    "after": "else if (fault_reg_read_done)     fault_time[TIMESTAMP_W-1:16] <= '0;",
@@ -4324,13 +5662,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.138.AIM.118",
+   "id": "fault_cause.146.AIM.118",
    "operator": "AIM",
-   "line": 138,
+   "line": 146,
    "description": "Episode start is detected only during soft start, as if every fault episode began with a failed start-up, so a first cause captured in S_RUN does not stamp fault_time",
    "before": "episode_start = convertor_running && (fault_reg == '0)",
    "after": "episode_start = ss_active && (fault_reg == '0)",
@@ -4351,13 +5701,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.82.CST.1",
+   "id": "fault_cause.90.CST.1",
    "operator": "CST",
-   "line": 82,
+   "line": 90,
    "description": "localparam BIT_OVP: 4 -> 3",
    "before": "localparam int BIT_OVP   = 4;",
    "after": "localparam int BIT_OVP   = 3;"
@@ -4368,13 +5730,18 @@
      "run": 16,
      "status": "lint",
      "detail": "make lint: SELRANGE"
+    },
+    {
+     "run": 33,
+     "status": "lint",
+     "detail": "make lint: SELRANGE"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.82.CST.2",
+   "id": "fault_cause.90.CST.2",
    "operator": "CST",
-   "line": 82,
+   "line": 90,
    "description": "localparam BIT_OVP: 4 -> 5",
    "before": "localparam int BIT_OVP   = 4;",
    "after": "localparam int BIT_OVP   = 5;"
@@ -4392,13 +5759,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.83.CST.1",
+   "id": "fault_cause.91.CST.1",
    "operator": "CST",
-   "line": 83,
+   "line": 91,
    "description": "localparam BIT_LATCH: 3 -> 2",
    "before": "localparam int BIT_LATCH = 3;",
    "after": "localparam int BIT_LATCH = 2;"
@@ -4416,13 +5795,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.83.CST.2",
+   "id": "fault_cause.91.CST.2",
    "operator": "CST",
-   "line": 83,
+   "line": 91,
    "description": "localparam BIT_LATCH: 3 -> 4",
    "before": "localparam int BIT_LATCH = 3;",
    "after": "localparam int BIT_LATCH = 4;"
@@ -4440,13 +5831,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.84.CST.1",
+   "id": "fault_cause.92.CST.1",
    "operator": "CST",
-   "line": 84,
+   "line": 92,
    "description": "localparam BIT_OTP: 2 -> 1",
    "before": "localparam int BIT_OTP   = 2;",
    "after": "localparam int BIT_OTP   = 1;"
@@ -4464,13 +5867,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.84.CST.2",
+   "id": "fault_cause.92.CST.2",
    "operator": "CST",
-   "line": 84,
+   "line": 92,
    "description": "localparam BIT_OTP: 2 -> 3",
    "before": "localparam int BIT_OTP   = 2;",
    "after": "localparam int BIT_OTP   = 3;"
@@ -4488,13 +5903,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.85.CST.1",
+   "id": "fault_cause.93.CST.1",
    "operator": "CST",
-   "line": 85,
+   "line": 93,
    "description": "localparam BIT_UVLO: 1 -> 0",
    "before": "localparam int BIT_UVLO  = 1;",
    "after": "localparam int BIT_UVLO  = 0;"
@@ -4512,13 +5939,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.85.CST.2",
+   "id": "fault_cause.93.CST.2",
    "operator": "CST",
-   "line": 85,
+   "line": 93,
    "description": "localparam BIT_UVLO: 1 -> 2",
    "before": "localparam int BIT_UVLO  = 1;",
    "after": "localparam int BIT_UVLO  = 2;"
@@ -4536,13 +5975,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.86.CST.1",
+   "id": "fault_cause.94.CST.1",
    "operator": "CST",
-   "line": 86,
+   "line": 94,
    "description": "localparam BIT_OC: 0 -> 1",
    "before": "localparam int BIT_OC    = 0;",
    "after": "localparam int BIT_OC    = 1;"
@@ -4553,13 +6004,18 @@
      "run": 16,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 33,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.104.CTD.1",
+   "id": "fault_cause.112.CTD.1",
    "operator": "CTD",
-   "line": 104,
+   "line": 112,
    "description": "drop the term 'ss_active'",
    "before": "always_comb convertor_running = (ss_active||run_active);",
    "after": "always_comb convertor_running = (run_active);"
@@ -4570,13 +6026,18 @@
      "run": 16,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 33,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.104.CTD.2",
+   "id": "fault_cause.112.CTD.2",
    "operator": "CTD",
-   "line": 104,
+   "line": 112,
    "description": "drop the term 'run_active'",
    "before": "always_comb convertor_running = (ss_active||run_active);",
    "after": "always_comb convertor_running = (ss_active);"
@@ -4596,13 +6057,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_hold_when_stopped +2",
+     "killed_by": {
+      "assertions": [
+       "a_hold_when_stopped",
+       "a_time_moves_by_known_path",
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.104.CTN.1",
+   "id": "fault_cause.112.CTN.1",
    "operator": "CTN",
-   "line": 104,
+   "line": 112,
    "description": "negate the term 'ss_active'",
    "before": "always_comb convertor_running = (ss_active||run_active);",
    "after": "always_comb convertor_running = (!(ss_active)||run_active);"
@@ -4622,13 +6097,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_hold_when_stopped +2",
+     "killed_by": {
+      "assertions": [
+       "a_hold_when_stopped",
+       "a_time_moves_by_known_path",
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.104.CTN.2",
+   "id": "fault_cause.112.CTN.2",
    "operator": "CTN",
-   "line": 104,
+   "line": 112,
    "description": "negate the term 'run_active'",
    "before": "always_comb convertor_running = (ss_active||run_active);",
    "after": "always_comb convertor_running = (ss_active||!(run_active));"
@@ -4646,13 +6135,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.104.LCR.1",
+   "id": "fault_cause.112.LCR.1",
    "operator": "LCR",
-   "line": 104,
+   "line": 112,
    "description": "|| -> &&",
    "before": "always_comb convertor_running = (ss_active||run_active);",
    "after": "always_comb convertor_running = (ss_active&&run_active);"
@@ -4663,13 +6164,18 @@
      "run": 16,
      "status": "lint",
      "detail": "make lint: UNDRIVEN, UNUSEDSIGNAL"
+    },
+    {
+     "run": 33,
+     "status": "lint",
+     "detail": "make lint: UNDRIVEN, UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.104.SDL.1",
+   "id": "fault_cause.112.SDL.1",
    "operator": "SDL",
-   "line": 104,
+   "line": 112,
    "description": "delete 'convertor_running = (ss_active||run_active);'",
    "before": "always_comb convertor_running = (ss_active||run_active);",
    "after": "always_comb ;"
@@ -4680,13 +6186,18 @@
      "run": 16,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 33,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.104.SIB.1",
+   "id": "fault_cause.112.SIB.1",
    "operator": "SIB",
-   "line": 104,
+   "line": 112,
    "description": "ss_active -> run_active",
    "before": "always_comb convertor_running = (ss_active||run_active);",
    "after": "always_comb convertor_running = (run_active||run_active);"
@@ -4697,13 +6208,18 @@
      "run": 16,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 33,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.104.SIB.2",
+   "id": "fault_cause.112.SIB.2",
    "operator": "SIB",
-   "line": 104,
+   "line": 112,
    "description": "run_active -> ss_active",
    "before": "always_comb convertor_running = (ss_active||run_active);",
    "after": "always_comb convertor_running = (ss_active||ss_active);"
@@ -4714,13 +6230,18 @@
      "run": 16,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 33,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.104.STK.1",
+   "id": "fault_cause.112.STK.1",
    "operator": "STK",
-   "line": 104,
+   "line": 112,
    "description": "convertor_running stuck at all-zeros (was '(ss_active||run_active)')",
    "before": "always_comb convertor_running = (ss_active||run_active);",
    "after": "always_comb convertor_running = '0;"
@@ -4731,13 +6252,18 @@
      "run": 16,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 33,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.104.STK.2",
+   "id": "fault_cause.112.STK.2",
    "operator": "STK",
-   "line": 104,
+   "line": 112,
    "description": "convertor_running stuck at all-ones (was '(ss_active||run_active)')",
    "before": "always_comb convertor_running = (ss_active||run_active);",
    "after": "always_comb convertor_running = '1;"
@@ -4757,13 +6283,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_hold_when_stopped +2",
+     "killed_by": {
+      "assertions": [
+       "a_hold_when_stopped",
+       "a_time_moves_by_known_path",
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.104.VNG.1",
+   "id": "fault_cause.112.VNG.1",
    "operator": "VNG",
-   "line": 104,
+   "line": 112,
    "description": "convertor_running inverted (was '(ss_active||run_active)')",
    "before": "always_comb convertor_running = (ss_active||run_active);",
    "after": "always_comb convertor_running = ~((ss_active||run_active));"
@@ -4782,13 +6322,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running +1",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running",
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.118.CND.1",
+   "id": "fault_cause.126.CND.1",
    "operator": "CND",
-   "line": 118,
+   "line": 126,
    "description": "if (latch_state & ~latch_assert) -> if (!(...))",
    "before": "if(latch_state & ~latch_assert) ovp = 1'b1;",
    "after": "if(!(latch_state & ~latch_assert)) ovp = 1'b1;"
@@ -4799,13 +6352,18 @@
      "run": 16,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 33,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.118.CSK.1",
+   "id": "fault_cause.126.CSK.1",
    "operator": "CSK",
-   "line": 118,
+   "line": 126,
    "description": "if (latch_state & ~latch_assert) -> if (1'b0): never taken",
    "before": "if(latch_state & ~latch_assert) ovp = 1'b1;",
    "after": "if(1'b0) ovp = 1'b1;"
@@ -4816,13 +6374,18 @@
      "run": 16,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 33,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.118.CSK.2",
+   "id": "fault_cause.126.CSK.2",
    "operator": "CSK",
-   "line": 118,
+   "line": 126,
    "description": "if (latch_state & ~latch_assert) -> if (1'b1): always taken",
    "before": "if(latch_state & ~latch_assert) ovp = 1'b1;",
    "after": "if(1'b1) ovp = 1'b1;"
@@ -4840,13 +6403,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.118.CST.1",
+   "id": "fault_cause.126.CST.1",
    "operator": "CST",
-   "line": 118,
+   "line": 126,
    "description": "1'b1 -> 1'b0",
    "before": "if(latch_state & ~latch_assert) ovp = 1'b1;",
    "after": "if(latch_state & ~latch_assert) ovp = 1'b0;"
@@ -4857,13 +6432,18 @@
      "run": 16,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 33,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.118.CTD.1",
+   "id": "fault_cause.126.CTD.1",
    "operator": "CTD",
-   "line": 118,
+   "line": 126,
    "description": "drop the term 'latch_state'",
    "before": "if(latch_state & ~latch_assert) ovp = 1'b1;",
    "after": "if(~latch_assert) ovp = 1'b1;"
@@ -4881,13 +6461,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.118.CTD.2",
+   "id": "fault_cause.126.CTD.2",
    "operator": "CTD",
-   "line": 118,
+   "line": 126,
    "description": "drop the term '~latch_assert'",
    "before": "if(latch_state & ~latch_assert) ovp = 1'b1;",
    "after": "if(latch_state) ovp = 1'b1;"
@@ -4906,13 +6498,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running +1",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running",
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.118.CTN.1",
+   "id": "fault_cause.126.CTN.1",
    "operator": "CTN",
-   "line": 118,
+   "line": 126,
    "description": "negate the term 'latch_state'",
    "before": "if(latch_state & ~latch_assert) ovp = 1'b1;",
    "after": "if(~(latch_state) & ~latch_assert) ovp = 1'b1;"
@@ -4931,13 +6536,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running +1",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running",
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.118.LCR.1",
+   "id": "fault_cause.126.LCR.1",
    "operator": "LCR",
-   "line": 118,
+   "line": 126,
    "description": "& -> |",
    "before": "if(latch_state & ~latch_assert) ovp = 1'b1;",
    "after": "if(latch_state | ~latch_assert) ovp = 1'b1;"
@@ -4948,13 +6566,18 @@
      "run": 16,
      "status": "lint",
      "detail": "make lint: LATCH"
+    },
+    {
+     "run": 33,
+     "status": "lint",
+     "detail": "make lint: LATCH"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.118.SDL.1",
+   "id": "fault_cause.126.SDL.1",
    "operator": "SDL",
-   "line": 118,
+   "line": 126,
    "description": "delete 'ovp = 1'b1;'",
    "before": "if(latch_state & ~latch_assert) ovp = 1'b1;",
    "after": "if(latch_state & ~latch_assert) ;"
@@ -4965,13 +6588,18 @@
      "run": 16,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 33,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.118.SIB.1",
+   "id": "fault_cause.126.SIB.1",
    "operator": "SIB",
-   "line": 118,
+   "line": 126,
    "description": "latch_state -> otp_state",
    "before": "if(latch_state & ~latch_assert) ovp = 1'b1;",
    "after": "if(otp_state & ~latch_assert) ovp = 1'b1;"
@@ -4982,13 +6610,18 @@
      "run": 16,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 33,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.118.SIB.2",
+   "id": "fault_cause.126.SIB.2",
    "operator": "SIB",
-   "line": 118,
+   "line": 126,
    "description": "latch_state -> uvlo_state",
    "before": "if(latch_state & ~latch_assert) ovp = 1'b1;",
    "after": "if(uvlo_state & ~latch_assert) ovp = 1'b1;"
@@ -5006,13 +6639,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.118.SIB.3",
+   "id": "fault_cause.126.SIB.3",
    "operator": "SIB",
-   "line": 118,
+   "line": 126,
    "description": "latch_assert -> latch_state",
    "before": "if(latch_state & ~latch_assert) ovp = 1'b1;",
    "after": "if(latch_state & ~latch_state) ovp = 1'b1;"
@@ -5030,13 +6675,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.118.UOD.1",
+   "id": "fault_cause.126.UOD.1",
    "operator": "UOD",
-   "line": 118,
+   "line": 126,
    "description": "drop the '~' before latch_assert",
    "before": "if(latch_state & ~latch_assert) ovp = 1'b1;",
    "after": "if(latch_state & latch_assert) ovp = 1'b1;"
@@ -5055,13 +6712,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running +1",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running",
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.119.CST.1",
+   "id": "fault_cause.127.CST.1",
    "operator": "CST",
-   "line": 119,
+   "line": 127,
    "description": "1'b0 -> 1'b1",
    "before": "else ovp = 1'b0;",
    "after": "else ovp = 1'b1;"
@@ -5072,13 +6742,18 @@
      "run": 16,
      "status": "lint",
      "detail": "make lint: LATCH"
+    },
+    {
+     "run": 33,
+     "status": "lint",
+     "detail": "make lint: LATCH"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.119.SDL.1",
+   "id": "fault_cause.127.SDL.1",
    "operator": "SDL",
-   "line": 119,
+   "line": 127,
    "description": "delete 'ovp = 1'b0;'",
    "before": "else ovp = 1'b0;",
    "after": "else ;"
@@ -5096,13 +6771,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.138.CST.1",
+   "id": "fault_cause.146.CST.1",
    "operator": "CST",
-   "line": 138,
+   "line": 146,
    "description": "'0 -> '1",
    "before": "episode_start = convertor_running && (fault_reg == '0)",
    "after": "episode_start = convertor_running && (fault_reg == '1)"
@@ -5120,13 +6807,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_moves_by_known_path",
+     "killed_by": {
+      "assertions": [
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.138.CTD.1",
+   "id": "fault_cause.146.CTD.1",
    "operator": "CTD",
-   "line": 138,
+   "line": 146,
    "description": "drop the term 'convertor_running'",
    "before": "episode_start = convertor_running && (fault_reg == '0)",
    "after": "episode_start = (fault_reg == '0)"
@@ -5144,13 +6843,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_moves_by_known_path",
+     "killed_by": {
+      "assertions": [
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.138.CTD.2",
+   "id": "fault_cause.146.CTD.2",
    "operator": "CTD",
-   "line": 138,
+   "line": 146,
    "description": "drop the term '(fault_reg == '0)'",
    "before": "episode_start = convertor_running && (fault_reg == '0)",
    "after": "episode_start = convertor_running"
@@ -5168,13 +6879,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_moves_by_known_path",
+     "killed_by": {
+      "assertions": [
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.138.CTD.3",
+   "id": "fault_cause.146.CTD.3",
    "operator": "CTD",
-   "line": 138,
+   "line": 146,
    "description": "drop the term '(otp_state || uvlo_state || ovp || latch'",
    "before": "episode_start = convertor_running && (fault_reg == '0)",
    "after": "episode_start = convertor_running && (fault_reg == '0);"
@@ -5193,13 +6916,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_moves_by_known_path +1",
+     "killed_by": {
+      "assertions": [
+       "a_time_moves_by_known_path",
+       "a_time_at_episode_start"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.138.CTN.1",
+   "id": "fault_cause.146.CTN.1",
    "operator": "CTN",
-   "line": 138,
+   "line": 146,
    "description": "negate the term 'convertor_running'",
    "before": "episode_start = convertor_running && (fault_reg == '0)",
    "after": "episode_start = !(convertor_running) && (fault_reg == '0)"
@@ -5218,13 +6954,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start +1",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start",
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.138.CTN.2",
+   "id": "fault_cause.146.CTN.2",
    "operator": "CTN",
-   "line": 138,
+   "line": 146,
    "description": "negate the term '(fault_reg == '0)'",
    "before": "episode_start = convertor_running && (fault_reg == '0)",
    "after": "episode_start = convertor_running && !((fault_reg == '0))"
@@ -5242,13 +6991,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_moves_by_known_path",
+     "killed_by": {
+      "assertions": [
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.138.LCR.1",
+   "id": "fault_cause.146.LCR.1",
    "operator": "LCR",
-   "line": 138,
+   "line": 146,
    "description": "&& -> ||",
    "before": "episode_start = convertor_running && (fault_reg == '0)",
    "after": "episode_start = convertor_running || (fault_reg == '0)"
@@ -5267,13 +7028,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start +1",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start",
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.138.ROR.1",
+   "id": "fault_cause.146.ROR.1",
    "operator": "ROR",
-   "line": 138,
+   "line": 146,
    "description": "== -> !=",
    "before": "episode_start = convertor_running && (fault_reg == '0)",
    "after": "episode_start = convertor_running && (fault_reg != '0)"
@@ -5284,13 +7058,18 @@
      "run": 16,
      "status": "lint",
      "detail": "make lint: UNDRIVEN"
+    },
+    {
+     "run": 33,
+     "status": "lint",
+     "detail": "make lint: UNDRIVEN"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.138.SDL.1",
+   "id": "fault_cause.146.SDL.1",
    "operator": "SDL",
-   "line": 138,
+   "line": 146,
    "description": "delete 'episode_start = convertor_running && (fault_reg == '0) && (o'",
    "before": "episode_start = convertor_running && (fault_reg == '0)",
    "after": ";"
@@ -5308,13 +7087,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.138.STK.1",
+   "id": "fault_cause.146.STK.1",
    "operator": "STK",
-   "line": 138,
+   "line": 146,
    "description": "episode_start stuck at all-zeros (was 'convertor_running && (fault_reg == '0) &')",
    "before": "episode_start = convertor_running && (fault_reg == '0)",
    "after": "episode_start = '0;"
@@ -5332,13 +7123,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_moves_by_known_path",
+     "killed_by": {
+      "assertions": [
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.138.STK.2",
+   "id": "fault_cause.146.STK.2",
    "operator": "STK",
-   "line": 138,
+   "line": 146,
    "description": "episode_start stuck at all-ones (was 'convertor_running && (fault_reg == '0) &')",
    "before": "episode_start = convertor_running && (fault_reg == '0)",
    "after": "episode_start = '1;"
@@ -5357,13 +7160,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_moves_by_known_path +1",
+     "killed_by": {
+      "assertions": [
+       "a_time_moves_by_known_path",
+       "a_time_at_episode_start"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.138.VNG.1",
+   "id": "fault_cause.146.VNG.1",
    "operator": "VNG",
-   "line": 138,
+   "line": 146,
    "description": "episode_start inverted (was 'convertor_running && (fault_reg == '0) &')",
    "before": "episode_start = convertor_running && (fault_reg == '0)",
    "after": "episode_start = ~(convertor_running && (fault_reg == '0)"
@@ -5381,13 +7197,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.139.CTD.1",
+   "id": "fault_cause.147.CTD.1",
    "operator": "CTD",
-   "line": 139,
+   "line": 147,
    "description": "drop the term 'otp_state'",
    "before": "&& (otp_state || uvlo_state || ovp || latch_assert",
    "after": "&& (uvlo_state || ovp || latch_assert"
@@ -5405,13 +7233,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.139.CTD.2",
+   "id": "fault_cause.147.CTD.2",
    "operator": "CTD",
-   "line": 139,
+   "line": 147,
    "description": "drop the term 'uvlo_state'",
    "before": "&& (otp_state || uvlo_state || ovp || latch_assert",
    "after": "&& (otp_state || ovp || latch_assert"
@@ -5429,13 +7269,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.139.CTD.3",
+   "id": "fault_cause.147.CTD.3",
    "operator": "CTD",
-   "line": 139,
+   "line": 147,
    "description": "drop the term 'ovp'",
    "before": "&& (otp_state || uvlo_state || ovp || latch_assert",
    "after": "&& (otp_state || uvlo_state || latch_assert"
@@ -5453,13 +7305,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.139.CTD.4",
+   "id": "fault_cause.147.CTD.4",
    "operator": "CTD",
-   "line": 139,
+   "line": 147,
    "description": "drop the term 'latch_assert'",
    "before": "&& (otp_state || uvlo_state || ovp || latch_assert",
    "after": "&& (otp_state || uvlo_state || ovp"
@@ -5477,13 +7341,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.139.CTD.5",
+   "id": "fault_cause.147.CTD.5",
    "operator": "CTD",
-   "line": 139,
+   "line": 147,
    "description": "drop the term 'window_trip'",
    "before": "&& (otp_state || uvlo_state || ovp || latch_assert",
    "after": "&& (otp_state || uvlo_state || ovp || latch_assert || window_trip_SS);"
@@ -5502,13 +7378,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_moves_by_known_path +1",
+     "killed_by": {
+      "assertions": [
+       "a_time_moves_by_known_path",
+       "a_time_at_episode_start"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.139.CTN.1",
+   "id": "fault_cause.147.CTN.1",
    "operator": "CTN",
-   "line": 139,
+   "line": 147,
    "description": "negate the term '(otp_state || uvlo_state || ovp || latch'",
    "before": "&& (otp_state || uvlo_state || ovp || latch_assert",
    "after": "&& !((otp_state || uvlo_state || ovp || latch_assert"
@@ -5527,13 +7416,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_moves_by_known_path +1",
+     "killed_by": {
+      "assertions": [
+       "a_time_moves_by_known_path",
+       "a_time_at_episode_start"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.139.CTN.2",
+   "id": "fault_cause.147.CTN.2",
    "operator": "CTN",
-   "line": 139,
+   "line": 147,
    "description": "negate the term 'otp_state'",
    "before": "&& (otp_state || uvlo_state || ovp || latch_assert",
    "after": "&& (!(otp_state) || uvlo_state || ovp || latch_assert"
@@ -5551,13 +7453,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_moves_by_known_path",
+     "killed_by": {
+      "assertions": [
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.139.CTN.3",
+   "id": "fault_cause.147.CTN.3",
    "operator": "CTN",
-   "line": 139,
+   "line": 147,
    "description": "negate the term 'uvlo_state'",
    "before": "&& (otp_state || uvlo_state || ovp || latch_assert",
    "after": "&& (otp_state || !(uvlo_state) || ovp || latch_assert"
@@ -5575,13 +7489,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_moves_by_known_path",
+     "killed_by": {
+      "assertions": [
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.139.CTN.4",
+   "id": "fault_cause.147.CTN.4",
    "operator": "CTN",
-   "line": 139,
+   "line": 147,
    "description": "negate the term 'ovp'",
    "before": "&& (otp_state || uvlo_state || ovp || latch_assert",
    "after": "&& (otp_state || uvlo_state || !(ovp) || latch_assert"
@@ -5599,13 +7525,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_moves_by_known_path",
+     "killed_by": {
+      "assertions": [
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.139.CTN.5",
+   "id": "fault_cause.147.CTN.5",
    "operator": "CTN",
-   "line": 139,
+   "line": 147,
    "description": "negate the term 'latch_assert'",
    "before": "&& (otp_state || uvlo_state || ovp || latch_assert",
    "after": "&& (otp_state || uvlo_state || ovp || !(latch_assert)"
@@ -5623,13 +7561,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_moves_by_known_path",
+     "killed_by": {
+      "assertions": [
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.139.LCR.1",
+   "id": "fault_cause.147.LCR.1",
    "operator": "LCR",
-   "line": 139,
+   "line": 147,
    "description": "&& -> ||",
    "before": "&& (otp_state || uvlo_state || ovp || latch_assert",
    "after": "|| (otp_state || uvlo_state || ovp || latch_assert"
@@ -5647,13 +7597,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.139.LCR.2",
+   "id": "fault_cause.147.LCR.2",
    "operator": "LCR",
-   "line": 139,
+   "line": 147,
    "description": "|| -> &&",
    "before": "&& (otp_state || uvlo_state || ovp || latch_assert",
    "after": "&& (otp_state && uvlo_state || ovp || latch_assert"
@@ -5671,13 +7633,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.139.LCR.3",
+   "id": "fault_cause.147.LCR.3",
    "operator": "LCR",
-   "line": 139,
+   "line": 147,
    "description": "|| -> &&",
    "before": "&& (otp_state || uvlo_state || ovp || latch_assert",
    "after": "&& (otp_state || uvlo_state && ovp || latch_assert"
@@ -5695,13 +7669,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.139.LCR.4",
+   "id": "fault_cause.147.LCR.4",
    "operator": "LCR",
-   "line": 139,
+   "line": 147,
    "description": "|| -> &&",
    "before": "&& (otp_state || uvlo_state || ovp || latch_assert",
    "after": "&& (otp_state || uvlo_state || ovp && latch_assert"
@@ -5719,13 +7705,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.139.SIB.1",
+   "id": "fault_cause.147.SIB.1",
    "operator": "SIB",
-   "line": 139,
+   "line": 147,
    "description": "otp_state -> latch_state",
    "before": "&& (otp_state || uvlo_state || ovp || latch_assert",
    "after": "&& (latch_state || uvlo_state || ovp || latch_assert"
@@ -5743,13 +7741,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.139.SIB.2",
+   "id": "fault_cause.147.SIB.2",
    "operator": "SIB",
-   "line": 139,
+   "line": 147,
    "description": "otp_state -> uvlo_state",
    "before": "&& (otp_state || uvlo_state || ovp || latch_assert",
    "after": "&& (uvlo_state || uvlo_state || ovp || latch_assert"
@@ -5767,13 +7777,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.139.SIB.3",
+   "id": "fault_cause.147.SIB.3",
    "operator": "SIB",
-   "line": 139,
+   "line": 147,
    "description": "uvlo_state -> latch_state",
    "before": "&& (otp_state || uvlo_state || ovp || latch_assert",
    "after": "&& (otp_state || latch_state || ovp || latch_assert"
@@ -5791,13 +7813,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.139.SIB.4",
+   "id": "fault_cause.147.SIB.4",
    "operator": "SIB",
-   "line": 139,
+   "line": 147,
    "description": "uvlo_state -> otp_state",
    "before": "&& (otp_state || uvlo_state || ovp || latch_assert",
    "after": "&& (otp_state || otp_state || ovp || latch_assert"
@@ -5815,13 +7849,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.139.SIB.5",
+   "id": "fault_cause.147.SIB.5",
    "operator": "SIB",
-   "line": 139,
+   "line": 147,
    "description": "latch_assert -> latch_state",
    "before": "&& (otp_state || uvlo_state || ovp || latch_assert",
    "after": "&& (otp_state || uvlo_state || ovp || latch_state"
@@ -5839,13 +7885,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.140.CTD.1",
+   "id": "fault_cause.148.CTD.1",
    "operator": "CTD",
-   "line": 140,
+   "line": 148,
    "description": "drop the term 'window_trip_SS'",
    "before": "|| window_trip || window_trip_SS);",
    "after": "|| window_trip);"
@@ -5863,13 +7921,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_moves_by_known_path",
+     "killed_by": {
+      "assertions": [
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.140.CTN.1",
+   "id": "fault_cause.148.CTN.1",
    "operator": "CTN",
-   "line": 140,
+   "line": 148,
    "description": "negate the term 'window_trip'",
    "before": "|| window_trip || window_trip_SS);",
    "after": "|| !(window_trip) || window_trip_SS);"
@@ -5887,13 +7957,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_moves_by_known_path",
+     "killed_by": {
+      "assertions": [
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.140.CTN.2",
+   "id": "fault_cause.148.CTN.2",
    "operator": "CTN",
-   "line": 140,
+   "line": 148,
    "description": "negate the term 'window_trip_SS'",
    "before": "|| window_trip || window_trip_SS);",
    "after": "|| window_trip || !(window_trip_SS));"
@@ -5911,13 +7993,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.140.LCR.1",
+   "id": "fault_cause.148.LCR.1",
    "operator": "LCR",
-   "line": 140,
+   "line": 148,
    "description": "|| -> &&",
    "before": "|| window_trip || window_trip_SS);",
    "after": "&& window_trip || window_trip_SS);"
@@ -5935,13 +8029,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.140.LCR.2",
+   "id": "fault_cause.148.LCR.2",
    "operator": "LCR",
-   "line": 140,
+   "line": 148,
    "description": "|| -> &&",
    "before": "|| window_trip || window_trip_SS);",
    "after": "|| window_trip && window_trip_SS);"
@@ -5960,13 +8066,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_moves_by_known_path +1",
+     "killed_by": {
+      "assertions": [
+       "a_time_moves_by_known_path",
+       "a_read_clears"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.144.EDG.1",
+   "id": "fault_cause.152.EDG.1",
    "operator": "EDG",
-   "line": 144,
+   "line": 152,
    "description": "posedge clk -> negedge clk",
    "before": "always_ff @ (posedge clk or negedge rst_n) begin",
    "after": "always_ff @ (negedge clk or negedge rst_n) begin"
@@ -5984,13 +8103,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_reset_clears +1",
+     "killed_by": {
+      "assertions": [
+       "a_reset_clears",
+       "a_reset_values_after_pulse"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.164.CSK.1",
+   "id": "fault_cause.172.CSK.1",
    "operator": "CSK",
-   "line": 164,
+   "line": 172,
    "description": "if (!rst_n) -> if (1'b0): never taken",
    "before": "if(!rst_n)                        fault_time <= '0;",
    "after": "if(1'b0)                        fault_time <= '0;"
@@ -6008,13 +8140,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.164.CSK.2",
+   "id": "fault_cause.172.CSK.2",
    "operator": "CSK",
-   "line": 164,
+   "line": 172,
    "description": "if (!rst_n) -> if (1'b1): always taken",
    "before": "if(!rst_n)                        fault_time <= '0;",
    "after": "if(1'b1)                        fault_time <= '0;"
@@ -6032,13 +8176,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_reset_clears +1",
+     "killed_by": {
+      "assertions": [
+       "a_reset_clears",
+       "a_reset_values_after_pulse"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.164.CST.1",
+   "id": "fault_cause.172.CST.1",
    "operator": "CST",
-   "line": 164,
+   "line": 172,
    "description": "'0 -> '1",
    "before": "if(!rst_n)                        fault_time <= '0;",
    "after": "if(!rst_n)                        fault_time <= '1;"
@@ -6056,13 +8213,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_reset_clears +1",
+     "killed_by": {
+      "assertions": [
+       "a_reset_clears",
+       "a_reset_values_after_pulse"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.164.SDL.1",
+   "id": "fault_cause.172.SDL.1",
    "operator": "SDL",
-   "line": 164,
+   "line": 172,
    "description": "delete 'fault_time <= '0;'",
    "before": "if(!rst_n)                        fault_time <= '0;",
    "after": "if(!rst_n)                        ;"
@@ -6080,13 +8250,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.164.UOD.1",
+   "id": "fault_cause.172.UOD.1",
    "operator": "UOD",
-   "line": 164,
+   "line": 172,
    "description": "drop the '!' before rst_n",
    "before": "if(!rst_n)                        fault_time <= '0;",
    "after": "if(rst_n)                        fault_time <= '0;"
@@ -6104,13 +8286,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start +2",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start",
+       "a_read_clears",
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.165.CND.1",
+   "id": "fault_cause.173.CND.1",
    "operator": "CND",
-   "line": 165,
+   "line": 173,
    "description": "if (fault_reg_read_done) -> if (!(...))",
    "before": "else if (fault_reg_read_done)     fault_time <= '0;",
    "after": "else if (!(fault_reg_read_done))     fault_time <= '0;"
@@ -6128,13 +8324,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_read_clears +1",
+     "killed_by": {
+      "assertions": [
+       "a_read_clears",
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.165.CSK.1",
+   "id": "fault_cause.173.CSK.1",
    "operator": "CSK",
-   "line": 165,
+   "line": 173,
    "description": "if (fault_reg_read_done) -> if (1'b0): never taken",
    "before": "else if (fault_reg_read_done)     fault_time <= '0;",
    "after": "else if (1'b0)     fault_time <= '0;"
@@ -6152,13 +8361,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.165.CSK.2",
+   "id": "fault_cause.173.CSK.2",
    "operator": "CSK",
-   "line": 165,
+   "line": 173,
    "description": "if (fault_reg_read_done) -> if (1'b1): always taken",
    "before": "else if (fault_reg_read_done)     fault_time <= '0;",
    "after": "else if (1'b1)     fault_time <= '0;"
@@ -6177,13 +8398,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_read_clears +1",
+     "killed_by": {
+      "assertions": [
+       "a_read_clears",
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.165.CST.1",
+   "id": "fault_cause.173.CST.1",
    "operator": "CST",
-   "line": 165,
+   "line": 173,
    "description": "'0 -> '1",
    "before": "else if (fault_reg_read_done)     fault_time <= '0;",
    "after": "else if (fault_reg_read_done)     fault_time <= '1;"
@@ -6194,14 +8428,19 @@
      "run": 16,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 33,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.165.EDL.1",
+   "id": "fault_cause.173.EDL.1",
    "operator": "EDL",
-   "line": 165,
-   "description": "delete the else branch at line 165",
+   "line": 173,
+   "description": "delete the else branch at line 173",
    "before": "else if (fault_reg_read_done)     fault_time <= '0;",
    "after": ""
   },
@@ -6218,13 +8457,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_read_clears",
+     "killed_by": {
+      "assertions": [
+       "a_read_clears"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.165.SDL.1",
+   "id": "fault_cause.173.SDL.1",
    "operator": "SDL",
-   "line": 165,
+   "line": 173,
    "description": "delete 'fault_time <= '0;'",
    "before": "else if (fault_reg_read_done)     fault_time <= '0;",
    "after": "else if (fault_reg_read_done)     ;"
@@ -6243,13 +8494,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_moves_by_known_path +1",
+     "killed_by": {
+      "assertions": [
+       "a_time_moves_by_known_path",
+       "a_time_at_episode_start"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.166.CND.1",
+   "id": "fault_cause.174.CND.1",
    "operator": "CND",
-   "line": 166,
+   "line": 174,
    "description": "if (episode_start) -> if (!(...))",
    "before": "else if (episode_start)           fault_time <= timestamp_ms;",
    "after": "else if (!(episode_start))           fault_time <= timestamp_ms;"
@@ -6260,13 +8524,18 @@
      "run": 16,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 33,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.166.CSK.1",
+   "id": "fault_cause.174.CSK.1",
    "operator": "CSK",
-   "line": 166,
+   "line": 174,
    "description": "if (episode_start) -> if (1'b1): always taken",
    "before": "else if (episode_start)           fault_time <= timestamp_ms;",
    "after": "else if (1'b1)           fault_time <= timestamp_ms;"
@@ -6277,14 +8546,19 @@
      "run": 16,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 33,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.166.EDL.1",
+   "id": "fault_cause.174.EDL.1",
    "operator": "EDL",
-   "line": 166,
-   "description": "delete the else branch at line 166",
+   "line": 174,
+   "description": "delete the else branch at line 174",
    "before": "else if (episode_start)           fault_time <= timestamp_ms;",
    "after": ""
   },
@@ -6294,13 +8568,18 @@
      "run": 16,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 33,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.166.SDL.1",
+   "id": "fault_cause.174.SDL.1",
    "operator": "SDL",
-   "line": 166,
+   "line": 174,
    "description": "delete 'fault_time <= timestamp_ms;'",
    "before": "else if (episode_start)           fault_time <= timestamp_ms;",
    "after": "else if (episode_start)           ;"
@@ -6311,13 +8590,18 @@
      "run": 16,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 33,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.166.STK.1",
+   "id": "fault_cause.174.STK.1",
    "operator": "STK",
-   "line": 166,
+   "line": 174,
    "description": "fault_time stuck at all-zeros (was 'timestamp_ms')",
    "before": "else if (episode_start)           fault_time <= timestamp_ms;",
    "after": "else if (episode_start)           fault_time <= '0;"
@@ -6328,13 +8612,18 @@
      "run": 16,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 33,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.166.STK.2",
+   "id": "fault_cause.174.STK.2",
    "operator": "STK",
-   "line": 166,
+   "line": 174,
    "description": "fault_time stuck at all-ones (was 'timestamp_ms')",
    "before": "else if (episode_start)           fault_time <= timestamp_ms;",
    "after": "else if (episode_start)           fault_time <= '1;"
@@ -6353,13 +8642,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start +1",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start",
+       "a_time_moves_by_known_path"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.166.VNG.1",
+   "id": "fault_cause.174.VNG.1",
    "operator": "VNG",
-   "line": 166,
+   "line": 174,
    "description": "fault_time inverted (was 'timestamp_ms')",
    "before": "else if (episode_start)           fault_time <= timestamp_ms;",
    "after": "else if (episode_start)           fault_time <= ~(timestamp_ms);"
@@ -6380,13 +8682,28 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start +3",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start",
+       "a_capture_while_running",
+       "a_read_clears",
+       "a_hold_when_stopped"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.170.EDG.1",
+   "id": "fault_cause.178.EDG.1",
    "operator": "EDG",
-   "line": 170,
+   "line": 178,
    "description": "posedge clk -> negedge clk",
    "before": "always_ff @ (posedge clk or negedge rst_n) begin",
    "after": "always_ff @ (negedge clk or negedge rst_n) begin"
@@ -6404,13 +8721,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_reset_clears +1",
+     "killed_by": {
+      "assertions": [
+       "a_reset_clears",
+       "a_reset_values_after_pulse"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.190.CSK.1",
+   "id": "fault_cause.203.CSK.1",
    "operator": "CSK",
-   "line": 190,
+   "line": 203,
    "description": "if (!rst_n) -> if (1'b0): never taken",
    "before": "if(!rst_n) begin",
    "after": "if(1'b0) begin"
@@ -6428,13 +8758,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.190.CSK.2",
+   "id": "fault_cause.203.CSK.2",
    "operator": "CSK",
-   "line": 190,
+   "line": 203,
    "description": "if (!rst_n) -> if (1'b1): always taken",
    "before": "if(!rst_n) begin",
    "after": "if(1'b1) begin"
@@ -6452,13 +8794,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.190.UOD.1",
+   "id": "fault_cause.203.UOD.1",
    "operator": "UOD",
-   "line": 190,
+   "line": 203,
    "description": "drop the '!' before rst_n",
    "before": "if(!rst_n) begin",
    "after": "if(rst_n) begin"
@@ -6476,13 +8830,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_reset_clears +1",
+     "killed_by": {
+      "assertions": [
+       "a_reset_clears",
+       "a_reset_values_after_pulse"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.192.CST.1",
+   "id": "fault_cause.205.CST.1",
    "operator": "CST",
-   "line": 192,
+   "line": 205,
    "description": "'0 -> '1",
    "before": "fault_reg <= '0;",
    "after": "fault_reg <= '1;"
@@ -6500,13 +8867,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_reset_clears +1",
+     "killed_by": {
+      "assertions": [
+       "a_reset_clears",
+       "a_reset_values_after_pulse"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.192.SDL.1",
+   "id": "fault_cause.205.SDL.1",
    "operator": "SDL",
-   "line": 192,
+   "line": 205,
    "description": "delete 'fault_reg <= '0;'",
    "before": "fault_reg <= '0;",
    "after": ";"
@@ -6526,13 +8906,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running +2",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running",
+       "a_time_at_episode_start",
+       "a_read_clears"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.197.CND.1",
+   "id": "fault_cause.210.CND.1",
    "operator": "CND",
-   "line": 197,
+   "line": 210,
    "description": "if (fault_reg_read_done) -> if (!(...))",
    "before": "else if (fault_reg_read_done) begin",
    "after": "else if (!(fault_reg_read_done)) begin"
@@ -6550,13 +8944,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_read_clears",
+     "killed_by": {
+      "assertions": [
+       "a_read_clears"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.197.CSK.1",
+   "id": "fault_cause.210.CSK.1",
    "operator": "CSK",
-   "line": 197,
+   "line": 210,
    "description": "if (fault_reg_read_done) -> if (1'b0): never taken",
    "before": "else if (fault_reg_read_done) begin",
    "after": "else if (1'b0) begin"
@@ -6574,13 +8980,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.197.CSK.2",
+   "id": "fault_cause.210.CSK.2",
    "operator": "CSK",
-   "line": 197,
+   "line": 210,
    "description": "if (fault_reg_read_done) -> if (1'b1): always taken",
    "before": "else if (fault_reg_read_done) begin",
    "after": "else if (1'b1) begin"
@@ -6598,14 +9016,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.197.EDL.1",
+   "id": "fault_cause.210.EDL.1",
    "operator": "EDL",
-   "line": 197,
-   "description": "delete the else branch at line 197",
+   "line": 210,
+   "description": "delete the else branch at line 210",
    "before": "else if (fault_reg_read_done) begin",
    "after": ""
   },
@@ -6622,13 +9052,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_read_clears",
+     "killed_by": {
+      "assertions": [
+       "a_read_clears"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.199.CST.1",
+   "id": "fault_cause.212.CST.1",
    "operator": "CST",
-   "line": 199,
+   "line": 212,
    "description": "'0 -> '1",
    "before": "fault_reg <= '0;",
    "after": "fault_reg <= '1;"
@@ -6646,13 +9088,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_read_clears",
+     "killed_by": {
+      "assertions": [
+       "a_read_clears"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.199.SDL.1",
+   "id": "fault_cause.212.SDL.1",
    "operator": "SDL",
-   "line": 199,
+   "line": 212,
    "description": "delete 'fault_reg <= '0;'",
    "before": "fault_reg <= '0;",
    "after": ";"
@@ -6670,14 +9124,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.203.BDL.1",
+   "id": "fault_cause.216.BDL.1",
    "operator": "BDL",
-   "line": 203,
-   "description": "empty the 5-statement body of the if at line 203",
+   "line": 216,
+   "description": "empty the 5-statement body of the if at line 216",
    "before": "else if(convertor_running) begin",
    "after": "else if(convertor_running) begin end"
   },
@@ -6696,13 +9162,27 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_hold_when_stopped +2",
+     "killed_by": {
+      "assertions": [
+       "a_hold_when_stopped",
+       "a_time_at_episode_start",
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.203.CND.1",
+   "id": "fault_cause.216.CND.1",
    "operator": "CND",
-   "line": 203,
+   "line": 216,
    "description": "if (convertor_running) -> if (!(...))",
    "before": "else if(convertor_running) begin",
    "after": "else if(!(convertor_running)) begin"
@@ -6721,13 +9201,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_hold_when_stopped +1",
+     "killed_by": {
+      "assertions": [
+       "a_hold_when_stopped",
+       "a_time_at_episode_start"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.203.CSK.1",
+   "id": "fault_cause.216.CSK.1",
    "operator": "CSK",
-   "line": 203,
+   "line": 216,
    "description": "if (convertor_running) -> if (1'b1): always taken",
    "before": "else if(convertor_running) begin",
    "after": "else if(1'b1) begin"
@@ -6745,14 +9238,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.203.EDL.1",
+   "id": "fault_cause.216.EDL.1",
    "operator": "EDL",
-   "line": 203,
-   "description": "delete the else branch at line 203",
+   "line": 216,
+   "description": "delete the else branch at line 216",
    "before": "else if(convertor_running) begin",
    "after": ""
   },
@@ -6770,13 +9275,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start +1",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start",
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.205.CND.1",
+   "id": "fault_cause.218.CND.1",
    "operator": "CND",
-   "line": 205,
+   "line": 218,
    "description": "if (otp_state) -> if (!(...))",
    "before": "if(otp_state)                       fault_reg[BIT_OTP]   <= 1'b1;",
    "after": "if(!(otp_state))                       fault_reg[BIT_OTP]   <= 1'b1;"
@@ -6795,13 +9313,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start +1",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start",
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.205.CSK.1",
+   "id": "fault_cause.218.CSK.1",
    "operator": "CSK",
-   "line": 205,
+   "line": 218,
    "description": "if (otp_state) -> if (1'b1): always taken",
    "before": "if(otp_state)                       fault_reg[BIT_OTP]   <= 1'b1;",
    "after": "if(1'b1)                       fault_reg[BIT_OTP]   <= 1'b1;"
@@ -6819,13 +9350,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.205.CST.1",
+   "id": "fault_cause.218.CST.1",
    "operator": "CST",
-   "line": 205,
+   "line": 218,
    "description": "1'b1 -> 1'b0",
    "before": "if(otp_state)                       fault_reg[BIT_OTP]   <= 1'b1;",
    "after": "if(otp_state)                       fault_reg[BIT_OTP]   <= 1'b0;"
@@ -6843,13 +9386,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.205.SDL.1",
+   "id": "fault_cause.218.SDL.1",
    "operator": "SDL",
-   "line": 205,
+   "line": 218,
    "description": "delete 'fault_reg[BIT_OTP] <= 1'b1;'",
    "before": "if(otp_state)                       fault_reg[BIT_OTP]   <= 1'b1;",
    "after": "if(otp_state)                       ;"
@@ -6867,13 +9422,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.205.SIB.1",
+   "id": "fault_cause.218.SIB.1",
    "operator": "SIB",
-   "line": 205,
+   "line": 218,
    "description": "otp_state -> latch_state",
    "before": "if(otp_state)                       fault_reg[BIT_OTP]   <= 1'b1;",
    "after": "if(latch_state)                       fault_reg[BIT_OTP]   <= 1'b1;"
@@ -6891,13 +9458,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.205.SIB.2",
+   "id": "fault_cause.218.SIB.2",
    "operator": "SIB",
-   "line": 205,
+   "line": 218,
    "description": "otp_state -> uvlo_state",
    "before": "if(otp_state)                       fault_reg[BIT_OTP]   <= 1'b1;",
    "after": "if(uvlo_state)                       fault_reg[BIT_OTP]   <= 1'b1;"
@@ -6916,13 +9495,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start +1",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start",
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.206.CND.1",
+   "id": "fault_cause.219.CND.1",
    "operator": "CND",
-   "line": 206,
+   "line": 219,
    "description": "if (uvlo_state) -> if (!(...))",
    "before": "if(uvlo_state)                      fault_reg[BIT_UVLO]  <= 1'b1;",
    "after": "if(!(uvlo_state))                      fault_reg[BIT_UVLO]  <= 1'b1;"
@@ -6941,13 +9533,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start +1",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start",
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.206.CSK.1",
+   "id": "fault_cause.219.CSK.1",
    "operator": "CSK",
-   "line": 206,
+   "line": 219,
    "description": "if (uvlo_state) -> if (1'b1): always taken",
    "before": "if(uvlo_state)                      fault_reg[BIT_UVLO]  <= 1'b1;",
    "after": "if(1'b1)                      fault_reg[BIT_UVLO]  <= 1'b1;"
@@ -6965,13 +9570,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.206.CST.1",
+   "id": "fault_cause.219.CST.1",
    "operator": "CST",
-   "line": 206,
+   "line": 219,
    "description": "1'b1 -> 1'b0",
    "before": "if(uvlo_state)                      fault_reg[BIT_UVLO]  <= 1'b1;",
    "after": "if(uvlo_state)                      fault_reg[BIT_UVLO]  <= 1'b0;"
@@ -6989,13 +9606,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.206.SDL.1",
+   "id": "fault_cause.219.SDL.1",
    "operator": "SDL",
-   "line": 206,
+   "line": 219,
    "description": "delete 'fault_reg[BIT_UVLO] <= 1'b1;'",
    "before": "if(uvlo_state)                      fault_reg[BIT_UVLO]  <= 1'b1;",
    "after": "if(uvlo_state)                      ;"
@@ -7013,13 +9642,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.206.SIB.1",
+   "id": "fault_cause.219.SIB.1",
    "operator": "SIB",
-   "line": 206,
+   "line": 219,
    "description": "uvlo_state -> latch_state",
    "before": "if(uvlo_state)                      fault_reg[BIT_UVLO]  <= 1'b1;",
    "after": "if(latch_state)                      fault_reg[BIT_UVLO]  <= 1'b1;"
@@ -7037,13 +9678,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.206.SIB.2",
+   "id": "fault_cause.219.SIB.2",
    "operator": "SIB",
-   "line": 206,
+   "line": 219,
    "description": "uvlo_state -> otp_state",
    "before": "if(uvlo_state)                      fault_reg[BIT_UVLO]  <= 1'b1;",
    "after": "if(otp_state)                      fault_reg[BIT_UVLO]  <= 1'b1;"
@@ -7062,13 +9715,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start +1",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start",
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.207.CND.1",
+   "id": "fault_cause.220.CND.1",
    "operator": "CND",
-   "line": 207,
+   "line": 220,
    "description": "if (window_trip || window_trip_SS) -> if (!(...))",
    "before": "if(window_trip || window_trip_SS)   fault_reg [BIT_OC]   <= 1'b1;",
    "after": "if(!(window_trip || window_trip_SS))   fault_reg [BIT_OC]   <= 1'b1;"
@@ -7087,13 +9753,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start +1",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start",
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.207.CSK.1",
+   "id": "fault_cause.220.CSK.1",
    "operator": "CSK",
-   "line": 207,
+   "line": 220,
    "description": "if (window_trip || window_trip_SS) -> if (1'b1): always taken",
    "before": "if(window_trip || window_trip_SS)   fault_reg [BIT_OC]   <= 1'b1;",
    "after": "if(1'b1)   fault_reg [BIT_OC]   <= 1'b1;"
@@ -7111,13 +9790,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.207.CST.1",
+   "id": "fault_cause.220.CST.1",
    "operator": "CST",
-   "line": 207,
+   "line": 220,
    "description": "1'b1 -> 1'b0",
    "before": "if(window_trip || window_trip_SS)   fault_reg [BIT_OC]   <= 1'b1;",
    "after": "if(window_trip || window_trip_SS)   fault_reg [BIT_OC]   <= 1'b0;"
@@ -7135,13 +9826,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.207.CTD.1",
+   "id": "fault_cause.220.CTD.1",
    "operator": "CTD",
-   "line": 207,
+   "line": 220,
    "description": "drop the term 'window_trip'",
    "before": "if(window_trip || window_trip_SS)   fault_reg [BIT_OC]   <= 1'b1;",
    "after": "if(window_trip_SS)   fault_reg [BIT_OC]   <= 1'b1;"
@@ -7159,13 +9862,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.207.CTD.2",
+   "id": "fault_cause.220.CTD.2",
    "operator": "CTD",
-   "line": 207,
+   "line": 220,
    "description": "drop the term 'window_trip_SS'",
    "before": "if(window_trip || window_trip_SS)   fault_reg [BIT_OC]   <= 1'b1;",
    "after": "if(window_trip)   fault_reg [BIT_OC]   <= 1'b1;"
@@ -7184,13 +9899,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start +1",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start",
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.207.CTN.1",
+   "id": "fault_cause.220.CTN.1",
    "operator": "CTN",
-   "line": 207,
+   "line": 220,
    "description": "negate the term 'window_trip'",
    "before": "if(window_trip || window_trip_SS)   fault_reg [BIT_OC]   <= 1'b1;",
    "after": "if(!(window_trip) || window_trip_SS)   fault_reg [BIT_OC]   <= 1'b1;"
@@ -7209,13 +9937,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start +1",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start",
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.207.CTN.2",
+   "id": "fault_cause.220.CTN.2",
    "operator": "CTN",
-   "line": 207,
+   "line": 220,
    "description": "negate the term 'window_trip_SS'",
    "before": "if(window_trip || window_trip_SS)   fault_reg [BIT_OC]   <= 1'b1;",
    "after": "if(window_trip || !(window_trip_SS))   fault_reg [BIT_OC]   <= 1'b1;"
@@ -7233,13 +9974,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.207.LCR.1",
+   "id": "fault_cause.220.LCR.1",
    "operator": "LCR",
-   "line": 207,
+   "line": 220,
    "description": "|| -> &&",
    "before": "if(window_trip || window_trip_SS)   fault_reg [BIT_OC]   <= 1'b1;",
    "after": "if(window_trip && window_trip_SS)   fault_reg [BIT_OC]   <= 1'b1;"
@@ -7257,13 +10010,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.207.SDL.1",
+   "id": "fault_cause.220.SDL.1",
    "operator": "SDL",
-   "line": 207,
+   "line": 220,
    "description": "delete 'fault_reg [BIT_OC] <= 1'b1;'",
    "before": "if(window_trip || window_trip_SS)   fault_reg [BIT_OC]   <= 1'b1;",
    "after": "if(window_trip || window_trip_SS)   ;"
@@ -7282,13 +10047,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start +1",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start",
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.208.CND.1",
+   "id": "fault_cause.221.CND.1",
    "operator": "CND",
-   "line": 208,
+   "line": 221,
    "description": "if (ovp) -> if (!(...))",
    "before": "if(ovp)                             fault_reg[BIT_OVP]   <= 1'b1;",
    "after": "if(!(ovp))                             fault_reg[BIT_OVP]   <= 1'b1;"
@@ -7307,13 +10085,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start +1",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start",
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.208.CSK.1",
+   "id": "fault_cause.221.CSK.1",
    "operator": "CSK",
-   "line": 208,
+   "line": 221,
    "description": "if (ovp) -> if (1'b1): always taken",
    "before": "if(ovp)                             fault_reg[BIT_OVP]   <= 1'b1;",
    "after": "if(1'b1)                             fault_reg[BIT_OVP]   <= 1'b1;"
@@ -7331,13 +10122,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.208.CST.1",
+   "id": "fault_cause.221.CST.1",
    "operator": "CST",
-   "line": 208,
+   "line": 221,
    "description": "1'b1 -> 1'b0",
    "before": "if(ovp)                             fault_reg[BIT_OVP]   <= 1'b1;",
    "after": "if(ovp)                             fault_reg[BIT_OVP]   <= 1'b0;"
@@ -7355,13 +10158,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.208.SDL.1",
+   "id": "fault_cause.221.SDL.1",
    "operator": "SDL",
-   "line": 208,
+   "line": 221,
    "description": "delete 'fault_reg[BIT_OVP] <= 1'b1;'",
    "before": "if(ovp)                             fault_reg[BIT_OVP]   <= 1'b1;",
    "after": "if(ovp)                             ;"
@@ -7380,13 +10195,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start +1",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start",
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.209.CND.1",
+   "id": "fault_cause.222.CND.1",
    "operator": "CND",
-   "line": 209,
+   "line": 222,
    "description": "if (latch_assert) -> if (!(...))",
    "before": "if(latch_assert)                    fault_reg[BIT_LATCH] <= 1'b1;",
    "after": "if(!(latch_assert))                    fault_reg[BIT_LATCH] <= 1'b1;"
@@ -7405,13 +10233,26 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_time_at_episode_start +1",
+     "killed_by": {
+      "assertions": [
+       "a_time_at_episode_start",
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.209.CSK.1",
+   "id": "fault_cause.222.CSK.1",
    "operator": "CSK",
-   "line": 209,
+   "line": 222,
    "description": "if (latch_assert) -> if (1'b1): always taken",
    "before": "if(latch_assert)                    fault_reg[BIT_LATCH] <= 1'b1;",
    "after": "if(1'b1)                    fault_reg[BIT_LATCH] <= 1'b1;"
@@ -7429,13 +10270,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.209.CST.1",
+   "id": "fault_cause.222.CST.1",
    "operator": "CST",
-   "line": 209,
+   "line": 222,
    "description": "1'b1 -> 1'b0",
    "before": "if(latch_assert)                    fault_reg[BIT_LATCH] <= 1'b1;",
    "after": "if(latch_assert)                    fault_reg[BIT_LATCH] <= 1'b0;"
@@ -7453,13 +10306,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.209.SDL.1",
+   "id": "fault_cause.222.SDL.1",
    "operator": "SDL",
-   "line": 209,
+   "line": 222,
    "description": "delete 'fault_reg[BIT_LATCH] <= 1'b1;'",
    "before": "if(latch_assert)                    fault_reg[BIT_LATCH] <= 1'b1;",
    "after": "if(latch_assert)                    ;"
@@ -7477,13 +10342,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 33,
+     "status": "killed",
+     "detail": "assertion a_capture_while_running",
+     "killed_by": {
+      "assertions": [
+       "a_capture_while_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "fault_cause.209.SIB.1",
+   "id": "fault_cause.222.SIB.1",
    "operator": "SIB",
-   "line": 209,
+   "line": 222,
    "description": "latch_assert -> latch_state",
    "before": "if(latch_assert)                    fault_reg[BIT_LATCH] <= 1'b1;",
    "after": "if(latch_state)                    fault_reg[BIT_LATCH] <= 1'b1;"

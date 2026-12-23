@@ -195,7 +195,7 @@ def counts(rec, only=None):
     return c, d
 
 
-def add_mutation(results, every, selection, baseline, seed, sim_args):
+def add_mutation(results, every, selection, baseline, seed, sim_args, two_pass=None, first_fail=False):
 
     """
     Purpose: Add one mutation run to the record of every module it touched.
@@ -203,6 +203,12 @@ def add_mutation(results, every, selection, baseline, seed, sim_args):
              every mutant the generator makes now (for the keys, and to
              retire what is gone); selection says how the run was narrowed
              (None for a module's whole set). Returns the records' paths.
+             two_pass: for a two-pass run (run_mutation.py --two-pass), the
+             line saying which slice pass 1 used and what each pass decided;
+             each outcome then also keeps "pass" - screen, slice or full -
+             the pass that decided it. first_fail: the cocotb suites were
+             ended at their first failing test (run_mutation.py
+             --first-fail), so a kill names that test alone
     """
     by_unit = {}
     for r in results:
@@ -219,10 +225,13 @@ def add_mutation(results, every, selection, baseline, seed, sim_args):
         n = new_run(rec, "mutation", scope=selection or "every mutant of the module", mutants=len(rs),
                     counts={k: v for k, v in n_of.items() if v},
                     score=f"{100 * sum(n_of[k] for k in CAUGHT) / live:.1f}%" if live else "-",
-                    seed=seed, sim_args=" ".join(sim_args), baseline=baseline)
+                    seed=seed, sim_args=" ".join(sim_args), baseline=baseline,
+                    **({"two_pass": two_pass} if two_pass else {}), **({"first_fail": True} if first_fail else {}))
         for r in rs:
             e = entry_for(rec, keys[r["id"]], r)
             o = {"run": n, "status": r["status"]}
+            if r.get("pass"):
+                o["pass"] = r["pass"]
             if r.get("detail"):
                 o["detail"] = r["detail"]
             if r.get("killed_by"):
@@ -376,7 +385,8 @@ def _history_row(r):
     where = f"{r['date']} {r['time']}", r["commit"] + (" +" if r.get("uncommitted") else "")
     if r["kind"] == "mutation":
         c = r["counts"]
-        what = f"mutation run - {r['scope']}"
+        what = f"mutation run - {r['scope']}" + (" - two-pass, a fast slice first" if r.get("two_pass") else "") \
+            + (" - each suite ended at its first failing test" if r.get("first_fail") else "")
         result = f"{r['mutants']} mutants: " + ", ".join(f"{v} {k}" for k, v in c.items()) + f"; score {r['score']}"
     elif r["kind"] == "write_mutants":
         what = "AI wrote mutants" + (f" ({', '.join(r['models'])})" if r.get("models") else "")

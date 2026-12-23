@@ -1,0 +1,90 @@
+{
+  "unit": "strike_counter",
+  "kind": "module",
+  "file": "rtl-systemverilog/protect/strike_counter.sv",
+  "description": "Counts hiccup retries and gives up after MAX_STRIKES.\nEach entry into the hiccup state is one strike; the\nstrike level sets the cool-down interval in\nhiccup_timer, and reaching MAX_STRIKES asserts\nlatch_assert to trip the SCR protection latch. A\nsustained fault-free period in S_RUN clears the count,\nso unrelated transients separated in time cannot\naccumulate into a permanent shutdown.\nThe clean run counts pwm_sync falling edges from the\nfirst clock of a fault-free stretch in S_RUN (run_active\nhigh, window_trip low), so the partial first cycle counts\n(intended); the strikes clear once it equals clean_run_target.\nclean_run_target changes only in S_OFF (reg_file), where\nrun_active is low and the count is held at 0, so the\nequality compare can never be passed over.\nlatch_assert is set-only: once high it stays high until\nrst_n. rst_n_pin is wired to the latch's manual drain\nbutton, so the SCR and latch_assert always clear together.",
+  "global_variables": "None",
+  "parameters": [
+    {
+      "name": "CLEAN_RUN_W",
+      "kind": "parameter",
+      "type": "int",
+      "default": "pmic_types_pkg::CLEAN_RUN_W",
+      "description": "CLEAN_RUN_W: fault-free switching cycle counter width;"
+    },
+    {
+      "name": "STRIKE_W",
+      "kind": "parameter",
+      "type": "int",
+      "default": "pmic_types_pkg::STRIKE_W",
+      "description": "STRIKE_W: width of the strike level bus, must match hiccup_timer"
+    }
+  ],
+  "ports": [
+    {
+      "name": "clk",
+      "direction": "input",
+      "type": "wire logic",
+      "description": ""
+    },
+    {
+      "name": "rst_n",
+      "direction": "input",
+      "type": "wire logic",
+      "description": ""
+    },
+    {
+      "name": "pwm_sync",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "synchronised raw PWM, for the cycle boundary"
+    },
+    {
+      "name": "hiccup_active",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "high only while the supervisor is in S_HICCUP"
+    },
+    {
+      "name": "run_active",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "high only while the supervisor is in S_RUN"
+    },
+    {
+      "name": "window_trip",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "running fault window exceeded"
+    },
+    {
+      "name": "max_strikes",
+      "direction": "input",
+      "type": "wire logic [STRIKE_W-1:0]",
+      "description": "MAX_STRIKES: hiccup entries permitted before latch assertion"
+    },
+    {
+      "name": "clean_run_target",
+      "direction": "input",
+      "type": "wire logic [CLEAN_RUN_W-1:0]",
+      "description": "How many cycles no strikes"
+    },
+    {
+      "name": "strike_level",
+      "direction": "output",
+      "type": "logic [STRIKE_W-1:0]",
+      "description": "strikes accumulated, sets the cool-down"
+    },
+    {
+      "name": "latch_assert",
+      "direction": "output",
+      "type": "logic",
+      "description": "MAX_STRIKES reached, trip the latch"
+    }
+  ],
+  "gaps": [],
+  "extracted": {
+    "date": "2026-12-20",
+    "commit": "b823da9"
+  }
+}

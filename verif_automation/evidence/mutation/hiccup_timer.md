@@ -68,6 +68,7 @@ Survivors: 5 - 5 decided equivalent, 0 accepted, 0 a gap still to close, **0 not
 | 13 | 2026-12-03 17:04 | d5dd4ad | gap mutants run against the new checkers (scratch) | scratch run 2026-12-03_170235_close_gaps: killed hiccup_timer.85.SDL.1; still alive none |
 | 14 | 2026-12-03 17:08 | d5dd4ad + | designer promoted the new checkers | scratch run 2026-12-03_170235_close_gaps: tb/protect/hiccup_timer_tb.sv |
 | 15 | 2026-12-03 17:08 | d5dd4ad + | mutation run - ids hiccup_timer.85.SDL.1 | 1 mutants: 1 killed; score 100.0% |
+| 16 | 2026-12-21 22:38 | 4a7780a | mutation run - every mutant of the module | 55 mutants: 39 killed, 11 lint, 5 survived; score 90.9% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -76,17 +77,17 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | Key | Step | Category | The fault | Now | Killed by |
 |---:|---:|---|---|---|---|
 | 1 | 1 | boundary | The cast to TIMER_W is applied after the shift, so base_clks << strike_level is evaluated at HICCUP_BASE_W width and its top bits are lost before widening | survived |  |
-| 2 | 1 | boundary | Strike numbering misremembered as 1-based: the interval is base_clks doubled once even at strike level 0 | killed | a_done_on_time, a_done_not_early |
-| 3 | 1 | other | Escalation made linear (base * (level+1)) instead of doubling per strike | killed | a_done_not_early |
-| 4 | 1 | reset_init | The counter and flag are cleared on leaving S_HICCUP only if the cool-down had finished; an early exit (g_en low, UVLO, OTP) leaves the counter running | killed | a_done_not_early, a_done_cleared_outside |
-| 5 | 1 | sequencing | hiccup_done is raised when the counter is about to reach the target instead of when it has reached it | killed | a_done_not_early |
-| 6 | 2 | other | The shift subtracts one strike to make up for strike_counter incrementing on entry, so a cool-down at strike level L lasts base_clks<<(L-1): the first hiccup gets the base interval and every later one gets half its intended length | killed | a_done_on_time, a_done_not_early |
-| 7 | 2 | reset_init | Outside S_HICCUP the counter is parked at the live target instead of being cleared to zero (a misreading of 'held at target rather than reset'), so every cool-down starts already finished | killed | a_done_not_early |
-| 8 | 3 | sequencing | The cool-down is treated as finished only once the counter has gone past the target instead of reaching it, so the counter runs on to target+1 and hiccup_done is raised one clock late | killed | a_done_on_time, a_done_not_early |
-| 9 | 4 | boundary | The escalation is capped one strike early: the shift saturates at MAX_STRIKES_DEFAULT-2 instead of following strike_level up to the level the timer was sized for | killed | a_done_not_early |
-| 10 | 4 | priority | The interval-reached test wins over the leave-S_HICCUP clear, so a cool-down that finished is not re-armed when the supervisor leaves S_HICCUP | killed | a_done_cleared_outside |
-| 11 | 5 | boundary | 'Doubles each strike' misread as a shift of two per strike, so the cool-down quadruples with each strike instead of doubling | killed | a_done_on_time, a_done_not_early |
-| 12 | 6 | sequencing | On leaving S_HICCUP, hiccup_done is cleared only once the counter has already been re-armed to zero, so the flag is dropped one clock after the counter instead of together with it | killed | a_done_cleared_outside |
+| 2 | 1 | boundary | Strike numbering misremembered as 1-based: the interval is base_clks doubled once even at strike level 0 | killed | a_done_on_time, a_done_not_early, 5 testbench checks |
+| 3 | 1 | other | Escalation made linear (base * (level+1)) instead of doubling per strike | killed | a_done_not_early, 2 testbench checks |
+| 4 | 1 | reset_init | The counter and flag are cleared on leaving S_HICCUP only if the cool-down had finished; an early exit (g_en low, UVLO, OTP) leaves the counter running | killed | a_done_not_early, a_done_cleared_outside, 5 testbench checks |
+| 5 | 1 | sequencing | hiccup_done is raised when the counter is about to reach the target instead of when it has reached it | killed | a_done_not_early, 5 testbench checks |
+| 6 | 2 | other | The shift subtracts one strike to make up for strike_counter incrementing on entry, so a cool-down at strike level L lasts base_clks<<(L-1): the first hiccup gets the base interval and every later one gets half its intended length | killed | a_done_on_time, a_done_not_early, 5 testbench checks |
+| 7 | 2 | reset_init | Outside S_HICCUP the counter is parked at the live target instead of being cleared to zero (a misreading of 'held at target rather than reset'), so every cool-down starts already finished | killed | a_done_not_early, 6 testbench checks |
+| 8 | 3 | sequencing | The cool-down is treated as finished only once the counter has gone past the target instead of reaching it, so the counter runs on to target+1 and hiccup_done is raised one clock late | killed | a_done_on_time, a_done_not_early, 5 testbench checks |
+| 9 | 4 | boundary | The escalation is capped one strike early: the shift saturates at MAX_STRIKES_DEFAULT-2 instead of following strike_level up to the level the timer was sized for | killed | a_done_not_early, 2 testbench checks |
+| 10 | 4 | priority | The interval-reached test wins over the leave-S_HICCUP clear, so a cool-down that finished is not re-armed when the supervisor leaves S_HICCUP | killed | a_done_cleared_outside, 2 testbench checks |
+| 11 | 5 | boundary | 'Doubles each strike' misread as a shift of two per strike, so the cool-down quadruples with each strike instead of doubling | killed | a_done_on_time, a_done_not_early, 4 testbench checks |
+| 12 | 6 | sequencing | On leaving S_HICCUP, hiccup_done is cleared only once the counter has already been re-armed to zero, so the flag is dropped one clock after the counter instead of together with it | killed | a_done_cleared_outside, 1 testbench checks |
 
 Rejected by the gate in step 1 (1):
 
@@ -114,58 +115,58 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 
 | Mutant | The edit | Outcomes | Killed by |
 |---|---|---|---|
-| `hiccup_timer.56.AIM.1` | The cast to TIMER_W is applied after the shift, so base_clks << strike_level is evaluated at HICCUP_BASE_W width and its top bits are lost before widening | 7:survived |  |
-| `hiccup_timer.56.AIM.11` | 'Doubles each strike' misread as a shift of two per strike, so the cool-down quadruples with each strike instead of doubling | 7:killed | a_done_on_time, a_done_not_early |
-| `hiccup_timer.56.AIM.2` | Strike numbering misremembered as 1-based: the interval is base_clks doubled once even at strike level 0 | 7:killed | a_done_on_time, a_done_not_early |
-| `hiccup_timer.56.AIM.3` | Escalation made linear (base * (level+1)) instead of doubling per strike | 7:killed | a_done_not_early |
-| `hiccup_timer.56.AIM.6` | The shift subtracts one strike to make up for strike_counter incrementing on entry, so a cool-down at strike level L lasts base_clks<<(L-1): the first hiccup gets the base interval and every later one gets half its intended length | 7:killed | a_done_on_time, a_done_not_early |
-| `hiccup_timer.56.AIM.9` | The escalation is capped one strike early: the shift saturates at MAX_STRIKES_DEFAULT-2 instead of following strike_level up to the level the timer was sized for | 7:killed | a_done_not_early |
-| `hiccup_timer.56.SDL.1` | delete 'cool_down_target = TIMER_W'(base_clks)<<strike_level;' | 7:lint | make lint: UNDRIVEN, UNUSEDSIGNAL |
-| `hiccup_timer.56.SHF.1` | << -> >> | 7:killed | a_done_not_early, a_done_on_time |
-| `hiccup_timer.56.SIB.1` | TIMER_W -> STRIKE_W | 7:lint | make lint: UNUSEDSIGNAL |
-| `hiccup_timer.56.STK.1` | cool_down_target stuck at all-zeros (was 'TIMER_W'(base_clks)<<strike_level') | 7:lint | make lint: UNUSEDSIGNAL |
-| `hiccup_timer.56.STK.2` | cool_down_target stuck at all-ones (was 'TIMER_W'(base_clks)<<strike_level') | 7:lint | make lint: UNUSEDSIGNAL |
-| `hiccup_timer.56.VNG.1` | cool_down_target inverted (was 'TIMER_W'(base_clks)<<strike_level') | 7:killed | a_done_on_time, a_done_not_early |
-| `hiccup_timer.61.EDG.1` | posedge clk -> negedge clk | 7:killed | a_done_not_early, a_done_held |
-| `hiccup_timer.82.BDL.1` | empty the 2-statement body of the if at line 82 | 7:killed | a_done_not_early |
-| `hiccup_timer.82.CSK.1` | if (!rst_n) -> if (1'b0): never taken | 7:killed | a_done_not_early |
-| `hiccup_timer.82.CSK.2` | if (!rst_n) -> if (1'b1): always taken | 7:killed | a_done_on_time |
-| `hiccup_timer.82.UOD.1` | drop the '!' before rst_n | 7:killed | a_done_on_time |
-| `hiccup_timer.84.CST.1` | 0 -> 1 | 7:killed | a_done_not_early |
-| `hiccup_timer.84.SDL.1` | delete 'cool_counter <= 0;' | 7:killed | a_done_not_early |
-| `hiccup_timer.85.CST.1` | 0 -> 1 | 7:killed | a_reset_done_low |
-| `hiccup_timer.85.SDL.1` | delete 'hiccup_done <= 0;' | 7:survived 15:killed | a_reset_done_low, 1 testbench checks |
-| `hiccup_timer.89.AIM.10` | The interval-reached test wins over the leave-S_HICCUP clear, so a cool-down that finished is not re-armed when the supervisor leaves S_HICCUP | 7:killed | a_done_cleared_outside |
-| `hiccup_timer.89.AIM.4` | The counter and flag are cleared on leaving S_HICCUP only if the cool-down had finished; an early exit (g_en low, UVLO, OTP) leaves the counter running | 7:killed | a_done_not_early, a_done_cleared_outside |
-| `hiccup_timer.89.BDL.1` | empty the 2-statement body of the if at line 89 | 7:killed | a_done_cleared_outside, a_done_not_early |
-| `hiccup_timer.89.CSK.1` | if (!hiccup_active) -> if (1'b0): never taken | 7:lint | make lint: UNUSEDSIGNAL |
-| `hiccup_timer.89.CSK.2` | if (!hiccup_active) -> if (1'b1): always taken | 7:lint | make lint: UNUSEDSIGNAL |
-| `hiccup_timer.89.EDL.1` | delete the else branch at line 89 | 7:lint | make lint: UNUSEDSIGNAL |
-| `hiccup_timer.89.SIB.1` | hiccup_active -> hiccup_done | 7:lint | make lint: UNUSEDSIGNAL |
-| `hiccup_timer.89.UOD.1` | drop the '!' before hiccup_active | 7:killed | a_done_on_time, a_done_cleared_outside +2 |
-| `hiccup_timer.91.AIM.12` | On leaving S_HICCUP, hiccup_done is cleared only once the counter has already been re-armed to zero, so the flag is dropped one clock after the counter instead of together with it | 7:killed | a_done_cleared_outside |
-| `hiccup_timer.91.CST.1` | 1'b0 -> 1'b1 | 7:killed | a_done_cleared_outside, a_done_not_early |
-| `hiccup_timer.91.SDL.1` | delete 'hiccup_done <= 1'b0;' | 7:killed | a_done_cleared_outside |
-| `hiccup_timer.92.AIM.7` | Outside S_HICCUP the counter is parked at the live target instead of being cleared to zero (a misreading of 'held at target rather than reset'), so every cool-down starts already finished | 7:killed | a_done_not_early |
-| `hiccup_timer.92.CST.1` | 0 -> 1 | 7:killed | a_done_not_early |
-| `hiccup_timer.92.SDL.1` | delete 'cool_counter <= 0;' | 7:killed | a_done_not_early, a_done_on_time |
-| `hiccup_timer.96.AIM.5` | hiccup_done is raised when the counter is about to reach the target instead of when it has reached it | 7:killed | a_done_not_early |
-| `hiccup_timer.96.AIM.8` | The cool-down is treated as finished only once the counter has gone past the target instead of reaching it, so the counter runs on to target+1 and hiccup_done is raised one clock late | 7:killed | a_done_on_time, a_done_not_early |
-| `hiccup_timer.96.BDL.1` | empty the 2-statement body of the if at line 96 | 7:killed | a_done_on_time |
-| `hiccup_timer.96.CSK.1` | if (cool_counter == cool_down_target) -> if (1'b0): never taken | 7:lint | make lint: UNUSEDSIGNAL |
-| `hiccup_timer.96.CSK.2` | if (cool_counter == cool_down_target) -> if (1'b1): always taken | 7:lint | make lint: UNUSEDSIGNAL |
-| `hiccup_timer.96.EDL.1` | delete the else branch at line 96 | 7:lint | make lint: UNUSEDSIGNAL |
-| `hiccup_timer.96.ROR.1` | == -> != | 7:killed | a_done_not_early |
-| `hiccup_timer.98.CST.1` | 1'b1 -> 1'b0 | 7:killed | a_done_on_time |
-| `hiccup_timer.98.SDL.1` | delete 'hiccup_done <= 1'b1;' | 7:killed | a_done_on_time |
-| `hiccup_timer.99.SDL.1` | delete 'cool_counter <= cool_counter;' | 7:survived |  |
-| `hiccup_timer.99.STK.1` | cool_counter stuck at all-zeros (was 'cool_counter') | 7:survived |  |
-| `hiccup_timer.99.STK.2` | cool_counter stuck at all-ones (was 'cool_counter') | 7:survived |  |
-| `hiccup_timer.99.VNG.1` | cool_counter inverted (was 'cool_counter') | 7:survived |  |
-| `hiccup_timer.104.AOR.1` | + -> - | 7:killed | a_done_on_time, a_done_not_early |
-| `hiccup_timer.104.CST.1` | 1 -> 0 | 7:killed | a_done_on_time |
-| `hiccup_timer.104.CST.2` | 1 -> 2 | 7:killed | a_done_on_time, a_done_not_early |
-| `hiccup_timer.104.SDL.1` | delete 'cool_counter <= cool_counter + 1;' | 7:killed | a_done_on_time |
-| `hiccup_timer.104.STK.1` | cool_counter stuck at all-zeros (was 'cool_counter + 1') | 7:killed | a_done_on_time |
-| `hiccup_timer.104.STK.2` | cool_counter stuck at all-ones (was 'cool_counter + 1') | 7:killed | a_done_on_time, a_done_not_early |
-| `hiccup_timer.104.VNG.1` | cool_counter inverted (was 'cool_counter + 1') | 7:killed | a_done_on_time |
+| `hiccup_timer.56.AIM.1` | The cast to TIMER_W is applied after the shift, so base_clks << strike_level is evaluated at HICCUP_BASE_W width and its top bits are lost before widening | 7:survived 16:survived |  |
+| `hiccup_timer.56.AIM.11` | 'Doubles each strike' misread as a shift of two per strike, so the cool-down quadruples with each strike instead of doubling | 7:killed 16:killed | a_done_on_time, a_done_not_early, 4 testbench checks |
+| `hiccup_timer.56.AIM.2` | Strike numbering misremembered as 1-based: the interval is base_clks doubled once even at strike level 0 | 7:killed 16:killed | a_done_on_time, a_done_not_early, 5 testbench checks |
+| `hiccup_timer.56.AIM.3` | Escalation made linear (base * (level+1)) instead of doubling per strike | 7:killed 16:killed | a_done_not_early, 2 testbench checks |
+| `hiccup_timer.56.AIM.6` | The shift subtracts one strike to make up for strike_counter incrementing on entry, so a cool-down at strike level L lasts base_clks<<(L-1): the first hiccup gets the base interval and every later one gets half its intended length | 7:killed 16:killed | a_done_on_time, a_done_not_early, 5 testbench checks |
+| `hiccup_timer.56.AIM.9` | The escalation is capped one strike early: the shift saturates at MAX_STRIKES_DEFAULT-2 instead of following strike_level up to the level the timer was sized for | 7:killed 16:killed | a_done_not_early, 2 testbench checks |
+| `hiccup_timer.56.SDL.1` | delete 'cool_down_target = TIMER_W'(base_clks)<<strike_level;' | 7:lint 16:lint | make lint: UNDRIVEN, UNUSEDSIGNAL |
+| `hiccup_timer.56.SHF.1` | << -> >> | 7:killed 16:killed | a_done_not_early, a_done_on_time, 4 testbench checks |
+| `hiccup_timer.56.SIB.1` | TIMER_W -> STRIKE_W | 7:lint 16:lint | make lint: UNUSEDSIGNAL |
+| `hiccup_timer.56.STK.1` | cool_down_target stuck at all-zeros (was 'TIMER_W'(base_clks)<<strike_level') | 7:lint 16:lint | make lint: UNUSEDSIGNAL |
+| `hiccup_timer.56.STK.2` | cool_down_target stuck at all-ones (was 'TIMER_W'(base_clks)<<strike_level') | 7:lint 16:lint | make lint: UNUSEDSIGNAL |
+| `hiccup_timer.56.VNG.1` | cool_down_target inverted (was 'TIMER_W'(base_clks)<<strike_level') | 7:killed 16:killed | a_done_on_time, a_done_not_early, 5 testbench checks |
+| `hiccup_timer.61.EDG.1` | posedge clk -> negedge clk | 7:killed 16:killed | a_done_not_early, a_done_held |
+| `hiccup_timer.82.BDL.1` | empty the 2-statement body of the if at line 82 | 7:killed 16:killed | a_done_not_early, a_reset_done_low +1, 1 testbench checks |
+| `hiccup_timer.82.CSK.1` | if (!rst_n) -> if (1'b0): never taken | 7:killed 16:killed | a_done_not_early, a_reset_done_low +1, 1 testbench checks |
+| `hiccup_timer.82.CSK.2` | if (!rst_n) -> if (1'b1): always taken | 7:killed 16:killed | a_done_on_time, 5 testbench checks |
+| `hiccup_timer.82.UOD.1` | drop the '!' before rst_n | 7:killed 16:killed | a_done_on_time, 5 testbench checks |
+| `hiccup_timer.84.CST.1` | 0 -> 1 | 7:killed 16:killed | a_done_not_early |
+| `hiccup_timer.84.SDL.1` | delete 'cool_counter <= 0;' | 7:killed 16:killed | a_done_not_early |
+| `hiccup_timer.85.CST.1` | 0 -> 1 | 7:killed 16:killed | a_reset_done_low, a_reset_values_after_pulse, 1 testbench checks |
+| `hiccup_timer.85.SDL.1` | delete 'hiccup_done <= 0;' | 7:survived 15:killed 16:killed | a_reset_done_low, a_reset_values_after_pulse, 1 testbench checks |
+| `hiccup_timer.89.AIM.10` | The interval-reached test wins over the leave-S_HICCUP clear, so a cool-down that finished is not re-armed when the supervisor leaves S_HICCUP | 7:killed 16:killed | a_done_cleared_outside, 2 testbench checks |
+| `hiccup_timer.89.AIM.4` | The counter and flag are cleared on leaving S_HICCUP only if the cool-down had finished; an early exit (g_en low, UVLO, OTP) leaves the counter running | 7:killed 16:killed | a_done_not_early, a_done_cleared_outside, 5 testbench checks |
+| `hiccup_timer.89.BDL.1` | empty the 2-statement body of the if at line 89 | 7:killed 16:killed | a_done_cleared_outside, a_done_not_early, 5 testbench checks |
+| `hiccup_timer.89.CSK.1` | if (!hiccup_active) -> if (1'b0): never taken | 7:lint 16:lint | make lint: UNUSEDSIGNAL |
+| `hiccup_timer.89.CSK.2` | if (!hiccup_active) -> if (1'b1): always taken | 7:lint 16:lint | make lint: UNUSEDSIGNAL |
+| `hiccup_timer.89.EDL.1` | delete the else branch at line 89 | 7:lint 16:lint | make lint: UNUSEDSIGNAL |
+| `hiccup_timer.89.SIB.1` | hiccup_active -> hiccup_done | 7:lint 16:lint | make lint: UNUSEDSIGNAL |
+| `hiccup_timer.89.UOD.1` | drop the '!' before hiccup_active | 7:killed 16:killed | a_done_on_time, a_done_cleared_outside +2, 5 testbench checks |
+| `hiccup_timer.91.AIM.12` | On leaving S_HICCUP, hiccup_done is cleared only once the counter has already been re-armed to zero, so the flag is dropped one clock after the counter instead of together with it | 7:killed 16:killed | a_done_cleared_outside, 1 testbench checks |
+| `hiccup_timer.91.CST.1` | 1'b0 -> 1'b1 | 7:killed 16:killed | a_done_cleared_outside, a_done_not_early, 6 testbench checks |
+| `hiccup_timer.91.SDL.1` | delete 'hiccup_done <= 1'b0;' | 7:killed 16:killed | a_done_cleared_outside, 5 testbench checks |
+| `hiccup_timer.92.AIM.7` | Outside S_HICCUP the counter is parked at the live target instead of being cleared to zero (a misreading of 'held at target rather than reset'), so every cool-down starts already finished | 7:killed 16:killed | a_done_not_early, 6 testbench checks |
+| `hiccup_timer.92.CST.1` | 0 -> 1 | 7:killed 16:killed | a_done_not_early, 5 testbench checks |
+| `hiccup_timer.92.SDL.1` | delete 'cool_counter <= 0;' | 7:killed 16:killed | a_done_not_early, a_done_on_time, 4 testbench checks |
+| `hiccup_timer.96.AIM.5` | hiccup_done is raised when the counter is about to reach the target instead of when it has reached it | 7:killed 16:killed | a_done_not_early, 5 testbench checks |
+| `hiccup_timer.96.AIM.8` | The cool-down is treated as finished only once the counter has gone past the target instead of reaching it, so the counter runs on to target+1 and hiccup_done is raised one clock late | 7:killed 16:killed | a_done_on_time, a_done_not_early, 5 testbench checks |
+| `hiccup_timer.96.BDL.1` | empty the 2-statement body of the if at line 96 | 7:killed 16:killed | a_done_on_time, 5 testbench checks |
+| `hiccup_timer.96.CSK.1` | if (cool_counter == cool_down_target) -> if (1'b0): never taken | 7:lint 16:lint | make lint: UNUSEDSIGNAL |
+| `hiccup_timer.96.CSK.2` | if (cool_counter == cool_down_target) -> if (1'b1): always taken | 7:lint 16:lint | make lint: UNUSEDSIGNAL |
+| `hiccup_timer.96.EDL.1` | delete the else branch at line 96 | 7:lint 16:lint | make lint: UNUSEDSIGNAL |
+| `hiccup_timer.96.ROR.1` | == -> != | 7:killed 16:killed | a_done_not_early, 6 testbench checks |
+| `hiccup_timer.98.CST.1` | 1'b1 -> 1'b0 | 7:killed 16:killed | a_done_on_time, 5 testbench checks |
+| `hiccup_timer.98.SDL.1` | delete 'hiccup_done <= 1'b1;' | 7:killed 16:killed | a_done_on_time, 5 testbench checks |
+| `hiccup_timer.99.SDL.1` | delete 'cool_counter <= cool_counter;' | 7:survived 16:survived |  |
+| `hiccup_timer.99.STK.1` | cool_counter stuck at all-zeros (was 'cool_counter') | 7:survived 16:survived |  |
+| `hiccup_timer.99.STK.2` | cool_counter stuck at all-ones (was 'cool_counter') | 7:survived 16:survived |  |
+| `hiccup_timer.99.VNG.1` | cool_counter inverted (was 'cool_counter') | 7:survived 16:survived |  |
+| `hiccup_timer.104.AOR.1` | + -> - | 7:killed 16:killed | a_done_on_time, a_done_not_early, 5 testbench checks |
+| `hiccup_timer.104.CST.1` | 1 -> 0 | 7:killed 16:killed | a_done_on_time, 5 testbench checks |
+| `hiccup_timer.104.CST.2` | 1 -> 2 | 7:killed 16:killed | a_done_on_time, a_done_not_early, 5 testbench checks |
+| `hiccup_timer.104.SDL.1` | delete 'cool_counter <= cool_counter + 1;' | 7:killed 16:killed | a_done_on_time, 5 testbench checks |
+| `hiccup_timer.104.STK.1` | cool_counter stuck at all-zeros (was 'cool_counter + 1') | 7:killed 16:killed | a_done_on_time, 5 testbench checks |
+| `hiccup_timer.104.STK.2` | cool_counter stuck at all-ones (was 'cool_counter + 1') | 7:killed 16:killed | a_done_on_time, a_done_not_early, 5 testbench checks |
+| `hiccup_timer.104.VNG.1` | cool_counter inverted (was 'cool_counter + 1') | 7:killed 16:killed | a_done_on_time, 5 testbench checks |

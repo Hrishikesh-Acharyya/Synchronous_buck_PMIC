@@ -1,0 +1,66 @@
+{
+  "unit": "hiccup_timer",
+  "kind": "module",
+  "file": "rtl-systemverilog/protect/hiccup_timer.sv",
+  "description": "Cool-down timer for the hiccup state. Holds the gate driver\noff for a duration that doubles with each strike,\nso a fault that keeps recurring is given progressively\nlonger to clear before the next retry. Asserts\nhiccup_done when the interval has elapsed, which is what\nreleases the supervisor from S_HICCUP back to S_SS.",
+  "global_variables": "None",
+  "parameters": [
+    {
+      "name": "STRIKE_W",
+      "kind": "parameter",
+      "type": "int",
+      "default": "pmic_types_pkg::STRIKE_W",
+      "description": "STRIKE_W: width of the strike level input"
+    },
+    {
+      "name": "TIMER_W",
+      "kind": "parameter",
+      "type": "int",
+      "default": "pmic_types_pkg::HICCUP_TIMER_W",
+      "description": "TIMER_W: width of the cool-down counter, sized for the longest interval"
+    }
+  ],
+  "ports": [
+    {
+      "name": "clk",
+      "direction": "input",
+      "type": "wire logic",
+      "description": ""
+    },
+    {
+      "name": "rst_n",
+      "direction": "input",
+      "type": "wire logic",
+      "description": ""
+    },
+    {
+      "name": "hiccup_active",
+      "direction": "input",
+      "type": "wire logic",
+      "description": "high only while the supervisor is in S_HICCUP"
+    },
+    {
+      "name": "strike_level",
+      "direction": "input",
+      "type": "wire logic [STRIKE_W-1:0]",
+      "description": "strikes accumulated so far"
+    },
+    {
+      "name": "base_clks",
+      "direction": "input",
+      "type": "wire logic [pmic_types_pkg::HICCUP_BASE_W-1:0]",
+      "description": "base_clks: cool-down for strike level 0"
+    },
+    {
+      "name": "hiccup_done",
+      "direction": "output",
+      "type": "logic",
+      "description": "cool-down interval has elapsed"
+    }
+  ],
+  "gaps": [],
+  "extracted": {
+    "date": "2026-12-21",
+    "commit": "e7cbbda"
+  }
+}

@@ -1,0 +1,72 @@
+{
+ "problems": [],
+ "kept": [
+  "M178",
+  "M182",
+  "M346",
+  "M529",
+  "M540",
+  "M542",
+  "M571",
+  "M572",
+  "M976"
+ ],
+ "refused": {},
+ "mutants": null,
+ "facts": {
+  "kept": [
+   "M178",
+   "M182",
+   "M346",
+   "M529",
+   "M540",
+   "M542",
+   "M571",
+   "M572",
+   "M976"
+  ],
+  "refused": {},
+  "warnings": [
+   "new cover c_watchdog_always_enables is thin: 1 hits (under 10)"
+  ],
+  "lint": " task and function has a Purpose block, inside it\n  S1   error         0  multi-line if / else use begin / end\n  S2   error         0  blank line after every block opener, and after a block's Purpose block\n  S3   error         0  blank line before every block closer\n  S4   warning       0  module body at the indentation of module / endmodule\n  S5   error         0  multi-line always / initial / loop bodies use begin / end\n  S6   error         0  every line inside a block sits deeper than its opening line\n  K1   error         0  parameters and localparams in ALL CAPS\n  N1   error         0  a_ / c_ / p_ naming in checkers\n  N2   error         0  every property used; a_X asserts p_X\n  N3   error         0  every PAC group with an assertion has a cover, or says why not\n  N4   error         0  assertions report through note_failure() with a label-first message\n  N5   error         0  no $error / $fatal in checkers, no $fatal in testbenches\n  P1   error         0  a property about reset has no disable iff\n  P2   error         0  no === / !== in checkers\n  P3   error         0  no $rose / $fell on multi-bit signals\n  P4   error         0  a property reaching back one edge is guarded by $past(rst_n) or an out-of-reset helper\n  B2   error         0  checkers reach DUT internals through dut_ ports, not hierarchical names\n  T1   error         0  testbench stimulus after a clock edge is offset by #(DRIVE_OFFSET_NS)\n  B1   error         0  every checker bound, every bind's checker exists",
+  "verdict": "INCONCLUSIVE",
+  "cover_hits": {
+   "c_mark_follows_time_while_enabled": 47,
+   "c_pending_value_needs_pending": 734153,
+   "c_restored_means_enabled": 860660,
+   "c_staged_clean_run_change_is_marked": 268,
+   "c_staged_clean_run_moves_only_on_strobe": 268,
+   "c_staged_cyc_step_moves_only_on_strobe": 95,
+   "c_staged_hiccup_change_is_marked": 339,
+   "c_staged_hiccup_moves_only_on_strobe": 339,
+   "c_watchdog_always_enables": 1
+  },
+  "asserts_before": 89,
+  "asserts_after": 98,
+  "covers_before": 164,
+  "covers_after": 173,
+  "covers_total_before": 164,
+  "covers_total_after": 173,
+  "kept_labels": {
+   "M178": "a_pending_value_needs_pending",
+   "M182": "a_restored_means_enabled",
+   "M346": "a_watchdog_always_enables",
+   "M529": "a_staged_cyc_step_moves_only_on_strobe",
+   "M540": "a_staged_hiccup_moves_only_on_strobe",
+   "M542": "a_staged_clean_run_moves_only_on_strobe",
+   "M571": "a_staged_hiccup_change_is_marked",
+   "M572": "a_staged_clean_run_change_is_marked",
+   "M976": "a_mark_follows_time_while_enabled"
+  },
+  "spend": [
+   {
+    "attempt": 1,
+    "turns": null,
+    "cost_usd": 0,
+    "tokens_in": 0,
+    "tokens_out": 0
+   }
+  ]
+ }
+}

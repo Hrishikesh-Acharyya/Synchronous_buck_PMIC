@@ -1,0 +1,5994 @@
+{
+ "module": "supervisor",
+ "commit": "c1b18e8",
+ "clock": "clk",
+ "reset": {
+  "port": "rst_n",
+  "active": 0
+ },
+ "checker": "sva/top/supervisor_sva.sv",
+ "thresholds": {
+  "min_support": 10,
+  "min_changes": 5,
+  "min_distinct": 3,
+  "max_state_values": 8,
+  "max_delay": 8,
+  "max_causes": 2,
+  "max_density": 0.5,
+  "near_max_breaks": 3,
+  "near_max_rate": 0.01,
+  "near_min_support": 50,
+  "window": 8,
+  "reset_window": 2,
+  "max_anomalies": 60,
+  "near_per_event": 8,
+  "max_triples": 40
+ },
+ "signals": [
+  {
+   "name": "en_SW",
+   "role": "input",
+   "width": 1
+  },
+  {
+   "name": "spi_enable",
+   "role": "input",
+   "width": 1
+  },
+  {
+   "name": "OTP",
+   "role": "input",
+   "width": 1
+  },
+  {
+   "name": "UVLO",
+   "role": "input",
+   "width": 1
+  },
+  {
+   "name": "latch_state",
+   "role": "input",
+   "width": 1
+  },
+  {
+   "name": "latch_assert",
+   "role": "input",
+   "width": 1
+  },
+  {
+   "name": "SS_done",
+   "role": "input",
+   "width": 1
+  },
+  {
+   "name": "window_trip_SS",
+   "role": "input",
+   "width": 1
+  },
+  {
+   "name": "window_trip",
+   "role": "input",
+   "width": 1
+  },
+  {
+   "name": "hiccup_done",
+   "role": "input",
+   "width": 1
+  },
+  {
+   "name": "en",
+   "role": "output",
+   "width": 1
+  },
+  {
+   "name": "ss_active",
+   "role": "output",
+   "width": 1
+  },
+  {
+   "name": "run_active",
+   "role": "output",
+   "width": 1
+  },
+  {
+   "name": "hiccup_active",
+   "role": "output",
+   "width": 1
+  },
+  {
+   "name": "state_out",
+   "role": "output",
+   "width": 2
+  },
+  {
+   "name": "g_en",
+   "role": "internal",
+   "width": 1
+  },
+  {
+   "name": "next_state",
+   "role": "internal",
+   "width": 2
+  },
+  {
+   "name": "en_from_state",
+   "role": "internal",
+   "width": 1
+  }
+ ],
+ "state_registers": [
+  {
+   "name": "state_out",
+   "source": "enum"
+  },
+  {
+   "name": "next_state",
+   "source": "enum"
+  }
+ ],
+ "aliases": {
+  "state": "state_out"
+ },
+ "traces": [
+  {
+   "name": "testbench",
+   "kind": "testbench",
+   "vcd": "verif_automation/build/trace_mining/supervisor/tb/testbench.vcd",
+   "scope": "supervisor_tb.dut",
+   "verdict": "PASS",
+   "seeds": [
+    1
+   ],
+   "clocks": 13482,
+   "counted": 13479,
+   "in_reset": 3,
+   "x_clocks": 0,
+   "parameters": {},
+   "command": "make -C sim tb_supervisor WAVES=1 (RANDOM_SEED=1)",
+   "unsampled_pulses": 1,
+   "pulses": [
+    {
+     "signal": "rst_n",
+     "start": 3295000,
+     "end": 3300100,
+     "value": 0,
+     "edge": 165
+    }
+   ]
+  },
+  {
+   "name": "shadow",
+   "kind": "shadow",
+   "vcd": "verif_automation/build/trace_mining/supervisor/shadow/shadow.vcd",
+   "scope": "supervisor",
+   "verdict": "ran",
+   "seeds": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "clocks": 16012,
+   "counted": 15945,
+   "in_reset": 67,
+   "x_clocks": 0,
+   "parameters": {},
+   "command": "tools/shadow harness, null model, SUITE_VARS=\"SHADOW_UNIT=supervisor VERILATOR_TRACE=1\"",
+   "unsampled_pulses": 0,
+   "pulses": []
+  },
+  {
+   "name": "shadow_r2",
+   "kind": "shadow",
+   "vcd": "verif_automation/build/trace_mining/supervisor/shadow/shadow_r2.vcd",
+   "scope": "supervisor",
+   "verdict": "ran",
+   "seeds": [
+    5,
+    6,
+    7,
+    8
+   ],
+   "clocks": 32011,
+   "counted": 31906,
+   "in_reset": 105,
+   "x_clocks": 0,
+   "parameters": {},
+   "command": "tools/shadow harness, null model, SUITE_VARS=\"SHADOW_UNIT=supervisor VERILATOR_TRACE=1\"",
+   "unsampled_pulses": 0,
+   "pulses": []
+  },
+  {
+   "name": "shadow_r3",
+   "kind": "shadow",
+   "vcd": "verif_automation/build/trace_mining/supervisor/shadow/shadow_r3.vcd",
+   "scope": "supervisor",
+   "verdict": "ran",
+   "seeds": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "clocks": 64015,
+   "counted": 63837,
+   "in_reset": 178,
+   "x_clocks": 0,
+   "parameters": {},
+   "command": "tools/shadow harness, null model, SUITE_VARS=\"SHADOW_UNIT=supervisor VERILATOR_TRACE=1\"",
+   "unsampled_pulses": 0,
+   "pulses": []
+  },
+  {
+   "name": "shadow_r4",
+   "kind": "shadow",
+   "vcd": "verif_automation/build/trace_mining/supervisor/shadow/shadow_r4.vcd",
+   "scope": "supervisor",
+   "verdict": "ran",
+   "seeds": [
+    13,
+    14,
+    15,
+    16
+   ],
+   "clocks": 128015,
+   "counted": 127708,
+   "in_reset": 307,
+   "x_clocks": 0,
+   "parameters": {},
+   "command": "tools/shadow harness, null model, SUITE_VARS=\"SHADOW_UNIT=supervisor VERILATOR_TRACE=1\"",
+   "unsampled_pulses": 0,
+   "pulses": []
+  },
+  {
+   "name": "shadow_r5",
+   "kind": "shadow",
+   "vcd": "verif_automation/build/trace_mining/supervisor/shadow/shadow_r5.vcd",
+   "scope": "supervisor",
+   "verdict": "ran",
+   "seeds": [
+    17,
+    18,
+    19,
+    20
+   ],
+   "clocks": 128012,
+   "counted": 127693,
+   "in_reset": 319,
+   "x_clocks": 0,
+   "parameters": {},
+   "command": "tools/shadow harness, null model, SUITE_VARS=\"SHADOW_UNIT=supervisor VERILATOR_TRACE=1\"",
+   "unsampled_pulses": 0,
+   "pulses": []
+  }
+ ],
+ "skipped_traces": [],
+ "saturation": {
+  "stopped": "saturated: 2 round(s) in a row added no new feature (stopped after round 5)",
+  "rounds": 6
+ },
+ "quality_gaps": {
+  "never_toggled": [],
+  "bits_stuck": {},
+  "states_never_reached": {},
+  "undeclared_state_values": {},
+  "events_never_seen": [],
+  "shadow_never_moved_inputs": [],
+  "shadow_never_toggled": [],
+  "shadow_never_reached_states": {},
+  "testbench_only_features": [
+   "step next_state 2 1"
+  ],
+  "shadow_only_features": []
+ },
+ "mixed_parameters": false,
+ "dropped": {
+  "a contrapositive twin": 17,
+  "implied through another listed implication": 83,
+  "the contrapositive of a listed implication": 13,
+  "a three-signal rule merged into one over a set of values": 2,
+  "a weaker cause of a listed stability rule": 23,
+  "a mutex inside a listed one-hot group": 3,
+  "a differential rule that holds on the other kind when tested directly": 1
+ },
+ "counts": {
+  "constant": 0,
+  "range": 0,
+  "encoding": 0,
+  "onehot": 0,
+  "onehot0": 0,
+  "onehot_group": 0,
+  "eq": 0,
+  "neq": 0,
+  "le": 0,
+  "past": 0,
+  "implies": 0,
+  "mutex": 0,
+  "next": 0,
+  "bounded_response": 0,
+  "not_before": 0,
+  "eventually": 0,
+  "sticky": 0,
+  "holds_until": 0,
+  "changes_only_when": 0,
+  "changes_with": 0,
+  "changes_need_input": 0,
+  "pulse_width": 0,
+  "min_gap": 0,
+  "counter_step": 0,
+  "counter_bound": 0,
+  "transitions": 0,
+  "recurs": 0,
+  "implies_and": 0,
+  "next_and": 0,
+  "offset": 0,
+  "sum": 0,
+  "cond_const": 0,
+  "cond_eq": 0,
+  "cond_load": 0,
+  "change_follows": 0,
+  "after_reset": 0,
+  "cond_step": 0
+ },
+ "anomaly_counts": {
+  "constant": 0,
+  "range": 0,
+  "encoding": 0,
+  "onehot": 0,
+  "onehot0": 0,
+  "onehot_group": 0,
+  "eq": 0,
+  "neq": 0,
+  "le": 0,
+  "past": 1,
+  "implies": 0,
+  "mutex": 0,
+  "next": 3,
+  "bounded_response": 0,
+  "not_before": 0,
+  "eventually": 0,
+  "sticky": 0,
+  "holds_until": 0,
+  "changes_only_when": 0,
+  "changes_with": 0,
+  "changes_need_input": 0,
+  "pulse_width": 0,
+  "min_gap": 0,
+  "counter_step": 0,
+  "counter_bound": 0,
+  "transitions": 1,
+  "recurs": 0,
+  "implies_and": 0,
+  "next_and": 0,
+  "offset": 0,
+  "sum": 0,
+  "cond_const": 0,
+  "cond_eq": 0,
+  "cond_load": 0,
+  "change_follows": 1,
+  "after_reset": 0,
+  "cond_step": 0
+ },
+ "candidates": [],
+ "anomalies": [
+  {
+   "template": "change_follows",
+   "signals": [
+    "state_out",
+    "next_state"
+   ],
+   "rule": "state_out changes only 1 clock after a change of next_state",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $changed(state_out)) |-> ($past(next_state, 1) != $past(next_state, 2))",
+   "sva": "out_of_reset && $past(out_of_reset) && $past(out_of_reset, 2) && $past(rst_n) && ($past($past(rst_n)) && $past($past(rst_n), 2) && $changed($past(state_out))) |-> ($past(state_out, 1) != $past(state_out, 2))",
+   "cover": "out_of_reset && $past(out_of_reset) && $past(out_of_reset, 2) && ($past(rst_n) && ($past($past(rst_n)) && $changed($past(state_out))))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "state_out": "output",
+    "next_state": "internal"
+   },
+   "support": 29629,
+   "per_trace": {
+    "testbench": 13479,
+    "shadow": 15945,
+    "shadow_r2": 31906,
+    "shadow_r3": 63837,
+    "shadow_r4": 127708,
+    "shadow_r5": 127693
+   },
+   "delay": 1,
+   "iff": false,
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "breaks": [
+    {
+     "trace": "testbench",
+     "clock": 165,
+     "clocks": 1,
+     "time": 3310000,
+     "since_release": 162,
+     "after_reset": false,
+     "after_pulse": "after an unsampled pulse on rst_n at VCD time 3295000",
+     "event": "E1"
+    }
+   ],
+   "episodes": 1,
+   "only_after_reset": false,
+   "after_pulse": 1,
+   "id": "N1"
+  },
+  {
+   "template": "past",
+   "signals": [
+    "state_out",
+    "next_state"
+   ],
+   "rule": "state_out == $past(next_state)",
+   "sva_dut": "$past(rst_n) |-> (state_out == $past(next_state))",
+   "sva": null,
+   "cover": null,
+   "expressible": false,
+   "missing_in_checker": [
+    "next_state"
+   ],
+   "roles": {
+    "state_out": "output",
+    "next_state": "internal"
+   },
+   "support": 380179,
+   "per_trace": {
+    "testbench": 13479,
+    "shadow": 15945,
+    "shadow_r2": 31906,
+    "shadow_r3": 63837,
+    "shadow_r4": 127708,
+    "shadow_r5": 127693
+   },
+   "kind": "copy",
+   "breaks": [
+    {
+     "trace": "testbench",
+     "clock": 165,
+     "clocks": 1,
+     "time": 3310000,
+     "since_release": 162,
+     "after_reset": false,
+     "after_pulse": "after an unsampled pulse on rst_n at VCD time 3295000",
+     "event": "E1"
+    }
+   ],
+   "episodes": 1,
+   "only_after_reset": false,
+   "after_pulse": 1,
+   "id": "N2"
+  },
+  {
+   "template": "transitions",
+   "signals": [
+    "next_state"
+   ],
+   "rule": "next_state never steps 2 -> 1",
+   "sva_dut": "($past(rst_n) && ($past(next_state) == pmic_types_pkg::S_RUN)) |-> (next_state != pmic_types_pkg::S_SS)",
+   "sva": "out_of_reset && $past(out_of_reset) && $past(rst_n) && ($past($past(rst_n)) && ($past(state_out) == pmic_types_pkg::S_RUN)) |-> (state_out != pmic_types_pkg::S_SS)",
+   "cover": "out_of_reset && $past(out_of_reset) && ($past(rst_n) && ($past($past(rst_n)) && ($past(state_out) == pmic_types_pkg::S_RUN)))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "next_state": "internal"
+   },
+   "support": 29447,
+   "per_trace": {
+    "testbench": 13479,
+    "shadow": 15945,
+    "shadow_r2": 31906,
+    "shadow_r3": 63837,
+    "shadow_r4": 127708,
+    "shadow_r5": 127693
+   },
+   "never": [
+    2,
+    1
+   ],
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "breaks": [
+    {
+     "trace": "testbench",
+     "clock": 165,
+     "clocks": 1,
+     "time": 3310000,
+     "since_release": 162,
+     "after_reset": false,
+     "after_pulse": "after an unsampled pulse on rst_n at VCD time 3295000",
+     "event": "E1"
+    }
+   ],
+   "episodes": 1,
+   "only_after_reset": false,
+   "after_pulse": 1,
+   "id": "N3"
+  },
+  {
+   "template": "next",
+   "signals": [
+    "next_state",
+    "run_active"
+   ],
+   "rule": "(next_state == 2'd2) |=> run_active",
+   "sva_dut": "$past(rst_n) && (next_state == 2'd2) |=> run_active",
+   "sva": "out_of_reset && $past(out_of_reset) && $past(rst_n) && $past($past(rst_n)) && (state_out == 2'd2) |=> (!(out_of_reset) || ($past(run_active)))",
+   "cover": "out_of_reset && $past(out_of_reset) && ($past(rst_n) && ((state_out == 2'd2)))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "next_state": "internal",
+    "run_active": "output"
+   },
+   "support": 69739,
+   "per_trace": {
+    "testbench": 1058,
+    "shadow": 2793,
+    "shadow_r2": 5024,
+    "shadow_r3": 13134,
+    "shadow_r4": 22006,
+    "shadow_r5": 25724
+   },
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "antecedent": "next_state==2",
+   "consequent": "run_active",
+   "breaks": [
+    {
+     "trace": "testbench",
+     "clock": 165,
+     "clocks": 1,
+     "time": 3310000,
+     "since_release": 162,
+     "after_reset": false,
+     "after_pulse": "after an unsampled pulse on rst_n at VCD time 3295000",
+     "event": "E1"
+    }
+   ],
+   "episodes": 1,
+   "only_after_reset": false,
+   "after_pulse": 1,
+   "id": "N4"
+  },
+  {
+   "template": "next",
+   "signals": [
+    "next_state",
+    "state_out"
+   ],
+   "rule": "(next_state == 2'd2) |=> (state_out == 2'd2)",
+   "sva_dut": "$past(rst_n) && (next_state == 2'd2) |=> (state_out == 2'd2)",
+   "sva": "out_of_reset && $past(out_of_reset) && $past(rst_n) && $past($past(rst_n)) && (state_out == 2'd2) |=> (!(out_of_reset) || (($past(state_out) == 2'd2)))",
+   "cover": "out_of_reset && $past(out_of_reset) && ($past(rst_n) && ((state_out == 2'd2)))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "next_state": "internal",
+    "state_out": "output"
+   },
+   "support": 69739,
+   "per_trace": {
+    "testbench": 1058,
+    "shadow": 2793,
+    "shadow_r2": 5024,
+    "shadow_r3": 13134,
+    "shadow_r4": 22006,
+    "shadow_r5": 25724
+   },
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "antecedent": "next_state==2",
+   "consequent": "state_out==2",
+   "breaks": [
+    {
+     "trace": "testbench",
+     "clock": 165,
+     "clocks": 1,
+     "time": 3310000,
+     "since_release": 162,
+     "after_reset": false,
+     "after_pulse": "after an unsampled pulse on rst_n at VCD time 3295000",
+     "event": "E1"
+    }
+   ],
+   "episodes": 1,
+   "only_after_reset": false,
+   "after_pulse": 1,
+   "id": "N5"
+  },
+  {
+   "template": "next",
+   "signals": [
+    "en_from_state",
+    "next_state"
+   ],
+   "rule": "(next_state == 2'd2) |=> en_from_state",
+   "sva_dut": "$past(rst_n) && (next_state == 2'd2) |=> en_from_state",
+   "sva": "out_of_reset && $past(out_of_reset) && $past(rst_n) && $past($past(rst_n)) && (state_out == 2'd2) |=> (!(out_of_reset) || ($past(((state_out == 2'd1) || (state_out == 2'd2)))))",
+   "cover": "out_of_reset && $past(out_of_reset) && ($past(rst_n) && ((state_out == 2'd2)))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "en_from_state": "internal",
+    "next_state": "internal"
+   },
+   "support": 69739,
+   "per_trace": {
+    "testbench": 1058,
+    "shadow": 2793,
+    "shadow_r2": 5024,
+    "shadow_r3": 13134,
+    "shadow_r4": 22006,
+    "shadow_r5": 25724
+   },
+   "restated": {
+    "en_from_state": "((state_out == 2'd1) || (state_out == 2'd2))",
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: en_from_state as ((state_out == 2'd1) || (state_out == 2'd2)), next_state as state_out one clock later (en_from_state defined on the value combinations the traces reached)",
+   "antecedent": "next_state==2",
+   "consequent": "en_from_state",
+   "breaks": [
+    {
+     "trace": "testbench",
+     "clock": 165,
+     "clocks": 1,
+     "time": 3310000,
+     "since_release": 162,
+     "after_reset": false,
+     "after_pulse": "after an unsampled pulse on rst_n at VCD time 3295000",
+     "event": "E1"
+    }
+   ],
+   "episodes": 1,
+   "only_after_reset": false,
+   "after_pulse": 1,
+   "id": "N6"
+  }
+ ],
+ "events": [
+  {
+   "trace": "testbench",
+   "clock": 165,
+   "time": 3310000,
+   "since_release": 162,
+   "after_reset": true,
+   "anomalies": [
+    "N1",
+    "N2",
+    "N3",
+    "N4",
+    "N5",
+    "N6"
+   ],
+   "signals": [
+    "en_from_state",
+    "next_state",
+    "run_active",
+    "state_out"
+   ],
+   "id": "E1",
+   "after_pulse": "after an unsampled pulse on rst_n at VCD time 3295000",
+   "window": {
+    "first": 157,
+    "break_at": 8,
+    "reset": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "rows": {
+     "en_SW": [
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "spi_enable": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0
+     ],
+     "OTP": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "UVLO": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "latch_state": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "latch_assert": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "SS_done": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "window_trip_SS": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "window_trip": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     "hiccup_done": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0
+     ],
+     "run_active": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "state_out": [
+      1,
+      1,
+      1,
+      1,
+      0,
+      1,
+      2,
+      2,
+      0,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "next_state": [
+      1,
+      1,
+      1,
+      0,
+      1,
+      2,
+      2,
+      2,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "en_from_state": [
+      1,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   }
+  }
+ ],
+ "definitions": {
+  "en_from_state": {
+   "rule": "en_from_state == ((state_out == 2'd1) || (state_out == 2'd2))",
+   "sva": "((state_out == 2'd1) || (state_out == 2'd2))",
+   "vars": [
+    "state_out"
+   ],
+   "combos": 4,
+   "support": 380568
+  },
+  "g_en": {
+   "rule": "g_en == (en_SW && spi_enable)",
+   "sva": "(en_SW && spi_enable)",
+   "vars": [
+    "en_SW",
+    "spi_enable"
+   ],
+   "combos": 4,
+   "support": 380568
+  }
+ },
+ "port_wishlist": [
+  {
+   "signal": "next_state",
+   "role": "internal",
+   "width": 2,
+   "alone": [
+    "N2"
+   ],
+   "with_others": [],
+   "note": "no definition over the checker's ports was found"
+  }
+ ],
+ "rare": {
+  "rare_value": [],
+  "rare_step": [],
+  "rare_pair": [],
+  "one_kind_pair": [],
+  "unseen_inputs": []
+ },
+ "rare_impossible": 18,
+ "differential": {
+  "holds_only_on_testbench": [
+   {
+    "rule": "next_state changes only on the clock after !OTP",
+    "support": 29447,
+    "signals": [
+     "next_state",
+     "OTP"
+    ],
+    "template": "changes_only_when",
+    "on_shadow": {
+     "fired": 148,
+     "broken": 1,
+     "at": {
+      "trace": "shadow",
+      "clock": 10479
+     }
+    }
+   },
+   {
+    "rule": "next_state changes only on the clock after !UVLO",
+    "support": 29447,
+    "signals": [
+     "next_state",
+     "UVLO"
+    ],
+    "template": "changes_only_when",
+    "on_shadow": {
+     "fired": 2,
+     "broken": 1,
+     "at": {
+      "trace": "shadow",
+      "clock": 1675
+     }
+    }
+   },
+   {
+    "rule": "g_en changes only on the clock after spi_enable",
+    "support": 8661,
+    "signals": [
+     "g_en",
+     "spi_enable"
+    ],
+    "template": "changes_only_when",
+    "on_shadow": {
+     "fired": 447,
+     "broken": 1,
+     "at": {
+      "trace": "shadow",
+      "clock": 1988
+     }
+    }
+   },
+   {
+    "rule": "ss_active is high at most 8 clocks at a time",
+    "support": 3127,
+    "signals": [
+     "ss_active"
+    ],
+    "template": "pulse_width",
+    "on_shadow": {
+     "fired": 1,
+     "broken": 1,
+     "at": {
+      "trace": "shadow",
+      "clock": 490
+     }
+    }
+   },
+   {
+    "rule": "OTP |=> (next_state == 2'd0)",
+    "support": 2058,
+    "signals": [
+     "OTP",
+     "next_state"
+    ],
+    "template": "next",
+    "on_shadow": {
+     "fired": 148,
+     "broken": 1,
+     "at": {
+      "trace": "shadow",
+      "clock": 10479
+     }
+    }
+   },
+   {
+    "rule": "!spi_enable |=> !g_en",
+    "support": 2054,
+    "signals": [
+     "g_en",
+     "spi_enable"
+    ],
+    "template": "next",
+    "on_shadow": {
+     "fired": 447,
+     "broken": 1,
+     "at": {
+      "trace": "shadow",
+      "clock": 1988
+     }
+    }
+   },
+   {
+    "rule": "UVLO |=> (next_state == 2'd0)",
+    "support": 2054,
+    "signals": [
+     "UVLO",
+     "next_state"
+    ],
+    "template": "next",
+    "on_shadow": {
+     "fired": 2,
+     "broken": 1,
+     "at": {
+      "trace": "shadow",
+      "clock": 1675
+     }
+    }
+   },
+   {
+    "rule": "latch_assert |=> (next_state == 2'd0)",
+    "support": 2054,
+    "signals": [
+     "latch_assert",
+     "next_state"
+    ],
+    "template": "next",
+    "on_shadow": {
+     "fired": 405,
+     "broken": 1,
+     "at": {
+      "trace": "shadow",
+      "clock": 4879
+     }
+    }
+   },
+   {
+    "rule": "latch_state |=> (next_state == 2'd0)",
+    "support": 2054,
+    "signals": [
+     "latch_state",
+     "next_state"
+    ],
+    "template": "next",
+    "on_shadow": {
+     "fired": 606,
+     "broken": 1,
+     "at": {
+      "trace": "shadow",
+      "clock": 3692
+     }
+    }
+   },
+   {
+    "rule": "hiccup_active is high at most 5 clocks at a time",
+    "support": 1050,
+    "signals": [
+     "hiccup_active"
+    ],
+    "template": "pulse_width",
+    "on_shadow": {
+     "fired": 1,
+     "broken": 1,
+     "at": {
+      "trace": "shadow",
+      "clock": 565
+     }
+    }
+   },
+   {
+    "rule": "hiccup_active stays low at least 2 clocks between pulses",
+    "support": 1049,
+    "signals": [
+     "hiccup_active"
+    ],
+    "template": "min_gap",
+    "on_shadow": {
+     "fired": 3,
+     "broken": 1,
+     "at": {
+      "trace": "shadow",
+      "clock": 954
+     }
+    }
+   },
+   {
+    "rule": "run_active is high at most 8 clocks at a time",
+    "support": 1039,
+    "signals": [
+     "run_active"
+    ],
+    "template": "pulse_width",
+    "on_shadow": {
+     "fired": 1,
+     "broken": 1,
+     "at": {
+      "trace": "shadow",
+      "clock": 520
+     }
+    }
+   }
+  ],
+  "holds_only_on_shadow": [
+   {
+    "rule": "state_out == $past(next_state)",
+    "support": 366701,
+    "signals": [
+     "state_out",
+     "next_state"
+    ],
+    "template": "past",
+    "on_testbench": {
+     "fired": 162,
+     "broken": 1,
+     "at": {
+      "trace": "testbench",
+      "clock": 165
+     }
+    }
+   },
+   {
+    "rule": "(next_state == 2'd2) |=> (state_out == 2'd2)",
+    "support": 68681,
+    "signals": [
+     "next_state",
+     "state_out"
+    ],
+    "template": "next",
+    "on_testbench": {
+     "fired": 22,
+     "broken": 1,
+     "at": {
+      "trace": "testbench",
+      "clock": 165
+     }
+    }
+   },
+   {
+    "rule": "(next_state == 2'd2) |=> run_active",
+    "support": 68681,
+    "signals": [
+     "next_state",
+     "run_active"
+    ],
+    "template": "next",
+    "on_testbench": {
+     "fired": 22,
+     "broken": 1,
+     "at": {
+      "trace": "testbench",
+      "clock": 165
+     }
+    }
+   },
+   {
+    "rule": "next_state steps only 0->1, 1->0, 1->2, 1->3, 2->0, 2->3, 3->0, 3->1",
+    "support": 21114,
+    "signals": [
+     "next_state"
+    ],
+    "template": "transitions",
+    "on_testbench": {
+     "fired": 80,
+     "broken": 1,
+     "at": {
+      "trace": "testbench",
+      "clock": 165
+     }
+    }
+   }
+  ]
+ },
+ "likely_checked": [
+  {
+   "template": "onehot_group",
+   "signals": [
+    "hiccup_active",
+    "run_active",
+    "ss_active"
+   ],
+   "rule": "$onehot0({hiccup_active, run_active, ss_active})",
+   "sva_dut": "$onehot0({hiccup_active, run_active, ss_active})",
+   "sva": "$onehot0({hiccup_active, run_active, ss_active})",
+   "cover": "hiccup_active || run_active || ss_active",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "hiccup_active": "output",
+    "run_active": "output",
+    "ss_active": "output"
+   },
+   "support": 380568,
+   "per_trace": {
+    "testbench": 13479,
+    "shadow": 15945,
+    "shadow_r2": 31906,
+    "shadow_r3": 63837,
+    "shadow_r4": 127708,
+    "shadow_r5": 127693
+   },
+   "full": false,
+   "id": "L1",
+   "checked_by": [
+    "a_hiccup_active_decode",
+    "a_run_active_decode",
+    "a_ss_active_decode"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "implies",
+   "signals": [
+    "OTP",
+    "next_state"
+   ],
+   "rule": "OTP -> (next_state == 2'd0)",
+   "sva_dut": "OTP |-> (next_state == 2'd0)",
+   "sva": "out_of_reset && $past(rst_n) && $past(OTP) |-> (state_out == 2'd0)",
+   "cover": "out_of_reset && ($past(rst_n) && ($past(OTP)))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "OTP": "input",
+    "next_state": "internal"
+   },
+   "support": 23471,
+   "per_trace": {
+    "testbench": 2058,
+    "shadow": 540,
+    "shadow_r2": 2097,
+    "shadow_r3": 1062,
+    "shadow_r4": 9406,
+    "shadow_r5": 8308
+   },
+   "in_reset": {
+    "clocks": 979,
+    "breaks": 0
+   },
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "antecedent": "OTP",
+   "consequent": "next_state==0",
+   "id": "L2",
+   "checked_by": [
+    "a_hard_fault_to_off",
+    "a_off_holds_on_fault"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "implies",
+   "signals": [
+    "UVLO",
+    "next_state"
+   ],
+   "rule": "UVLO -> (next_state == 2'd0)",
+   "sva_dut": "UVLO |-> (next_state == 2'd0)",
+   "sva": "out_of_reset && $past(rst_n) && $past(UVLO) |-> (state_out == 2'd0)",
+   "cover": "out_of_reset && ($past(rst_n) && ($past(UVLO)))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "UVLO": "input",
+    "next_state": "internal"
+   },
+   "support": 17650,
+   "per_trace": {
+    "testbench": 2054,
+    "shadow": 737,
+    "shadow_r2": 1789,
+    "shadow_r3": 4436,
+    "shadow_r4": 5814,
+    "shadow_r5": 2820
+   },
+   "in_reset": {
+    "clocks": 979,
+    "breaks": 0
+   },
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "antecedent": "UVLO",
+   "consequent": "next_state==0",
+   "id": "L3",
+   "checked_by": [
+    "a_hard_fault_to_off",
+    "a_off_holds_on_fault"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "implies",
+   "signals": [
+    "latch_state",
+    "next_state"
+   ],
+   "rule": "latch_state -> (next_state == 2'd0)",
+   "sva_dut": "latch_state |-> (next_state == 2'd0)",
+   "sva": "out_of_reset && $past(rst_n) && $past(latch_state) |-> (state_out == 2'd0)",
+   "cover": "out_of_reset && ($past(rst_n) && ($past(latch_state)))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "latch_state": "input",
+    "next_state": "internal"
+   },
+   "support": 22324,
+   "per_trace": {
+    "testbench": 2054,
+    "shadow": 1315,
+    "shadow_r2": 4431,
+    "shadow_r3": 2437,
+    "shadow_r4": 5790,
+    "shadow_r5": 6297
+   },
+   "in_reset": {
+    "clocks": 979,
+    "breaks": 0
+   },
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "antecedent": "latch_state",
+   "consequent": "next_state==0",
+   "id": "L4",
+   "checked_by": [
+    "a_hard_fault_to_off",
+    "a_off_holds_on_fault"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "implies",
+   "signals": [
+    "latch_assert",
+    "next_state"
+   ],
+   "rule": "latch_assert -> (next_state == 2'd0)",
+   "sva_dut": "latch_assert |-> (next_state == 2'd0)",
+   "sva": "out_of_reset && $past(rst_n) && $past(latch_assert) |-> (state_out == 2'd0)",
+   "cover": "out_of_reset && ($past(rst_n) && ($past(latch_assert)))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "latch_assert": "input",
+    "next_state": "internal"
+   },
+   "support": 21542,
+   "per_trace": {
+    "testbench": 2054,
+    "shadow": 1118,
+    "shadow_r2": 1025,
+    "shadow_r3": 3203,
+    "shadow_r4": 7425,
+    "shadow_r5": 6717
+   },
+   "in_reset": {
+    "clocks": 979,
+    "breaks": 0
+   },
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "antecedent": "latch_assert",
+   "consequent": "next_state==0",
+   "id": "L5",
+   "checked_by": [
+    "a_hard_fault_to_off",
+    "a_off_holds_on_fault"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "implies",
+   "signals": [
+    "en",
+    "g_en"
+   ],
+   "rule": "en -> g_en",
+   "sva_dut": "en |-> g_en",
+   "sva": "en |-> (en_SW && spi_enable)",
+   "cover": "en",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "en": "output",
+    "g_en": "internal"
+   },
+   "support": 130120,
+   "per_trace": {
+    "testbench": 2125,
+    "shadow": 5737,
+    "shadow_r2": 9911,
+    "shadow_r3": 23100,
+    "shadow_r4": 43242,
+    "shadow_r5": 46005
+   },
+   "in_reset": {
+    "clocks": 979,
+    "breaks": 0
+   },
+   "restated": {
+    "g_en": "(en_SW && spi_enable)"
+   },
+   "note": "restated: g_en as (en_SW && spi_enable) (g_en defined on the value combinations the traces reached)",
+   "antecedent": "en",
+   "consequent": "g_en",
+   "id": "L6",
+   "checked_by": [
+    "a_hard_fault_holds_en_low"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "implies",
+   "signals": [
+    "en",
+    "en_from_state"
+   ],
+   "rule": "en -> en_from_state",
+   "sva_dut": "en |-> en_from_state",
+   "sva": "en |-> ((state_out == 2'd1) || (state_out == 2'd2))",
+   "cover": "en",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "en": "output",
+    "en_from_state": "internal"
+   },
+   "support": 130120,
+   "per_trace": {
+    "testbench": 2125,
+    "shadow": 5737,
+    "shadow_r2": 9911,
+    "shadow_r3": 23100,
+    "shadow_r4": 43242,
+    "shadow_r5": 46005
+   },
+   "in_reset": {
+    "clocks": 979,
+    "breaks": 0
+   },
+   "restated": {
+    "en_from_state": "((state_out == 2'd1) || (state_out == 2'd2))"
+   },
+   "note": "restated: en_from_state as ((state_out == 2'd1) || (state_out == 2'd2)) (en_from_state defined on the value combinations the traces reached)",
+   "antecedent": "en",
+   "consequent": "en_from_state",
+   "id": "L7",
+   "checked_by": [
+    "a_en_only_in_ss_or_run"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "implies",
+   "signals": [
+    "ss_active",
+    "state_out"
+   ],
+   "rule": "ss_active -> (state_out == 2'd1)",
+   "sva_dut": "ss_active |-> (state_out == 2'd1)",
+   "sva": "ss_active |-> (state_out == 2'd1)",
+   "cover": "ss_active",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "ss_active": "output",
+    "state_out": "output"
+   },
+   "support": 63083,
+   "per_trace": {
+    "testbench": 3144,
+    "shadow": 2977,
+    "shadow_r2": 4940,
+    "shadow_r3": 10075,
+    "shadow_r4": 21469,
+    "shadow_r5": 20478
+   },
+   "in_reset": {
+    "clocks": 979,
+    "breaks": 0
+   },
+   "antecedent": "ss_active",
+   "consequent": "state_out==1",
+   "id": "L8",
+   "checked_by": [
+    "a_ss_active_decode"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "implies",
+   "signals": [
+    "ss_active",
+    "en_from_state"
+   ],
+   "rule": "ss_active -> en_from_state",
+   "sva_dut": "ss_active |-> en_from_state",
+   "sva": "ss_active |-> ((state_out == 2'd1) || (state_out == 2'd2))",
+   "cover": "ss_active",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "ss_active": "output",
+    "en_from_state": "internal"
+   },
+   "support": 63083,
+   "per_trace": {
+    "testbench": 3144,
+    "shadow": 2977,
+    "shadow_r2": 4940,
+    "shadow_r3": 10075,
+    "shadow_r4": 21469,
+    "shadow_r5": 20478
+   },
+   "in_reset": {
+    "clocks": 979,
+    "breaks": 0
+   },
+   "restated": {
+    "en_from_state": "((state_out == 2'd1) || (state_out == 2'd2))"
+   },
+   "note": "restated: en_from_state as ((state_out == 2'd1) || (state_out == 2'd2)) (en_from_state defined on the value combinations the traces reached)",
+   "antecedent": "ss_active",
+   "consequent": "en_from_state",
+   "id": "L9",
+   "checked_by": [
+    "a_ss_active_decode"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "implies",
+   "signals": [
+    "run_active",
+    "state_out"
+   ],
+   "rule": "run_active -> (state_out == 2'd2)",
+   "sva_dut": "run_active |-> (state_out == 2'd2)",
+   "sva": "run_active |-> (state_out == 2'd2)",
+   "cover": "run_active",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "run_active": "output",
+    "state_out": "output"
+   },
+   "support": 69738,
+   "per_trace": {
+    "testbench": 1057,
+    "shadow": 2793,
+    "shadow_r2": 5024,
+    "shadow_r3": 13134,
+    "shadow_r4": 22006,
+    "shadow_r5": 25724
+   },
+   "in_reset": {
+    "clocks": 979,
+    "breaks": 0
+   },
+   "antecedent": "run_active",
+   "consequent": "state_out==2",
+   "id": "L10",
+   "checked_by": [
+    "a_run_active_decode"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "implies",
+   "signals": [
+    "run_active",
+    "en_from_state"
+   ],
+   "rule": "run_active -> en_from_state",
+   "sva_dut": "run_active |-> en_from_state",
+   "sva": "run_active |-> ((state_out == 2'd1) || (state_out == 2'd2))",
+   "cover": "run_active",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "run_active": "output",
+    "en_from_state": "internal"
+   },
+   "support": 69738,
+   "per_trace": {
+    "testbench": 1057,
+    "shadow": 2793,
+    "shadow_r2": 5024,
+    "shadow_r3": 13134,
+    "shadow_r4": 22006,
+    "shadow_r5": 25724
+   },
+   "in_reset": {
+    "clocks": 979,
+    "breaks": 0
+   },
+   "restated": {
+    "en_from_state": "((state_out == 2'd1) || (state_out == 2'd2))"
+   },
+   "note": "restated: en_from_state as ((state_out == 2'd1) || (state_out == 2'd2)) (en_from_state defined on the value combinations the traces reached)",
+   "antecedent": "run_active",
+   "consequent": "en_from_state",
+   "id": "L11",
+   "checked_by": [
+    "a_run_active_decode"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "implies",
+   "signals": [
+    "hiccup_active",
+    "state_out"
+   ],
+   "rule": "hiccup_active -> (state_out == 2'd3)",
+   "sva_dut": "hiccup_active |-> (state_out == 2'd3)",
+   "sva": "hiccup_active |-> (state_out == 2'd3)",
+   "cover": "hiccup_active",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "hiccup_active": "output",
+    "state_out": "output"
+   },
+   "support": 65713,
+   "per_trace": {
+    "testbench": 1063,
+    "shadow": 2699,
+    "shadow_r2": 5441,
+    "shadow_r3": 11129,
+    "shadow_r4": 21838,
+    "shadow_r5": 23543
+   },
+   "in_reset": {
+    "clocks": 979,
+    "breaks": 0
+   },
+   "antecedent": "hiccup_active",
+   "consequent": "state_out==3",
+   "id": "L12",
+   "checked_by": [
+    "a_hiccup_active_decode"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "implies",
+   "signals": [
+    "state_out",
+    "en_from_state"
+   ],
+   "rule": "(state_out == 2'd0) -> !en_from_state",
+   "sva_dut": "(state_out == 2'd0) |-> !en_from_state",
+   "sva": "(state_out == 2'd0) |-> !((state_out == 2'd1) || (state_out == 2'd2))",
+   "cover": "(state_out == 2'd0)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "state_out": "output",
+    "en_from_state": "internal"
+   },
+   "support": 182034,
+   "per_trace": {
+    "testbench": 8215,
+    "shadow": 7476,
+    "shadow_r2": 16501,
+    "shadow_r3": 29499,
+    "shadow_r4": 62395,
+    "shadow_r5": 57948
+   },
+   "in_reset": {
+    "clocks": 979,
+    "breaks": 0
+   },
+   "restated": {
+    "en_from_state": "((state_out == 2'd1) || (state_out == 2'd2))"
+   },
+   "note": "restated: en_from_state as ((state_out == 2'd1) || (state_out == 2'd2)) (en_from_state defined on the value combinations the traces reached)",
+   "antecedent": "state_out==0",
+   "consequent": "!en_from_state",
+   "id": "L13",
+   "checked_by": [],
+   "checked_how": "true by construction"
+  },
+  {
+   "template": "implies",
+   "signals": [
+    "state_out",
+    "ss_active"
+   ],
+   "rule": "(state_out == 2'd1) -> ss_active",
+   "sva_dut": "(state_out == 2'd1) |-> ss_active",
+   "sva": "(state_out == 2'd1) |-> ss_active",
+   "cover": "(state_out == 2'd1)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "state_out": "output",
+    "ss_active": "output"
+   },
+   "support": 63083,
+   "per_trace": {
+    "testbench": 3144,
+    "shadow": 2977,
+    "shadow_r2": 4940,
+    "shadow_r3": 10075,
+    "shadow_r4": 21469,
+    "shadow_r5": 20478
+   },
+   "in_reset": {
+    "clocks": 979,
+    "breaks": 0
+   },
+   "antecedent": "state_out==1",
+   "consequent": "ss_active",
+   "id": "L14",
+   "checked_by": [
+    "a_ss_active_decode"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "implies",
+   "signals": [
+    "state_out",
+    "en_from_state"
+   ],
+   "rule": "(state_out == 2'd1) -> en_from_state",
+   "sva_dut": "(state_out == 2'd1) |-> en_from_state",
+   "sva": "(state_out == 2'd1) |-> ((state_out == 2'd1) || (state_out == 2'd2))",
+   "cover": "(state_out == 2'd1)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "state_out": "output",
+    "en_from_state": "internal"
+   },
+   "support": 63083,
+   "per_trace": {
+    "testbench": 3144,
+    "shadow": 2977,
+    "shadow_r2": 4940,
+    "shadow_r3": 10075,
+    "shadow_r4": 21469,
+    "shadow_r5": 20478
+   },
+   "in_reset": {
+    "clocks": 979,
+    "breaks": 0
+   },
+   "restated": {
+    "en_from_state": "((state_out == 2'd1) || (state_out == 2'd2))"
+   },
+   "note": "restated: en_from_state as ((state_out == 2'd1) || (state_out == 2'd2)) (en_from_state defined on the value combinations the traces reached)",
+   "antecedent": "state_out==1",
+   "consequent": "en_from_state",
+   "id": "L15",
+   "checked_by": [],
+   "checked_how": "true by construction"
+  },
+  {
+   "template": "implies",
+   "signals": [
+    "state_out",
+    "run_active"
+   ],
+   "rule": "(state_out == 2'd2) -> run_active",
+   "sva_dut": "(state_out == 2'd2) |-> run_active",
+   "sva": "(state_out == 2'd2) |-> run_active",
+   "cover": "(state_out == 2'd2)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "state_out": "output",
+    "run_active": "output"
+   },
+   "support": 69738,
+   "per_trace": {
+    "testbench": 1057,
+    "shadow": 2793,
+    "shadow_r2": 5024,
+    "shadow_r3": 13134,
+    "shadow_r4": 22006,
+    "shadow_r5": 25724
+   },
+   "in_reset": {
+    "clocks": 979,
+    "breaks": 0
+   },
+   "antecedent": "state_out==2",
+   "consequent": "run_active",
+   "id": "L16",
+   "checked_by": [
+    "a_run_active_decode"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "implies",
+   "signals": [
+    "state_out",
+    "en_from_state"
+   ],
+   "rule": "(state_out == 2'd2) -> en_from_state",
+   "sva_dut": "(state_out == 2'd2) |-> en_from_state",
+   "sva": "(state_out == 2'd2) |-> ((state_out == 2'd1) || (state_out == 2'd2))",
+   "cover": "(state_out == 2'd2)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "state_out": "output",
+    "en_from_state": "internal"
+   },
+   "support": 69738,
+   "per_trace": {
+    "testbench": 1057,
+    "shadow": 2793,
+    "shadow_r2": 5024,
+    "shadow_r3": 13134,
+    "shadow_r4": 22006,
+    "shadow_r5": 25724
+   },
+   "in_reset": {
+    "clocks": 979,
+    "breaks": 0
+   },
+   "restated": {
+    "en_from_state": "((state_out == 2'd1) || (state_out == 2'd2))"
+   },
+   "note": "restated: en_from_state as ((state_out == 2'd1) || (state_out == 2'd2)) (en_from_state defined on the value combinations the traces reached)",
+   "antecedent": "state_out==2",
+   "consequent": "en_from_state",
+   "id": "L17",
+   "checked_by": [],
+   "checked_how": "true by construction"
+  },
+  {
+   "template": "implies",
+   "signals": [
+    "state_out",
+    "hiccup_active"
+   ],
+   "rule": "(state_out == 2'd3) -> hiccup_active",
+   "sva_dut": "(state_out == 2'd3) |-> hiccup_active",
+   "sva": "(state_out == 2'd3) |-> hiccup_active",
+   "cover": "(state_out == 2'd3)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "state_out": "output",
+    "hiccup_active": "output"
+   },
+   "support": 65713,
+   "per_trace": {
+    "testbench": 1063,
+    "shadow": 2699,
+    "shadow_r2": 5441,
+    "shadow_r3": 11129,
+    "shadow_r4": 21838,
+    "shadow_r5": 23543
+   },
+   "in_reset": {
+    "clocks": 979,
+    "breaks": 0
+   },
+   "antecedent": "state_out==3",
+   "consequent": "hiccup_active",
+   "id": "L18",
+   "checked_by": [
+    "a_hiccup_active_decode"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "implies",
+   "signals": [
+    "state_out",
+    "en_from_state"
+   ],
+   "rule": "(state_out == 2'd3) -> !en_from_state",
+   "sva_dut": "(state_out == 2'd3) |-> !en_from_state",
+   "sva": "(state_out == 2'd3) |-> !((state_out == 2'd1) || (state_out == 2'd2))",
+   "cover": "(state_out == 2'd3)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "state_out": "output",
+    "en_from_state": "internal"
+   },
+   "support": 65713,
+   "per_trace": {
+    "testbench": 1063,
+    "shadow": 2699,
+    "shadow_r2": 5441,
+    "shadow_r3": 11129,
+    "shadow_r4": 21838,
+    "shadow_r5": 23543
+   },
+   "in_reset": {
+    "clocks": 979,
+    "breaks": 0
+   },
+   "restated": {
+    "en_from_state": "((state_out == 2'd1) || (state_out == 2'd2))"
+   },
+   "note": "restated: en_from_state as ((state_out == 2'd1) || (state_out == 2'd2)) (en_from_state defined on the value combinations the traces reached)",
+   "antecedent": "state_out==3",
+   "consequent": "!en_from_state",
+   "id": "L19",
+   "checked_by": [],
+   "checked_how": "true by construction"
+  },
+  {
+   "template": "implies",
+   "signals": [
+    "g_en",
+    "en_SW"
+   ],
+   "rule": "g_en -> en_SW",
+   "sva_dut": "g_en |-> en_SW",
+   "sva": "(en_SW && spi_enable) |-> en_SW",
+   "cover": "(en_SW && spi_enable)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "g_en": "internal",
+    "en_SW": "input"
+   },
+   "support": 244246,
+   "per_trace": {
+    "testbench": 6253,
+    "shadow": 10689,
+    "shadow_r2": 20278,
+    "shadow_r3": 41669,
+    "shadow_r4": 81655,
+    "shadow_r5": 83702
+   },
+   "in_reset": {
+    "clocks": 979,
+    "breaks": 0
+   },
+   "restated": {
+    "g_en": "(en_SW && spi_enable)"
+   },
+   "note": "restated: g_en as (en_SW && spi_enable) (g_en defined on the value combinations the traces reached)",
+   "antecedent": "g_en",
+   "consequent": "en_SW",
+   "id": "L20",
+   "checked_by": [],
+   "checked_how": "true by construction"
+  },
+  {
+   "template": "implies",
+   "signals": [
+    "g_en",
+    "spi_enable"
+   ],
+   "rule": "g_en -> spi_enable",
+   "sva_dut": "g_en |-> spi_enable",
+   "sva": "(en_SW && spi_enable) |-> spi_enable",
+   "cover": "(en_SW && spi_enable)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "g_en": "internal",
+    "spi_enable": "input"
+   },
+   "support": 244246,
+   "per_trace": {
+    "testbench": 6253,
+    "shadow": 10689,
+    "shadow_r2": 20278,
+    "shadow_r3": 41669,
+    "shadow_r4": 81655,
+    "shadow_r5": 83702
+   },
+   "in_reset": {
+    "clocks": 979,
+    "breaks": 0
+   },
+   "restated": {
+    "g_en": "(en_SW && spi_enable)"
+   },
+   "note": "restated: g_en as (en_SW && spi_enable) (g_en defined on the value combinations the traces reached)",
+   "antecedent": "g_en",
+   "consequent": "spi_enable",
+   "id": "L21",
+   "checked_by": [],
+   "checked_how": "true by construction"
+  },
+  {
+   "template": "implies",
+   "signals": [
+    "next_state",
+    "en"
+   ],
+   "rule": "(next_state == 2'd0) -> !en",
+   "sva_dut": "(next_state == 2'd0) |-> !en",
+   "sva": "out_of_reset && $past(rst_n) && (state_out == 2'd0) |-> !$past(en)",
+   "cover": "out_of_reset && ($past(rst_n) && ((state_out == 2'd0)))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "next_state": "internal",
+    "en": "output"
+   },
+   "support": 181830,
+   "per_trace": {
+    "testbench": 8214,
+    "shadow": 7463,
+    "shadow_r2": 16476,
+    "shadow_r3": 29463,
+    "shadow_r4": 62340,
+    "shadow_r5": 57874
+   },
+   "in_reset": {
+    "clocks": 979,
+    "breaks": 0
+   },
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "antecedent": "next_state==0",
+   "consequent": "!en",
+   "id": "L22",
+   "checked_by": [
+    "a_en_high_when_allowed",
+    "a_en_only_in_ss_or_run",
+    "a_hard_fault_holds_en_low",
+    "a_hard_fault_to_off",
+    "a_off_holds_on_fault",
+    "a_off_to_ss",
+    "a_reset_means_off",
+    "a_reset_pulse_lands_off",
+    "a_hiccup_holds",
+    "a_hiccup_to_ss",
+    "a_run_holds",
+    "a_run_to_hiccup",
+    "a_ss_to_hiccup",
+    "a_hiccup_active_decode",
+    "a_run_active_decode",
+    "a_ss_active_decode",
+    "a_ss_holds",
+    "a_ss_to_run"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "implies",
+   "signals": [
+    "next_state",
+    "run_active"
+   ],
+   "rule": "(next_state == 2'd1) -> !run_active",
+   "sva_dut": "(next_state == 2'd1) |-> !run_active",
+   "sva": "out_of_reset && $past(rst_n) && (state_out == 2'd1) |-> !$past(run_active)",
+   "cover": "out_of_reset && ($past(rst_n) && ((state_out == 2'd1)))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "next_state": "internal",
+    "run_active": "output"
+   },
+   "support": 63144,
+   "per_trace": {
+    "testbench": 3144,
+    "shadow": 2983,
+    "shadow_r2": 4949,
+    "shadow_r3": 10084,
+    "shadow_r4": 21489,
+    "shadow_r5": 20495
+   },
+   "in_reset": {
+    "clocks": 979,
+    "breaks": 0
+   },
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "antecedent": "next_state==1",
+   "consequent": "!run_active",
+   "id": "L23",
+   "checked_by": [
+    "a_hard_fault_to_off",
+    "a_run_active_decode",
+    "a_run_holds",
+    "a_run_to_hiccup"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "implies",
+   "signals": [
+    "next_state",
+    "en"
+   ],
+   "rule": "(next_state == 2'd2) -> en",
+   "sva_dut": "(next_state == 2'd2) |-> en",
+   "sva": "out_of_reset && $past(rst_n) && (state_out == 2'd2) |-> $past(en)",
+   "cover": "out_of_reset && ($past(rst_n) && ((state_out == 2'd2)))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "next_state": "internal",
+    "en": "output"
+   },
+   "support": 69803,
+   "per_trace": {
+    "testbench": 1058,
+    "shadow": 2797,
+    "shadow_r2": 5038,
+    "shadow_r3": 13140,
+    "shadow_r4": 22022,
+    "shadow_r5": 25748
+   },
+   "in_reset": {
+    "clocks": 979,
+    "breaks": 0
+   },
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "antecedent": "next_state==2",
+   "consequent": "en",
+   "id": "L24",
+   "checked_by": [
+    "a_en_high_when_allowed",
+    "a_hard_fault_to_off",
+    "a_off_holds_on_fault",
+    "a_off_to_ss",
+    "a_hiccup_holds",
+    "a_hiccup_to_ss"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "implies",
+   "signals": [
+    "g_en",
+    "next_state"
+   ],
+   "rule": "!g_en -> (next_state == 2'd0)",
+   "sva_dut": "!g_en |-> (next_state == 2'd0)",
+   "sva": "out_of_reset && $past(rst_n) && !$past((en_SW && spi_enable)) |-> (state_out == 2'd0)",
+   "cover": "out_of_reset && ($past(rst_n) && (!$past((en_SW && spi_enable))))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "g_en": "internal",
+    "next_state": "internal"
+   },
+   "support": 136322,
+   "per_trace": {
+    "testbench": 7226,
+    "shadow": 5256,
+    "shadow_r2": 11628,
+    "shadow_r3": 22168,
+    "shadow_r4": 46053,
+    "shadow_r5": 43991
+   },
+   "in_reset": {
+    "clocks": 979,
+    "breaks": 0
+   },
+   "restated": {
+    "g_en": "(en_SW && spi_enable)",
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: g_en as (en_SW && spi_enable), next_state as state_out one clock later (g_en defined on the value combinations the traces reached)",
+   "antecedent": "!g_en",
+   "consequent": "next_state==0",
+   "id": "L25",
+   "checked_by": [
+    "a_hard_fault_to_off",
+    "a_off_holds_on_fault"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "mutex",
+   "signals": [
+    "OTP",
+    "en"
+   ],
+   "rule": "never OTP and en together",
+   "sva_dut": "!(OTP && en)",
+   "sva": "!(OTP && en)",
+   "cover": "OTP || en",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "OTP": "input",
+    "en": "output"
+   },
+   "support": 23471,
+   "per_trace": {
+    "testbench": 13479,
+    "shadow": 15945,
+    "shadow_r2": 31906,
+    "shadow_r3": 63837,
+    "shadow_r4": 127708,
+    "shadow_r5": 127693
+   },
+   "both": [
+    23471,
+    130120
+   ],
+   "in_reset": {
+    "clocks": 979,
+    "breaks": 0
+   },
+   "id": "L26",
+   "checked_by": [
+    "a_hard_fault_holds_en_low"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "mutex",
+   "signals": [
+    "UVLO",
+    "en"
+   ],
+   "rule": "never UVLO and en together",
+   "sva_dut": "!(UVLO && en)",
+   "sva": "!(UVLO && en)",
+   "cover": "UVLO || en",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "UVLO": "input",
+    "en": "output"
+   },
+   "support": 17650,
+   "per_trace": {
+    "testbench": 13479,
+    "shadow": 15945,
+    "shadow_r2": 31906,
+    "shadow_r3": 63837,
+    "shadow_r4": 127708,
+    "shadow_r5": 127693
+   },
+   "both": [
+    17650,
+    130120
+   ],
+   "in_reset": {
+    "clocks": 979,
+    "breaks": 0
+   },
+   "id": "L27",
+   "checked_by": [
+    "a_hard_fault_holds_en_low"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "mutex",
+   "signals": [
+    "en",
+    "latch_state"
+   ],
+   "rule": "never en and latch_state together",
+   "sva_dut": "!(en && latch_state)",
+   "sva": "!(en && latch_state)",
+   "cover": "en || latch_state",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "en": "output",
+    "latch_state": "input"
+   },
+   "support": 22324,
+   "per_trace": {
+    "testbench": 13479,
+    "shadow": 15945,
+    "shadow_r2": 31906,
+    "shadow_r3": 63837,
+    "shadow_r4": 127708,
+    "shadow_r5": 127693
+   },
+   "both": [
+    22324,
+    130120
+   ],
+   "in_reset": {
+    "clocks": 979,
+    "breaks": 0
+   },
+   "id": "L28",
+   "checked_by": [
+    "a_hard_fault_holds_en_low"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "mutex",
+   "signals": [
+    "en",
+    "latch_assert"
+   ],
+   "rule": "never en and latch_assert together",
+   "sva_dut": "!(en && latch_assert)",
+   "sva": "!(en && latch_assert)",
+   "cover": "en || latch_assert",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "en": "output",
+    "latch_assert": "input"
+   },
+   "support": 21542,
+   "per_trace": {
+    "testbench": 13479,
+    "shadow": 15945,
+    "shadow_r2": 31906,
+    "shadow_r3": 63837,
+    "shadow_r4": 127708,
+    "shadow_r5": 127693
+   },
+   "both": [
+    21542,
+    130120
+   ],
+   "in_reset": {
+    "clocks": 979,
+    "breaks": 0
+   },
+   "id": "L29",
+   "checked_by": [
+    "a_hard_fault_holds_en_low"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "mutex",
+   "signals": [
+    "en",
+    "hiccup_active"
+   ],
+   "rule": "never en and hiccup_active together",
+   "sva_dut": "!(en && hiccup_active)",
+   "sva": "!(en && hiccup_active)",
+   "cover": "en || hiccup_active",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "en": "output",
+    "hiccup_active": "output"
+   },
+   "support": 65713,
+   "per_trace": {
+    "testbench": 13479,
+    "shadow": 15945,
+    "shadow_r2": 31906,
+    "shadow_r3": 63837,
+    "shadow_r4": 127708,
+    "shadow_r5": 127693
+   },
+   "both": [
+    130120,
+    65713
+   ],
+   "in_reset": {
+    "clocks": 979,
+    "breaks": 0
+   },
+   "id": "L30",
+   "checked_by": [
+    "a_en_only_in_ss_or_run",
+    "a_hiccup_active_decode"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "mutex",
+   "signals": [
+    "en_from_state",
+    "hiccup_active"
+   ],
+   "rule": "never en_from_state and hiccup_active together",
+   "sva_dut": "!(en_from_state && hiccup_active)",
+   "sva": "!(((state_out == 2'd1) || (state_out == 2'd2)) && hiccup_active)",
+   "cover": "((state_out == 2'd1) || (state_out == 2'd2)) || hiccup_active",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "en_from_state": "internal",
+    "hiccup_active": "output"
+   },
+   "support": 65713,
+   "per_trace": {
+    "testbench": 13479,
+    "shadow": 15945,
+    "shadow_r2": 31906,
+    "shadow_r3": 63837,
+    "shadow_r4": 127708,
+    "shadow_r5": 127693
+   },
+   "both": [
+    65713,
+    132821
+   ],
+   "in_reset": {
+    "clocks": 979,
+    "breaks": 0
+   },
+   "restated": {
+    "en_from_state": "((state_out == 2'd1) || (state_out == 2'd2))"
+   },
+   "note": "restated: en_from_state as ((state_out == 2'd1) || (state_out == 2'd2)) (en_from_state defined on the value combinations the traces reached)",
+   "id": "L31",
+   "checked_by": [
+    "a_hiccup_active_decode"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "next",
+   "signals": [
+    "en",
+    "run_active"
+   ],
+   "rule": "!en |=> !run_active",
+   "sva_dut": "$past(rst_n) && !en |=> !run_active",
+   "sva": "$past(rst_n) && !en |=> !run_active",
+   "cover": "!en",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "en": "output",
+    "run_active": "output"
+   },
+   "support": 250182,
+   "per_trace": {
+    "testbench": 11353,
+    "shadow": 10193,
+    "shadow_r2": 21976,
+    "shadow_r3": 40680,
+    "shadow_r4": 84384,
+    "shadow_r5": 81596
+   },
+   "antecedent": "!en",
+   "consequent": "!run_active",
+   "id": "L32",
+   "checked_by": [
+    "a_en_high_when_allowed",
+    "a_run_active_decode",
+    "a_hard_fault_to_off",
+    "a_hiccup_holds",
+    "a_hiccup_to_ss",
+    "a_off_holds_on_fault",
+    "a_off_to_ss",
+    "a_reset_pulse_lands_off"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "next",
+   "signals": [
+    "run_active",
+    "ss_active"
+   ],
+   "rule": "run_active |=> !ss_active",
+   "sva_dut": "$past(rst_n) && run_active |=> !ss_active",
+   "sva": "$past(rst_n) && run_active |=> !ss_active",
+   "cover": "run_active",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "run_active": "output",
+    "ss_active": "output"
+   },
+   "support": 69673,
+   "per_trace": {
+    "testbench": 1057,
+    "shadow": 2789,
+    "shadow_r2": 5010,
+    "shadow_r3": 13127,
+    "shadow_r4": 21991,
+    "shadow_r5": 25699
+   },
+   "antecedent": "run_active",
+   "consequent": "!ss_active",
+   "id": "L33",
+   "checked_by": [
+    "a_run_active_decode",
+    "a_ss_active_decode",
+    "a_hard_fault_to_off",
+    "a_reset_pulse_lands_off",
+    "a_run_holds",
+    "a_run_to_hiccup"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "next",
+   "signals": [
+    "hiccup_active",
+    "state_out"
+   ],
+   "rule": "(state_out == 2'd0) |=> !hiccup_active",
+   "sva_dut": "$past(rst_n) && (state_out == 2'd0) |=> !hiccup_active",
+   "sva": "$past(rst_n) && (state_out == 2'd0) |=> !hiccup_active",
+   "cover": "(state_out == 2'd0)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "hiccup_active": "output",
+    "state_out": "output"
+   },
+   "support": 181851,
+   "per_trace": {
+    "testbench": 8214,
+    "shadow": 7464,
+    "shadow_r2": 16486,
+    "shadow_r3": 29462,
+    "shadow_r4": 62334,
+    "shadow_r5": 57891
+   },
+   "antecedent": "state_out==0",
+   "consequent": "!hiccup_active",
+   "id": "L34",
+   "checked_by": [
+    "a_hiccup_active_decode",
+    "a_off_holds_on_fault",
+    "a_off_to_ss",
+    "a_reset_pulse_lands_off"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "next",
+   "signals": [
+    "ss_active",
+    "state_out"
+   ],
+   "rule": "(state_out == 2'd2) |=> !ss_active",
+   "sva_dut": "$past(rst_n) && (state_out == 2'd2) |=> !ss_active",
+   "sva": "$past(rst_n) && (state_out == 2'd2) |=> !ss_active",
+   "cover": "(state_out == 2'd2)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "ss_active": "output",
+    "state_out": "output"
+   },
+   "support": 69673,
+   "per_trace": {
+    "testbench": 1057,
+    "shadow": 2789,
+    "shadow_r2": 5010,
+    "shadow_r3": 13127,
+    "shadow_r4": 21991,
+    "shadow_r5": 25699
+   },
+   "antecedent": "state_out==2",
+   "consequent": "!ss_active",
+   "id": "L35",
+   "checked_by": [
+    "a_hard_fault_to_off",
+    "a_reset_pulse_lands_off",
+    "a_ss_active_decode",
+    "a_run_holds",
+    "a_run_to_hiccup"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "next",
+   "signals": [
+    "next_state",
+    "state_out"
+   ],
+   "rule": "(next_state == 2'd0) |=> (state_out == 2'd0)",
+   "sva_dut": "$past(rst_n) && (next_state == 2'd0) |=> (state_out == 2'd0)",
+   "sva": "out_of_reset && $past(out_of_reset) && $past(rst_n) && $past($past(rst_n)) && (state_out == 2'd0) |=> (!(out_of_reset) || (($past(state_out) == 2'd0)))",
+   "cover": "out_of_reset && $past(out_of_reset) && ($past(rst_n) && ((state_out == 2'd0)))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "next_state": "internal",
+    "state_out": "output"
+   },
+   "support": 181644,
+   "per_trace": {
+    "testbench": 8213,
+    "shadow": 7451,
+    "shadow_r2": 16461,
+    "shadow_r3": 29425,
+    "shadow_r4": 62278,
+    "shadow_r5": 57816
+   },
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "antecedent": "next_state==0",
+   "consequent": "state_out==0",
+   "id": "L36",
+   "checked_by": [],
+   "checked_how": "true by construction"
+  },
+  {
+   "template": "next",
+   "signals": [
+    "next_state",
+    "ss_active"
+   ],
+   "rule": "(next_state == 2'd1) |=> ss_active",
+   "sva_dut": "$past(rst_n) && (next_state == 2'd1) |=> ss_active",
+   "sva": "out_of_reset && $past(out_of_reset) && $past(rst_n) && $past($past(rst_n)) && (state_out == 2'd1) |=> (!(out_of_reset) || ($past(ss_active)))",
+   "cover": "out_of_reset && $past(out_of_reset) && ($past(rst_n) && ((state_out == 2'd1)))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "next_state": "internal",
+    "ss_active": "output"
+   },
+   "support": 63083,
+   "per_trace": {
+    "testbench": 3144,
+    "shadow": 2977,
+    "shadow_r2": 4940,
+    "shadow_r3": 10075,
+    "shadow_r4": 21469,
+    "shadow_r5": 20478
+   },
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "antecedent": "next_state==1",
+   "consequent": "ss_active",
+   "id": "L37",
+   "checked_by": [
+    "a_ss_active_decode"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "next",
+   "signals": [
+    "next_state",
+    "state_out"
+   ],
+   "rule": "(next_state == 2'd1) |=> (state_out == 2'd1)",
+   "sva_dut": "$past(rst_n) && (next_state == 2'd1) |=> (state_out == 2'd1)",
+   "sva": "out_of_reset && $past(out_of_reset) && $past(rst_n) && $past($past(rst_n)) && (state_out == 2'd1) |=> (!(out_of_reset) || (($past(state_out) == 2'd1)))",
+   "cover": "out_of_reset && $past(out_of_reset) && ($past(rst_n) && ((state_out == 2'd1)))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "next_state": "internal",
+    "state_out": "output"
+   },
+   "support": 63083,
+   "per_trace": {
+    "testbench": 3144,
+    "shadow": 2977,
+    "shadow_r2": 4940,
+    "shadow_r3": 10075,
+    "shadow_r4": 21469,
+    "shadow_r5": 20478
+   },
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "antecedent": "next_state==1",
+   "consequent": "state_out==1",
+   "id": "L38",
+   "checked_by": [],
+   "checked_how": "true by construction"
+  },
+  {
+   "template": "next",
+   "signals": [
+    "next_state",
+    "ss_active"
+   ],
+   "rule": "(next_state == 2'd2) |=> !ss_active",
+   "sva_dut": "$past(rst_n) && (next_state == 2'd2) |=> !ss_active",
+   "sva": "out_of_reset && $past(out_of_reset) && $past(rst_n) && $past($past(rst_n)) && (state_out == 2'd2) |=> (!(out_of_reset) || (!$past(ss_active)))",
+   "cover": "out_of_reset && $past(out_of_reset) && ($past(rst_n) && ((state_out == 2'd2)))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "next_state": "internal",
+    "ss_active": "output"
+   },
+   "support": 69739,
+   "per_trace": {
+    "testbench": 1058,
+    "shadow": 2793,
+    "shadow_r2": 5024,
+    "shadow_r3": 13134,
+    "shadow_r4": 22006,
+    "shadow_r5": 25724
+   },
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "antecedent": "next_state==2",
+   "consequent": "!ss_active",
+   "id": "L39",
+   "checked_by": [
+    "a_ss_active_decode"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "next",
+   "signals": [
+    "hiccup_active",
+    "next_state"
+   ],
+   "rule": "(next_state == 2'd2) |=> !hiccup_active",
+   "sva_dut": "$past(rst_n) && (next_state == 2'd2) |=> !hiccup_active",
+   "sva": "out_of_reset && $past(out_of_reset) && $past(rst_n) && $past($past(rst_n)) && (state_out == 2'd2) |=> (!(out_of_reset) || (!$past(hiccup_active)))",
+   "cover": "out_of_reset && $past(out_of_reset) && ($past(rst_n) && ((state_out == 2'd2)))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "hiccup_active": "output",
+    "next_state": "internal"
+   },
+   "support": 69739,
+   "per_trace": {
+    "testbench": 1058,
+    "shadow": 2793,
+    "shadow_r2": 5024,
+    "shadow_r3": 13134,
+    "shadow_r4": 22006,
+    "shadow_r5": 25724
+   },
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "antecedent": "next_state==2",
+   "consequent": "!hiccup_active",
+   "id": "L40",
+   "checked_by": [
+    "a_hiccup_active_decode"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "next",
+   "signals": [
+    "hiccup_active",
+    "next_state"
+   ],
+   "rule": "(next_state == 2'd3) |=> hiccup_active",
+   "sva_dut": "$past(rst_n) && (next_state == 2'd3) |=> hiccup_active",
+   "sva": "out_of_reset && $past(out_of_reset) && $past(rst_n) && $past($past(rst_n)) && (state_out == 2'd3) |=> (!(out_of_reset) || ($past(hiccup_active)))",
+   "cover": "out_of_reset && $past(out_of_reset) && ($past(rst_n) && ((state_out == 2'd3)))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "hiccup_active": "output",
+    "next_state": "internal"
+   },
+   "support": 65713,
+   "per_trace": {
+    "testbench": 1063,
+    "shadow": 2699,
+    "shadow_r2": 5441,
+    "shadow_r3": 11129,
+    "shadow_r4": 21838,
+    "shadow_r5": 23543
+   },
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "antecedent": "next_state==3",
+   "consequent": "hiccup_active",
+   "id": "L41",
+   "checked_by": [
+    "a_hiccup_active_decode"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "next",
+   "signals": [
+    "next_state",
+    "state_out"
+   ],
+   "rule": "(next_state == 2'd3) |=> (state_out == 2'd3)",
+   "sva_dut": "$past(rst_n) && (next_state == 2'd3) |=> (state_out == 2'd3)",
+   "sva": "out_of_reset && $past(out_of_reset) && $past(rst_n) && $past($past(rst_n)) && (state_out == 2'd3) |=> (!(out_of_reset) || (($past(state_out) == 2'd3)))",
+   "cover": "out_of_reset && $past(out_of_reset) && ($past(rst_n) && ((state_out == 2'd3)))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "next_state": "internal",
+    "state_out": "output"
+   },
+   "support": 65713,
+   "per_trace": {
+    "testbench": 1063,
+    "shadow": 2699,
+    "shadow_r2": 5441,
+    "shadow_r3": 11129,
+    "shadow_r4": 21838,
+    "shadow_r5": 23543
+   },
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "antecedent": "next_state==3",
+   "consequent": "state_out==3",
+   "id": "L42",
+   "checked_by": [],
+   "checked_how": "true by construction"
+  },
+  {
+   "template": "holds_until",
+   "signals": [
+    "en",
+    "next_state"
+   ],
+   "rule": "!en, once true, ends only on the clock after (next_state == 2'd1)",
+   "sva_dut": "$past(rst_n) && !en && !(next_state == 2'd1) |=> !en",
+   "sva": "out_of_reset && $past(out_of_reset) && $past(rst_n) && $past($past(rst_n)) && !$past(en) && !(state_out == 2'd1) |=> (!(out_of_reset) || (!$past(en)))",
+   "cover": "out_of_reset && $past(out_of_reset) && ($past(rst_n) && ($past($past(rst_n)) && !$past(en) && (state_out == 2'd1)))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "en": "output",
+    "next_state": "internal"
+   },
+   "support": 250448,
+   "per_trace": {
+    "testbench": 11354,
+    "shadow": 10208,
+    "shadow_r2": 21995,
+    "shadow_r3": 40737,
+    "shadow_r4": 84466,
+    "shadow_r5": 81688
+   },
+   "ends": 11450,
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "antecedent": "!en",
+   "consequent": "next_state==1",
+   "id": "L43",
+   "checked_by": [
+    "a_en_high_when_allowed",
+    "a_en_only_in_ss_or_run",
+    "a_hard_fault_to_off",
+    "a_off_holds_on_fault",
+    "a_off_to_ss",
+    "a_hiccup_holds",
+    "a_hiccup_to_ss"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "holds_until",
+   "signals": [
+    "en",
+    "en_from_state"
+   ],
+   "rule": "!en, once true, ends only on the clock after !en_from_state",
+   "sva_dut": "$past(rst_n) && !en && en_from_state |=> !en",
+   "sva": "$past(rst_n) && !en && ((state_out == 2'd1) || (state_out == 2'd2)) |=> !en",
+   "cover": "$past(rst_n) && !en && !((state_out == 2'd1) || (state_out == 2'd2))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "en": "output",
+    "en_from_state": "internal"
+   },
+   "support": 250448,
+   "per_trace": {
+    "testbench": 11354,
+    "shadow": 10208,
+    "shadow_r2": 21995,
+    "shadow_r3": 40737,
+    "shadow_r4": 84466,
+    "shadow_r5": 81688
+   },
+   "ends": 11450,
+   "restated": {
+    "en_from_state": "((state_out == 2'd1) || (state_out == 2'd2))"
+   },
+   "note": "restated: en_from_state as ((state_out == 2'd1) || (state_out == 2'd2)) (en_from_state defined on the value combinations the traces reached)",
+   "antecedent": "!en",
+   "consequent": "!en_from_state",
+   "id": "L44",
+   "checked_by": [
+    "a_en_high_when_allowed",
+    "a_en_only_in_ss_or_run",
+    "a_hard_fault_to_off",
+    "a_reset_pulse_lands_off"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "holds_until",
+   "signals": [
+    "ss_active",
+    "next_state"
+   ],
+   "rule": "!ss_active, once true, ends only on the clock after (next_state == 2'd1)",
+   "sva_dut": "$past(rst_n) && !ss_active && !(next_state == 2'd1) |=> !ss_active",
+   "sva": "out_of_reset && $past(out_of_reset) && $past(rst_n) && $past($past(rst_n)) && !$past(ss_active) && !(state_out == 2'd1) |=> (!(out_of_reset) || (!$past(ss_active)))",
+   "cover": "out_of_reset && $past(out_of_reset) && ($past(rst_n) && ($past($past(rst_n)) && !$past(ss_active) && (state_out == 2'd1)))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "ss_active": "output",
+    "next_state": "internal"
+   },
+   "support": 317485,
+   "per_trace": {
+    "testbench": 10335,
+    "shadow": 12968,
+    "shadow_r2": 26966,
+    "shadow_r3": 53762,
+    "shadow_r4": 106239,
+    "shadow_r5": 107215
+   },
+   "ends": 12538,
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "antecedent": "!ss_active",
+   "consequent": "next_state==1",
+   "id": "L45",
+   "checked_by": [
+    "a_ss_active_decode"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "holds_until",
+   "signals": [
+    "ss_active",
+    "en_from_state"
+   ],
+   "rule": "!ss_active, once true, ends only on the clock after !en_from_state",
+   "sva_dut": "$past(rst_n) && !ss_active && en_from_state |=> !ss_active",
+   "sva": "$past(rst_n) && !ss_active && ((state_out == 2'd1) || (state_out == 2'd2)) |=> !ss_active",
+   "cover": "$past(rst_n) && !ss_active && !((state_out == 2'd1) || (state_out == 2'd2))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "ss_active": "output",
+    "en_from_state": "internal"
+   },
+   "support": 317485,
+   "per_trace": {
+    "testbench": 10335,
+    "shadow": 12968,
+    "shadow_r2": 26966,
+    "shadow_r3": 53762,
+    "shadow_r4": 106239,
+    "shadow_r5": 107215
+   },
+   "ends": 12538,
+   "restated": {
+    "en_from_state": "((state_out == 2'd1) || (state_out == 2'd2))"
+   },
+   "note": "restated: en_from_state as ((state_out == 2'd1) || (state_out == 2'd2)) (en_from_state defined on the value combinations the traces reached)",
+   "antecedent": "!ss_active",
+   "consequent": "!en_from_state",
+   "id": "L46",
+   "checked_by": [
+    "a_hard_fault_to_off",
+    "a_reset_pulse_lands_off",
+    "a_ss_active_decode",
+    "a_run_holds",
+    "a_run_to_hiccup"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "holds_until",
+   "signals": [
+    "run_active",
+    "ss_active"
+   ],
+   "rule": "!run_active, once true, ends only on the clock after ss_active",
+   "sva_dut": "$past(rst_n) && !run_active && !ss_active |=> !run_active",
+   "sva": "$past(rst_n) && !run_active && !ss_active |=> !run_active",
+   "cover": "$past(rst_n) && !run_active && ss_active",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "run_active": "output",
+    "ss_active": "output"
+   },
+   "support": 310830,
+   "per_trace": {
+    "testbench": 12422,
+    "shadow": 13152,
+    "shadow_r2": 26882,
+    "shadow_r3": 50703,
+    "shadow_r4": 105702,
+    "shadow_r5": 101969
+   },
+   "ends": 3294,
+   "antecedent": "!run_active",
+   "consequent": "ss_active",
+   "id": "L47",
+   "checked_by": [
+    "a_run_active_decode",
+    "a_ss_active_decode",
+    "a_hard_fault_to_off",
+    "a_hiccup_holds",
+    "a_hiccup_to_ss",
+    "a_off_holds_on_fault",
+    "a_off_to_ss",
+    "a_reset_pulse_lands_off"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "holds_until",
+   "signals": [
+    "run_active",
+    "next_state"
+   ],
+   "rule": "!run_active, once true, ends only on the clock after (next_state == 2'd2)",
+   "sva_dut": "$past(rst_n) && !run_active && !(next_state == 2'd2) |=> !run_active",
+   "sva": "out_of_reset && $past(out_of_reset) && $past(rst_n) && $past($past(rst_n)) && !$past(run_active) && !(state_out == 2'd2) |=> (!(out_of_reset) || (!$past(run_active)))",
+   "cover": "out_of_reset && $past(out_of_reset) && ($past(rst_n) && ($past($past(rst_n)) && !$past(run_active) && (state_out == 2'd2)))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "run_active": "output",
+    "next_state": "internal"
+   },
+   "support": 310830,
+   "per_trace": {
+    "testbench": 12422,
+    "shadow": 13152,
+    "shadow_r2": 26882,
+    "shadow_r3": 50703,
+    "shadow_r4": 105702,
+    "shadow_r5": 101969
+   },
+   "ends": 3294,
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "antecedent": "!run_active",
+   "consequent": "next_state==2",
+   "id": "L48",
+   "checked_by": [
+    "a_run_active_decode"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "holds_until",
+   "signals": [
+    "hiccup_active",
+    "next_state"
+   ],
+   "rule": "!hiccup_active, once true, ends only on the clock after (next_state == 2'd3)",
+   "sva_dut": "$past(rst_n) && !hiccup_active && !(next_state == 2'd3) |=> !hiccup_active",
+   "sva": "out_of_reset && $past(out_of_reset) && $past(rst_n) && $past($past(rst_n)) && !$past(hiccup_active) && !(state_out == 2'd3) |=> (!(out_of_reset) || (!$past(hiccup_active)))",
+   "cover": "out_of_reset && $past(out_of_reset) && ($past(rst_n) && ($past($past(rst_n)) && !$past(hiccup_active) && (state_out == 2'd3)))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "hiccup_active": "output",
+    "next_state": "internal"
+   },
+   "support": 314855,
+   "per_trace": {
+    "testbench": 12416,
+    "shadow": 13246,
+    "shadow_r2": 26465,
+    "shadow_r3": 52708,
+    "shadow_r4": 105870,
+    "shadow_r5": 104150
+   },
+   "ends": 9713,
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "antecedent": "!hiccup_active",
+   "consequent": "next_state==3",
+   "id": "L49",
+   "checked_by": [
+    "a_hiccup_active_decode"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "holds_until",
+   "signals": [
+    "hiccup_active",
+    "en"
+   ],
+   "rule": "!hiccup_active, once true, ends only on the clock after en",
+   "sva_dut": "$past(rst_n) && !hiccup_active && !en |=> !hiccup_active",
+   "sva": "$past(rst_n) && !hiccup_active && !en |=> !hiccup_active",
+   "cover": "$past(rst_n) && !hiccup_active && en",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "hiccup_active": "output",
+    "en": "output"
+   },
+   "support": 314855,
+   "per_trace": {
+    "testbench": 12416,
+    "shadow": 13246,
+    "shadow_r2": 26465,
+    "shadow_r3": 52708,
+    "shadow_r4": 105870,
+    "shadow_r5": 104150
+   },
+   "ends": 9713,
+   "antecedent": "!hiccup_active",
+   "consequent": "en",
+   "id": "L50",
+   "checked_by": [
+    "a_en_high_when_allowed",
+    "a_hiccup_active_decode",
+    "a_hard_fault_to_off",
+    "a_off_holds_on_fault",
+    "a_off_to_ss",
+    "a_reset_pulse_lands_off"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "holds_until",
+   "signals": [
+    "en_from_state",
+    "next_state"
+   ],
+   "rule": "!en_from_state, once true, ends only on the clock after (next_state == 2'd1)",
+   "sva_dut": "$past(rst_n) && !en_from_state && !(next_state == 2'd1) |=> !en_from_state",
+   "sva": "out_of_reset && $past(out_of_reset) && $past(rst_n) && $past($past(rst_n)) && !$past(((state_out == 2'd1) || (state_out == 2'd2))) && !(state_out == 2'd1) |=> (!(out_of_reset) || (!$past(((state_out == 2'd1) || (state_out == 2'd2)))))",
+   "cover": "out_of_reset && $past(out_of_reset) && ($past(rst_n) && ($past($past(rst_n)) && !$past(((state_out == 2'd1) || (state_out == 2'd2))) && (state_out == 2'd1)))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "en_from_state": "internal",
+    "next_state": "internal"
+   },
+   "support": 247747,
+   "per_trace": {
+    "testbench": 9278,
+    "shadow": 10175,
+    "shadow_r2": 21942,
+    "shadow_r3": 40628,
+    "shadow_r4": 84233,
+    "shadow_r5": 81491
+   },
+   "ends": 12538,
+   "restated": {
+    "en_from_state": "((state_out == 2'd1) || (state_out == 2'd2))",
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: en_from_state as ((state_out == 2'd1) || (state_out == 2'd2)), next_state as state_out one clock later (en_from_state defined on the value combinations the traces reached)",
+   "antecedent": "!en_from_state",
+   "consequent": "next_state==1",
+   "id": "L51",
+   "checked_by": [
+    "a_hard_fault_to_off",
+    "a_off_holds_on_fault",
+    "a_off_to_ss",
+    "a_hiccup_holds",
+    "a_hiccup_to_ss"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "changes_only_when",
+   "signals": [
+    "en",
+    "g_en"
+   ],
+   "rule": "en changes only on the clock after g_en",
+   "sva_dut": "$past(rst_n) && !g_en |=> $stable(en)",
+   "sva": "$past(rst_n) && !(en_SW && spi_enable) |=> $stable(en)",
+   "cover": "$past(rst_n) && $changed(en)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "en": "output",
+    "g_en": "internal"
+   },
+   "support": 22777,
+   "per_trace": {
+    "testbench": 13479,
+    "shadow": 15945,
+    "shadow_r2": 31906,
+    "shadow_r3": 63837,
+    "shadow_r4": 127708,
+    "shadow_r5": 127693
+   },
+   "restated": {
+    "g_en": "(en_SW && spi_enable)"
+   },
+   "note": "restated: g_en as (en_SW && spi_enable) (g_en defined on the value combinations the traces reached)",
+   "id": "L52",
+   "checked_by": [
+    "a_hard_fault_holds_en_low",
+    "a_en_only_in_ss_or_run",
+    "a_hard_fault_to_off",
+    "a_off_holds_on_fault",
+    "a_reset_pulse_lands_off"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "changes_only_when",
+   "signals": [
+    "ss_active",
+    "run_active"
+   ],
+   "rule": "ss_active changes only on the clock after !run_active",
+   "sva_dut": "$past(rst_n) && run_active |=> $stable(ss_active)",
+   "sva": "$past(rst_n) && run_active |=> $stable(ss_active)",
+   "cover": "$past(rst_n) && $changed(ss_active)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "ss_active": "output",
+    "run_active": "output"
+   },
+   "support": 25017,
+   "per_trace": {
+    "testbench": 13479,
+    "shadow": 15945,
+    "shadow_r2": 31906,
+    "shadow_r3": 63837,
+    "shadow_r4": 127708,
+    "shadow_r5": 127693
+   },
+   "id": "L53",
+   "checked_by": [
+    "a_run_active_decode",
+    "a_ss_active_decode",
+    "a_hard_fault_to_off",
+    "a_reset_pulse_lands_off",
+    "a_run_holds",
+    "a_run_to_hiccup"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "changes_only_when",
+   "signals": [
+    "run_active",
+    "en_from_state"
+   ],
+   "rule": "run_active changes only on the clock after en_from_state",
+   "sva_dut": "$past(rst_n) && !en_from_state |=> $stable(run_active)",
+   "sva": "$past(rst_n) && !((state_out == 2'd1) || (state_out == 2'd2)) |=> $stable(run_active)",
+   "cover": "$past(rst_n) && $changed(run_active)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "run_active": "output",
+    "en_from_state": "internal"
+   },
+   "support": 6523,
+   "per_trace": {
+    "testbench": 13479,
+    "shadow": 15945,
+    "shadow_r2": 31906,
+    "shadow_r3": 63837,
+    "shadow_r4": 127708,
+    "shadow_r5": 127693
+   },
+   "restated": {
+    "en_from_state": "((state_out == 2'd1) || (state_out == 2'd2))"
+   },
+   "note": "restated: en_from_state as ((state_out == 2'd1) || (state_out == 2'd2)) (en_from_state defined on the value combinations the traces reached)",
+   "id": "L54",
+   "checked_by": [
+    "a_hard_fault_to_off",
+    "a_off_holds_on_fault",
+    "a_off_to_ss",
+    "a_reset_pulse_lands_off",
+    "a_run_active_decode",
+    "a_hiccup_holds",
+    "a_hiccup_to_ss"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "changes_with",
+   "signals": [
+    "run_active",
+    "ss_active"
+   ],
+   "rule": "run_active changes only on a clock where !ss_active",
+   "sva_dut": "($past(rst_n) && $changed(run_active)) |-> !ss_active",
+   "sva": "($past(rst_n) && $changed(run_active)) |-> !ss_active",
+   "cover": "$past(rst_n) && $changed(run_active)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "run_active": "output",
+    "ss_active": "output"
+   },
+   "support": 6523,
+   "per_trace": {
+    "testbench": 13479,
+    "shadow": 15945,
+    "shadow_r2": 31906,
+    "shadow_r3": 63837,
+    "shadow_r4": 127708,
+    "shadow_r5": 127693
+   },
+   "id": "L55",
+   "checked_by": [
+    "a_run_active_decode",
+    "a_ss_active_decode",
+    "a_hard_fault_to_off",
+    "a_reset_pulse_lands_off",
+    "a_run_holds",
+    "a_run_to_hiccup"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "changes_with",
+   "signals": [
+    "hiccup_active",
+    "run_active"
+   ],
+   "rule": "hiccup_active changes only on a clock where !run_active",
+   "sva_dut": "($past(rst_n) && $changed(hiccup_active)) |-> !run_active",
+   "sva": "($past(rst_n) && $changed(hiccup_active)) |-> !run_active",
+   "cover": "$past(rst_n) && $changed(hiccup_active)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "hiccup_active": "output",
+    "run_active": "output"
+   },
+   "support": 19344,
+   "per_trace": {
+    "testbench": 13479,
+    "shadow": 15945,
+    "shadow_r2": 31906,
+    "shadow_r3": 63837,
+    "shadow_r4": 127708,
+    "shadow_r5": 127693
+   },
+   "id": "L56",
+   "checked_by": [
+    "a_hiccup_active_decode",
+    "a_run_active_decode",
+    "a_hard_fault_to_off",
+    "a_hiccup_holds",
+    "a_hiccup_to_ss",
+    "a_reset_pulse_lands_off"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "changes_with",
+   "signals": [
+    "g_en",
+    "en"
+   ],
+   "rule": "g_en changes only on a clock where !en",
+   "sva_dut": "($past(rst_n) && $changed(g_en)) |-> !en",
+   "sva": "($past(rst_n) && $changed((en_SW && spi_enable))) |-> !en",
+   "cover": "$past(rst_n) && $changed((en_SW && spi_enable))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "g_en": "internal",
+    "en": "output"
+   },
+   "support": 8661,
+   "per_trace": {
+    "testbench": 13479,
+    "shadow": 15945,
+    "shadow_r2": 31906,
+    "shadow_r3": 63837,
+    "shadow_r4": 127708,
+    "shadow_r5": 127693
+   },
+   "restated": {
+    "g_en": "(en_SW && spi_enable)"
+   },
+   "note": "restated: g_en as (en_SW && spi_enable) (g_en defined on the value combinations the traces reached)",
+   "id": "L57",
+   "checked_by": [
+    "a_hard_fault_holds_en_low",
+    "a_en_only_in_ss_or_run",
+    "a_hard_fault_to_off",
+    "a_off_holds_on_fault",
+    "a_reset_pulse_lands_off"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "changes_with",
+   "signals": [
+    "en_from_state",
+    "run_active"
+   ],
+   "rule": "en_from_state changes only on a clock where !run_active",
+   "sva_dut": "($past(rst_n) && $changed(en_from_state)) |-> !run_active",
+   "sva": "($past(rst_n) && $changed(((state_out == 2'd1) || (state_out == 2'd2)))) |-> !run_active",
+   "cover": "$past(rst_n) && $changed(((state_out == 2'd1) || (state_out == 2'd2)))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "en_from_state": "internal",
+    "run_active": "output"
+   },
+   "support": 24952,
+   "per_trace": {
+    "testbench": 13479,
+    "shadow": 15945,
+    "shadow_r2": 31906,
+    "shadow_r3": 63837,
+    "shadow_r4": 127708,
+    "shadow_r5": 127693
+   },
+   "restated": {
+    "en_from_state": "((state_out == 2'd1) || (state_out == 2'd2))"
+   },
+   "note": "restated: en_from_state as ((state_out == 2'd1) || (state_out == 2'd2)) (en_from_state defined on the value combinations the traces reached)",
+   "id": "L58",
+   "checked_by": [
+    "a_hard_fault_to_off",
+    "a_off_holds_on_fault",
+    "a_off_to_ss",
+    "a_reset_pulse_lands_off",
+    "a_run_active_decode",
+    "a_hiccup_holds",
+    "a_hiccup_to_ss"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "changes_need_input",
+   "signals": [
+    "g_en",
+    "en_SW",
+    "spi_enable",
+    "OTP",
+    "UVLO",
+    "latch_state",
+    "latch_assert",
+    "SS_done",
+    "window_trip_SS",
+    "window_trip",
+    "hiccup_done"
+   ],
+   "rule": "g_en changes only within 0 clocks of a change of an input",
+   "sva_dut": "($past(rst_n) && $changed(g_en)) |-> ($changed(en_SW) || $changed(spi_enable) || $changed(OTP) || $changed(UVLO) || $changed(latch_state) || $changed(latch_assert) || $changed(SS_done) || $changed(window_trip_SS) || $changed(window_trip) || $changed(hiccup_done))",
+   "sva": "($past(rst_n) && $changed((en_SW && spi_enable))) |-> ($changed(en_SW) || $changed(spi_enable) || $changed(OTP) || $changed(UVLO) || $changed(latch_state) || $changed(latch_assert) || $changed(SS_done) || $changed(window_trip_SS) || $changed(window_trip) || $changed(hiccup_done))",
+   "cover": "$past(rst_n) && $changed((en_SW && spi_enable))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "g_en": "internal",
+    "en_SW": "input",
+    "spi_enable": "input",
+    "OTP": "input",
+    "UVLO": "input",
+    "latch_state": "input",
+    "latch_assert": "input",
+    "SS_done": "input",
+    "window_trip_SS": "input",
+    "window_trip": "input",
+    "hiccup_done": "input"
+   },
+   "support": 8661,
+   "per_trace": {
+    "testbench": 13479,
+    "shadow": 15945,
+    "shadow_r2": 31906,
+    "shadow_r3": 63837,
+    "shadow_r4": 127708,
+    "shadow_r5": 127693
+   },
+   "delay": 0,
+   "restated": {
+    "g_en": "(en_SW && spi_enable)"
+   },
+   "note": "restated: g_en as (en_SW && spi_enable) (g_en defined on the value combinations the traces reached)",
+   "id": "L59",
+   "checked_by": [],
+   "checked_how": "true by construction"
+  },
+  {
+   "template": "min_gap",
+   "signals": [
+    "run_active"
+   ],
+   "rule": "run_active stays low at least 2 clocks between pulses",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $rose(run_active)) |-> (!$past(run_active, 2))",
+   "sva": "($past(rst_n) && $past(rst_n, 2) && $rose(run_active)) |-> (!$past(run_active, 2))",
+   "cover": "$rose(run_active)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "run_active": "output"
+   },
+   "support": 2982,
+   "per_trace": {
+    "testbench": 13479,
+    "shadow": 15945,
+    "shadow_r2": 31906,
+    "shadow_r3": 63837,
+    "shadow_r4": 127708,
+    "shadow_r5": 127693
+   },
+   "least": 2,
+   "gaps": 2982,
+   "id": "L60",
+   "checked_by": [
+    "a_run_active_decode",
+    "a_hard_fault_to_off",
+    "a_hiccup_holds",
+    "a_hiccup_to_ss",
+    "a_off_holds_on_fault",
+    "a_off_to_ss",
+    "a_reset_pulse_lands_off",
+    "a_run_holds",
+    "a_run_to_hiccup"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "transitions",
+   "signals": [
+    "state_out"
+   ],
+   "rule": "state_out steps only 0->1, 1->0, 1->2, 1->3, 2->0, 2->3, 3->0, 3->1",
+   "sva_dut": "($past(rst_n) && $changed(state_out)) |-> ((($past(state_out) == pmic_types_pkg::S_OFF) && (state_out == pmic_types_pkg::S_SS)) || (($past(state_out) == pmic_types_pkg::S_SS) && (state_out == pmic_types_pkg::S_OFF)) || (($past(state_out) == pmic_types_pkg::S_SS) && (state_out == pmic_types_pkg::S_RUN)) || (($past(state_out) == pmic_types_pkg::S_SS) && (state_out == pmic_types_pkg::S_HICCUP)) || (($past(state_out) == pmic_types_pkg::S_RUN) && (state_out == pmic_types_pkg::S_OFF)) || (($past(state_out) == pmic_types_pkg::S_RUN) && (state_out == pmic_types_pkg::S_HICCUP)) || (($past(state_out) == pmic_types_pkg::S_HICCUP) && (state_out == pmic_types_pkg::S_OFF)) || (($past(state_out) == pmic_types_pkg::S_HICCUP) && (state_out == pmic_types_pkg::S_SS)))",
+   "sva": "($past(rst_n) && $changed(state_out)) |-> ((($past(state_out) == pmic_types_pkg::S_OFF) && (state_out == pmic_types_pkg::S_SS)) || (($past(state_out) == pmic_types_pkg::S_SS) && (state_out == pmic_types_pkg::S_OFF)) || (($past(state_out) == pmic_types_pkg::S_SS) && (state_out == pmic_types_pkg::S_RUN)) || (($past(state_out) == pmic_types_pkg::S_SS) && (state_out == pmic_types_pkg::S_HICCUP)) || (($past(state_out) == pmic_types_pkg::S_RUN) && (state_out == pmic_types_pkg::S_OFF)) || (($past(state_out) == pmic_types_pkg::S_RUN) && (state_out == pmic_types_pkg::S_HICCUP)) || (($past(state_out) == pmic_types_pkg::S_HICCUP) && (state_out == pmic_types_pkg::S_OFF)) || (($past(state_out) == pmic_types_pkg::S_HICCUP) && (state_out == pmic_types_pkg::S_SS)))",
+   "cover": "$past(rst_n) && $changed(state_out)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "state_out": "output"
+   },
+   "support": 29629,
+   "per_trace": {
+    "testbench": 13479,
+    "shadow": 15945,
+    "shadow_r2": 31906,
+    "shadow_r3": 63837,
+    "shadow_r4": 127708,
+    "shadow_r5": 127693
+   },
+   "steps": {
+    "0->1": 4290,
+    "1->0": 1350,
+    "1->2": 3294,
+    "1->3": 7835,
+    "2->0": 1351,
+    "2->3": 1878,
+    "3->0": 1383,
+    "3->1": 8248
+   },
+   "id": "L61",
+   "checked_by": [
+    "a_hard_fault_to_off",
+    "a_off_holds_on_fault",
+    "a_off_to_ss",
+    "a_reset_pulse_lands_off",
+    "a_hiccup_holds",
+    "a_hiccup_to_ss",
+    "a_run_holds",
+    "a_run_to_hiccup"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "transitions",
+   "signals": [
+    "next_state"
+   ],
+   "rule": "next_state steps only 0->1, 1->0, 1->2, 1->3, 2->0, 2->1, 2->3, 3->0, 3->1",
+   "sva_dut": "($past(rst_n) && $changed(next_state)) |-> ((($past(next_state) == pmic_types_pkg::S_OFF) && (next_state == pmic_types_pkg::S_SS)) || (($past(next_state) == pmic_types_pkg::S_SS) && (next_state == pmic_types_pkg::S_OFF)) || (($past(next_state) == pmic_types_pkg::S_SS) && (next_state == pmic_types_pkg::S_RUN)) || (($past(next_state) == pmic_types_pkg::S_SS) && (next_state == pmic_types_pkg::S_HICCUP)) || (($past(next_state) == pmic_types_pkg::S_RUN) && (next_state == pmic_types_pkg::S_OFF)) || (($past(next_state) == pmic_types_pkg::S_RUN) && (next_state == pmic_types_pkg::S_SS)) || (($past(next_state) == pmic_types_pkg::S_RUN) && (next_state == pmic_types_pkg::S_HICCUP)) || (($past(next_state) == pmic_types_pkg::S_HICCUP) && (next_state == pmic_types_pkg::S_OFF)) || (($past(next_state) == pmic_types_pkg::S_HICCUP) && (next_state == pmic_types_pkg::S_SS)))",
+   "sva": "out_of_reset && $past(out_of_reset) && $past(rst_n) && ($past($past(rst_n)) && $changed(state_out)) |-> ((($past(state_out) == pmic_types_pkg::S_OFF) && (state_out == pmic_types_pkg::S_SS)) || (($past(state_out) == pmic_types_pkg::S_SS) && (state_out == pmic_types_pkg::S_OFF)) || (($past(state_out) == pmic_types_pkg::S_SS) && (state_out == pmic_types_pkg::S_RUN)) || (($past(state_out) == pmic_types_pkg::S_SS) && (state_out == pmic_types_pkg::S_HICCUP)) || (($past(state_out) == pmic_types_pkg::S_RUN) && (state_out == pmic_types_pkg::S_OFF)) || (($past(state_out) == pmic_types_pkg::S_RUN) && (state_out == pmic_types_pkg::S_SS)) || (($past(state_out) == pmic_types_pkg::S_RUN) && (state_out == pmic_types_pkg::S_HICCUP)) || (($past(state_out) == pmic_types_pkg::S_HICCUP) && (state_out == pmic_types_pkg::S_OFF)) || (($past(state_out) == pmic_types_pkg::S_HICCUP) && (state_out == pmic_types_pkg::S_SS)))",
+   "cover": "out_of_reset && $past(out_of_reset) && ($past(rst_n) && ($past($past(rst_n)) && $changed(state_out)))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "next_state": "internal"
+   },
+   "support": 29447,
+   "per_trace": {
+    "testbench": 13479,
+    "shadow": 15945,
+    "shadow_r2": 31906,
+    "shadow_r3": 63837,
+    "shadow_r4": 127708,
+    "shadow_r5": 127693
+   },
+   "steps": {
+    "0->1": 4085,
+    "1->0": 1350,
+    "1->2": 3296,
+    "1->3": 7841,
+    "2->0": 1351,
+    "2->1": 1,
+    "2->3": 1880,
+    "3->0": 1386,
+    "3->1": 8257
+   },
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "id": "L62",
+   "checked_by": [
+    "a_hard_fault_to_off",
+    "a_off_holds_on_fault",
+    "a_off_to_ss",
+    "a_hiccup_holds",
+    "a_hiccup_to_ss"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "implies_and",
+   "signals": [
+    "en",
+    "ss_active",
+    "run_active"
+   ],
+   "rule": "(en && !ss_active) -> run_active",
+   "sva_dut": "(en && !ss_active) |-> run_active",
+   "sva": "(en && !ss_active) |-> run_active",
+   "cover": "(en && !ss_active)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "en": "output",
+    "ss_active": "output",
+    "run_active": "output"
+   },
+   "support": 68387,
+   "per_trace": {
+    "testbench": 28,
+    "shadow": 2778,
+    "shadow_r2": 5007,
+    "shadow_r3": 13075,
+    "shadow_r4": 21881,
+    "shadow_r5": 25618
+   },
+   "antecedent": "en&&!ss_active",
+   "consequent": "run_active",
+   "id": "L63",
+   "checked_by": [
+    "a_en_only_in_ss_or_run",
+    "a_run_active_decode",
+    "a_ss_active_decode"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "implies_and",
+   "signals": [
+    "window_trip_SS",
+    "next_state",
+    "en"
+   ],
+   "rule": "(window_trip_SS && (next_state == 2'd1)) -> !en",
+   "sva_dut": "(window_trip_SS && (next_state == 2'd1)) |-> !en",
+   "sva": "out_of_reset && $past(rst_n) && ($past(window_trip_SS) && (state_out == 2'd1)) |-> !$past(en)",
+   "cover": "out_of_reset && ($past(rst_n) && (($past(window_trip_SS) && (state_out == 2'd1))))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "window_trip_SS": "input",
+    "next_state": "internal",
+    "en": "output"
+   },
+   "support": 6696,
+   "per_trace": {
+    "testbench": 12,
+    "shadow": 335,
+    "shadow_r2": 612,
+    "shadow_r3": 1289,
+    "shadow_r4": 2123,
+    "shadow_r5": 2325
+   },
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "antecedent": "window_trip_SS&&next_state==1",
+   "consequent": "!en",
+   "id": "L64",
+   "checked_by": [
+    "a_en_only_in_ss_or_run",
+    "a_hard_fault_to_off",
+    "a_ss_to_hiccup",
+    "a_run_holds",
+    "a_run_to_hiccup"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "implies_and",
+   "signals": [
+    "hiccup_done",
+    "next_state",
+    "hiccup_active"
+   ],
+   "rule": "(!hiccup_done && (next_state == 2'd1)) -> !hiccup_active",
+   "sva_dut": "(!hiccup_done && (next_state == 2'd1)) |-> !hiccup_active",
+   "sva": "out_of_reset && $past(rst_n) && (!$past(hiccup_done) && (state_out == 2'd1)) |-> !$past(hiccup_active)",
+   "cover": "out_of_reset && ($past(rst_n) && ((!$past(hiccup_done) && (state_out == 2'd1))))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "hiccup_done": "input",
+    "next_state": "internal",
+    "hiccup_active": "output"
+   },
+   "support": 31822,
+   "per_trace": {
+    "testbench": 3125,
+    "shadow": 1507,
+    "shadow_r2": 2141,
+    "shadow_r3": 4313,
+    "shadow_r4": 10421,
+    "shadow_r5": 10315
+   },
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "antecedent": "!hiccup_done&&next_state==1",
+   "consequent": "!hiccup_active",
+   "id": "L65",
+   "checked_by": [
+    "a_hard_fault_to_off",
+    "a_hiccup_active_decode",
+    "a_hiccup_holds"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "implies_and",
+   "signals": [
+    "en",
+    "next_state",
+    "run_active"
+   ],
+   "rule": "(!en && (next_state == 2'd3)) -> !run_active",
+   "sva_dut": "(!en && (next_state == 2'd3)) |-> !run_active",
+   "sva": "out_of_reset && $past(rst_n) && (!$past(en) && (state_out == 2'd3)) |-> !$past(run_active)",
+   "cover": "out_of_reset && ($past(rst_n) && ((!$past(en) && (state_out == 2'd3))))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "en": "output",
+    "next_state": "internal",
+    "run_active": "output"
+   },
+   "support": 56070,
+   "per_trace": {
+    "testbench": 13,
+    "shadow": 2327,
+    "shadow_r2": 4697,
+    "shadow_r3": 9526,
+    "shadow_r4": 19075,
+    "shadow_r5": 20432
+   },
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "antecedent": "!en&&next_state==3",
+   "consequent": "!run_active",
+   "id": "L66",
+   "checked_by": [
+    "a_en_high_when_allowed",
+    "a_hard_fault_to_off",
+    "a_run_active_decode"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "implies_and",
+   "signals": [
+    "en",
+    "next_state",
+    "ss_active"
+   ],
+   "rule": "(!en && (next_state inside {2'd1, 2'd3})) -> !ss_active",
+   "sva_dut": "(!en && (next_state inside {2'd1, 2'd3})) |-> !ss_active",
+   "sva": "out_of_reset && $past(rst_n) && (!$past(en) && (state_out inside {2'd1, 2'd3})) |-> !$past(ss_active)",
+   "cover": "out_of_reset && ($past(rst_n) && ((!$past(en) && (state_out inside {2'd1, 2'd3}))))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "en": "output",
+    "next_state": "internal",
+    "ss_active": "output"
+   },
+   "support": 68618,
+   "per_trace": {
+    "testbench": 3140,
+    "shadow": 2745,
+    "shadow_r2": 5519,
+    "shadow_r3": 11274,
+    "shadow_r4": 22126,
+    "shadow_r5": 23814
+   },
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "antecedent": "!en&&next_state in {1,3}",
+   "consequent": "!ss_active",
+   "id": "L67",
+   "checked_by": [
+    "a_en_high_when_allowed",
+    "a_hard_fault_to_off",
+    "a_ss_active_decode"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "implies_and",
+   "signals": [
+    "hiccup_done",
+    "next_state",
+    "en"
+   ],
+   "rule": "(hiccup_done && (next_state == 2'd3)) -> en",
+   "sva_dut": "(hiccup_done && (next_state == 2'd3)) |-> en",
+   "sva": "out_of_reset && $past(rst_n) && ($past(hiccup_done) && (state_out == 2'd3)) |-> $past(en)",
+   "cover": "out_of_reset && ($past(rst_n) && (($past(hiccup_done) && (state_out == 2'd3))))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "hiccup_done": "input",
+    "next_state": "internal",
+    "en": "output"
+   },
+   "support": 7866,
+   "per_trace": {
+    "testbench": 8,
+    "shadow": 335,
+    "shadow_r2": 687,
+    "shadow_r3": 1486,
+    "shadow_r4": 2514,
+    "shadow_r5": 2836
+   },
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "antecedent": "hiccup_done&&next_state==3",
+   "consequent": "en",
+   "id": "L68",
+   "checked_by": [
+    "a_en_high_when_allowed",
+    "a_hard_fault_to_off",
+    "a_hiccup_to_ss",
+    "a_off_holds_on_fault",
+    "a_off_to_ss"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "implies_and",
+   "signals": [
+    "en",
+    "next_state",
+    "hiccup_active"
+   ],
+   "rule": "(!en && (next_state == 2'd3)) -> hiccup_active",
+   "sva_dut": "(!en && (next_state == 2'd3)) |-> hiccup_active",
+   "sva": "out_of_reset && $past(rst_n) && (!$past(en) && (state_out == 2'd3)) |-> $past(hiccup_active)",
+   "cover": "out_of_reset && ($past(rst_n) && ((!$past(en) && (state_out == 2'd3))))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "en": "output",
+    "next_state": "internal",
+    "hiccup_active": "output"
+   },
+   "support": 56070,
+   "per_trace": {
+    "testbench": 13,
+    "shadow": 2327,
+    "shadow_r2": 4697,
+    "shadow_r3": 9526,
+    "shadow_r4": 19075,
+    "shadow_r5": 20432
+   },
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "antecedent": "!en&&next_state==3",
+   "consequent": "hiccup_active",
+   "id": "L69",
+   "checked_by": [
+    "a_en_high_when_allowed",
+    "a_hard_fault_to_off",
+    "a_hiccup_active_decode",
+    "a_off_holds_on_fault",
+    "a_off_to_ss"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "implies_and",
+   "signals": [
+    "ss_active",
+    "next_state",
+    "run_active"
+   ],
+   "rule": "(!ss_active && (next_state == 2'd2)) -> run_active",
+   "sva_dut": "(!ss_active && (next_state == 2'd2)) |-> run_active",
+   "sva": "out_of_reset && $past(rst_n) && (!$past(ss_active) && (state_out == 2'd2)) |-> $past(run_active)",
+   "cover": "out_of_reset && ($past(rst_n) && ((!$past(ss_active) && (state_out == 2'd2))))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "ss_active": "output",
+    "next_state": "internal",
+    "run_active": "output"
+   },
+   "support": 66507,
+   "per_trace": {
+    "testbench": 19,
+    "shadow": 2743,
+    "shadow_r2": 4878,
+    "shadow_r3": 12763,
+    "shadow_r4": 21266,
+    "shadow_r5": 24838
+   },
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "antecedent": "!ss_active&&next_state==2",
+   "consequent": "run_active",
+   "id": "L70",
+   "checked_by": [
+    "a_hard_fault_to_off",
+    "a_off_holds_on_fault",
+    "a_off_to_ss",
+    "a_run_active_decode",
+    "a_ss_active_decode",
+    "a_hiccup_holds",
+    "a_hiccup_to_ss"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "implies_and",
+   "signals": [
+    "en",
+    "next_state",
+    "ss_active"
+   ],
+   "rule": "(en && (next_state == 2'd1)) -> ss_active",
+   "sva_dut": "(en && (next_state == 2'd1)) |-> ss_active",
+   "sva": "out_of_reset && $past(rst_n) && ($past(en) && (state_out == 2'd1)) |-> $past(ss_active)",
+   "cover": "out_of_reset && ($past(rst_n) && (($past(en) && (state_out == 2'd1))))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "en": "output",
+    "next_state": "internal",
+    "ss_active": "output"
+   },
+   "support": 50596,
+   "per_trace": {
+    "testbench": 17,
+    "shadow": 2565,
+    "shadow_r2": 4127,
+    "shadow_r3": 8336,
+    "shadow_r4": 18438,
+    "shadow_r5": 17113
+   },
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "antecedent": "en&&next_state==1",
+   "consequent": "ss_active",
+   "id": "L71",
+   "checked_by": [
+    "a_en_only_in_ss_or_run",
+    "a_hard_fault_to_off",
+    "a_ss_active_decode",
+    "a_run_holds",
+    "a_run_to_hiccup"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "implies_and",
+   "signals": [
+    "en",
+    "run_active",
+    "next_state"
+   ],
+   "rule": "(!en && run_active) -> (next_state == 2'd0)",
+   "sva_dut": "(!en && run_active) |-> (next_state == 2'd0)",
+   "sva": "out_of_reset && $past(rst_n) && (!$past(en) && $past(run_active)) |-> (state_out == 2'd0)",
+   "cover": "out_of_reset && ($past(rst_n) && ((!$past(en) && $past(run_active))))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "en": "output",
+    "run_active": "output",
+    "next_state": "internal"
+   },
+   "support": 1351,
+   "per_trace": {
+    "testbench": 1029,
+    "shadow": 15,
+    "shadow_r2": 17,
+    "shadow_r3": 59,
+    "shadow_r4": 125,
+    "shadow_r5": 106
+   },
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "antecedent": "!en&&run_active",
+   "consequent": "next_state==0",
+   "id": "L72",
+   "checked_by": [
+    "a_en_high_when_allowed",
+    "a_hard_fault_to_off",
+    "a_run_active_decode"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "implies_and",
+   "signals": [
+    "SS_done",
+    "next_state",
+    "en"
+   ],
+   "rule": "(SS_done && (next_state == 2'd1)) -> !en",
+   "sva_dut": "(SS_done && (next_state == 2'd1)) |-> !en",
+   "sva": "out_of_reset && $past(rst_n) && ($past(SS_done) && (state_out == 2'd1)) |-> !$past(en)",
+   "cover": "out_of_reset && ($past(rst_n) && (($past(SS_done) && (state_out == 2'd1))))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "SS_done": "input",
+    "next_state": "internal",
+    "en": "output"
+   },
+   "support": 3867,
+   "per_trace": {
+    "testbench": 14,
+    "shadow": 142,
+    "shadow_r2": 304,
+    "shadow_r3": 662,
+    "shadow_r4": 1276,
+    "shadow_r5": 1469
+   },
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "antecedent": "SS_done&&next_state==1",
+   "consequent": "!en",
+   "id": "L73",
+   "checked_by": [
+    "a_en_only_in_ss_or_run",
+    "a_hard_fault_to_off",
+    "a_ss_to_run",
+    "a_run_holds",
+    "a_run_to_hiccup",
+    "a_ss_to_hiccup"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "implies_and",
+   "signals": [
+    "hiccup_done",
+    "next_state",
+    "hiccup_active"
+   ],
+   "rule": "(hiccup_done && (next_state == 2'd3)) -> !hiccup_active",
+   "sva_dut": "(hiccup_done && (next_state == 2'd3)) |-> !hiccup_active",
+   "sva": "out_of_reset && $past(rst_n) && ($past(hiccup_done) && (state_out == 2'd3)) |-> !$past(hiccup_active)",
+   "cover": "out_of_reset && ($past(rst_n) && (($past(hiccup_done) && (state_out == 2'd3))))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "hiccup_done": "input",
+    "next_state": "internal",
+    "hiccup_active": "output"
+   },
+   "support": 7866,
+   "per_trace": {
+    "testbench": 8,
+    "shadow": 335,
+    "shadow_r2": 687,
+    "shadow_r3": 1486,
+    "shadow_r4": 2514,
+    "shadow_r5": 2836
+   },
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "antecedent": "hiccup_done&&next_state==3",
+   "consequent": "!hiccup_active",
+   "id": "L74",
+   "checked_by": [
+    "a_hard_fault_to_off",
+    "a_hiccup_active_decode",
+    "a_hiccup_to_ss"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "implies_and",
+   "signals": [
+    "window_trip",
+    "next_state",
+    "run_active"
+   ],
+   "rule": "(!window_trip && (next_state == 2'd3)) -> !run_active",
+   "sva_dut": "(!window_trip && (next_state == 2'd3)) |-> !run_active",
+   "sva": "out_of_reset && $past(rst_n) && (!$past(window_trip) && (state_out == 2'd3)) |-> !$past(run_active)",
+   "cover": "out_of_reset && ($past(rst_n) && ((!$past(window_trip) && (state_out == 2'd3))))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "window_trip": "input",
+    "next_state": "internal",
+    "run_active": "output"
+   },
+   "support": 39372,
+   "per_trace": {
+    "testbench": 1042,
+    "shadow": 1563,
+    "shadow_r2": 3043,
+    "shadow_r3": 6434,
+    "shadow_r4": 12915,
+    "shadow_r5": 14375
+   },
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "antecedent": "!window_trip&&next_state==3",
+   "consequent": "!run_active",
+   "id": "L75",
+   "checked_by": [
+    "a_hard_fault_to_off",
+    "a_run_active_decode",
+    "a_run_holds"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "implies_and",
+   "signals": [
+    "window_trip_SS",
+    "next_state",
+    "ss_active"
+   ],
+   "rule": "(!window_trip_SS && (next_state == 2'd3)) -> !ss_active",
+   "sva_dut": "(!window_trip_SS && (next_state == 2'd3)) |-> !ss_active",
+   "sva": "out_of_reset && $past(rst_n) && (!$past(window_trip_SS) && (state_out == 2'd3)) |-> !$past(ss_active)",
+   "cover": "out_of_reset && ($past(rst_n) && ((!$past(window_trip_SS) && (state_out == 2'd3))))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "window_trip_SS": "input",
+    "next_state": "internal",
+    "ss_active": "output"
+   },
+   "support": 35313,
+   "per_trace": {
+    "testbench": 10,
+    "shadow": 1417,
+    "shadow_r2": 2928,
+    "shadow_r3": 5774,
+    "shadow_r4": 12051,
+    "shadow_r5": 13133
+   },
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "antecedent": "!window_trip_SS&&next_state==3",
+   "consequent": "!ss_active",
+   "id": "L76",
+   "checked_by": [
+    "a_hard_fault_to_off",
+    "a_ss_active_decode",
+    "a_ss_holds",
+    "a_ss_to_run"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "implies_and",
+   "signals": [
+    "SS_done",
+    "next_state",
+    "run_active"
+   ],
+   "rule": "(!SS_done && (next_state == 2'd2)) -> run_active",
+   "sva_dut": "(!SS_done && (next_state == 2'd2)) |-> run_active",
+   "sva": "out_of_reset && $past(rst_n) && (!$past(SS_done) && (state_out == 2'd2)) |-> $past(run_active)",
+   "cover": "out_of_reset && ($past(rst_n) && ((!$past(SS_done) && (state_out == 2'd2))))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "SS_done": "input",
+    "next_state": "internal",
+    "run_active": "output"
+   },
+   "support": 34019,
+   "per_trace": {
+    "testbench": 15,
+    "shadow": 1317,
+    "shadow_r2": 2093,
+    "shadow_r3": 6732,
+    "shadow_r4": 10894,
+    "shadow_r5": 12968
+   },
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "antecedent": "!SS_done&&next_state==2",
+   "consequent": "run_active",
+   "id": "L77",
+   "checked_by": [
+    "a_hard_fault_to_off",
+    "a_off_holds_on_fault",
+    "a_off_to_ss",
+    "a_run_active_decode",
+    "a_ss_holds",
+    "a_hiccup_holds",
+    "a_hiccup_to_ss",
+    "a_ss_to_hiccup"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "implies_and",
+   "signals": [
+    "window_trip",
+    "next_state",
+    "ss_active"
+   ],
+   "rule": "(window_trip && (next_state == 2'd2)) -> ss_active",
+   "sva_dut": "(window_trip && (next_state == 2'd2)) |-> ss_active",
+   "sva": "out_of_reset && $past(rst_n) && ($past(window_trip) && (state_out == 2'd2)) |-> $past(ss_active)",
+   "cover": "out_of_reset && ($past(rst_n) && (($past(window_trip) && (state_out == 2'd2))))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "window_trip": "input",
+    "next_state": "internal",
+    "ss_active": "output"
+   },
+   "support": 1577,
+   "per_trace": {
+    "testbench": 2,
+    "shadow": 18,
+    "shadow_r2": 105,
+    "shadow_r3": 257,
+    "shadow_r4": 528,
+    "shadow_r5": 667
+   },
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "antecedent": "window_trip&&next_state==2",
+   "consequent": "ss_active",
+   "id": "L78",
+   "checked_by": [
+    "a_hard_fault_to_off",
+    "a_off_holds_on_fault",
+    "a_off_to_ss",
+    "a_run_to_hiccup",
+    "a_ss_active_decode",
+    "a_hiccup_holds",
+    "a_hiccup_to_ss"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "implies_and",
+   "signals": [
+    "en",
+    "ss_active",
+    "next_state"
+   ],
+   "rule": "(!en && ss_active) -> (next_state == 2'd0)",
+   "sva_dut": "(!en && ss_active) |-> (next_state == 2'd0)",
+   "sva": "out_of_reset && $past(rst_n) && (!$past(en) && $past(ss_active)) |-> (state_out == 2'd0)",
+   "cover": "out_of_reset && ($past(rst_n) && ((!$past(en) && $past(ss_active))))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "en": "output",
+    "ss_active": "output",
+    "next_state": "internal"
+   },
+   "support": 1350,
+   "per_trace": {
+    "testbench": 1047,
+    "shadow": 18,
+    "shadow_r2": 36,
+    "shadow_r3": 50,
+    "shadow_r4": 108,
+    "shadow_r5": 91
+   },
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "antecedent": "!en&&ss_active",
+   "consequent": "next_state==0",
+   "id": "L79",
+   "checked_by": [
+    "a_en_high_when_allowed",
+    "a_hard_fault_to_off",
+    "a_ss_active_decode"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "implies_and",
+   "signals": [
+    "window_trip",
+    "next_state",
+    "run_active"
+   ],
+   "rule": "(window_trip && (next_state == 2'd2)) -> !run_active",
+   "sva_dut": "(window_trip && (next_state == 2'd2)) |-> !run_active",
+   "sva": "out_of_reset && $past(rst_n) && ($past(window_trip) && (state_out == 2'd2)) |-> !$past(run_active)",
+   "cover": "out_of_reset && ($past(rst_n) && (($past(window_trip) && (state_out == 2'd2))))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "window_trip": "input",
+    "next_state": "internal",
+    "run_active": "output"
+   },
+   "support": 1577,
+   "per_trace": {
+    "testbench": 2,
+    "shadow": 18,
+    "shadow_r2": 105,
+    "shadow_r3": 257,
+    "shadow_r4": 528,
+    "shadow_r5": 667
+   },
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "antecedent": "window_trip&&next_state==2",
+   "consequent": "!run_active",
+   "id": "L80",
+   "checked_by": [
+    "a_hard_fault_to_off",
+    "a_run_active_decode",
+    "a_run_to_hiccup"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "implies_and",
+   "signals": [
+    "SS_done",
+    "next_state",
+    "ss_active"
+   ],
+   "rule": "(!SS_done && (next_state == 2'd2)) -> !ss_active",
+   "sva_dut": "(!SS_done && (next_state == 2'd2)) |-> !ss_active",
+   "sva": "out_of_reset && $past(rst_n) && (!$past(SS_done) && (state_out == 2'd2)) |-> !$past(ss_active)",
+   "cover": "out_of_reset && ($past(rst_n) && ((!$past(SS_done) && (state_out == 2'd2))))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "SS_done": "input",
+    "next_state": "internal",
+    "ss_active": "output"
+   },
+   "support": 34019,
+   "per_trace": {
+    "testbench": 15,
+    "shadow": 1317,
+    "shadow_r2": 2093,
+    "shadow_r3": 6732,
+    "shadow_r4": 10894,
+    "shadow_r5": 12968
+   },
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "antecedent": "!SS_done&&next_state==2",
+   "consequent": "!ss_active",
+   "id": "L81",
+   "checked_by": [
+    "a_hard_fault_to_off",
+    "a_ss_active_decode",
+    "a_ss_holds",
+    "a_ss_to_hiccup"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "implies_and",
+   "signals": [
+    "window_trip_SS",
+    "next_state",
+    "run_active"
+   ],
+   "rule": "(window_trip_SS && (next_state == 2'd2)) -> run_active",
+   "sva_dut": "(window_trip_SS && (next_state == 2'd2)) |-> run_active",
+   "sva": "out_of_reset && $past(rst_n) && ($past(window_trip_SS) && (state_out == 2'd2)) |-> $past(run_active)",
+   "cover": "out_of_reset && ($past(rst_n) && (($past(window_trip_SS) && (state_out == 2'd2))))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "window_trip_SS": "input",
+    "next_state": "internal",
+    "run_active": "output"
+   },
+   "support": 11457,
+   "per_trace": {
+    "testbench": 8,
+    "shadow": 570,
+    "shadow_r2": 410,
+    "shadow_r3": 2692,
+    "shadow_r4": 3813,
+    "shadow_r5": 3964
+   },
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "antecedent": "window_trip_SS&&next_state==2",
+   "consequent": "run_active",
+   "id": "L82",
+   "checked_by": [
+    "a_hard_fault_to_off",
+    "a_off_holds_on_fault",
+    "a_off_to_ss",
+    "a_run_active_decode",
+    "a_ss_to_hiccup",
+    "a_hiccup_holds",
+    "a_hiccup_to_ss"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "implies_and",
+   "signals": [
+    "window_trip_SS",
+    "next_state",
+    "ss_active"
+   ],
+   "rule": "(window_trip_SS && (next_state inside {2'd1, 2'd2})) -> !ss_active",
+   "sva_dut": "(window_trip_SS && (next_state inside {2'd1, 2'd2})) |-> !ss_active",
+   "sva": "out_of_reset && $past(rst_n) && ($past(window_trip_SS) && (state_out inside {2'd1, 2'd2})) |-> !$past(ss_active)",
+   "cover": "out_of_reset && ($past(rst_n) && (($past(window_trip_SS) && (state_out inside {2'd1, 2'd2}))))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "window_trip_SS": "input",
+    "next_state": "internal",
+    "ss_active": "output"
+   },
+   "support": 18153,
+   "per_trace": {
+    "testbench": 20,
+    "shadow": 905,
+    "shadow_r2": 1022,
+    "shadow_r3": 3981,
+    "shadow_r4": 5936,
+    "shadow_r5": 6289
+   },
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "antecedent": "window_trip_SS&&next_state in {1,2}",
+   "consequent": "!ss_active",
+   "id": "L83",
+   "checked_by": [
+    "a_hard_fault_to_off",
+    "a_ss_active_decode",
+    "a_ss_to_hiccup"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "implies_and",
+   "signals": [
+    "SS_done",
+    "next_state",
+    "ss_active"
+   ],
+   "rule": "(SS_done && (next_state == 2'd1)) -> !ss_active",
+   "sva_dut": "(SS_done && (next_state == 2'd1)) |-> !ss_active",
+   "sva": "out_of_reset && $past(rst_n) && ($past(SS_done) && (state_out == 2'd1)) |-> !$past(ss_active)",
+   "cover": "out_of_reset && ($past(rst_n) && (($past(SS_done) && (state_out == 2'd1))))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "SS_done": "input",
+    "next_state": "internal",
+    "ss_active": "output"
+   },
+   "support": 3867,
+   "per_trace": {
+    "testbench": 14,
+    "shadow": 142,
+    "shadow_r2": 304,
+    "shadow_r3": 662,
+    "shadow_r4": 1276,
+    "shadow_r5": 1469
+   },
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "antecedent": "SS_done&&next_state==1",
+   "consequent": "!ss_active",
+   "id": "L84",
+   "checked_by": [
+    "a_hard_fault_to_off",
+    "a_ss_active_decode",
+    "a_ss_to_run",
+    "a_ss_to_hiccup"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "next_and",
+   "signals": [
+    "window_trip_SS",
+    "ss_active",
+    "en"
+   ],
+   "rule": "(window_trip_SS && ss_active) |=> !en",
+   "sva_dut": "$past(rst_n) && (window_trip_SS && ss_active) |=> !en",
+   "sva": "$past(rst_n) && (window_trip_SS && ss_active) |=> !en",
+   "cover": "(window_trip_SS && ss_active)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "window_trip_SS": "input",
+    "ss_active": "output",
+    "en": "output"
+   },
+   "support": 8374,
+   "per_trace": {
+    "testbench": 1546,
+    "shadow": 342,
+    "shadow_r2": 620,
+    "shadow_r3": 1314,
+    "shadow_r4": 2177,
+    "shadow_r5": 2375
+   },
+   "antecedent": "window_trip_SS&&ss_active",
+   "consequent": "!en",
+   "id": "L85",
+   "checked_by": [
+    "a_en_only_in_ss_or_run",
+    "a_ss_active_decode",
+    "a_ss_to_hiccup",
+    "a_hard_fault_to_off",
+    "a_reset_pulse_lands_off"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "next_and",
+   "signals": [
+    "hiccup_done",
+    "en",
+    "hiccup_active"
+   ],
+   "rule": "(hiccup_done && !en) |=> !hiccup_active",
+   "sva_dut": "$past(rst_n) && (hiccup_done && !en) |=> !hiccup_active",
+   "sva": "$past(rst_n) && (hiccup_done && !en) |=> !hiccup_active",
+   "cover": "(hiccup_done && !en)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "hiccup_done": "input",
+    "en": "output",
+    "hiccup_active": "output"
+   },
+   "support": 69522,
+   "per_trace": {
+    "testbench": 2034,
+    "shadow": 2846,
+    "shadow_r2": 6244,
+    "shadow_r3": 12194,
+    "shadow_r4": 24489,
+    "shadow_r5": 21715
+   },
+   "antecedent": "hiccup_done&&!en",
+   "consequent": "!hiccup_active",
+   "id": "L86",
+   "checked_by": [
+    "a_en_high_when_allowed",
+    "a_hiccup_active_decode",
+    "a_hiccup_to_ss",
+    "a_hard_fault_to_off",
+    "a_off_holds_on_fault",
+    "a_off_to_ss",
+    "a_reset_pulse_lands_off"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "next_and",
+   "signals": [
+    "window_trip",
+    "ss_active",
+    "run_active"
+   ],
+   "rule": "(window_trip && !ss_active) |=> !run_active",
+   "sva_dut": "$past(rst_n) && (window_trip && !ss_active) |=> !run_active",
+   "sva": "$past(rst_n) && (window_trip && !ss_active) |=> !run_active",
+   "cover": "(window_trip && !ss_active)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "window_trip": "input",
+    "ss_active": "output",
+    "run_active": "output"
+   },
+   "support": 72637,
+   "per_trace": {
+    "testbench": 1542,
+    "shadow": 2792,
+    "shadow_r2": 7368,
+    "shadow_r3": 12274,
+    "shadow_r4": 24967,
+    "shadow_r5": 23694
+   },
+   "antecedent": "window_trip&&!ss_active",
+   "consequent": "!run_active",
+   "id": "L87",
+   "checked_by": [
+    "a_run_active_decode",
+    "a_run_to_hiccup",
+    "a_ss_active_decode",
+    "a_hard_fault_to_off",
+    "a_hiccup_holds",
+    "a_hiccup_to_ss",
+    "a_off_holds_on_fault",
+    "a_off_to_ss",
+    "a_reset_pulse_lands_off"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "next_and",
+   "signals": [
+    "SS_done",
+    "en",
+    "ss_active"
+   ],
+   "rule": "(SS_done && en) |=> !ss_active",
+   "sva_dut": "$past(rst_n) && (SS_done && en) |=> !ss_active",
+   "sva": "$past(rst_n) && (SS_done && en) |=> !ss_active",
+   "cover": "(SS_done && en)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "SS_done": "input",
+    "en": "output",
+    "ss_active": "output"
+   },
+   "support": 39471,
+   "per_trace": {
+    "testbench": 1052,
+    "shadow": 1614,
+    "shadow_r2": 3234,
+    "shadow_r3": 7043,
+    "shadow_r4": 12345,
+    "shadow_r5": 14183
+   },
+   "antecedent": "SS_done&&en",
+   "consequent": "!ss_active",
+   "id": "L88",
+   "checked_by": [
+    "a_hard_fault_holds_en_low",
+    "a_en_high_when_allowed",
+    "a_en_only_in_ss_or_run",
+    "a_reset_means_off",
+    "a_ss_active_decode",
+    "a_ss_holds",
+    "a_ss_to_run",
+    "a_hard_fault_to_off",
+    "a_hiccup_active_decode",
+    "a_hiccup_holds",
+    "a_hiccup_to_ss",
+    "a_off_holds_on_fault",
+    "a_off_to_ss",
+    "a_reset_pulse_lands_off",
+    "a_run_active_decode",
+    "a_run_holds",
+    "a_run_to_hiccup",
+    "a_ss_to_hiccup"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "next_and",
+   "signals": [
+    "en",
+    "run_active",
+    "state_out"
+   ],
+   "rule": "(!en && run_active) |=> (state_out == 2'd0)",
+   "sva_dut": "$past(rst_n) && (!en && run_active) |=> (state_out == 2'd0)",
+   "sva": "$past(rst_n) && (!en && run_active) |=> (state_out == 2'd0)",
+   "cover": "(!en && run_active)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "en": "output",
+    "run_active": "output",
+    "state_out": "output"
+   },
+   "support": 1350,
+   "per_trace": {
+    "testbench": 1029,
+    "shadow": 15,
+    "shadow_r2": 17,
+    "shadow_r3": 59,
+    "shadow_r4": 125,
+    "shadow_r5": 105
+   },
+   "antecedent": "!en&&run_active",
+   "consequent": "state_out==0",
+   "id": "L89",
+   "checked_by": [
+    "a_en_high_when_allowed",
+    "a_hard_fault_to_off",
+    "a_reset_pulse_lands_off",
+    "a_run_active_decode"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "next_and",
+   "signals": [
+    "window_trip",
+    "run_active",
+    "en"
+   ],
+   "rule": "(window_trip && run_active) |=> !en",
+   "sva_dut": "$past(rst_n) && (window_trip && run_active) |=> !en",
+   "sva": "$past(rst_n) && (window_trip && run_active) |=> !en",
+   "cover": "(window_trip && run_active)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "window_trip": "input",
+    "run_active": "output",
+    "en": "output"
+   },
+   "support": 2388,
+   "per_trace": {
+    "testbench": 514,
+    "shadow": 35,
+    "shadow_r2": 129,
+    "shadow_r3": 312,
+    "shadow_r4": 616,
+    "shadow_r5": 782
+   },
+   "antecedent": "window_trip&&run_active",
+   "consequent": "!en",
+   "id": "L90",
+   "checked_by": [
+    "a_en_only_in_ss_or_run",
+    "a_run_active_decode",
+    "a_run_to_hiccup",
+    "a_hard_fault_to_off",
+    "a_reset_pulse_lands_off"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "next_and",
+   "signals": [
+    "hiccup_done",
+    "hiccup_active"
+   ],
+   "rule": "(hiccup_done && hiccup_active) |=> !hiccup_active",
+   "sva_dut": "$past(rst_n) && (hiccup_done && hiccup_active) |=> !hiccup_active",
+   "sva": "$past(rst_n) && (hiccup_done && hiccup_active) |=> !hiccup_active",
+   "cover": "(hiccup_done && hiccup_active)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "hiccup_done": "input",
+    "hiccup_active": "output"
+   },
+   "support": 8793,
+   "per_trace": {
+    "testbench": 514,
+    "shadow": 359,
+    "shadow_r2": 713,
+    "shadow_r3": 1557,
+    "shadow_r4": 2665,
+    "shadow_r5": 2985
+   },
+   "antecedent": "hiccup_done&&hiccup_active",
+   "consequent": "!hiccup_active",
+   "id": "L91",
+   "checked_by": [
+    "a_hiccup_active_decode",
+    "a_hiccup_to_ss",
+    "a_hard_fault_to_off",
+    "a_reset_pulse_lands_off"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "next_and",
+   "signals": [
+    "SS_done",
+    "window_trip",
+    "run_active"
+   ],
+   "rule": "(!SS_done && window_trip) |=> !run_active",
+   "sva_dut": "$past(rst_n) && (!SS_done && window_trip) |=> !run_active",
+   "sva": "$past(rst_n) && (!SS_done && window_trip) |=> !run_active",
+   "cover": "(!SS_done && window_trip)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "SS_done": "input",
+    "window_trip": "input",
+    "run_active": "output"
+   },
+   "support": 62439,
+   "per_trace": {
+    "testbench": 1030,
+    "shadow": 2729,
+    "shadow_r2": 5674,
+    "shadow_r3": 10969,
+    "shadow_r4": 21622,
+    "shadow_r5": 20415
+   },
+   "antecedent": "!SS_done&&window_trip",
+   "consequent": "!run_active",
+   "id": "L92",
+   "checked_by": [
+    "a_run_active_decode",
+    "a_run_holds",
+    "a_run_to_hiccup",
+    "a_ss_holds",
+    "a_ss_to_run",
+    "a_en_high_when_allowed",
+    "a_en_only_in_ss_or_run",
+    "a_hard_fault_to_off",
+    "a_hiccup_active_decode",
+    "a_hiccup_holds",
+    "a_hiccup_to_ss",
+    "a_off_holds_on_fault",
+    "a_off_to_ss",
+    "a_reset_means_off",
+    "a_reset_pulse_lands_off",
+    "a_ss_active_decode",
+    "a_ss_to_hiccup"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "next_and",
+   "signals": [
+    "window_trip_SS",
+    "en",
+    "ss_active"
+   ],
+   "rule": "(window_trip_SS && en) |=> !ss_active",
+   "sva_dut": "$past(rst_n) && (window_trip_SS && en) |=> !ss_active",
+   "sva": "$past(rst_n) && (window_trip_SS && en) |=> !ss_active",
+   "cover": "(window_trip_SS && en)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "window_trip_SS": "input",
+    "en": "output",
+    "ss_active": "output"
+   },
+   "support": 19352,
+   "per_trace": {
+    "testbench": 1053,
+    "shadow": 913,
+    "shadow_r2": 1027,
+    "shadow_r3": 4012,
+    "shadow_r4": 6000,
+    "shadow_r5": 6347
+   },
+   "antecedent": "window_trip_SS&&en",
+   "consequent": "!ss_active",
+   "id": "L93",
+   "checked_by": [
+    "a_hard_fault_holds_en_low",
+    "a_en_high_when_allowed",
+    "a_en_only_in_ss_or_run",
+    "a_reset_means_off",
+    "a_ss_active_decode",
+    "a_ss_to_hiccup",
+    "a_ss_holds",
+    "a_ss_to_run",
+    "a_hard_fault_to_off",
+    "a_hiccup_active_decode",
+    "a_hiccup_holds",
+    "a_hiccup_to_ss",
+    "a_off_holds_on_fault",
+    "a_off_to_ss",
+    "a_reset_pulse_lands_off",
+    "a_run_active_decode",
+    "a_run_holds",
+    "a_run_to_hiccup"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "next_and",
+   "signals": [
+    "en",
+    "ss_active",
+    "state_out"
+   ],
+   "rule": "(!en && ss_active) |=> (state_out == 2'd0)",
+   "sva_dut": "$past(rst_n) && (!en && ss_active) |=> (state_out == 2'd0)",
+   "sva": "$past(rst_n) && (!en && ss_active) |=> (state_out == 2'd0)",
+   "cover": "(!en && ss_active)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "en": "output",
+    "ss_active": "output",
+    "state_out": "output"
+   },
+   "support": 1350,
+   "per_trace": {
+    "testbench": 1047,
+    "shadow": 18,
+    "shadow_r2": 36,
+    "shadow_r3": 50,
+    "shadow_r4": 108,
+    "shadow_r5": 91
+   },
+   "antecedent": "!en&&ss_active",
+   "consequent": "state_out==0",
+   "id": "L94",
+   "checked_by": [
+    "a_en_high_when_allowed",
+    "a_hard_fault_to_off",
+    "a_reset_pulse_lands_off",
+    "a_ss_active_decode"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "next_and",
+   "signals": [
+    "window_trip_SS",
+    "window_trip",
+    "run_active"
+   ],
+   "rule": "(window_trip_SS && window_trip) |=> !run_active",
+   "sva_dut": "$past(rst_n) && (window_trip_SS && window_trip) |=> !run_active",
+   "sva": "$past(rst_n) && (window_trip_SS && window_trip) |=> !run_active",
+   "cover": "(window_trip_SS && window_trip)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "window_trip_SS": "input",
+    "window_trip": "input",
+    "run_active": "output"
+   },
+   "support": 23665,
+   "per_trace": {
+    "testbench": 1028,
+    "shadow": 1043,
+    "shadow_r2": 1942,
+    "shadow_r3": 3832,
+    "shadow_r4": 7957,
+    "shadow_r5": 7863
+   },
+   "antecedent": "window_trip_SS&&window_trip",
+   "consequent": "!run_active",
+   "id": "L95",
+   "checked_by": [
+    "a_run_active_decode",
+    "a_run_to_hiccup",
+    "a_ss_to_hiccup",
+    "a_hard_fault_to_off",
+    "a_hiccup_holds",
+    "a_hiccup_to_ss",
+    "a_off_holds_on_fault",
+    "a_off_to_ss",
+    "a_reset_pulse_lands_off"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "next_and",
+   "signals": [
+    "window_trip_SS",
+    "ss_active"
+   ],
+   "rule": "(window_trip_SS && ss_active) |=> !ss_active",
+   "sva_dut": "$past(rst_n) && (window_trip_SS && ss_active) |=> !ss_active",
+   "sva": "$past(rst_n) && (window_trip_SS && ss_active) |=> !ss_active",
+   "cover": "(window_trip_SS && ss_active)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "window_trip_SS": "input",
+    "ss_active": "output"
+   },
+   "support": 8374,
+   "per_trace": {
+    "testbench": 1546,
+    "shadow": 342,
+    "shadow_r2": 620,
+    "shadow_r3": 1314,
+    "shadow_r4": 2177,
+    "shadow_r5": 2375
+   },
+   "antecedent": "window_trip_SS&&ss_active",
+   "consequent": "!ss_active",
+   "id": "L96",
+   "checked_by": [
+    "a_ss_active_decode",
+    "a_ss_to_hiccup",
+    "a_hard_fault_to_off",
+    "a_reset_pulse_lands_off"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "next_and",
+   "signals": [
+    "window_trip",
+    "run_active"
+   ],
+   "rule": "(window_trip && run_active) |=> !run_active",
+   "sva_dut": "$past(rst_n) && (window_trip && run_active) |=> !run_active",
+   "sva": "$past(rst_n) && (window_trip && run_active) |=> !run_active",
+   "cover": "(window_trip && run_active)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "window_trip": "input",
+    "run_active": "output"
+   },
+   "support": 2388,
+   "per_trace": {
+    "testbench": 514,
+    "shadow": 35,
+    "shadow_r2": 129,
+    "shadow_r3": 312,
+    "shadow_r4": 616,
+    "shadow_r5": 782
+   },
+   "antecedent": "window_trip&&run_active",
+   "consequent": "!run_active",
+   "id": "L97",
+   "checked_by": [
+    "a_run_active_decode",
+    "a_run_to_hiccup",
+    "a_hard_fault_to_off",
+    "a_reset_pulse_lands_off"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "next_and",
+   "signals": [
+    "SS_done",
+    "ss_active"
+   ],
+   "rule": "(SS_done && ss_active) |=> !ss_active",
+   "sva_dut": "$past(rst_n) && (SS_done && ss_active) |=> !ss_active",
+   "sva": "$past(rst_n) && (SS_done && ss_active) |=> !ss_active",
+   "cover": "(SS_done && ss_active)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "SS_done": "input",
+    "ss_active": "output"
+   },
+   "support": 5868,
+   "per_trace": {
+    "testbench": 1549,
+    "shadow": 166,
+    "shadow_r2": 345,
+    "shadow_r3": 746,
+    "shadow_r4": 1428,
+    "shadow_r5": 1634
+   },
+   "antecedent": "SS_done&&ss_active",
+   "consequent": "!ss_active",
+   "id": "L98",
+   "checked_by": [
+    "a_ss_active_decode",
+    "a_ss_holds",
+    "a_ss_to_run",
+    "a_en_high_when_allowed",
+    "a_en_only_in_ss_or_run",
+    "a_hard_fault_to_off",
+    "a_hiccup_active_decode",
+    "a_hiccup_holds",
+    "a_hiccup_to_ss",
+    "a_off_holds_on_fault",
+    "a_off_to_ss",
+    "a_reset_means_off",
+    "a_reset_pulse_lands_off",
+    "a_run_active_decode",
+    "a_run_holds",
+    "a_run_to_hiccup",
+    "a_ss_to_hiccup"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "next_and",
+   "signals": [
+    "en",
+    "ss_active"
+   ],
+   "rule": "(!en && ss_active) |=> !ss_active",
+   "sva_dut": "$past(rst_n) && (!en && ss_active) |=> !ss_active",
+   "sva": "$past(rst_n) && (!en && ss_active) |=> !ss_active",
+   "cover": "(!en && ss_active)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "en": "output",
+    "ss_active": "output"
+   },
+   "support": 1350,
+   "per_trace": {
+    "testbench": 1047,
+    "shadow": 18,
+    "shadow_r2": 36,
+    "shadow_r3": 50,
+    "shadow_r4": 108,
+    "shadow_r5": 91
+   },
+   "antecedent": "!en&&ss_active",
+   "consequent": "!ss_active",
+   "id": "L99",
+   "checked_by": [
+    "a_en_high_when_allowed",
+    "a_ss_active_decode",
+    "a_hard_fault_to_off",
+    "a_reset_pulse_lands_off"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "next_and",
+   "signals": [
+    "SS_done",
+    "next_state",
+    "run_active"
+   ],
+   "rule": "(SS_done && (next_state == 2'd2)) |=> run_active",
+   "sva_dut": "$past(rst_n) && (SS_done && (next_state == 2'd2)) |=> run_active",
+   "sva": "out_of_reset && $past(out_of_reset) && $past(rst_n) && $past($past(rst_n)) && ($past(SS_done) && (state_out == 2'd2)) |=> (!(out_of_reset) || ($past(run_active)))",
+   "cover": "out_of_reset && $past(out_of_reset) && ($past(rst_n) && (($past(SS_done) && (state_out == 2'd2))))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "SS_done": "input",
+    "next_state": "internal",
+    "run_active": "output"
+   },
+   "support": 35746,
+   "per_trace": {
+    "testbench": 1043,
+    "shadow": 1478,
+    "shadow_r2": 2938,
+    "shadow_r3": 6404,
+    "shadow_r4": 11115,
+    "shadow_r5": 12768
+   },
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "antecedent": "SS_done&&next_state==2",
+   "consequent": "run_active",
+   "id": "L100",
+   "checked_by": [
+    "a_run_active_decode"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "next_and",
+   "signals": [
+    "hiccup_done",
+    "next_state",
+    "run_active"
+   ],
+   "rule": "(hiccup_done && (next_state == 2'd2)) |=> run_active",
+   "sva_dut": "$past(rst_n) && (hiccup_done && (next_state == 2'd2)) |=> run_active",
+   "sva": "out_of_reset && $past(out_of_reset) && $past(rst_n) && $past($past(rst_n)) && ($past(hiccup_done) && (state_out == 2'd2)) |=> (!(out_of_reset) || ($past(run_active)))",
+   "cover": "out_of_reset && $past(out_of_reset) && ($past(rst_n) && (($past(hiccup_done) && (state_out == 2'd2))))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "hiccup_done": "input",
+    "next_state": "internal",
+    "run_active": "output"
+   },
+   "support": 25129,
+   "per_trace": {
+    "testbench": 6,
+    "shadow": 1047,
+    "shadow_r2": 2123,
+    "shadow_r3": 4725,
+    "shadow_r4": 7931,
+    "shadow_r5": 9297
+   },
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "antecedent": "hiccup_done&&next_state==2",
+   "consequent": "run_active",
+   "id": "L101",
+   "checked_by": [
+    "a_run_active_decode"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "next_and",
+   "signals": [
+    "window_trip_SS",
+    "next_state",
+    "run_active"
+   ],
+   "rule": "(window_trip_SS && (next_state == 2'd2)) |=> run_active",
+   "sva_dut": "$past(rst_n) && (window_trip_SS && (next_state == 2'd2)) |=> run_active",
+   "sva": "out_of_reset && $past(out_of_reset) && $past(rst_n) && $past($past(rst_n)) && ($past(window_trip_SS) && (state_out == 2'd2)) |=> (!(out_of_reset) || ($past(run_active)))",
+   "cover": "out_of_reset && $past(out_of_reset) && ($past(rst_n) && (($past(window_trip_SS) && (state_out == 2'd2))))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "window_trip_SS": "input",
+    "next_state": "internal",
+    "run_active": "output"
+   },
+   "support": 11443,
+   "per_trace": {
+    "testbench": 8,
+    "shadow": 569,
+    "shadow_r2": 408,
+    "shadow_r3": 2690,
+    "shadow_r4": 3809,
+    "shadow_r5": 3959
+   },
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "antecedent": "window_trip_SS&&next_state==2",
+   "consequent": "run_active",
+   "id": "L102",
+   "checked_by": [
+    "a_run_active_decode"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "next_and",
+   "signals": [
+    "run_active",
+    "next_state"
+   ],
+   "rule": "(!run_active && (next_state == 2'd2)) |=> run_active",
+   "sva_dut": "$past(rst_n) && (!run_active && (next_state == 2'd2)) |=> run_active",
+   "sva": "out_of_reset && $past(out_of_reset) && $past(rst_n) && $past($past(rst_n)) && (!$past(run_active) && (state_out == 2'd2)) |=> (!(out_of_reset) || ($past(run_active)))",
+   "cover": "out_of_reset && $past(out_of_reset) && ($past(rst_n) && ((!$past(run_active) && (state_out == 2'd2))))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "run_active": "output",
+    "next_state": "internal"
+   },
+   "support": 3294,
+   "per_trace": {
+    "testbench": 1039,
+    "shadow": 54,
+    "shadow_r2": 160,
+    "shadow_r3": 377,
+    "shadow_r4": 754,
+    "shadow_r5": 910
+   },
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "antecedent": "!run_active&&next_state==2",
+   "consequent": "run_active",
+   "id": "L103",
+   "checked_by": [
+    "a_run_active_decode"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "next_and",
+   "signals": [
+    "ss_active",
+    "next_state",
+    "run_active"
+   ],
+   "rule": "(ss_active && (next_state == 2'd2)) |=> run_active",
+   "sva_dut": "$past(rst_n) && (ss_active && (next_state == 2'd2)) |=> run_active",
+   "sva": "out_of_reset && $past(out_of_reset) && $past(rst_n) && $past($past(rst_n)) && ($past(ss_active) && (state_out == 2'd2)) |=> (!(out_of_reset) || ($past(run_active)))",
+   "cover": "out_of_reset && $past(out_of_reset) && ($past(rst_n) && (($past(ss_active) && (state_out == 2'd2))))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "ss_active": "output",
+    "next_state": "internal",
+    "run_active": "output"
+   },
+   "support": 3294,
+   "per_trace": {
+    "testbench": 1039,
+    "shadow": 54,
+    "shadow_r2": 160,
+    "shadow_r3": 377,
+    "shadow_r4": 754,
+    "shadow_r5": 910
+   },
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "antecedent": "ss_active&&next_state==2",
+   "consequent": "run_active",
+   "id": "L104",
+   "checked_by": [
+    "a_run_active_decode"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "next_and",
+   "signals": [
+    "window_trip",
+    "next_state",
+    "run_active"
+   ],
+   "rule": "(window_trip && (next_state == 2'd2)) |=> run_active",
+   "sva_dut": "$past(rst_n) && (window_trip && (next_state == 2'd2)) |=> run_active",
+   "sva": "out_of_reset && $past(out_of_reset) && $past(rst_n) && $past($past(rst_n)) && ($past(window_trip) && (state_out == 2'd2)) |=> (!(out_of_reset) || ($past(run_active)))",
+   "cover": "out_of_reset && $past(out_of_reset) && ($past(rst_n) && (($past(window_trip) && (state_out == 2'd2))))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "window_trip": "input",
+    "next_state": "internal",
+    "run_active": "output"
+   },
+   "support": 1576,
+   "per_trace": {
+    "testbench": 2,
+    "shadow": 18,
+    "shadow_r2": 105,
+    "shadow_r3": 257,
+    "shadow_r4": 527,
+    "shadow_r5": 667
+   },
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "antecedent": "window_trip&&next_state==2",
+   "consequent": "run_active",
+   "id": "L105",
+   "checked_by": [
+    "a_run_active_decode"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "cond_load",
+   "signals": [
+    "state_out",
+    "run_active",
+    "next_state"
+   ],
+   "rule": "!run_active |=> state_out == $past(next_state)",
+   "sva_dut": "$past(rst_n) && !run_active |=> (state_out == $past(next_state))",
+   "sva": "out_of_reset && $past(out_of_reset) && $past(rst_n) && $past($past(rst_n)) && !$past(run_active) |=> (!(out_of_reset && $past(out_of_reset)) || (($past(state_out) == $past(state_out))))",
+   "cover": "out_of_reset && $past(out_of_reset) && ($past(rst_n) && (!$past(run_active)))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "state_out": "output",
+    "run_active": "output",
+    "next_state": "internal"
+   },
+   "support": 310506,
+   "per_trace": {
+    "testbench": 12421,
+    "shadow": 13131,
+    "shadow_r2": 26856,
+    "shadow_r3": 50636,
+    "shadow_r4": 105600,
+    "shadow_r5": 101862
+   },
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "id": "L106",
+   "checked_by": [],
+   "checked_how": "true by construction"
+  },
+  {
+   "template": "cond_load",
+   "signals": [
+    "state_out",
+    "en",
+    "next_state"
+   ],
+   "rule": "!en |=> state_out == $past(next_state)",
+   "sva_dut": "$past(rst_n) && !en |=> (state_out == $past(next_state))",
+   "sva": "out_of_reset && $past(out_of_reset) && $past(rst_n) && $past($past(rst_n)) && !$past(en) |=> (!(out_of_reset && $past(out_of_reset)) || (($past(state_out) == $past(state_out))))",
+   "cover": "out_of_reset && $past(out_of_reset) && ($past(rst_n) && (!$past(en)))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "state_out": "output",
+    "en": "output",
+    "next_state": "internal"
+   },
+   "support": 250182,
+   "per_trace": {
+    "testbench": 11353,
+    "shadow": 10193,
+    "shadow_r2": 21976,
+    "shadow_r3": 40680,
+    "shadow_r4": 84384,
+    "shadow_r5": 81596
+   },
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "id": "L107",
+   "checked_by": [],
+   "checked_how": "true by construction"
+  },
+  {
+   "template": "change_follows",
+   "signals": [
+    "ss_active",
+    "state_out"
+   ],
+   "rule": "ss_active changes only 0 clocks after a change of state_out",
+   "sva_dut": "($past(rst_n) && $changed(ss_active)) |-> $changed(state_out)",
+   "sva": "($past(rst_n) && $changed(ss_active)) |-> $changed(state_out)",
+   "cover": "$past(rst_n) && $changed(ss_active)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "ss_active": "output",
+    "state_out": "output"
+   },
+   "support": 25017,
+   "per_trace": {
+    "testbench": 13479,
+    "shadow": 15945,
+    "shadow_r2": 31906,
+    "shadow_r3": 63837,
+    "shadow_r4": 127708,
+    "shadow_r5": 127693
+   },
+   "delay": 0,
+   "iff": false,
+   "id": "L108",
+   "checked_by": [
+    "a_ss_active_decode"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "change_follows",
+   "signals": [
+    "ss_active",
+    "next_state"
+   ],
+   "rule": "ss_active changes only 1 clock after a change of next_state",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $changed(ss_active)) |-> ($past(next_state, 1) != $past(next_state, 2))",
+   "sva": "out_of_reset && $past(out_of_reset) && $past(out_of_reset, 2) && $past(rst_n) && ($past($past(rst_n)) && $past($past(rst_n), 2) && $changed($past(ss_active))) |-> ($past(state_out, 1) != $past(state_out, 2))",
+   "cover": "out_of_reset && $past(out_of_reset) && $past(out_of_reset, 2) && ($past(rst_n) && ($past($past(rst_n)) && $changed($past(ss_active))))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "ss_active": "output",
+    "next_state": "internal"
+   },
+   "support": 25017,
+   "per_trace": {
+    "testbench": 13479,
+    "shadow": 15945,
+    "shadow_r2": 31906,
+    "shadow_r3": 63837,
+    "shadow_r4": 127708,
+    "shadow_r5": 127693
+   },
+   "delay": 1,
+   "iff": false,
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "id": "L109",
+   "checked_by": [
+    "a_ss_active_decode"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "change_follows",
+   "signals": [
+    "run_active",
+    "state_out"
+   ],
+   "rule": "run_active changes only 0 clocks after a change of state_out",
+   "sva_dut": "($past(rst_n) && $changed(run_active)) |-> $changed(state_out)",
+   "sva": "($past(rst_n) && $changed(run_active)) |-> $changed(state_out)",
+   "cover": "$past(rst_n) && $changed(run_active)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "run_active": "output",
+    "state_out": "output"
+   },
+   "support": 6523,
+   "per_trace": {
+    "testbench": 13479,
+    "shadow": 15945,
+    "shadow_r2": 31906,
+    "shadow_r3": 63837,
+    "shadow_r4": 127708,
+    "shadow_r5": 127693
+   },
+   "delay": 0,
+   "iff": false,
+   "id": "L110",
+   "checked_by": [
+    "a_run_active_decode"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "change_follows",
+   "signals": [
+    "hiccup_active",
+    "state_out"
+   ],
+   "rule": "hiccup_active changes only 0 clocks after a change of state_out",
+   "sva_dut": "($past(rst_n) && $changed(hiccup_active)) |-> $changed(state_out)",
+   "sva": "($past(rst_n) && $changed(hiccup_active)) |-> $changed(state_out)",
+   "cover": "$past(rst_n) && $changed(hiccup_active)",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "hiccup_active": "output",
+    "state_out": "output"
+   },
+   "support": 19344,
+   "per_trace": {
+    "testbench": 13479,
+    "shadow": 15945,
+    "shadow_r2": 31906,
+    "shadow_r3": 63837,
+    "shadow_r4": 127708,
+    "shadow_r5": 127693
+   },
+   "delay": 0,
+   "iff": false,
+   "id": "L111",
+   "checked_by": [
+    "a_hiccup_active_decode"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "change_follows",
+   "signals": [
+    "hiccup_active",
+    "next_state"
+   ],
+   "rule": "hiccup_active changes only 1 clock after a change of next_state",
+   "sva_dut": "($past(rst_n) && $past(rst_n, 2) && $changed(hiccup_active)) |-> ($past(next_state, 1) != $past(next_state, 2))",
+   "sva": "out_of_reset && $past(out_of_reset) && $past(out_of_reset, 2) && $past(rst_n) && ($past($past(rst_n)) && $past($past(rst_n), 2) && $changed($past(hiccup_active))) |-> ($past(state_out, 1) != $past(state_out, 2))",
+   "cover": "out_of_reset && $past(out_of_reset) && $past(out_of_reset, 2) && ($past(rst_n) && ($past($past(rst_n)) && $changed($past(hiccup_active))))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "hiccup_active": "output",
+    "next_state": "internal"
+   },
+   "support": 19344,
+   "per_trace": {
+    "testbench": 13479,
+    "shadow": 15945,
+    "shadow_r2": 31906,
+    "shadow_r3": 63837,
+    "shadow_r4": 127708,
+    "shadow_r5": 127693
+   },
+   "delay": 1,
+   "iff": false,
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "id": "L112",
+   "checked_by": [
+    "a_hiccup_active_decode"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "change_follows",
+   "signals": [
+    "en_from_state",
+    "state_out"
+   ],
+   "rule": "en_from_state changes only 0 clocks after a change of state_out",
+   "sva_dut": "($past(rst_n) && $changed(en_from_state)) |-> $changed(state_out)",
+   "sva": "($past(rst_n) && $changed(((state_out == 2'd1) || (state_out == 2'd2)))) |-> $changed(state_out)",
+   "cover": "$past(rst_n) && $changed(((state_out == 2'd1) || (state_out == 2'd2)))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "en_from_state": "internal",
+    "state_out": "output"
+   },
+   "support": 24952,
+   "per_trace": {
+    "testbench": 13479,
+    "shadow": 15945,
+    "shadow_r2": 31906,
+    "shadow_r3": 63837,
+    "shadow_r4": 127708,
+    "shadow_r5": 127693
+   },
+   "delay": 0,
+   "iff": false,
+   "restated": {
+    "en_from_state": "((state_out == 2'd1) || (state_out == 2'd2))"
+   },
+   "note": "restated: en_from_state as ((state_out == 2'd1) || (state_out == 2'd2)) (en_from_state defined on the value combinations the traces reached)",
+   "id": "L113",
+   "checked_by": [],
+   "checked_how": "true by construction"
+  },
+  {
+   "template": "cond_step",
+   "signals": [
+    "state_out",
+    "run_active",
+    "next_state"
+   ],
+   "rule": "(!run_active && (next_state == 2'd2)) |=> state_out == $past(state_out) + 1",
+   "sva_dut": "$past(rst_n) && (!run_active && (next_state == 2'd2)) |=> ((state_out == $past(state_out) + 1'b1))",
+   "sva": "out_of_reset && $past(out_of_reset) && $past(rst_n) && $past($past(rst_n)) && (!$past(run_active) && (state_out == 2'd2)) |=> (!(out_of_reset && $past(out_of_reset)) || ((($past(state_out) == $past($past(state_out)) + 1'b1))))",
+   "cover": "out_of_reset && $past(out_of_reset) && ($past(rst_n) && ((!$past(run_active) && (state_out == 2'd2))))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "state_out": "output",
+    "run_active": "output",
+    "next_state": "internal"
+   },
+   "support": 3294,
+   "per_trace": {
+    "testbench": 1039,
+    "shadow": 54,
+    "shadow_r2": 160,
+    "shadow_r3": 377,
+    "shadow_r4": 754,
+    "shadow_r5": 910
+   },
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "id": "L114",
+   "checked_by": [
+    "a_hard_fault_to_off",
+    "a_off_holds_on_fault",
+    "a_off_to_ss",
+    "a_run_active_decode",
+    "a_hiccup_holds",
+    "a_hiccup_to_ss"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "cond_step",
+   "signals": [
+    "state_out",
+    "run_active",
+    "next_state"
+   ],
+   "rule": "(run_active && (next_state == 2'd3)) |=> state_out == $past(state_out) + 1",
+   "sva_dut": "$past(rst_n) && (run_active && (next_state == 2'd3)) |=> ((state_out == $past(state_out) + 1'b1))",
+   "sva": "out_of_reset && $past(out_of_reset) && $past(rst_n) && $past($past(rst_n)) && ($past(run_active) && (state_out == 2'd3)) |=> (!(out_of_reset && $past(out_of_reset)) || ((($past(state_out) == $past($past(state_out)) + 1'b1))))",
+   "cover": "out_of_reset && $past(out_of_reset) && ($past(rst_n) && (($past(run_active) && (state_out == 2'd3))))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "state_out": "output",
+    "run_active": "output",
+    "next_state": "internal"
+   },
+   "support": 1878,
+   "per_trace": {
+    "testbench": 9,
+    "shadow": 35,
+    "shadow_r2": 129,
+    "shadow_r3": 311,
+    "shadow_r4": 614,
+    "shadow_r5": 780
+   },
+   "restated": {
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: next_state as state_out one clock later",
+   "id": "L115",
+   "checked_by": [
+    "a_run_active_decode"
+   ],
+   "checked_how": "implied"
+  },
+  {
+   "template": "cond_step",
+   "signals": [
+    "next_state",
+    "g_en"
+   ],
+   "rule": "!g_en |=> next_state == $past(next_state) + 1 or 0",
+   "sva_dut": "$past(rst_n) && !g_en |=> ((next_state == $past(next_state) + 1'b1) || (next_state == '0))",
+   "sva": "out_of_reset && $past(out_of_reset) && $past(rst_n) && $past($past(rst_n)) && !$past((en_SW && spi_enable)) |=> (!(out_of_reset && $past(out_of_reset)) || (((state_out == $past(state_out) + 1'b1) || (state_out == '0))))",
+   "cover": "out_of_reset && $past(out_of_reset) && ($past(rst_n) && (!$past((en_SW && spi_enable))))",
+   "expressible": true,
+   "missing_in_checker": [],
+   "roles": {
+    "next_state": "internal",
+    "g_en": "internal"
+   },
+   "support": 136188,
+   "per_trace": {
+    "testbench": 7225,
+    "shadow": 5247,
+    "shadow_r2": 11616,
+    "shadow_r3": 22138,
+    "shadow_r4": 46014,
+    "shadow_r5": 43948
+   },
+   "or_clear": true,
+   "restated": {
+    "g_en": "(en_SW && spi_enable)",
+    "next_state": "state_out one clock later"
+   },
+   "note": "restated: g_en as (en_SW && spi_enable), next_state as state_out one clock later (g_en defined on the value combinations the traces reached)",
+   "id": "L116",
+   "checked_by": [
+    "a_hard_fault_to_off",
+    "a_off_holds_on_fault",
+    "a_off_to_ss"
+   ],
+   "checked_how": "implied"
+  }
+ ],
+ "likely_checked_counts": {
+  "constant": 0,
+  "range": 0,
+  "encoding": 0,
+  "onehot": 0,
+  "onehot0": 0,
+  "onehot_group": 1,
+  "eq": 0,
+  "neq": 0,
+  "le": 0,
+  "past": 0,
+  "implies": 24,
+  "mutex": 6,
+  "next": 11,
+  "bounded_response": 0,
+  "not_before": 0,
+  "eventually": 0,
+  "sticky": 0,
+  "holds_until": 9,
+  "changes_only_when": 3,
+  "changes_with": 4,
+  "changes_need_input": 1,
+  "pulse_width": 0,
+  "min_gap": 1,
+  "counter_step": 0,
+  "counter_bound": 0,
+  "transitions": 2,
+  "recurs": 0,
+  "implies_and": 22,
+  "next_and": 21,
+  "offset": 0,
+  "sum": 0,
+  "cond_const": 0,
+  "cond_eq": 0,
+  "cond_load": 2,
+  "change_follows": 6,
+  "after_reset": 0,
+  "cond_step": 3
+ },
+ "stimulus_pace": []
+}

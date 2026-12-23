@@ -1,0 +1,38 @@
+{
+ "unit": "fault_arbiter",
+ "seeds_asked": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "cycles_asked": 8000,
+ "seeds_run": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "cycles_run": {
+  "1": 8000,
+  "2": 8000,
+  "3": 8000,
+  "4": 8000
+ },
+ "reset_cycles": {
+  "1": 5,
+  "2": 4,
+  "3": 5,
+  "4": 2
+ },
+ "compares": 100428,
+ "dont_care": 27636,
+ "errors": [],
+ "parameters": {
+  "WINDOW_RUN": 6,
+  "WINDOW_SS": 10,
+  "BLANK_CLKS": 3
+ },
+ "classes": {},
+ "secs": 16.8
+}

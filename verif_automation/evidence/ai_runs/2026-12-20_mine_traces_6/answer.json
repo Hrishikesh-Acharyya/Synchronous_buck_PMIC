@@ -1,0 +1,775 @@
+{
+ "candidates": [
+  {
+   "id": "M1",
+   "verdict": "already_checked",
+   "reason": "The ceiling starts at the floor in reset (group 1) and moves only to the floor, by +1 below the limit, or to the limit when clamped (group 5); the limit is at least the floor by reg_file's clamp (input contract). A ceiling below the floor fails one of them on the first clock it appears.",
+   "existing": [
+    "a_reset_floor",
+    "a_ceiling_moves_by_known_path",
+    "a_contract_inputs_legal"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M2",
+   "verdict": "coincidence",
+   "reason": "The value set is the union of two builds (MIN_ON_COUNTS 2 with a 3-bit bus in the testbench, 12 with a 7-bit bus in the shadow harness) and of the limits the stimulus chose (up to 7 and 13 to 24). Any value from MIN_ON_COUNTS up to the largest legal max_on_limit is legal - 8 to 11, or 25 and up with a higher limit - so the set holds only for these parameters and limits.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M3",
+   "verdict": "intended",
+   "reason": "pwm_sync_d is the module's one-clock delay of pwm_sync (RTL comment: pwm_sync delayed one clk, used to detect the cycle boundary). No checker port; restated over the ports it is $past(pwm_sync) == $past(pwm_sync), which says nothing. Its only effect is pwm_fall (M4); no property is given.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M4",
+   "verdict": "intended",
+   "reason": "pwm_fall is promised to be the one-clock pulse at the falling edge of pwm_sync, the end of a switching cycle. No checker port; restated over the ports it is the checker's own fall (pwm_sync_q && !pwm_sync), so the rule cannot be written without a dut_ port. Its effect - the ceiling steps only on a completed window of the checker's own falls - is held by groups 5, 6 and 11. No property is given.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M5",
+   "verdict": "coincidence",
+   "reason": "Support 35, all in the testbench, where cycles_per_step happened to equal MIN_ON_COUNTS (2) only on clocks where the ramp had not finished. Nothing links the step period to SS_done: a ramp with cycles_per_step 2 legally completes and holds SS_done high, and the shadow build's MIN_ON_COUNTS 12 is outside its cycles_per_step range of 1 to 4.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M6",
+   "verdict": "coincidence",
+   "reason": "As M5, one clock later: the same 34 testbench clocks; a completed ramp at cycles_per_step equal to MIN_ON_COUNTS breaks it.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M7",
+   "verdict": "already_checked",
+   "reason": "SS_done falls only on the edge after both states are inactive (group 10); with ss_active high it cannot fall on the next edge.",
+   "existing": [
+    "a_done_falls_on_exit"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M8",
+   "verdict": "already_checked",
+   "reason": "As M7 with run_active: group 10 lets SS_done fall only after an edge with both states inactive; group 3 also holds it stable through S_RUN.",
+   "existing": [
+    "a_done_falls_on_exit",
+    "a_hold_in_run"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M9",
+   "verdict": "already_checked",
+   "reason": "SS_done rises only on the edge after an S_SS edge (group 7), so with ss_active low it stays low.",
+   "existing": [
+    "a_done_rises_at_target"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M10",
+   "verdict": "already_checked",
+   "reason": "Group 5 lets the ceiling change only after a completed window (a fall of pwm_sync on the edge before), after an inactive edge (and group 2 keeps it at the floor on every later inactive edge, so the change follows the state change at once), or by a clamp; group 4 keeps the ceiling at or below the limit after every S_SS edge, so a clamp is only owed on the edge after max_on_limit or ss_active changed. Any change of the ceiling with no input change within one clock fails one of them.",
+   "existing": [
+    "a_ceiling_moves_by_known_path",
+    "a_floor_when_idle",
+    "a_ceiling_within_limit"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M11",
+   "verdict": "already_checked",
+   "reason": "SS_done rises only with the ceiling at the limit after an S_SS edge (group 7), and must rise on the edge after the ceiling is at or above the limit in S_SS (group 8) and on the edge of the last step (group 9), so a rise lagging the change that brought the ceiling to the limit fails group 8; it falls only after an inactive edge (group 10), and group 2 forces it low on the edge after the first one. So every change follows an input change within one clock.",
+   "existing": [
+    "a_done_rises_at_target",
+    "a_done_follows_target",
+    "a_done_falls_on_exit",
+    "a_floor_when_idle"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M12",
+   "verdict": "intended",
+   "reason": "cycle_counter is promised to move only on a pwm_fall in S_SS or on leaving S_SS / S_RUN, so each change follows an input change by one clock. No checker port; the checker keeps its own falls_in_window instead of reading it. Needs a dut_ port; no property.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M13",
+   "verdict": "coincidence",
+   "reason": "No minimum width is promised. SS_done can rise on the edge after an S_SS edge and fall on the edge after the next inactive edge, so if the supervisor leaves S_SS (a hiccup on a fault) on the very clock SS_done rises, it is high for one clock. The traces never dropped both states on that clock.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M14",
+   "verdict": "coincidence",
+   "reason": "No minimum gap is promised. With max_on_limit at the floor (legal: reg_file clamps it to at least the floor), SS_done rises on the edge after S_SS entry, so leaving S_SS / S_RUN for one clock and re-entering S_SS gives a gap of one or two clocks. The traces never re-entered S_SS that soon with the limit at the floor.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M15",
+   "verdict": "intended",
+   "reason": "cycle_counter counts switching cycles at the present ceiling: +1 on a pwm_fall in S_SS, cleared at the end of a step window or on leaving S_SS / S_RUN, held otherwise - the counter of the RTL's ramp block for every parameter value. No checker port; needs a dut_ port. (The 7-bit +1 from 127 wraps to 0, which the template counts as a clear.)",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "M16",
+   "verdict": "coincidence",
+   "reason": "The counter is not meant to reach 127: under the input contract (cycles_per_step at least 1 and changed only in S_OFF) it never passes cycles_per_step - 1. It reached 127 only because the shadow stimulus lowered cycles_per_step in mid-ramp (outside a_contract_step_stable), so the terminal-count compare was passed and the counter ran on. From 127 the 7-bit +1 wraps to 0, which reads as a clear, so the rule describes the counter's width, not a promised saturation.",
+   "existing": [],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  }
+ ],
+ "anomalies": [
+  {
+   "id": "N1",
+   "verdict": "legal_corner_case",
+   "reason": "The mined rule treats max_on_counts as a state register, but it is a ramp count whose legal moves include any drop to the floor or to a lowered limit, so a rarely seen step is not a fault. E2 (testbench, clock 94): ss_active and run_active both low on clock -1, so the ceiling returns from 5 to the floor 2 (MIN_ON_COUNTS of that build) and SS_done clears - the reset to the floor on leaving S_SS / S_RUN that the header promises (a_floor_when_idle). Each move is one of group 5's known paths, which holds at every break.",
+   "existing": [
+    "a_ceiling_moves_by_known_path"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N2",
+   "verdict": "legal_corner_case",
+   "reason": "The mined rule treats max_on_counts as a state register, but it is a ramp count whose legal moves include any drop to the floor or to a lowered limit, so a rarely seen step is not a fault. E8 (testbench, clock 232): ss_active and run_active both low on clock -1, so the ceiling returns from 6 to the floor 2 (MIN_ON_COUNTS of that build) and SS_done clears - the reset to the floor on leaving S_SS / S_RUN that the header promises (a_floor_when_idle). Each move is one of group 5's known paths, which holds at every break.",
+   "existing": [
+    "a_ceiling_moves_by_known_path"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N3",
+   "verdict": "legal_corner_case",
+   "reason": "The mined rule treats max_on_counts as a state register, but it is a ramp count whose legal moves include any drop to the floor or to a lowered limit, so a rarely seen step is not a fault. E6 (testbench, clock 188): in S_SS max_on_limit is 3, below the ceiling 6, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp. Each move is one of group 5's known paths, which holds at every break.",
+   "existing": [
+    "a_ceiling_moves_by_known_path"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N4",
+   "verdict": "legal_corner_case",
+   "reason": "The mined rule treats max_on_counts as a state register, but it is a ramp count whose legal moves include any drop to the floor or to a lowered limit, so a rarely seen step is not a fault. E29 (shadow_r4, clock 43202): in S_SS max_on_limit is 14, below the ceiling 18, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp (the shadow stimulus also had run_active high there, outside a_contract_states_exclusive; the RTL gives ss_active priority). Each move is one of group 5's known paths, which holds at every break.",
+   "existing": [
+    "a_ceiling_moves_by_known_path"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N5",
+   "verdict": "legal_corner_case",
+   "reason": "The mined rule treats max_on_counts as a state register, but it is a ramp count whose legal moves include any drop to the floor or to a lowered limit, so a rarely seen step is not a fault. E71 (shadow_r7, clock 23906): in S_SS max_on_limit is 17, below the ceiling 19, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp. Each move is one of group 5's known paths, which holds at every break.",
+   "existing": [
+    "a_ceiling_moves_by_known_path"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N6",
+   "verdict": "legal_corner_case",
+   "reason": "The mined rule treats max_on_counts as a state register, but it is a ramp count whose legal moves include any drop to the floor or to a lowered limit, so a rarely seen step is not a fault. E68 (shadow_r6, clock 122283): in S_SS max_on_limit is 16, below the ceiling 21, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp. Each move is one of group 5's known paths, which holds at every break.",
+   "existing": [
+    "a_ceiling_moves_by_known_path"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N7",
+   "verdict": "legal_corner_case",
+   "reason": "The mined rule treats max_on_counts as a state register, but it is a ramp count whose legal moves include any drop to the floor or to a lowered limit, so a rarely seen step is not a fault. E18 (shadow_r3, clock 19525): in S_SS max_on_limit is 19, below the ceiling 21, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp (the shadow stimulus also had run_active high there, outside a_contract_states_exclusive; the RTL gives ss_active priority). Each move is one of group 5's known paths, which holds at every break.",
+   "existing": [
+    "a_ceiling_moves_by_known_path"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N8",
+   "verdict": "legal_corner_case",
+   "reason": "The mined rule treats max_on_counts as a state register, but it is a ramp count whose legal moves include any drop to the floor or to a lowered limit, so a rarely seen step is not a fault. E39 (shadow_r5, clock 36358): in S_SS max_on_limit is 20, below the ceiling 21, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp. Each move is one of group 5's known paths, which holds at every break.",
+   "existing": [
+    "a_ceiling_moves_by_known_path"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N9",
+   "verdict": "legal_corner_case",
+   "reason": "The mined rule treats max_on_counts as a state register, but it is a ramp count whose legal moves include any drop to the floor or to a lowered limit, so a rarely seen step is not a fault. E64 (shadow_r6, clock 85613): in S_SS max_on_limit is 14, below the ceiling 22, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp (the shadow stimulus also had run_active high there, outside a_contract_states_exclusive; the RTL gives ss_active priority). Each move is one of group 5's known paths, which holds at every break.",
+   "existing": [
+    "a_ceiling_moves_by_known_path"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N10",
+   "verdict": "legal_corner_case",
+   "reason": "The mined rule treats max_on_counts as a state register, but it is a ramp count whose legal moves include any drop to the floor or to a lowered limit, so a rarely seen step is not a fault. E53 (shadow_r6, clock 29749): in S_SS max_on_limit is 15, below the ceiling 22, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp. Each move is one of group 5's known paths, which holds at every break.",
+   "existing": [
+    "a_ceiling_moves_by_known_path"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N11",
+   "verdict": "legal_corner_case",
+   "reason": "The mined rule treats max_on_counts as a state register, but it is a ramp count whose legal moves include any drop to the floor or to a lowered limit, so a rarely seen step is not a fault. E73 (shadow_r7, clock 48846): in S_SS max_on_limit is 17, below the ceiling 22, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp. Each move is one of group 5's known paths, which holds at every break.",
+   "existing": [
+    "a_ceiling_moves_by_known_path"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N12",
+   "verdict": "legal_corner_case",
+   "reason": "The mined rule treats max_on_counts as a state register, but it is a ramp count whose legal moves include any drop to the floor or to a lowered limit, so a rarely seen step is not a fault. E63 (shadow_r6, clock 81945): in S_SS max_on_limit is 15, below the ceiling 23, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp (the shadow stimulus also had run_active high there, outside a_contract_states_exclusive; the RTL gives ss_active priority). Each move is one of group 5's known paths, which holds at every break.",
+   "existing": [
+    "a_ceiling_moves_by_known_path"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N13",
+   "verdict": "legal_corner_case",
+   "reason": "The mined rule treats max_on_counts as a state register, but it is a ramp count whose legal moves include any drop to the floor or to a lowered limit, so a rarely seen step is not a fault. E74 (shadow_r7, clock 56927): in S_SS max_on_limit is 19, below the ceiling 24, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp (the shadow stimulus also had run_active high there, outside a_contract_states_exclusive; the RTL gives ss_active priority). Each move is one of group 5's known paths, which holds at every break.",
+   "existing": [
+    "a_ceiling_moves_by_known_path"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N14",
+   "verdict": "legal_corner_case",
+   "reason": "The mined rule treats max_on_counts as a state register, but it is a ramp count whose legal moves include any drop to the floor or to a lowered limit, so a rarely seen step is not a fault. E72 (shadow_r7, clock 35613): in S_SS max_on_limit is 20, below the ceiling 24, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp (the shadow stimulus also had run_active high there, outside a_contract_states_exclusive; the RTL gives ss_active priority). Each move is one of group 5's known paths, which holds at every break.",
+   "existing": [
+    "a_ceiling_moves_by_known_path"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N15",
+   "verdict": "legal_corner_case",
+   "reason": "The mined rule treats max_on_counts as a state register, but it is a ramp count whose legal moves include any drop to the floor or to a lowered limit, so a rarely seen step is not a fault. E9 (testbench, clock 304): ss_active and run_active both low on clock -1, so the ceiling returns from 4 to the floor 2 (MIN_ON_COUNTS of that build) and SS_done clears - the reset to the floor on leaving S_SS / S_RUN that the header promises (a_floor_when_idle); E12 (testbench, clock 678): ss_active and run_active both low on clock -1, so the ceiling returns from 4 to the floor 2 (MIN_ON_COUNTS of that build) and SS_done clears - the reset to the floor on leaving S_SS / S_RUN that the header promises (a_floor_when_idle). Each move is one of group 5's known paths, which holds at every break.",
+   "existing": [
+    "a_ceiling_moves_by_known_path"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N16",
+   "verdict": "legal_corner_case",
+   "reason": "The mined rule treats max_on_counts as a state register, but it is a ramp count whose legal moves include any drop to the floor or to a lowered limit, so a rarely seen step is not a fault. E3 (testbench, clock 119): a completed step window in S_SS widens the ceiling 6 -> 7, onto max_on_limit 7, with SS_done set on the same edge - an ordinary last step, rare only because the testbench's 3-bit build tops out at 7; E10 (testbench, clock 329): a completed step window in S_SS widens the ceiling 6 -> 7, onto max_on_limit 7, with SS_done set on the same edge - an ordinary last step, rare only because the testbench's 3-bit build tops out at 7. Each move is one of group 5's known paths, which holds at every break.",
+   "existing": [
+    "a_ceiling_moves_by_known_path"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N17",
+   "verdict": "legal_corner_case",
+   "reason": "The mined rule treats max_on_counts as a state register, but it is a ramp count whose legal moves include any drop to the floor or to a lowered limit, so a rarely seen step is not a fault. E4 (testbench, clock 134): ss_active and run_active both low on clock -1, so the ceiling returns from 7 to the floor 2 (MIN_ON_COUNTS of that build) and SS_done clears - the reset to the floor on leaving S_SS / S_RUN that the header promises (a_floor_when_idle); E11 (testbench, clock 606): ss_active and run_active both low on clock -1, so the ceiling returns from 7 to the floor 2 (MIN_ON_COUNTS of that build) and SS_done clears - the reset to the floor on leaving S_SS / S_RUN that the header promises (a_floor_when_idle). Each move is one of group 5's known paths, which holds at every break.",
+   "existing": [
+    "a_ceiling_moves_by_known_path"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N18",
+   "verdict": "legal_corner_case",
+   "reason": "The mined rule treats max_on_counts as a state register, but it is a ramp count whose legal moves include any drop to the floor or to a lowered limit, so a rarely seen step is not a fault. E20 (shadow_r3, clock 25410): in S_SS max_on_limit is 14, below the ceiling 15, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp; E21 (shadow_r3, clock 36297): in S_SS max_on_limit is 14, below the ceiling 15, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp (the shadow stimulus also had run_active high there, outside a_contract_states_exclusive; the RTL gives ss_active priority). Each move is one of group 5's known paths, which holds at every break.",
+   "existing": [
+    "a_ceiling_moves_by_known_path"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N19",
+   "verdict": "legal_corner_case",
+   "reason": "The mined rule treats max_on_counts as a state register, but it is a ramp count whose legal moves include any drop to the floor or to a lowered limit, so a rarely seen step is not a fault. E44 (shadow_r5, clock 79709): in S_SS max_on_limit is 15, below the ceiling 16, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp; E50 (shadow_r6, clock 12834): in S_SS max_on_limit is 15, below the ceiling 16, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp. Each move is one of group 5's known paths, which holds at every break.",
+   "existing": [
+    "a_ceiling_moves_by_known_path"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N20",
+   "verdict": "legal_corner_case",
+   "reason": "The mined rule treats max_on_counts as a state register, but it is a ramp count whose legal moves include any drop to the floor or to a lowered limit, so a rarely seen step is not a fault. E35 (shadow_r4, clock 90531): in S_SS max_on_limit is 14, below the ceiling 17, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp; E59 (shadow_r6, clock 61993): in S_SS max_on_limit is 14, below the ceiling 17, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp (the shadow stimulus also had run_active high there, outside a_contract_states_exclusive; the RTL gives ss_active priority). Each move is one of group 5's known paths, which holds at every break.",
+   "existing": [
+    "a_ceiling_moves_by_known_path"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N21",
+   "verdict": "legal_corner_case",
+   "reason": "The mined rule treats max_on_counts as a state register, but it is a ramp count whose legal moves include any drop to the floor or to a lowered limit, so a rarely seen step is not a fault. E33 (shadow_r4, clock 68814): in S_SS max_on_limit is 13, below the ceiling 19, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp (the shadow stimulus also had run_active high there, outside a_contract_states_exclusive; the RTL gives ss_active priority); E78 (shadow_r7, clock 78908): in S_SS max_on_limit is 13, below the ceiling 19, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp. Each move is one of group 5's known paths, which holds at every break.",
+   "existing": [
+    "a_ceiling_moves_by_known_path"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N22",
+   "verdict": "legal_corner_case",
+   "reason": "The mined rule treats max_on_counts as a state register, but it is a ramp count whose legal moves include any drop to the floor or to a lowered limit, so a rarely seen step is not a fault. E19 (shadow_r3, clock 22957): in S_SS max_on_limit is 16, below the ceiling 19, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp; E28 (shadow_r4, clock 18624): in S_SS max_on_limit is 16, below the ceiling 19, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp. Each move is one of group 5's known paths, which holds at every break.",
+   "existing": [
+    "a_ceiling_moves_by_known_path"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N23",
+   "verdict": "legal_corner_case",
+   "reason": "The mined rule treats max_on_counts as a state register, but it is a ramp count whose legal moves include any drop to the floor or to a lowered limit, so a rarely seen step is not a fault. E54 (shadow_r6, clock 34020): in S_SS max_on_limit is 18, below the ceiling 19, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp (the shadow stimulus also had run_active high there, outside a_contract_states_exclusive; the RTL gives ss_active priority); E82 (shadow_r7, clock 109359): in S_SS max_on_limit is 18, below the ceiling 19, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp. Each move is one of group 5's known paths, which holds at every break.",
+   "existing": [
+    "a_ceiling_moves_by_known_path"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N24",
+   "verdict": "legal_corner_case",
+   "reason": "The mined rule treats max_on_counts as a state register, but it is a ramp count whose legal moves include any drop to the floor or to a lowered limit, so a rarely seen step is not a fault. E42 (shadow_r5, clock 47686): in S_SS max_on_limit is 14, below the ceiling 20, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp; E70 (shadow_r7, clock 10066): in S_SS max_on_limit is 14, below the ceiling 20, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp. Each move is one of group 5's known paths, which holds at every break.",
+   "existing": [
+    "a_ceiling_moves_by_known_path"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N25",
+   "verdict": "legal_corner_case",
+   "reason": "The mined rule treats max_on_counts as a state register, but it is a ramp count whose legal moves include any drop to the floor or to a lowered limit, so a rarely seen step is not a fault. E40 (shadow_r5, clock 42946): in S_SS max_on_limit is 16, below the ceiling 20, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp (the shadow stimulus also had run_active high there, outside a_contract_states_exclusive; the RTL gives ss_active priority); E80 (shadow_r7, clock 98981): in S_SS max_on_limit is 16, below the ceiling 20, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp. Each move is one of group 5's known paths, which holds at every break.",
+   "existing": [
+    "a_ceiling_moves_by_known_path"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N26",
+   "verdict": "legal_corner_case",
+   "reason": "The mined rule treats max_on_counts as a state register, but it is a ramp count whose legal moves include any drop to the floor or to a lowered limit, so a rarely seen step is not a fault. E27 (shadow_r4, clock 13236): in S_SS max_on_limit is 13, below the ceiling 21, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp; E38 (shadow_r5, clock 14234): in S_SS max_on_limit is 13, below the ceiling 21, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp (the shadow stimulus also had run_active high there, outside a_contract_states_exclusive; the RTL gives ss_active priority). Each move is one of group 5's known paths, which holds at every break.",
+   "existing": [
+    "a_ceiling_moves_by_known_path"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N27",
+   "verdict": "legal_corner_case",
+   "reason": "The mined rule treats max_on_counts as a state register, but it is a ramp count whose legal moves include any drop to the floor or to a lowered limit, so a rarely seen step is not a fault. E57 (shadow_r6, clock 47068): in S_SS max_on_limit is 13, below the ceiling 22, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp; E77 (shadow_r7, clock 70914): in S_SS max_on_limit is 13, below the ceiling 22, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp (the shadow stimulus also had run_active high there, outside a_contract_states_exclusive; the RTL gives ss_active priority). Each move is one of group 5's known paths, which holds at every break.",
+   "existing": [
+    "a_ceiling_moves_by_known_path"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N28",
+   "verdict": "legal_corner_case",
+   "reason": "The mined rule treats max_on_counts as a state register, but it is a ramp count whose legal moves include any drop to the floor or to a lowered limit, so a rarely seen step is not a fault. E34 (shadow_r4, clock 75576): in S_SS max_on_limit is 16, below the ceiling 22, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp (the shadow stimulus also had run_active high there, outside a_contract_states_exclusive; the RTL gives ss_active priority); E67 (shadow_r6, clock 118362): in S_SS max_on_limit is 16, below the ceiling 22, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp (the shadow stimulus also had run_active high there, outside a_contract_states_exclusive; the RTL gives ss_active priority). Each move is one of group 5's known paths, which holds at every break.",
+   "existing": [
+    "a_ceiling_moves_by_known_path"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N29",
+   "verdict": "legal_corner_case",
+   "reason": "The mined rule treats max_on_counts as a state register, but it is a ramp count whose legal moves include any drop to the floor or to a lowered limit, so a rarely seen step is not a fault. E47 (shadow_r5, clock 101193): in S_SS max_on_limit is 19, below the ceiling 22, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp; E65 (shadow_r6, clock 88923): in S_SS max_on_limit is 19, below the ceiling 22, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp. Each move is one of group 5's known paths, which holds at every break.",
+   "existing": [
+    "a_ceiling_moves_by_known_path"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N30",
+   "verdict": "legal_corner_case",
+   "reason": "The mined rule treats max_on_counts as a state register, but it is a ramp count whose legal moves include any drop to the floor or to a lowered limit, so a rarely seen step is not a fault. E41 (shadow_r5, clock 47579): in S_SS max_on_limit is 20, below the ceiling 22, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp; E62 (shadow_r6, clock 73072): in S_SS max_on_limit is 20, below the ceiling 22, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp. Each move is one of group 5's known paths, which holds at every break.",
+   "existing": [
+    "a_ceiling_moves_by_known_path"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N31",
+   "verdict": "legal_corner_case",
+   "reason": "The mined rule treats max_on_counts as a state register, but it is a ramp count whose legal moves include any drop to the floor or to a lowered limit, so a rarely seen step is not a fault. E26 (shadow_r4, clock 13214): in S_SS max_on_limit is 21, below the ceiling 22, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp; E51 (shadow_r6, clock 15649): in S_SS max_on_limit is 21, below the ceiling 22, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp (the shadow stimulus also had run_active high there, outside a_contract_states_exclusive; the RTL gives ss_active priority). Each move is one of group 5's known paths, which holds at every break.",
+   "existing": [
+    "a_ceiling_moves_by_known_path"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N32",
+   "verdict": "legal_corner_case",
+   "reason": "The mined rule treats max_on_counts as a state register, but it is a ramp count whose legal moves include any drop to the floor or to a lowered limit, so a rarely seen step is not a fault. E16 (shadow_r3, clock 14288): in S_SS max_on_limit is 17, below the ceiling 23, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp; E55 (shadow_r6, clock 40360): in S_SS max_on_limit is 17, below the ceiling 23, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp. Each move is one of group 5's known paths, which holds at every break.",
+   "existing": [
+    "a_ceiling_moves_by_known_path"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N33",
+   "verdict": "legal_corner_case",
+   "reason": "The mined rule treats max_on_counts as a state register, but it is a ramp count whose legal moves include any drop to the floor or to a lowered limit, so a rarely seen step is not a fault. E37 (shadow_r5, clock 2355): in S_SS max_on_limit is 19, below the ceiling 23, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp; E81 (shadow_r7, clock 107089): in S_SS max_on_limit is 19, below the ceiling 23, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp. Each move is one of group 5's known paths, which holds at every break.",
+   "existing": [
+    "a_ceiling_moves_by_known_path"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N34",
+   "verdict": "legal_corner_case",
+   "reason": "The mined rule treats max_on_counts as a state register, but it is a ramp count whose legal moves include any drop to the floor or to a lowered limit, so a rarely seen step is not a fault. E56 (shadow_r6, clock 44045): in S_SS max_on_limit is 20, below the ceiling 23, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp; E75 (shadow_r7, clock 58793): in S_SS max_on_limit is 20, below the ceiling 23, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp (the shadow stimulus also had run_active high there, outside a_contract_states_exclusive; the RTL gives ss_active priority). Each move is one of group 5's known paths, which holds at every break.",
+   "existing": [
+    "a_ceiling_moves_by_known_path"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N35",
+   "verdict": "legal_corner_case",
+   "reason": "The mined rule treats max_on_counts as a state register, but it is a ramp count whose legal moves include any drop to the floor or to a lowered limit, so a rarely seen step is not a fault. E25 (shadow_r4, clock 10790): in S_SS max_on_limit is 22, below the ceiling 23, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp; E43 (shadow_r5, clock 57845): in S_SS max_on_limit is 22, below the ceiling 23, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp. Each move is one of group 5's known paths, which holds at every break.",
+   "existing": [
+    "a_ceiling_moves_by_known_path"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N36",
+   "verdict": "legal_corner_case",
+   "reason": "The mined rule treats max_on_counts as a state register, but it is a ramp count whose legal moves include any drop to the floor or to a lowered limit, so a rarely seen step is not a fault. E36 (shadow_r4, clock 110840): in S_SS max_on_limit is 23, below the ceiling 24, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp; E60 (shadow_r6, clock 66885): in S_SS max_on_limit is 23, below the ceiling 24, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp (the shadow stimulus also had run_active high there, outside a_contract_states_exclusive; the RTL gives ss_active priority). Each move is one of group 5's known paths, which holds at every break.",
+   "existing": [
+    "a_ceiling_moves_by_known_path"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N37",
+   "verdict": "legal_corner_case",
+   "reason": "The mined rule treats max_on_counts as a state register, but it is a ramp count whose legal moves include any drop to the floor or to a lowered limit, so a rarely seen step is not a fault. E1 (testbench, clock 24): ss_active and run_active both low on clock -1, so the ceiling returns from 3 to the floor 2 (MIN_ON_COUNTS of that build) and SS_done clears - the reset to the floor on leaving S_SS / S_RUN that the header promises (a_floor_when_idle); E5 (testbench, clock 154): ss_active and run_active both low on clock -1, so the ceiling returns from 3 to the floor 2 (MIN_ON_COUNTS of that build) and SS_done clears - the reset to the floor on leaving S_SS / S_RUN that the header promises (a_floor_when_idle); E7 (testbench, clock 207): ss_active and run_active both low on clock -1, so the ceiling returns from 3 to the floor 2 (MIN_ON_COUNTS of that build) and SS_done clears - the reset to the floor on leaving S_SS / S_RUN that the header promises (a_floor_when_idle). Each move is one of group 5's known paths, which holds at every break.",
+   "existing": [
+    "a_ceiling_moves_by_known_path"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N38",
+   "verdict": "legal_corner_case",
+   "reason": "The mined rule treats max_on_counts as a state register, but it is a ramp count whose legal moves include any drop to the floor or to a lowered limit, so a rarely seen step is not a fault. E49 (shadow_r6, clock 9640): in S_SS max_on_limit is 13, below the ceiling 20, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp; E52 (shadow_r6, clock 27227): in S_SS max_on_limit is 13, below the ceiling 20, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp; E69 (shadow_r7, clock 7323): in S_SS max_on_limit is 13, below the ceiling 20, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp. Each move is one of group 5's known paths, which holds at every break.",
+   "existing": [
+    "a_ceiling_moves_by_known_path"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N39",
+   "verdict": "legal_corner_case",
+   "reason": "The mined rule treats max_on_counts as a state register, but it is a ramp count whose legal moves include any drop to the floor or to a lowered limit, so a rarely seen step is not a fault. E24 (shadow_r4, clock 8648): in S_SS max_on_limit is 19, below the ceiling 20, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp; E46 (shadow_r5, clock 92695): in S_SS max_on_limit is 19, below the ceiling 20, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp; E79 (shadow_r7, clock 93470): in S_SS max_on_limit is 19, below the ceiling 20, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp. Each move is one of group 5's known paths, which holds at every break.",
+   "existing": [
+    "a_ceiling_moves_by_known_path"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N40",
+   "verdict": "legal_corner_case",
+   "reason": "The mined rule treats max_on_counts as a state register, but it is a ramp count whose legal moves include any drop to the floor or to a lowered limit, so a rarely seen step is not a fault. E14 (shadow_r2, clock 6175): in S_SS max_on_limit is 13, below the ceiling 23, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp; E31 (shadow_r4, clock 62887): in S_SS max_on_limit is 13, below the ceiling 23, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp (the shadow stimulus also had run_active high there, outside a_contract_states_exclusive; the RTL gives ss_active priority); E76 (shadow_r7, clock 69791): in S_SS max_on_limit is 13, below the ceiling 23, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp (the shadow stimulus also had run_active high there, outside a_contract_states_exclusive; the RTL gives ss_active priority). Each move is one of group 5's known paths, which holds at every break.",
+   "existing": [
+    "a_ceiling_moves_by_known_path"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N41",
+   "verdict": "legal_corner_case",
+   "reason": "The mined rule treats max_on_counts as a state register, but it is a ramp count whose legal moves include any drop to the floor or to a lowered limit, so a rarely seen step is not a fault. E32 (shadow_r4, clock 66466): in S_SS max_on_limit is 14, below the ceiling 23, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp (the shadow stimulus also had run_active high there, outside a_contract_states_exclusive; the RTL gives ss_active priority); E45 (shadow_r5, clock 82169): in S_SS max_on_limit is 14, below the ceiling 23, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp (the shadow stimulus also had run_active high there, outside a_contract_states_exclusive; the RTL gives ss_active priority); E66 (shadow_r6, clock 105945): in S_SS max_on_limit is 14, below the ceiling 23, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp. Each move is one of group 5's known paths, which holds at every break.",
+   "existing": [
+    "a_ceiling_moves_by_known_path"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N42",
+   "verdict": "legal_corner_case",
+   "reason": "The mined rule treats max_on_counts as a state register, but it is a ramp count whose legal moves include any drop to the floor or to a lowered limit, so a rarely seen step is not a fault. E13 (shadow_r2, clock 4697): in S_SS max_on_limit is 18, below the ceiling 23, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp; E15 (shadow_r2, clock 19688): in S_SS max_on_limit is 18, below the ceiling 23, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp; E23 (shadow_r3, clock 53558): in S_SS max_on_limit is 18, below the ceiling 23, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp. Each move is one of group 5's known paths, which holds at every break.",
+   "existing": [
+    "a_ceiling_moves_by_known_path"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N43",
+   "verdict": "legal_corner_case",
+   "reason": "The mined rule treats max_on_counts as a state register, but it is a ramp count whose legal moves include any drop to the floor or to a lowered limit, so a rarely seen step is not a fault. E17 (shadow_r3, clock 17893): in S_SS max_on_limit is 13, below the ceiling 24, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp; E30 (shadow_r4, clock 57160): in S_SS max_on_limit is 13, below the ceiling 24, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp; E48 (shadow_r5, clock 103802): in S_SS max_on_limit is 13, below the ceiling 24, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp. Each move is one of group 5's known paths, which holds at every break.",
+   "existing": [
+    "a_ceiling_moves_by_known_path"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  },
+  {
+   "id": "N44",
+   "verdict": "legal_corner_case",
+   "reason": "The mined rule treats max_on_counts as a state register, but it is a ramp count whose legal moves include any drop to the floor or to a lowered limit, so a rarely seen step is not a fault. E22 (shadow_r3, clock 46616): in S_SS max_on_limit is 22, below the ceiling 24, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp (the shadow stimulus also had run_active high there, outside a_contract_states_exclusive; the RTL gives ss_active priority); E58 (shadow_r6, clock 52814): in S_SS max_on_limit is 22, below the ceiling 24, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp (the shadow stimulus also had run_active high there, outside a_contract_states_exclusive; the RTL gives ss_active priority); E61 (shadow_r6, clock 68484): in S_SS max_on_limit is 22, below the ceiling 24, so the ceiling is clamped to the limit and SS_done is high - the header's limit lowered below the ceiling during S_SS clamps it and ends the ramp. Each move is one of group 5's known paths, which holds at every break.",
+   "existing": [
+    "a_ceiling_moves_by_known_path"
+   ],
+   "name": "",
+   "property": "",
+   "cover": "",
+   "message": "",
+   "purpose": ""
+  }
+ ],
+ "note": "No property was needed: the ceiling and SS_done are already pinned by groups 2 to 11 (every way the ceiling can move, the limit bound, and when SS_done may rise and fall), and the remaining rules are over internal signals (pwm_sync_d, pwm_fall, cycle_counter) with no dut_ port. All 44 anomalies are one template, transitions on max_on_counts, which is a ramp count rather than a state register: every break is a drop to the floor on leaving S_SS / S_RUN (testbench), the documented clamp to a lowered max_on_limit (shadow), or an ordinary last step onto the 3-bit build's top value; group 5 accepts each. Trace quality: the capture stopped at the 600,000-clock cap, not at saturation (round 7 still added 5 features, all new ceiling values and steps), so the traces had not exhausted the ceiling's step pairs. The shadow stimulus never drove a ceiling below 12 or the testbench one above 7, so no single build saw both the floor region and long ramps; it never moved ss_active up while the ceiling was 3 to 7 or run_active up at 2, 3, 4 or 6; and its cycles_per_step changes mid-ramp and its overlapping ss_active / run_active are outside the input contract (a_contract_step_stable, a_contract_states_exclusive) - the cycle_counter values above cycles_per_step (up to 127) come only from that."
+}
