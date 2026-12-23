@@ -4065,20 +4065,37 @@ def rare_findings(m):
         for y in pairs_of[i + 1:]:
             if m.is_input(x, y):
                 continue
-            hits, kinds = {}, {}
+            # since: each combination counted per trace (collections.Counter), and its first three places
+            # looked up only for the combinations listed - a list of every clock per combination and pair took
+            # pmic_top's five million clocks past the memory; the same rows come out
+            counts, kinds, total = [], {}, collections.Counter()
             for t in m.traces:
-                for k, (p, q, ok) in enumerate(zip(t.values[x], t.values[y], t.valid)):
-                    if ok:
-                        hits.setdefault((p, q), []).append((t.name, k))
-                        kinds.setdefault((p, q), set()).add(t.kind)
+                c = collections.Counter(itertools.compress(zip(t.values[x], t.values[y]), t.valid))
+                counts.append((t, c))
+                total.update(c)
+                for pq in c:
+                    kinds.setdefault(pq, set()).add(t.kind)
             allk = {t.kind for t in m.traces}
-            for (p, q), h in sorted(hits.items()):
+            listed = {pq for pq, n in total.items() if n <= 2 or (len(allk) > 1 and len(kinds[pq]) == 1)}
+            places = {pq: [] for pq in listed}
+            for t, c in counts:
+                want = {pq for pq in listed if pq in c and len(places[pq]) < 3}
+                if not want:
+                    continue
+                for k, (p, q, ok) in enumerate(zip(t.values[x], t.values[y], t.valid)):
+                    if ok and (p, q) in want:
+                        places[(p, q)].append((t.name, k))
+                        if len(places[(p, q)]) >= 3:
+                            want.discard((p, q))
+                            if not want:
+                                break
+            for (p, q), n in sorted(total.items()):
                 what = f"{x} == {p} && {y} == {q}"
-                if len(h) <= 2:
-                    out["rare_pair"].append({"signals": [x, y], "what": what, "clocks": len(h), "where": where(h)})
+                if n <= 2:
+                    out["rare_pair"].append({"signals": [x, y], "what": what, "clocks": n, "where": where(places[(p, q)])})
                 elif len(allk) > 1 and len(kinds[(p, q)]) == 1:
-                    out["one_kind_pair"].append({"signals": [x, y], "what": what, "clocks": len(h),
-                                                 "only_in": sorted(kinds[(p, q)])[0], "where": where(h)})
+                    out["one_kind_pair"].append({"signals": [x, y], "what": what, "clocks": n,
+                                                 "only_in": sorted(kinds[(p, q)])[0], "where": where(places[(p, q)])})
     ins = [s for s in m.inputs if m.widths[s] == 1 and len(set(m.counted(s))) > 1]
     for i, x in enumerate(ins):
         for y in ins[i + 1:]:
