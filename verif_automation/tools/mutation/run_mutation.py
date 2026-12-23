@@ -76,7 +76,7 @@
 #                                          [--triage FILE] [--audit all|N|0]
 #                                          [--list] [--check] [--no-record]
 #                                          [--resume DIR] [--two-pass]
-#                                          [--slice NAME,NAME]
+#                                          [--slice NAME,NAME] [--first-fail]
 #                     --seed      the seed for --sample and for the suites'
 #                                 random tests (default 1)
 #                     --sim-args  extra make variables for the sim/ target,
@@ -105,6 +105,12 @@
 #                                 decided it ("pass": screen, slice or full)
 #                     --slice     the slices to use, by name (default: each
 #                                 target's default slice in slices.py)
+#                     --first-fail end each run of a cocotb suite at the
+#                                 first test that fails: the mutant is
+#                                 killed, recorded with that test and the
+#                                 assertions that fired before it, not every
+#                                 test that would have failed. Baselines and
+#                                 the unit testbenches always run whole
 #                   Output: verif_automation/build/mutation/<run>/report.txt
 #                   and results.json; and every finished run is added to the
 #                   record of each module it touched, evidence/mutation/
@@ -254,10 +260,54 @@ def screen(sv_dir):
 
 # RUN: per-run settings shared by every worker - the suites' random seed and
 #      any extra make variables for the sim/ targets
-RUN = {"seed": 1, "sim_args": [], "covers": {}, "stale": [], "stopping": False}
+RUN = {"seed": 1, "sim_args": [], "covers": {}, "stale": [], "stopping": False, "first_fail": False}
+
+# FIRST_FAILED: the line cocotb's regression manager writes when a test fails
+FIRST_FAILED = re.compile(r"cocotb\.regression\s+(\w+) failed\b")
 
 
-def run_target(target, top, sv_dir, build, timeout, extra=(), cut=None):
+def watch_first_fail(proc, log, start, timeout, counts=None):
+
+    """
+    Purpose: For --first-fail: wait for a cocotb suite run as proc.wait()
+             would, but read its run.log as it grows, and end the run at the
+             first test that fails. Returns the log up to and including that
+             test's "failed" line - the same text every run, because the
+             simulator and cocotb write to the log in the order things
+             happen (both line-buffered, see run_target) - or None when the
+             run ended by itself. Raises TimeoutExpired at the time limit.
+             counts(text, test): whether test's failure, at the end of text,
+             ends the run; a failure it turns down (a slice's short walk that
+             failed after its last event, slices.past_cut) is passed over and
+             the run goes on to the next failing test
+    """
+    seen, offset, pos = "", 0, 0
+    while True:
+        try:
+            proc.wait(timeout=2)
+            return None
+        except subprocess.TimeoutExpired:
+            if time.time() - start > timeout:
+                raise
+        if not log.exists():
+            continue
+        size = log.stat().st_size
+        if size < offset:               # the suite's script cleared the log of an earlier run: start again
+            seen, offset, pos = "", 0, 0
+        with log.open("rb") as f:
+            f.seek(offset)
+            chunk = f.read()
+        offset += len(chunk)
+        seen += chunk.decode("utf-8", "replace")
+        whole = seen[:seen.rfind("\n") + 1]        # complete lines only
+        for hit in FIRST_FAILED.finditer(whole, pos):
+            pos = hit.end()
+            if counts is None or counts(whole[:hit.end()], hit.group(1)):
+                stop(proc)
+                return whole[:whole.index("\n", hit.end()) + 1]
+
+
+def run_target(target, top, sv_dir, build, timeout, extra=(), first_fail=False, cut=None):
 
     """
     Purpose: Run one sim/ target against the RTL tree in sv_dir, building in
@@ -267,6 +317,9 @@ def run_target(target, top, sv_dir, build, timeout, extra=(), cut=None):
              None when nothing was simulated).
              extra: more make variables, after --sim-args - a slice's
              TESTCASE and shorter random walk (slices.make_vars)
+             first_fail: a cocotb suite only - end the run at the first test
+             that fails (watch_first_fail); a killed mutant is then known by
+             that test and the assertions that fired before it
              cut: the slice the run uses, if any - a kill's tests that failed
              past the slice's cut (slices.past_cut) are listed apart as
              "past_cut", and a kill by those alone is marked "slice_only"
@@ -275,15 +328,28 @@ def run_target(target, top, sv_dir, build, timeout, extra=(), cut=None):
     cmd = ["make", "-s", "-C", str(SIM), target, f"SV_DIR={sv_dir}", f"TBBUILD={build}",
            "QUIET=1", "NOFAIL=1", "VJOBS=1", "COLOR=0", *RUN["sim_args"], *extra]
     seed = str(RUN["seed"])
+    env = {**os.environ, "MAKEFLAGS": "", "RANDOM_SEED": seed, "COCOTB_RANDOM_SEED": seed}
+    first_fail = first_fail and target.endswith(("cocotb", "host_if"))
+    if first_fail:
+        # line-buffered output from the simulator (stdbuf) and from cocotb's Python, so each line is in
+        # run.log as soon as it is written, in the order it was written
+        cmd = ["stdbuf", "-oL", "-eL", *cmd]
+        env["PYTHONUNBUFFERED"] = "1"
+    d = build / FLOWS.get(target, "sv") / top
+    early = None
     start = time.time()
     # its own process group: at the timeout make, the simulator and anything
     # else it started are all killed, not only make
     proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True,
-                            env={**os.environ, "MAKEFLAGS": "", "RANDOM_SEED": seed, "COCOTB_RANDOM_SEED": seed})
+                            env=env)
     with ACTIVE_LOCK:
         ACTIVE.add(proc)
     try:
-        proc.wait(timeout=timeout)
+        if first_fail:
+            early = watch_first_fail(proc, d / "run.log", start, timeout,
+                                     (lambda text, test: not SL.past_cut(cut, text, test)) if cut else None)
+        else:
+            proc.wait(timeout=timeout)
     except subprocess.TimeoutExpired:
         stop(proc)
         return "timeout", time.time() - start, f"no result after {timeout:.0f} s", None
@@ -293,7 +359,15 @@ def run_target(target, top, sv_dir, build, timeout, extra=(), cut=None):
     if RUN["stopping"]:
         return "error", time.time() - start, "interrupted", None
     secs = time.time() - start
-    d = build / FLOWS.get(target, "sv") / top
+    if early is not None:
+        # ended at the first failing test: what killed it, from the log up to that test's end
+        failed = FIRST_FAILED.findall(early)
+        out = {"assertions": list(dict.fromkeys(re.findall(r"SVA FAIL: (\w+)", early))),
+               "tests": failed[-1:], "checks": 0, "watchdog": bool(re.search(r"(?i)watchdog", early)),
+               "named": True, "first_fail": True}
+        if failed[:-1]:
+            out["past_cut"] = failed[:-1]
+        return "killed", secs, out, None
     result = d / "result.tsv"
     fields = result.read_text().split("\t") if result.exists() else []
     verdict = fields[2] if len(fields) > 2 else "FAIL"
@@ -406,7 +480,7 @@ def run_one(m, work, timeout, keep, simulate=True, slice_name=None, two_pass=Fal
             target, top = target_of(m.unit, m)
             status, secs, detail, covers = run_target(target, top, tree, root / "build", timeout,
                                                       SL.make_vars(slice_name) if slice_name else (),
-                                                      cut=slice_name)
+                                                      RUN["first_fail"], slice_name)
             if two_pass:
                 extra["pass"] = "slice" if slice_name else "full"
             # the covers to compare with: the unmutated run of the same target and slice
@@ -603,6 +677,8 @@ def main():
                     help="pass 1 on each target's fast slice (slices.py), pass 2 on the whole suite for what it "
                          "did not kill")
     ap.add_argument("--slice", help="the slices for --two-pass, by name (default: each target's default)")
+    ap.add_argument("--first-fail", action="store_true",
+                    help="end each cocotb suite run at its first failing test (the mutant is killed)")
     args = ap.parse_args()
     if args.target:
         if not args.modules or "," in args.modules:
@@ -611,7 +687,7 @@ def main():
 
     # --resume: the stopped run's own selection, whatever is given now
     selection = ("modules", "operators", "ids", "sample", "seed", "sim_args", "triage", "audit", "check",
-                 "two_pass", "slice")
+                 "two_pass", "slice", "first_fail")
     done_before, meta, pending_before = {}, {}, {}
     out = pathlib.Path(args.resume).resolve() if args.resume else \
         REPO / "verif_automation" / "build" / "mutation" / datetime.datetime.now().strftime("%Y-%m-%d_%H%M%S")
@@ -628,6 +704,7 @@ def main():
 
     RUN["seed"] = args.seed
     RUN["sim_args"] = args.sim_args.split()
+    RUN["first_fail"] = args.first_fail
     # --two-pass: the slice each target is run on in pass 1, checked against its suite
     slices = {}
     if args.two_pass and not args.check:
@@ -861,6 +938,8 @@ def main():
               *([f"triage: {args.triage}; audit of the mutants it judged equivalent: {args.audit}"]
                 if args.triage else []),
               *([two_pass_text] if two_pass_text else []),
+              *(["first fail: each run of a cocotb suite was ended at its first failing test, so a kill there "
+                 "names that test and the assertions that fired before it"] if args.first_fail else []),
               "score = (killed + lint + covers + timeout) / (mutants - stillborn - ai_equiv - error); a survivor "
               "is a gap or an equivalent mutant"]
     if args.check:
@@ -885,7 +964,7 @@ def main():
         units = {r["unit"] for r in results}
         paths = REC.add_mutation(results, describe([m for m in every if m.unit in units]),
                                  ", ".join(narrowed) or None, baseline, args.seed, RUN["sim_args"],
-                                 two_pass_text or None)
+                                 two_pass_text or None, args.first_fail)
         print("recorded in: " + ", ".join(str(p) for p in paths))
 
 if __name__ == "__main__":
