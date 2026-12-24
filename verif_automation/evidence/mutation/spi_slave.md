@@ -6,13 +6,13 @@
 
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| mechanical | 590 | 499 | 49 | 0 | 0 | 42 | 0 | 0 | 92.9% |
-| AI-written | 67 | 64 | 0 | 0 | 0 | 3 | 0 | 0 | 95.5% |
-| all | 657 | 563 | 49 | 0 | 0 | 45 | 0 | 0 | 93.2% |
+| mechanical | 590 | 500 | 49 | 0 | 0 | 41 | 0 | 0 | 93.1% |
+| AI-written | 67 | 65 | 0 | 0 | 0 | 2 | 0 | 0 | 97.0% |
+| all | 657 | 565 | 49 | 0 | 0 | 43 | 0 | 0 | 93.5% |
 
-Survivors: 45 - 42 decided equivalent, 1 accepted, 0 a gap still to close, **2 not yet decided**. Score with the equivalent and accepted ones taken out: 99.7%.
+Survivors: 43 - 42 decided equivalent, 1 accepted, 0 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 100.0%.
 
-## Survivors (45)
+## Survivors (43)
 
 ### `spi_slave.350.SIB.2` - cs_rise -> cs_n
 
@@ -321,18 +321,6 @@ Survivors: 45 - 42 decided equivalent, 1 accepted, 0 a gap still to close, **2 n
 - AI judgement (step 10): **equivalent**, medium confidence - Without the clear the counter stays at the limit, so sck_timeout repeats every clock. The first pulse is identical and puts the FSM in S_DEAD (line 267), which only cs_fall or cs_rise can leave. Both of those are masked or overridden before the timeout term, so the repeated pulses change nothing.
 - designer's decision (step 17): **equivalent** - sck_timeout only matters outside S_IDLE and once in S_DEAD only a CS edge leaves it, so its reset value and the counter value after the first timeout never change a transition
 
-### `spi_slave.865.AIM.52` - A read frame that ends while still in the turnaround byte (S_TURN) is judged as a write at cs_rise
-
-- before: `if (cs_rise && !rw) begin`
-- after: `if (cs_rise && (!rw || (spi_state == S_TURN))) begin`
-- designer's decision: none yet
-
-### `spi_slave.867.CTD.2` - drop the term '(bit_count == 3'd0)'
-
-- before: `if ((spi_state != S_DEAD) &&`
-- after: `if ((spi_state != S_DEAD)   &&`
-- designer's decision: none yet
-
 ## History
 
 | Step | When | Commit | What | Result |
@@ -375,6 +363,7 @@ Survivors: 45 - 42 decided equivalent, 1 accepted, 0 a gap still to close, **2 n
 | 36 | 2026-12-03 21:22 | e534548 | designer's decision: equivalent | spi_slave.477.EDG.1 - moving the CRC flop to the falling clk edge changes nothing the rest of the design sees: its inputs are registered on the rising edge, so the value is settled one half-cycle early and identical at the next rising edge where integrity_ok is sampled |
 | 37 | 2026-12-03 21:22 | e534548 | designer's decision: accepted | spi_slave.624.AIM.18 - differs only when the last turnaround SCK fall lands on the exact clock the SCK-idle timeout fires; that frame is already going to S_DEAD, and the mutant drops the read start there - the safer way. Killing it needs a clock-exact stall test |
 | 38 | 2026-12-24 08:08 | 68a8223 | mutation run - every mutant of the module - two-pass, a fast slice first - each suite ended at its first failing test | 657 mutants: 563 killed, 49 lint, 45 survived; score 93.2% |
+| 39 | 2026-12-24 19:34 | d84ae65 | mutation run - ids spi_slave.865.AIM.52,spi_slave.867.CTD.2 | 2 mutants: 2 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -433,7 +422,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 49 | 5 | missing_case | Read auto-increment of addr also happens in the poisoned S_DEAD state. | killed | a_addr_holds_otherwise, broken_frames_through_model |
 | 50 | 5 | missing_case | The command byte's starting address is loaded only for write commands, so a read command leaves addr at its previous value | killed | a_addr_loads_from_command, write_scratch_read_back |
 | 51 | 5 | wrong_event | The SCK idle timeout is re-armed by SCK being high rather than by an SCK edge | killed | a_silence_forces_dead, framing_corners |
-| 52 | 6 | missing_case | A read frame that ends while still in the turnaround byte (S_TURN) is judged as a write at cs_rise | survived | a_read_never_resolved, random_walk |
+| 52 | 6 | missing_case | A read frame that ends while still in the turnaround byte (S_TURN) is judged as a write at cs_rise | killed | a_read_never_resolved, read_cut_inside_turnaround_byte |
 | 53 | 6 | missing_case | rd_byte_done also pulses on completed bytes in the poisoned S_DEAD state | killed | a_rd_byte_done_exact, a_addr_steps_after_read_byte, broken_frames_through_model |
 | 54 | 6 | field | The starting address loaded from the command byte is one too high | killed | a_addr_loads_from_command, read_identity_register |
 | 55 | 6 | wrong_event | The SCK idle timeout is re-armed only by completed bytes and falling edges, not by every SCK rising edge | killed | a_sck_edge_clears_idle_counter, read_identity_register |
@@ -1088,7 +1077,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `spi_slave.865.AIM.35` | Write end-of-transaction decision is skipped when no data byte was ever held in the delay line | 9:killed 38:killed | a_truncated_command_aborts, broken_frames_through_model |
 | `spi_slave.865.AIM.40` | A transaction whose command byte never completed (CS rises in S_CMD) is no longer judged, so it is not counted as a write abort | 9:killed 38:killed | a_truncated_command_aborts, broken_frames_through_model |
 | `spi_slave.865.AIM.5` | A timed-out read also reaches the write commit/abort decision | 9:killed 38:killed | a_read_never_resolved, broken_frames_through_model |
-| `spi_slave.865.AIM.52` | A read frame that ends while still in the turnaround byte (S_TURN) is judged as a write at cs_rise | 9:killed 38:survived | a_read_never_resolved, random_walk |
+| `spi_slave.865.AIM.52` | A read frame that ends while still in the turnaround byte (S_TURN) is judged as a write at cs_rise | 9:killed 38:survived 39:killed | a_read_never_resolved, read_cut_inside_turnaround_byte |
 | `spi_slave.865.AIM.59` | A read that ends mid-byte is judged as a write at cs_rise, so it is counted as a write abort | 9:killed 38:killed | a_read_never_resolved, broken_frames_through_model |
 | `spi_slave.865.CND.1` | if (cs_rise && !rw) -> if (!(...)) | 9:killed 38:killed | a_end_pulses_follow_cs_rise, idle_bus_after_reset |
 | `spi_slave.865.CSK.1` | if (cs_rise && !rw) -> if (1'b0): never taken | 9:lint 38:lint | make lint: UNUSEDSIGNAL |
@@ -1105,7 +1094,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `spi_slave.867.CSK.1` | if ((spi_state != S_DEAD) && (bit_count == 3'd0) && (b) -> if (1'b0): never taken | 9:killed 38:killed | write_scratch_read_back |
 | `spi_slave.867.CSK.2` | if ((spi_state != S_DEAD) && (bit_count == 3'd0) && (b) -> if (1'b1): always taken | 9:killed 38:killed | scratch_through_model |
 | `spi_slave.867.CTD.1` | drop the term '(spi_state != S_DEAD)' | 9:killed 38:killed | a_no_commit_unframed, random_walk |
-| `spi_slave.867.CTD.2` | drop the term '(bit_count == 3'd0)' | 9:killed 38:survived | a_no_commit_unframed, random_walk |
+| `spi_slave.867.CTD.2` | drop the term '(bit_count == 3'd0)' | 9:killed 38:survived 39:killed | a_no_commit_unframed, write_cut_mid_byte_with_zero_crc |
 | `spi_slave.867.CTN.1` | negate the term '(spi_state != S_DEAD)' | 9:killed 38:killed | write_scratch_read_back |
 | `spi_slave.867.ENM.1` | S_DEAD -> S_IDLE | 9:killed 38:killed | a_no_commit_unframed, random_walk |
 | `spi_slave.867.LCR.1` | && -> \|\| | 9:killed 38:killed | scratch_through_model |
