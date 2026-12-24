@@ -6374,3 +6374,84 @@ async def read_cut_inside_turnaround_byte(dut):
 
     await scoreboard_check(dut, model)
     await check_sva(dut, failures_before)
+
+
+# ------------------------------------------------------------------------------
+# AI-written tests for the spi_slave mutation survivors of the 2026-12-23 run
+# (a write cut mid-byte whose CRC remainder is still zero). The writes above
+# that end mid-byte are cut inside their data or CRC bytes, so the remainder is
+# not zero there and the CRC check alone refuses them. Here a whole valid
+# write is followed by part of a zero byte: the remainder stays zero, at least
+# three whole bytes have arrived, and only the partial byte (bit_count not
+# zero) is left to refuse the commit. Added below the test above.
+# ------------------------------------------------------------------------------
+
+@cocotb.test()
+async def write_cut_mid_byte_with_zero_crc(dut):
+
+    """
+    Purpose: Targets spi_slave.867.CTD.2 (the bit_count == 0 term dropped from
+             the commit check). A valid write of one byte to SCRATCH, its CRC
+             and then an extra 0x00 byte is cut after 24 + k bits for k = 1
+             to 7, at the fastest and the slowest SCK speed of the random
+             walk. CRC-8 over zero bits from a zero remainder stays zero, so
+             every cut has three whole bytes, a zero CRC and a partial byte:
+             it must abort (one txn_abort, no integrity_ok, one bus error)
+             and SCRATCH must keep its value. Each row writes a different
+             data byte, so a wrong commit shows in SCRATCH. A first row cut
+             on the byte boundary (24 bits) commits, to show the frame
+             itself is valid. a_no_commit_unframed sees a commit with a
+             partial byte at the port; the pulses, SCRATCH and the
+             bus-error counter are checked here after every cut, and the
+             scoreboard compares every register with the model at the end.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    pulses = {"integrity_ok": 0, "txn_abort": 0}     # counted by the watchers below
+
+    async def count_pulses(signal, name):
+        while True:
+            await RisingEdge(signal)
+            pulses[name] = pulses[name] + 1
+
+    cocotb.start_soon(count_pulses(dut.spi_integrity_ok, "integrity_ok"))
+    cocotb.start_soon(count_pulses(dut.spi_abort, "txn_abort"))
+
+    # (description, data byte, bits sent, expected integrity_ok / txn_abort pulses)
+    rows = [("cut on the byte boundary", 0x5A, 24, (1, 0))]
+    rows += [(f"cut {k} bit(s) into the extra 0x00", 0x30 + k, 24 + k, (0, 1)) for k in range(1, 8)]
+
+    for half_period_ns in (SCK_HALF_PERIODS[0], SCK_HALF_PERIODS[-1]):
+        for description, data_byte, bits_sent, (ok_expected, abort_expected) in rows:
+            # a valid [command][data][CRC] write, then one extra zero byte
+            frame = build_write_frame(ADDR_SCRATCH, [data_byte]) + [0x00]
+            assert crc8(frame[:3]) == 0, "the frame's first three bytes must have a zero remainder"
+            dut._log.info(f"write {[hex(b) for b in frame]} {description} ({bits_sent} bits), "
+                          f"SCK half period {half_period_ns} ns")
+
+            before = dict(pulses)
+            await spi_transfer(dut, frame, half_period_ns=half_period_ns, stop_after_bits=bits_sent)
+            ending = model.apply_frame(frame, bits_sent=bits_sent)
+            await ClockCycles(dut.clk, IDLE_CLKS)
+
+            expected_ending = "clean" if ok_expected else "cut_mid_byte"
+            assert ending == expected_ending, \
+                f"{description}: the model judged the frame {ending}, expected {expected_ending}"
+            seen = {name: pulses[name] - before[name] for name in pulses}
+            assert seen == {"integrity_ok": ok_expected, "txn_abort": abort_expected}, \
+                (f"{description} ({half_period_ns} ns): integrity_ok pulsed {seen['integrity_ok']}, "
+                 f"txn_abort {seen['txn_abort']} time(s), expected {ok_expected} and {abort_expected}")
+
+            scratch = await spi_read(dut, ADDR_SCRATCH, 1, half_period_ns=half_period_ns)
+            assert scratch[0] == model.predict_read(ADDR_SCRATCH), \
+                (f"{description} ({half_period_ns} ns): SCRATCH {scratch[0]:#04x}, "
+                 f"model {model.predict_read(ADDR_SCRATCH):#04x}")
+            bus_err = await spi_read(dut, ADDR_BUS_ERR_L, 2, half_period_ns=half_period_ns)
+            expected = model.predict_reads(ADDR_BUS_ERR_L, 2)
+            assert bus_err == expected, \
+                (f"{description} ({half_period_ns} ns): bus-error counter "
+                 f"{[hex(b) for b in bus_err]}, model {[hex(b) for b in expected]}")
+
+    await scoreboard_check(dut, model)
+    await check_sva(dut, failures_before)
