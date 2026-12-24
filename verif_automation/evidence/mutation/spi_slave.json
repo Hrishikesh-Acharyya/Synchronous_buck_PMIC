@@ -829,6 +829,25 @@
    },
    "two_pass": "two-pass: pass 1 ran every mutant on the fast slice host_if_fast (36 of the 102 tests of tb_host_if, HOSTIF_EVENTS=40; ca54a29e5ce7); the 51 it did not kill (survived, timeout, lost cover, killed with no failing check named, or killed only by the short walk after its last event) were run on the whole suite in pass 2, and only that outcome is kept. Decided by the lint screen: 49, on the slice: 557, on the whole suite: 51",
    "first_fail": true
+  },
+  {
+   "n": 39,
+   "kind": "mutation",
+   "date": "2026-12-24",
+   "time": "19:34",
+   "commit": "d84ae65",
+   "uncommitted": false,
+   "scope": "ids spi_slave.865.AIM.52,spi_slave.867.CTD.2",
+   "mutants": 2,
+   "counts": {
+    "killed": 2
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_host_if": 1705.9638228416443
+   }
   }
  ],
  "mutants": {
@@ -3395,6 +3414,20 @@
      "run": 38,
      "status": "survived",
      "pass": "full"
+    },
+    {
+     "run": 39,
+     "status": "killed",
+     "detail": "assertion a_read_never_resolved, test read_cut_inside_turnaround_byte",
+     "killed_by": {
+      "assertions": [
+       "a_read_never_resolved"
+      ],
+      "tests": [
+       "read_cut_inside_turnaround_byte"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -30321,6 +30354,20 @@
      "run": 38,
      "status": "survived",
      "pass": "full"
+    },
+    {
+     "run": 39,
+     "status": "killed",
+     "detail": "assertion a_no_commit_unframed, test write_cut_mid_byte_with_zero_crc",
+     "killed_by": {
+      "assertions": [
+       "a_no_commit_unframed"
+      ],
+      "tests": [
+       "write_cut_mid_byte_with_zero_crc"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
