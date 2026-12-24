@@ -6297,3 +6297,80 @@ async def ftime0_first_bit_on_miso(dut):
 
     await scoreboard_check(dut, model)
     await check_sva(dut, failures_before)
+
+
+# ------------------------------------------------------------------------------
+# AI-written tests for the spi_slave mutation survivors of the 2026-12-23 run
+# (a read cut inside its turnaround byte). Every read above that the host cuts
+# short ends in its command byte, at the end of the turnaround (16 bits) or
+# inside a data byte; none raises CS while spi_slave is still in S_TURN, after
+# 8 to 15 bits. There a read must still give neither integrity_ok nor
+# txn_abort. Added below the earlier group 1 tests.
+# ------------------------------------------------------------------------------
+
+@cocotb.test()
+async def read_cut_inside_turnaround_byte(dut):
+
+    """
+    Purpose: Targets spi_slave.865.AIM.52 (a read that ends in S_TURN judged
+             as a write at cs_rise, so txn_abort pulses). A one-byte read of
+             SCRATCH is cut after every bit count from 8 (the command byte
+             whole, the turnaround not started) to 15 (one bit short of the
+             turnaround's end, after rd_first has loaded the first read
+             byte), at the fastest and the slowest SCK speed of the random
+             walk. Each cut is told to the model (a read: no commit, no
+             abort). After each cut neither integrity_ok nor txn_abort may
+             have pulsed and the bus-error counter must read what the model
+             predicts. a_read_never_resolved sees a wrong pulse at the port;
+             the scoreboard compares every register with the model at the
+             end, and a clean write and read-back of SCRATCH show the slave
+             recovered.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    pulses = {"integrity_ok": 0, "txn_abort": 0}     # counted by the watchers below
+
+    async def count_pulses(signal, name):
+        while True:
+            await RisingEdge(signal)
+            pulses[name] = pulses[name] + 1
+
+    cocotb.start_soon(count_pulses(dut.spi_integrity_ok, "integrity_ok"))
+    cocotb.start_soon(count_pulses(dut.spi_abort, "txn_abort"))
+
+    # read_scratch: a one-byte read of SCRATCH - no read side effects
+    read_scratch = [READ_FLAG | ADDR_SCRATCH, 0x00, 0x00]
+
+    for half_period_ns in (SCK_HALF_PERIODS[0], SCK_HALF_PERIODS[-1]):
+        for cut_bit in range(8, 16):
+            dut._log.info(f"read cut after {cut_bit} bits (S_TURN), SCK half period {half_period_ns} ns")
+            before = dict(pulses)
+            await spi_transfer(dut, read_scratch, half_period_ns=half_period_ns, stop_after_bits=cut_bit)
+            ending = model.apply_frame(read_scratch, bits_sent=cut_bit)
+            await ClockCycles(dut.clk, IDLE_CLKS)
+
+            assert ending in ("read", "read_cut"), \
+                f"cut after {cut_bit} bits: the model judged the frame {ending}, expected a read"
+            seen = {name: pulses[name] - before[name] for name in pulses}
+            assert seen == {"integrity_ok": 0, "txn_abort": 0}, \
+                (f"read cut after {cut_bit} bits ({half_period_ns} ns): integrity_ok pulsed "
+                 f"{seen['integrity_ok']}, txn_abort {seen['txn_abort']} time(s), expected neither")
+
+            bus_err = await spi_read(dut, ADDR_BUS_ERR_L, 2, half_period_ns=half_period_ns)
+            expected = model.predict_reads(ADDR_BUS_ERR_L, 2)
+            assert bus_err == expected, \
+                (f"read cut after {cut_bit} bits ({half_period_ns} ns): bus-error counter "
+                 f"{[hex(b) for b in bus_err]}, model {[hex(b) for b in expected]}")
+
+    await scoreboard_check(dut, model)
+
+    # the slave recovered: a clean write and read-back of SCRATCH
+    await spi_write(dut, ADDR_SCRATCH, [0xA7])
+    model.apply_write(ADDR_SCRATCH, [0xA7])
+    read_back = await spi_read(dut, ADDR_SCRATCH, 1)
+    assert read_back[0] == model.predict_read(ADDR_SCRATCH), \
+        f"SCRATCH read {read_back[0]:#04x} after the cut reads, expected {model.predict_read(ADDR_SCRATCH):#04x}"
+
+    await scoreboard_check(dut, model)
+    await check_sva(dut, failures_before)
