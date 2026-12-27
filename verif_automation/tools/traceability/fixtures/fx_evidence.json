@@ -1,0 +1,120 @@
+{
+ "_note": "Fixture evidence for tools/traceability/trace_check.py, in the form the readers of evidence.py return: a mutation record's mutants, one regression build's cover hits, one unit testbench and one gap-closure run. The numbers are made up; what follows from them is known in advance.",
+ "mutation": {
+  "fx_counter": {
+   "file": "verif_automation/tools/traceability/fixtures/fx_counter.sv",
+   "counts": {},
+   "decisions": {},
+   "last_run": {},
+   "mutants": {
+    "fx_counter.40.ROR.1": {
+     "state": "killed",
+     "decision": null,
+     "killers": [
+      "a_count_wraps"
+     ],
+     "tests": [],
+     "targets": [
+      "tb_fx_counter"
+     ],
+     "ai": false
+    },
+    "fx_counter.44.SDL.1": {
+     "state": "killed",
+     "decision": null,
+     "killers": [
+      "a_load_takes_value",
+      "a_count_known"
+     ],
+     "tests": [],
+     "targets": [
+      "tb_fx_counter"
+     ],
+     "ai": false
+    },
+    "fx_counter.48.CSK.1": {
+     "state": "killed",
+     "decision": null,
+     "killers": [],
+     "tests": [],
+     "targets": [
+      "tb_fx_counter"
+     ],
+     "ai": false
+    },
+    "fx_counter.48.AIM.1": {
+     "state": "survived",
+     "decision": "gap",
+     "killers": [],
+     "tests": [],
+     "targets": [],
+     "ai": true
+    },
+    "fx_counter.50.BSL.1": {
+     "state": "survived",
+     "decision": "equivalent",
+     "killers": [],
+     "tests": [],
+     "targets": [],
+     "ai": false
+    }
+   }
+  }
+ },
+ "regression": {
+  "sv/fx_counter_tb": {
+   "flow": "sv",
+   "top": "fx_counter_tb",
+   "verdict": "PASS",
+   "asserts": {},
+   "fcov": null,
+   "covers_mtime": 1,
+   "result_mtime": 1,
+   "covers": [
+    [
+     "fx_counter_sva.sv",
+     "c_count_wrapped",
+     12
+    ],
+    [
+     "fx_counter_sva.sv",
+     "c_held",
+     340
+    ],
+    [
+     "fx_counter_sva.sv",
+     "c_loaded",
+     0
+    ]
+   ]
+  }
+ },
+ "tests": {
+  "tb:fx_counter_tb": {
+   "kind": "unit",
+   "file": "verif_automation/tools/traceability/fixtures/fx_counter_tb.sv",
+   "build": "sv/fx_counter_tb",
+   "checks": []
+  }
+ },
+ "close_gaps": [
+  {
+   "folder": "fixture_close_gaps",
+   "unit": "fx_counter",
+   "commit": "fixture",
+   "groups": [
+    {
+     "group": 1,
+     "missing": "the count after a held enable",
+     "mutants": [
+      "fx_counter.48.AIM.1"
+     ],
+     "outcome": "closed",
+     "checks": [
+      "a_count_known"
+     ]
+    }
+   ]
+  }
+ ]
+}

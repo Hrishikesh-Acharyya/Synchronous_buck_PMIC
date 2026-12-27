@@ -444,3 +444,17 @@ trace_seed:  ## seed requirements/<module>.json from the clause tables - a first
 
 trace_matrix:  ## build the traceability matrix and gap report in build/trace_matrix/ from requirements/ and the recorded evidence, no simulation
 	@$(PYTHON) tools/traceability/trace_matrix.py
+
+# trace_check: the matrix's self-check (tools/traceability/trace_check.py) -
+#   the tables' form; ids unique and never reused against every committed
+#   version of a table; every link target present; every input read and
+#   hashed; the kills reconciled with the mutation records; the labels equal
+#   to a fresh parse of sva/; two builds byte-identical; and the fixtures, a
+#   fake module in tools/traceability/fixtures/ whose gaps are known in
+#   advance. Fails on any error. Stale inputs and stale quotes are warnings
+#   (the matrix builds with them flagged); STRICT=1 fails on them too, and
+#   FAST=1 skips the two-build comparison.
+.PHONY: trace_check
+
+trace_check:  ## self-check of the traceability matrix: tables, ids, links, inputs, kill totals, labels, determinism, fixtures; fails on any error (STRICT=1, FAST=1)
+	@$(PYTHON) tools/traceability/trace_check.py $(if $(filter 1,$(STRICT)),--strict) $(if $(filter 1,$(FAST)),--no-determinism)

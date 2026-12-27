@@ -1,0 +1,150 @@
+{
+ "schema": 1,
+ "module": "fx_counter",
+ "generated": "Fixture for tools/traceability/trace_check.py - a hand-written table for the fake module fixtures/fx_counter.sv, whose gaps are known in advance. Not a design requirement table.",
+ "contract_commit": "fixture",
+ "next_id": {
+  "R": 8,
+  "D": 1
+ },
+ "requirements": [
+  {
+   "id": "fx_counter.R001",
+   "source": "description",
+   "text": "The counter wraps from its top value to zero.",
+   "fingerprint": "3d7b5a04748f032caec90055d39de352a306811e",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "aliases": [],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "fx_counter_sva:a_count_wraps",
+     "kind": "assertion",
+     "how": "explicit",
+     "from": "",
+     "confirmed": true
+    }
+   ],
+   "fixture_expect": "clean: an assertion, its cover hit, a kill"
+  },
+  {
+   "id": "fx_counter.R002",
+   "source": "description",
+   "text": "While enable is low the count holds.",
+   "fingerprint": "d0c90e170db12b117f08a3f9f9c2da9116b43997",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "aliases": [],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "fx_counter_sva:a_hold_when_disabled",
+     "kind": "assertion",
+     "how": "explicit",
+     "from": "",
+     "confirmed": true
+    }
+   ],
+   "fixture_expect": "gap 4: its assertion killed no mutant"
+  },
+  {
+   "id": "fx_counter.R003",
+   "source": "description",
+   "text": "A load writes load_value into the count on the next clock.",
+   "fingerprint": "616e23df2dd8e22681691834bbde7bbd36c60ee2",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "aliases": [],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "fx_counter_sva:a_load_takes_value",
+     "kind": "assertion",
+     "how": "explicit",
+     "from": "",
+     "confirmed": true
+    }
+   ],
+   "fixture_expect": "gap 3 and 5: its paired cover was never hit"
+  },
+  {
+   "id": "fx_counter.R004",
+   "source": "description",
+   "text": "The count is never unknown out of reset.",
+   "fingerprint": "92a91d8bf46bbda22741b1d1bed8b8a7fad445d1",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "aliases": [],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [],
+   "fixture_expect": "gap 1: no assertion, cover or test"
+  },
+  {
+   "id": "fx_counter.R005",
+   "source": "port:enable",
+   "text": "counts while high; the count stops while it is low",
+   "fingerprint": "69973669bf9db0d40894ca02252c374d69a127f6",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "aliases": [],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "fx_counter_sva:a_hold_when_disabled",
+     "kind": "assertion",
+     "how": "explicit",
+     "from": "",
+     "confirmed": true
+    }
+   ],
+   "fixture_expect": "gap 8: a stale quote (the port says holds, not stops)"
+  },
+  {
+   "id": "fx_counter.R006",
+   "source": "port:count",
+   "text": "the present count, zero out of reset",
+   "fingerprint": "51d50c15ea01b35de0b448932212d2b0e6e2115d",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "aliases": [],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "fx_counter_sva:a_count_wraps",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "fixture",
+     "confirmed": false
+    }
+   ],
+   "fixture_expect": "gap 2: its only link is imported; headline gap 1, not with imported links"
+  },
+  {
+   "id": "fx_counter.R007",
+   "source": "description",
+   "text": "Fixture for the traceability self-check only - not part of the design, never simulated or synthesised.",
+   "fingerprint": "c071b256355e606dd8e72db169feb3729f5ab1c9",
+   "kind": "informative",
+   "verify_by": "none",
+   "aliases": [],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [],
+   "fixture_expect": "informative: in no gap"
+  }
+ ]
+}
