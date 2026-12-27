@@ -442,8 +442,16 @@ trace_seed:  ## seed requirements/<module>.json from the clause tables - a first
 #   not refused. The headline numbers count confirmed links only.
 .PHONY: trace_matrix
 
-trace_matrix:  ## build the traceability matrix and gap report in build/trace_matrix/ from requirements/ and the recorded evidence, no simulation
-	@$(PYTHON) tools/traceability/trace_matrix.py
+# TRACE_RECORD: --record when RECORD=1 is given on the command line or in
+#               the environment - RECORD's default of 1 is for the mutation
+#               steps, and a plain make trace_matrix records nothing.
+#               RECORD=1 keeps the build in evidence/traceability/<date>_matrix/
+#               with a ledger row, once make trace_check passes on it and
+#               the tracked inputs have no uncommitted change.
+TRACE_RECORD = $(if $(and $(filter 1,$(RECORD)),$(filter command line environment,$(origin RECORD))),--record)
+
+trace_matrix:  ## build the traceability matrix and gap report in build/trace_matrix/ from requirements/ and the recorded evidence, no simulation (RECORD=1 keeps it in evidence/traceability/)
+	@$(PYTHON) tools/traceability/trace_matrix.py $(TRACE_RECORD)
 
 # trace_check: the matrix's self-check (tools/traceability/trace_check.py) -
 #   the tables' form; ids unique and never reused against every committed

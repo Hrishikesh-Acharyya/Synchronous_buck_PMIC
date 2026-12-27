@@ -29,12 +29,25 @@
 #
 #                   Usage: trace_matrix.py [--out DIR]
 #
+#                   With --record (make trace_matrix RECORD=1) a run is
+#                   also kept as evidence: when the tracked inputs have no
+#                   uncommitted change and make trace_check passes on the
+#                   build, the whole build is copied to
+#                   evidence/traceability/<date>_matrix/ with the
+#                   self-check's output and a README naming the commit, and
+#                   a row is added to evidence/traceability/ledger.md.
+#                   Usage: trace_matrix.py --record
+#
 # Global variables: OUT, NEEDS_EVIDENCE, LIMITS - see below
+#                   EVID_TRACE, RECORD_CLEAN - see below
 
 import argparse
 import csv
+import datetime
 import io
 import pathlib
+import shutil
+import subprocess
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -69,6 +82,12 @@ LIMITS = [
     "**Cover hits are those of the newest regression build on this machine** ($TBBUILD), which may be "
     "older than the checker; every such build is listed under stale inputs.",
 ]
+# EVID_TRACE: where recorded matrices and their ledger are kept
+EVID_TRACE = E.EVID / "traceability"
+# RECORD_CLEAN: the tracked paths a recorded run must have no uncommitted
+#               change in, so the commit it names reproduces it
+RECORD_CLEAN = ["rtl-systemverilog", "sva", "tb", "verif_automation/requirements", "verif_automation/evidence",
+                "verif_automation/tools"]
 
 
 def pct(n, d):
@@ -524,13 +543,115 @@ def write_json(out, tables, ev, res, g, stale, uncovered, sug):
     (out / "matrix.json").write_text(RS.dump(doc))
 
 
+def headline(tables, ev, res, g, stale):
+
+    """
+    Purpose: The few numbers a recorded run is summed up by in the ledger:
+             each as (confirmed only, with imported links) where the trust
+             level matters.
+    """
+    reqs = res["reqs"]
+    nodes = res["index"]["nodes"]
+    killed = sum(1 for rec in ev["mutation"].values() for e in rec["mutants"].values() if e["state"] == "killed")
+    links = [ln for t in tables.values() for r in t["requirements"] for ln in r["links"]]
+    return {"requirements": len(reqs), "tables": len(tables), "needs": sum(1 for rr in reqs.values() if needs(rr)),
+            "stale_reqs": len(g[8]["stale_reqs"]), "waived": len(g[11]["waived"]),
+            "links": len(links), "confirmed": sum(1 for ln in links if ln.get("confirmed")),
+            "checkers": len(ev["checkers"]), "asserts": sum(1 for n in nodes.values() if n["kind"] == "assertion"),
+            "covers": sum(1 for n in nodes.values() if n["kind"] == "cover"), "killed": killed,
+            "records": len(ev["mutation"]), "builds": len(ev["regression"]),
+            "g1": (len(g[1]["confirmed"]), len(g[1]["any"])), "g2": len(g[2]),
+            "g4": (len(g[4]["confirmed"]), len(g[4]["any"])), "g5": (len(g[5]["confirmed"]), len(g[5]["any"])),
+            "g6": ((len(g[6]["confirmed"]["asserts"]), len(g[6]["confirmed"]["covers"])),
+                   (len(g[6]["any"]["asserts"]), len(g[6]["any"]["covers"]))),
+            "g7": (len(g[7]["confirmed"]), len(g[7]["any"]), len(g["live"])),
+            "stale_inputs": len(stale), "dangling": len(g[9]["dangling"]), "undefined": len(g[9]["letters"])}
+
+
+def record_dest():
+
+    """Purpose: The next free evidence/traceability/<date>_matrix[_n]/ folder (the date in UTC)."""
+    name, n = f"{datetime.datetime.now(datetime.timezone.utc).date().isoformat()}_matrix", 1
+    while (EVID_TRACE / (name if n == 1 else f"{name}_{n}")).exists():
+        n += 1
+    return EVID_TRACE / (name if n == 1 else f"{name}_{n}")
+
+
+def record(out, ev, h):
+
+    """
+    Purpose: Keep a built matrix as evidence. Refused while a tracked input
+             has uncommitted changes (the named commit must reproduce it)
+             or make trace_check fails on the build. Copies the build to
+             the next free evidence/traceability/<date>_matrix/, writes the
+             self-check's output and a README whose first line names the
+             commit, and adds a row to the ledger. Returns the folder.
+    """
+    dirty = E.git("status", "--porcelain", "--", *RECORD_CLEAN)
+    if dirty:
+        sys.exit("not recorded - uncommitted changes in the inputs:\n" + dirty)
+    chk = subprocess.run([sys.executable, str(HERE / "trace_check.py")], capture_output=True, text=True)
+    if chk.returncode != 0:
+        print(chk.stdout)
+        sys.exit("not recorded - make trace_check fails on this build")
+    verdict = chk.stdout.strip().splitlines()[-1]
+    dest = record_dest()
+    shutil.copytree(out, dest)
+    date = dest.name[:10]
+    (dest / "trace_check.txt").write_text(f"make trace_check at commit {ev['head']}\n\n{chk.stdout}")
+    g1, g4, g5, g6, g7 = h["g1"], h["g4"], h["g5"], h["g6"], h["g7"]
+    (dest / "README.md").write_text("\n".join([
+        f"# Traceability matrix at commit {ev['head']}, recorded {date}", "",
+        f"`make trace_matrix RECORD=1` (`tools/traceability/trace_matrix.py --record`) at commit {ev['head']}: "
+        "the build of `build/trace_matrix/` copied here unchanged, with the self-check's output "
+        "(`trace_check.txt`). Built from the requirement tables and the recorded evidence at that commit, and the "
+        "regression results under `$TBBUILD` on the machine it ran on (their hashes are in `matrix.json`, "
+        "`inputs`). No simulation was run for it.", "",
+        "Start at [index.md](index.md); the gaps with every id are in [gaps.md](gaps.md).", "",
+        f"- Requirements: {h['requirements']} in {h['tables']} tables, {h['needs']} calling for dynamic evidence; "
+        f"{h['stale_reqs']} stale, {h['waived']} waived.",
+        f"- Links: {h['links']} stored, {h['confirmed']} confirmed by the designer.",
+        f"- Evidence: {h['checkers']} checkers, {h['asserts']} assertions / {h['covers']} covers; {h['killed']} killed "
+        f"mutants in {h['records']} mutation records; {h['builds']} regression builds; no formal run.",
+        f"- Headline gaps, confirmed links only (with the imported links in brackets): no assertion, cover or "
+        f"test {g1[0]} ({g1[1]}); assertions killed nothing {g4[0]} ({g4[1]}); untested {g5[0]} ({g5[1]}); "
+        f"orphan assertions / covers {g6[0][0]} / {g6[0][1]} ({g6[1][0]} / {g6[1][1]}); live survivors mapped to "
+        f"no requirement {g7[0]} ({g7[1]}) of {g7[2]}. Only imported links: {h['g2']}.",
+        f"- Stale or missing inputs: {h['stale_inputs']} (gaps.md section 8). Self-check: {verdict}", ""]))
+    ledger = EVID_TRACE / "ledger.md"
+    if not ledger.exists():
+        ledger.write_text(
+            "# Traceability matrix ledger\n\nOne row per recorded run of `make trace_matrix RECORD=1`, oldest "
+            "first. Each run's whole matrix - index, per-module tables, gap report, csv, json with every input's "
+            "hash - and its self-check are in the folder named in its row. The matrix is deterministic: no AI, no "
+            "simulation. Gap numbers are confirmed links only, with the imported (unconfirmed) links in brackets; "
+            "the gap numbers are those of `gaps.md`.\n\n"
+            "| Run | Date | Commit | Folder | Requirements | Links confirmed | Evidence | Gap 1 no evidence | "
+            "Gap 2 only imported | Gap 4 killed nothing | Gap 5 untested | Gap 6 orphan assertions / covers | "
+            "Gap 7 unmapped survivors | Stale inputs | Self-check |\n"
+            "|---|---|---|---|---:|---:|---|---|---:|---|---|---|---|---:|---|\n")
+    rows = sum(1 for line in ledger.read_text().splitlines() if line.startswith("| T"))
+    with ledger.open("a") as f:
+        f.write(f"| T{rows + 1} | {date} | {ev['head']} | `{dest.name}/` | {h['requirements']} ({h['needs']} need "
+                f"evidence) | {h['confirmed']} of {h['links']} | {h['asserts']} assertions / {h['covers']} covers, "
+                f"{h['killed']} killed mutants, {h['builds']} builds | {g1[0]} ({g1[1]}) | {h['g2']} | {g4[0]} ({g4[1]}) "
+                f"| {g5[0]} ({g5[1]}) | {g6[0][0]} / {g6[0][1]} ({g6[1][0]} / {g6[1][1]}) | {g7[0]} ({g7[1]}) of "
+                f"{g7[2]} | {h['stale_inputs']} | {verdict.split(': ', 1)[-1]} |\n")
+    print(f"recorded: {dest.relative_to(E.REPO)}, ledger row T{rows + 1}")
+    return dest
+
+
 def main():
 
-    """Purpose: Build the matrix and print the headline numbers."""
+    """Purpose: Build the matrix and print the headline numbers; with --record, keep it as evidence."""
     ap = argparse.ArgumentParser(description="Build the requirements traceability matrix (no simulation).")
     ap.add_argument("--out", default=str(OUT))
+    ap.add_argument("--record", action="store_true",
+                    help="also keep the build in evidence/traceability/ with a ledger row (default --out only)")
     args = ap.parse_args()
     out = pathlib.Path(args.out)
+    if args.record and out.resolve() != OUT.resolve():
+        sys.exit("--record keeps the default build (build/trace_matrix/) only")
     tables, problems = RS.load_tables()
     if not tables:
         sys.exit("no requirement tables in requirements/ - run make trace_seed first")
@@ -564,6 +685,8 @@ def main():
     print(f"  stale requirements {len(g[8]['stale_reqs'])}, stale or missing inputs {len(g[8]['inputs'])}, "
           f"dangling links {len(g[9]['dangling'])}, undefined ids {len(g[9]['letters'])}")
     print(f"written to {out.relative_to(E.REPO) if out.is_relative_to(E.REPO) else out}")
+    if args.record:
+        record(out, ev, headline(tables, ev, res, g, stale))
 
 
 if __name__ == "__main__":
