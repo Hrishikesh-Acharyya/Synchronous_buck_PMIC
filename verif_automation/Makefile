@@ -432,3 +432,15 @@ check_scripts:  ## syntax-check every script in this folder
 
 trace_seed:  ## seed requirements/<module>.json from the clause tables - a first draft for review; existing tables are left alone (MODULE=)
 	@$(PYTHON) tools/traceability/seed.py $(if $(MODULE),--modules $(MODULE))
+
+# trace_matrix: the requirements traceability matrix - the requirement tables
+#   against the recorded evidence (contracts at HEAD, checkers, mutation
+#   records, the newest regression's cover hits, test inventories, coverage
+#   bins, shadow-model, gap-closure and trace-mining runs). Writes
+#   build/trace_matrix/ (index.md, <module>.md, gaps.md, suggestions.md,
+#   matrix.csv, matrix.json); runs no simulation. Stale inputs are flagged,
+#   not refused. The headline numbers count confirmed links only.
+.PHONY: trace_matrix
+
+trace_matrix:  ## build the traceability matrix and gap report in build/trace_matrix/ from requirements/ and the recorded evidence, no simulation
+	@$(PYTHON) tools/traceability/trace_matrix.py
