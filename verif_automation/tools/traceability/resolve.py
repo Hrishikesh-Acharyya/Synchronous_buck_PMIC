@@ -361,6 +361,11 @@ def stale_inputs(tables, ev):
              or of that checker's RTL; a module whose testbench has no
              regression build or no cover file; a requirement table seeded
              from a contract that has changed since.
+             A module's checker is short of cover data only when no build
+             reports its covers: the integration testbench binds no checker,
+             so pmic_top's covers come from the cocotb suite's build, and a
+             testbench build with no cover file is not flagged when another
+             build reports that checker.
     """
     out = []
     head = ev["head"]
@@ -410,13 +415,25 @@ def stale_inputs(tables, ev):
         if late:
             out.append({"kind": "regression", "unit": b,
                         "what": f"$TBBUILD/{b}/covers.tsv is older than " + ", ".join(sorted(set(late)))})
+    # A module's covers may come from a build other than its mutation
+    # testbench's: the integration testbench binds no checker, so pmic_top's
+    # covers are reported by the cocotb suite. A module is short of cover
+    # data only when no build reports its checker's covers.
+    reporting = {}
+    for b, r in ev["regression"].items():
+        for (f, _l) in r["covers"]:
+            if f in file_module:
+                reporting.setdefault(file_module[f], set()).add(b)
     for m in sorted(ev["checkers"]):
         _, b = E.testbench_of(m)
         r = ev["regression"].get(b)
         if r is None:
             out.append({"kind": "regression", "unit": m, "what": f"no regression build $TBBUILD/{b} - run its testbench"})
-        elif r["covers_mtime"] is None:
-            out.append({"kind": "regression", "unit": m, "what": f"$TBBUILD/{b} has no covers.tsv"})
+        if not reporting.get(m):
+            out.append({"kind": "regression", "unit": m,
+                        "what": f"no regression build under $TBBUILD reports the covers of {ev['checkers'][m]['file']}"
+                                + (f" ($TBBUILD/{b} has no covers.tsv)" if r is not None and r["covers_mtime"] is None
+                                   else "")})
     for m, t in sorted(tables.items()):
         if m in ev["contracts"] and E.changed_since(t.get("contract_commit", ""), ev["contracts"][m]["file"]):
             out.append({"kind": "requirements", "unit": m,
