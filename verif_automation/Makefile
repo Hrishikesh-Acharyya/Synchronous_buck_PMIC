@@ -12,6 +12,8 @@
 #                   MODULE, OPERATORS, SAMPLE, SEED, JOBS, IDS, SIM_ARGS, TWO_PASS, SLICE, FIRST_FAIL,
 #                   TRIAGE, AUDIT, CHUNK, MODEL, EFFORT, RESUME, DRY, COUNT,
 #                   RECORD, AS, WHY, SEEDS, CYCLES, SHADOW, MINE_OPTS, MUTANTS - see below
+#                   STRICT, FAST, TRACE_RECORD - for the traceability targets,
+#                   see trace_matrix and trace_check below
 
 # PYTHON: the interpreter for the tools (standard library only)
 PYTHON   ?= python3
@@ -143,7 +145,8 @@ WRITE_ARGS = $(if $(MODULE),--modules $(MODULE)) $(if $(COUNT),--count $(COUNT))
         close_gaps close_load close_recheck close_mutate close_show close_promote \
         expand expand_load expand_recheck expand_show expand_promote \
         shadow shadow_load shadow_recheck shadow_show \
-        mine mine_again mine_traces mine_traces_recheck mine_traces_show mine_traces_promote
+        mine mine_again mine_traces mine_traces_recheck mine_traces_show mine_traces_promote \
+        trace_seed trace_matrix trace_check
 
 help:  ## list the commands
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z_]+:.*## / {printf "  %-21s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
