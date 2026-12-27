@@ -6,13 +6,13 @@
 
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| mechanical | 1174 | 867 | 229 | 0 | 0 | 78 | 0 | 0 | 93.4% |
-| AI-written | 531 | 507 | 0 | 0 | 0 | 24 | 0 | 0 | 95.5% |
-| all | 1705 | 1374 | 229 | 0 | 0 | 102 | 0 | 0 | 94.0% |
+| mechanical | 1174 | 868 | 229 | 0 | 0 | 77 | 0 | 0 | 93.4% |
+| AI-written | 531 | 515 | 0 | 0 | 0 | 16 | 0 | 0 | 97.0% |
+| all | 1705 | 1383 | 229 | 0 | 0 | 93 | 0 | 0 | 94.5% |
 
-Survivors: 102 - 88 decided equivalent, 5 accepted, 0 a gap still to close, **9 not yet decided**. Score with the equivalent and accepted ones taken out: 99.4%.
+Survivors: 93 - 88 decided equivalent, 5 accepted, 0 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 100.0%.
 
-## Survivors (102)
+## Survivors (93)
 
 ### `reg_file.365.AIM.316` - The fault record is not cleared when 0x20 is the first byte of its read transaction, so a one-byte read of 0x20 alone no longer clears it
 
@@ -42,12 +42,6 @@ Survivors: 102 - 88 decided equivalent, 5 accepted, 0 a gap still to close, **9 
 - after: `if(!rst_n)             ;`
 - AI judgement (step 36): **equivalent**, high confidence - Same argument as the CSK mutant: wd_mark only matters when spi_enable=0 (342). spi_enable resets to 1 and only falls via line 984 on an integrity_OK edge, where wd_mark is loaded (323 or 324), so the reset value is never used.
 - designer's decision (step 39): **equivalent** - wd_mark is read only while spi_enable is low, which is entered only on an integrity_OK edge that reloads wd_mark, so its reset value and the refresh while enabled are never observed
-
-### `reg_file.447.AIM.318` - The bus-silence watchdog cannot release the veto while the physical enable switch is high, though that is the situation it exists for
-
-- before: `wd_expired = !spi_enable`
-- after: `wd_expired = !spi_enable && !en_switch`
-- designer's decision: none yet
 
 ### `reg_file.502.CST.2` - 8'd1 -> 8'd2
 
@@ -111,12 +105,6 @@ Survivors: 102 - 88 decided equivalent, 5 accepted, 0 a gap still to close, **9 
 - after: `else if (input_max_strikes >= 8'(MAX_STRIKES_DEFAULT)) clamp_max_strikes = STRIKE_W'(MAX_STRIKES_DEFAULT);`
 - AI judgement (step 36): **equivalent**, high confidence - Line 430: input 3 gives 3 either way (MAX_STRIKES_DEFAULT=3), so the only changed input produces the same result.
 - designer's decision (step 42): **equivalent** - the changed comparison only adds the boundary value itself, which the clamp maps to the same value as the pass-through
-
-### `reg_file.562.AIM.377` - The MAX_ON upper clamp tests the byte truncated to the ON_TIME_W register width, so a write with bit 7 set wraps instead of saturating to the safe duty ceiling
-
-- before: `if     (input_max_on > 8'(MAX_ON_COUNTS_DEFAULT)) clamp_max_on = ON_TIME_W'(MAX_ON_COUNTS_DEFAULT);`
-- after: `if     (input_max_on[ON_TIME_W-1:0] > ON_TIME_W'(MAX_ON_COUNTS_DEFAULT)) clamp_max_on = ON_TIME_W'(MAX_ON_COUNTS_DEFAULT);`
-- designer's decision: none yet
 
 ### `reg_file.562.ROR.2` - > -> >=
 
@@ -553,18 +541,6 @@ Survivors: 102 - 88 decided equivalent, 5 accepted, 0 a gap still to close, **9 
 - designer's decision (step 234): **gap** - Real behavioural differences judged plausible, high confidence: a keyed transaction writing only the middle byte of hiccup_base or clean_run_target would not be seen as touching it. A directed test writing each middle byte alone, and a checker, are still to be written.
 - designer's decision (step 259): **equivalent** - hiccup_any = |temp_dirty[6:4] and clean_any = |temp_dirty[10:8]; the mutants drop the middle-byte bit (HICCUP_1, CLEAN_RUN_1). A keyed transaction can never write only that middle byte: spi_slave writes consecutive addresses with a 7-bit wrap and the write key (0x4F) is valid only inside its own transaction, so reaching 0x55 (or 0x59) always writes 0x54 or 0x56 (0x58 or 0x5A) as well, and the other bit keeps hiccup_any (clean_any) true. A lone middle byte without the key is refused whatever hiccup_any says. Opus also found no way to reach it; the existing keyless_refusal_raises_flag test already writes each lone middle byte.
 
-### `reg_file.889.AIM.105` - The cycles_per_step change test also runs whenever a hiccup_base byte is written, comparing a stale cyc_step temp
-
-- before: `off_change = (temp_dirty[7] && (temp_cyc_step    != 8'(cycles_per_step)))`
-- after: `off_change = ((temp_dirty[7] || hiccup_any) && (temp_cyc_step    != 8'(cycles_per_step)))`
-- designer's decision: none yet
-
-### `reg_file.889.BSL.1` - temp_dirty[7] -> [6]
-
-- before: `off_change = (temp_dirty[7] && (temp_cyc_step    != 8'(cycles_per_step)))`
-- after: `off_change = (temp_dirty[6] && (temp_cyc_step    != 8'(cycles_per_step)))`
-- designer's decision: none yet
-
 ### `reg_file.890.SIB.2` - hiccup_any -> hiccup_all
 
 - before: `|| (hiccup_any    && (temp_hiccup_full != 24'(hiccup_base)))`
@@ -579,24 +555,12 @@ Survivors: 102 - 88 decided equivalent, 5 accepted, 0 a gap still to close, **9 
 - AI judgement (step 36): **equivalent**, high confidence - off_change is used only at line 803. When clean_all is true it equals clean_any. When clean_any && !clean_all, line 805 already forces threshold_reject to 1, so the difference is masked.
 - designer's decision (step 47): **equivalent** - a write that stages only part of hiccup_base or clean_run_target is rejected at 804/805, so where the term is read the any and all conditions are equal
 
-### `reg_file.914.AIM.357` - The partial clean_run_target rule fires only when the staged value differs from the live one, so a partial write that happens to match is accepted
-
-- before: `|| (clean_any  && !clean_all);`
-- after: `|| (clean_any  && !clean_all && off_change);`
-- designer's decision: none yet
-
 ### `reg_file.951.STK.2` - max_strikes stuck at all-ones (was 'STRIKE_W'(MAX_STRIKES_DEFAULT)')
 
 - before: `max_strikes      <= STRIKE_W'(MAX_STRIKES_DEFAULT);`
 - after: `max_strikes      <= '1;`
 - AI judgement (step 36): **equivalent**, high confidence - STRIKE_W = clog2(MAX_STRIKES_DEFAULT+1) = clog2(4) = 2 (pkg line 171) and MAX_STRIKES_DEFAULT = 3 (line 168), so '1 is 2'b11 = 3, the same reset value.
 - designer's decision (step 48): **equivalent** - STRIKE_W is 2 and MAX_STRIKES_DEFAULT is 3, so all-ones is the same reset value
-
-### `reg_file.979.AIM.471` - An accepted MAX_STRIKES write below the present strike level is silently dropped, as if lowering the limit under a live strike count were unsafe
-
-- before: `if (temp_dirty[2]) max_strikes      <= clamp_max_strikes(temp_max_strk);`
-- after: `if (temp_dirty[2] && (clamp_max_strikes(temp_max_strk) >= strike_level)) max_strikes      <= clamp_max_strikes(temp_max_strk);`
-- designer's decision: none yet
 
 ### `reg_file.982.SIB.2` - hiccup_any -> hiccup_all
 
@@ -686,12 +650,6 @@ Survivors: 102 - 88 decided equivalent, 5 accepted, 0 a gap still to close, **9 
 - designer's decision (step 50): **gap** - key arming and CONTROL/SCRATCH sequencing within one transaction untested: wrong keys close to the right value, a key combined with other writes, expiry on the same clock as a key or CONTROL write, aborted transactions, and several CONTROL or SCRATCH writes in one transaction
 - designer's decision (step 165): **equivalent** - Each needs a second write to SCRATCH (0x03), WRITE_KEY (0x4F) or DISABLE_KEY (0x40) while disable_armed is set, before any CONTROL write. spi_slave writes one byte per address, rising by one, so the write after the 0x40 key is always CONTROL at 0x41, and a CONTROL write spends the disable key (a_control_write_spends_disable_key). A frame that stops at 0x40 clears the key at its end. No frame can therefore reach the write the mutant changes in the integrated design.
 
-### `reg_file.1093.AIM.412` - The physical enable switch is taken to beat a host disable by its level, so a keyed disable is dropped while en_switch is held high
-
-- before: `if (en_pending)      spi_enable <= en_pending_val;`
-- after: `if (en_pending && (en_pending_val || !en_switch)) spi_enable <= en_pending_val;`
-- designer's decision: none yet
-
 ### `reg_file.1099.AIM.303` - A DISABLE_KEY write on the same clock as the end-of-transaction clear wins over the clear, so the disable arming survives the transaction that should consume it
 
 - before: `disable_armed  <= 1'b0;`
@@ -723,18 +681,6 @@ Survivors: 102 - 88 decided equivalent, 5 accepted, 0 a gap still to close, **9 
 - AI judgement (step 36): **plausible**, medium confidence - A SCRATCH write on the end-of-transaction clock keeps scratch_pending set. If these can coincide, a later integrity_OK commits a stale scratch_temp.
 - designer's decision (step 50): **gap** - key arming and CONTROL/SCRATCH sequencing within one transaction untested: wrong keys close to the right value, a key combined with other writes, expiry on the same clock as a key or CONTROL write, aborted transactions, and several CONTROL or SCRATCH writes in one transaction
 - designer's decision (step 166): **accepted** - Each needs a write strobe (wr_en) on the same clock as integrity_OK or txn_abort. spi_slave ends a frame at least one filtered SCK half-period after its last strobe, so the only coincidence is an SCK edge landing on the SCK-timeout clock (stall of 70-80 clocks). There spi_slave's own a_dead_entered_at_boundary already disagrees with the RTL, so a test would fail on the unmodified design. Left for the designer to settle the spi_slave boundary behaviour or for a reg_file-level bench; the existing assertions (a_dirty_is_what_was_written, a_no_state_survives_transaction) would catch all five if the clock were driven.
-
-### `reg_file.1115.AIM.474` - A watchdog release of the veto is recorded in wd_restored only while the physical enable switch is off, as if a held switch rather than the watchdog had restored the converter
-
-- before: `wd_restored <= 1'b1;`
-- after: `wd_restored <= !en_switch;`
-- designer's decision: none yet
-
-### `reg_file.1122.AIM.370` - The physical enable switch forces spi_enable high on its level for as long as it is held, not only on its rising edge
-
-- before: `if(en_switch_rise) spi_enable <= 1'b1;`
-- after: `if(en_switch_rise || en_switch) spi_enable <= 1'b1;`
-- designer's decision: none yet
 
 ## History
 
@@ -1004,6 +950,7 @@ Survivors: 102 - 88 decided equivalent, 5 accepted, 0 a gap still to close, **9 
 | 262 | 2026-12-15 17:06 | 09cbab4 + | designer promoted the new checkers | scratch run 2026-12-15_162333_close_gaps: tb/telemetry/host_if/test_host_if.py |
 | 263 | 2026-12-15 17:40 | 09cbab4 + | mutation run - ids reg_file.560.AIM.417 | 1 mutants: 1 killed; score 100.0% |
 | 264 | 2026-12-26 14:28 | 5b474a9 | mutation run - every mutant of the module - two-pass, a fast slice first - each suite ended at its first failing test | 1705 mutants: 1374 killed, 229 lint, 102 survived; score 94.0% |
+| 265 | 2026-12-27 00:15 | d4ff3c2 | mutation run - ids reg_file.447.AIM.318,reg_file.1115.AIM.474,reg_file.1093.AIM.412,reg_file.1122.AIM.370,reg_file.562.AIM.377,reg_file.889.AIM.105,reg_file.889.BSL.1,reg_file.914.AIM.357,reg_file.979.AIM.471 | 9 mutants: 9 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -1115,7 +1062,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 102 | 5 | wrong_event | Threshold commit/reject also runs on an aborted (bad-CRC) transaction | killed | a_live_regs_move_only_on_commit, threshold_writes_through_model |
 | 103 | 5 | wrong_event | wd_restored is cleared by any validated write, not only by a host-commanded disable | killed | a_wd_restored_falls_only_on_host_disable, watchdog_expires_with_enable_pending |
 | 104 | 5 | missing_case | The write-access key is not required when MAX_STRIKES is the only threshold written in the transaction | killed | a_write_rejected_matches_decision, single_register_writes |
-| 105 | 5 | wrong_event | The cycles_per_step change test also runs whenever a hiccup_base byte is written, comparing a stale cyc_step temp | survived | a_write_rejected_matches_decision, random_walk |
+| 105 | 5 | wrong_event | The cycles_per_step change test also runs whenever a hiccup_base byte is written, comparing a stale cyc_step temp | killed | a_trip_run_clamped_full_width, a_write_rejected_matches_decision, writeback_to_hiccup_base_with_stale_cyc_step |
 | 106 | 6 | wrong_event | write_rejected is also cleared by an aborted (bad-CRC) transaction, not only by an accepted threshold commit | killed | a_write_rejected_only_at_threshold_commit, random_walk |
 | 107 | 6 | missing_case | Writing DISABLE_KEY also drops an armed threshold unlock | killed | a_unlock_key_falls_known_ways, a_unlock_survives_other_writes, key_and_control_flags_third_pass |
 | 108 | 6 | reset_init | trip_ss resets to the run-window default threshold instead of the soft-start default | killed | a_reset_values, idle_bus_after_reset |
@@ -1328,7 +1275,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 315 | 27 | missing_case | The threshold unlock key can only be armed while the host has the converter enabled (spi_enable high) | killed | a_write_key_arms, watchdog_expires_with_key_armed |
 | 316 | 27 | wrong_event | The fault record is not cleared when 0x20 is the first byte of its read transaction, so a one-byte read of 0x20 alone no longer clears it | survived |  |
 | 317 | 27 | other | Staged threshold writes commit (or get flagged as rejected) only while the host has the converter enabled; with spi_enable low a validated threshold transaction is silently dropped | killed | a_write_rejected_matches_decision, watchdog_proof_of_life_rejected_writes |
-| 318 | 27 | missing_case | The bus-silence watchdog cannot release the veto while the physical enable switch is high, though that is the situation it exists for | survived | a_watchdog_restores, random_walk |
+| 318 | 27 | missing_case | The bus-silence watchdog cannot release the veto while the physical enable switch is high, though that is the situation it exists for | killed | a_watchdog_always_enables, a_watchdog_restores, veto_and_watchdog_with_switch_held |
 | 319 | 28 | field | FAULT_FLAGS and FAULT_CAUSE addresses return each other's source: the packed uvlo/otp/cp state byte and the logged fault cause | killed | telemetry_through_model |
 | 320 | 28 | missing_case | A MAX_ON write is committed to max_on_limit only outside S_RUN, as if the duty ceiling could not be changed while running | killed | threshold_writes_through_model |
 | 321 | 28 | missing_case | TRIP_SS is committed only in S_OFF, treated like an S_OFF-only register though it is safe to change live | killed | a_trip_ss_clamped_full_width, threshold_writes_through_model |
@@ -1367,7 +1314,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 354 | 33 | other | A threshold transaction is rejected whenever a host-disable arming is still outstanding, even with the unlock key armed | killed | a_hiccup_clamped_full_width, a_clean_run_clamped, threshold_commit_with_disable_key_armed +4 |
 | 355 | 33 | missing_case | A watchdog release is not recorded in wd_restored when a host enable is already pending, as if the host had re-enabled it | killed | a_watchdog_restores, watchdog_expires_with_enable_pending |
 | 356 | 33 | wrong_event | wd_restored is cleared by a CONTROL enable write itself, before validation, instead of only by a committed host disable | killed | a_wd_restored_falls_only_on_host_disable, random_walk |
-| 357 | 34 | missing_case | The partial clean_run_target rule fires only when the staged value differs from the live one, so a partial write that happens to match is accepted | survived | a_write_rejected_matches_decision, a_rejected_commit_changes_nothing, random_walk |
+| 357 | 34 | missing_case | The partial clean_run_target rule fires only when the staged value differs from the live one, so a partial write that happens to match is accepted | killed | a_write_rejected_matches_decision, a_rejected_commit_changes_nothing, partial_clean_run_matching_live |
 | 358 | 34 | missing_case | The write-access key is not required when CYC_PER_STEP is the only register written in the transaction | killed | a_no_key_no_change, a_write_rejected_matches_decision, single_register_writes +1 |
 | 359 | 34 | missing_case | The write-access key is not required when TRIP_SS is the only register written in the transaction | killed | a_no_key_no_change, a_write_rejected_matches_decision, single_register_writes +1 |
 | 360 | 34 | wrong_event | cycles_per_step is also committed whenever a hiccup_base write is accepted, from a stale CYC_PER_STEP temp | killed | a_only_written_thresholds_change, random_walk |
@@ -1380,14 +1327,14 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 367 | 34 | field | STATUS bits 5 and 2 carry spi_enable and pgood in swapped positions (non-adjacent pair) | killed | a_status_flag_bits, scratch_through_model |
 | 368 | 34 | field | MAX_STRIKES and CYC_PER_STEP readbacks return each other's committed value (non-adjacent pair) | killed | thresholds_reset_defaults |
 | 369 | 167 | field | The DISABLE_KEY address is matched against the threshold write-access magic byte (0xA7) instead of the disable key (0xD1) | killed | a_disable_key_arms, control_writes_through_model |
-| 370 | 167 | wrong_event | The physical enable switch forces spi_enable high on its level for as long as it is held, not only on its rising edge | survived | a_enable_moves_known_ways, random_walk |
+| 370 | 167 | wrong_event | The physical enable switch forces spi_enable high on its level for as long as it is held, not only on its rising edge | killed | veto_and_watchdog_with_switch_held |
 | 371 | 167 | missing_case | The fault-record clear fires on a read byte at any address from 0x20 upward, not only on the top byte of the record | killed | a_fault_clear_exact, thresholds_reset_defaults |
 | 372 | 167 | missing_case | A rejected threshold transaction still commits TRIP_SS, so all-or-nothing has a hole for the soft-start trip threshold | killed | a_rejected_commit_changes_nothing, threshold_writes_through_model |
 | 373 | 167 | missing_case | A rejected transaction still commits a fully written hiccup_base, bypassing both the key and the S_OFF-only rule | killed | a_off_only_registers, a_rejected_commit_changes_nothing, bank_writeback_while_running |
 | 374 | 167 | missing_case | S_OFF-only registers are changeable only in S_OFF while the host veto is held, not in S_OFF whatever spi_enable is | killed | a_cyc_step_clamped_full_width, a_write_rejected_matches_decision, threshold_writes_through_model |
 | 375 | 167 | missing_case | A CONTROL write counts as an enable only when the byte is exactly 0x01, not whenever bit 0 is set | killed | a_control_enable_write_pends, control_value_bits |
 | 376 | 169 | boundary | The hiccup upper clamp tests only the bits that fit in hiccup_base, so a staged value with bits above HICCUP_BASE_W set wraps instead of saturating to the maximum cool-down | killed | a_thresholds_in_safe_range, a_hiccup_clamped_full_width, clamp_over_range_low_bits_small |
-| 377 | 169 | boundary | The MAX_ON upper clamp tests the byte truncated to the ON_TIME_W register width, so a write with bit 7 set wraps instead of saturating to the safe duty ceiling | survived | random_walk |
+| 377 | 169 | boundary | The MAX_ON upper clamp tests the byte truncated to the ON_TIME_W register width, so a write with bit 7 set wraps instead of saturating to the safe duty ceiling | killed | a_thresholds_in_safe_range, max_on_bit7_low_bits_small |
 | 378 | 169 | boundary | The CYC_PER_STEP upper clamp tests the byte truncated to the register width, so a write with bit 7 set wraps instead of saturating to the maximum step length | killed | a_thresholds_in_safe_range, a_cyc_step_clamped_full_width, clamp_over_range_low_bits_small |
 | 379 | 169 | field | The hiccup_base write-back test compares only the staged bits that fit in the register, so a staged value that differs from the live one only above bit HICCUP_BASE_W-1 counts as a write-back | killed | a_off_only_registers, a_write_rejected_matches_decision, writeback_differs_in_unheld_bits +1 |
 | 380 | 169 | field | The cycles_per_step write-back test ignores bit 7 of the staged byte, so a value that differs from the live one only in bit 7 counts as a write-back | killed | a_off_only_registers, a_write_rejected_matches_decision, writeback_differs_in_unheld_bits +1 |
@@ -1422,7 +1369,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 409 | 181 | missing_case | The hiccup_base completeness check also requires the neighbouring CYC_PER_STEP byte (0x57), as if it were a fourth hiccup byte | killed | a_hiccup_clamped_full_width, a_trip_ss_clamped_full_width, random_walk +1 |
 | 410 | 181 | missing_case | clean_any also counts the CYC_PER_STEP dirty bit, as if 0x57 belonged to the clean-run group | killed | a_cyc_step_clamped_full_width, a_write_rejected_matches_decision, threshold_writes_through_model |
 | 411 | 181 | field | A validated CONTROL change commits bit 0 of the live wdata bus at integrity_OK instead of the staged intent en_pending_val | killed | control_writes_through_model |
-| 412 | 181 | priority | The physical enable switch is taken to beat a host disable by its level, so a keyed disable is dropped while en_switch is held high | survived | random_walk |
+| 412 | 181 | priority | The physical enable switch is taken to beat a host disable by its level, so a keyed disable is dropped while en_switch is held high | killed | veto_and_watchdog_with_switch_held |
 | 413 | 181 | field | The DISABLE_KEY readback echoes the magic key byte when armed instead of reporting the armed flag in bit 0 | survived |  |
 | 414 | 185 | wrong_event | The arm-expiry timer advances on write strobes instead of on every clock, so an armed key lapses only after 65536 bus writes rather than 65536 clocks | killed | a_arm_timer_counts_while_armed, threshold_writes_through_model |
 | 415 | 185 | field | STATUS bit 6 reports the watchdog-restored flag instead of the armed host-disable flag | killed | a_status_flag_bits, watchdog_through_model |
@@ -1481,10 +1428,10 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 468 | 209 | field | The middle bytes of hiccup_base and clean_run_target are read back from each other's addresses | killed | thresholds_reset_defaults |
 | 469 | 209 | field | The low bytes of the live millisecond timestamp snapshot and the fault-record timestamp are read back from each other's addresses | killed | watchdog_through_model |
 | 470 | 209 | field | The 5-bit fault cause is returned left-justified in FAULT_CAUSE bits [7:3] instead of right-justified in bits [4:0] | killed | telemetry_through_model |
-| 471 | 209 | missing_case | An accepted MAX_STRIKES write below the present strike level is silently dropped, as if lowering the limit under a live strike count were unsafe | survived | random_walk |
+| 471 | 209 | missing_case | An accepted MAX_STRIKES write below the present strike level is silently dropped, as if lowering the limit under a live strike count were unsafe | killed | max_strikes_below_strike_level |
 | 472 | 209 | wrong_event | bus_err_count counts every write transaction that ends (validated or aborted), not only failed ones | killed | a_bus_err_moves_only_on_abort, write_scratch_read_back |
 | 473 | 211 | missing_case | A rejected threshold transaction still commits a fully written clean_run_target, so all-or-nothing has a hole for the clean-run length that bypasses both the key and the S_OFF-only rule | killed | a_off_only_registers, a_rejected_commit_changes_nothing, random_walk |
-| 474 | 211 | missing_case | A watchdog release of the veto is recorded in wd_restored only while the physical enable switch is off, as if a held switch rather than the watchdog had restored the converter | survived | a_watchdog_restores, random_walk |
+| 474 | 211 | missing_case | A watchdog release of the veto is recorded in wd_restored only while the physical enable switch is off, as if a held switch rather than the watchdog had restored the converter | killed | a_watchdog_restores, veto_and_watchdog_with_switch_held |
 | 475 | 211 | missing_case | The S_OFF-only rule is applied at staging time: outside S_OFF, writes to HICCUP, CYC_PER_STEP and CLEAN_RUN are dropped without being staged, instead of being checked at commit | killed | a_dirty_is_what_was_written, threshold_writes_through_model |
 | 476 | 211 | field | CONTROL bit 1 (disable armed, read-only status) is treated as writable, so writing it arms the host disable without DISABLE_KEY | killed | a_pending_disable_needs_key, a_control_clear_bit_ignored_without_key, random_walk |
 | 477 | 211 | reset_init | write_rejected is also cleared by a rise of the physical enable switch, though only an accepted threshold commit may clear it | killed | a_write_rejected_only_at_threshold_commit, random_walk |
@@ -1792,7 +1739,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.447.AIM.227` | The bus-silence watchdog cannot expire while a host disable key is armed | 35:survived 89:killed 264:killed | a_watchdog_always_enables, a_watchdog_restores, watchdog_expires_with_key_armed +1 |
 | `reg_file.447.AIM.242` | The bus-silence watchdog cannot expire while the threshold unlock key is armed | 35:survived 89:killed 264:killed | a_watchdog_always_enables, a_watchdog_restores, watchdog_expires_with_key_armed +1 |
 | `reg_file.447.AIM.314` | The bus-silence watchdog can only expire while the physical enable switch is high | 35:killed 264:killed | a_watchdog_always_enables, a_watchdog_restores, watchdog_through_model |
-| `reg_file.447.AIM.318` | The bus-silence watchdog cannot release the veto while the physical enable switch is high, though that is the situation it exists for | 35:killed 264:survived | a_watchdog_restores, random_walk |
+| `reg_file.447.AIM.318` | The bus-silence watchdog cannot release the veto while the physical enable switch is high, though that is the situation it exists for | 35:killed 264:survived 265:killed | a_watchdog_always_enables, a_watchdog_restores, veto_and_watchdog_with_switch_held |
 | `reg_file.447.AIM.352` | The bus-silence watchdog is gated on the physical enable switch being low instead of on the host veto (spi_enable low) | 35:killed 264:killed | a_wd_restored_rises_only_on_expiry, telemetry_through_model |
 | `reg_file.447.CTD.1` | drop the term '!spi_enable' | 35:killed 264:killed | a_wd_restored_rises_only_on_expiry, telemetry_through_model |
 | `reg_file.447.CTD.2` | drop the term '((timestamp_ms - wd_mark) >= TIMESTAMP_W' | 35:lint 264:lint | make lint: UNUSEDSIGNAL |
@@ -1923,7 +1870,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.535.SDL.1` | delete 'clamp_max_strikes = STRIKE_W'(MAX_STRIKES_DEFAULT);' | 35:killed 264:killed | a_thresholds_in_safe_range, threshold_writes_through_model |
 | `reg_file.536.SDL.1` | delete 'clamp_max_strikes = input_max_strikes[STRIKE_W-1:0];' | 35:killed 264:killed | a_thresholds_in_safe_range, threshold_writes_through_model |
 | `reg_file.562.AIM.334` | An over-range MAX_ON write saturates one count below the safe maximum duty ceiling | 35:killed 264:killed | random_walk |
-| `reg_file.562.AIM.377` | The MAX_ON upper clamp tests the byte truncated to the ON_TIME_W register width, so a write with bit 7 set wraps instead of saturating to the safe duty ceiling | 170:killed 264:survived | random_walk |
+| `reg_file.562.AIM.377` | The MAX_ON upper clamp tests the byte truncated to the ON_TIME_W register width, so a write with bit 7 set wraps instead of saturating to the safe duty ceiling | 170:killed 264:survived 265:killed | a_thresholds_in_safe_range, max_on_bit7_low_bits_small |
 | `reg_file.562.AIM.390` | The MAX_ON upper clamp is tested against the minimum on-time instead of the safe maximum, so every legal in-range ceiling is forced up to the default | 180:killed 264:killed | threshold_writes_through_model |
 | `reg_file.562.AIM.432` | The MAX_ON clamp saturates at the on-time bus width (127) instead of the bootstrap-safe default ceiling, so it no longer clamps downward only | 194:killed 264:killed | a_thresholds_in_safe_range, random_walk |
 | `reg_file.562.AIM.95` | An over-range MAX_ON write saturates to the minimum on-time instead of the safe maximum | 35:killed 264:killed | random_walk |
@@ -2723,7 +2670,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.860.STK.1` | off_ok stuck at all-zeros (was '(sup_state == S_OFF)') | 35:killed 264:killed | a_cyc_step_clamped_full_width, a_write_rejected_matches_decision, threshold_writes_through_model |
 | `reg_file.860.STK.2` | off_ok stuck at all-ones (was '(sup_state == S_OFF)') | 35:killed 264:killed | a_off_only_registers, a_write_rejected_matches_decision, threshold_writes_through_model +1 |
 | `reg_file.860.VNG.1` | off_ok inverted (was '(sup_state == S_OFF)') | 35:killed 264:killed | a_off_only_registers, a_write_rejected_matches_decision, threshold_writes_through_model +1 |
-| `reg_file.889.AIM.105` | The cycles_per_step change test also runs whenever a hiccup_base byte is written, comparing a stale cyc_step temp | 35:killed 264:survived | a_write_rejected_matches_decision, random_walk |
+| `reg_file.889.AIM.105` | The cycles_per_step change test also runs whenever a hiccup_base byte is written, comparing a stale cyc_step temp | 35:killed 264:survived 265:killed | a_trip_run_clamped_full_width, a_write_rejected_matches_decision, writeback_to_hiccup_base_with_stale_cyc_step |
 | `reg_file.889.AIM.232` | The cycles_per_step change test is qualified by the MAX_ON dirty bit instead of the CYC_PER_STEP dirty bit | 35:killed 264:killed | a_trip_ss_clamped_full_width, a_trip_run_clamped_full_width, threshold_writes_through_model +1 |
 | `reg_file.889.AIM.267` | Write-back of an S_OFF-only register's present value is treated as a change, so any write to CYC_PER_STEP, HICCUP or CLEAN_RUN is refused outside S_OFF | 35:killed 264:killed | a_trip_run_clamped_full_width, a_write_rejected_matches_decision, bank_writeback_while_running |
 | `reg_file.889.AIM.380` | The cycles_per_step write-back test ignores bit 7 of the staged byte, so a value that differs from the live one only in bit 7 counts as a write-back | 170:survived 176:killed 264:killed | a_off_only_registers, a_write_rejected_matches_decision, writeback_differs_in_unheld_bits +1 |
@@ -2732,7 +2679,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.889.AIM.510` | The CYC_PER_STEP write-back test compares the staged ramp step with the neighbouring live duty ceiling (max_on_limit) instead of the live cycles_per_step | 242:killed 264:killed | a_trip_run_clamped_full_width, a_write_rejected_matches_decision, bank_writeback_while_running |
 | `reg_file.889.AIM.65` | cycles_per_step write-back test compares against the default instead of the live register | 35:killed 264:killed | a_write_rejected_matches_decision, bank_writeback_while_running |
 | `reg_file.889.AIM.89` | off_change compares the clamped CYC_PER_STEP value with the live register instead of the raw staged value | 35:killed 264:killed | a_write_rejected_matches_decision, bank_writeback_while_running |
-| `reg_file.889.BSL.1` | temp_dirty[7] -> [6] | 35:killed 264:survived | a_write_rejected_matches_decision, random_walk |
+| `reg_file.889.BSL.1` | temp_dirty[7] -> [6] | 35:killed 264:survived 265:killed | a_trip_run_clamped_full_width, a_write_rejected_matches_decision, writeback_to_hiccup_base_with_stale_cyc_step |
 | `reg_file.889.BSL.2` | temp_dirty[7] -> [8] | 35:killed 264:killed | a_off_only_registers, a_write_rejected_matches_decision, threshold_writes_through_model +1 |
 | `reg_file.889.CTD.1` | drop the term '(temp_dirty[7] && (temp_cyc_step != 8'(c' | 35:killed 264:killed | a_off_only_registers, a_write_rejected_matches_decision, threshold_writes_through_model +1 |
 | `reg_file.889.CTD.2` | drop the term 'temp_dirty[7]' | 35:killed 264:killed | a_trip_ss_clamped_full_width, a_trip_run_clamped_full_width, threshold_writes_through_model +1 |
@@ -2830,7 +2777,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.913.UOD.1` | drop the '!' before hiccup_all | 35:killed 264:killed | a_cyc_step_clamped_full_width, a_write_rejected_matches_decision, threshold_writes_through_model |
 | `reg_file.914.AIM.150` | The partial multi-byte clean_run_target rule is only enforced outside S_OFF | 35:killed 264:killed | a_multibyte_whole_or_nothing, a_write_rejected_matches_decision, random_walk +1 |
 | `reg_file.914.AIM.173` | The partial clean_run_target rule fires only when byte 0 was written, so a transaction writing only CLEAN_RUN_1 or CLEAN_RUN_2 is not seen as partial | 35:survived 117:killed 264:killed | a_multibyte_whole_or_nothing, a_write_rejected_matches_decision, multibyte_partial_without_byte_0 +1 |
-| `reg_file.914.AIM.357` | The partial clean_run_target rule fires only when the staged value differs from the live one, so a partial write that happens to match is accepted | 35:killed 264:survived | a_write_rejected_matches_decision, a_rejected_commit_changes_nothing, random_walk |
+| `reg_file.914.AIM.357` | The partial clean_run_target rule fires only when the staged value differs from the live one, so a partial write that happens to match is accepted | 35:killed 264:survived 265:killed | a_write_rejected_matches_decision, a_rejected_commit_changes_nothing, partial_clean_run_matching_live |
 | `reg_file.914.CTD.1` | drop the term 'clean_any' | 35:killed 264:killed | a_trip_run_clamped_full_width, a_write_rejected_matches_decision, threshold_writes_through_model |
 | `reg_file.914.CTD.2` | drop the term '!clean_all' | 35:lint 264:lint | make lint: UNUSEDSIGNAL |
 | `reg_file.914.CTN.1` | negate the term '(clean_any && !clean_all)' | 35:killed 264:killed | a_trip_run_clamped_full_width, a_write_rejected_matches_decision, threshold_writes_through_model |
@@ -2960,7 +2907,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.979.AIM.276` | MAX_STRIKES is committed only in S_OFF, though the live thresholds may change in any state | 35:killed 264:killed | threshold_writes_through_model |
 | `reg_file.979.AIM.363` | max_strikes is also committed when only MAX_ON was written, from a stale MAX_STRIKES temp | 35:survived 121:killed 264:killed | a_only_written_thresholds_change, stale_temps_not_committed |
 | `reg_file.979.AIM.423` | An accepted MAX_STRIKES write is silently dropped during a hiccup cool-down, as if the strike limit were frozen while strikes are being counted | 192:killed 264:killed | random_walk |
-| `reg_file.979.AIM.471` | An accepted MAX_STRIKES write below the present strike level is silently dropped, as if lowering the limit under a live strike count were unsafe | 210:killed 264:survived | random_walk |
+| `reg_file.979.AIM.471` | An accepted MAX_STRIKES write below the present strike level is silently dropped, as if lowering the limit under a live strike count were unsafe | 210:killed 264:survived 265:killed | max_strikes_below_strike_level |
 | `reg_file.979.AIM.483` | The 'DOWNWARD ONLY' clamp rule for MAX_STRIKES is misread as 'the strike limit may only be lowered': an accepted write raising max_strikes is dropped | 214:killed 264:killed | threshold_writes_through_model |
 | `reg_file.979.BSL.1` | temp_dirty[2] -> [1] | 35:killed 264:killed | a_only_written_thresholds_change, random_walk |
 | `reg_file.979.BSL.2` | temp_dirty[2] -> [3] | 35:killed 264:killed | random_walk |
@@ -3232,7 +3179,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.1093.AIM.344` | A validated CONTROL enable/disable is not committed while write_rejected is still flagged from an earlier transaction | 35:killed 264:killed | control_writes_through_model |
 | `reg_file.1093.AIM.351` | A committed host enable is applied only while the physical enable switch is high | 35:killed 264:killed | a_enable_falls_only_on_keyed_disable, control_writes_through_model |
 | `reg_file.1093.AIM.411` | A validated CONTROL change commits bit 0 of the live wdata bus at integrity_OK instead of the staged intent en_pending_val | 182:killed 264:killed | control_writes_through_model |
-| `reg_file.1093.AIM.412` | The physical enable switch is taken to beat a host disable by its level, so a keyed disable is dropped while en_switch is held high | 182:killed 264:survived | random_walk |
+| `reg_file.1093.AIM.412` | The physical enable switch is taken to beat a host disable by its level, so a keyed disable is dropped while en_switch is held high | 182:killed 264:survived 265:killed | veto_and_watchdog_with_switch_held |
 | `reg_file.1093.CND.1` | if (en_pending) -> if (!(...)) | 35:killed 264:killed | a_enable_falls_only_on_keyed_disable, a_enable_moves_known_ways, write_scratch_read_back |
 | `reg_file.1093.CSK.1` | if (en_pending) -> if (1'b1): always taken | 35:killed 264:killed | a_enable_falls_only_on_keyed_disable, a_enable_moves_known_ways, write_scratch_read_back |
 | `reg_file.1093.SDL.1` | delete 'spi_enable <= en_pending_val;' | 35:killed 264:killed | control_writes_through_model |
@@ -3306,7 +3253,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.1115.AIM.247` | A watchdog release of the veto also restarts the shared arm-expiry timer | 35:survived 97:killed 264:killed | a_arm_timer_counts_while_armed, a_wd_release_keeps_arm_timer, watchdog_expires_with_key_armed |
 | `reg_file.1115.AIM.263` | The watchdog release records wd_restored only when no CONTROL change is pending, and clears it otherwise | 35:survived 97:killed 264:killed | a_watchdog_restores, watchdog_expires_with_enable_pending |
 | `reg_file.1115.AIM.355` | A watchdog release is not recorded in wd_restored when a host enable is already pending, as if the host had re-enabled it | 35:survived 97:killed 264:killed | a_watchdog_restores, watchdog_expires_with_enable_pending |
-| `reg_file.1115.AIM.474` | A watchdog release of the veto is recorded in wd_restored only while the physical enable switch is off, as if a held switch rather than the watchdog had restored the converter | 212:killed 264:survived | a_watchdog_restores, random_walk |
+| `reg_file.1115.AIM.474` | A watchdog release of the veto is recorded in wd_restored only while the physical enable switch is off, as if a held switch rather than the watchdog had restored the converter | 212:killed 264:survived 265:killed | a_watchdog_restores, veto_and_watchdog_with_switch_held |
 | `reg_file.1115.CST.1` | 1'b1 -> 1'b0 | 35:killed 264:killed | a_watchdog_restores, watchdog_through_model |
 | `reg_file.1115.SDL.1` | delete 'wd_restored <= 1'b1;' | 35:killed 264:killed | a_watchdog_restores, watchdog_through_model |
 | `reg_file.1121.AIM.103` | wd_restored is cleared by any validated write, not only by a host-commanded disable | 35:killed 264:killed | a_wd_restored_falls_only_on_host_disable, watchdog_expires_with_enable_pending |
@@ -3337,7 +3284,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `reg_file.1122.AIM.327` | A physical enable-switch rise is ignored while a host disable is armed | 35:survived 154:killed 264:killed | a_switch_wins, a_switch_beats_armed_disable_key, switch_press_with_veto_beside_pending_state |
 | `reg_file.1122.AIM.34` | wd_restored is also cleared by the physical enable-switch rise | 35:killed 264:killed | a_wd_restored_falls_only_on_host_disable, random_walk |
 | `reg_file.1122.AIM.342` | A physical enable-switch rise also discards a pending SCRATCH write, which it should not touch | 35:survived 154:killed 264:killed | a_switch_keeps_pending_scratch, a_scratch_commits_latest, switch_press_beside_pending_control |
-| `reg_file.1122.AIM.370` | The physical enable switch forces spi_enable high on its level for as long as it is held, not only on its rising edge | 168:killed 264:survived | a_enable_moves_known_ways, random_walk |
+| `reg_file.1122.AIM.370` | The physical enable switch forces spi_enable high on its level for as long as it is held, not only on its rising edge | 168:killed 264:survived 265:killed | veto_and_watchdog_with_switch_held |
 | `reg_file.1122.AIM.73` | A physical enable-switch rise also cancels a pending host CONTROL change instead of leaving it to commit | 35:survived 154:killed 264:killed | a_pending_value_needs_pending, a_switch_keeps_pending_control, switch_press_beside_pending_control |
 | `reg_file.1122.CND.1` | if (en_switch_rise) -> if (!(...)) | 35:killed 264:killed | control_writes_through_model |
 | `reg_file.1122.CSK.1` | if (en_switch_rise) -> if (1'b1): always taken | 35:lint 264:lint | make lint: UNUSEDSIGNAL |

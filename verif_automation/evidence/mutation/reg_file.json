@@ -4885,6 +4885,25 @@
    },
    "two_pass": "two-pass: pass 1 ran every mutant on the fast slice host_if_fast (36 of the 104 tests of tb_host_if, HOSTIF_EVENTS=40; ca54a29e5ce7); the 229 it did not kill (survived, timeout, lost cover, killed with no failing check named, or killed only by the short walk after its last event) were run on the whole suite in pass 2, and only that outcome is kept. Decided by the lint screen: 229, on the slice: 1247, on the whole suite: 229",
    "first_fail": true
+  },
+  {
+   "n": 265,
+   "kind": "mutation",
+   "date": "2026-12-27",
+   "time": "00:15",
+   "commit": "d4ff3c2",
+   "uncommitted": false,
+   "scope": "ids reg_file.447.AIM.318,reg_file.1115.AIM.474,reg_file.1093.AIM.412,reg_file.1122.AIM.370,reg_file.562.AIM.377,reg_file.889.AIM.105,reg_file.889.BSL.1,reg_file.914.AIM.357,reg_file.979.AIM.471",
+   "mutants": 9,
+   "counts": {
+    "killed": 9
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_host_if": 1112.083489894867
+   }
   }
  ],
  "mutants": {
@@ -10184,6 +10203,21 @@
      "run": 264,
      "status": "survived",
      "pass": "full"
+    },
+    {
+     "run": 265,
+     "status": "killed",
+     "detail": "assertion a_trip_run_clamped_full_width +1, test writeback_to_hiccup_base_with_stale_cyc_step",
+     "killed_by": {
+      "assertions": [
+       "a_trip_run_clamped_full_width",
+       "a_write_rejected_matches_decision"
+      ],
+      "tests": [
+       "writeback_to_hiccup_base_with_stale_cyc_step"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -21539,6 +21573,21 @@
      "run": 264,
      "status": "survived",
      "pass": "full"
+    },
+    {
+     "run": 265,
+     "status": "killed",
+     "detail": "assertion a_watchdog_always_enables +1, test veto_and_watchdog_with_switch_held",
+     "killed_by": {
+      "assertions": [
+       "a_watchdog_always_enables",
+       "a_watchdog_restores"
+      ],
+      "tests": [
+       "veto_and_watchdog_with_switch_held"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -23396,6 +23445,21 @@
      "run": 264,
      "status": "survived",
      "pass": "full"
+    },
+    {
+     "run": 265,
+     "status": "killed",
+     "detail": "assertion a_write_rejected_matches_decision +1, test partial_clean_run_matching_live",
+     "killed_by": {
+      "assertions": [
+       "a_write_rejected_matches_decision",
+       "a_rejected_commit_changes_nothing"
+      ],
+      "tests": [
+       "partial_clean_run_matching_live"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -54354,6 +54418,21 @@
      "run": 264,
      "status": "survived",
      "pass": "full"
+    },
+    {
+     "run": 265,
+     "status": "killed",
+     "detail": "assertion a_trip_run_clamped_full_width +1, test writeback_to_hiccup_base_with_stale_cyc_step",
+     "killed_by": {
+      "assertions": [
+       "a_trip_run_clamped_full_width",
+       "a_write_rejected_matches_decision"
+      ],
+      "tests": [
+       "writeback_to_hiccup_base_with_stale_cyc_step"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -70681,6 +70760,18 @@
      "run": 264,
      "status": "survived",
      "pass": "full"
+    },
+    {
+     "run": 265,
+     "status": "killed",
+     "detail": "test veto_and_watchdog_with_switch_held",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "veto_and_watchdog_with_switch_held"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -71012,6 +71103,20 @@
      "run": 264,
      "status": "survived",
      "pass": "full"
+    },
+    {
+     "run": 265,
+     "status": "killed",
+     "detail": "assertion a_thresholds_in_safe_range, test max_on_bit7_low_bits_small",
+     "killed_by": {
+      "assertions": [
+       "a_thresholds_in_safe_range"
+      ],
+      "tests": [
+       "max_on_bit7_low_bits_small"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -72712,6 +72817,18 @@
      "run": 264,
      "status": "survived",
      "pass": "full"
+    },
+    {
+     "run": 265,
+     "status": "killed",
+     "detail": "test veto_and_watchdog_with_switch_held",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "veto_and_watchdog_with_switch_held"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -75526,6 +75643,18 @@
      "run": 264,
      "status": "survived",
      "pass": "full"
+    },
+    {
+     "run": 265,
+     "status": "killed",
+     "detail": "test max_strikes_below_strike_level",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "max_strikes_below_strike_level"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -75665,6 +75794,20 @@
      "run": 264,
      "status": "survived",
      "pass": "full"
+    },
+    {
+     "run": 265,
+     "status": "killed",
+     "detail": "assertion a_watchdog_restores, test veto_and_watchdog_with_switch_held",
+     "killed_by": {
+      "assertions": [
+       "a_watchdog_restores"
+      ],
+      "tests": [
+       "veto_and_watchdog_with_switch_held"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
