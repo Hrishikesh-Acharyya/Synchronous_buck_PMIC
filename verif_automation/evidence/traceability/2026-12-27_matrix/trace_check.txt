@@ -1,0 +1,25 @@
+make trace_check at commit f2371ea
+
+ok   schema       0 errors, 0 warnings
+       18 tables, 449 requirements, 0 form problems
+ok   ids          0 errors, 0 warnings
+       449 ids unique; checked against 18 committed table versions; 0 retired
+ok   links        0 errors, 0 warnings
+       485 stored links, 0 dangling; 20 parent/allocation references
+ok   inputs       0 errors, 10 warnings
+       755 inputs stamped, 0 expected inputs unread; 10 stale inputs, 0 stale requirements (flagged, not refused)
+       warning: stale input - shadow model, fault_cause: 2026-12-21_shadow_model_2 (contract at 8725b2a): rtl-systemverilog/telemetry/fault_cause.sv changed since
+       warning: stale input - shadow model, pwm_mask: 2026-12-21_shadow_model_12 (contract at fdc80f0): rtl-systemverilog/protect/pwm_mask.sv changed since
+       warning: stale input - shadow model, reg_file: 2026-12-21_shadow_model_15 (contract at 68c3366): rtl-systemverilog/telemetry/reg_file.sv changed since
+       warning: stale input - expand_checkers, fault_arbiter: 2026-12-17_expand_checkers_3 (contract at 8bb66f8): rtl-systemverilog/protect/fault_arbiter.sv, sva/protect/fault_arbiter_sva.sv changed since
+       warning: stale input - expand_checkers, input_sync: 2026-12-17_expand_checkers_6 (contract at 8bb66f8): sva/inputs/input_sync_sva.sv changed since
+       ... 5 more warnings (-v, or gaps.md section 8)
+ok   kills        0 errors, 0 warnings
+       4059 killed mutants in 17 records = 3091 attributed to assertions + 968 killed by tests or checks alone + 0 named only by labels no checker has; 6114 assertion-kill edges
+ok   labels       0 errors, 0 warnings
+       fresh parse of 17 checkers: 345 a_ / 485 c_ labels; the matrix: 345 / 485
+ok   determinism  0 errors, 0 warnings
+       two builds, 23 files each, 23 byte-identical
+ok   fixtures     0 errors, 0 warnings
+       39 expectations met
+trace_check at f2371ea: 0 errors, 10 warnings - pass

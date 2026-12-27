@@ -1,0 +1,763 @@
+req_id,module,evidence_kind,evidence_id,how,confirmed,cover_hits,kills,source_record
+fault_LED.D001,fault_LED,assertion,fault_LED_sva:a_blink_first_step_after_release,imported,false,,14,evidence/ai_runs/2026-12-21_mine_traces_16
+fault_LED.D001,fault_LED,cover,fault_LED_sva:c_blink_first_step_after_release,imported,false,4,,evidence/ai_runs/2026-12-21_mine_traces_16
+fault_LED.D001,fault_LED,test,tb:fault_LED_tb,via_cover,false,,,regression cover hits
+fault_LED.R001,fault_LED,shadow,2026-12-21_shadow_model_6,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_6
+fault_LED.R002,fault_LED,shadow,2026-12-21_shadow_model_6,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_6
+fault_LED.R003,fault_LED,shadow,2026-12-21_shadow_model_6,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_6
+fault_LED.R004,fault_LED,shadow,2026-12-21_shadow_model_6,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_6
+fault_LED.R005,fault_LED,shadow,2026-12-21_shadow_model_6,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_6
+fault_LED.R006,fault_LED,shadow,2026-12-21_shadow_model_6,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_6
+fault_LED.R007,fault_LED,shadow,2026-12-21_shadow_model_6,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_6
+fault_LED.R008,fault_LED,shadow,2026-12-21_shadow_model_6,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_6
+fault_LED.R009,fault_LED,shadow,2026-12-21_shadow_model_6,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_6
+fault_LED.R010,fault_LED,shadow,2026-12-21_shadow_model_6,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_6
+fault_LED.R012,fault_LED,shadow,2026-12-21_shadow_model_6,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_6
+fault_LED.R016,fault_LED,shadow,2026-12-21_shadow_model_6,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_6
+fault_LED.R017,fault_LED,shadow,2026-12-21_shadow_model_6,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_6
+fault_LED.R018,fault_LED,shadow,2026-12-21_shadow_model_6,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_6
+fault_LED.R019,fault_LED,shadow,2026-12-21_shadow_model_6,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_6
+fault_LED.R020,fault_LED,shadow,2026-12-21_shadow_model_6,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_6
+fault_LED.R021,fault_LED,shadow,2026-12-21_shadow_model_6,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_6
+fault_arbiter.R001,fault_arbiter,shadow,2026-12-21_shadow_model_4,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_4
+fault_arbiter.R002,fault_arbiter,assertion,fault_arbiter_sva:a_run_count_holds,imported,false,,40,evidence/ai_runs/2026-12-17_expand_checkers_3
+fault_arbiter.R002,fault_arbiter,assertion,fault_arbiter_sva:a_run_count_step,imported,false,,33,evidence/ai_runs/2026-12-17_expand_checkers_3
+fault_arbiter.R002,fault_arbiter,assertion,fault_arbiter_sva:a_ss_count_holds,imported,false,,40,evidence/ai_runs/2026-12-17_expand_checkers_3
+fault_arbiter.R002,fault_arbiter,assertion,fault_arbiter_sva:a_ss_count_step,imported,false,,37,evidence/ai_runs/2026-12-17_expand_checkers_3
+fault_arbiter.R002,fault_arbiter,assertion,fault_arbiter_sva:a_window_trip_decode,imported,false,,26,evidence/ai_runs/2026-12-17_expand_checkers_3
+fault_arbiter.R002,fault_arbiter,assertion,fault_arbiter_sva:a_window_trip_ss_decode,imported,false,,28,evidence/ai_runs/2026-12-17_expand_checkers_3
+fault_arbiter.R002,fault_arbiter,shadow,2026-12-21_shadow_model_4,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_4
+fault_arbiter.R002,fault_arbiter,cover,fault_arbiter_sva:c_run_count_down,paired,false,418,,PAC group of a linked assertion
+fault_arbiter.R002,fault_arbiter,cover,fault_arbiter_sva:c_run_count_up,paired,false,462,,PAC group of a linked assertion
+fault_arbiter.R002,fault_arbiter,cover,fault_arbiter_sva:c_ss_count_down,paired,false,576,,PAC group of a linked assertion
+fault_arbiter.R002,fault_arbiter,cover,fault_arbiter_sva:c_ss_count_up,paired,false,642,,PAC group of a linked assertion
+fault_arbiter.R002,fault_arbiter,cover,fault_arbiter_sva:c_window_trip_at_thr,paired,false,1678,,PAC group of a linked assertion
+fault_arbiter.R002,fault_arbiter,cover,fault_arbiter_sva:c_window_trip_high,paired,false,9032,,PAC group of a linked assertion
+fault_arbiter.R002,fault_arbiter,cover,fault_arbiter_sva:c_window_trip_ss_at_thr,paired,false,1444,,PAC group of a linked assertion
+fault_arbiter.R002,fault_arbiter,cover,fault_arbiter_sva:c_window_trip_ss_high,paired,false,3504,,PAC group of a linked assertion
+fault_arbiter.R002,fault_arbiter,test,split/fault_arbiter_tb,via_cover,false,,,regression cover hits
+fault_arbiter.R002,fault_arbiter,test,tb:fault_arbiter_tb,via_cover,false,,,regression cover hits
+fault_arbiter.R003,fault_arbiter,shadow,2026-12-21_shadow_model_4,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_4
+fault_arbiter.R004,fault_arbiter,assertion,fault_arbiter_sva:a_trip_run_confined,imported,false,,8,evidence/ai_runs/2026-12-17_expand_checkers_3
+fault_arbiter.R004,fault_arbiter,assertion,fault_arbiter_sva:a_trip_ss_confined,imported,false,,10,evidence/ai_runs/2026-12-17_expand_checkers_3
+fault_arbiter.R004,fault_arbiter,assertion,fault_arbiter_sva:a_window_trip_decode,imported,false,,26,evidence/ai_runs/2026-12-17_expand_checkers_3
+fault_arbiter.R004,fault_arbiter,assertion,fault_arbiter_sva:a_window_trip_ss_decode,imported,false,,28,evidence/ai_runs/2026-12-17_expand_checkers_3
+fault_arbiter.R004,fault_arbiter,shadow,2026-12-21_shadow_model_4,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_4
+fault_arbiter.R004,fault_arbiter,cover,fault_arbiter_sva:c_run_trip_at_window,paired,false,50,,PAC group of a linked assertion
+fault_arbiter.R004,fault_arbiter,cover,fault_arbiter_sva:c_ss_count_at_trip_in_run,paired,false,94,,PAC group of a linked assertion
+fault_arbiter.R004,fault_arbiter,cover,fault_arbiter_sva:c_trip_run_gated,paired,false,4,,PAC group of a linked assertion
+fault_arbiter.R004,fault_arbiter,cover,fault_arbiter_sva:c_trip_ss_gated,paired,false,98,,PAC group of a linked assertion
+fault_arbiter.R004,fault_arbiter,cover,fault_arbiter_sva:c_window_trip_at_thr,paired,false,1678,,PAC group of a linked assertion
+fault_arbiter.R004,fault_arbiter,cover,fault_arbiter_sva:c_window_trip_high,paired,false,9032,,PAC group of a linked assertion
+fault_arbiter.R004,fault_arbiter,cover,fault_arbiter_sva:c_window_trip_ss_at_thr,paired,false,1444,,PAC group of a linked assertion
+fault_arbiter.R004,fault_arbiter,cover,fault_arbiter_sva:c_window_trip_ss_high,paired,false,3504,,PAC group of a linked assertion
+fault_arbiter.R004,fault_arbiter,test,split/fault_arbiter_tb,via_cover,false,,,regression cover hits
+fault_arbiter.R004,fault_arbiter,test,tb:fault_arbiter_tb,via_cover,false,,,regression cover hits
+fault_arbiter.R005,fault_arbiter,assertion,fault_arbiter_sva:a_ss_count_holds,imported,false,,40,evidence/ai_runs/2026-12-17_expand_checkers_3
+fault_arbiter.R005,fault_arbiter,assertion,fault_arbiter_sva:a_trip_ss_confined,imported,false,,10,evidence/ai_runs/2026-12-17_expand_checkers_3
+fault_arbiter.R005,fault_arbiter,assertion,fault_arbiter_sva:a_window_trip_ss_decode,imported,false,,28,evidence/ai_runs/2026-12-17_expand_checkers_3
+fault_arbiter.R005,fault_arbiter,shadow,2026-12-21_shadow_model_4,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_4
+fault_arbiter.R005,fault_arbiter,cover,fault_arbiter_sva:c_run_trip_at_window,paired,false,50,,PAC group of a linked assertion
+fault_arbiter.R005,fault_arbiter,cover,fault_arbiter_sva:c_ss_count_at_trip_in_run,paired,false,94,,PAC group of a linked assertion
+fault_arbiter.R005,fault_arbiter,cover,fault_arbiter_sva:c_ss_count_down,paired,false,576,,PAC group of a linked assertion
+fault_arbiter.R005,fault_arbiter,cover,fault_arbiter_sva:c_ss_count_up,paired,false,642,,PAC group of a linked assertion
+fault_arbiter.R005,fault_arbiter,cover,fault_arbiter_sva:c_trip_run_gated,paired,false,4,,PAC group of a linked assertion
+fault_arbiter.R005,fault_arbiter,cover,fault_arbiter_sva:c_trip_ss_gated,paired,false,98,,PAC group of a linked assertion
+fault_arbiter.R005,fault_arbiter,cover,fault_arbiter_sva:c_window_trip_at_thr,paired,false,1678,,PAC group of a linked assertion
+fault_arbiter.R005,fault_arbiter,cover,fault_arbiter_sva:c_window_trip_high,paired,false,9032,,PAC group of a linked assertion
+fault_arbiter.R005,fault_arbiter,cover,fault_arbiter_sva:c_window_trip_ss_at_thr,paired,false,1444,,PAC group of a linked assertion
+fault_arbiter.R005,fault_arbiter,cover,fault_arbiter_sva:c_window_trip_ss_high,paired,false,3504,,PAC group of a linked assertion
+fault_arbiter.R005,fault_arbiter,test,split/fault_arbiter_tb,via_cover,false,,,regression cover hits
+fault_arbiter.R005,fault_arbiter,test,tb:fault_arbiter_tb,via_cover,false,,,regression cover hits
+fault_arbiter.R006,fault_arbiter,assertion,fault_arbiter_sva:a_run_window_slides,imported,false,,68,evidence/ai_runs/2026-12-17_expand_checkers_3
+fault_arbiter.R006,fault_arbiter,cover,fault_arbiter_sva:c_run_window_slides,imported,false,1034,,evidence/ai_runs/2026-12-17_expand_checkers_3
+fault_arbiter.R006,fault_arbiter,shadow,2026-12-21_shadow_model_4,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_4
+fault_arbiter.R006,fault_arbiter,test,split/fault_arbiter_tb,via_cover,false,,,regression cover hits
+fault_arbiter.R006,fault_arbiter,test,tb:fault_arbiter_tb,via_cover,false,,,regression cover hits
+fault_arbiter.R007,fault_arbiter,shadow,2026-12-21_shadow_model_4,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_4
+fault_arbiter.R008,fault_arbiter,shadow,2026-12-21_shadow_model_4,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_4
+fault_arbiter.R009,fault_arbiter,assertion,fault_arbiter_sva:a_ss_window_slides,imported,false,,71,evidence/ai_runs/2026-12-17_expand_checkers_3
+fault_arbiter.R009,fault_arbiter,cover,fault_arbiter_sva:c_ss_window_slides,imported,false,1068,,evidence/ai_runs/2026-12-17_expand_checkers_3
+fault_arbiter.R009,fault_arbiter,shadow,2026-12-21_shadow_model_4,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_4
+fault_arbiter.R009,fault_arbiter,test,split/fault_arbiter_tb,via_cover,false,,,regression cover hits
+fault_arbiter.R009,fault_arbiter,test,tb:fault_arbiter_tb,via_cover,false,,,regression cover hits
+fault_arbiter.R010,fault_arbiter,shadow,2026-12-21_shadow_model_4,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_4
+fault_arbiter.R012,fault_arbiter,shadow,2026-12-21_shadow_model_4,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_4
+fault_arbiter.R013,fault_arbiter,shadow,2026-12-21_shadow_model_4,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_4
+fault_arbiter.R014,fault_arbiter,shadow,2026-12-21_shadow_model_4,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_4
+fault_arbiter.R015,fault_arbiter,assertion,fault_arbiter_sva:a_window_trip_decode,imported,false,,26,evidence/ai_runs/2026-12-17_expand_checkers_3
+fault_arbiter.R015,fault_arbiter,shadow,2026-12-21_shadow_model_4,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_4
+fault_arbiter.R015,fault_arbiter,cover,fault_arbiter_sva:c_window_trip_at_thr,paired,false,1678,,PAC group of a linked assertion
+fault_arbiter.R015,fault_arbiter,cover,fault_arbiter_sva:c_window_trip_high,paired,false,9032,,PAC group of a linked assertion
+fault_arbiter.R015,fault_arbiter,cover,fault_arbiter_sva:c_window_trip_ss_at_thr,paired,false,1444,,PAC group of a linked assertion
+fault_arbiter.R015,fault_arbiter,cover,fault_arbiter_sva:c_window_trip_ss_high,paired,false,3504,,PAC group of a linked assertion
+fault_arbiter.R015,fault_arbiter,test,split/fault_arbiter_tb,via_cover,false,,,regression cover hits
+fault_arbiter.R015,fault_arbiter,test,tb:fault_arbiter_tb,via_cover,false,,,regression cover hits
+fault_arbiter.R016,fault_arbiter,assertion,fault_arbiter_sva:a_window_trip_ss_decode,imported,false,,28,evidence/ai_runs/2026-12-17_expand_checkers_3
+fault_arbiter.R016,fault_arbiter,shadow,2026-12-21_shadow_model_4,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_4
+fault_arbiter.R016,fault_arbiter,cover,fault_arbiter_sva:c_window_trip_at_thr,paired,false,1678,,PAC group of a linked assertion
+fault_arbiter.R016,fault_arbiter,cover,fault_arbiter_sva:c_window_trip_high,paired,false,9032,,PAC group of a linked assertion
+fault_arbiter.R016,fault_arbiter,cover,fault_arbiter_sva:c_window_trip_ss_at_thr,paired,false,1444,,PAC group of a linked assertion
+fault_arbiter.R016,fault_arbiter,cover,fault_arbiter_sva:c_window_trip_ss_high,paired,false,3504,,PAC group of a linked assertion
+fault_arbiter.R016,fault_arbiter,test,split/fault_arbiter_tb,via_cover,false,,,regression cover hits
+fault_arbiter.R016,fault_arbiter,test,tb:fault_arbiter_tb,via_cover,false,,,regression cover hits
+fault_arbiter.R017,fault_arbiter,shadow,2026-12-21_shadow_model_4,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_4
+fault_arbiter.R018,fault_arbiter,shadow,2026-12-21_shadow_model_4,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_4
+fault_arbiter.R019,fault_arbiter,shadow,2026-12-21_shadow_model_4,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_4
+fault_arbiter.R020,fault_arbiter,shadow,2026-12-21_shadow_model_4,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_4
+fault_cause.D001,fault_cause,assertion,fault_cause_sva:a_contract_latch_clears_with_trip,imported,false,,0,evidence/ai_runs/2026-12-21_mine_traces_11
+fault_cause.D001,fault_cause,cover,fault_cause_sva:c_contract_latch_clears_with_trip,imported,false,27,,evidence/ai_runs/2026-12-21_mine_traces_11
+fault_cause.D001,fault_cause,test,tb:fault_cause_tb,via_cover,false,,,regression cover hits
+fault_cause.D002,fault_cause,assertion,fault_cause_sva:a_contract_no_ovp_after_trip,imported,false,,0,evidence/ai_runs/2026-12-21_mine_traces_11
+fault_cause.D002,fault_cause,cover,fault_cause_sva:c_contract_no_ovp_after_trip,imported,false,10,,evidence/ai_runs/2026-12-21_mine_traces_11
+fault_cause.D002,fault_cause,test,tb:fault_cause_tb,via_cover,false,,,regression cover hits
+fault_cause.R001,fault_cause,shadow,2026-12-21_shadow_model_2,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_2
+fault_cause.R003,fault_cause,shadow,2026-12-21_shadow_model_2,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_2
+fault_cause.R004,fault_cause,shadow,2026-12-21_shadow_model_2,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_2
+fault_cause.R005,fault_cause,shadow,2026-12-21_shadow_model_2,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_2
+fault_cause.R006,fault_cause,shadow,2026-12-21_shadow_model_2,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_2
+fault_cause.R007,fault_cause,shadow,2026-12-21_shadow_model_2,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_2
+fault_cause.R008,fault_cause,shadow,2026-12-21_shadow_model_2,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_2
+fault_cause.R010,fault_cause,shadow,2026-12-21_shadow_model_2,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_2
+fault_cause.R011,fault_cause,shadow,2026-12-21_shadow_model_2,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_2
+fault_cause.R012,fault_cause,shadow,2026-12-21_shadow_model_2,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_2
+fault_cause.R013,fault_cause,shadow,2026-12-21_shadow_model_2,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_2
+fault_cause.R014,fault_cause,shadow,2026-12-21_shadow_model_2,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_2
+fault_cause.R015,fault_cause,shadow,2026-12-21_shadow_model_2,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_2
+fault_cause.R016,fault_cause,shadow,2026-12-21_shadow_model_2,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_2
+fault_cause.R017,fault_cause,shadow,2026-12-21_shadow_model_2,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_2
+fault_cause.R018,fault_cause,shadow,2026-12-21_shadow_model_2,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_2
+fault_cause.R019,fault_cause,shadow,2026-12-21_shadow_model_2,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_2
+fault_cause.R020,fault_cause,shadow,2026-12-21_shadow_model_2,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_2
+hiccup_timer.R001,hiccup_timer,shadow,2026-12-21_shadow_model,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model
+hiccup_timer.R002,hiccup_timer,shadow,2026-12-21_shadow_model,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model
+hiccup_timer.R004,hiccup_timer,shadow,2026-12-21_shadow_model,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model
+hiccup_timer.R008,hiccup_timer,shadow,2026-12-21_shadow_model,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model
+hiccup_timer.R009,hiccup_timer,shadow,2026-12-21_shadow_model,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model
+hiccup_timer.R010,hiccup_timer,shadow,2026-12-21_shadow_model,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model
+hiccup_timer.R011,hiccup_timer,shadow,2026-12-21_shadow_model,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model
+input_debounce.D001,input_debounce,assertion,input_debounce_sva:a_counter_below_cnt_max,imported,false,,10,evidence/ai_runs/2026-12-20_mine_traces_8
+input_debounce.D001,input_debounce,cover,input_debounce_sva:c_counter_below_cnt_max,imported,false,630229,,evidence/ai_runs/2026-12-20_mine_traces_8
+input_debounce.D001,input_debounce,test,suite:host_if,via_cover,false,,,regression cover hits
+input_debounce.D001,input_debounce,test,tb:input_debounce_tb,via_cover,false,,,regression cover hits
+input_debounce.D002,input_debounce,assertion,input_debounce_sva:a_long_count_is_assert_window,imported,false,,23,evidence/ai_runs/2026-12-20_mine_traces_8
+input_debounce.D002,input_debounce,cover,input_debounce_sva:c_long_count_is_assert_window,imported,false,10,,evidence/ai_runs/2026-12-20_mine_traces_8
+input_debounce.D002,input_debounce,test,tb:input_debounce_tb,via_cover,false,,,regression cover hits
+input_debounce.D003,input_debounce,assertion,input_debounce_sva:a_counter_clear_on_flip,imported,false,,18,evidence/ai_runs/2026-12-20_mine_traces_8
+input_debounce.D003,input_debounce,cover,input_debounce_sva:c_counter_clear_on_flip,imported,false,630234,,evidence/ai_runs/2026-12-20_mine_traces_8
+input_debounce.D003,input_debounce,test,suite:host_if,via_cover,false,,,regression cover hits
+input_debounce.D003,input_debounce,test,tb:input_debounce_tb,via_cover,false,,,regression cover hits
+input_debounce.D004,input_debounce,assertion,input_debounce_sva:a_counter_steps_or_clears,imported,false,,12,evidence/ai_runs/2026-12-20_mine_traces_8
+input_debounce.D004,input_debounce,cover,input_debounce_sva:c_counter_steps_or_clears,imported,false,4411618,,evidence/ai_runs/2026-12-20_mine_traces_8
+input_debounce.D004,input_debounce,test,suite:host_if,via_cover,false,,,regression cover hits
+input_debounce.D004,input_debounce,test,tb:input_debounce_tb,via_cover,false,,,regression cover hits
+input_debounce.D005,input_debounce,assertion,input_debounce_sva:a_release_terminal_count_flips,imported,false,,22,evidence/ai_runs/2026-12-21_mine_traces_9
+input_debounce.D005,input_debounce,cover,input_debounce_sva:c_release_terminal_count_flips,imported,false,315109,,evidence/ai_runs/2026-12-21_mine_traces_9
+input_debounce.D005,input_debounce,test,suite:host_if,via_cover,false,,,regression cover hits
+input_debounce.D005,input_debounce,test,tb:input_debounce_tb,via_cover,false,,,regression cover hits
+input_debounce.D006,input_debounce,assertion,input_debounce_sva:a_assert_terminal_count_flips,imported,false,,16,evidence/ai_runs/2026-12-21_mine_traces_9
+input_debounce.D006,input_debounce,cover,input_debounce_sva:c_assert_terminal_count_flips,imported,false,315125,,evidence/ai_runs/2026-12-21_mine_traces_9
+input_debounce.D006,input_debounce,test,suite:host_if,via_cover,false,,,regression cover hits
+input_debounce.D006,input_debounce,test,tb:input_debounce_tb,via_cover,false,,,regression cover hits
+input_debounce.D007,input_debounce,assertion,input_debounce_sva:a_agree_low_clears_counter,imported,false,,7,evidence/ai_runs/2026-12-21_mine_traces_9
+input_debounce.D007,input_debounce,cover,input_debounce_sva:c_agree_low_clears_counter,imported,false,2,,evidence/ai_runs/2026-12-21_mine_traces_9
+input_debounce.D007,input_debounce,test,tb:input_debounce_tb,via_cover,false,,,regression cover hits
+input_debounce.D008,input_debounce,assertion,input_debounce_sva:a_counter_counts_disagreement,imported,false,,28,evidence/ai_runs/2026-12-21_mine_traces_9
+input_debounce.D008,input_debounce,cover,input_debounce_sva:c_counter_counts_disagreement,imported,false,3781386,,evidence/ai_runs/2026-12-21_mine_traces_9
+input_debounce.D008,input_debounce,test,suite:host_if,via_cover,false,,,regression cover hits
+input_debounce.D008,input_debounce,test,tb:input_debounce_tb,via_cover,false,,,regression cover hits
+input_debounce.D009,input_debounce,assertion,input_debounce_sva:a_agree_high_clears_counter,imported,false,,7,evidence/ai_runs/2026-12-21_mine_traces_9
+input_debounce.D009,input_debounce,cover,input_debounce_sva:c_agree_high_clears_counter,imported,false,1,,evidence/ai_runs/2026-12-21_mine_traces_9
+input_debounce.D009,input_debounce,test,tb:input_debounce_tb,via_cover,false,,,regression cover hits
+input_debounce.D010,input_debounce,assertion,input_debounce_sva:a_abandoned_assert_count_cleared,imported,false,,9,evidence/ai_runs/2026-12-21_mine_traces_9
+input_debounce.D010,input_debounce,cover,input_debounce_sva:c_abandoned_assert_count_cleared,imported,false,1,,evidence/ai_runs/2026-12-21_mine_traces_9
+input_debounce.D010,input_debounce,test,tb:input_debounce_tb,via_cover,false,,,regression cover hits
+input_debounce.R001,input_debounce,shadow,2026-12-21_shadow_model_11,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_11
+input_debounce.R002,input_debounce,shadow,2026-12-21_shadow_model_11,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_11
+input_debounce.R003,input_debounce,shadow,2026-12-21_shadow_model_11,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_11
+input_debounce.R007,input_debounce,shadow,2026-12-21_shadow_model_11,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_11
+input_debounce.R008,input_debounce,shadow,2026-12-21_shadow_model_11,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_11
+input_debounce.R009,input_debounce,shadow,2026-12-21_shadow_model_11,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_11
+input_debounce.R010,input_debounce,shadow,2026-12-21_shadow_model_11,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_11
+input_debounce.R011,input_debounce,shadow,2026-12-21_shadow_model_11,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_11
+input_sync.R001,input_sync,shadow,2026-12-21_shadow_model_9,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_9
+input_sync.R002,input_sync,assertion,input_sync_sva:a_one_clock_after_release,imported,false,,10,evidence/ai_runs/2026-12-17_expand_checkers_6
+input_sync.R002,input_sync,assertion,input_sync_sva:a_sync_out_reads_RESET,imported,false,,9,evidence/ai_runs/2026-12-17_expand_checkers_6
+input_sync.R002,input_sync,assertion,input_sync_sva:a_two_clock_latency,imported,false,,7,evidence/ai_runs/2026-12-17_expand_checkers_6
+input_sync.R002,input_sync,shadow,2026-12-21_shadow_model_9,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_9
+input_sync.R002,input_sync,cover,input_sync_sva:c_one_clock_after_release,paired,false,247,,PAC group of a linked assertion
+input_sync.R002,input_sync,cover,input_sync_sva:c_reset_active,paired,false,1257,,PAC group of a linked assertion
+input_sync.R002,input_sync,cover,input_sync_sva:c_two_clock_latency_and_input_fell,paired,false,315104,,PAC group of a linked assertion
+input_sync.R002,input_sync,cover,input_sync_sva:c_two_clock_latency_and_input_rose,paired,false,315110,,PAC group of a linked assertion
+input_sync.R002,input_sync,test,suite:host_if,via_cover,false,,,regression cover hits
+input_sync.R002,input_sync,test,tb:input_sync_tb,via_cover,false,,,regression cover hits
+input_sync.R003,input_sync,assertion,input_sync_sva:a_sync_out_reads_RESET,imported,false,,9,evidence/ai_runs/2026-12-17_expand_checkers_6
+input_sync.R003,input_sync,shadow,2026-12-21_shadow_model_9,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_9
+input_sync.R003,input_sync,cover,input_sync_sva:c_reset_active,paired,false,1257,,PAC group of a linked assertion
+input_sync.R003,input_sync,test,suite:host_if,via_cover,false,,,regression cover hits
+input_sync.R003,input_sync,test,tb:input_sync_tb,via_cover,false,,,regression cover hits
+input_sync.R004,input_sync,assertion,input_sync_sva:a_one_clock_after_release,imported,false,,10,evidence/ai_runs/2026-12-17_expand_checkers_6
+input_sync.R004,input_sync,assertion,input_sync_sva:a_sync_out_reads_RESET,imported,false,,9,evidence/ai_runs/2026-12-17_expand_checkers_6
+input_sync.R004,input_sync,shadow,2026-12-21_shadow_model_9,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_9
+input_sync.R004,input_sync,cover,input_sync_sva:c_one_clock_after_release,paired,false,247,,PAC group of a linked assertion
+input_sync.R004,input_sync,cover,input_sync_sva:c_reset_active,paired,false,1257,,PAC group of a linked assertion
+input_sync.R004,input_sync,test,suite:host_if,via_cover,false,,,regression cover hits
+input_sync.R004,input_sync,test,tb:input_sync_tb,via_cover,false,,,regression cover hits
+pgood_gen.D001,pgood_gen,assertion,pgood_gen_sva:a_pwm_fall_is_pwm_sync_falling_edge,imported,false,,18,evidence/ai_runs/2026-12-18_mine_traces
+pgood_gen.D001,pgood_gen,cover,pgood_gen_sva:c_pwm_fall_is_pwm_sync_falling_edge,imported,false,49,,evidence/ai_runs/2026-12-18_mine_traces
+pgood_gen.D001,pgood_gen,test,tb:pgood_gen_tb,via_cover,false,,,regression cover hits
+pgood_gen.R002,pgood_gen,assertion,pgood_gen_sva:a_pgood_assertion,imported,false,,13,evidence/ai_runs/2026-12-17_expand_checkers_2
+pgood_gen.R002,pgood_gen,assertion,pgood_gen_sva:a_pgood_asserts_when_qualified,imported,false,,34,evidence/ai_runs/2026-12-17_expand_checkers_2
+pgood_gen.R002,pgood_gen,assertion,pgood_gen_sva:a_pgood_drops_immediately,imported,false,,9,evidence/ai_runs/2026-12-17_expand_checkers_2
+pgood_gen.R002,pgood_gen,assertion,pgood_gen_sva:a_pgood_low_until_timed_qualified,imported,false,,43,evidence/ai_runs/2026-12-17_expand_checkers_2
+pgood_gen.R002,pgood_gen,assertion,pgood_gen_sva:a_qualify_counter_matches_pwm_sync_falls,imported,false,,59,evidence/ai_runs/2026-12-17_expand_checkers_2
+pgood_gen.R002,pgood_gen,cover,pgood_gen_sva:c_pgood_asserts_when_qualified,imported,false,55,,evidence/ai_runs/2026-12-17_expand_checkers_2
+pgood_gen.R002,pgood_gen,shadow,2026-12-21_shadow_model_7,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_7
+pgood_gen.R002,pgood_gen,cover,pgood_gen_sva:c_buck_is_not_in_smooth_run,paired,false,21,,PAC group of a linked assertion
+pgood_gen.R002,pgood_gen,cover,pgood_gen_sva:c_first_edge_after_reset_good,paired,false,1,,PAC group of a linked assertion
+pgood_gen.R002,pgood_gen,cover,pgood_gen_sva:c_pgood_assertion,paired,false,55,,PAC group of a linked assertion
+pgood_gen.R002,pgood_gen,cover,pgood_gen_sva:c_qualify_counter_midcount,paired,false,208,,PAC group of a linked assertion
+pgood_gen.R002,pgood_gen,cover,pgood_gen_sva:c_timed_count_short_rail_good,paired,false,277,,PAC group of a linked assertion
+pgood_gen.R002,pgood_gen,test,tb:pgood_gen_tb,via_cover,false,,,regression cover hits
+pgood_gen.R003,pgood_gen,assertion,pgood_gen_sva:a_pgood_drops_immediately,imported,false,,9,evidence/ai_runs/2026-12-17_expand_checkers_2
+pgood_gen.R003,pgood_gen,assertion,pgood_gen_sva:a_pgood_low_until_timed_qualified,imported,false,,43,evidence/ai_runs/2026-12-17_expand_checkers_2
+pgood_gen.R003,pgood_gen,shadow,2026-12-21_shadow_model_7,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_7
+pgood_gen.R003,pgood_gen,cover,pgood_gen_sva:c_buck_is_not_in_smooth_run,paired,false,21,,PAC group of a linked assertion
+pgood_gen.R003,pgood_gen,cover,pgood_gen_sva:c_timed_count_short_rail_good,paired,false,277,,PAC group of a linked assertion
+pgood_gen.R003,pgood_gen,test,tb:pgood_gen_tb,via_cover,false,,,regression cover hits
+pgood_gen.R004,pgood_gen,assertion,pgood_gen_sva:a_pgood_low_until_timed_qualified,imported,false,,43,evidence/ai_runs/2026-12-17_expand_checkers_2
+pgood_gen.R004,pgood_gen,assertion,pgood_gen_sva:a_qualify_counter_matches_pwm_sync_falls,imported,false,,59,evidence/ai_runs/2026-12-17_expand_checkers_2
+pgood_gen.R004,pgood_gen,assertion,pgood_gen_sva:a_qualify_counter_resets,imported,false,,14,evidence/ai_runs/2026-12-17_expand_checkers_2
+pgood_gen.R004,pgood_gen,assertion,pgood_gen_sva:a_run_counter_advances_on_pwm_fall,imported,false,,3,evidence/ai_runs/2026-12-17_expand_checkers_2
+pgood_gen.R004,pgood_gen,shadow,2026-12-21_shadow_model_7,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_7
+pgood_gen.R004,pgood_gen,cover,pgood_gen_sva:c_first_edge_after_reset_good,paired,false,1,,PAC group of a linked assertion
+pgood_gen.R004,pgood_gen,cover,pgood_gen_sva:c_qualify_counter_midcount,paired,false,208,,PAC group of a linked assertion
+pgood_gen.R004,pgood_gen,cover,pgood_gen_sva:c_run_counter_advances_on_pwm_fall,paired,false,42,,PAC group of a linked assertion
+pgood_gen.R004,pgood_gen,cover,pgood_gen_sva:c_timed_count_short_rail_good,paired,false,277,,PAC group of a linked assertion
+pgood_gen.R004,pgood_gen,test,tb:pgood_gen_tb,via_cover,false,,,regression cover hits
+pgood_gen.R006,pgood_gen,shadow,2026-12-21_shadow_model_7,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_7
+pgood_gen.R008,pgood_gen,shadow,2026-12-21_shadow_model_7,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_7
+pgood_gen.R009,pgood_gen,shadow,2026-12-21_shadow_model_7,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_7
+pgood_gen.R010,pgood_gen,shadow,2026-12-21_shadow_model_7,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_7
+pgood_gen.R011,pgood_gen,shadow,2026-12-21_shadow_model_7,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_7
+pmic_top.D001,pmic_top,assertion,pmic_top_sva:a_en_needs_switch_last_clock,imported,false,,0,evidence/ai_runs/2026-12-23_mine_traces_3
+pmic_top.D001,pmic_top,cover,pmic_top_sva:c_en_needs_switch_last_clock,imported,false,73384924,,evidence/ai_runs/2026-12-23_mine_traces_3
+pmic_top.D001,pmic_top,test,suite:pmic_top_cocotb,via_cover,false,,,regression cover hits
+pmic_top.D002,pmic_top,assertion,pmic_top_sva:a_run_decode_exclusive,imported,false,,0,evidence/ai_runs/2026-12-23_mine_traces_3
+pmic_top.D002,pmic_top,cover,pmic_top_sva:c_run_decode_exclusive,imported,false,68274726,,evidence/ai_runs/2026-12-23_mine_traces_3
+pmic_top.D002,pmic_top,test,suite:pmic_top_cocotb,via_cover,false,,,regression cover hits
+pmic_top.D003,pmic_top,assertion,pmic_top_sva:a_hiccup_decode_exclusive,imported,false,,0,evidence/ai_runs/2026-12-23_mine_traces_3
+pmic_top.D003,pmic_top,cover,pmic_top_sva:c_hiccup_decode_exclusive,imported,false,13234240,,evidence/ai_runs/2026-12-23_mine_traces_3
+pmic_top.D003,pmic_top,test,suite:pmic_top_cocotb,via_cover,false,,,regression cover hits
+pmic_top.D004,pmic_top,assertion,pmic_top_sva:a_switch_off_means_off,imported,false,,0,evidence/ai_runs/2026-12-23_mine_traces_3
+pmic_top.D004,pmic_top,cover,pmic_top_sva:c_switch_off_means_off,imported,false,129050023,,evidence/ai_runs/2026-12-23_mine_traces_3
+pmic_top.D004,pmic_top,test,suite:pmic_top_cocotb,via_cover,false,,,regression cover hits
+pmic_top.D005,pmic_top,assertion,pmic_top_sva:a_shutdown_forces_off,imported,false,,0,evidence/ai_runs/2026-12-23_mine_traces_3
+pmic_top.D005,pmic_top,cover,pmic_top_sva:c_shutdown_forces_off,imported,false,130,,evidence/ai_runs/2026-12-23_mine_traces_3
+pmic_top.D005,pmic_top,test,suite:pmic_top_cocotb,via_cover,false,,,regression cover hits
+pmic_top.D006,pmic_top,assertion,pmic_top_sva:a_pgood_waits_for_run,imported,false,,0,evidence/ai_runs/2026-12-23_mine_traces_3
+pmic_top.D006,pmic_top,cover,pmic_top_sva:c_pgood_waits_for_run,imported,false,162390366,,evidence/ai_runs/2026-12-23_mine_traces_3
+pmic_top.D006,pmic_top,test,suite:pmic_top_cocotb,via_cover,false,,,regression cover hits
+pmic_top.D007,pmic_top,assertion,pmic_top_sva:a_run_enable_means_clean_last_clock,imported,false,,0,evidence/ai_runs/2026-12-23_mine_traces_3
+pmic_top.D007,pmic_top,cover,pmic_top_sva:c_run_enable_means_clean_last_clock,imported,false,68274634,,evidence/ai_runs/2026-12-23_mine_traces_3
+pmic_top.D007,pmic_top,test,suite:pmic_top_cocotb,via_cover,false,,,regression cover hits
+pmic_top.R001,pmic_top,assertion,pmic_top_sva:a_en_gated_by_faults,imported,false,,0,evidence/ai_runs/2026-12-17_expand_checkers_8
+pmic_top.R001,pmic_top,assertion,pmic_top_sva:a_en_only_switching_states,imported,false,,0,evidence/ai_runs/2026-12-17_expand_checkers_8
+pmic_top.R001,pmic_top,assertion,pmic_top_sva:a_pgood_only_running,imported,false,,1,evidence/ai_runs/2026-12-17_expand_checkers_8
+pmic_top.R001,pmic_top,assertion,pmic_top_sva:a_pwm_only_when_modulator,imported,false,,1,evidence/ai_runs/2026-12-17_expand_checkers_8
+pmic_top.R001,pmic_top,assertion,pmic_top_sva:a_reset_safe,imported,false,,0,evidence/ai_runs/2026-12-17_expand_checkers_8
+pmic_top.R001,pmic_top,cover,pmic_top_sva:c_en_in_run,paired,false,68274634,,PAC group of a linked assertion
+pmic_top.R001,pmic_top,cover,pmic_top_sva:c_en_in_ss,paired,false,5110290,,PAC group of a linked assertion
+pmic_top.R001,pmic_top,cover,pmic_top_sva:c_hiccup,paired,false,80,,PAC group of a linked assertion
+pmic_top.R001,pmic_top,cover,pmic_top_sva:c_host_off_stops,paired,false,37,,PAC group of a linked assertion
+pmic_top.R001,pmic_top,cover,pmic_top_sva:c_latch_out_rises,paired,false,19,,PAC group of a linked assertion
+pmic_top.R001,pmic_top,cover,pmic_top_sva:c_latch_stat_stops,paired,false,6,,PAC group of a linked assertion
+pmic_top.R001,pmic_top,cover,pmic_top_sva:c_otp_stops,paired,false,48,,PAC group of a linked assertion
+pmic_top.R001,pmic_top,cover,pmic_top_sva:c_pgood,paired,false,34860939,,PAC group of a linked assertion
+pmic_top.R001,pmic_top,cover,pmic_top_sva:c_pgood_left_run,paired,false,26,,PAC group of a linked assertion
+pmic_top.R001,pmic_top,cover,pmic_top_sva:c_pwm_passed,paired,false,28467580,,PAC group of a linked assertion
+pmic_top.R001,pmic_top,cover,pmic_top_sva:c_pwm_truncated,paired,false,6677,,PAC group of a linked assertion
+pmic_top.R001,pmic_top,cover,pmic_top_sva:c_reset,paired,false,2175,,PAC group of a linked assertion
+pmic_top.R001,pmic_top,cover,pmic_top_sva:c_switch_off_stops,paired,false,12,,PAC group of a linked assertion
+pmic_top.R001,pmic_top,cover,pmic_top_sva:c_uvlo_stops,paired,false,6,,PAC group of a linked assertion
+pmic_top.R001,pmic_top,test,suite:pmic_top_cocotb,via_cover,false,,,regression cover hits
+pmic_top.R001,pmic_top,test,pmic_top_cocotb:analog_ovp_trip,via_kill,false,,,mutation records killed_by.tests
+pmic_top.R001,pmic_top,test,pmic_top_cocotb:host_disable_and_enable,via_kill,false,,,mutation records killed_by.tests
+pmic_top.R001,pmic_top,test,pmic_top_cocotb:otp_and_uvlo_stop_and_recover,via_kill,false,,,mutation records killed_by.tests
+pmic_top.R001,pmic_top,test,pmic_top_cocotb:overcurrent_hiccup_and_retry,via_kill,false,,,mutation records killed_by.tests
+pmic_top.R001,pmic_top,test,pmic_top_cocotb:persistent_overcurrent_latches,via_kill,false,,,mutation records killed_by.tests
+pmic_top.R001,pmic_top,test,pmic_top_cocotb:pgood_low_through_slow_soft_start,via_kill,false,,,mutation records killed_by.tests
+pmic_top.R001,pmic_top,test,pmic_top_cocotb:power_up_to_run_and_pgood,via_kill,false,,,mutation records killed_by.tests
+pmic_top.R001,pmic_top,test,pmic_top_cocotb:pwm_passed_and_capped,via_kill,false,,,mutation records killed_by.tests
+pmic_top.R001,pmic_top,test,pmic_top_cocotb:switch_off_and_on,via_kill,false,,,mutation records killed_by.tests
+pmic_top.R004,pmic_top,assertion,pmic_top_sva:a_en_gated_by_faults,imported,false,,0,evidence/ai_runs/2026-12-17_expand_checkers_8
+pmic_top.R004,pmic_top,cover,pmic_top_sva:c_en_in_run,paired,false,68274634,,PAC group of a linked assertion
+pmic_top.R004,pmic_top,cover,pmic_top_sva:c_en_in_ss,paired,false,5110290,,PAC group of a linked assertion
+pmic_top.R004,pmic_top,cover,pmic_top_sva:c_hiccup,paired,false,80,,PAC group of a linked assertion
+pmic_top.R004,pmic_top,cover,pmic_top_sva:c_host_off_stops,paired,false,37,,PAC group of a linked assertion
+pmic_top.R004,pmic_top,cover,pmic_top_sva:c_latch_out_rises,paired,false,19,,PAC group of a linked assertion
+pmic_top.R004,pmic_top,cover,pmic_top_sva:c_latch_stat_stops,paired,false,6,,PAC group of a linked assertion
+pmic_top.R004,pmic_top,cover,pmic_top_sva:c_otp_stops,paired,false,48,,PAC group of a linked assertion
+pmic_top.R004,pmic_top,cover,pmic_top_sva:c_switch_off_stops,paired,false,12,,PAC group of a linked assertion
+pmic_top.R004,pmic_top,cover,pmic_top_sva:c_uvlo_stops,paired,false,6,,PAC group of a linked assertion
+pmic_top.R004,pmic_top,test,suite:pmic_top_cocotb,via_cover,false,,,regression cover hits
+pmic_top.R006,pmic_top,assertion,pmic_top_sva:a_switch_supply_is_pgood,imported,false,,0,evidence/ai_runs/2026-12-17_expand_checkers_8
+pmic_top.R006,pmic_top,cover,pmic_top_sva:c_pgood,paired,false,34860939,,PAC group of a linked assertion
+pmic_top.R006,pmic_top,cover,pmic_top_sva:c_pgood_left_run,paired,false,26,,PAC group of a linked assertion
+pmic_top.R006,pmic_top,test,suite:pmic_top_cocotb,via_cover,false,,,regression cover hits
+pmic_top.R008,pmic_top,assertion,pmic_top_sva:a_miso_silent_without_telemetry,imported,false,,0,evidence/ai_runs/2026-12-17_expand_checkers_8
+pmic_top.R010,pmic_top,assertion,pmic_top_sva:a_miso_silent_without_telemetry,imported,false,,0,evidence/ai_runs/2026-12-17_expand_checkers_8
+pmic_top.R011,pmic_top,assertion,pmic_top_sva:a_reset_safe,imported,false,,0,evidence/ai_runs/2026-12-17_expand_checkers_8
+pmic_top.R011,pmic_top,cover,pmic_top_sva:c_reset,paired,false,2175,,PAC group of a linked assertion
+pmic_top.R011,pmic_top,test,suite:pmic_top_cocotb,via_cover,false,,,regression cover hits
+pmic_top.R012,pmic_top,assertion,pmic_top_sva:a_pwm_on_time_capped,imported,false,,0,evidence/ai_runs/2026-12-17_expand_checkers_8
+pmic_top.R012,pmic_top,cover,pmic_top_sva:c_pwm_on_time_capped,imported,false,4755,,evidence/ai_runs/2026-12-17_expand_checkers_8
+pmic_top.R012,pmic_top,test,suite:pmic_top_cocotb,via_cover,false,,,regression cover hits
+pmic_top.R013,pmic_top,assertion,pmic_top_sva:a_en_gated_by_faults,imported,false,,0,evidence/ai_runs/2026-12-17_expand_checkers_8
+pmic_top.R013,pmic_top,assertion,pmic_top_sva:a_en_only_switching_states,imported,false,,0,evidence/ai_runs/2026-12-17_expand_checkers_8
+pmic_top.R013,pmic_top,cover,pmic_top_sva:c_en_in_run,paired,false,68274634,,PAC group of a linked assertion
+pmic_top.R013,pmic_top,cover,pmic_top_sva:c_en_in_ss,paired,false,5110290,,PAC group of a linked assertion
+pmic_top.R013,pmic_top,cover,pmic_top_sva:c_hiccup,paired,false,80,,PAC group of a linked assertion
+pmic_top.R013,pmic_top,cover,pmic_top_sva:c_host_off_stops,paired,false,37,,PAC group of a linked assertion
+pmic_top.R013,pmic_top,cover,pmic_top_sva:c_latch_out_rises,paired,false,19,,PAC group of a linked assertion
+pmic_top.R013,pmic_top,cover,pmic_top_sva:c_latch_stat_stops,paired,false,6,,PAC group of a linked assertion
+pmic_top.R013,pmic_top,cover,pmic_top_sva:c_otp_stops,paired,false,48,,PAC group of a linked assertion
+pmic_top.R013,pmic_top,cover,pmic_top_sva:c_switch_off_stops,paired,false,12,,PAC group of a linked assertion
+pmic_top.R013,pmic_top,cover,pmic_top_sva:c_uvlo_stops,paired,false,6,,PAC group of a linked assertion
+pmic_top.R013,pmic_top,test,suite:pmic_top_cocotb,via_cover,false,,,regression cover hits
+pmic_top.R014,pmic_top,assertion,pmic_top_sva:a_pgood_only_running,imported,false,,1,evidence/ai_runs/2026-12-17_expand_checkers_8
+pmic_top.R014,pmic_top,assertion,pmic_top_sva:a_switch_supply_is_pgood,imported,false,,0,evidence/ai_runs/2026-12-17_expand_checkers_8
+pmic_top.R014,pmic_top,cover,pmic_top_sva:c_pgood,paired,false,34860939,,PAC group of a linked assertion
+pmic_top.R014,pmic_top,cover,pmic_top_sva:c_pgood_left_run,paired,false,26,,PAC group of a linked assertion
+pmic_top.R014,pmic_top,test,suite:pmic_top_cocotb,via_cover,false,,,regression cover hits
+pmic_top.R014,pmic_top,test,pmic_top_cocotb:pgood_low_through_slow_soft_start,via_kill,false,,,mutation records killed_by.tests
+pmic_top.R015,pmic_top,assertion,pmic_top_sva:a_en_gated_by_faults,imported,false,,0,evidence/ai_runs/2026-12-17_expand_checkers_8
+pmic_top.R015,pmic_top,assertion,pmic_top_sva:a_reset_safe,imported,false,,0,evidence/ai_runs/2026-12-17_expand_checkers_8
+pmic_top.R015,pmic_top,cover,pmic_top_sva:c_en_in_run,paired,false,68274634,,PAC group of a linked assertion
+pmic_top.R015,pmic_top,cover,pmic_top_sva:c_en_in_ss,paired,false,5110290,,PAC group of a linked assertion
+pmic_top.R015,pmic_top,cover,pmic_top_sva:c_hiccup,paired,false,80,,PAC group of a linked assertion
+pmic_top.R015,pmic_top,cover,pmic_top_sva:c_host_off_stops,paired,false,37,,PAC group of a linked assertion
+pmic_top.R015,pmic_top,cover,pmic_top_sva:c_latch_out_rises,paired,false,19,,PAC group of a linked assertion
+pmic_top.R015,pmic_top,cover,pmic_top_sva:c_latch_stat_stops,paired,false,6,,PAC group of a linked assertion
+pmic_top.R015,pmic_top,cover,pmic_top_sva:c_otp_stops,paired,false,48,,PAC group of a linked assertion
+pmic_top.R015,pmic_top,cover,pmic_top_sva:c_reset,paired,false,2175,,PAC group of a linked assertion
+pmic_top.R015,pmic_top,cover,pmic_top_sva:c_switch_off_stops,paired,false,12,,PAC group of a linked assertion
+pmic_top.R015,pmic_top,cover,pmic_top_sva:c_uvlo_stops,paired,false,6,,PAC group of a linked assertion
+pmic_top.R015,pmic_top,test,suite:pmic_top_cocotb,via_cover,false,,,regression cover hits
+pmic_top.R016,pmic_top,assertion,pmic_top_sva:a_switch_supply_is_pgood,imported,false,,0,evidence/ai_runs/2026-12-17_expand_checkers_8
+pmic_top.R016,pmic_top,cover,pmic_top_sva:c_pgood,paired,false,34860939,,PAC group of a linked assertion
+pmic_top.R016,pmic_top,cover,pmic_top_sva:c_pgood_left_run,paired,false,26,,PAC group of a linked assertion
+pmic_top.R016,pmic_top,test,suite:pmic_top_cocotb,via_cover,false,,,regression cover hits
+pwm_mask.D001,pwm_mask,assertion,pwm_mask_sva:a_run_counter_steps,imported,false,,8,evidence/ai_runs/2026-12-20_mine_traces_11
+pwm_mask.D001,pwm_mask,cover,pwm_mask_sva:c_run_counter_steps,imported,false,159,,evidence/ai_runs/2026-12-20_mine_traces_11
+pwm_mask.D001,pwm_mask,test,tb:pwm_mask_tb,via_cover,false,,,regression cover hits
+pwm_mask.D002,pwm_mask,assertion,pwm_mask_sva:a_run_counter_holds_at_ceiling,imported,false,,7,evidence/ai_runs/2026-12-20_mine_traces_11
+pwm_mask.D002,pwm_mask,cover,pwm_mask_sva:c_run_counter_holds_at_ceiling,imported,false,6,,evidence/ai_runs/2026-12-20_mine_traces_11
+pwm_mask.D002,pwm_mask,test,tb:pwm_mask_tb,via_cover,false,,,regression cover hits
+pwm_mask.D003,pwm_mask,assertion,pwm_mask_sva:a_pwm_out_follows_envelope,imported,false,,18,evidence/ai_runs/2026-12-21_mine_traces_12
+pwm_mask.D003,pwm_mask,cover,pwm_mask_sva:c_pwm_out_follows_envelope,imported,false,9,,evidence/ai_runs/2026-12-21_mine_traces_12
+pwm_mask.D003,pwm_mask,test,tb:pwm_mask_tb,via_cover,false,,,regression cover hits
+pwm_mask.D004,pwm_mask,assertion,pwm_mask_sva:a_run_counter_moves_only_below_ceiling,imported,false,,10,evidence/ai_runs/2026-12-21_mine_traces_26
+pwm_mask.D004,pwm_mask,cover,pwm_mask_sva:c_run_counter_moves_only_below_ceiling,imported,false,9,,evidence/ai_runs/2026-12-21_mine_traces_26
+pwm_mask.D004,pwm_mask,test,tb:pwm_mask_tb,via_cover,false,,,regression cover hits
+pwm_mask.R001,pwm_mask,shadow,2026-12-21_shadow_model_12,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_12
+pwm_mask.R002,pwm_mask,shadow,2026-12-21_shadow_model_12,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_12
+pwm_mask.R003,pwm_mask,shadow,2026-12-21_shadow_model_12,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_12
+pwm_mask.R004,pwm_mask,shadow,2026-12-21_shadow_model_12,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_12
+pwm_mask.R005,pwm_mask,shadow,2026-12-21_shadow_model_12,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_12
+pwm_mask.R006,pwm_mask,shadow,2026-12-21_shadow_model_12,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_12
+pwm_mask.R009,pwm_mask,shadow,2026-12-21_shadow_model_12,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_12
+pwm_mask.R010,pwm_mask,shadow,2026-12-21_shadow_model_12,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_12
+pwm_mask.R011,pwm_mask,shadow,2026-12-21_shadow_model_12,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_12
+pwm_stats.R001,pwm_stats,assertion,pwm_stats_sva:a_counter_advances_otherwise,imported,false,,42,evidence/ai_runs/2026-12-17_expand_checkers_7
+pwm_stats.R001,pwm_stats,assertion,pwm_stats_sva:a_counter_clears_on_rise,imported,false,,19,evidence/ai_runs/2026-12-17_expand_checkers_7
+pwm_stats.R001,pwm_stats,assertion,pwm_stats_sva:a_duty_count_captures_on_fall,imported,false,,24,evidence/ai_runs/2026-12-17_expand_checkers_7
+pwm_stats.R001,pwm_stats,assertion,pwm_stats_sva:a_duty_count_measured_at_port,imported,false,,61,evidence/ai_runs/2026-12-17_expand_checkers_7
+pwm_stats.R001,pwm_stats,assertion,pwm_stats_sva:a_prev_period_captures_on_rise,imported,false,,19,evidence/ai_runs/2026-12-17_expand_checkers_7
+pwm_stats.R001,pwm_stats,assertion,pwm_stats_sva:a_prev_period_measured_at_port,imported,false,,68,evidence/ai_runs/2026-12-17_expand_checkers_7
+pwm_stats.R001,pwm_stats,cover,pwm_stats_sva:c_duty_count_measured_at_port,imported,false,13,,evidence/ai_runs/2026-12-17_expand_checkers_7
+pwm_stats.R001,pwm_stats,cover,pwm_stats_sva:c_prev_period_measured_at_port,imported,false,15,,evidence/ai_runs/2026-12-17_expand_checkers_7
+pwm_stats.R001,pwm_stats,shadow,2026-12-21_shadow_model_13,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_13
+pwm_stats.R001,pwm_stats,cover,pwm_stats_sva:c_counter_advances_on_fall,paired,false,15,,PAC group of a linked assertion
+pwm_stats.R001,pwm_stats,cover,pwm_stats_sva:c_counter_clears_on_rise,paired,false,15,,PAC group of a linked assertion
+pwm_stats.R001,pwm_stats,cover,pwm_stats_sva:c_duty_count_nonzero,paired,false,224,,PAC group of a linked assertion
+pwm_stats.R001,pwm_stats,cover,pwm_stats_sva:c_prev_period_nonzero,paired,false,311,,PAC group of a linked assertion
+pwm_stats.R001,pwm_stats,cover,pwm_stats_sva:c_prev_period_reads_saturated,paired,false,1,,PAC group of a linked assertion
+pwm_stats.R001,pwm_stats,test,tb:pwm_stats_tb,via_cover,false,,,regression cover hits
+pwm_stats.R003,pwm_stats,assertion,pwm_stats_sva:a_duty_count_captures_on_fall,imported,false,,24,evidence/ai_runs/2026-12-17_expand_checkers_7
+pwm_stats.R003,pwm_stats,assertion,pwm_stats_sva:a_prev_period_captures_on_rise,imported,false,,19,evidence/ai_runs/2026-12-17_expand_checkers_7
+pwm_stats.R003,pwm_stats,shadow,2026-12-21_shadow_model_13,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_13
+pwm_stats.R003,pwm_stats,cover,pwm_stats_sva:c_duty_count_nonzero,paired,false,224,,PAC group of a linked assertion
+pwm_stats.R003,pwm_stats,cover,pwm_stats_sva:c_prev_period_nonzero,paired,false,311,,PAC group of a linked assertion
+pwm_stats.R003,pwm_stats,test,tb:pwm_stats_tb,via_cover,false,,,regression cover hits
+pwm_stats.R004,pwm_stats,assertion,pwm_stats_sva:a_duty_within_period,imported,false,,33,evidence/ai_runs/2026-12-17_expand_checkers_7
+pwm_stats.R004,pwm_stats,shadow,2026-12-21_shadow_model_13,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_13
+pwm_stats.R004,pwm_stats,cover,pwm_stats_sva:c_duty_within_period,paired,false,73,,PAC group of a linked assertion
+pwm_stats.R004,pwm_stats,test,tb:pwm_stats_tb,via_cover,false,,,regression cover hits
+pwm_stats.R005,pwm_stats,assertion,pwm_stats_sva:a_prev_period_captures_on_rise,imported,false,,19,evidence/ai_runs/2026-12-17_expand_checkers_7
+pwm_stats.R005,pwm_stats,assertion,pwm_stats_sva:a_prev_period_stable_otherwise,imported,false,,15,evidence/ai_runs/2026-12-17_expand_checkers_7
+pwm_stats.R005,pwm_stats,shadow,2026-12-21_shadow_model_13,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_13
+pwm_stats.R005,pwm_stats,cover,pwm_stats_sva:c_prev_period_nonzero,paired,false,311,,PAC group of a linked assertion
+pwm_stats.R005,pwm_stats,test,tb:pwm_stats_tb,via_cover,false,,,regression cover hits
+pwm_stats.R006,pwm_stats,shadow,2026-12-21_shadow_model_13,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_13
+pwm_stats.R007,pwm_stats,shadow,2026-12-21_shadow_model_13,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_13
+pwm_stats.R008,pwm_stats,assertion,pwm_stats_sva:a_counter_holds_at_ceiling,imported,false,,5,evidence/ai_runs/2026-12-17_expand_checkers_7
+pwm_stats.R008,pwm_stats,assertion,pwm_stats_sva:a_counter_never_wraps,imported,false,,22,evidence/ai_runs/2026-12-17_expand_checkers_7
+pwm_stats.R008,pwm_stats,assertion,pwm_stats_sva:a_prev_period_measured_at_port,imported,false,,68,evidence/ai_runs/2026-12-17_expand_checkers_7
+pwm_stats.R008,pwm_stats,cover,pwm_stats_sva:c_prev_period_reads_saturated,imported,false,1,,evidence/ai_runs/2026-12-17_expand_checkers_7
+pwm_stats.R008,pwm_stats,shadow,2026-12-21_shadow_model_13,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_13
+pwm_stats.R008,pwm_stats,cover,pwm_stats_sva:c_counter_saturated,paired,false,15,,PAC group of a linked assertion
+pwm_stats.R008,pwm_stats,cover,pwm_stats_sva:c_prev_period_measured_at_port,paired,false,15,,PAC group of a linked assertion
+pwm_stats.R008,pwm_stats,test,tb:pwm_stats_tb,via_cover,false,,,regression cover hits
+pwm_stats.R009,pwm_stats,assertion,pwm_stats_sva:a_counter_holds_at_ceiling,imported,false,,5,evidence/ai_runs/2026-12-17_expand_checkers_7
+pwm_stats.R009,pwm_stats,assertion,pwm_stats_sva:a_counter_never_wraps,imported,false,,22,evidence/ai_runs/2026-12-17_expand_checkers_7
+pwm_stats.R009,pwm_stats,shadow,2026-12-21_shadow_model_13,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_13
+pwm_stats.R009,pwm_stats,cover,pwm_stats_sva:c_counter_saturated,paired,false,15,,PAC group of a linked assertion
+pwm_stats.R009,pwm_stats,test,tb:pwm_stats_tb,via_cover,false,,,regression cover hits
+pwm_stats.R011,pwm_stats,assertion,pwm_stats_sva:a_duty_count_captures_on_fall,imported,false,,24,evidence/ai_runs/2026-12-17_expand_checkers_7
+pwm_stats.R011,pwm_stats,assertion,pwm_stats_sva:a_duty_count_measured_at_port,imported,false,,61,evidence/ai_runs/2026-12-17_expand_checkers_7
+pwm_stats.R011,pwm_stats,assertion,pwm_stats_sva:a_duty_count_stable_otherwise,imported,false,,20,evidence/ai_runs/2026-12-17_expand_checkers_7
+pwm_stats.R011,pwm_stats,cover,pwm_stats_sva:c_duty_count_measured_at_port,imported,false,13,,evidence/ai_runs/2026-12-17_expand_checkers_7
+pwm_stats.R011,pwm_stats,shadow,2026-12-21_shadow_model_13,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_13
+pwm_stats.R011,pwm_stats,cover,pwm_stats_sva:c_duty_count_nonzero,paired,false,224,,PAC group of a linked assertion
+pwm_stats.R011,pwm_stats,test,tb:pwm_stats_tb,via_cover,false,,,regression cover hits
+pwm_stats.R012,pwm_stats,assertion,pwm_stats_sva:a_prev_period_captures_on_rise,imported,false,,19,evidence/ai_runs/2026-12-17_expand_checkers_7
+pwm_stats.R012,pwm_stats,assertion,pwm_stats_sva:a_prev_period_measured_at_port,imported,false,,68,evidence/ai_runs/2026-12-17_expand_checkers_7
+pwm_stats.R012,pwm_stats,assertion,pwm_stats_sva:a_prev_period_stable_otherwise,imported,false,,15,evidence/ai_runs/2026-12-17_expand_checkers_7
+pwm_stats.R012,pwm_stats,cover,pwm_stats_sva:c_prev_period_measured_at_port,imported,false,15,,evidence/ai_runs/2026-12-17_expand_checkers_7
+pwm_stats.R012,pwm_stats,shadow,2026-12-21_shadow_model_13,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_13
+pwm_stats.R012,pwm_stats,cover,pwm_stats_sva:c_prev_period_nonzero,paired,false,311,,PAC group of a linked assertion
+pwm_stats.R012,pwm_stats,cover,pwm_stats_sva:c_prev_period_reads_saturated,paired,false,1,,PAC group of a linked assertion
+pwm_stats.R012,pwm_stats,test,tb:pwm_stats_tb,via_cover,false,,,regression cover hits
+reg_file.D001,reg_file,assertion,reg_file_sva:a_pending_value_needs_pending,imported,false,,11,evidence/ai_runs/2026-12-23_mine_traces
+reg_file.D001,reg_file,cover,reg_file_sva:c_pending_value_needs_pending,imported,false,734967,,evidence/ai_runs/2026-12-23_mine_traces
+reg_file.D001,reg_file,test,suite:host_if,via_cover,false,,,regression cover hits
+reg_file.D001,reg_file,test,host_if:arm_lapse_keeps_pending_writes,via_kill,false,,,mutation records killed_by.tests
+reg_file.D001,reg_file,test,host_if:control_writes_through_model,via_kill,false,,,mutation records killed_by.tests
+reg_file.D001,reg_file,test,host_if:idle_bus_after_reset,via_kill,false,,,mutation records killed_by.tests
+reg_file.D001,reg_file,test,host_if:reset_mid_transaction_reg_file,via_kill,false,,,mutation records killed_by.tests
+reg_file.D001,reg_file,test,host_if:switch_press_beside_pending_control,via_kill,false,,,mutation records killed_by.tests
+reg_file.D001,reg_file,test,host_if:watchdog_expires_with_enable_pending,via_kill,false,,,mutation records killed_by.tests
+reg_file.D001,reg_file,test,host_if:write_scratch_read_back,via_kill,false,,,mutation records killed_by.tests
+reg_file.D002,reg_file,assertion,reg_file_sva:a_restored_means_enabled,imported,false,,10,evidence/ai_runs/2026-12-23_mine_traces
+reg_file.D002,reg_file,cover,reg_file_sva:c_restored_means_enabled,imported,false,867688,,evidence/ai_runs/2026-12-23_mine_traces
+reg_file.D002,reg_file,test,suite:host_if,via_cover,false,,,regression cover hits
+reg_file.D002,reg_file,test,host_if:control_writes_through_model,via_kill,false,,,mutation records killed_by.tests
+reg_file.D002,reg_file,test,host_if:watchdog_through_model,via_kill,false,,,mutation records killed_by.tests
+reg_file.D003,reg_file,assertion,reg_file_sva:a_watchdog_always_enables,imported,false,,17,evidence/ai_runs/2026-12-23_mine_traces
+reg_file.D003,reg_file,cover,reg_file_sva:c_watchdog_always_enables,imported,false,1,,evidence/ai_runs/2026-12-23_mine_traces
+reg_file.D003,reg_file,test,suite:host_if,via_cover,false,,,regression cover hits
+reg_file.D003,reg_file,test,host_if:veto_and_watchdog_with_switch_held,via_kill,false,,,mutation records killed_by.tests
+reg_file.D003,reg_file,test,host_if:watchdog_expires_on_abort_clock,via_kill,false,,,mutation records killed_by.tests
+reg_file.D003,reg_file,test,host_if:watchdog_expires_on_disable_commit_clock,via_kill,false,,,mutation records killed_by.tests
+reg_file.D003,reg_file,test,host_if:watchdog_expires_with_enable_pending,via_kill,false,,,mutation records killed_by.tests
+reg_file.D003,reg_file,test,host_if:watchdog_expires_with_key_armed,via_kill,false,,,mutation records killed_by.tests
+reg_file.D003,reg_file,test,host_if:watchdog_through_model,via_kill,false,,,mutation records killed_by.tests
+reg_file.D004,reg_file,assertion,reg_file_sva:a_staged_cyc_step_moves_only_on_strobe,imported,false,,0,evidence/ai_runs/2026-12-23_mine_traces
+reg_file.D004,reg_file,cover,reg_file_sva:c_staged_cyc_step_moves_only_on_strobe,imported,false,104,,evidence/ai_runs/2026-12-23_mine_traces
+reg_file.D004,reg_file,test,suite:host_if,via_cover,false,,,regression cover hits
+reg_file.D005,reg_file,assertion,reg_file_sva:a_staged_hiccup_moves_only_on_strobe,imported,false,,0,evidence/ai_runs/2026-12-23_mine_traces
+reg_file.D005,reg_file,cover,reg_file_sva:c_staged_hiccup_moves_only_on_strobe,imported,false,348,,evidence/ai_runs/2026-12-23_mine_traces
+reg_file.D005,reg_file,test,suite:host_if,via_cover,false,,,regression cover hits
+reg_file.D006,reg_file,assertion,reg_file_sva:a_staged_clean_run_moves_only_on_strobe,imported,false,,0,evidence/ai_runs/2026-12-23_mine_traces
+reg_file.D006,reg_file,cover,reg_file_sva:c_staged_clean_run_moves_only_on_strobe,imported,false,254,,evidence/ai_runs/2026-12-23_mine_traces
+reg_file.D006,reg_file,test,suite:host_if,via_cover,false,,,regression cover hits
+reg_file.D007,reg_file,assertion,reg_file_sva:a_staged_hiccup_change_is_marked,imported,false,,5,evidence/ai_runs/2026-12-23_mine_traces
+reg_file.D007,reg_file,cover,reg_file_sva:c_staged_hiccup_change_is_marked,imported,false,348,,evidence/ai_runs/2026-12-23_mine_traces
+reg_file.D007,reg_file,test,suite:host_if,via_cover,false,,,regression cover hits
+reg_file.D007,reg_file,test,host_if:threshold_writes_through_model,via_kill,false,,,mutation records killed_by.tests
+reg_file.D008,reg_file,assertion,reg_file_sva:a_staged_clean_run_change_is_marked,imported,false,,5,evidence/ai_runs/2026-12-23_mine_traces
+reg_file.D008,reg_file,cover,reg_file_sva:c_staged_clean_run_change_is_marked,imported,false,254,,evidence/ai_runs/2026-12-23_mine_traces
+reg_file.D008,reg_file,test,suite:host_if,via_cover,false,,,regression cover hits
+reg_file.D008,reg_file,test,host_if:threshold_writes_through_model,via_kill,false,,,mutation records killed_by.tests
+reg_file.D009,reg_file,assertion,reg_file_sva:a_mark_follows_time_while_enabled,imported,false,,12,evidence/ai_runs/2026-12-23_mine_traces
+reg_file.D009,reg_file,cover,reg_file_sva:c_mark_follows_time_while_enabled,imported,false,51,,evidence/ai_runs/2026-12-23_mine_traces
+reg_file.D009,reg_file,test,suite:host_if,via_cover,false,,,regression cover hits
+reg_file.D009,reg_file,test,host_if:idle_bus_after_reset,via_kill,false,,,mutation records killed_by.tests
+reg_file.D009,reg_file,test,host_if:watchdog_through_model,via_kill,false,,,mutation records killed_by.tests
+reg_file.R002,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R003,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R004,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R005,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R006,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R007,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R008,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R009,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R010,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R011,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R012,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R013,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R014,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R015,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R016,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R017,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R018,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R019,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R020,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R021,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R022,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R023,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R024,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R025,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R026,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R027,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R028,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R029,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R030,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R031,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R032,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R033,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R034,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R035,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R036,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R037,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R038,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R039,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R040,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R041,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R042,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R043,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R044,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R045,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R046,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R047,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R048,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R049,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R050,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R051,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R052,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R053,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R054,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R055,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R056,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R057,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R058,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R059,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R060,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R061,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R062,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R063,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R064,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R065,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R066,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R067,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R068,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R069,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R070,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R071,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R072,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R073,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R074,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R075,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reg_file.R076,reg_file,shadow,2026-12-21_shadow_model_15,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_15
+reset_sync.R001,reset_sync,shadow,2026-12-21_shadow_model_10,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_10
+reset_sync.R002,reset_sync,assertion,reset_sync_sva:a_exit_low_in_reset,imported,false,,5,evidence/ai_runs/2026-12-17_expand_checkers_5
+reset_sync.R002,reset_sync,assertion,reset_sync_sva:a_no_early_release,imported,false,,12,evidence/ai_runs/2026-12-17_expand_checkers_5
+reset_sync.R002,reset_sync,shadow,2026-12-21_shadow_model_10,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_10
+reset_sync.R002,reset_sync,cover,reset_sync_sva:c_first_edge_after_release,paired,false,7,,PAC group of a linked assertion
+reset_sync.R002,reset_sync,cover,reset_sync_sva:c_reset_held,paired,false,23,,PAC group of a linked assertion
+reset_sync.R002,reset_sync,cover,reset_sync_sva:c_second_edge_after_release,paired,false,6,,PAC group of a linked assertion
+reset_sync.R002,reset_sync,test,tb:reset_sync_tb,via_cover,false,,,regression cover hits
+reset_sync.R003,reset_sync,assertion,reset_sync_sva:a_no_early_release,imported,false,,12,evidence/ai_runs/2026-12-17_expand_checkers_5
+reset_sync.R003,reset_sync,assertion,reset_sync_sva:a_release_on_time,imported,false,,7,evidence/ai_runs/2026-12-17_expand_checkers_5
+reset_sync.R003,reset_sync,shadow,2026-12-21_shadow_model_10,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_10
+reset_sync.R003,reset_sync,cover,reset_sync_sva:c_first_edge_after_release,paired,false,7,,PAC group of a linked assertion
+reset_sync.R003,reset_sync,cover,reset_sync_sva:c_narrow_glitch,paired,false,1,,PAC group of a linked assertion
+reset_sync.R003,reset_sync,cover,reset_sync_sva:c_release_edge,paired,false,6,,PAC group of a linked assertion
+reset_sync.R003,reset_sync,cover,reset_sync_sva:c_release_held,paired,false,6,,PAC group of a linked assertion
+reset_sync.R003,reset_sync,cover,reset_sync_sva:c_release_pulse_too_short,paired,false,1,,PAC group of a linked assertion
+reset_sync.R003,reset_sync,cover,reset_sync_sva:c_second_edge_after_release,paired,false,6,,PAC group of a linked assertion
+reset_sync.R003,reset_sync,test,tb:reset_sync_tb,via_cover,false,,,regression cover hits
+soft_start.R001,soft_start,shadow,2026-12-21_shadow_model_5,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_5
+soft_start.R002,soft_start,shadow,2026-12-21_shadow_model_5,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_5
+soft_start.R003,soft_start,shadow,2026-12-21_shadow_model_5,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_5
+soft_start.R004,soft_start,shadow,2026-12-21_shadow_model_5,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_5
+soft_start.R005,soft_start,shadow,2026-12-21_shadow_model_5,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_5
+soft_start.R006,soft_start,shadow,2026-12-21_shadow_model_5,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_5
+soft_start.R007,soft_start,shadow,2026-12-21_shadow_model_5,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_5
+soft_start.R008,soft_start,shadow,2026-12-21_shadow_model_5,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_5
+soft_start.R009,soft_start,shadow,2026-12-21_shadow_model_5,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_5
+soft_start.R010,soft_start,shadow,2026-12-21_shadow_model_5,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_5
+soft_start.R011,soft_start,shadow,2026-12-21_shadow_model_5,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_5
+soft_start.R012,soft_start,shadow,2026-12-21_shadow_model_5,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_5
+soft_start.R013,soft_start,shadow,2026-12-21_shadow_model_5,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_5
+soft_start.R014,soft_start,shadow,2026-12-21_shadow_model_5,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_5
+soft_start.R015,soft_start,shadow,2026-12-21_shadow_model_5,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_5
+soft_start.R016,soft_start,shadow,2026-12-21_shadow_model_5,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_5
+soft_start.R017,soft_start,shadow,2026-12-21_shadow_model_5,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_5
+spi_slave.D001,spi_slave,assertion,spi_slave_sva:a_idle_counter_never_past_timeout,imported,false,,3,evidence/ai_runs/2026-12-23_mine_traces_2
+spi_slave.D001,spi_slave,cover,spi_slave_sva:c_idle_counter_never_past_timeout,imported,false,766,,evidence/ai_runs/2026-12-23_mine_traces_2
+spi_slave.D001,spi_slave,test,suite:host_if,via_cover,false,,,regression cover hits
+spi_slave.D001,spi_slave,test,host_if:broken_frames_through_model,via_kill,false,,,mutation records killed_by.tests
+spi_slave.D001,spi_slave,test,host_if:random_walk,via_kill,false,,,mutation records killed_by.tests
+spi_slave.D001,spi_slave,test,host_if:read_identity_register,via_kill,false,,,mutation records killed_by.tests
+spi_slave.D002,spi_slave,assertion,spi_slave_sva:a_sck_d_is_last_sck,imported,false,,8,evidence/ai_runs/2026-12-23_mine_traces_2
+spi_slave.D002,spi_slave,cover,spi_slave_sva:c_sck_d_is_last_sck,imported,false,601928,,evidence/ai_runs/2026-12-23_mine_traces_2
+spi_slave.D002,spi_slave,test,suite:host_if,via_cover,false,,,regression cover hits
+spi_slave.D002,spi_slave,test,host_if:idle_bus_after_reset,via_kill,false,,,mutation records killed_by.tests
+spi_slave.D002,spi_slave,test,host_if:read_identity_register,via_kill,false,,,mutation records killed_by.tests
+spi_slave.D003,spi_slave,assertion,spi_slave_sva:a_cs_n_d_is_last_cs_n,imported,false,,10,evidence/ai_runs/2026-12-23_mine_traces_2
+spi_slave.D003,spi_slave,cover,spi_slave_sva:c_cs_n_d_is_last_cs_n,imported,false,138308,,evidence/ai_runs/2026-12-23_mine_traces_2
+spi_slave.D003,spi_slave,test,suite:host_if,via_cover,false,,,regression cover hits
+spi_slave.D003,spi_slave,test,host_if:idle_bus_after_reset,via_kill,false,,,mutation records killed_by.tests
+spi_slave.D003,spi_slave,test,host_if:read_identity_register,via_kill,false,,,mutation records killed_by.tests
+spi_slave.D004,spi_slave,assertion,spi_slave_sva:a_idle_counter_steps,imported,false,,4,evidence/ai_runs/2026-12-23_mine_traces_2
+spi_slave.D004,spi_slave,cover,spi_slave_sva:c_idle_counter_steps,imported,false,16472920,,evidence/ai_runs/2026-12-23_mine_traces_2
+spi_slave.D004,spi_slave,test,suite:host_if,via_cover,false,,,regression cover hits
+spi_slave.D004,spi_slave,test,host_if:broken_frames_through_model,via_kill,false,,,mutation records killed_by.tests
+spi_slave.D004,spi_slave,test,host_if:read_identity_register,via_kill,false,,,mutation records killed_by.tests
+spi_slave.D005,spi_slave,assertion,spi_slave_sva:a_no_strobe_with_sck_quiet_low,imported,false,,7,evidence/ai_runs/2026-12-23_mine_traces_2
+spi_slave.D005,spi_slave,cover,spi_slave_sva:c_no_strobe_with_sck_quiet_low,imported,false,10023782,,evidence/ai_runs/2026-12-23_mine_traces_2
+spi_slave.D005,spi_slave,test,suite:host_if,via_cover,false,,,regression cover hits
+spi_slave.D005,spi_slave,test,host_if:idle_bus_after_reset,via_kill,false,,,mutation records killed_by.tests
+spi_slave.D005,spi_slave,test,host_if:read_identity_register,via_kill,false,,,mutation records killed_by.tests
+spi_slave.D005,spi_slave,test,host_if:write_scratch_read_back,via_kill,false,,,mutation records killed_by.tests
+spi_slave.D006,spi_slave,assertion,spi_slave_sva:a_idle_counter_zero_after_cs_high,imported,false,,18,evidence/ai_runs/2026-12-23_mine_traces_2
+spi_slave.D006,spi_slave,cover,spi_slave_sva:c_idle_counter_zero_after_cs_high,imported,false,1175914,,evidence/ai_runs/2026-12-23_mine_traces_2
+spi_slave.D006,spi_slave,test,suite:host_if,via_cover,false,,,regression cover hits
+spi_slave.D006,spi_slave,test,host_if:idle_bus_after_reset,via_kill,false,,,mutation records killed_by.tests
+spi_slave.D006,spi_slave,test,host_if:read_identity_register,via_kill,false,,,mutation records killed_by.tests
+spi_slave.D006,spi_slave,test,host_if:reset_mid_transaction,via_kill,false,,,mutation records killed_by.tests
+spi_slave.D007,spi_slave,assertion,spi_slave_sva:a_sck_edge_clears_idle_counter,imported,false,,26,evidence/ai_runs/2026-12-23_mine_traces_2
+spi_slave.D007,spi_slave,cover,spi_slave_sva:c_sck_edge_clears_idle_counter,imported,false,601900,,evidence/ai_runs/2026-12-23_mine_traces_2
+spi_slave.D007,spi_slave,test,suite:host_if,via_cover,false,,,regression cover hits
+spi_slave.D007,spi_slave,test,host_if:read_identity_register,via_kill,false,,,mutation records killed_by.tests
+spi_slave.D008,spi_slave,assertion,spi_slave_sva:a_strobe_follows_byte_done,imported,false,,18,evidence/ai_runs/2026-12-23_mine_traces_2
+spi_slave.D008,spi_slave,cover,spi_slave_sva:c_strobe_follows_byte_done,imported,false,12896,,evidence/ai_runs/2026-12-23_mine_traces_2
+spi_slave.D008,spi_slave,test,suite:host_if,via_cover,false,,,regression cover hits
+spi_slave.D008,spi_slave,test,host_if:broken_frames_through_model,via_kill,false,,,mutation records killed_by.tests
+spi_slave.D008,spi_slave,test,host_if:idle_bus_after_reset,via_kill,false,,,mutation records killed_by.tests
+spi_slave.D008,spi_slave,test,host_if:read_identity_register,via_kill,false,,,mutation records killed_by.tests
+spi_slave.D008,spi_slave,test,host_if:write_scratch_read_back,via_kill,false,,,mutation records killed_by.tests
+spi_slave.R002,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R003,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R004,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R005,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R007,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R009,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R010,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R011,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R012,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R013,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R014,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R015,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R016,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R017,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R018,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R019,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R020,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R021,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R022,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R023,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R024,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R025,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R026,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R027,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R028,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R029,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R030,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R031,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R032,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R033,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R034,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R035,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R036,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R037,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R038,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R039,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R040,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R041,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R042,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R043,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R044,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R045,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R046,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R047,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R048,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R049,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R050,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R051,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R052,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R054,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R055,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R056,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R057,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R058,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R059,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R060,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R061,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R062,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R063,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+spi_slave.R064,spi_slave,shadow,2026-12-21_shadow_model_16,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_16
+strike_counter.D001,strike_counter,assertion,strike_counter_sva:a_pwm_sync_d_is_last_pwm_sync,imported,false,,10,evidence/ai_runs/2026-12-20_mine_traces_9
+strike_counter.D001,strike_counter,cover,strike_counter_sva:c_pwm_sync_d_is_last_pwm_sync,imported,false,45056,,evidence/ai_runs/2026-12-20_mine_traces_9
+strike_counter.D001,strike_counter,test,tb:strike_counter_tb,via_cover,false,,,regression cover hits
+strike_counter.D002,strike_counter,assertion,strike_counter_sva:a_clean_counter_matches_model,imported,false,,50,evidence/ai_runs/2026-12-20_mine_traces_9
+strike_counter.D002,strike_counter,cover,strike_counter_sva:c_clean_counter_matches_model,imported,false,45000,,evidence/ai_runs/2026-12-20_mine_traces_9
+strike_counter.D002,strike_counter,test,tb:strike_counter_tb,via_cover,false,,,regression cover hits
+strike_counter.D003,strike_counter,assertion,strike_counter_sva:a_clean_counter_moves_on_cause,imported,false,,12,evidence/ai_runs/2026-12-20_mine_traces_9
+strike_counter.D003,strike_counter,cover,strike_counter_sva:c_clean_counter_moves_on_cause,imported,false,45052,,evidence/ai_runs/2026-12-20_mine_traces_9
+strike_counter.D003,strike_counter,test,tb:strike_counter_tb,via_cover,false,,,regression cover hits
+strike_counter.D004,strike_counter,assertion,strike_counter_sva:a_clean_counter_steps,imported,false,,7,evidence/ai_runs/2026-12-20_mine_traces_9
+strike_counter.D004,strike_counter,cover,strike_counter_sva:c_clean_counter_steps,imported,false,45052,,evidence/ai_runs/2026-12-20_mine_traces_9
+strike_counter.D004,strike_counter,test,tb:strike_counter_tb,via_cover,false,,,regression cover hits
+strike_counter.R001,strike_counter,shadow,2026-12-21_shadow_model_3,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_3
+strike_counter.R002,strike_counter,shadow,2026-12-21_shadow_model_3,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_3
+strike_counter.R003,strike_counter,shadow,2026-12-21_shadow_model_3,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_3
+strike_counter.R004,strike_counter,shadow,2026-12-21_shadow_model_3,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_3
+strike_counter.R005,strike_counter,shadow,2026-12-21_shadow_model_3,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_3
+strike_counter.R006,strike_counter,shadow,2026-12-21_shadow_model_3,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_3
+strike_counter.R008,strike_counter,shadow,2026-12-21_shadow_model_3,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_3
+strike_counter.R009,strike_counter,shadow,2026-12-21_shadow_model_3,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_3
+strike_counter.R010,strike_counter,shadow,2026-12-21_shadow_model_3,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_3
+strike_counter.R011,strike_counter,shadow,2026-12-21_shadow_model_3,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_3
+strike_counter.R012,strike_counter,shadow,2026-12-21_shadow_model_3,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_3
+strike_counter.R013,strike_counter,shadow,2026-12-21_shadow_model_3,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_3
+strike_counter.R014,strike_counter,shadow,2026-12-21_shadow_model_3,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_3
+strike_counter.R015,strike_counter,shadow,2026-12-21_shadow_model_3,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_3
+strike_counter.R016,strike_counter,shadow,2026-12-21_shadow_model_3,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_3
+strike_counter.R017,strike_counter,shadow,2026-12-21_shadow_model_3,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_3
+supervisor.D001,supervisor,assertion,supervisor_sva:a_reset_pulse_lands_off,imported,false,,5,evidence/ai_runs/2026-12-21_mine_traces
+supervisor.D001,supervisor,cover,supervisor_sva:c_reset_pulse_lands_off,imported,false,1,,evidence/ai_runs/2026-12-21_mine_traces
+supervisor.D001,supervisor,test,tb:supervisor_tb,via_cover,false,,,regression cover hits
+supervisor.R001,supervisor,shadow,2026-12-21_shadow_model_14,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_14
+supervisor.R002,supervisor,shadow,2026-12-21_shadow_model_14,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_14
+supervisor.R003,supervisor,shadow,2026-12-21_shadow_model_14,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_14
+supervisor.R004,supervisor,shadow,2026-12-21_shadow_model_14,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_14
+supervisor.R005,supervisor,shadow,2026-12-21_shadow_model_14,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_14
+supervisor.R006,supervisor,shadow,2026-12-21_shadow_model_14,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_14
+supervisor.R007,supervisor,shadow,2026-12-21_shadow_model_14,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_14
+supervisor.R009,supervisor,shadow,2026-12-21_shadow_model_14,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_14
+supervisor.R010,supervisor,shadow,2026-12-21_shadow_model_14,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_14
+supervisor.R011,supervisor,shadow,2026-12-21_shadow_model_14,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_14
+supervisor.R012,supervisor,shadow,2026-12-21_shadow_model_14,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_14
+supervisor.R013,supervisor,shadow,2026-12-21_shadow_model_14,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_14
+supervisor.R014,supervisor,shadow,2026-12-21_shadow_model_14,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_14
+supervisor.R015,supervisor,shadow,2026-12-21_shadow_model_14,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_14
+supervisor.R016,supervisor,shadow,2026-12-21_shadow_model_14,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_14
+supervisor.R017,supervisor,shadow,2026-12-21_shadow_model_14,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_14
+supervisor.R018,supervisor,shadow,2026-12-21_shadow_model_14,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_14
+timestamp.R001,timestamp,shadow,2026-12-21_shadow_model_8,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_8
+timestamp.R003,timestamp,assertion,timestamp_sva:a_counters_zero_in_reset,imported,false,,10,evidence/ai_runs/2026-12-17_expand_checkers_4
+timestamp.R003,timestamp,assertion,timestamp_sva:a_timestamp_counts_elapsed_ticks,imported,false,,43,evidence/ai_runs/2026-12-17_expand_checkers_4
+timestamp.R003,timestamp,assertion,timestamp_sva:a_timestamp_increments_on_wrap,imported,false,,16,evidence/ai_runs/2026-12-17_expand_checkers_4
+timestamp.R003,timestamp,assertion,timestamp_sva:a_timestamp_stable_otherwise,imported,false,,5,evidence/ai_runs/2026-12-17_expand_checkers_4
+timestamp.R003,timestamp,cover,timestamp_sva:c_timestamp_counts_elapsed_ticks,imported,false,26,,evidence/ai_runs/2026-12-17_expand_checkers_4
+timestamp.R003,timestamp,shadow,2026-12-21_shadow_model_8,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_8
+timestamp.R003,timestamp,cover,timestamp_sva:c_counters_zero_in_reset,paired,false,9,,PAC group of a linked assertion
+timestamp.R003,timestamp,cover,timestamp_sva:c_timestamp_stable_otherwise,paired,false,119,,PAC group of a linked assertion
+timestamp.R003,timestamp,cover,timestamp_sva:c_timestamp_wraps,paired,false,1,,PAC group of a linked assertion
+timestamp.R003,timestamp,test,tb:timestamp_tb,via_cover,false,,,regression cover hits
+timestamp.R005,timestamp,assertion,timestamp_sva:a_prescalar_advances_by_one,imported,false,,14,evidence/ai_runs/2026-12-17_expand_checkers_4
+timestamp.R005,timestamp,assertion,timestamp_sva:a_prescalar_wraps_to_zero,imported,false,,6,evidence/ai_runs/2026-12-17_expand_checkers_4
+timestamp.R005,timestamp,assertion,timestamp_sva:a_timestamp_counts_elapsed_ticks,imported,false,,43,evidence/ai_runs/2026-12-17_expand_checkers_4
+timestamp.R005,timestamp,assertion,timestamp_sva:a_timestamp_increments_on_wrap,imported,false,,16,evidence/ai_runs/2026-12-17_expand_checkers_4
+timestamp.R005,timestamp,cover,timestamp_sva:c_timestamp_counts_elapsed_ticks,imported,false,26,,evidence/ai_runs/2026-12-17_expand_checkers_4
+timestamp.R005,timestamp,shadow,2026-12-21_shadow_model_8,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_8
+timestamp.R005,timestamp,cover,timestamp_sva:c_prescalar_advances_by_one,paired,false,119,,PAC group of a linked assertion
+timestamp.R005,timestamp,cover,timestamp_sva:c_prescalar_wraps_to_zero,paired,false,28,,PAC group of a linked assertion
+timestamp.R005,timestamp,cover,timestamp_sva:c_timestamp_wraps,paired,false,1,,PAC group of a linked assertion
+timestamp.R005,timestamp,test,tb:timestamp_tb,via_cover,false,,,regression cover hits
+timestamp.R006,timestamp,shadow,2026-12-21_shadow_model_8,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_8
+timestamp.R007,timestamp,shadow,2026-12-21_shadow_model_8,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_8
+timestamp.R009,timestamp,shadow,2026-12-21_shadow_model_8,imported,false,,,evidence/ai_runs/2026-12-21_shadow_model_8
