@@ -1,0 +1,575 @@
+{
+ "schema": 1,
+ "module": "fault_LED",
+ "generated": "Seeded by tools/traceability/seed.py at commit 9799efe from evidence/ai_runs/2026-12-21_shadow_model_6 (21 clauses); 1 mine_traces runs (1 kept properties). A generated first draft for the designer's review: the requirement boundaries, kind, verify_by and every link are unconfirmed until reviewed - set confirmed: true on a link once checked, retire (never delete) a requirement that is not one, and give each new requirement the number in next_id.",
+ "contract_commit": "9799efe",
+ "next_id": {
+  "R": 22,
+  "D": 2
+ },
+ "requirements": [
+  {
+   "id": "fault_LED.R001",
+   "source": "description",
+   "text": "Drives the front-panel indicators.",
+   "fingerprint": "a90ee6631c855bf64e01125f39a78617837f2e4c",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_6:C1",
+    "shadow:2026-12-18_shadow_model_2:C1"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_6",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_6",
+     "confirmed": false,
+     "note": "modelled; contract at 6863876; 4 seeds x 4000 clocks, 78595 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "fault_LED.R002",
+   "source": "description",
+   "text": "Shows what is wrong RIGHT NOW, which is a different question from the one fault_cause answers.",
+   "fingerprint": "fdf4a5f983f47d56cba96df42c527056679212b7",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_6:C2",
+    "shadow:2026-12-18_shadow_model_2:C2"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_6",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_6",
+     "confirmed": false,
+     "note": "modelled; contract at 6863876; 4 seeds x 4000 clocks, 78595 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "fault_LED.R003",
+   "source": "description",
+   "text": "Green_LED solid while the converter is running unfaulted",
+   "fingerprint": "14d456659bdcf3127b8e3bc1faae36d92fd4144a",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_6:C3",
+    "shadow:2026-12-18_shadow_model_2:C3"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_6",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_6",
+     "confirmed": false,
+     "note": "modelled; contract at 6863876; 4 seeds x 4000 clocks, 78595 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "fault_LED.R004",
+   "source": "description",
+   "text": "Note: running means S_SS or S_RUN (ss_active or run_active), with no OTP, UVLO, latch_state or latch_assert.",
+   "fingerprint": "5f2dbdbad3528ac1fa40388b305435c381593784",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_6:C4"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_6",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_6",
+     "confirmed": false,
+     "note": "modelled; contract at 6863876; 4 seeds x 4000 clocks, 78595 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "fault_LED.R005",
+   "source": "description",
+   "text": "pgood_LED follows the power-good comparator",
+   "fingerprint": "9edcde3ca05b12efde8dec265fbfb680af92b0d0",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_6:C5",
+    "shadow:2026-12-18_shadow_model_2:C4"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_6",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_6",
+     "confirmed": false,
+     "note": "modelled; contract at 6863876; 4 seeds x 4000 clocks, 78595 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "fault_LED.R006",
+   "source": "description",
+   "text": "Red_LED1 solid on a latched trip, blinking while strikes are outstanding",
+   "fingerprint": "fd0ba01090e6e905548a12d28d7d5e4abec6ac95",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_6:C6",
+    "shadow:2026-12-18_shadow_model_2:C5"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_6",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_6",
+     "confirmed": false,
+     "note": "modelled; contract at 6863876; 4 seeds x 4000 clocks, 78595 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "fault_LED.R007",
+   "source": "description",
+   "text": "Note: the blink timebase is free-running from reset and starts low; the blink on Red_LED1 rises on the (LED_BLINK_HALF_CLKS+1)-th clock edge that samples rst_n high, then toggles every LED_BLINK_HALF_CLKS clocks.",
+   "fingerprint": "020de6f6ffce3ee5ee957b0c726c188769ef5be5",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_6:C7"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_6",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_6",
+     "confirmed": false,
+     "note": "modelled; contract at 6863876; 4 seeds x 4000 clocks, 78595 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "fault_LED.R008",
+   "source": "description",
+   "text": "Red_LED2 over-temperature",
+   "fingerprint": "3fd2c43bc796f15f7fb4f7402978d3d86ec57492",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_6:C8",
+    "shadow:2026-12-18_shadow_model_2:C6"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_6",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_6",
+     "confirmed": false,
+     "note": "modelled; contract at 6863876; 4 seeds x 4000 clocks, 78595 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "fault_LED.R009",
+   "source": "description",
+   "text": "Red_LED3 input undervoltage",
+   "fingerprint": "d746a745283c7fe5e607f72de40b72b1a19a3435",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_6:C9",
+    "shadow:2026-12-18_shadow_model_2:C7"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_6",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_6",
+     "confirmed": false,
+     "note": "modelled; contract at 6863876; 4 seeds x 4000 clocks, 78595 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "fault_LED.R010",
+   "source": "description",
+   "text": "Green and Red_LED1 are both lit during the clean-run window: the board genuinely is running while strikes are still outstanding, and showing both is more informative than suppressing either.",
+   "fingerprint": "42b52c09768cffd9d48a01c0e79d8a1c86cedbc8",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_6:C10",
+    "shadow:2026-12-18_shadow_model_2:C8"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_6",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_6",
+     "confirmed": false,
+     "note": "modelled; contract at 6863876; 4 seeds x 4000 clocks, 78595 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "fault_LED.R011",
+   "source": "description",
+   "text": "Status only. Drives no control path and takes no part in any protection decision; removing this module leaves the converter functionally identical.",
+   "fingerprint": "85a4c8ad68a73176eabd1beed9d0b1426e45ac07",
+   "kind": "functional",
+   "verify_by": "cross_module",
+   "verify_by_basis": "shadow not_modelled: A system-level statement; the module has only LED outputs.",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_6:C11",
+    "shadow:2026-12-18_shadow_model_2:C9"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": []
+  },
+  {
+   "id": "fault_LED.R012",
+   "source": "param:LED_BLINK_HALF_CLKS",
+   "text": "LED_BLINK_HALF_CLKS: half the blink period, giving a 4 Hz blink.",
+   "fingerprint": "f12fc4a0e9e25afeb193915f315ad10667555365",
+   "kind": "parameter",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_6:C12",
+    "shadow:2026-12-18_shadow_model_2:C10"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_6",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_6",
+     "confirmed": false,
+     "note": "modelled; contract at 6863876; 4 seeds x 4000 clocks, 78595 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "fault_LED.R013",
+   "source": "param:LED_BLINK_HALF_CLKS",
+   "text": "Sized against the clean-run window rather than chosen for looks: strikes clear after clean_run_target cycles, about 1 s at the switching frequency, so a slower blink would show only one or two cycles on a board that recovers - which reads as a glitch rather than a pattern.",
+   "fingerprint": "534a478bf9eabc30d48f274ba646c1a63c1c62e6",
+   "kind": "informative",
+   "verify_by": "none",
+   "verify_by_basis": "shadow not_modelled: Rationale for the value.",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_6:C13"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": []
+  },
+  {
+   "id": "fault_LED.R014",
+   "source": "param:LED_BLINK_HALF_CLKS",
+   "text": "A parameter rather than a localparam so simulation can override it: at 6.25 M clocks one blink edge is 125 ms of simulated time and no property about the timebase is reachable.",
+   "fingerprint": "89038e1172d0539f25f506da4954e50a9f672004",
+   "kind": "parameter",
+   "verify_by": "static",
+   "verify_by_basis": "shadow not_modelled: Elaboration fact; the override is taken from the parameters.",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_6:C14"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": []
+  },
+  {
+   "id": "fault_LED.R015",
+   "source": "param:BLINK_W",
+   "text": "BLINK_W: derived from the half-period rather than taken independently, so an override cannot leave the two disagreeing.",
+   "fingerprint": "1c898c51eb7a8760066cae374753ae174e308255",
+   "kind": "parameter",
+   "verify_by": "static",
+   "verify_by_basis": "shadow not_modelled: Elaboration fact: a counter width, not visible at the ports.",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_6:C15",
+    "shadow:2026-12-18_shadow_model_2:C11"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": []
+  },
+  {
+   "id": "fault_LED.R016",
+   "source": "port:strike_level",
+   "text": "strike_level: hiccup strikes outstanding; non-zero from the first hiccup entry until clean_run_target fault-free cycles clear it",
+   "fingerprint": "11670e3901bf6d85caf874951195d1ca662b334d",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_6:C16",
+    "shadow:2026-12-18_shadow_model_2:C12"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_6",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_6",
+     "confirmed": false,
+     "note": "modelled; contract at 6863876; 4 seeds x 4000 clocks, 78595 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "fault_LED.R017",
+   "source": "port:Green_LED",
+   "text": "running, no fault present",
+   "fingerprint": "2f933bc0a499e25348565b128082279051b5ddfd",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_6:C17",
+    "shadow:2026-12-18_shadow_model_2:C13"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_6",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_6",
+     "confirmed": false,
+     "note": "modelled; contract at 6863876; 4 seeds x 4000 clocks, 78595 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "fault_LED.R018",
+   "source": "port:pgood_LED",
+   "text": "output rail in regulation",
+   "fingerprint": "dfbac220faad57e49c5de55492c6a199f5585f2b",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_6:C18",
+    "shadow:2026-12-18_shadow_model_2:C14"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_6",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_6",
+     "confirmed": false,
+     "note": "modelled; contract at 6863876; 4 seeds x 4000 clocks, 78595 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "fault_LED.R019",
+   "source": "port:Red_LED1",
+   "text": "latched trip (solid) or strikes outstanding (blink)",
+   "fingerprint": "1f418e17c52b2fd8c2f8f0ff2964ec9e9cf7a64a",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_6:C19",
+    "shadow:2026-12-18_shadow_model_2:C15"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_6",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_6",
+     "confirmed": false,
+     "note": "modelled; contract at 6863876; 4 seeds x 4000 clocks, 78595 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "fault_LED.R020",
+   "source": "port:Red_LED2",
+   "text": "over-temperature",
+   "fingerprint": "09462d8c48e9a85373ac1417923851295401f388",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_6:C20",
+    "shadow:2026-12-18_shadow_model_2:C16"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_6",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_6",
+     "confirmed": false,
+     "note": "modelled; contract at 6863876; 4 seeds x 4000 clocks, 78595 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "fault_LED.R021",
+   "source": "port:Red_LED3",
+   "text": "input undervoltage",
+   "fingerprint": "b0c29cc4e5046dee7c1f47d5444779bb029db972",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_6:C21",
+    "shadow:2026-12-18_shadow_model_2:C17"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_6",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_6",
+     "confirmed": false,
+     "note": "modelled; contract at 6863876; 4 seeds x 4000 clocks, 78595 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "fault_LED.D001",
+   "source": "mined:2026-12-21_mine_traces_16:M13",
+   "text": "BLINK TIMEBASE, FIRST STEP OUT OF RESET. On the edge after the first edge that samples rst_n high, the counter and blink have moved exactly as groups 7 and 8 require of every other step: the counter by one below BLINK_MAX and to zero at it, blink held below BLINK_MAX and inverted at it. Groups 7 and 8 start their antecedents with $past(rst_n), so the attempt on the first edge after a release never fires and this one step was checked by nothing. With group 9 (counter and blink clear in reset) it gives the header's promise that the blink starts low and rises on the (LED_BLINK_HALF_CLKS+1)-th edge that samples rst_n high, for any LED_BLINK_HALF_CLKS.",
+   "fingerprint": "e8a0af5d1cd0ae46eda693b620824bf5581ea822",
+   "kind": "derived",
+   "verify_by": "assertion",
+   "verify_by_basis": "mine_traces verdict intended, kept by its gate",
+   "origin": "mined",
+   "aliases": [
+    "mined:2026-12-21_mine_traces_16:M13"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "fault_LED_sva:a_blink_first_step_after_release",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_mine_traces_16",
+     "confirmed": false,
+     "note": "Group 10 (trace-mined candidate M13 of run 2026-12-21_194605_mine_traces)"
+    },
+    {
+     "to": "fault_LED_sva:c_blink_first_step_after_release",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_mine_traces_16",
+     "confirmed": false,
+     "note": "Group 10 (trace-mined candidate M13 of run 2026-12-21_194605_mine_traces)"
+    }
+   ],
+   "rationale": "The RTL header promises: the blink timebase is free-running from reset and starts low; the blink on Red_LED1 rises on the (LED_BLINK_HALF_CLKS+1)-th clock edge that samples rst_n high. Group 9 clears the counter and blink while rst_n is low, and groups 7 and 8 pin every step after that - but Groups 7 and 8 start every antecedent with $past(rst_n), so the attempt on the first edge after a release (rst_n low on the edge before) never fires: the timebase's first step out of reset, from that edge to the next, is checked by no assertion (the logic proof finds the same gap - this candidate is not implied, while its siblings from counter values 1 and 2 are). So a timebase whose first step out of reset was wrong (blink inverted on the first clock, or the counter loaded to another value) would leave Red_LED1 blinking on the wrong phase for the whole run with every assertion passing. The mined rule, blink low on the first 4 clocks after a release, is that promise for this build's LED_BLINK_HALF_CLKS = 4 only, so it is restated in the parameter's terms: on the first step out of reset the counter and blink move exactly as groups 7 and 8 say they move on every later step. With group 9 (the reset values) this gives the header's promise for any LED_BLINK_HALF_CLKS, and with it M1, M2, M3, M5 and M6 hold on every clock.",
+   "rule": "!blink holds on the first 4 clocks after every reset release"
+  }
+ ]
+}

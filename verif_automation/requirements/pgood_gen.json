@@ -1,0 +1,414 @@
+{
+ "schema": 1,
+ "module": "pgood_gen",
+ "generated": "Seeded by tools/traceability/seed.py at commit 9799efe from evidence/ai_runs/2026-12-21_shadow_model_7 (11 clauses); evidence/ai_runs/2026-12-17_expand_checkers_2 (6 clauses); 1 mine_traces runs (1 kept properties). A generated first draft for the designer's review: the requirement boundaries, kind, verify_by and every link are unconfirmed until reviewed - set confirmed: true on a link once checked, retire (never delete) a requirement that is not one, and give each new requirement the number in next_id.",
+ "contract_commit": "9799efe",
+ "next_id": {
+  "R": 12,
+  "D": 2
+ },
+ "requirements": [
+  {
+   "id": "pgood_gen.R001",
+   "source": "description",
+   "text": "Power-good indicator.",
+   "fingerprint": "22d88af695fbbac178f292e7a601650e17d0a30f",
+   "kind": "informative",
+   "verify_by": "none",
+   "verify_by_basis": "shadow not_modelled: A title.",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_7:C1"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": []
+  },
+  {
+   "id": "pgood_gen.R002",
+   "source": "description",
+   "text": "Asserts PGOOD once the output comparator has reported a good rail continuously for a qualifying period while the supervisor is regulating, and drops it immediately when either condition fails.",
+   "fingerprint": "c41b09a92b852eb06cf8b92dc99e514b42d68195",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "expand_checkers status already_checked",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_7:C2",
+    "expand:2026-12-17_expand_checkers_2:C1",
+    "expand:2026-12-17_expand_checkers_2:C2"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_7",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_7",
+     "confirmed": false,
+     "note": "modelled; contract at b86e6a6; 4 seeds x 2000 clocks, 7931 values compared; 0 divergences"
+    },
+    {
+     "to": "pgood_gen_sva:a_pgood_assertion",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_2",
+     "confirmed": false,
+     "note": "C1 added (existing)"
+    },
+    {
+     "to": "pgood_gen_sva:a_pgood_low_until_timed_qualified",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_2",
+     "confirmed": false,
+     "note": "C1 added (existing)"
+    },
+    {
+     "to": "pgood_gen_sva:a_qualify_counter_matches_pwm_sync_falls",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_2",
+     "confirmed": false,
+     "note": "C1 added (existing)"
+    },
+    {
+     "to": "pgood_gen_sva:a_pgood_asserts_when_qualified",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_2",
+     "confirmed": false,
+     "note": "C1 added (added)"
+    },
+    {
+     "to": "pgood_gen_sva:c_pgood_asserts_when_qualified",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_2",
+     "confirmed": false,
+     "note": "C1 added (added)"
+    },
+    {
+     "to": "pgood_gen_sva:a_pgood_drops_immediately",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_2",
+     "confirmed": false,
+     "note": "C2 already_checked (existing)"
+    }
+   ]
+  },
+  {
+   "id": "pgood_gen.R003",
+   "source": "description",
+   "text": "PGOOD drives the changeover that moves the secondary analog circuitry off the input LDO and onto the converter's own output, so assertion is deliberately slow and deassertion deliberately immediate: a load must be handed back to the LDO before the rail collapses, not after.",
+   "fingerprint": "39beffde111051ae84a0da4db0858762483b946e",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "expand_checkers status already_checked",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_7:C3",
+    "expand:2026-12-17_expand_checkers_2:C3"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_7",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_7",
+     "confirmed": false,
+     "note": "modelled; contract at b86e6a6; 4 seeds x 2000 clocks, 7931 values compared; 0 divergences"
+    },
+    {
+     "to": "pgood_gen_sva:a_pgood_low_until_timed_qualified",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_2",
+     "confirmed": false,
+     "note": "C3 already_checked (existing)"
+    },
+    {
+     "to": "pgood_gen_sva:a_pgood_drops_immediately",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_2",
+     "confirmed": false,
+     "note": "C3 already_checked (existing)"
+    }
+   ]
+  },
+  {
+   "id": "pgood_gen.R004",
+   "source": "param:PGOOD_DELAY_CYCLES",
+   "text": "PGOOD_DELAY_CYCLES: switching cycles the rail must be continuously good before PGOOD asserts.",
+   "fingerprint": "a2b1ea82adb90900b51c8c874106e1db3b2ee475",
+   "kind": "parameter",
+   "verify_by": "assertion",
+   "verify_by_basis": "expand_checkers status already_checked",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_7:C4",
+    "expand:2026-12-17_expand_checkers_2:C4"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_7",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_7",
+     "confirmed": false,
+     "note": "modelled; contract at b86e6a6; 4 seeds x 2000 clocks, 7931 values compared; 0 divergences"
+    },
+    {
+     "to": "pgood_gen_sva:a_qualify_counter_matches_pwm_sync_falls",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_2",
+     "confirmed": false,
+     "note": "C4 already_checked (existing)"
+    },
+    {
+     "to": "pgood_gen_sva:a_qualify_counter_resets",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_2",
+     "confirmed": false,
+     "note": "C4 already_checked (existing)"
+    },
+    {
+     "to": "pgood_gen_sva:a_run_counter_advances_on_pwm_fall",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_2",
+     "confirmed": false,
+     "note": "C4 already_checked (existing)"
+    },
+    {
+     "to": "pgood_gen_sva:a_pgood_low_until_timed_qualified",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_2",
+     "confirmed": false,
+     "note": "C4 already_checked (existing)"
+    }
+   ]
+  },
+  {
+   "id": "pgood_gen.R005",
+   "source": "param:PGOOD_DELAY_CYCLES",
+   "text": "Overridden far below the default in simulation.",
+   "fingerprint": "a5b108a35c61b3502432242c95effa437394e111",
+   "kind": "parameter",
+   "verify_by": "static",
+   "verify_by_basis": "shadow not_modelled: Elaboration fact; the value is taken from the parameters.",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_7:C5",
+    "shadow:2026-12-17_shadow_model:C6"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": []
+  },
+  {
+   "id": "pgood_gen.R006",
+   "source": "param:PGOOD_DELAY_CYCLES",
+   "text": "PGOOD rises on the PGOOD_DELAY_CYCLES-th pwm_sync falling edge of an unbroken run with pgood_comp and run_active high, so the partial cycle in which the run began counts as the first (intended; up to one cycle short).",
+   "fingerprint": "e258d8598a950882ee5b43116deb46c6aedc13f6",
+   "kind": "parameter",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_7:C6"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_7",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_7",
+     "confirmed": false,
+     "note": "modelled; contract at b86e6a6; 4 seeds x 2000 clocks, 7931 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "pgood_gen.R007",
+   "source": "param:PGOOD_DELAY_W",
+   "text": "PGOOD_DELAY_W: width of the qualifying counter, derived so a call-site override cannot truncate it",
+   "fingerprint": "cecc10c86672fe56e2be9b15bb085812e9e1b7cd",
+   "kind": "parameter",
+   "verify_by": "static",
+   "verify_by_basis": "expand_checkers status static",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_7:C7",
+    "expand:2026-12-17_expand_checkers_2:C5"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": []
+  },
+  {
+   "id": "pgood_gen.R008",
+   "source": "port:pwm_sync",
+   "text": "synchronised raw PWM, for the cycle boundary",
+   "fingerprint": "d6d56fb1934b045fd4eed04e6a6cbcf378b98a49",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_7:C8",
+    "shadow:2026-12-17_shadow_model:C8"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_7",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_7",
+     "confirmed": false,
+     "note": "modelled; contract at b86e6a6; 4 seeds x 2000 clocks, 7931 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "pgood_gen.R009",
+   "source": "port:pgood_comp",
+   "text": "synchronised output comparator, high when the rail is above threshold",
+   "fingerprint": "935d53d413efb4d864202fc7b7bb87517df07bf3",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_7:C9",
+    "shadow:2026-12-17_shadow_model:C9"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_7",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_7",
+     "confirmed": false,
+     "note": "modelled; contract at b86e6a6; 4 seeds x 2000 clocks, 7931 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "pgood_gen.R010",
+   "source": "port:run_active",
+   "text": "high only while the supervisor is in S_RUN",
+   "fingerprint": "f6971aeba034ef86d426fe0cc89e1a8253a26494",
+   "kind": "interface",
+   "verify_by": "cross_module",
+   "verify_by_basis": "expand_checkers status cross_module",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_7:C10",
+    "shadow:2026-12-17_shadow_model:C10",
+    "expand:2026-12-17_expand_checkers_2:C6",
+    "expand:2026-12-17_expand_checkers:C6"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_7",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_7",
+     "confirmed": false,
+     "note": "modelled; contract at b86e6a6; 4 seeds x 2000 clocks, 7931 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "pgood_gen.R011",
+   "source": "port:PGOOD",
+   "text": "power good, to the supply changeover and telemetry",
+   "fingerprint": "b93412b31cb235f4748979bda56de3cf35f4bb5e",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_7:C11"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_7",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_7",
+     "confirmed": false,
+     "note": "modelled; contract at b86e6a6; 4 seeds x 2000 clocks, 7931 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "pgood_gen.D001",
+   "source": "mined:2026-12-18_mine_traces:M3",
+   "text": "pwm_fall, the module's cycle-boundary pulse, is high on exactly the clocks where pwm_sync has just fallen - one clock per switching cycle, never otherwise - on every clock after the first out of reset. Group 5 takes the pulse as the witness for a counter step and group 7 checks the counter against falling edges seen from outside, so a wrong pulse shows only while the counter is counting; a pulse that fires spuriously, or not at all, while the counter is cleared or saturated passed both. Trace mining found the relation on every counted clock pair of five traces (119,958).",
+   "fingerprint": "eebc7ebc4c2eca1db3843f93123e35b0dabdcc4d",
+   "kind": "derived",
+   "verify_by": "assertion",
+   "verify_by_basis": "mine_traces verdict intended, kept by its gate",
+   "origin": "mined",
+   "aliases": [
+    "mined:2026-12-18_mine_traces:M3"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "pgood_gen_sva:a_pwm_fall_is_pwm_sync_falling_edge",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-18_mine_traces",
+     "confirmed": false,
+     "note": "Group 11 (trace-mined candidate M3)"
+    },
+    {
+     "to": "pgood_gen_sva:c_pwm_fall_is_pwm_sync_falling_edge",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-18_mine_traces",
+     "confirmed": false,
+     "note": "Group 11 (trace-mined candidate M3)"
+    }
+   ],
+   "rationale": "The RTL documents pwm_fall as the one-clock pulse marking the end of a switching cycle, the cycle boundary being the falling edge of pwm_sync; on every clock out of reset it must equal $fell(pwm_sync). No existing assertion checks the pulse itself: group 5 only uses it as the witness for a counter step and group 7 checks the counter, so a spurious or missing pulse while the counter is cleared or saturated fails nothing today - only a wrong pulse while the counter is counting shows, through the count. The first clock after reset release is left out by the $past(rst_n) guard, where the register's reset value 0 and the pwm_sync sampled during reset may differ.",
+   "rule": "pwm_fall == $fell(pwm_sync)"
+  }
+ ]
+}

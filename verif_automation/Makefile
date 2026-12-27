@@ -416,3 +416,19 @@ check_scripts:  ## syntax-check every script in this folder
 	done; \
 	for f in $$(find tools ai -name '*.sh' 2>/dev/null); do bash -n "$$f" || rc=1; done; \
 	if [ $$rc = 0 ]; then echo "scripts check clean"; else echo "script check failed"; exit 1; fi
+
+# Traceability - no AI, no simulation. The requirement tables in
+#   requirements/<module>.json and requirements/system.json name each
+#   requirement (a stable id, its verbatim quote, its source and hash) and the
+#   evidence linked to it; the matrix is built from them and from the
+#   records already in evidence/ and the newest regression results
+#   (tools/traceability/).
+#     make trace_seed    seed the tables from the clause tables of the
+#                        shadow-model and expand_checkers runs, the kept
+#                        trace-mined properties and the README - a first draft
+#                        for the designer's review; a table that exists is
+#                        left alone (MODULE= for some, SYS for system.json)
+.PHONY: trace_seed
+
+trace_seed:  ## seed requirements/<module>.json from the clause tables - a first draft for review; existing tables are left alone (MODULE=)
+	@$(PYTHON) tools/traceability/seed.py $(if $(MODULE),--modules $(MODULE))

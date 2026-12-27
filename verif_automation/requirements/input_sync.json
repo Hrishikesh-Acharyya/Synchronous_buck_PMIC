@@ -1,0 +1,192 @@
+{
+ "schema": 1,
+ "module": "input_sync",
+ "generated": "Seeded by tools/traceability/seed.py at commit 9799efe from evidence/ai_runs/2026-12-21_shadow_model_9 (5 clauses); evidence/ai_runs/2026-12-17_expand_checkers_6 (6 clauses). A generated first draft for the designer's review: the requirement boundaries, kind, verify_by and every link are unconfirmed until reviewed - set confirmed: true on a link once checked, retire (never delete) a requirement that is not one, and give each new requirement the number in next_id.",
+ "contract_commit": "9799efe",
+ "next_id": {
+  "R": 6,
+  "D": 1
+ },
+ "requirements": [
+  {
+   "id": "input_sync.R001",
+   "source": "description",
+   "text": "Two-flop synchronizer for a single asynchronous data input.",
+   "fingerprint": "7f449dd590279ea3ffb1c626783b47752369af73",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_9:C1",
+    "shadow:2026-12-18_shadow_model_4:C1"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_9",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_9",
+     "confirmed": false,
+     "note": "modelled; contract at ea16e22; 4 seeds x 4000 clocks, 16011 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "input_sync.R002",
+   "source": "description",
+   "text": "rst_n gives both flops a known, defined value at power-up -- it does not represent or override the real state of async_in.",
+   "fingerprint": "1d66c4ab2152ef6b6c55d632c31b35e1c8bdf27b",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "expand_checkers status already_checked",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_9:C2",
+    "shadow:2026-12-18_shadow_model_4:C2",
+    "expand:2026-12-17_expand_checkers_6:C1",
+    "expand:2026-12-17_expand_checkers_6:C2"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_9",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_9",
+     "confirmed": false,
+     "note": "modelled; contract at ea16e22; 4 seeds x 4000 clocks, 16011 values compared; 0 divergences"
+    },
+    {
+     "to": "input_sync_sva:a_sync_out_reads_RESET",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_6",
+     "confirmed": false,
+     "note": "C1 already_checked (existing)"
+    },
+    {
+     "to": "input_sync_sva:a_one_clock_after_release",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_6",
+     "confirmed": false,
+     "note": "C1 already_checked (existing)"
+    },
+    {
+     "to": "input_sync_sva:a_two_clock_latency",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_6",
+     "confirmed": false,
+     "note": "C2 already_checked (existing)"
+    }
+   ]
+  },
+  {
+   "id": "input_sync.R003",
+   "source": "description",
+   "text": "Async clear is used (rather than a synchronous reset) so both flops reach a known state immediately, without waiting for a first clock edge that may be arbitrarily far away after power-on.",
+   "fingerprint": "a7b1c7fb3627fbc4ae5f2deaa1e0d572eda43c92",
+   "kind": "functional",
+   "verify_by": "untestable",
+   "verify_by_basis": "expand_checkers status untestable",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_9:C3",
+    "shadow:2026-12-18_shadow_model_4:C3",
+    "expand:2026-12-17_expand_checkers_6:C3",
+    "expand:2026-12-17_expand_checkers_6:C4"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_9",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_9",
+     "confirmed": false,
+     "note": "modelled; contract at ea16e22; 4 seeds x 4000 clocks, 16011 values compared; 0 divergences"
+    },
+    {
+     "to": "input_sync_sva:a_sync_out_reads_RESET",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_6",
+     "confirmed": false,
+     "note": "C3 already_checked (existing)"
+    }
+   ]
+  },
+  {
+   "id": "input_sync.R004",
+   "source": "param:RESET_VALUE",
+   "text": "RESET_VALUE: Safe value on sync_out before a real sample has propagated through.",
+   "fingerprint": "04bbcb0daae0fea55f7b956eaaf95030076b0a05",
+   "kind": "parameter",
+   "verify_by": "assertion",
+   "verify_by_basis": "expand_checkers status already_checked",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_9:C4",
+    "shadow:2026-12-18_shadow_model_4:C4",
+    "expand:2026-12-17_expand_checkers_6:C5"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_9",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_9",
+     "confirmed": false,
+     "note": "modelled; contract at ea16e22; 4 seeds x 4000 clocks, 16011 values compared; 0 divergences"
+    },
+    {
+     "to": "input_sync_sva:a_sync_out_reads_RESET",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_6",
+     "confirmed": false,
+     "note": "C5 already_checked (existing)"
+    },
+    {
+     "to": "input_sync_sva:a_one_clock_after_release",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_6",
+     "confirmed": false,
+     "note": "C5 already_checked (existing)"
+    }
+   ]
+  },
+  {
+   "id": "input_sync.R005",
+   "source": "param:RESET_VALUE",
+   "text": "For a fault input, set this to the value that means \"fault asserted\" -- assume the worst until a real reading proves otherwise.",
+   "fingerprint": "fa07e4093596c289aab379b6e8525945fdfd9046",
+   "kind": "parameter",
+   "verify_by": "cross_module",
+   "verify_by_basis": "expand_checkers status cross_module",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_9:C5",
+    "shadow:2026-12-18_shadow_model_4:C5",
+    "expand:2026-12-17_expand_checkers_6:C6"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": []
+  }
+ ]
+}

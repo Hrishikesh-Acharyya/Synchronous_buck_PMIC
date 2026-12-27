@@ -1,0 +1,597 @@
+{
+ "schema": 1,
+ "module": "strike_counter",
+ "generated": "Seeded by tools/traceability/seed.py at commit 9799efe from evidence/ai_runs/2026-12-21_shadow_model_3 (17 clauses); 1 mine_traces runs (4 kept properties). A generated first draft for the designer's review: the requirement boundaries, kind, verify_by and every link are unconfirmed until reviewed - set confirmed: true on a link once checked, retire (never delete) a requirement that is not one, and give each new requirement the number in next_id.",
+ "contract_commit": "9799efe",
+ "next_id": {
+  "R": 18,
+  "D": 5
+ },
+ "requirements": [
+  {
+   "id": "strike_counter.R001",
+   "source": "description",
+   "text": "Counts hiccup retries and gives up after MAX_STRIKES.",
+   "fingerprint": "1226528e063c7ade8364128c57154382dfba15f6",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_3:C1",
+    "shadow:2026-12-17_shadow_model_3:C1"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_3",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_3",
+     "confirmed": false,
+     "note": "modelled; contract at c770798; 4 seeds x 4000 clocks, 31182 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "strike_counter.R002",
+   "source": "description",
+   "text": "Each entry into the hiccup state is one strike; the strike level sets the cool-down interval in hiccup_timer, and reaching MAX_STRIKES asserts latch_assert to trip the SCR protection latch.",
+   "fingerprint": "9926100c35630436116c5a3c6a337d9d9bb9e991",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_3:C2"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_3",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_3",
+     "confirmed": false,
+     "note": "modelled; contract at c770798; 4 seeds x 4000 clocks, 31182 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "strike_counter.R003",
+   "source": "description",
+   "text": "A sustained fault-free period in S_RUN clears the count, so unrelated transients separated in time cannot accumulate into a permanent shutdown.",
+   "fingerprint": "ee722ca1f0f97af172b60a47b0a25b77494c001f",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_3:C3"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_3",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_3",
+     "confirmed": false,
+     "note": "modelled; contract at c770798; 4 seeds x 4000 clocks, 31182 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "strike_counter.R004",
+   "source": "description",
+   "text": "The clean run counts pwm_sync falling edges from the first clock of a fault-free stretch in S_RUN (run_active high, window_trip low), so the partial first cycle counts (intended); the strikes clear once it equals clean_run_target.",
+   "fingerprint": "b01be6fbe9d617249fda0a2afba1caa040236614",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_3:C4"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_3",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_3",
+     "confirmed": false,
+     "note": "modelled; contract at c770798; 4 seeds x 4000 clocks, 31182 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "strike_counter.R005",
+   "source": "description",
+   "text": "clean_run_target changes only in S_OFF (reg_file), where run_active is low and the count is held at 0, so the equality compare can never be passed over.",
+   "fingerprint": "053eb9bb062c17b14a7f467e6bec73132883fe87",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_3:C5"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_3",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_3",
+     "confirmed": false,
+     "note": "modelled; contract at c770798; 4 seeds x 4000 clocks, 31182 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "strike_counter.R006",
+   "source": "description",
+   "text": "latch_assert is set-only: once high it stays high until rst_n.",
+   "fingerprint": "a2133e3a4b6bf9682efcd4a1dc73b034f9ae31f5",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_3:C6"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_3",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_3",
+     "confirmed": false,
+     "note": "modelled; contract at c770798; 4 seeds x 4000 clocks, 31182 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "strike_counter.R007",
+   "source": "description",
+   "text": "rst_n_pin is wired to the latch's manual drain button, so the SCR and latch_assert always clear together.",
+   "fingerprint": "b6127a0e38da4fb8c771864e921b48a48e537f12",
+   "kind": "functional",
+   "verify_by": "cross_module",
+   "verify_by_basis": "shadow not_modelled: Board wiring of the pin; at this module's ports it is C6's clear by rst_n.",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_3:C7"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": []
+  },
+  {
+   "id": "strike_counter.R008",
+   "source": "param:CLEAN_RUN_W",
+   "text": "CLEAN_RUN_W: fault-free switching cycle counter width;",
+   "fingerprint": "42e781210e198113849dd433ee246106a706bbf1",
+   "kind": "parameter",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_3:C8"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_3",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_3",
+     "confirmed": false,
+     "note": "modelled; contract at c770798; 4 seeds x 4000 clocks, 31182 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "strike_counter.R009",
+   "source": "param:STRIKE_W",
+   "text": "STRIKE_W: width of the strike level bus, must match hiccup_timer",
+   "fingerprint": "1dc06e191aa25c3c11400b3ef961cc9bd360bdcf",
+   "kind": "parameter",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_3:C9"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_3",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_3",
+     "confirmed": false,
+     "note": "modelled; contract at c770798; 4 seeds x 4000 clocks, 31182 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "strike_counter.R010",
+   "source": "port:pwm_sync",
+   "text": "synchronised raw PWM, for the cycle boundary",
+   "fingerprint": "d6d56fb1934b045fd4eed04e6a6cbcf378b98a49",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_3:C10",
+    "shadow:2026-12-17_shadow_model_3:C7"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_3",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_3",
+     "confirmed": false,
+     "note": "modelled; contract at c770798; 4 seeds x 4000 clocks, 31182 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "strike_counter.R011",
+   "source": "port:hiccup_active",
+   "text": "high only while the supervisor is in S_HICCUP",
+   "fingerprint": "f89754ced9425d85d9a32c14c9866fb5375435c4",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_3:C11",
+    "shadow:2026-12-17_shadow_model_3:C10"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_3",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_3",
+     "confirmed": false,
+     "note": "modelled; contract at c770798; 4 seeds x 4000 clocks, 31182 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "strike_counter.R012",
+   "source": "port:run_active",
+   "text": "high only while the supervisor is in S_RUN",
+   "fingerprint": "f6971aeba034ef86d426fe0cc89e1a8253a26494",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_3:C12",
+    "shadow:2026-12-17_shadow_model_3:C11"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_3",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_3",
+     "confirmed": false,
+     "note": "modelled; contract at c770798; 4 seeds x 4000 clocks, 31182 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "strike_counter.R013",
+   "source": "port:window_trip",
+   "text": "running fault window exceeded",
+   "fingerprint": "f725c62e509e98b6b082d2fe8782a6cf78f4b7f0",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_3:C13",
+    "shadow:2026-12-17_shadow_model_3:C12"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_3",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_3",
+     "confirmed": false,
+     "note": "modelled; contract at c770798; 4 seeds x 4000 clocks, 31182 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "strike_counter.R014",
+   "source": "port:max_strikes",
+   "text": "MAX_STRIKES: hiccup entries permitted before latch assertion",
+   "fingerprint": "bab6d48fb0ee56ad4adaf4f6296688444ddc9e8d",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_3:C14"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_3",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_3",
+     "confirmed": false,
+     "note": "modelled; contract at c770798; 4 seeds x 4000 clocks, 31182 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "strike_counter.R015",
+   "source": "port:clean_run_target",
+   "text": "How many cycles no strikes",
+   "fingerprint": "5afd4ca68ffb0db33d03c390151fe944b4e9ac72",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_3:C15",
+    "shadow:2026-12-17_shadow_model_3:C14"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_3",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_3",
+     "confirmed": false,
+     "note": "modelled; contract at c770798; 4 seeds x 4000 clocks, 31182 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "strike_counter.R016",
+   "source": "port:strike_level",
+   "text": "strikes accumulated, sets the cool-down",
+   "fingerprint": "54e14ee8d116a647009f1441b1644080c9e97ad1",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_3:C16",
+    "shadow:2026-12-17_shadow_model_3:C15"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_3",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_3",
+     "confirmed": false,
+     "note": "modelled; contract at c770798; 4 seeds x 4000 clocks, 31182 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "strike_counter.R017",
+   "source": "port:latch_assert",
+   "text": "MAX_STRIKES reached, trip the latch",
+   "fingerprint": "db5f9c6045b4ee8e24d90cb4fee541ebcd135e6a",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_3:C17",
+    "shadow:2026-12-17_shadow_model_3:C16"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_3",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_3",
+     "confirmed": false,
+     "note": "modelled; contract at c770798; 4 seeds x 4000 clocks, 31182 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "strike_counter.D001",
+   "source": "mined:2026-12-20_mine_traces_9:M4",
+   "text": "pwm_sync_d, the stored half of the cycle-boundary detector, holds the value pwm_sync had on the previous clock on every clock out of reset, in every supervisor state. A copy that froze outside S_RUN, or lagged, would start a run comparing against a stale level and add or drop a clean cycle; group 12 checks only its reset value. Trace mining found the relation on every counted clock pair of eight traces (648,760).",
+   "fingerprint": "5f58a937dddcba889d678d6d9fe8ca7daa1a0f1c",
+   "kind": "derived",
+   "verify_by": "assertion",
+   "verify_by_basis": "mine_traces verdict intended, kept by its gate",
+   "origin": "mined",
+   "aliases": [
+    "mined:2026-12-20_mine_traces_9:M4"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "strike_counter_sva:a_pwm_sync_d_is_last_pwm_sync",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-20_mine_traces_9",
+     "confirmed": false,
+     "note": "Group 13 (trace-mined candidate M4)"
+    },
+    {
+     "to": "strike_counter_sva:c_pwm_sync_d_is_last_pwm_sync",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-20_mine_traces_9",
+     "confirmed": false,
+     "note": "Group 13 (trace-mined candidate M4)"
+    }
+   ],
+   "rationale": "pwm_sync_d is documented as pwm_sync delayed one clk, used to detect the cycle boundary. No assertion checks it out of reset: group 12 checks only its reset value, and its effect (pwm_fall, then the clean-run count) reaches strike_level only while strikes are held and only in the clock a clean run completes, so a copy that is stale - for instance one updated only in S_RUN, which leaves a level from the last run in place at the start of the next - shifts the clear by a cycle at most and passes groups 7 and 8. The drafted property is kept, with the checker's out_of_reset added beside $past(rst_n) as its other two-edge groups use, so a reset pulse between edges cannot read as a failure.",
+   "rule": "pwm_sync_d == $past(pwm_sync)"
+  },
+  {
+   "id": "strike_counter.D002",
+   "source": "mined:2026-12-20_mine_traces_9:M5",
+   "text": "The DUT's clean-run count equals the checker's own count of pwm_sync falling edges seen in S_RUN with no window_trip, cleared on either break and held at clean_run_target, on every clock. This checks the cycle-boundary pulse pwm_fall and the counter it drives, which the strike groups see only on the clock a clean run completes with strikes held: a spurious or missing boundary, a boundary that wins over the streak break, or a count that does not hold at its target fails here at once. Restated from the trace-mined pwm_fall == $fell(pwm_sync) (648,760 clock pairs), which has no checker port.",
+   "fingerprint": "33bd49c21c4453fd96be2e02fa46cf66cd38b578",
+   "kind": "derived",
+   "verify_by": "assertion",
+   "verify_by_basis": "mine_traces verdict intended, kept by its gate",
+   "origin": "mined",
+   "aliases": [
+    "mined:2026-12-20_mine_traces_9:M5"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "strike_counter_sva:a_clean_counter_matches_model",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-20_mine_traces_9",
+     "confirmed": false,
+     "note": "Group 14 (trace-mined candidate M5)"
+    },
+    {
+     "to": "strike_counter_sva:c_clean_counter_matches_model",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-20_mine_traces_9",
+     "confirmed": false,
+     "note": "Group 14 (trace-mined candidate M5)"
+    }
+   ],
+   "rationale": "pwm_fall is the one-clk pulse marking the end of a switching cycle, the falling edge of pwm_sync. The checker has no port for it, and its only effect is the clean-run counter's +1 step. Restated over what the checker sees: the checker already detects the same edge with its own copy (fall) and counts exactly those edges in clean_cycles, with the RTL's documented clears (leaving S_RUN, window_trip) and saturation at clean_run_target, so the DUT's clean_counter must equal clean_cycles on every clock. A pulse that fired without a fall, missed one, or outranked the streak break would move the count away from clean_cycles; no group compares the two today (group 12 checks the count at reset only, and groups 7 and 8 see the count only through a strike clear). The equality holds by construction even when clean_run_target is moved mid-run, since both use the same compare.",
+   "rule": "pwm_fall == $fell(pwm_sync)"
+  },
+  {
+   "id": "strike_counter.D003",
+   "source": "mined:2026-12-20_mine_traces_9:M17",
+   "text": "The clean-run count changes only on the clock after a pwm_sync falling edge (a counted cycle) or after a streak break (run_active low or window_trip high, which clear it). A count that moved with no boundary, counted clocks, or stepped on its own would forgive strikes on a run that was not clean. Trace mining found every one of 10,395 changes of the count within a clock of an input change.",
+   "fingerprint": "9e48c80816e559d778e177d8a8a3d2c35789825c",
+   "kind": "derived",
+   "verify_by": "assertion",
+   "verify_by_basis": "mine_traces verdict intended, kept by its gate",
+   "origin": "mined",
+   "aliases": [
+    "mined:2026-12-20_mine_traces_9:M17"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "strike_counter_sva:a_clean_counter_moves_on_cause",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-20_mine_traces_9",
+     "confirmed": false,
+     "note": "Group 15 (trace-mined candidate M17)"
+    },
+    {
+     "to": "strike_counter_sva:c_clean_counter_moves_on_cause",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-20_mine_traces_9",
+     "confirmed": false,
+     "note": "Group 15 (trace-mined candidate M17)"
+    }
+   ],
+   "rationale": "The RTL changes clean_counter only in two ways out of reset: to 0 on a clock with run_active low or window_trip high, and by +1 (or hold at target) on a pwm_fall. Restated in those terms rather than as any input change within a clock: the count changes only on the clock after a cycle boundary or a streak break, both seen with the checker's own signals (fall is its edge detector). No group checks the counter out of reset. It is implied by the model match given under M5; it is kept as its own group because it names the two causes directly and fails on the first spurious step even where the model and the DUT happen to agree in value.",
+   "rule": "clean_counter changes only within 1 clock of a change of an input"
+  },
+  {
+   "id": "strike_counter.D004",
+   "source": "mined:2026-12-20_mine_traces_9:M19",
+   "text": "The clean-run count only holds, adds one on a counted cycle, or clears to zero on a streak break; it never loads, skips or counts down. A step of more than one would forgive strikes early. Trace mining found 8,916 increments and 1,479 clears and no other step over eight traces.",
+   "fingerprint": "f83d50753066430e819c18bee8c6e3da48ca61bd",
+   "kind": "derived",
+   "verify_by": "assertion",
+   "verify_by_basis": "mine_traces verdict intended, kept by its gate",
+   "origin": "mined",
+   "aliases": [
+    "mined:2026-12-20_mine_traces_9:M19"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "strike_counter_sva:a_clean_counter_steps",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-20_mine_traces_9",
+     "confirmed": false,
+     "note": "Group 16 (trace-mined candidate M19)"
+    },
+    {
+     "to": "strike_counter_sva:c_clean_counter_steps",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-20_mine_traces_9",
+     "confirmed": false,
+     "note": "Group 16 (trace-mined candidate M19)"
+    }
+   ],
+   "rationale": "The counter counts consecutive fault-free cycles, saturating at the terminal value rather than wrapping, and clears synchronously on a streak break (RTL Purpose of the counter block): its only steps are hold, +1 and clear to 0. No group checks the counter's steps. The drafted property is kept, with out_of_reset beside $past(rst_n) as the checker's other two-edge groups have.",
+   "rule": "clean_counter steps only by hold, +1, clear to 0"
+  }
+ ]
+}

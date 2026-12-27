@@ -1,0 +1,784 @@
+{
+ "schema": 1,
+ "module": "pmic_top",
+ "generated": "Seeded by tools/traceability/seed.py at commit 9799efe from evidence/ai_runs/2026-12-17_expand_checkers_8 (21 clauses); 1 mine_traces runs (7 kept properties). A generated first draft for the designer's review: the requirement boundaries, kind, verify_by and every link are unconfirmed until reviewed - set confirmed: true on a link once checked, retire (never delete) a requirement that is not one, and give each new requirement the number in next_id.",
+ "contract_commit": "9799efe",
+ "next_id": {
+  "R": 22,
+  "D": 8
+ },
+ "requirements": [
+  {
+   "id": "pmic_top.R001",
+   "source": "description",
+   "text": "Instantiates the reset synchroniser and one input synchroniser per asynchronous pin, then wires the supervisor FSM to the soft-start ramp, per-cycle PWM mask, rolling fault window, hiccup cool-down, strike counter and power-good generator.",
+   "fingerprint": "c0fe9f3e01b5626cf081589848e85bdadde11c5d",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "expand_checkers status already_checked",
+   "origin": "expand",
+   "aliases": [
+    "expand:2026-12-17_expand_checkers_8:C1"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "pmic_top_sva:a_reset_safe",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_8",
+     "confirmed": false,
+     "note": "C1 already_checked (existing)"
+    },
+    {
+     "to": "pmic_top_sva:a_en_only_switching_states",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_8",
+     "confirmed": false,
+     "note": "C1 already_checked (existing)"
+    },
+    {
+     "to": "pmic_top_sva:a_en_gated_by_faults",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_8",
+     "confirmed": false,
+     "note": "C1 already_checked (existing)"
+    },
+    {
+     "to": "pmic_top_sva:a_pwm_only_when_modulator",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_8",
+     "confirmed": false,
+     "note": "C1 already_checked (existing)"
+    },
+    {
+     "to": "pmic_top_sva:a_pgood_only_running",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_8",
+     "confirmed": false,
+     "note": "C1 already_checked (existing)"
+    }
+   ]
+  },
+  {
+   "id": "pmic_top.R002",
+   "source": "description",
+   "text": "All clock domain crossing lives here: every signal from the analog side is comparator output with no relation to clk, and no submodule sees a raw pin.",
+   "fingerprint": "a6fc14f2a440dcbebd258cc66d51a317e9aa22e8",
+   "kind": "functional",
+   "verify_by": "static",
+   "verify_by_basis": "expand_checkers status static",
+   "origin": "expand",
+   "aliases": [
+    "expand:2026-12-17_expand_checkers_8:C2"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": []
+  },
+  {
+   "id": "pmic_top.R003",
+   "source": "description",
+   "text": "Each asynchronous input is synchronised once and the result distributed.",
+   "fingerprint": "cbdc8b367b3cc03f1e92b0af224d89699a6f1f09",
+   "kind": "functional",
+   "verify_by": "static",
+   "verify_by_basis": "expand_checkers status static",
+   "origin": "expand",
+   "aliases": [
+    "expand:2026-12-17_expand_checkers_8:C3"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": []
+  },
+  {
+   "id": "pmic_top.R004",
+   "source": "description",
+   "text": "OTP, UVLO, latch_stat and the enable switch pass through input_debounce between the synchroniser and the supervisor.",
+   "fingerprint": "72854570a5fba0fdf4331cacbe0f2846d6a08820",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "expand_checkers status needs_dut_port",
+   "origin": "expand",
+   "aliases": [
+    "expand:2026-12-17_expand_checkers_8:C4"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "pmic_top_sva:a_en_gated_by_faults",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_8",
+     "confirmed": false,
+     "note": "C4 needs_dut_port (existing)"
+    }
+   ]
+  },
+  {
+   "id": "pmic_top.R005",
+   "source": "description",
+   "text": "CP_trig does not: fault_arbiter's rolling window already provides the duration filter.",
+   "fingerprint": "d298bd5e53bb34928bca628aeb0ff15874738f6f",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "expand_checkers status needs_dut_port",
+   "origin": "expand",
+   "aliases": [
+    "expand:2026-12-17_expand_checkers_8:C5"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": []
+  },
+  {
+   "id": "pmic_top.R006",
+   "source": "description",
+   "text": "PGOOD_comp does not either: pgood_gen's deassert is immediate by design so the rail hands back before the output collapses.",
+   "fingerprint": "7932790c5dbc6845bcc7d66eeaa90a3e67f22e7b",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "expand_checkers status needs_dut_port",
+   "origin": "expand",
+   "aliases": [
+    "expand:2026-12-17_expand_checkers_8:C6"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "pmic_top_sva:a_switch_supply_is_pgood",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_8",
+     "confirmed": false,
+     "note": "C6 needs_dut_port (existing)"
+    }
+   ]
+  },
+  {
+   "id": "pmic_top.R007",
+   "source": "description",
+   "text": "TELEMETRY_EN selects the host-facing blocks in or out: SPI slave, register file, fault log, timestamp and PWM statistics, with the SPI line synchronisers and filters that exist only for them.",
+   "fingerprint": "3081ae7ce02471ba113affc9bb8ba3fa86034a71",
+   "kind": "functional",
+   "verify_by": "static",
+   "verify_by_basis": "expand_checkers status static",
+   "origin": "expand",
+   "aliases": [
+    "expand:2026-12-17_expand_checkers_8:C7"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": []
+  },
+  {
+   "id": "pmic_top.R008",
+   "source": "description",
+   "text": "With it 0 the control path runs on the package defaults - the same values reg_file resets to - so a disabled build behaves exactly as an enabled one the host never writes.",
+   "fingerprint": "ad0fccde493b0c7039e0351c286b6890fc23d0a5",
+   "kind": "functional",
+   "verify_by": "untestable",
+   "verify_by_basis": "expand_checkers status untestable",
+   "origin": "expand",
+   "aliases": [
+    "expand:2026-12-17_expand_checkers_8:C8"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "pmic_top_sva:a_miso_silent_without_telemetry",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_8",
+     "confirmed": false,
+     "note": "C8 untestable (existing)"
+    }
+   ]
+  },
+  {
+   "id": "pmic_top.R009",
+   "source": "description",
+   "text": "The Silicluster submission is the enabled build; the disabled build only costs the telemetry.",
+   "fingerprint": "b977127c43bfbf9366abc122e4701a9bcc6c4a6c",
+   "kind": "functional",
+   "verify_by": "static",
+   "verify_by_basis": "expand_checkers status static",
+   "origin": "expand",
+   "aliases": [
+    "expand:2026-12-17_expand_checkers_8:C9"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": []
+  },
+  {
+   "id": "pmic_top.R010",
+   "source": "param:TELEMETRY_EN",
+   "text": "TELEMETRY_EN: 1 builds the SPI host interface, register file, fault log, timestamp and PWM statistics; 0 leaves them out and ties the control values to their package defaults. A generate condition, so sv2v and synthesis see only one configuration.",
+   "fingerprint": "7327019838eaf4c4352b875f9d6b76123cff069c",
+   "kind": "parameter",
+   "verify_by": "static",
+   "verify_by_basis": "expand_checkers status static",
+   "origin": "expand",
+   "aliases": [
+    "expand:2026-12-17_expand_checkers_8:C10"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "pmic_top_sva:a_miso_silent_without_telemetry",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_8",
+     "confirmed": false,
+     "note": "C10 static (existing)"
+    }
+   ]
+  },
+  {
+   "id": "pmic_top.R011",
+   "source": "port:rst_n_pin",
+   "text": "asynchronous external reset, active low",
+   "fingerprint": "54bb12bab093ebe371144aca2930163ee32a516b",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "expand_checkers status already_checked",
+   "origin": "expand",
+   "aliases": [
+    "expand:2026-12-17_expand_checkers_8:C11"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "pmic_top_sva:a_reset_safe",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_8",
+     "confirmed": false,
+     "note": "C11 already_checked (existing)"
+    }
+   ]
+  },
+  {
+   "id": "pmic_top.R012",
+   "source": "port:PWM_out",
+   "text": "masked PWM to the LM5106 IN pin",
+   "fingerprint": "245f82b38df5f403916eb3eef9e977c7d7d3b87e",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "expand_checkers status added",
+   "origin": "expand",
+   "aliases": [
+    "expand:2026-12-17_expand_checkers_8:C12"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "pmic_top_sva:a_pwm_on_time_capped",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_8",
+     "confirmed": false,
+     "note": "C12 added (added)"
+    },
+    {
+     "to": "pmic_top_sva:c_pwm_on_time_capped",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_8",
+     "confirmed": false,
+     "note": "C12 added (added)"
+    }
+   ]
+  },
+  {
+   "id": "pmic_top.R013",
+   "source": "port:En",
+   "text": "LM5106 enable driven by the supervisor FSM",
+   "fingerprint": "907d02db1da3004a9432c15fa13d3ec2f3efd36e",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "expand_checkers status already_checked",
+   "origin": "expand",
+   "aliases": [
+    "expand:2026-12-17_expand_checkers_8:C13"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "pmic_top_sva:a_en_only_switching_states",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_8",
+     "confirmed": false,
+     "note": "C13 already_checked (existing)"
+    },
+    {
+     "to": "pmic_top_sva:a_en_gated_by_faults",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_8",
+     "confirmed": false,
+     "note": "C13 already_checked (existing)"
+    }
+   ]
+  },
+  {
+   "id": "pmic_top.R014",
+   "source": "port:PGOOD",
+   "text": "supply changeover and telemetry",
+   "fingerprint": "50965a004d01057c3ce0fbe891f3a3d002f4f59e",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "expand_checkers status already_checked",
+   "origin": "expand",
+   "aliases": [
+    "expand:2026-12-17_expand_checkers_8:C14"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "pmic_top_sva:a_pgood_only_running",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_8",
+     "confirmed": false,
+     "note": "C14 already_checked (existing)"
+    },
+    {
+     "to": "pmic_top_sva:a_switch_supply_is_pgood",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_8",
+     "confirmed": false,
+     "note": "C14 already_checked (existing)"
+    }
+   ]
+  },
+  {
+   "id": "pmic_top.R015",
+   "source": "port:latch_out",
+   "text": "CPLD-driven trip into the shared latch",
+   "fingerprint": "7e7f0c62e755fbbd07fc041ff9d759732b61397e",
+   "kind": "interface",
+   "verify_by": "cross_module",
+   "verify_by_basis": "expand_checkers status cross_module",
+   "origin": "expand",
+   "aliases": [
+    "expand:2026-12-17_expand_checkers_8:C15"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "pmic_top_sva:a_reset_safe",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_8",
+     "confirmed": false,
+     "note": "C15 cross_module (existing)"
+    },
+    {
+     "to": "pmic_top_sva:a_en_gated_by_faults",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_8",
+     "confirmed": false,
+     "note": "C15 cross_module (existing)"
+    }
+   ]
+  },
+  {
+   "id": "pmic_top.R016",
+   "source": "port:switch_supply",
+   "text": "NPN drive for the housekeeping rail changeover",
+   "fingerprint": "c9c5b38043d3fcd6d81787cdd0b5044db369ae16",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "expand_checkers status already_checked",
+   "origin": "expand",
+   "aliases": [
+    "expand:2026-12-17_expand_checkers_8:C16"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "pmic_top_sva:a_switch_supply_is_pgood",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_8",
+     "confirmed": false,
+     "note": "C16 already_checked (existing)"
+    }
+   ]
+  },
+  {
+   "id": "pmic_top.R017",
+   "source": "port:Green_LED",
+   "text": "running, no fault present",
+   "fingerprint": "2f933bc0a499e25348565b128082279051b5ddfd",
+   "kind": "interface",
+   "verify_by": "scoreboard",
+   "verify_by_basis": "expand_checkers status scoreboard",
+   "origin": "expand",
+   "aliases": [
+    "expand:2026-12-17_expand_checkers_8:C17"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": []
+  },
+  {
+   "id": "pmic_top.R018",
+   "source": "port:pgood_LED",
+   "text": "output rail in regulation",
+   "fingerprint": "dfbac220faad57e49c5de55492c6a199f5585f2b",
+   "kind": "interface",
+   "verify_by": "scoreboard",
+   "verify_by_basis": "expand_checkers status scoreboard",
+   "origin": "expand",
+   "aliases": [
+    "expand:2026-12-17_expand_checkers_8:C18"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": []
+  },
+  {
+   "id": "pmic_top.R019",
+   "source": "port:Red_LED1",
+   "text": "latched trip (solid) or strikes outstanding (blink)",
+   "fingerprint": "1f418e17c52b2fd8c2f8f0ff2964ec9e9cf7a64a",
+   "kind": "interface",
+   "verify_by": "scoreboard",
+   "verify_by_basis": "expand_checkers status scoreboard",
+   "origin": "expand",
+   "aliases": [
+    "expand:2026-12-17_expand_checkers_8:C19"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": []
+  },
+  {
+   "id": "pmic_top.R020",
+   "source": "port:Red_LED2",
+   "text": "over-temperature",
+   "fingerprint": "09462d8c48e9a85373ac1417923851295401f388",
+   "kind": "interface",
+   "verify_by": "scoreboard",
+   "verify_by_basis": "expand_checkers status scoreboard",
+   "origin": "expand",
+   "aliases": [
+    "expand:2026-12-17_expand_checkers_8:C20"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": []
+  },
+  {
+   "id": "pmic_top.R021",
+   "source": "port:Red_LED3",
+   "text": "input undervoltage",
+   "fingerprint": "b0c29cc4e5046dee7c1f47d5444779bb029db972",
+   "kind": "interface",
+   "verify_by": "scoreboard",
+   "verify_by_basis": "expand_checkers status scoreboard",
+   "origin": "expand",
+   "aliases": [
+    "expand:2026-12-17_expand_checkers_8:C21"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": []
+  },
+  {
+   "id": "pmic_top.D001",
+   "source": "mined:2026-12-23_mine_traces_3:M170",
+   "text": "The gate-driver enable is high only after the debounced switch has been on for at least one clock: a switch-off reaches the supervisor's state on the next clock, and S_OFF holds En low.",
+   "fingerprint": "7fefd30584902b5908692c58fa48127e35a2f4a1",
+   "kind": "derived",
+   "verify_by": "assertion",
+   "verify_by_basis": "mine_traces verdict intended, kept by its gate",
+   "origin": "mined",
+   "aliases": [
+    "mined:2026-12-23_mine_traces_3:M170"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "pmic_top_sva:a_en_needs_switch_last_clock",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-23_mine_traces_3",
+     "confirmed": false,
+     "note": "Group 7 (trace-mined candidate M170 of run 2026-12-23_163725_mine_traces)"
+    },
+    {
+     "to": "pmic_top_sva:c_en_needs_switch_last_clock",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-23_mine_traces_3",
+     "confirmed": false,
+     "note": "Group 7 (trace-mined candidate M170 of run 2026-12-23_163725_mine_traces)"
+    }
+   ],
+   "rationale": "En is high only in S_SS or S_RUN, and the supervisor is in S_OFF on the clock after the switch was off (every state tests ~g_en first), so En implies the switch was already on one clock earlier, not only on this clock (a_en_gated_by_faults). Drafted over en_from_switch_sync_db_d, which is its RTL expression ($past of the switch); the out_of_reset guard is kept because the delayed copy resets asynchronously.",
+   "rule": "En -> en_from_switch_sync_db_d"
+  },
+  {
+   "id": "pmic_top.D002",
+   "source": "mined:2026-12-23_mine_traces_3:M198",
+   "text": "The supervisor is in one state at a time: in S_RUN the S_SS and S_HICCUP decodes are low.",
+   "fingerprint": "e4365a7bc1f875fbc1e4c6c615d992183edea77c",
+   "kind": "derived",
+   "verify_by": "assertion",
+   "verify_by_basis": "mine_traces verdict intended, kept by its gate",
+   "origin": "mined",
+   "aliases": [
+    "mined:2026-12-23_mine_traces_3:M198"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "pmic_top_sva:a_run_decode_exclusive",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-23_mine_traces_3",
+     "confirmed": false,
+     "note": "Group 8 (trace-mined candidate M198 of run 2026-12-23_163725_mine_traces)"
+    },
+    {
+     "to": "pmic_top_sva:c_run_decode_exclusive",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-23_mine_traces_3",
+     "confirmed": false,
+     "note": "Group 8 (trace-mined candidate M198 of run 2026-12-23_163725_mine_traces)"
+    }
+   ],
+   "rationale": "run_active is the supervisor's decode state == S_RUN, so it is never high with the S_SS or S_HICCUP decode. The miner's formula for sup_state ((En && !ss_active) for S_RUN) holds only on the combinations reached - it would call a fault-gated S_RUN clock S_OFF - so the property states what sup_state == S_RUN means over the ports: the other two decodes are low. supervisor_sva's decode assertions hold this at the block; nothing in pmic_top_sva does.",
+   "rule": "run_active -> (sup_state == 2'd2)"
+  },
+  {
+   "id": "pmic_top.D003",
+   "source": "mined:2026-12-23_mine_traces_3:M203",
+   "text": "In S_HICCUP the S_SS and S_RUN decodes are low.",
+   "fingerprint": "554c780a01e26684c9eb641be34f2a81e43301a7",
+   "kind": "derived",
+   "verify_by": "assertion",
+   "verify_by_basis": "mine_traces verdict intended, kept by its gate",
+   "origin": "mined",
+   "aliases": [
+    "mined:2026-12-23_mine_traces_3:M203"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "pmic_top_sva:a_hiccup_decode_exclusive",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-23_mine_traces_3",
+     "confirmed": false,
+     "note": "Group 9 (trace-mined candidate M203 of run 2026-12-23_163725_mine_traces)"
+    },
+    {
+     "to": "pmic_top_sva:c_hiccup_decode_exclusive",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-23_mine_traces_3",
+     "confirmed": false,
+     "note": "Group 9 (trace-mined candidate M203 of run 2026-12-23_163725_mine_traces)"
+    }
+   ],
+   "rationale": "hiccup_active is the decode state == S_HICCUP, exclusive with the other decodes; restated over the ports as for M198, since the miner's sup_state formula holds only on the combinations reached.",
+   "rule": "hiccup_active -> (sup_state == 2'd3)"
+  },
+  {
+   "id": "pmic_top.D004",
+   "source": "mined:2026-12-23_mine_traces_3:M369",
+   "text": "One clock after the debounced enable switch reads off, the supervisor is in S_OFF: S_OFF is left only with the switch on, and every other state goes to S_OFF when it is lost.",
+   "fingerprint": "c2a559fc131d400f52107dead9253a3d4506a12a",
+   "kind": "derived",
+   "verify_by": "assertion",
+   "verify_by_basis": "mine_traces verdict intended, kept by its gate",
+   "origin": "mined",
+   "aliases": [
+    "mined:2026-12-23_mine_traces_3:M369"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "pmic_top_sva:a_switch_off_means_off",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-23_mine_traces_3",
+     "confirmed": false,
+     "note": "Group 10 (trace-mined candidate M369 of run 2026-12-23_163725_mine_traces)"
+    },
+    {
+     "to": "pmic_top_sva:c_switch_off_means_off",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-23_mine_traces_3",
+     "confirmed": false,
+     "note": "Group 10 (trace-mined candidate M369 of run 2026-12-23_163725_mine_traces)"
+    }
+   ],
+   "rationale": "The switch's case of the shutdown rule, as mined: if the debounced switch was off on the previous clock, the supervisor is in S_OFF now (every state tests ~g_en first, and g_en = spi_enable & en_SW). Restated as none of the three state decodes high, which is what sup_state == S_OFF is over the ports; the miner's formula for sup_state holds only on the combinations reached. Kept as mined although shutdown_forces_off (M518) also covers it.",
+   "rule": "!en_from_switch_sync_db_d -> (sup_state == 2'd0)"
+  },
+  {
+   "id": "pmic_top.D005",
+   "source": "mined:2026-12-23_mine_traces_3:M518",
+   "text": "Losing the switch or the host enable, or any live hard fault (OTP, UVLO, the latch read-back, the strike latch), puts the supervisor in S_OFF on the next clock, whatever state it was in: none of the three state decodes may be high then.",
+   "fingerprint": "9ade8d559b20c2168bb09e4a50dc6f0bcd0192e2",
+   "kind": "derived",
+   "verify_by": "assertion",
+   "verify_by_basis": "mine_traces verdict intended, kept by its gate",
+   "origin": "mined",
+   "aliases": [
+    "mined:2026-12-23_mine_traces_3:M518"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "pmic_top_sva:a_shutdown_forces_off",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-23_mine_traces_3",
+     "confirmed": false,
+     "note": "Group 11 (trace-mined candidate M518 of run 2026-12-23_163725_mine_traces)"
+    },
+    {
+     "to": "pmic_top_sva:c_shutdown_forces_off",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-23_mine_traces_3",
+     "confirmed": false,
+     "note": "Group 11 (trace-mined candidate M518 of run 2026-12-23_163725_mine_traces)"
+    }
+   ],
+   "rationale": "The supervisor goes to S_OFF from every state on the clock after it loses either enable or sees any hard fault (supervisor header: 'OTP, UVLO, the latch read-back, latch_assert and losing the enable force S_OFF from every state'; next-state logic tests them first). The candidate is the switch's case of that rule; the property gives the whole rule over the nets pmic_top feeds the supervisor, as pmic_top_sva's ports see them, with sup_state's S_OFF written as none of the three state decodes high (the miner's definition of sup_state holds only on the combinations reached). pmic_top_sva checks only the same-clock gating of En (a_en_gated_by_faults); a fault or enable wired into the En gating but not into the state logic, or the other way round, passes it and fails here.",
+   "rule": "!en_from_switch_sync_db |=> (sup_state == 2'd0)"
+  },
+  {
+   "id": "pmic_top.D006",
+   "source": "mined:2026-12-23_mine_traces_3:M549",
+   "text": "PGOOD never rises on the first clock of S_RUN, nor on any clock after the supervisor was outside S_RUN: pgood_gen's qualification restarts whenever run_active is low.",
+   "fingerprint": "3e7fb9d42a72b60b98a736c9e00f7a00e8a98b47",
+   "kind": "derived",
+   "verify_by": "assertion",
+   "verify_by_basis": "mine_traces verdict intended, kept by its gate",
+   "origin": "mined",
+   "aliases": [
+    "mined:2026-12-23_mine_traces_3:M549"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "pmic_top_sva:a_pgood_waits_for_run",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-23_mine_traces_3",
+     "confirmed": false,
+     "note": "Group 12 (trace-mined candidate M549 of run 2026-12-23_163725_mine_traces)"
+    },
+    {
+     "to": "pmic_top_sva:c_pgood_waits_for_run",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-23_mine_traces_3",
+     "confirmed": false,
+     "note": "Group 12 (trace-mined candidate M549 of run 2026-12-23_163725_mine_traces)"
+    }
+   ],
+   "rationale": "pgood_gen drives PGOOD = qualified && pgood_comp && run_active, and clears its qualifying counter on any clock run_active is low, so PGOOD is low on the clock after any clock outside S_RUN - including the first clock of S_RUN, where it must first qualify (pgood_gen: 'assertion is deliberately slow'). pmic_top_sva's a_pgood_only_running holds only the same-clock half: a PGOOD wired from a source that is already qualified when S_RUN is entered passes it and fails here.",
+   "rule": "!run_active |=> !PGOOD"
+  },
+  {
+   "id": "pmic_top.D007",
+   "source": "mined:2026-12-23_mine_traces_3:M1058",
+   "text": "While the converter is enabled in S_RUN, the previous clock was in S_SS or S_RUN with every hard fault clear - the condition fault_LED lights Green_LED on, so the green LED is lit whenever the converter regulates.",
+   "fingerprint": "394fb73fdf07e41c42a42b4912823e444766ac0a",
+   "kind": "derived",
+   "verify_by": "assertion",
+   "verify_by_basis": "mine_traces verdict intended, kept by its gate",
+   "origin": "mined",
+   "aliases": [
+    "mined:2026-12-23_mine_traces_3:M1058"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "pmic_top_sva:a_run_enable_means_clean_last_clock",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-23_mine_traces_3",
+     "confirmed": false,
+     "note": "Group 13 (trace-mined candidate M1058 of run 2026-12-23_163725_mine_traces)"
+    },
+    {
+     "to": "pmic_top_sva:c_run_enable_means_clean_last_clock",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-23_mine_traces_3",
+     "confirmed": false,
+     "note": "Group 13 (trace-mined candidate M1058 of run 2026-12-23_163725_mine_traces)"
+    }
+   ],
+   "rationale": "Green_LED is (ss_active || run_active) && no live fault, registered (fault_LED: 'running means S_SS or S_RUN ... with no OTP, UVLO, latch_state or latch_assert'), and S_RUN is entered only from S_SS and left for S_OFF on any hard fault, so En high in S_RUN means the clock before was a fault-free S_SS or S_RUN, and the green LED is lit. The miner drafted Green_LED as $past(En), a definition that holds only on the combinations reached (it breaks on the clock after a switch-off); the property states the LED's condition from fault_LED's RTL over pmic_top_sva's ports instead, with out_of_reset because the LED resets asynchronously. It ties the supervisor's state to the fault flags one clock back; the LED itself needs a Green_LED port to be checked at the top.",
+   "rule": "(En && !ss_active) -> Green_LED"
+  }
+ ]
+}

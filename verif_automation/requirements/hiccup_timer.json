@@ -1,0 +1,273 @@
+{
+ "schema": 1,
+ "module": "hiccup_timer",
+ "generated": "Seeded by tools/traceability/seed.py at commit 9799efe from evidence/ai_runs/2026-12-21_shadow_model (11 clauses). A generated first draft for the designer's review: the requirement boundaries, kind, verify_by and every link are unconfirmed until reviewed - set confirmed: true on a link once checked, retire (never delete) a requirement that is not one, and give each new requirement the number in next_id.",
+ "contract_commit": "9799efe",
+ "next_id": {
+  "R": 12,
+  "D": 1
+ },
+ "requirements": [
+  {
+   "id": "hiccup_timer.R001",
+   "source": "description",
+   "text": "Cool-down timer for the hiccup state.",
+   "fingerprint": "d8cd208898ceeba44cd7f6b7eeac7da41dea7d2e",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model:C1",
+    "shadow:2026-12-17_shadow_model_2:C1"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model",
+     "confirmed": false,
+     "note": "modelled; contract at 85a4325; 4 seeds x 4000 clocks, 14221 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "hiccup_timer.R002",
+   "source": "description",
+   "text": "Holds the gate driver off for a duration that doubles with each strike",
+   "fingerprint": "2eabf814063697a09e748ed3d7407868041a8bdd",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model:C2",
+    "shadow:2026-12-17_shadow_model_2:C2"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model",
+     "confirmed": false,
+     "note": "modelled; contract at 85a4325; 4 seeds x 4000 clocks, 14221 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "hiccup_timer.R003",
+   "source": "description",
+   "text": "so a fault that keeps recurring is given progressively longer to clear before the next retry.",
+   "fingerprint": "8f99bba39f568c2a1dd738fcff8fb5eb188f7f37",
+   "kind": "informative",
+   "verify_by": "none",
+   "verify_by_basis": "shadow not_modelled: The reason for the doubling; nothing further at the ports.",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model:C3",
+    "shadow:2026-12-17_shadow_model_2:C3"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": []
+  },
+  {
+   "id": "hiccup_timer.R004",
+   "source": "description",
+   "text": "Asserts hiccup_done when the interval has elapsed",
+   "fingerprint": "01de319fc1ced38c671adc33ef7d4442d0bb7025",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model:C4",
+    "shadow:2026-12-17_shadow_model_2:C4"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model",
+     "confirmed": false,
+     "note": "modelled; contract at 85a4325; 4 seeds x 4000 clocks, 14221 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "hiccup_timer.R005",
+   "source": "description",
+   "text": "which is what releases the supervisor from S_HICCUP back to S_SS.",
+   "fingerprint": "33d49c6f348ce75d26f4f3be0f656feddadc33cf",
+   "kind": "functional",
+   "verify_by": "cross_module",
+   "verify_by_basis": "shadow not_modelled: What the supervisor does with hiccup_done; outside this module.",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model:C5",
+    "shadow:2026-12-17_shadow_model_2:C5"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": []
+  },
+  {
+   "id": "hiccup_timer.R006",
+   "source": "param:STRIKE_W",
+   "text": "width of the strike level input",
+   "fingerprint": "8d959ecce567ae4b3aacb85b725c16bb0f80c1e7",
+   "kind": "parameter",
+   "verify_by": "static",
+   "verify_by_basis": "shadow not_modelled: An elaboration fact; the model takes strike_level as the number the harness give",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model:C6",
+    "shadow:2026-12-17_shadow_model_2:C6"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": []
+  },
+  {
+   "id": "hiccup_timer.R007",
+   "source": "param:TIMER_W",
+   "text": "width of the cool-down counter, sized for the longest interval",
+   "fingerprint": "d10663d492e67130bca2db0509fdb00a33f69407",
+   "kind": "parameter",
+   "verify_by": "static",
+   "verify_by_basis": "shadow not_modelled: An elaboration fact; the model's count is unbounded, which agrees with a counter",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model:C7",
+    "shadow:2026-12-17_shadow_model_2:C7"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": []
+  },
+  {
+   "id": "hiccup_timer.R008",
+   "source": "port:hiccup_active",
+   "text": "high only while the supervisor is in S_HICCUP",
+   "fingerprint": "f89754ced9425d85d9a32c14c9866fb5375435c4",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model:C8",
+    "shadow:2026-12-17_shadow_model_2:C8"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model",
+     "confirmed": false,
+     "note": "modelled; contract at 85a4325; 4 seeds x 4000 clocks, 14221 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "hiccup_timer.R009",
+   "source": "port:strike_level",
+   "text": "strikes accumulated so far",
+   "fingerprint": "c1920158ae55d9d73a28ba9604f615628ba6a50b",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model:C9",
+    "shadow:2026-12-17_shadow_model_2:C9"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model",
+     "confirmed": false,
+     "note": "modelled; contract at 85a4325; 4 seeds x 4000 clocks, 14221 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "hiccup_timer.R010",
+   "source": "port:base_clks",
+   "text": "cool-down for strike level 0",
+   "fingerprint": "4b8e5c857557b5f7ae91f5536ed0cd31a5f65db3",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model:C10",
+    "shadow:2026-12-17_shadow_model_2:C10"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model",
+     "confirmed": false,
+     "note": "modelled; contract at 85a4325; 4 seeds x 4000 clocks, 14221 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "hiccup_timer.R011",
+   "source": "port:hiccup_done",
+   "text": "cool-down interval has elapsed",
+   "fingerprint": "55cc2b746b78d909353c37d0403adb0edaf9ab89",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model:C11",
+    "shadow:2026-12-17_shadow_model_2:C11"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model",
+     "confirmed": false,
+     "note": "modelled; contract at 85a4325; 4 seeds x 4000 clocks, 14221 values compared; 0 divergences"
+    }
+   ]
+  }
+ ]
+}

@@ -49,6 +49,24 @@
 #                                  waive it (status waived)
 #                     links        the evidence named for it, below
 #
+#                   Optional fields a seeded requirement also carries:
+#                     origin           shadow, expand, mined, readme, regmap -
+#                                      the table it was seeded from
+#                     verify_by_basis  why the seeding chose its verify_by
+#                     rationale, rule  derived only: why the mined property
+#                                      was judged intended, and the rule
+#                     allocation_confirmed, allocation_note  SYS only: the
+#                                      allocation is a draft until confirmed
+#                     waiver_candidate  a README known issue: a waiver the
+#                                      designer may grant (status waived)
+#                     retired_why      the reason, once status is retired
+#                   Quotes are verbatim up to whitespace: a clause table
+#                   keeps a contract's words but joins its lines, so every
+#                   comparison is on the normalised text.
+#                   system.json also lists the RTL change requests
+#                   (change_requests), the waiver candidates of
+#                   evidence/rtl_change_requests.md.
+#
 #                   A link holds:
 #                     to         the evidence id: <checker>:<label> for an
 #                                assertion or cover, <suite>:<test> for a
