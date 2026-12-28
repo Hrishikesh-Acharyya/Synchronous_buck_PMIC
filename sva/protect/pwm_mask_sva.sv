@@ -84,6 +84,15 @@ Purpose: PAC(Property, Assertion, Cover) Group 2:
          dut_run_counter is below the new ceiling with pwm_sync high; this
          group demands pwm_out stay low while group 5 demands it go high -
          the two groups then ask opposite things.
+
+         Limitation: a two-edge property guarded only by $past(rst_n). A reset
+         pulse that falls wholly between the edge before the antecedent and
+         the antecedent edge, while pwm_sync is high on both, leaves pwm_out
+         low from the reset rather than from a cut; the reset also re-arms
+         the mask, so pwm_out rises on the next edge and this group fires on
+         correct hardware. It stays as written; group 14 in the RESET-PULSE
+         GAPS section at the end of this file is the same claim guarded by
+         out_of_reset, and holds across such a pulse.
 */
 
 property p_pwm_out_cannot_go_back_up_once_truncated;
@@ -216,6 +225,15 @@ Purpose: PAC(Property, Assertion, Cover) Group 6:
          ceiling being reached takes two edges to appear at the output. This
          is the realised on-time the DUT header documents as max_on_counts+1,
          seen from the property's side. Chekced from waveform
+
+         Limitation: a three-edge property (##2) with no reset guard at all;
+         lint rule P4 does not look for ## delays, so it was not flagged. A
+         reset pulse that falls wholly between the antecedent edge and the
+         next one re-arms the mask (run_counter 0, pulse_allowed 1), so a
+         pwm_sync still high there reaches pwm_out on the edge this group
+         demands low, and it fires on correct hardware. It stays as written;
+         group 15 in the RESET-PULSE GAPS section at the end of this file is
+         the same claim guarded by out_of_reset.
 */
 
 
@@ -311,6 +329,14 @@ Purpose: PAC(Property, Assertion, Cover) Gap closure group 1:
          the reset. Needs a reset applied in the middle of a pulse.
          The counter claim waits for the second clock in reset so it holds
          whether the clear is asynchronous or clocked.
+
+         Limitation: the re-arm claim is a two-edge property on a release
+         edge. A second reset pulse that falls wholly between the release
+         edge and the next one clears pwm_out with neither edge sampling
+         rst_n low, so it fires on correct hardware there; and the re-arm
+         after a reset pulse no edge sampled is not checked at all, as its
+         antecedent needs !$past(rst_n). It stays as written; group 17 in
+         the RESET-PULSE GAPS section at the end of this file covers both.
 */
 
 property p_gc1_reset_clears_counter;
@@ -363,6 +389,19 @@ Purpose: PAC(Property, Assertion, Cover) Gap closure group 2:
          each such pwm_sync clock) and is gone on the edge after the clock
          that is number max_on_counts+2. The upper bound alone (group 6) lets
          an early cut through; the pass claim below stops it.
+
+         Limitation: hi_run, m_prev and m_const above have only a clocked
+         reset (no asynchronous one), so a reset pulse that falls wholly
+         between two edges in the middle of a pulse does not clear hi_run,
+         while the DUT's asynchronous reset clears run_counter and pwm_out
+         and re-arms the mask. The first edge after such a pulse finds
+         pwm_out low from the reset with hi_run still at or below the ceiling,
+         and the restarted pulse then runs a full max_on_counts + 1 clocks
+         from the reset, past where hi_run says it must be cut: both claims
+         here fire on correct hardware. The same stale hi_run reaches gap
+         groups 3 and 4. They stay as written; groups 18 to 20 in the
+         RESET-PULSE GAPS section at the end of this file restate them over
+         a copy of hi_run and m_const that reset asynchronously.
 */
 
 property p_gc2_pulse_passes_to_ceiling;
@@ -417,6 +456,13 @@ Purpose: PAC(Property, Assertion, Cover) Gap closure group 3:
          is seen below its previous value and at or below the number of
          pwm_sync clocks already counted, the pulse must be gone two edges
          later.
+
+         Limitation: besides the stale hi_run of gap group 2, a three-edge
+         property (##2) with no reset guard: a reset pulse between the
+         antecedent edge and the next one re-arms the mask, and a pwm_sync
+         still high reaches pwm_out on the edge this group demands low.
+         Group 19 in the RESET-PULSE GAPS section at the end of this file
+         restates it guarded.
 */
 
 property p_gc3_lowered_ceiling_cuts;
@@ -451,6 +497,13 @@ Purpose: PAC(Property, Assertion, Cover) Gap closure group 4:
          pulse is cut it stays cut for as long as pwm_sync stays high: a
          counter that wraps or flips back below the ceiling must not give a
          second turn-on.
+
+         Limitation: the stale hi_run of gap group 2. A reset pulse that no
+         edge sampled re-arms the mask in the middle of a stuck-high input,
+         and the DUT rightly passes a fresh max_on_counts + 1 clocks, which
+         this group reads as a second turn-on. Group 20 in the RESET-PULSE
+         GAPS section at the end of this file restates it over the
+         asynchronously reset copy.
 */
 
 property p_gc4_stuck_high_stays_cut;
@@ -637,6 +690,13 @@ Purpose: PAC(Property, Assertion, Cover) Group 10 (trace-mined candidate M6 of
          envelope cannot re-open within the pulse. Group 8 accepts a clear from
          the ceiling, which is right for the low phase but not while the pulse
          continues. The cover is the step that reaches the ceiling.
+
+         Limitation: guarded only by $past(rst_n). A reset pulse that falls
+         wholly between two edges while pwm_sync is high and the count sits
+         at the ceiling clears the count to zero, a change on the clock after
+         the envelope was closed, so this group fires on correct hardware.
+         It stays as written; group 16 in the RESET-PULSE GAPS section at the
+         end of this file is the same claim guarded by out_of_reset.
 */
 
 // mined: changes_with `run_counter changes only on a clock where
@@ -822,6 +882,381 @@ a_reset_values_after_pulse: assert property (p_reset_values_after_pulse)
   end
 
 c_reset_values_after_pulse: cover property (@(posedge clk) rst_n && !out_of_reset);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+
+Section: RESET-PULSE GAPS
+         Owner decision, continued: the groups the guarded copies above left
+         out. A reset pulse that starts and ends between two clock edges is
+         seen by the DUT (its registers reset asynchronously) but by neither
+         edge, so $past(rst_n) and disable iff miss it. Groups 2, 6 and 10 and
+         gap groups 1 to 4 can then fire on correct hardware; the groups below
+         restate them so they hold across such a pulse. Everything above this
+         banner is unchanged.
+
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 14:
+         A CUT PULSE STAYS CUT, ACROSS A RESET PULSE. Group 2's claim - a
+         pwm_out low under a pwm_sync high on this edge and the one before
+         stays low on the next edge - with $past(rst_n) replaced by
+         out_of_reset on the antecedent edge. Group 2 fires when a reset pulse
+         falls between the edge before and the antecedent edge with pwm_sync
+         high on both: pwm_out is low from the reset, not from a cut, and the
+         reset re-armed the mask, so pwm_out rightly rises on the next edge.
+         out_of_reset reads 0 on that antecedent edge and disarms the claim.
+
+         The consequent is left ungated: a reset pulse between the antecedent
+         edge and the next one clears pwm_out, which is what the claim asks
+         for anyway, so no guard is needed there.
+
+         One cover, the antecedent. Like group 2, it assumes pwm_mask's input
+         rule that max_on_counts rises only on a clock where pwm_sync is
+         sampled low (see pwm_mask's header).
+*/
+
+property p_pwm_out_stays_cut_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    (out_of_reset && !pwm_out && pwm_sync && $past(pwm_sync)) |=> !pwm_out;
+
+endproperty
+
+a_pwm_out_stays_cut_across_reset: assert property (p_pwm_out_stays_cut_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_pwm_out_stays_cut_across_reset: pwm_out went back high after a cut in the same pulse"));
+
+  end
+
+c_pwm_out_stays_cut_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+   out_of_reset && !pwm_out && pwm_sync && $past(pwm_sync));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 15:
+         LONG PULSES TRUNCATED, ACROSS A RESET PULSE. Group 6's claim - a high
+         pwm_sync with the count at or past the ceiling is gone from pwm_out
+         two edges later - read from the consequent edge, so the middle edge
+         can be guarded: out_of_reset on the middle edge is 1 only if rst_n
+         was high at the antecedent edge and no reset pulse fell between the
+         two. A pulse there re-arms the mask (run_counter 0, pulse_allowed 1)
+         and lets a pwm_sync still high through on the edge group 6 demands
+         low; this claim is disarmed there instead. A pulse between the
+         middle edge and the consequent edge clears pwm_out, which the claim
+         asks for anyway.
+
+         The antecedent edge needs no guard: dut_run_counter is the DUT's own
+         register, so after a pulse just before that edge it reads 0, and the
+         claim then arms only for a ceiling of 0, where the DUT also cuts.
+
+         One cover, the antecedent with out_of_reset high.
+*/
+
+property p_long_pulses_truncated_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(out_of_reset) && $past(pwm_sync && (dut_run_counter >= max_on_counts), 2))
+      |-> !pwm_out;
+
+endproperty
+
+a_long_pulses_truncated_across_reset: assert property (p_long_pulses_truncated_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_long_pulses_truncated_across_reset: pulse longer than clamp allowed to be passed, run counter: %0d",
+      $past(dut_run_counter, 2)));
+
+  end
+
+c_long_pulses_truncated_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+   out_of_reset && pwm_sync && (dut_run_counter >= max_on_counts));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 16:
+         THE COUNT MOVES ONLY BELOW THE CEILING, ACROSS A RESET PULSE. Group
+         10's claim - a change of the count follows a clock where pwm_sync was
+         low or the count was below the ceiling - with $past(rst_n) replaced by
+         out_of_reset. Group 10 fires when a reset pulse falls between two
+         edges while pwm_sync is high and the count sits at the ceiling: the
+         reset clears the count, a change on the clock after the envelope was
+         closed. out_of_reset reads 0 on the edge after such a pulse and
+         disarms the claim; the edge's reset values are group 13's.
+
+         One cover, the step that reaches the ceiling, as in group 10.
+*/
+
+property p_run_counter_moves_only_below_ceiling_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    (out_of_reset && $changed(dut_run_counter))
+      |-> $past(!pwm_sync || (dut_run_counter < max_on_counts));
+
+endproperty
+
+a_run_counter_moves_only_below_ceiling_across_reset: assert property (p_run_counter_moves_only_below_ceiling_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+     "a_run_counter_moves_only_below_ceiling_across_reset: run_counter changed on the clock after pwm_sync was high with the count at or past the ceiling"));
+
+  end
+
+c_run_counter_moves_only_below_ceiling_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+  out_of_reset && $changed(dut_run_counter) && $past(pwm_sync) && (dut_run_counter == max_on_counts));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 17:
+         THE MASK IS RE-ARMED AFTER ANY RESET, SAMPLED OR NOT. Gap group 1's
+         re-arm claim - a pulse still high on the first edge after a reset
+         reaches pwm_out on the next edge - with the release edge found by
+         out_of_reset instead of !$past(rst_n), so it is also checked after a
+         reset pulse no edge sampled, and the consequent gated on out_of_reset,
+         so a second reset pulse between the release edge and the next one
+         disarms the claim instead of making it fire on a correctly reset
+         pwm_out. A pulse_allowed left off the asynchronous reset, holding a
+         cut across such a pulse, fails here.
+
+         One cover, the antecedent. The testbench builds no reset pulse
+         between edges, so it is hit by the release edge of each ordinary
+         reset that ends with pwm_sync high.
+*/
+
+property p_reset_rearms_pulse_after_pulse;
+
+  @(posedge clk) disable iff (!rst_n)
+    (rst_n && !out_of_reset && pwm_sync) |=> (out_of_reset -> pwm_out);
+
+endproperty
+
+a_reset_rearms_pulse_after_pulse: assert property (p_reset_rearms_pulse_after_pulse)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_reset_rearms_pulse_after_pulse: pulse high on the first edge after a reset did not reach pwm_out"));
+
+  end
+
+c_reset_rearms_pulse_after_pulse: cover property (@(posedge clk) disable iff (!rst_n)
+   rst_n && !out_of_reset && pwm_sync);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Helper logic for groups 18 to 20: gap closure's hi_run and m_const again, with
+an asynchronous reset, so a reset pulse that no edge sampled restarts them as
+it restarts the DUT. m_prev is shared: it is a copy of max_on_counts from the
+edge before, which no reset changes the meaning of, and every claim below
+reads it only once hi_run_ar is non-zero, after at least one edge out of reset
+has loaded it.
+  hi_run_ar  - hi_run with an asynchronous reset: consecutive clock edges, up
+               to this one, at which pwm_sync was sampled high since the last
+               low pwm_sync or reset, sampled or not.
+  m_const_ar - m_const over hi_run_ar, with an asynchronous reset.
+After a reset pulse the DUT holds run_counter 0, pulse_allowed 1 and pwm_out
+0, the same state as at the start of a fresh pulse, so a pulse still high
+across the reset is a fresh pulse to both the DUT and these helpers.
+*/
+
+logic [ON_TIME_W:0]   hi_run_ar;
+logic                 m_const_ar;
+
+always_ff @(posedge clk or negedge rst_n) begin
+
+    /*
+    Purpose:
+    ---
+    Track hi_run_ar and m_const_ar for groups 18 to 20, as the gap closure
+    block tracks hi_run and m_const, but cleared asynchronously.
+    */
+
+    if (!rst_n) begin
+
+        hi_run_ar  <= '0;
+        m_const_ar <= 1'b1;
+
+    end
+    else begin
+
+        if (!pwm_sync) begin
+
+            hi_run_ar  <= '0;
+            m_const_ar <= 1'b1;
+
+        end
+        else begin
+
+            if (!(&hi_run_ar)) hi_run_ar <= hi_run_ar + 1'b1;
+            if ((hi_run_ar != '0) && (max_on_counts != m_prev)) m_const_ar <= 1'b0;
+
+        end
+
+    end
+
+end
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 18:
+         TRUNCATION POINT PINNED FROM BOTH SIDES, ACROSS A RESET PULSE. Gap
+         group 2's two claims over hi_run_ar and m_const_ar. hi_run has only
+         a clocked reset, so a reset pulse between two edges in the middle of
+         a pulse leaves it counting while the DUT restarts the pulse: gap
+         group 2 then wants pwm_out high on the first edge after the pulse,
+         where the reset holds it low, and wants the restarted pulse cut
+         max_on_counts + 2 clocks after the original start, where the DUT
+         rightly passes it max_on_counts + 1 clocks from the reset. Both
+         claims here are single-edge over helpers that restart with the DUT,
+         so no out_of_reset guard is needed.
+
+         Covers as in gap group 2: the pass window, its last clock, and the
+         cut clock.
+*/
+
+property p_pulse_passes_to_ceiling_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    (m_const_ar && (hi_run_ar != '0) && (int'(hi_run_ar) <= (int'(m_prev) + 1))) |-> pwm_out;
+
+endproperty
+
+a_pulse_passes_to_ceiling_across_reset: assert property (p_pulse_passes_to_ceiling_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_pulse_passes_to_ceiling_across_reset: pulse cut early, pwm_sync high %0d clocks, ceiling %0d",
+      hi_run_ar, m_prev));
+
+  end
+
+c_pulse_passes_to_ceiling_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+   (m_const_ar && (hi_run_ar != '0) && (int'(hi_run_ar) <= (int'(m_prev) + 1))));
+
+c_last_passed_clock_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+   (m_const_ar && (int'(hi_run_ar) == (int'(m_prev) + 1))));
+
+property p_pulse_cut_after_ceiling_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    (m_const_ar && (int'(hi_run_ar) == (int'(m_prev) + 2))) |-> !pwm_out;
+
+endproperty
+
+a_pulse_cut_after_ceiling_across_reset: assert property (p_pulse_cut_after_ceiling_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_pulse_cut_after_ceiling_across_reset: pulse still high, pwm_sync high %0d clocks, ceiling %0d",
+      hi_run_ar, m_prev));
+
+  end
+
+c_pulse_cut_after_ceiling_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+   (m_const_ar && (int'(hi_run_ar) == (int'(m_prev) + 2))));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 19:
+         LOWERED CEILING CUTS, ACROSS A RESET PULSE. Gap group 3's claim over
+         hi_run_ar, read from the consequent edge as group 15 reads group 6,
+         with out_of_reset on the middle edge. Gap group 3 has two holes: its
+         hi_run is stale after a reset pulse (a ceiling lowered below the old
+         count but above the restarted one rightly does not cut), and its ##2
+         has no guard (a reset pulse after the antecedent edge re-arms the
+         mask). A reset pulse between the middle edge and the consequent edge
+         clears pwm_out, which the claim asks for anyway.
+
+         One cover, the antecedent, as in gap group 3.
+*/
+
+property p_lowered_ceiling_cuts_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(out_of_reset)
+      && $past(pwm_sync && (hi_run_ar != '0) && (max_on_counts < m_prev)
+                 && (int'(hi_run_ar) >= int'(max_on_counts)), 2))
+      |-> !pwm_out;
+
+endproperty
+
+a_lowered_ceiling_cuts_across_reset: assert property (p_lowered_ceiling_cuts_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_lowered_ceiling_cuts_across_reset: pulse not cut after the ceiling was lowered to %0d, pwm_sync high %0d clocks",
+      $past(max_on_counts, 2), $past(hi_run_ar, 2)));
+
+  end
+
+c_lowered_ceiling_cuts_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+   (pwm_sync && (hi_run_ar != '0) && (max_on_counts < m_prev)
+     && (int'(hi_run_ar) >= int'(max_on_counts))));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 20:
+         A STUCK-HIGH INPUT STAYS CUT, ACROSS A RESET PULSE. Gap group 4's
+         claim over hi_run_ar and m_const_ar. A reset pulse that no edge
+         sampled re-arms the mask in the middle of a stuck-high input; the DUT
+         then rightly passes a fresh max_on_counts + 1 clocks, which gap group
+         4, its hi_run still counting, reads as a second turn-on. Over the
+         asynchronously reset copy that pass is a fresh pulse, and the claim
+         that a cut stays cut is kept for every pulse.
+
+         One cover, the long stuck-high case of gap group 4.
+*/
+
+property p_stuck_high_stays_cut_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    (m_const_ar && (int'(hi_run_ar) >= (int'(m_prev) + 2))) |-> !pwm_out;
+
+endproperty
+
+a_stuck_high_stays_cut_across_reset: assert property (p_stuck_high_stays_cut_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_stuck_high_stays_cut_across_reset: pwm_out high again after the cut, pwm_sync high %0d clocks, ceiling %0d",
+      hi_run_ar, m_prev));
+
+  end
+
+c_stuck_high_stays_cut_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+   (m_const_ar && hi_run_ar[ON_TIME_W] && max_on_counts[ON_TIME_W-1]
+     && (int'(hi_run_ar) >= (int'(m_prev) + 2))));
 
 /*
 ////////////////////////////////////////////////////////////////////////////////
