@@ -194,6 +194,26 @@
    "baseline": {
     "tb_timestamp": 0.41724109649658203
    }
+  },
+  {
+   "n": 13,
+   "kind": "mutation",
+   "date": "2026-12-28",
+   "time": "19:26",
+   "commit": "5c6fdb5",
+   "uncommitted": false,
+   "scope": "every mutant of the module",
+   "mutants": 46,
+   "counts": {
+    "killed": 44,
+    "survived": 2
+   },
+   "score": "95.7%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_timestamp": 3.028818368911743
+   }
   }
  ],
  "mutants": {
@@ -219,6 +239,22 @@
      "killed_by": {
       "assertions": [
        "a_timestamp_counts_elapsed_ticks",
+       "a_timestamp_increments_on_wrap",
+       "a_timestamp_stable_otherwise"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 13,
+     "status": "killed",
+     "detail": "assertion a_timestamp_counts_elapsed_ticks +4",
+     "killed_by": {
+      "assertions": [
+       "a_timestamp_counts_elapsed_ticks",
+       "a_timestamp_stable_otherwise_across_reset",
+       "a_timestamp_increments_on_wrap_across_reset",
        "a_timestamp_increments_on_wrap",
        "a_timestamp_stable_otherwise"
       ],
@@ -265,6 +301,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 13,
+     "status": "killed",
+     "detail": "assertion a_timestamp_counts_elapsed_ticks +2",
+     "killed_by": {
+      "assertions": [
+       "a_timestamp_counts_elapsed_ticks",
+       "a_timestamp_increments_on_wrap_across_reset",
+       "a_timestamp_increments_on_wrap"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -295,6 +345,19 @@
     },
     {
      "run": 12,
+     "status": "killed",
+     "detail": "assertion a_prescalar_wraps_to_zero +1",
+     "killed_by": {
+      "assertions": [
+       "a_prescalar_wraps_to_zero",
+       "a_timestamp_counts_elapsed_ticks"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 13,
      "status": "killed",
      "detail": "assertion a_prescalar_wraps_to_zero +1",
      "killed_by": {
@@ -345,6 +408,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 13,
+     "status": "killed",
+     "detail": "assertion a_counters_zero_in_reset +2",
+     "killed_by": {
+      "assertions": [
+       "a_counters_zero_in_reset",
+       "a_counters_zero_after_any_reset",
+       "a_timestamp_counts_elapsed_ticks"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -385,6 +462,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 13,
+     "status": "killed",
+     "detail": "assertion a_counters_zero_in_reset +2",
+     "killed_by": {
+      "assertions": [
+       "a_counters_zero_in_reset",
+       "a_timestamp_counts_elapsed_ticks",
+       "a_counters_zero_after_any_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -411,6 +502,19 @@
      "detail": "assertion a_timestamp_counts_elapsed_ticks",
      "killed_by": {
       "assertions": [
+       "a_timestamp_counts_elapsed_ticks"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 13,
+     "status": "killed",
+     "detail": "assertion a_counters_zero_after_any_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_counters_zero_after_any_reset",
        "a_timestamp_counts_elapsed_ticks"
       ],
       "tests": [],
@@ -467,6 +571,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 13,
+     "status": "killed",
+     "detail": "assertion a_counters_zero_in_reset +2",
+     "killed_by": {
+      "assertions": [
+       "a_counters_zero_in_reset",
+       "a_counters_zero_after_any_reset",
+       "a_timestamp_counts_elapsed_ticks"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -498,6 +616,20 @@
      "detail": "assertion a_prescalar_advances_by_one +1",
      "killed_by": {
       "assertions": [
+       "a_prescalar_advances_by_one",
+       "a_timestamp_counts_elapsed_ticks"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 13,
+     "status": "killed",
+     "detail": "assertion a_prescalar_advances_by_one_across_reset +2",
+     "killed_by": {
+      "assertions": [
+       "a_prescalar_advances_by_one_across_reset",
        "a_prescalar_advances_by_one",
        "a_timestamp_counts_elapsed_ticks"
       ],
@@ -543,6 +675,22 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 13,
+     "status": "killed",
+     "detail": "assertion a_counters_zero_in_reset +4",
+     "killed_by": {
+      "assertions": [
+       "a_counters_zero_in_reset",
+       "a_counters_zero_after_any_reset",
+       "a_timestamp_counts_elapsed_ticks",
+       "a_prescalar_advances_by_one_across_reset",
+       "a_prescalar_advances_by_one"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -577,6 +725,21 @@
       "assertions": [
        "a_counters_zero_in_reset",
        "a_prescalar_in_range",
+       "a_timestamp_counts_elapsed_ticks"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 13,
+     "status": "killed",
+     "detail": "assertion a_counters_zero_in_reset +3",
+     "killed_by": {
+      "assertions": [
+       "a_counters_zero_in_reset",
+       "a_prescalar_in_range",
+       "a_counters_zero_after_any_reset",
        "a_timestamp_counts_elapsed_ticks"
       ],
       "tests": [],
@@ -618,6 +781,20 @@
      "killed_by": {
       "assertions": [
        "a_counters_zero_in_reset",
+       "a_timestamp_counts_elapsed_ticks"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 13,
+     "status": "killed",
+     "detail": "assertion a_counters_zero_in_reset +2",
+     "killed_by": {
+      "assertions": [
+       "a_counters_zero_in_reset",
+       "a_counters_zero_after_any_reset",
        "a_timestamp_counts_elapsed_ticks"
       ],
       "tests": [],
@@ -674,6 +851,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 13,
+     "status": "killed",
+     "detail": "assertion a_prescalar_advances_by_one_across_reset +2",
+     "killed_by": {
+      "assertions": [
+       "a_prescalar_advances_by_one_across_reset",
+       "a_prescalar_advances_by_one",
+       "a_timestamp_counts_elapsed_ticks"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -715,6 +906,22 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 13,
+     "status": "killed",
+     "detail": "assertion a_prescalar_in_range +4",
+     "killed_by": {
+      "assertions": [
+       "a_prescalar_in_range",
+       "a_prescalar_wraps_to_zero",
+       "a_prescalar_advances_by_one_across_reset",
+       "a_prescalar_advances_by_one",
+       "a_timestamp_counts_elapsed_ticks"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -743,6 +950,20 @@
     },
     {
      "run": 12,
+     "status": "killed",
+     "detail": "assertion a_prescalar_in_range +2",
+     "killed_by": {
+      "assertions": [
+       "a_prescalar_in_range",
+       "a_prescalar_wraps_to_zero",
+       "a_timestamp_counts_elapsed_ticks"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 13,
      "status": "killed",
      "detail": "assertion a_prescalar_in_range +2",
      "killed_by": {
@@ -791,6 +1012,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 13,
+     "status": "killed",
+     "detail": "assertion a_prescalar_advances_by_one_across_reset +2",
+     "killed_by": {
+      "assertions": [
+       "a_prescalar_advances_by_one_across_reset",
+       "a_prescalar_advances_by_one",
+       "a_timestamp_counts_elapsed_ticks"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -826,6 +1061,22 @@
       "assertions": [
        "a_prescalar_in_range",
        "a_prescalar_wraps_to_zero",
+       "a_prescalar_advances_by_one",
+       "a_timestamp_counts_elapsed_ticks"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 13,
+     "status": "killed",
+     "detail": "assertion a_prescalar_in_range +4",
+     "killed_by": {
+      "assertions": [
+       "a_prescalar_in_range",
+       "a_prescalar_wraps_to_zero",
+       "a_prescalar_advances_by_one_across_reset",
        "a_prescalar_advances_by_one",
        "a_timestamp_counts_elapsed_ticks"
       ],
@@ -869,6 +1120,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 13,
+     "status": "killed",
+     "detail": "assertion a_prescalar_advances_by_one_across_reset +2",
+     "killed_by": {
+      "assertions": [
+       "a_prescalar_advances_by_one_across_reset",
+       "a_prescalar_advances_by_one",
+       "a_timestamp_counts_elapsed_ticks"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -906,6 +1171,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 13,
+     "status": "killed",
+     "detail": "assertion a_prescalar_advances_by_one_across_reset +2",
+     "killed_by": {
+      "assertions": [
+       "a_prescalar_advances_by_one_across_reset",
+       "a_prescalar_advances_by_one",
+       "a_timestamp_counts_elapsed_ticks"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -925,6 +1204,10 @@
     },
     {
      "run": 12,
+     "status": "survived"
+    },
+    {
+     "run": 13,
      "status": "survived"
     }
    ],
@@ -979,6 +1262,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 13,
+     "status": "killed",
+     "detail": "assertion a_prescalar_in_range +2",
+     "killed_by": {
+      "assertions": [
+       "a_prescalar_in_range",
+       "a_prescalar_wraps_to_zero",
+       "a_timestamp_counts_elapsed_ticks"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1006,6 +1303,19 @@
     },
     {
      "run": 12,
+     "status": "killed",
+     "detail": "assertion a_prescalar_wraps_to_zero +1",
+     "killed_by": {
+      "assertions": [
+       "a_prescalar_wraps_to_zero",
+       "a_timestamp_counts_elapsed_ticks"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 13,
      "status": "killed",
      "detail": "assertion a_prescalar_wraps_to_zero +1",
      "killed_by": {
@@ -1054,6 +1364,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 13,
+     "status": "killed",
+     "detail": "assertion a_prescalar_in_range +2",
+     "killed_by": {
+      "assertions": [
+       "a_prescalar_in_range",
+       "a_prescalar_advances_by_one_across_reset",
+       "a_prescalar_advances_by_one"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1085,6 +1409,20 @@
      "detail": "assertion a_prescalar_advances_by_one +1",
      "killed_by": {
       "assertions": [
+       "a_prescalar_advances_by_one",
+       "a_timestamp_counts_elapsed_ticks"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 13,
+     "status": "killed",
+     "detail": "assertion a_prescalar_advances_by_one_across_reset +2",
+     "killed_by": {
+      "assertions": [
+       "a_prescalar_advances_by_one_across_reset",
        "a_prescalar_advances_by_one",
        "a_timestamp_counts_elapsed_ticks"
       ],
@@ -1128,6 +1466,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 13,
+     "status": "killed",
+     "detail": "assertion a_prescalar_advances_by_one_across_reset +2",
+     "killed_by": {
+      "assertions": [
+       "a_prescalar_advances_by_one_across_reset",
+       "a_prescalar_advances_by_one",
+       "a_timestamp_counts_elapsed_ticks"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1159,6 +1511,20 @@
      "detail": "assertion a_prescalar_advances_by_one +1",
      "killed_by": {
       "assertions": [
+       "a_prescalar_advances_by_one",
+       "a_timestamp_counts_elapsed_ticks"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 13,
+     "status": "killed",
+     "detail": "assertion a_prescalar_advances_by_one_across_reset +2",
+     "killed_by": {
+      "assertions": [
+       "a_prescalar_advances_by_one_across_reset",
        "a_prescalar_advances_by_one",
        "a_timestamp_counts_elapsed_ticks"
       ],
@@ -1204,6 +1570,21 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 13,
+     "status": "killed",
+     "detail": "assertion a_prescalar_in_range +3",
+     "killed_by": {
+      "assertions": [
+       "a_prescalar_in_range",
+       "a_prescalar_advances_by_one_across_reset",
+       "a_prescalar_advances_by_one",
+       "a_timestamp_counts_elapsed_ticks"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1237,6 +1618,21 @@
      "killed_by": {
       "assertions": [
        "a_prescalar_in_range",
+       "a_prescalar_advances_by_one",
+       "a_timestamp_counts_elapsed_ticks"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 13,
+     "status": "killed",
+     "detail": "assertion a_prescalar_in_range +3",
+     "killed_by": {
+      "assertions": [
+       "a_prescalar_in_range",
+       "a_prescalar_advances_by_one_across_reset",
        "a_prescalar_advances_by_one",
        "a_timestamp_counts_elapsed_ticks"
       ],
@@ -1282,6 +1678,22 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 13,
+     "status": "killed",
+     "detail": "assertion a_timestamp_counts_elapsed_ticks +4",
+     "killed_by": {
+      "assertions": [
+       "a_timestamp_counts_elapsed_ticks",
+       "a_timestamp_stable_otherwise_across_reset",
+       "a_timestamp_stable_otherwise",
+       "a_timestamp_increments_on_wrap_across_reset",
+       "a_timestamp_increments_on_wrap"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1319,6 +1731,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 13,
+     "status": "killed",
+     "detail": "assertion a_counters_zero_in_reset +2",
+     "killed_by": {
+      "assertions": [
+       "a_counters_zero_in_reset",
+       "a_timestamp_counts_elapsed_ticks",
+       "a_counters_zero_after_any_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1351,6 +1777,20 @@
      "killed_by": {
       "assertions": [
        "a_timestamp_counts_elapsed_ticks",
+       "a_timestamp_increments_on_wrap"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 13,
+     "status": "killed",
+     "detail": "assertion a_timestamp_counts_elapsed_ticks +2",
+     "killed_by": {
+      "assertions": [
+       "a_timestamp_counts_elapsed_ticks",
+       "a_timestamp_increments_on_wrap_across_reset",
        "a_timestamp_increments_on_wrap"
       ],
       "tests": [],
@@ -1394,6 +1834,23 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 13,
+     "status": "killed",
+     "detail": "assertion a_timestamp_counts_elapsed_ticks +5",
+     "killed_by": {
+      "assertions": [
+       "a_timestamp_counts_elapsed_ticks",
+       "a_timestamp_increments_on_wrap_across_reset",
+       "a_timestamp_increments_on_wrap",
+       "a_counters_zero_in_reset",
+       "a_counters_zero_after_any_reset",
+       "a_timestamp_stable_otherwise_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1427,6 +1884,20 @@
       "assertions": [
        "a_counters_zero_in_reset",
        "a_timestamp_counts_elapsed_ticks"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 13,
+     "status": "killed",
+     "detail": "assertion a_counters_zero_in_reset +2",
+     "killed_by": {
+      "assertions": [
+       "a_counters_zero_in_reset",
+       "a_timestamp_counts_elapsed_ticks",
+       "a_counters_zero_after_any_reset"
       ],
       "tests": [],
       "checks": 0
@@ -1468,6 +1939,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 13,
+     "status": "killed",
+     "detail": "assertion a_counters_zero_in_reset +2",
+     "killed_by": {
+      "assertions": [
+       "a_counters_zero_in_reset",
+       "a_timestamp_counts_elapsed_ticks",
+       "a_counters_zero_after_any_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1500,6 +1985,20 @@
      "killed_by": {
       "assertions": [
        "a_timestamp_counts_elapsed_ticks",
+       "a_timestamp_increments_on_wrap"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 13,
+     "status": "killed",
+     "detail": "assertion a_timestamp_counts_elapsed_ticks +2",
+     "killed_by": {
+      "assertions": [
+       "a_timestamp_counts_elapsed_ticks",
+       "a_timestamp_increments_on_wrap_across_reset",
        "a_timestamp_increments_on_wrap"
       ],
       "tests": [],
@@ -1542,6 +2041,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 13,
+     "status": "killed",
+     "detail": "assertion a_timestamp_counts_elapsed_ticks +2",
+     "killed_by": {
+      "assertions": [
+       "a_timestamp_counts_elapsed_ticks",
+       "a_timestamp_increments_on_wrap_across_reset",
+       "a_timestamp_increments_on_wrap"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1574,6 +2087,20 @@
      "killed_by": {
       "assertions": [
        "a_timestamp_counts_elapsed_ticks",
+       "a_timestamp_increments_on_wrap"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 13,
+     "status": "killed",
+     "detail": "assertion a_timestamp_counts_elapsed_ticks +2",
+     "killed_by": {
+      "assertions": [
+       "a_timestamp_counts_elapsed_ticks",
+       "a_timestamp_increments_on_wrap_across_reset",
        "a_timestamp_increments_on_wrap"
       ],
       "tests": [],
@@ -1616,6 +2143,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 13,
+     "status": "killed",
+     "detail": "assertion a_timestamp_counts_elapsed_ticks +2",
+     "killed_by": {
+      "assertions": [
+       "a_timestamp_counts_elapsed_ticks",
+       "a_timestamp_stable_otherwise_across_reset",
+       "a_timestamp_stable_otherwise"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1648,6 +2189,20 @@
      "killed_by": {
       "assertions": [
        "a_timestamp_counts_elapsed_ticks",
+       "a_timestamp_increments_on_wrap"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 13,
+     "status": "killed",
+     "detail": "assertion a_timestamp_counts_elapsed_ticks +2",
+     "killed_by": {
+      "assertions": [
+       "a_timestamp_counts_elapsed_ticks",
+       "a_timestamp_increments_on_wrap_across_reset",
        "a_timestamp_increments_on_wrap"
       ],
       "tests": [],
@@ -1692,6 +2247,22 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 13,
+     "status": "killed",
+     "detail": "assertion a_timestamp_counts_elapsed_ticks +4",
+     "killed_by": {
+      "assertions": [
+       "a_timestamp_counts_elapsed_ticks",
+       "a_timestamp_stable_otherwise_across_reset",
+       "a_timestamp_stable_otherwise",
+       "a_timestamp_increments_on_wrap_across_reset",
+       "a_timestamp_increments_on_wrap"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1724,6 +2295,20 @@
      "killed_by": {
       "assertions": [
        "a_timestamp_counts_elapsed_ticks",
+       "a_timestamp_increments_on_wrap"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 13,
+     "status": "killed",
+     "detail": "assertion a_timestamp_counts_elapsed_ticks +2",
+     "killed_by": {
+      "assertions": [
+       "a_timestamp_counts_elapsed_ticks",
+       "a_timestamp_increments_on_wrap_across_reset",
        "a_timestamp_increments_on_wrap"
       ],
       "tests": [],
@@ -1768,6 +2353,22 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 13,
+     "status": "killed",
+     "detail": "assertion a_timestamp_counts_elapsed_ticks +4",
+     "killed_by": {
+      "assertions": [
+       "a_timestamp_counts_elapsed_ticks",
+       "a_timestamp_stable_otherwise_across_reset",
+       "a_timestamp_stable_otherwise",
+       "a_timestamp_increments_on_wrap_across_reset",
+       "a_timestamp_increments_on_wrap"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1805,6 +2406,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 13,
+     "status": "killed",
+     "detail": "assertion a_timestamp_counts_elapsed_ticks +2",
+     "killed_by": {
+      "assertions": [
+       "a_timestamp_counts_elapsed_ticks",
+       "a_timestamp_increments_on_wrap_across_reset",
+       "a_timestamp_increments_on_wrap"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1824,6 +2439,10 @@
     },
     {
      "run": 12,
+     "status": "survived"
+    },
+    {
+     "run": 13,
      "status": "survived"
     }
    ],
@@ -1876,6 +2495,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 13,
+     "status": "killed",
+     "detail": "assertion a_timestamp_counts_elapsed_ticks +2",
+     "killed_by": {
+      "assertions": [
+       "a_timestamp_counts_elapsed_ticks",
+       "a_timestamp_increments_on_wrap_across_reset",
+       "a_timestamp_increments_on_wrap"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1913,6 +2546,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 13,
+     "status": "killed",
+     "detail": "assertion a_timestamp_counts_elapsed_ticks +2",
+     "killed_by": {
+      "assertions": [
+       "a_timestamp_counts_elapsed_ticks",
+       "a_timestamp_increments_on_wrap_across_reset",
+       "a_timestamp_increments_on_wrap"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1945,6 +2592,20 @@
      "killed_by": {
       "assertions": [
        "a_timestamp_counts_elapsed_ticks",
+       "a_timestamp_increments_on_wrap"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 13,
+     "status": "killed",
+     "detail": "assertion a_timestamp_counts_elapsed_ticks +2",
+     "killed_by": {
+      "assertions": [
+       "a_timestamp_counts_elapsed_ticks",
+       "a_timestamp_increments_on_wrap_across_reset",
        "a_timestamp_increments_on_wrap"
       ],
       "tests": [],

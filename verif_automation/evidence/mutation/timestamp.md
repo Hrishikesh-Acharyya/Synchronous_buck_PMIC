@@ -44,6 +44,7 @@ Survivors: 2 - 2 decided equivalent, 0 accepted, 0 a gap still to close, **0 not
 | 10 | 2026-12-03 17:01 | 8614145 + | designer promoted the new checkers | scratch run 2026-12-03_170026_close_gaps: tb/status/timestamp_tb.sv |
 | 11 | 2026-12-03 17:02 | 8614145 + | mutation run - ids timestamp.72.SDL.1 | 1 mutants: 1 killed; score 100.0% |
 | 12 | 2026-12-21 22:37 | 9ecefa6 | mutation run - every mutant of the module | 46 mutants: 44 killed, 2 survived; score 95.7% |
+| 13 | 2026-12-28 19:26 | 5c6fdb5 | mutation run - every mutant of the module | 46 mutants: 44 killed, 2 survived; score 95.7% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -51,11 +52,11 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
 | Key | Step | Category | The fault | Now | Killed by |
 |---:|---:|---|---|---|---|
-| 1 | 1 | wrong_event | The millisecond tick is taken when the prescaler starts a period (count 0) and not when it reaches terminal count | killed | a_timestamp_counts_elapsed_ticks, a_timestamp_increments_on_wrap +1 |
-| 2 | 1 | boundary | The millisecond counter saturates at all-ones and does not wrap at 2**TIMESTAMP_W as the header requires | killed | a_timestamp_counts_elapsed_ticks, a_timestamp_increments_on_wrap |
+| 1 | 1 | wrong_event | The millisecond tick is taken when the prescaler starts a period (count 0) and not when it reaches terminal count | killed | a_timestamp_counts_elapsed_ticks, a_timestamp_stable_otherwise_across_reset +3 |
+| 2 | 1 | boundary | The millisecond counter saturates at all-ones and does not wrap at 2**TIMESTAMP_W as the header requires | killed | a_timestamp_counts_elapsed_ticks, a_timestamp_increments_on_wrap_across_reset +1 |
 | 3 | 1 | boundary | The prescaler reloads to 1 on terminal count, as if it counted 1..N, so every period after the first is one clock short | killed | a_prescalar_wraps_to_zero, a_timestamp_counts_elapsed_ticks |
-| 4 | 2 | reset_init | The prescaler resets to its terminal count instead of 0, so the first millisecond tick comes on the first clock after reset instead of after a full PRESCALE_VAL period | killed | a_counters_zero_in_reset, a_timestamp_counts_elapsed_ticks |
-| 5 | 2 | reset_init | The millisecond counter resets to 1, as if the first millisecond were numbered 1, instead of 0 | killed | a_counters_zero_in_reset, a_timestamp_counts_elapsed_ticks |
+| 4 | 2 | reset_init | The prescaler resets to its terminal count instead of 0, so the first millisecond tick comes on the first clock after reset instead of after a full PRESCALE_VAL period | killed | a_counters_zero_in_reset, a_counters_zero_after_any_reset +1 |
+| 5 | 2 | reset_init | The millisecond counter resets to 1, as if the first millisecond were numbered 1, instead of 0 | killed | a_counters_zero_in_reset, a_timestamp_counts_elapsed_ticks +1 |
 
 Rejected by the gate in step 2 (1):
 
@@ -67,49 +68,49 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 
 | Mutant | The edit | Outcomes | Killed by |
 |---|---|---|---|
-| `timestamp.62.EDG.1` | posedge clk -> negedge clk | 3:survived 12:killed | a_timestamp_counts_elapsed_ticks |
-| `timestamp.70.CSK.1` | if (!rst_n) -> if (1'b0): never taken | 3:killed 12:killed | a_counters_zero_in_reset, a_timestamp_counts_elapsed_ticks |
-| `timestamp.70.CSK.2` | if (!rst_n) -> if (1'b1): always taken | 3:killed 12:killed | a_prescalar_advances_by_one, a_timestamp_counts_elapsed_ticks |
-| `timestamp.70.UOD.1` | drop the '!' before rst_n | 3:killed 12:killed | a_counters_zero_in_reset, a_timestamp_counts_elapsed_ticks +1 |
-| `timestamp.72.AIM.4` | The prescaler resets to its terminal count instead of 0, so the first millisecond tick comes on the first clock after reset instead of after a full PRESCALE_VAL period | 3:killed 12:killed | a_counters_zero_in_reset, a_timestamp_counts_elapsed_ticks |
-| `timestamp.72.CST.1` | '0 -> '1 | 3:killed 12:killed | a_counters_zero_in_reset, a_prescalar_in_range +1 |
-| `timestamp.72.SDL.1` | delete 'prescalar <= '0;' | 3:survived 11:killed 12:killed | a_counters_zero_in_reset, a_timestamp_counts_elapsed_ticks |
-| `timestamp.76.EDL.1` | delete the else branch at line 76 | 3:killed 12:killed | a_prescalar_advances_by_one, a_timestamp_counts_elapsed_ticks |
-| `timestamp.78.AOR.1` | - -> + | 3:killed 12:killed | a_prescalar_in_range, a_prescalar_wraps_to_zero +2 |
-| `timestamp.78.CSK.1` | if (prescalar == PRESCALAR_W'(PRESCALE_VAL-1)) -> if (1'b0): never taken | 3:killed 12:killed | a_prescalar_in_range, a_prescalar_wraps_to_zero +1 |
-| `timestamp.78.CSK.2` | if (prescalar == PRESCALAR_W'(PRESCALE_VAL-1)) -> if (1'b1): always taken | 3:killed 12:killed | a_prescalar_advances_by_one, a_timestamp_counts_elapsed_ticks |
-| `timestamp.78.CST.1` | 1 -> 0 | 3:killed 12:killed | a_prescalar_in_range, a_prescalar_wraps_to_zero +2 |
-| `timestamp.78.CST.2` | 1 -> 2 | 3:killed 12:killed | a_prescalar_advances_by_one, a_timestamp_counts_elapsed_ticks |
-| `timestamp.78.ROR.1` | == -> != | 3:killed 12:killed | a_prescalar_advances_by_one, a_timestamp_counts_elapsed_ticks |
-| `timestamp.78.SIB.1` | PRESCALAR_W -> TIMESTAMP_W | 3:survived 12:survived |  |
-| `timestamp.80.AIM.3` | The prescaler reloads to 1 on terminal count, as if it counted 1..N, so every period after the first is one clock short | 3:killed 12:killed | a_prescalar_wraps_to_zero, a_timestamp_counts_elapsed_ticks |
-| `timestamp.80.CST.1` | '0 -> '1 | 3:killed 12:killed | a_prescalar_in_range, a_prescalar_wraps_to_zero +1 |
-| `timestamp.80.SDL.1` | delete 'prescalar <= '0;' | 3:killed 12:killed | a_prescalar_wraps_to_zero, a_timestamp_counts_elapsed_ticks |
-| `timestamp.86.AOR.1` | + -> - | 3:killed 12:killed | a_prescalar_in_range, a_prescalar_advances_by_one |
-| `timestamp.86.CST.1` | 1'b1 -> 1'b0 | 3:killed 12:killed | a_prescalar_advances_by_one, a_timestamp_counts_elapsed_ticks |
-| `timestamp.86.SDL.1` | delete 'prescalar <= prescalar + 1'b1;' | 3:killed 12:killed | a_prescalar_advances_by_one, a_timestamp_counts_elapsed_ticks |
-| `timestamp.86.STK.1` | prescalar stuck at all-zeros (was 'prescalar + 1'b1') | 3:killed 12:killed | a_prescalar_advances_by_one, a_timestamp_counts_elapsed_ticks |
-| `timestamp.86.STK.2` | prescalar stuck at all-ones (was 'prescalar + 1'b1') | 3:killed 12:killed | a_prescalar_in_range, a_prescalar_advances_by_one +1 |
-| `timestamp.86.VNG.1` | prescalar inverted (was 'prescalar + 1'b1') | 3:killed 12:killed | a_prescalar_in_range, a_prescalar_advances_by_one +1 |
-| `timestamp.94.EDG.1` | posedge clk -> negedge clk | 3:killed 12:killed | a_timestamp_counts_elapsed_ticks, a_timestamp_stable_otherwise +1 |
-| `timestamp.105.CSK.1` | if (!rst_n) -> if (1'b0): never taken | 3:killed 12:killed | a_counters_zero_in_reset, a_timestamp_counts_elapsed_ticks |
-| `timestamp.105.CSK.2` | if (!rst_n) -> if (1'b1): always taken | 3:killed 12:killed | a_timestamp_counts_elapsed_ticks, a_timestamp_increments_on_wrap |
-| `timestamp.105.UOD.1` | drop the '!' before rst_n | 3:killed 12:killed | a_timestamp_counts_elapsed_ticks, a_timestamp_increments_on_wrap +1 |
-| `timestamp.107.AIM.5` | The millisecond counter resets to 1, as if the first millisecond were numbered 1, instead of 0 | 3:killed 12:killed | a_counters_zero_in_reset, a_timestamp_counts_elapsed_ticks |
-| `timestamp.107.CST.1` | '0 -> '1 | 3:killed 12:killed | a_counters_zero_in_reset, a_timestamp_counts_elapsed_ticks |
-| `timestamp.107.SDL.1` | delete 'timestamp_ms <= '0;' | 3:killed 12:killed | a_counters_zero_in_reset, a_timestamp_counts_elapsed_ticks |
-| `timestamp.111.EDL.1` | delete the else branch at line 111 | 3:killed 12:killed | a_timestamp_counts_elapsed_ticks, a_timestamp_increments_on_wrap |
-| `timestamp.113.AIM.1` | The millisecond tick is taken when the prescaler starts a period (count 0) and not when it reaches terminal count | 3:killed 12:killed | a_timestamp_counts_elapsed_ticks, a_timestamp_increments_on_wrap +1 |
-| `timestamp.113.AIM.2` | The millisecond counter saturates at all-ones and does not wrap at 2**TIMESTAMP_W as the header requires | 3:killed 12:killed | a_timestamp_counts_elapsed_ticks, a_timestamp_increments_on_wrap |
-| `timestamp.113.AOR.1` | - -> + | 3:killed 12:killed | a_timestamp_counts_elapsed_ticks, a_timestamp_increments_on_wrap |
-| `timestamp.113.AOR.2` | + -> - | 3:killed 12:killed | a_timestamp_counts_elapsed_ticks, a_timestamp_increments_on_wrap |
-| `timestamp.113.CSK.1` | if (prescalar == PRESCALAR_W'(PRESCALE_VAL-1)) -> if (1'b1): always taken | 3:killed 12:killed | a_timestamp_counts_elapsed_ticks, a_timestamp_stable_otherwise |
-| `timestamp.113.CST.1` | 1 -> 0 | 3:killed 12:killed | a_timestamp_counts_elapsed_ticks, a_timestamp_increments_on_wrap |
-| `timestamp.113.CST.2` | 1 -> 2 | 3:killed 12:killed | a_timestamp_counts_elapsed_ticks, a_timestamp_stable_otherwise +1 |
-| `timestamp.113.CST.3` | 1'b1 -> 1'b0 | 3:killed 12:killed | a_timestamp_counts_elapsed_ticks, a_timestamp_increments_on_wrap |
-| `timestamp.113.ROR.1` | == -> != | 3:killed 12:killed | a_timestamp_counts_elapsed_ticks, a_timestamp_stable_otherwise +1 |
-| `timestamp.113.SDL.1` | delete 'timestamp_ms <= timestamp_ms + 1'b1;' | 3:killed 12:killed | a_timestamp_counts_elapsed_ticks, a_timestamp_increments_on_wrap |
-| `timestamp.113.SIB.1` | PRESCALAR_W -> TIMESTAMP_W | 3:survived 12:survived |  |
-| `timestamp.113.STK.1` | timestamp_ms stuck at all-zeros (was 'timestamp_ms + 1'b1') | 3:killed 12:killed | a_timestamp_counts_elapsed_ticks, a_timestamp_increments_on_wrap |
-| `timestamp.113.STK.2` | timestamp_ms stuck at all-ones (was 'timestamp_ms + 1'b1') | 3:killed 12:killed | a_timestamp_counts_elapsed_ticks, a_timestamp_increments_on_wrap |
-| `timestamp.113.VNG.1` | timestamp_ms inverted (was 'timestamp_ms + 1'b1') | 3:killed 12:killed | a_timestamp_counts_elapsed_ticks, a_timestamp_increments_on_wrap |
+| `timestamp.62.EDG.1` | posedge clk -> negedge clk | 3:survived 12:killed 13:killed | a_counters_zero_after_any_reset, a_timestamp_counts_elapsed_ticks |
+| `timestamp.70.CSK.1` | if (!rst_n) -> if (1'b0): never taken | 3:killed 12:killed 13:killed | a_counters_zero_in_reset, a_counters_zero_after_any_reset +1 |
+| `timestamp.70.CSK.2` | if (!rst_n) -> if (1'b1): always taken | 3:killed 12:killed 13:killed | a_prescalar_advances_by_one_across_reset, a_prescalar_advances_by_one +1 |
+| `timestamp.70.UOD.1` | drop the '!' before rst_n | 3:killed 12:killed 13:killed | a_counters_zero_in_reset, a_counters_zero_after_any_reset +3 |
+| `timestamp.72.AIM.4` | The prescaler resets to its terminal count instead of 0, so the first millisecond tick comes on the first clock after reset instead of after a full PRESCALE_VAL period | 3:killed 12:killed 13:killed | a_counters_zero_in_reset, a_counters_zero_after_any_reset +1 |
+| `timestamp.72.CST.1` | '0 -> '1 | 3:killed 12:killed 13:killed | a_counters_zero_in_reset, a_prescalar_in_range +2 |
+| `timestamp.72.SDL.1` | delete 'prescalar <= '0;' | 3:survived 11:killed 12:killed 13:killed | a_counters_zero_in_reset, a_counters_zero_after_any_reset +1 |
+| `timestamp.76.EDL.1` | delete the else branch at line 76 | 3:killed 12:killed 13:killed | a_prescalar_advances_by_one_across_reset, a_prescalar_advances_by_one +1 |
+| `timestamp.78.AOR.1` | - -> + | 3:killed 12:killed 13:killed | a_prescalar_in_range, a_prescalar_wraps_to_zero +3 |
+| `timestamp.78.CSK.1` | if (prescalar == PRESCALAR_W'(PRESCALE_VAL-1)) -> if (1'b0): never taken | 3:killed 12:killed 13:killed | a_prescalar_in_range, a_prescalar_wraps_to_zero +1 |
+| `timestamp.78.CSK.2` | if (prescalar == PRESCALAR_W'(PRESCALE_VAL-1)) -> if (1'b1): always taken | 3:killed 12:killed 13:killed | a_prescalar_advances_by_one_across_reset, a_prescalar_advances_by_one +1 |
+| `timestamp.78.CST.1` | 1 -> 0 | 3:killed 12:killed 13:killed | a_prescalar_in_range, a_prescalar_wraps_to_zero +3 |
+| `timestamp.78.CST.2` | 1 -> 2 | 3:killed 12:killed 13:killed | a_prescalar_advances_by_one_across_reset, a_prescalar_advances_by_one +1 |
+| `timestamp.78.ROR.1` | == -> != | 3:killed 12:killed 13:killed | a_prescalar_advances_by_one_across_reset, a_prescalar_advances_by_one +1 |
+| `timestamp.78.SIB.1` | PRESCALAR_W -> TIMESTAMP_W | 3:survived 12:survived 13:survived |  |
+| `timestamp.80.AIM.3` | The prescaler reloads to 1 on terminal count, as if it counted 1..N, so every period after the first is one clock short | 3:killed 12:killed 13:killed | a_prescalar_wraps_to_zero, a_timestamp_counts_elapsed_ticks |
+| `timestamp.80.CST.1` | '0 -> '1 | 3:killed 12:killed 13:killed | a_prescalar_in_range, a_prescalar_wraps_to_zero +1 |
+| `timestamp.80.SDL.1` | delete 'prescalar <= '0;' | 3:killed 12:killed 13:killed | a_prescalar_wraps_to_zero, a_timestamp_counts_elapsed_ticks |
+| `timestamp.86.AOR.1` | + -> - | 3:killed 12:killed 13:killed | a_prescalar_in_range, a_prescalar_advances_by_one_across_reset +1 |
+| `timestamp.86.CST.1` | 1'b1 -> 1'b0 | 3:killed 12:killed 13:killed | a_prescalar_advances_by_one_across_reset, a_prescalar_advances_by_one +1 |
+| `timestamp.86.SDL.1` | delete 'prescalar <= prescalar + 1'b1;' | 3:killed 12:killed 13:killed | a_prescalar_advances_by_one_across_reset, a_prescalar_advances_by_one +1 |
+| `timestamp.86.STK.1` | prescalar stuck at all-zeros (was 'prescalar + 1'b1') | 3:killed 12:killed 13:killed | a_prescalar_advances_by_one_across_reset, a_prescalar_advances_by_one +1 |
+| `timestamp.86.STK.2` | prescalar stuck at all-ones (was 'prescalar + 1'b1') | 3:killed 12:killed 13:killed | a_prescalar_in_range, a_prescalar_advances_by_one_across_reset +2 |
+| `timestamp.86.VNG.1` | prescalar inverted (was 'prescalar + 1'b1') | 3:killed 12:killed 13:killed | a_prescalar_in_range, a_prescalar_advances_by_one_across_reset +2 |
+| `timestamp.94.EDG.1` | posedge clk -> negedge clk | 3:killed 12:killed 13:killed | a_timestamp_counts_elapsed_ticks, a_timestamp_stable_otherwise_across_reset +3 |
+| `timestamp.105.CSK.1` | if (!rst_n) -> if (1'b0): never taken | 3:killed 12:killed 13:killed | a_counters_zero_in_reset, a_timestamp_counts_elapsed_ticks +1 |
+| `timestamp.105.CSK.2` | if (!rst_n) -> if (1'b1): always taken | 3:killed 12:killed 13:killed | a_timestamp_counts_elapsed_ticks, a_timestamp_increments_on_wrap_across_reset +1 |
+| `timestamp.105.UOD.1` | drop the '!' before rst_n | 3:killed 12:killed 13:killed | a_timestamp_counts_elapsed_ticks, a_timestamp_increments_on_wrap_across_reset +4 |
+| `timestamp.107.AIM.5` | The millisecond counter resets to 1, as if the first millisecond were numbered 1, instead of 0 | 3:killed 12:killed 13:killed | a_counters_zero_in_reset, a_timestamp_counts_elapsed_ticks +1 |
+| `timestamp.107.CST.1` | '0 -> '1 | 3:killed 12:killed 13:killed | a_counters_zero_in_reset, a_timestamp_counts_elapsed_ticks +1 |
+| `timestamp.107.SDL.1` | delete 'timestamp_ms <= '0;' | 3:killed 12:killed 13:killed | a_counters_zero_in_reset, a_timestamp_counts_elapsed_ticks +1 |
+| `timestamp.111.EDL.1` | delete the else branch at line 111 | 3:killed 12:killed 13:killed | a_timestamp_counts_elapsed_ticks, a_timestamp_increments_on_wrap_across_reset +1 |
+| `timestamp.113.AIM.1` | The millisecond tick is taken when the prescaler starts a period (count 0) and not when it reaches terminal count | 3:killed 12:killed 13:killed | a_timestamp_counts_elapsed_ticks, a_timestamp_stable_otherwise_across_reset +3 |
+| `timestamp.113.AIM.2` | The millisecond counter saturates at all-ones and does not wrap at 2**TIMESTAMP_W as the header requires | 3:killed 12:killed 13:killed | a_timestamp_counts_elapsed_ticks, a_timestamp_increments_on_wrap_across_reset +1 |
+| `timestamp.113.AOR.1` | - -> + | 3:killed 12:killed 13:killed | a_timestamp_counts_elapsed_ticks, a_timestamp_increments_on_wrap_across_reset +1 |
+| `timestamp.113.AOR.2` | + -> - | 3:killed 12:killed 13:killed | a_timestamp_counts_elapsed_ticks, a_timestamp_increments_on_wrap_across_reset +1 |
+| `timestamp.113.CSK.1` | if (prescalar == PRESCALAR_W'(PRESCALE_VAL-1)) -> if (1'b1): always taken | 3:killed 12:killed 13:killed | a_timestamp_counts_elapsed_ticks, a_timestamp_stable_otherwise_across_reset +1 |
+| `timestamp.113.CST.1` | 1 -> 0 | 3:killed 12:killed 13:killed | a_timestamp_counts_elapsed_ticks, a_timestamp_increments_on_wrap_across_reset +1 |
+| `timestamp.113.CST.2` | 1 -> 2 | 3:killed 12:killed 13:killed | a_timestamp_counts_elapsed_ticks, a_timestamp_stable_otherwise_across_reset +3 |
+| `timestamp.113.CST.3` | 1'b1 -> 1'b0 | 3:killed 12:killed 13:killed | a_timestamp_counts_elapsed_ticks, a_timestamp_increments_on_wrap_across_reset +1 |
+| `timestamp.113.ROR.1` | == -> != | 3:killed 12:killed 13:killed | a_timestamp_counts_elapsed_ticks, a_timestamp_stable_otherwise_across_reset +3 |
+| `timestamp.113.SDL.1` | delete 'timestamp_ms <= timestamp_ms + 1'b1;' | 3:killed 12:killed 13:killed | a_timestamp_counts_elapsed_ticks, a_timestamp_increments_on_wrap_across_reset +1 |
+| `timestamp.113.SIB.1` | PRESCALAR_W -> TIMESTAMP_W | 3:survived 12:survived 13:survived |  |
+| `timestamp.113.STK.1` | timestamp_ms stuck at all-zeros (was 'timestamp_ms + 1'b1') | 3:killed 12:killed 13:killed | a_timestamp_counts_elapsed_ticks, a_timestamp_increments_on_wrap_across_reset +1 |
+| `timestamp.113.STK.2` | timestamp_ms stuck at all-ones (was 'timestamp_ms + 1'b1') | 3:killed 12:killed 13:killed | a_timestamp_counts_elapsed_ticks, a_timestamp_increments_on_wrap_across_reset +1 |
+| `timestamp.113.VNG.1` | timestamp_ms inverted (was 'timestamp_ms + 1'b1') | 3:killed 12:killed 13:killed | a_timestamp_counts_elapsed_ticks, a_timestamp_increments_on_wrap_across_reset +1 |
