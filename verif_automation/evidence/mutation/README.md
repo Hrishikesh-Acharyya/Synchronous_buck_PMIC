@@ -8,7 +8,7 @@ One record per module, added to by every step run on it and never cut: the AI wr
 | [`fault_arbiter`](fault_arbiter.md) | 321 | 128 | 257 | 31 | 0 | 0 | 33 | 0 | 89.7% | 0 | 100.0% | 10 / 4 / 1 | 2026-12-21 b5badcd |
 | [`fault_cause`](fault_cause.md) | 246 | 110 | 222 | 22 | 0 | 0 | 2 | 0 | 99.2% | 0 | 100.0% | 13 / 3 / 1 | 2026-12-21 c8d89d0 |
 | [`hiccup_timer`](hiccup_timer.md) | 55 | 12 | 39 | 11 | 0 | 0 | 5 | 0 | 90.9% | 0 | 100.0% | 6 / 3 / 1 | 2026-12-21 4a7780a |
-| [`input_debounce`](input_debounce.md) | 85 | 16 | 79 | 3 | 0 | 0 | 3 | 0 | 96.5% | 0 | 100.0% | 4 / 3 / 1 | 2026-12-21 e8940d4 |
+| [`input_debounce`](input_debounce.md) | 85 | 16 | 79 | 3 | 0 | 0 | 3 | 0 | 96.5% | 0 | 100.0% | 4 / 4 / 1 | 2026-12-28 055a6c9 |
 | [`input_sync`](input_sync.md) | 27 | 5 | 20 | 7 | 0 | 0 | 0 | 0 | 100.0% | 0 | 100.0% | 3 / 2 / 0 | 2026-12-21 9aa2883 |
 | [`pgood_gen`](pgood_gen.md) | 90 | 18 | 77 | 12 | 0 | 0 | 1 | 0 | 98.9% | 0 | 100.0% | 8 / 4 / 1 | 2026-12-28 26b109f |
 | [`pmic_top`](pmic_top.md) | 533 | 380 | 482 | 13 | 2 | 0 | 36 | 0 | 93.2% | 1 | 97.5% | 32 / 25 / 1 | 2026-12-16 e5eacd6 |
