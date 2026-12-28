@@ -56,6 +56,13 @@ Purpose: PAC(Property, Assertion, Cover) Group 1:
          Both counters read zero at every edge while rst_n is low. Carries no
          disable iff - reset is the condition under test, and disabling on it
          would silence the property exactly when it has something to say.
+
+         Limitation: only a reset an edge samples is checked. After a reset
+         pulse that falls wholly between two edges the DUT reads its reset
+         values on the next edge, but rst_n reads high there, so a counter
+         left off the asynchronous reset is not seen here. Group 11 in the
+         RESET-PULSE GAPS section at the end of this file checks the reset
+         values on the first edge after any reset, sampled or not.
 */
 
 property p_counters_zero_in_reset;
@@ -119,6 +126,14 @@ Purpose: PAC(Property, Assertion, Cover) Group 3:
          Catches a counter that skipped values or stalled - either would
          change the division ratio without changing the wrap point, so group 4
          alone would not see it.
+
+         Limitation: a two-edge property guarded only by $past(rst_n). A reset
+         pulse that falls wholly between the antecedent edge and the next one
+         clears the prescaler with neither edge sampling rst_n low, so this
+         group fires on correct hardware there. The guard also leaves the
+         first edge after a sampled reset unchecked. It stays as written;
+         group 8 in the RESET-PULSE GAPS section at the end of this file
+         covers both.
 */
 
 property p_prescalar_advances_by_one;
@@ -179,6 +194,12 @@ Purpose: PAC(Property, Assertion, Cover) Group 5:
          timestamp_ms increments by exactly one on each prescaler wrap. The +
          is unsigned and the counter is TIMESTAMP_W wide, so this holds across
          the natural wrap at 2**TIMESTAMP_W without a special case.
+
+         Limitation: as group 3's. A reset pulse between the wrap edge and the
+         next one clears timestamp_ms, so this group fires on correct hardware
+         there (unless the count was all-ones). It stays as written; group 9
+         in the RESET-PULSE GAPS section at the end of this file is the same
+         claim with the consequent gated on out_of_reset.
 */
 
 property p_timestamp_increments_on_wrap;
@@ -212,6 +233,12 @@ Purpose: PAC(Property, Assertion, Cover) Group 6:
 
          Without this a counter that incremented on every clock would satisfy
          group 5 - group 5 only constrains the wrap clocks, not the others.
+
+         Limitation: as group 3's. A reset pulse between the two edges clears
+         a non-zero timestamp_ms, so this group fires on correct hardware
+         there. It stays as written; group 10 in the RESET-PULSE GAPS section
+         at the end of this file is the same claim with the consequent gated
+         on out_of_reset.
 */
 
 property p_timestamp_stable_otherwise;
@@ -334,6 +361,214 @@ c_timestamp_counts_elapsed_ticks: cover property (@(posedge clk) disable iff (!r
 ////////////////////////////////////////////////////////////////////////////////
 */
 
+
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+
+Section: RESET-PULSE GAPS
+         Owner decision: two-edge checks and reset values that hold across a
+         reset pulse that starts and ends between two clock edges. The DUT
+         sees such a pulse (both counters reset asynchronously) but neither
+         edge does, so $past(rst_n) and disable iff miss it: groups 3, 5 and
+         6 can then fire on correct hardware, and group 1 never sees the
+         reset values that follow it. The groups below restate them so they
+         hold across it. Group 4 is safe as written: a pulse between its two
+         edges leaves the prescaler at 0, the value it demands. Groups 2 and
+         7 read one edge; group 7's model resets asynchronously, as the DUT
+         does. Everything above this banner is unchanged.
+
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+// out_of_reset: low from an asynchronous reset until the first clock edge with
+//               rst_n high. Entering edge k it reads 1 only if no reset was
+//               seen since edge k-1, so it gates every claim that reaches one
+//               edge forward - $past(rst_n) and disable iff see only the
+//               edges, and miss a reset pulse that falls between two.
+logic out_of_reset;
+
+always_ff @(posedge clk or negedge rst_n) begin
+
+  /*
+  Purpose:
+  ---
+  The checker's own reset tracker for the groups below. Cleared
+  asynchronously, so a reset pulse between two edges still disarms the
+  two-edge claims at the second of them.
+  */
+
+  if (!rst_n) begin
+
+    out_of_reset <= 1'b0;
+
+  end
+
+  else begin
+
+    out_of_reset <= 1'b1;
+
+  end
+
+end
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 8:
+         THE PRESCALER ADVANCES BY ONE, ACROSS A RESET PULSE. Group 3's claim
+         - below the wrap point the prescaler advances by exactly one per
+         clock - with the consequent gated on out_of_reset. Group 3 fires
+         when a reset pulse falls between its two edges: the pulse clears the
+         prescaler, while $past(dut_prescalar) still reads the value from
+         before it. out_of_reset reads 0 on that edge and disarms the claim;
+         the edge's reset values are group 11's.
+
+         The antecedent edge takes no guard, unlike group 3's $past(rst_n):
+         on the first edge out of any reset the prescaler reads 0, below the
+         wrap point, and must read 1 on the next edge, which group 3 left
+         unchecked.
+
+         Cover: the antecedent with out_of_reset high on its edge.
+*/
+
+property p_prescalar_advances_by_one_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    (dut_prescalar != PRESCALE_MAX) |=> (out_of_reset -> (dut_prescalar == $past(dut_prescalar) + 1'b1));
+
+endproperty
+
+a_prescalar_advances_by_one_across_reset: assert property (p_prescalar_advances_by_one_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_prescalar_advances_by_one_across_reset: prescalar went %0d -> %0d",
+      $past(dut_prescalar), dut_prescalar));
+
+  end
+
+c_prescalar_advances_by_one_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+                                              out_of_reset && (dut_prescalar != PRESCALE_MAX));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 9:
+         TIMESTAMP_MS INCREMENTS ON A WRAP, ACROSS A RESET PULSE. Group 5's
+         claim - timestamp_ms increments by exactly one on each prescaler
+         wrap - with the consequent gated on out_of_reset, as group 8 gates
+         group 3. Group 5 fires when a reset pulse falls between the wrap
+         edge and the next one: the pulse clears timestamp_ms, while
+         $past(timestamp_ms) still reads the count from before it.
+
+         The antecedent edge takes no guard: the prescaler reads 0 on the
+         first edge out of any reset, so that edge is never a wrap, and
+         dropping the guard changes nothing but the reset it no longer needs.
+
+         Cover: a wrap with out_of_reset high on its edge.
+*/
+
+property p_timestamp_increments_on_wrap_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    (dut_prescalar == PRESCALE_MAX) |=> (out_of_reset -> (timestamp_ms == $past(timestamp_ms) + 1'b1));
+
+endproperty
+
+a_timestamp_increments_on_wrap_across_reset: assert property (p_timestamp_increments_on_wrap_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_timestamp_increments_on_wrap_across_reset: timestamp_ms went %0d -> %0d on a prescaler wrap",
+      $past(timestamp_ms), timestamp_ms));
+
+  end
+
+c_timestamp_increments_on_wrap_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+                                                 out_of_reset && (dut_prescalar == PRESCALE_MAX));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 10:
+         TIMESTAMP_MS STABLE OFF A WRAP, ACROSS A RESET PULSE. Group 6's
+         claim - timestamp_ms is stable on every clock that is not a
+         prescaler wrap - with the consequent gated on out_of_reset. Group 6
+         fires when a reset pulse falls between its two edges and clears a
+         non-zero timestamp_ms.
+
+         The antecedent edge takes no guard, unlike group 6's $past(rst_n):
+         on the first edge out of any reset timestamp_ms reads 0 and the
+         prescaler 0, so it must still read 0 on the next edge, which group 6
+         left unchecked.
+
+         Cover: the antecedent with out_of_reset high on its edge and a
+         non-zero count to hold.
+*/
+
+property p_timestamp_stable_otherwise_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    (dut_prescalar != PRESCALE_MAX) |=> (out_of_reset -> $stable(timestamp_ms));
+
+endproperty
+
+a_timestamp_stable_otherwise_across_reset: assert property (p_timestamp_stable_otherwise_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_timestamp_stable_otherwise_across_reset: timestamp_ms went %0d -> %0d with prescalar=%0d",
+      $past(timestamp_ms), timestamp_ms, $past(dut_prescalar)));
+
+  end
+
+c_timestamp_stable_otherwise_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+                                               out_of_reset && (dut_prescalar != PRESCALE_MAX)
+                                               && (timestamp_ms != '0));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 11:
+         RESET VALUES ON THE FIRST EDGE AFTER ANY RESET. Group 1 checks the
+         counters only while an edge samples rst_n low. On the first edge
+         with rst_n high after a reset - sampled, or a pulse between two
+         edges that no edge sampled - out_of_reset reads 0, and the DUT has
+         not yet counted out of its reset values, so both counters read 0
+         there. A counter left off the asynchronous reset keeps its count
+         across such a pulse and fails here.
+
+         Cover: that edge. The repository testbench builds no pulse between
+         edges, so it is hit by the release edge of each ordinary reset.
+*/
+
+property p_counters_zero_after_any_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    (rst_n && !out_of_reset) |-> ((timestamp_ms == '0) && (dut_prescalar == '0));
+
+endproperty
+
+a_counters_zero_after_any_reset: assert property (p_counters_zero_after_any_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_counters_zero_after_any_reset: first edge after a reset with timestamp_ms=%0d prescalar=%0d",
+      timestamp_ms, dut_prescalar));
+
+  end
+
+c_counters_zero_after_any_reset: cover property (@(posedge clk) disable iff (!rst_n)
+                                     rst_n && !out_of_reset);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
 
 endmodule
 
