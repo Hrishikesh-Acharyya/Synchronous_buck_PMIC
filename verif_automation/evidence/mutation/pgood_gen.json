@@ -386,6 +386,27 @@
    "baseline": {
     "tb_pgood_gen": 0.4656698703765869
    }
+  },
+  {
+   "n": 23,
+   "kind": "mutation",
+   "date": "2026-12-28",
+   "time": "19:34",
+   "commit": "26b109f",
+   "uncommitted": false,
+   "scope": "every mutant of the module",
+   "mutants": 90,
+   "counts": {
+    "killed": 77,
+    "lint": 12,
+    "survived": 1
+   },
+   "score": "98.9%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_pgood_gen": 2.775222063064575
+   }
   }
  ],
  "mutants": {
@@ -417,6 +438,23 @@
        "a_pwm_fall_is_pwm_sync_falling_edge",
        "a_qualify_counter_matches_pwm_sync_falls",
        "a_pgood_low_until_timed_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_pwm_fall_is_pwm_sync_falling_edge +5",
+     "killed_by": {
+      "assertions": [
+       "a_pwm_fall_is_pwm_sync_falling_edge",
+       "a_pwm_fall_is_pwm_sync_falling_edge_across_reset",
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_low_until_timed_qualified_across_reset"
       ],
       "tests": [],
       "checks": 0
@@ -464,6 +502,23 @@
        "a_pwm_fall_is_pwm_sync_falling_edge",
        "a_qualify_counter_matches_pwm_sync_falls",
        "a_pgood_low_until_timed_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_pwm_fall_is_pwm_sync_falling_edge +5",
+     "killed_by": {
+      "assertions": [
+       "a_pwm_fall_is_pwm_sync_falling_edge",
+       "a_pwm_fall_is_pwm_sync_falling_edge_across_reset",
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_low_until_timed_qualified_across_reset"
       ],
       "tests": [],
       "checks": 0
@@ -555,6 +610,22 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_pgood_low_until_timed_qualified +4",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_low_until_timed_qualified_across_reset",
+       "a_pgood_assertion",
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -585,6 +656,18 @@
     },
     {
      "run": 22,
+     "status": "killed",
+     "detail": "assertion a_pgood_drops_immediately",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_drops_immediately"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 23,
      "status": "killed",
      "detail": "assertion a_pgood_drops_immediately",
      "killed_by": {
@@ -635,6 +718,21 @@
      "killed_by": {
       "assertions": [
        "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_resets",
+       "a_dip_on_cycle_boundary_restarts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +3",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
        "a_qualify_counter_resets",
        "a_dip_on_cycle_boundary_restarts"
       ],
@@ -697,6 +795,23 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +5",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_qualify_counter_resets",
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_low_until_timed_qualified_across_reset",
+       "a_dip_on_cycle_boundary_restarts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -738,6 +853,23 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +5",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_pgood_asserts_when_qualified",
+       "a_pgood_asserts_when_qualified_across_reset",
+       "a_qualify_counter_saturates_across_reset",
+       "a_qualify_counter_saturates"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -773,6 +905,20 @@
      "killed_by": {
       "assertions": [
        "a_pgood_low_until_timed_qualified",
+       "a_pgood_assertion"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_pgood_low_until_timed_qualified +2",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_low_until_timed_qualified_across_reset",
        "a_pgood_assertion"
       ],
       "tests": [],
@@ -819,6 +965,22 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +4",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_qualify_counter_resets",
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_low_until_timed_qualified_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -860,6 +1022,22 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +4",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_qualify_counter_resets",
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_low_until_timed_qualified_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -887,6 +1065,19 @@
      "killed_by": {
       "assertions": [
        "a_pwm_fall_is_pwm_sync_falling_edge"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_pwm_fall_is_pwm_sync_falling_edge +1",
+     "killed_by": {
+      "assertions": [
+       "a_pwm_fall_is_pwm_sync_falling_edge",
+       "a_pwm_fall_is_pwm_sync_falling_edge_across_reset"
       ],
       "tests": [],
       "checks": 0
@@ -947,6 +1138,23 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +5",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_qualify_counter_resets",
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_low_until_timed_qualified_across_reset",
+       "a_dip_on_cycle_boundary_restarts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -988,6 +1196,22 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_pgood_low_until_timed_qualified +4",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_low_until_timed_qualified_across_reset",
+       "a_pgood_assertion",
+       "a_pgood_asserts_when_qualified",
+       "a_pgood_asserts_when_qualified_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1017,6 +1241,23 @@
        "a_pwm_fall_is_pwm_sync_falling_edge",
        "a_qualify_counter_matches_pwm_sync_falls",
        "a_pgood_asserts_when_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_pwm_fall_is_pwm_sync_falling_edge +5",
+     "killed_by": {
+      "assertions": [
+       "a_pwm_fall_is_pwm_sync_falling_edge",
+       "a_pwm_fall_is_pwm_sync_falling_edge_across_reset",
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_pgood_asserts_when_qualified",
+       "a_pgood_asserts_when_qualified_across_reset"
       ],
       "tests": [],
       "checks": 0
@@ -1075,6 +1316,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_pgood_low_until_timed_qualified +2",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_low_until_timed_qualified_across_reset",
+       "a_pgood_assertion"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1116,6 +1371,22 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_pgood_low_until_timed_qualified +4",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_low_until_timed_qualified_across_reset",
+       "a_pgood_assertion",
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1145,6 +1416,21 @@
       "assertions": [
        "a_qualify_counter_matches_pwm_sync_falls",
        "a_pgood_asserts_when_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +3",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_pgood_asserts_when_qualified",
+       "a_pgood_asserts_when_qualified_across_reset"
       ],
       "tests": [],
       "checks": 0
@@ -1189,6 +1475,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_pgood_low_until_timed_qualified +2",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_low_until_timed_qualified_across_reset",
+       "a_pgood_assertion"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1219,6 +1519,23 @@
        "a_pwm_fall_is_pwm_sync_falling_edge",
        "a_qualify_counter_matches_pwm_sync_falls",
        "a_pgood_asserts_when_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_pwm_fall_is_pwm_sync_falling_edge +5",
+     "killed_by": {
+      "assertions": [
+       "a_pwm_fall_is_pwm_sync_falling_edge",
+       "a_pwm_fall_is_pwm_sync_falling_edge_across_reset",
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_pgood_asserts_when_qualified",
+       "a_pgood_asserts_when_qualified_across_reset"
       ],
       "tests": [],
       "checks": 0
@@ -1261,6 +1578,22 @@
       "assertions": [
        "a_qualify_counter_matches_pwm_sync_falls",
        "a_pgood_low_until_timed_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_reset_values_after_any_reset +4",
+     "killed_by": {
+      "assertions": [
+       "a_reset_values_after_any_reset",
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_low_until_timed_qualified_across_reset"
       ],
       "tests": [],
       "checks": 0
@@ -1310,6 +1643,23 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_pwm_fall_is_pwm_sync_falling_edge +5",
+     "killed_by": {
+      "assertions": [
+       "a_pwm_fall_is_pwm_sync_falling_edge",
+       "a_pwm_fall_is_pwm_sync_falling_edge_across_reset",
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_pgood_asserts_when_qualified",
+       "a_pgood_asserts_when_qualified_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1337,6 +1687,24 @@
        "a_pwm_fall_is_pwm_sync_falling_edge",
        "a_qualify_counter_matches_pwm_sync_falls",
        "a_pgood_asserts_when_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_pwm_fall_is_pwm_sync_falling_edge +6",
+     "killed_by": {
+      "assertions": [
+       "a_pwm_fall_is_pwm_sync_falling_edge",
+       "a_pwm_fall_is_pwm_sync_falling_edge_across_reset",
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_pgood_asserts_when_qualified",
+       "a_pgood_asserts_when_qualified_across_reset",
+       "a_reset_values_after_any_reset"
       ],
       "tests": [],
       "checks": 0
@@ -1379,6 +1747,22 @@
       "assertions": [
        "a_qualify_counter_matches_pwm_sync_falls",
        "a_pgood_low_until_timed_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_reset_values_after_any_reset +4",
+     "killed_by": {
+      "assertions": [
+       "a_reset_values_after_any_reset",
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_low_until_timed_qualified_across_reset"
       ],
       "tests": [],
       "checks": 0
@@ -1439,6 +1823,22 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_reset_values_after_any_reset +4",
+     "killed_by": {
+      "assertions": [
+       "a_reset_values_after_any_reset",
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_low_until_timed_qualified_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1484,6 +1884,23 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_pwm_fall_is_pwm_sync_falling_edge +5",
+     "killed_by": {
+      "assertions": [
+       "a_pwm_fall_is_pwm_sync_falling_edge",
+       "a_pwm_fall_is_pwm_sync_falling_edge_across_reset",
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_pgood_asserts_when_qualified",
+       "a_pgood_asserts_when_qualified_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1515,6 +1932,23 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_pwm_fall_is_pwm_sync_falling_edge +5",
+     "killed_by": {
+      "assertions": [
+       "a_pwm_fall_is_pwm_sync_falling_edge",
+       "a_pwm_fall_is_pwm_sync_falling_edge_across_reset",
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_pgood_asserts_when_qualified",
+       "a_pgood_asserts_when_qualified_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1542,6 +1976,23 @@
        "a_pwm_fall_is_pwm_sync_falling_edge",
        "a_qualify_counter_matches_pwm_sync_falls",
        "a_pgood_asserts_when_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_pwm_fall_is_pwm_sync_falling_edge +5",
+     "killed_by": {
+      "assertions": [
+       "a_pwm_fall_is_pwm_sync_falling_edge",
+       "a_pwm_fall_is_pwm_sync_falling_edge_across_reset",
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_pgood_asserts_when_qualified",
+       "a_pgood_asserts_when_qualified_across_reset"
       ],
       "tests": [],
       "checks": 0
@@ -1585,6 +2036,23 @@
        "a_pwm_fall_is_pwm_sync_falling_edge",
        "a_qualify_counter_matches_pwm_sync_falls",
        "a_pgood_low_until_timed_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_pwm_fall_is_pwm_sync_falling_edge +5",
+     "killed_by": {
+      "assertions": [
+       "a_pwm_fall_is_pwm_sync_falling_edge",
+       "a_pwm_fall_is_pwm_sync_falling_edge_across_reset",
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_low_until_timed_qualified_across_reset"
       ],
       "tests": [],
       "checks": 0
@@ -1646,6 +2114,23 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_pwm_fall_is_pwm_sync_falling_edge +5",
+     "killed_by": {
+      "assertions": [
+       "a_pwm_fall_is_pwm_sync_falling_edge",
+       "a_pwm_fall_is_pwm_sync_falling_edge_across_reset",
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_low_until_timed_qualified_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1680,6 +2165,11 @@
     },
     {
      "run": 22,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 23,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
     }
@@ -1721,6 +2211,23 @@
        "a_pwm_fall_is_pwm_sync_falling_edge",
        "a_qualify_counter_matches_pwm_sync_falls",
        "a_pgood_low_until_timed_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_pwm_fall_is_pwm_sync_falling_edge +5",
+     "killed_by": {
+      "assertions": [
+       "a_pwm_fall_is_pwm_sync_falling_edge",
+       "a_pwm_fall_is_pwm_sync_falling_edge_across_reset",
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_low_until_timed_qualified_across_reset"
       ],
       "tests": [],
       "checks": 0
@@ -1782,6 +2289,24 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_reset_values_after_any_reset +6",
+     "killed_by": {
+      "assertions": [
+       "a_reset_values_after_any_reset",
+       "a_pwm_fall_is_pwm_sync_falling_edge",
+       "a_pwm_fall_is_pwm_sync_falling_edge_across_reset",
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_low_until_timed_qualified_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1818,6 +2343,11 @@
      "run": 22,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 23,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
@@ -1845,6 +2375,23 @@
        "a_pwm_fall_is_pwm_sync_falling_edge",
        "a_qualify_counter_matches_pwm_sync_falls",
        "a_pgood_asserts_when_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_pwm_fall_is_pwm_sync_falling_edge +5",
+     "killed_by": {
+      "assertions": [
+       "a_pwm_fall_is_pwm_sync_falling_edge",
+       "a_pwm_fall_is_pwm_sync_falling_edge_across_reset",
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_pgood_asserts_when_qualified",
+       "a_pgood_asserts_when_qualified_across_reset"
       ],
       "tests": [],
       "checks": 0
@@ -1892,6 +2439,24 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_reset_values_after_any_reset +6",
+     "killed_by": {
+      "assertions": [
+       "a_reset_values_after_any_reset",
+       "a_pwm_fall_is_pwm_sync_falling_edge",
+       "a_pwm_fall_is_pwm_sync_falling_edge_across_reset",
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_low_until_timed_qualified_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1928,6 +2493,11 @@
      "run": 22,
      "status": "lint",
      "detail": "make lint: UNDRIVEN, UNUSEDSIGNAL"
+    },
+    {
+     "run": 23,
+     "status": "lint",
+     "detail": "make lint: UNDRIVEN, UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
@@ -1948,6 +2518,11 @@
     },
     {
      "run": 22,
+     "status": "lint",
+     "detail": "make lint: ALWCOMBORDER, UNOPTFLAT"
+    },
+    {
+     "run": 23,
      "status": "lint",
      "detail": "make lint: ALWCOMBORDER, UNOPTFLAT"
     }
@@ -1972,6 +2547,11 @@
      "run": 22,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 23,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
@@ -1992,6 +2572,11 @@
     },
     {
      "run": 22,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 23,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
     }
@@ -2033,6 +2618,23 @@
        "a_pwm_fall_is_pwm_sync_falling_edge",
        "a_qualify_counter_matches_pwm_sync_falls",
        "a_pgood_low_until_timed_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_pwm_fall_is_pwm_sync_falling_edge +5",
+     "killed_by": {
+      "assertions": [
+       "a_pwm_fall_is_pwm_sync_falling_edge",
+       "a_pwm_fall_is_pwm_sync_falling_edge_across_reset",
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_low_until_timed_qualified_across_reset"
       ],
       "tests": [],
       "checks": 0
@@ -2094,6 +2696,24 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_reset_values_after_any_reset +6",
+     "killed_by": {
+      "assertions": [
+       "a_reset_values_after_any_reset",
+       "a_pwm_fall_is_pwm_sync_falling_edge",
+       "a_pwm_fall_is_pwm_sync_falling_edge_across_reset",
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_low_until_timed_qualified_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -2148,6 +2768,24 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +6",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_run_counter_advances_on_pwm_fall",
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_low_until_timed_qualified_across_reset",
+       "a_qualify_counter_saturates_across_reset",
+       "a_qualify_counter_saturates"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -2186,6 +2824,22 @@
       "assertions": [
        "a_qualify_counter_matches_pwm_sync_falls",
        "a_pgood_low_until_timed_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +4",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_reset_values_after_any_reset",
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_low_until_timed_qualified_across_reset"
       ],
       "tests": [],
       "checks": 0
@@ -2234,6 +2888,21 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +3",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_pgood_asserts_when_qualified",
+       "a_pgood_asserts_when_qualified_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -2260,6 +2929,21 @@
       "assertions": [
        "a_qualify_counter_matches_pwm_sync_falls",
        "a_pgood_asserts_when_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +3",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_pgood_asserts_when_qualified",
+       "a_pgood_asserts_when_qualified_across_reset"
       ],
       "tests": [],
       "checks": 0
@@ -2302,6 +2986,22 @@
       "assertions": [
        "a_qualify_counter_matches_pwm_sync_falls",
        "a_pgood_low_until_timed_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +4",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_reset_values_after_any_reset",
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_low_until_timed_qualified_across_reset"
       ],
       "tests": [],
       "checks": 0
@@ -2362,6 +3062,22 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +4",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_reset_values_after_any_reset",
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_low_until_timed_qualified_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -2408,6 +3124,23 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +5",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_pgood_asserts_when_qualified",
+       "a_pgood_asserts_when_qualified_across_reset",
+       "a_qualify_counter_resets",
+       "a_dip_on_cycle_boundary_restarts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -2447,6 +3180,23 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +5",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_qualify_counter_resets",
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_low_until_timed_qualified_across_reset",
+       "a_dip_on_cycle_boundary_restarts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -2473,6 +3223,21 @@
       "assertions": [
        "a_qualify_counter_matches_pwm_sync_falls",
        "a_pgood_asserts_when_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +3",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_pgood_asserts_when_qualified",
+       "a_pgood_asserts_when_qualified_across_reset"
       ],
       "tests": [],
       "checks": 0
@@ -2511,6 +3276,23 @@
        "a_qualify_counter_matches_pwm_sync_falls",
        "a_qualify_counter_resets",
        "a_pgood_low_until_timed_qualified",
+       "a_dip_on_cycle_boundary_restarts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +5",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_qualify_counter_resets",
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_low_until_timed_qualified_across_reset",
        "a_dip_on_cycle_boundary_restarts"
       ],
       "tests": [],
@@ -2555,6 +3337,23 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +5",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_qualify_counter_resets",
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_low_until_timed_qualified_across_reset",
+       "a_dip_on_cycle_boundary_restarts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -2575,6 +3374,11 @@
     },
     {
      "run": 22,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 23,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
     }
@@ -2616,6 +3420,23 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +5",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_qualify_counter_resets",
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_low_until_timed_qualified_across_reset",
+       "a_dip_on_cycle_boundary_restarts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -2648,6 +3469,23 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +5",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_pgood_asserts_when_qualified",
+       "a_pgood_asserts_when_qualified_across_reset",
+       "a_qualify_counter_resets",
+       "a_dip_on_cycle_boundary_restarts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -2674,6 +3512,23 @@
       "assertions": [
        "a_qualify_counter_matches_pwm_sync_falls",
        "a_pgood_asserts_when_qualified",
+       "a_qualify_counter_resets",
+       "a_dip_on_cycle_boundary_restarts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +5",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_pgood_asserts_when_qualified",
+       "a_pgood_asserts_when_qualified_across_reset",
        "a_qualify_counter_resets",
        "a_dip_on_cycle_boundary_restarts"
       ],
@@ -2721,6 +3576,24 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +6",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_run_counter_advances_on_pwm_fall",
+       "a_qualify_counter_resets",
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_low_until_timed_qualified_across_reset",
+       "a_dip_on_cycle_boundary_restarts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -2755,6 +3628,23 @@
        "a_qualify_counter_matches_pwm_sync_falls",
        "a_qualify_counter_resets",
        "a_pgood_low_until_timed_qualified",
+       "a_dip_on_cycle_boundary_restarts"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +5",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_qualify_counter_resets",
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_low_until_timed_qualified_across_reset",
        "a_dip_on_cycle_boundary_restarts"
       ],
       "tests": [],
@@ -2798,6 +3688,22 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +4",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_run_counter_advances_on_pwm_fall",
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_low_until_timed_qualified_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -2818,6 +3724,11 @@
     },
     {
      "run": 22,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 23,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
     }
@@ -2842,6 +3753,11 @@
      "run": 22,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 23,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
@@ -2864,6 +3780,11 @@
      "run": 22,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 23,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
@@ -2884,6 +3805,11 @@
     },
     {
      "run": 22,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 23,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
     }
@@ -2919,6 +3845,23 @@
       "assertions": [
        "a_qualify_counter_matches_pwm_sync_falls",
        "a_pgood_asserts_when_qualified",
+       "a_qualify_counter_saturates"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +5",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_pgood_asserts_when_qualified",
+       "a_pgood_asserts_when_qualified_across_reset",
+       "a_qualify_counter_saturates_across_reset",
        "a_qualify_counter_saturates"
       ],
       "tests": [],
@@ -2962,6 +3905,21 @@
       "assertions": [
        "a_pgood_low_until_timed_qualified",
        "a_qualify_counter_matches_pwm_sync_falls"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_pgood_low_until_timed_qualified +3",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_low_until_timed_qualified_across_reset",
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset"
       ],
       "tests": [],
       "checks": 0
@@ -3019,6 +3977,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_pgood_low_until_timed_qualified +7",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_low_until_timed_qualified_across_reset",
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_qualify_counter_saturates_across_reset",
+       "a_qualify_counter_saturates",
+       "a_pgood_asserts_when_qualified",
+       "a_pgood_asserts_when_qualified_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -3038,6 +4015,10 @@
     },
     {
      "run": 22,
+     "status": "survived"
+    },
+    {
+     "run": 23,
      "status": "survived"
     }
    ],
@@ -3091,6 +4072,23 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +5",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_pgood_asserts_when_qualified",
+       "a_pgood_asserts_when_qualified_across_reset",
+       "a_qualify_counter_saturates_across_reset",
+       "a_qualify_counter_saturates"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -3124,6 +4122,23 @@
       "assertions": [
        "a_qualify_counter_matches_pwm_sync_falls",
        "a_pgood_asserts_when_qualified",
+       "a_qualify_counter_saturates"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +5",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_pgood_asserts_when_qualified",
+       "a_pgood_asserts_when_qualified_across_reset",
+       "a_qualify_counter_saturates_across_reset",
        "a_qualify_counter_saturates"
       ],
       "tests": [],
@@ -3167,6 +4182,23 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +5",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_pgood_asserts_when_qualified",
+       "a_pgood_asserts_when_qualified_across_reset",
+       "a_qualify_counter_saturates_across_reset",
+       "a_qualify_counter_saturates"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -3205,6 +4237,21 @@
       "assertions": [
        "a_qualify_counter_matches_pwm_sync_falls",
        "a_pgood_low_until_timed_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +3",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_low_until_timed_qualified_across_reset"
       ],
       "tests": [],
       "checks": 0
@@ -3253,6 +4300,21 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +3",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_pgood_asserts_when_qualified",
+       "a_pgood_asserts_when_qualified_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -3279,6 +4341,21 @@
       "assertions": [
        "a_qualify_counter_matches_pwm_sync_falls",
        "a_pgood_asserts_when_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +3",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_pgood_asserts_when_qualified",
+       "a_pgood_asserts_when_qualified_across_reset"
       ],
       "tests": [],
       "checks": 0
@@ -3313,6 +4390,21 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +3",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_pgood_asserts_when_qualified",
+       "a_pgood_asserts_when_qualified_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -3339,6 +4431,21 @@
       "assertions": [
        "a_qualify_counter_matches_pwm_sync_falls",
        "a_pgood_asserts_when_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +3",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_pgood_asserts_when_qualified",
+       "a_pgood_asserts_when_qualified_across_reset"
       ],
       "tests": [],
       "checks": 0
@@ -3373,6 +4480,21 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +3",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_pgood_asserts_when_qualified",
+       "a_pgood_asserts_when_qualified_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -3399,6 +4521,21 @@
       "assertions": [
        "a_qualify_counter_matches_pwm_sync_falls",
        "a_pgood_asserts_when_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_qualify_counter_matches_pwm_sync_falls +3",
+     "killed_by": {
+      "assertions": [
+       "a_qualify_counter_matches_pwm_sync_falls",
+       "a_qualify_counter_matches_pwm_sync_falls_across_reset",
+       "a_pgood_asserts_when_qualified",
+       "a_pgood_asserts_when_qualified_across_reset"
       ],
       "tests": [],
       "checks": 0
@@ -3441,6 +4578,21 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_pgood_low_until_timed_qualified +3",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_low_until_timed_qualified_across_reset",
+       "a_pgood_assertion",
+       "a_rst_n_mean_pgood_low"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -3477,6 +4629,18 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_pgood_drops_immediately",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_drops_immediately"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -3504,6 +4668,18 @@
     },
     {
      "run": 22,
+     "status": "killed",
+     "detail": "assertion a_pgood_drops_immediately",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_drops_immediately"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 23,
      "status": "killed",
      "detail": "assertion a_pgood_drops_immediately",
      "killed_by": {
@@ -3552,6 +4728,23 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_pgood_low_until_timed_qualified +5",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_low_until_timed_qualified_across_reset",
+       "a_pgood_assertion",
+       "a_pgood_asserts_when_qualified",
+       "a_pgood_asserts_when_qualified_across_reset",
+       "a_rst_n_mean_pgood_low"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -3584,6 +4777,20 @@
      "killed_by": {
       "assertions": [
        "a_pgood_asserts_when_qualified",
+       "a_pgood_drops_immediately"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_pgood_asserts_when_qualified +2",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_asserts_when_qualified",
+       "a_pgood_asserts_when_qualified_across_reset",
        "a_pgood_drops_immediately"
       ],
       "tests": [],
@@ -3626,6 +4833,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_pgood_asserts_when_qualified +2",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_asserts_when_qualified",
+       "a_pgood_asserts_when_qualified_across_reset",
+       "a_pgood_drops_immediately"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -3659,6 +4880,22 @@
      "killed_by": {
       "assertions": [
        "a_pgood_low_until_timed_qualified",
+       "a_pgood_assertion",
+       "a_pgood_drops_immediately",
+       "a_rst_n_mean_pgood_low"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_pgood_low_until_timed_qualified +4",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_low_until_timed_qualified_across_reset",
        "a_pgood_assertion",
        "a_pgood_drops_immediately",
        "a_rst_n_mean_pgood_low"
@@ -3706,6 +4943,22 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_pgood_low_until_timed_qualified +4",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_low_until_timed_qualified_across_reset",
+       "a_pgood_assertion",
+       "a_pgood_drops_immediately",
+       "a_rst_n_mean_pgood_low"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -3745,6 +4998,23 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_pgood_low_until_timed_qualified +5",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_low_until_timed_qualified_across_reset",
+       "a_pgood_assertion",
+       "a_pgood_asserts_when_qualified",
+       "a_pgood_asserts_when_qualified_across_reset",
+       "a_rst_n_mean_pgood_low"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -3765,6 +5035,11 @@
     },
     {
      "run": 22,
+     "status": "lint",
+     "detail": "make lint: UNDRIVEN"
+    },
+    {
+     "run": 23,
      "status": "lint",
      "detail": "make lint: UNDRIVEN"
     }
@@ -3792,6 +5067,19 @@
      "killed_by": {
       "assertions": [
        "a_pgood_asserts_when_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_pgood_asserts_when_qualified +1",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_asserts_when_qualified",
+       "a_pgood_asserts_when_qualified_across_reset"
       ],
       "tests": [],
       "checks": 0
@@ -3837,6 +5125,22 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_rst_n_mean_pgood_low +4",
+     "killed_by": {
+      "assertions": [
+       "a_rst_n_mean_pgood_low",
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_low_until_timed_qualified_across_reset",
+       "a_pgood_assertion",
+       "a_pgood_drops_immediately"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -3875,6 +5179,24 @@
        "a_pgood_assertion",
        "a_pgood_drops_immediately",
        "a_pgood_asserts_when_qualified"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 23,
+     "status": "killed",
+     "detail": "assertion a_rst_n_mean_pgood_low +6",
+     "killed_by": {
+      "assertions": [
+       "a_rst_n_mean_pgood_low",
+       "a_pgood_low_until_timed_qualified",
+       "a_pgood_low_until_timed_qualified_across_reset",
+       "a_pgood_assertion",
+       "a_pgood_drops_immediately",
+       "a_pgood_asserts_when_qualified",
+       "a_pgood_asserts_when_qualified_across_reset"
       ],
       "tests": [],
       "checks": 0
