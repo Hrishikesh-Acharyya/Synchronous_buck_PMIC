@@ -6,3 +6,4 @@
 # RULE  path glob                       reason
 H4	tb/template_tb.sv	the template itself: its <MARKERS> are the places a copy is edited
 H4	sva/template_sva.sv	the template itself: its <MARKERS> are the places a copy is edited
+P5	sva/protect/pwm_mask_sva.sv	groups 6 and gap 3 (p_long_pulses_truncated, p_gc3_lowered_ceiling_cuts) stay as written, never edited; their guarded copies are groups 15 and 19 in the file's RESET-PULSE GAPS section

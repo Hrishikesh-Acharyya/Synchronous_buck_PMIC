@@ -160,6 +160,13 @@ lint:  ## lint RTL, checkers and testbenches; fails on any error (RULES=, FILES=
 lint_report:  ## the same report, always exit 0
 	@$(PYTHON) $(SV_LINT) --report-only $(if $(RULES),--rules $(RULES)) $(FILES)
 
+# lint_self_check: the linter's own fixture cases for P4 and P5 (SELF_CHECK_P4
+#                  in sv_lint.py) - each a small checker with the findings it
+#                  must give; fails if any case gives others
+.PHONY: lint_self_check
+lint_self_check:  ## self-check of the P4 / P5 lint rules on fixed cases
+	@$(PYTHON) $(SV_LINT) --self-check
+
 # lint_evidence: the full report saved as evidence/lint/<date>_lint.txt; the
 #                report's first line names the commit it was run on
 lint_evidence:  ## save the full report to evidence/lint/<date>_lint.txt
