@@ -245,6 +245,27 @@
    "baseline": {
     "tb_pwm_stats": 2.2256057262420654
    }
+  },
+  {
+   "n": 16,
+   "kind": "mutation",
+   "date": "2026-12-28",
+   "time": "16:19",
+   "commit": "26e6ee6",
+   "uncommitted": false,
+   "scope": "every mutant of the module",
+   "mutants": 123,
+   "counts": {
+    "killed": 112,
+    "lint": 10,
+    "survived": 1
+   },
+   "score": "99.2%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_pwm_stats": 2.5270633697509766
+   }
   }
  ],
  "mutants": {
@@ -272,6 +293,24 @@
       "assertions": [
        "a_counter_clears_on_rise",
        "a_counter_clears_on_rise_across_reset",
+       "a_prev_period_measured_at_port",
+       "a_duty_within_period",
+       "a_prev_period_captures_on_rise",
+       "a_prev_period_captures_on_rise_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_clears_on_rise +6",
+     "killed_by": {
+      "assertions": [
+       "a_counter_clears_on_rise",
+       "a_counter_clears_on_rise_across_reset",
+       "a_prev_period_measured_at_port_across_reset",
        "a_prev_period_measured_at_port",
        "a_duty_within_period",
        "a_prev_period_captures_on_rise",
@@ -326,6 +365,24 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_holds_at_ceiling +6",
+     "killed_by": {
+      "assertions": [
+       "a_counter_holds_at_ceiling",
+       "a_counter_holds_at_ceiling_across_reset",
+       "a_counter_never_wraps",
+       "a_counter_never_wraps_across_reset",
+       "a_prev_period_measured_at_port_across_reset",
+       "a_prev_period_measured_at_port",
+       "a_duty_within_period"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -366,6 +423,24 @@
        "a_counter_holds_at_ceiling_across_reset",
        "a_counter_never_wraps",
        "a_counter_never_wraps_across_reset",
+       "a_prev_period_measured_at_port",
+       "a_duty_within_period"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_holds_at_ceiling +6",
+     "killed_by": {
+      "assertions": [
+       "a_counter_holds_at_ceiling",
+       "a_counter_holds_at_ceiling_across_reset",
+       "a_counter_never_wraps",
+       "a_counter_never_wraps_across_reset",
+       "a_prev_period_measured_at_port_across_reset",
        "a_prev_period_measured_at_port",
        "a_duty_within_period"
       ],
@@ -414,6 +489,23 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_advances_otherwise +5",
+     "killed_by": {
+      "assertions": [
+       "a_counter_advances_otherwise",
+       "a_counter_advances_otherwise_across_reset",
+       "a_duty_count_measured_at_port_across_reset",
+       "a_duty_count_measured_at_port",
+       "a_prev_period_measured_at_port_across_reset",
+       "a_prev_period_measured_at_port"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -444,6 +536,19 @@
     },
     {
      "run": 15,
+     "status": "killed",
+     "detail": "assertion a_duty_count_stable_otherwise +1",
+     "killed_by": {
+      "assertions": [
+       "a_duty_count_stable_otherwise",
+       "a_duty_count_stable_otherwise_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
      "status": "killed",
      "detail": "assertion a_duty_count_stable_otherwise +1",
      "killed_by": {
@@ -489,6 +594,22 @@
      "detail": "assertion a_prev_period_measured_at_port +3",
      "killed_by": {
       "assertions": [
+       "a_prev_period_measured_at_port",
+       "a_prev_period_captures_on_rise",
+       "a_prev_period_captures_on_rise_across_reset",
+       "a_duty_within_period"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_prev_period_measured_at_port_across_reset +4",
+     "killed_by": {
+      "assertions": [
+       "a_prev_period_measured_at_port_across_reset",
        "a_prev_period_measured_at_port",
        "a_prev_period_captures_on_rise",
        "a_prev_period_captures_on_rise_across_reset",
@@ -550,6 +671,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_clears_on_rise +22",
+     "killed_by": {
+      "assertions": [
+       "a_counter_clears_on_rise",
+       "a_counter_clears_on_rise_across_reset",
+       "a_prev_period_measured_at_port_across_reset",
+       "a_prev_period_measured_at_port",
+       "a_duty_within_period",
+       "a_duty_count_stable_otherwise",
+       "a_duty_count_stable_otherwise_across_reset",
+       "a_prev_period_captures_on_rise"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -600,6 +740,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_never_wraps +13",
+     "killed_by": {
+      "assertions": [
+       "a_counter_never_wraps",
+       "a_counter_never_wraps_across_reset",
+       "a_counter_advances_otherwise",
+       "a_duty_count_measured_at_port_across_reset",
+       "a_counter_advances_otherwise_across_reset",
+       "a_duty_count_measured_at_port",
+       "a_prev_period_stable_otherwise",
+       "a_prev_period_stable_otherwise_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -635,6 +794,22 @@
      "detail": "assertion a_prev_period_measured_at_port +3",
      "killed_by": {
       "assertions": [
+       "a_prev_period_measured_at_port",
+       "a_duty_within_period",
+       "a_prev_period_captures_on_rise",
+       "a_prev_period_captures_on_rise_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_prev_period_measured_at_port_across_reset +4",
+     "killed_by": {
+      "assertions": [
+       "a_prev_period_measured_at_port_across_reset",
        "a_prev_period_measured_at_port",
        "a_duty_within_period",
        "a_prev_period_captures_on_rise",
@@ -680,6 +855,23 @@
        "a_counter_advances_otherwise",
        "a_counter_advances_otherwise_across_reset",
        "a_duty_count_measured_at_port",
+       "a_prev_period_measured_at_port"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_advances_otherwise +5",
+     "killed_by": {
+      "assertions": [
+       "a_counter_advances_otherwise",
+       "a_counter_advances_otherwise_across_reset",
+       "a_duty_count_measured_at_port_across_reset",
+       "a_duty_count_measured_at_port",
+       "a_prev_period_measured_at_port_across_reset",
        "a_prev_period_measured_at_port"
       ],
       "tests": [],
@@ -731,6 +923,24 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_holds_at_ceiling +6",
+     "killed_by": {
+      "assertions": [
+       "a_counter_holds_at_ceiling",
+       "a_counter_holds_at_ceiling_across_reset",
+       "a_counter_never_wraps",
+       "a_counter_never_wraps_across_reset",
+       "a_prev_period_measured_at_port_across_reset",
+       "a_prev_period_measured_at_port",
+       "a_duty_within_period"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -761,6 +971,19 @@
     },
     {
      "run": 15,
+     "status": "killed",
+     "detail": "assertion a_duty_count_stable_otherwise +1",
+     "killed_by": {
+      "assertions": [
+       "a_duty_count_stable_otherwise",
+       "a_duty_count_stable_otherwise_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
      "status": "killed",
      "detail": "assertion a_duty_count_stable_otherwise +1",
      "killed_by": {
@@ -812,6 +1035,21 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_duty_count_measured_at_port_across_reset +3",
+     "killed_by": {
+      "assertions": [
+       "a_duty_count_measured_at_port_across_reset",
+       "a_duty_count_measured_at_port",
+       "a_duty_count_captures_on_fall",
+       "a_duty_count_captures_on_fall_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -854,6 +1092,23 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_advances_otherwise +5",
+     "killed_by": {
+      "assertions": [
+       "a_counter_advances_otherwise",
+       "a_counter_advances_otherwise_across_reset",
+       "a_duty_count_measured_at_port_across_reset",
+       "a_duty_count_measured_at_port",
+       "a_prev_period_measured_at_port_across_reset",
+       "a_prev_period_measured_at_port"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -884,6 +1139,19 @@
     },
     {
      "run": 15,
+     "status": "killed",
+     "detail": "assertion a_prev_period_stable_otherwise +1",
+     "killed_by": {
+      "assertions": [
+       "a_prev_period_stable_otherwise",
+       "a_prev_period_stable_otherwise_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
      "status": "killed",
      "detail": "assertion a_prev_period_stable_otherwise +1",
      "killed_by": {
@@ -935,6 +1203,21 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_advances_otherwise +3",
+     "killed_by": {
+      "assertions": [
+       "a_counter_advances_otherwise",
+       "a_counter_advances_otherwise_across_reset",
+       "a_prev_period_measured_at_port_across_reset",
+       "a_prev_period_measured_at_port"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -970,6 +1253,22 @@
      "detail": "assertion a_prev_period_measured_at_port +3",
      "killed_by": {
       "assertions": [
+       "a_prev_period_measured_at_port",
+       "a_duty_within_period",
+       "a_prev_period_captures_on_rise",
+       "a_prev_period_captures_on_rise_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_prev_period_measured_at_port_across_reset +4",
+     "killed_by": {
+      "assertions": [
+       "a_prev_period_measured_at_port_across_reset",
        "a_prev_period_measured_at_port",
        "a_duty_within_period",
        "a_prev_period_captures_on_rise",
@@ -1018,6 +1317,25 @@
        "a_counter_never_wraps",
        "a_counter_never_wraps_across_reset",
        "a_duty_count_measured_at_port",
+       "a_prev_period_measured_at_port"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_holds_at_ceiling +7",
+     "killed_by": {
+      "assertions": [
+       "a_counter_holds_at_ceiling",
+       "a_counter_holds_at_ceiling_across_reset",
+       "a_counter_never_wraps",
+       "a_counter_never_wraps_across_reset",
+       "a_duty_count_measured_at_port_across_reset",
+       "a_duty_count_measured_at_port",
+       "a_prev_period_measured_at_port_across_reset",
        "a_prev_period_measured_at_port"
       ],
       "tests": [],
@@ -1076,6 +1394,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_clears_on_rise +20",
+     "killed_by": {
+      "assertions": [
+       "a_counter_clears_on_rise",
+       "a_counter_clears_on_rise_across_reset",
+       "a_prev_period_measured_at_port_across_reset",
+       "a_prev_period_measured_at_port",
+       "a_prev_period_captures_on_rise",
+       "a_prev_period_captures_on_rise_across_reset",
+       "a_counter_never_wraps",
+       "a_counter_never_wraps_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1116,6 +1453,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_prev_period_stable_otherwise +1",
+     "killed_by": {
+      "assertions": [
+       "a_prev_period_stable_otherwise",
+       "a_prev_period_stable_otherwise_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1146,6 +1496,19 @@
     },
     {
      "run": 15,
+     "status": "killed",
+     "detail": "assertion a_duty_count_stable_otherwise +1",
+     "killed_by": {
+      "assertions": [
+       "a_duty_count_stable_otherwise",
+       "a_duty_count_stable_otherwise_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
      "status": "killed",
      "detail": "assertion a_duty_count_stable_otherwise +1",
      "killed_by": {
@@ -1197,6 +1560,21 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_duty_count_measured_at_port_across_reset +3",
+     "killed_by": {
+      "assertions": [
+       "a_duty_count_measured_at_port_across_reset",
+       "a_duty_count_measured_at_port",
+       "a_duty_count_captures_on_fall",
+       "a_duty_count_captures_on_fall_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1227,6 +1605,19 @@
     },
     {
      "run": 15,
+     "status": "killed",
+     "detail": "assertion a_counter_clears_on_rise +1",
+     "killed_by": {
+      "assertions": [
+       "a_counter_clears_on_rise",
+       "a_counter_clears_on_rise_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
      "status": "killed",
      "detail": "assertion a_counter_clears_on_rise +1",
      "killed_by": {
@@ -1285,6 +1676,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_clears_on_rise +11",
+     "killed_by": {
+      "assertions": [
+       "a_counter_clears_on_rise",
+       "a_counter_clears_on_rise_across_reset",
+       "a_prev_period_measured_at_port_across_reset",
+       "a_prev_period_measured_at_port",
+       "a_prev_period_captures_on_rise",
+       "a_prev_period_captures_on_rise_across_reset",
+       "a_duty_count_measured_at_port_across_reset",
+       "a_duty_count_measured_at_port"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1322,6 +1732,23 @@
       "assertions": [
        "a_rise_after_reset_release",
        "a_duty_count_measured_at_port",
+       "a_prev_period_measured_at_port"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_rise_after_reset_release +5",
+     "killed_by": {
+      "assertions": [
+       "a_rise_after_reset_release",
+       "a_rise_after_any_reset",
+       "a_duty_count_measured_at_port_across_reset",
+       "a_duty_count_measured_at_port",
+       "a_prev_period_measured_at_port_across_reset",
        "a_prev_period_measured_at_port"
       ],
       "tests": [],
@@ -1383,6 +1810,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_advances_otherwise +7",
+     "killed_by": {
+      "assertions": [
+       "a_counter_advances_otherwise",
+       "a_counter_advances_otherwise_across_reset",
+       "a_prev_period_stable_otherwise",
+       "a_prev_period_stable_otherwise_across_reset",
+       "a_duty_count_measured_at_port_across_reset",
+       "a_duty_count_measured_at_port",
+       "a_prev_period_measured_at_port_across_reset",
+       "a_prev_period_measured_at_port"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1428,6 +1874,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_advances_otherwise +11",
+     "killed_by": {
+      "assertions": [
+       "a_counter_advances_otherwise",
+       "a_counter_advances_otherwise_across_reset",
+       "a_prev_period_stable_otherwise",
+       "a_prev_period_stable_otherwise_across_reset",
+       "a_duty_count_measured_at_port_across_reset",
+       "a_duty_count_measured_at_port",
+       "a_prev_period_measured_at_port_across_reset",
+       "a_prev_period_measured_at_port"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1465,6 +1930,23 @@
       "assertions": [
        "a_rise_after_reset_release",
        "a_duty_count_measured_at_port",
+       "a_prev_period_measured_at_port"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_rise_after_reset_release +5",
+     "killed_by": {
+      "assertions": [
+       "a_rise_after_reset_release",
+       "a_rise_after_any_reset",
+       "a_duty_count_measured_at_port_across_reset",
+       "a_duty_count_measured_at_port",
+       "a_prev_period_measured_at_port_across_reset",
        "a_prev_period_measured_at_port"
       ],
       "tests": [],
@@ -1526,6 +2008,23 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_rise_after_reset_release +5",
+     "killed_by": {
+      "assertions": [
+       "a_rise_after_reset_release",
+       "a_rise_after_any_reset",
+       "a_duty_count_measured_at_port_across_reset",
+       "a_duty_count_measured_at_port",
+       "a_prev_period_measured_at_port_across_reset",
+       "a_prev_period_measured_at_port"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1582,6 +2081,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_advances_otherwise +7",
+     "killed_by": {
+      "assertions": [
+       "a_counter_advances_otherwise",
+       "a_counter_advances_otherwise_across_reset",
+       "a_prev_period_stable_otherwise",
+       "a_prev_period_stable_otherwise_across_reset",
+       "a_duty_count_measured_at_port_across_reset",
+       "a_duty_count_measured_at_port",
+       "a_prev_period_measured_at_port_across_reset",
+       "a_prev_period_measured_at_port"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1619,6 +2137,25 @@
        "a_prev_period_stable_otherwise",
        "a_prev_period_stable_otherwise_across_reset",
        "a_duty_count_measured_at_port",
+       "a_prev_period_measured_at_port"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_advances_otherwise +7",
+     "killed_by": {
+      "assertions": [
+       "a_counter_advances_otherwise",
+       "a_counter_advances_otherwise_across_reset",
+       "a_prev_period_stable_otherwise",
+       "a_prev_period_stable_otherwise_across_reset",
+       "a_duty_count_measured_at_port_across_reset",
+       "a_duty_count_measured_at_port",
+       "a_prev_period_measured_at_port_across_reset",
        "a_prev_period_measured_at_port"
       ],
       "tests": [],
@@ -1670,6 +2207,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_never_wraps +11",
+     "killed_by": {
+      "assertions": [
+       "a_counter_never_wraps",
+       "a_counter_never_wraps_across_reset",
+       "a_counter_advances_otherwise",
+       "a_counter_advances_otherwise_across_reset",
+       "a_prev_period_stable_otherwise",
+       "a_prev_period_stable_otherwise_across_reset",
+       "a_duty_count_measured_at_port_across_reset",
+       "a_duty_count_measured_at_port"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1707,6 +2263,25 @@
        "a_prev_period_stable_otherwise",
        "a_prev_period_stable_otherwise_across_reset",
        "a_duty_count_measured_at_port",
+       "a_prev_period_measured_at_port"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_advances_otherwise +7",
+     "killed_by": {
+      "assertions": [
+       "a_counter_advances_otherwise",
+       "a_counter_advances_otherwise_across_reset",
+       "a_prev_period_stable_otherwise",
+       "a_prev_period_stable_otherwise_across_reset",
+       "a_duty_count_measured_at_port_across_reset",
+       "a_duty_count_measured_at_port",
+       "a_prev_period_measured_at_port_across_reset",
        "a_prev_period_measured_at_port"
       ],
       "tests": [],
@@ -1754,6 +2329,25 @@
        "a_duty_within_period",
        "a_prev_period_captures_on_rise",
        "a_prev_period_captures_on_rise_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_duty_count_stable_otherwise +10",
+     "killed_by": {
+      "assertions": [
+       "a_duty_count_stable_otherwise",
+       "a_duty_count_stable_otherwise_across_reset",
+       "a_counter_clears_on_rise",
+       "a_counter_clears_on_rise_across_reset",
+       "a_prev_period_measured_at_port_across_reset",
+       "a_prev_period_measured_at_port",
+       "a_duty_within_period",
+       "a_prev_period_captures_on_rise"
       ],
       "tests": [],
       "checks": 0
@@ -1808,6 +2402,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_duty_count_stable_otherwise +18",
+     "killed_by": {
+      "assertions": [
+       "a_duty_count_stable_otherwise",
+       "a_duty_count_stable_otherwise_across_reset",
+       "a_counter_clears_on_rise",
+       "a_counter_clears_on_rise_across_reset",
+       "a_prev_period_measured_at_port_across_reset",
+       "a_prev_period_measured_at_port",
+       "a_duty_within_period",
+       "a_prev_period_captures_on_rise"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1835,6 +2448,19 @@
     },
     {
      "run": 15,
+     "status": "killed",
+     "detail": "assertion a_duty_count_stable_otherwise +1",
+     "killed_by": {
+      "assertions": [
+       "a_duty_count_stable_otherwise",
+       "a_duty_count_stable_otherwise_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
      "status": "killed",
      "detail": "assertion a_duty_count_stable_otherwise +1",
      "killed_by": {
@@ -1873,6 +2499,20 @@
     },
     {
      "run": 15,
+     "status": "killed",
+     "detail": "assertion a_duty_count_stable_otherwise +2",
+     "killed_by": {
+      "assertions": [
+       "a_duty_count_stable_otherwise",
+       "a_duty_count_stable_otherwise_across_reset",
+       "a_duty_within_period"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
      "status": "killed",
      "detail": "assertion a_duty_count_stable_otherwise +2",
      "killed_by": {
@@ -1925,6 +2565,23 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_duty_count_stable_otherwise +5",
+     "killed_by": {
+      "assertions": [
+       "a_duty_count_stable_otherwise",
+       "a_duty_count_stable_otherwise_across_reset",
+       "a_duty_count_measured_at_port_across_reset",
+       "a_duty_count_measured_at_port",
+       "a_duty_count_captures_on_fall",
+       "a_duty_count_captures_on_fall_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1963,6 +2620,21 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_duty_count_measured_at_port_across_reset +3",
+     "killed_by": {
+      "assertions": [
+       "a_duty_count_measured_at_port_across_reset",
+       "a_duty_count_measured_at_port",
+       "a_duty_count_captures_on_fall",
+       "a_duty_count_captures_on_fall_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1994,6 +2666,21 @@
      "detail": "assertion a_duty_count_measured_at_port +2",
      "killed_by": {
       "assertions": [
+       "a_duty_count_measured_at_port",
+       "a_duty_count_captures_on_fall",
+       "a_duty_count_captures_on_fall_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_duty_count_measured_at_port_across_reset +3",
+     "killed_by": {
+      "assertions": [
+       "a_duty_count_measured_at_port_across_reset",
        "a_duty_count_measured_at_port",
        "a_duty_count_captures_on_fall",
        "a_duty_count_captures_on_fall_across_reset"
@@ -2040,6 +2727,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_duty_count_stable_otherwise +2",
+     "killed_by": {
+      "assertions": [
+       "a_duty_count_stable_otherwise",
+       "a_duty_count_stable_otherwise_across_reset",
+       "a_duty_within_period"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -2062,6 +2763,11 @@
      "run": 15,
      "status": "lint",
      "detail": "make lint: UNDRIVEN"
+    },
+    {
+     "run": 16,
+     "status": "lint",
+     "detail": "make lint: UNDRIVEN"
     }
    ],
    "judgements": [],
@@ -2082,6 +2788,11 @@
     },
     {
      "run": 15,
+     "status": "lint",
+     "detail": "make lint: ALWCOMBORDER, UNOPTFLAT"
+    },
+    {
+     "run": 16,
      "status": "lint",
      "detail": "make lint: ALWCOMBORDER, UNOPTFLAT"
     }
@@ -2112,6 +2823,20 @@
     },
     {
      "run": 15,
+     "status": "killed",
+     "detail": "assertion a_duty_count_stable_otherwise +2",
+     "killed_by": {
+      "assertions": [
+       "a_duty_count_stable_otherwise",
+       "a_duty_count_stable_otherwise_across_reset",
+       "a_duty_within_period"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
      "status": "killed",
      "detail": "assertion a_duty_count_stable_otherwise +2",
      "killed_by": {
@@ -2161,6 +2886,21 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_duty_count_measured_at_port_across_reset +3",
+     "killed_by": {
+      "assertions": [
+       "a_duty_count_measured_at_port_across_reset",
+       "a_duty_count_measured_at_port",
+       "a_duty_count_captures_on_fall",
+       "a_duty_count_captures_on_fall_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -2189,6 +2929,20 @@
     },
     {
      "run": 15,
+     "status": "killed",
+     "detail": "assertion a_duty_count_stable_otherwise +2",
+     "killed_by": {
+      "assertions": [
+       "a_duty_count_stable_otherwise",
+       "a_duty_count_stable_otherwise_across_reset",
+       "a_duty_within_period"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
      "status": "killed",
      "detail": "assertion a_duty_count_stable_otherwise +2",
      "killed_by": {
@@ -2243,6 +2997,24 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_duty_count_stable_otherwise +6",
+     "killed_by": {
+      "assertions": [
+       "a_duty_count_stable_otherwise",
+       "a_duty_count_stable_otherwise_across_reset",
+       "a_duty_within_period",
+       "a_duty_count_measured_at_port_across_reset",
+       "a_duty_count_measured_at_port",
+       "a_duty_count_captures_on_fall",
+       "a_duty_count_captures_on_fall_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -2279,6 +3051,24 @@
        "a_duty_count_stable_otherwise",
        "a_duty_count_stable_otherwise_across_reset",
        "a_duty_within_period",
+       "a_duty_count_measured_at_port",
+       "a_duty_count_captures_on_fall",
+       "a_duty_count_captures_on_fall_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_duty_count_stable_otherwise +6",
+     "killed_by": {
+      "assertions": [
+       "a_duty_count_stable_otherwise",
+       "a_duty_count_stable_otherwise_across_reset",
+       "a_duty_within_period",
+       "a_duty_count_measured_at_port_across_reset",
        "a_duty_count_measured_at_port",
        "a_duty_count_captures_on_fall",
        "a_duty_count_captures_on_fall_across_reset"
@@ -2323,6 +3113,25 @@
        "a_prev_period_stable_otherwise",
        "a_prev_period_stable_otherwise_across_reset",
        "a_duty_count_measured_at_port",
+       "a_prev_period_measured_at_port"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_advances_otherwise +7",
+     "killed_by": {
+      "assertions": [
+       "a_counter_advances_otherwise",
+       "a_counter_advances_otherwise_across_reset",
+       "a_prev_period_stable_otherwise",
+       "a_prev_period_stable_otherwise_across_reset",
+       "a_duty_count_measured_at_port_across_reset",
+       "a_duty_count_measured_at_port",
+       "a_prev_period_measured_at_port_across_reset",
        "a_prev_period_measured_at_port"
       ],
       "tests": [],
@@ -2375,6 +3184,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_advances_otherwise +10",
+     "killed_by": {
+      "assertions": [
+       "a_counter_advances_otherwise",
+       "a_counter_advances_otherwise_across_reset",
+       "a_prev_period_measured_at_port_across_reset",
+       "a_prev_period_measured_at_port",
+       "a_counter_never_wraps",
+       "a_counter_never_wraps_across_reset",
+       "a_prev_period_stable_otherwise",
+       "a_prev_period_stable_otherwise_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -2419,6 +3247,25 @@
        "a_duty_count_measured_at_port",
        "a_counter_never_wraps",
        "a_counter_never_wraps_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_advances_otherwise +16",
+     "killed_by": {
+      "assertions": [
+       "a_counter_advances_otherwise",
+       "a_counter_advances_otherwise_across_reset",
+       "a_counter_clears_on_rise",
+       "a_counter_clears_on_rise_across_reset",
+       "a_prev_period_measured_at_port_across_reset",
+       "a_prev_period_measured_at_port",
+       "a_duty_count_measured_at_port_across_reset",
+       "a_duty_count_measured_at_port"
       ],
       "tests": [],
       "checks": 0
@@ -2468,6 +3315,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_clears_on_rise +10",
+     "killed_by": {
+      "assertions": [
+       "a_counter_clears_on_rise",
+       "a_counter_clears_on_rise_across_reset",
+       "a_prev_period_measured_at_port_across_reset",
+       "a_prev_period_measured_at_port",
+       "a_prev_period_captures_on_rise",
+       "a_prev_period_captures_on_rise_across_reset",
+       "a_duty_count_measured_at_port_across_reset",
+       "a_duty_count_measured_at_port"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -2509,6 +3375,25 @@
        "a_duty_count_measured_at_port",
        "a_duty_within_period",
        "a_rise_after_reset_release"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_clears_on_rise +10",
+     "killed_by": {
+      "assertions": [
+       "a_counter_clears_on_rise",
+       "a_counter_clears_on_rise_across_reset",
+       "a_prev_period_measured_at_port_across_reset",
+       "a_prev_period_measured_at_port",
+       "a_prev_period_captures_on_rise",
+       "a_prev_period_captures_on_rise_across_reset",
+       "a_duty_count_measured_at_port_across_reset",
+       "a_duty_count_measured_at_port"
       ],
       "tests": [],
       "checks": 0
@@ -2558,6 +3443,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_advances_otherwise +9",
+     "killed_by": {
+      "assertions": [
+       "a_counter_advances_otherwise",
+       "a_counter_advances_otherwise_across_reset",
+       "a_prev_period_measured_at_port_across_reset",
+       "a_prev_period_measured_at_port",
+       "a_duty_count_measured_at_port_across_reset",
+       "a_duty_count_measured_at_port",
+       "a_counter_never_wraps",
+       "a_counter_never_wraps_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -2578,6 +3482,11 @@
     },
     {
      "run": 15,
+     "status": "lint",
+     "detail": "make lint: UNDRIVEN"
+    },
+    {
+     "run": 16,
      "status": "lint",
      "detail": "make lint: UNDRIVEN"
     }
@@ -2625,6 +3534,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_clears_on_rise +10",
+     "killed_by": {
+      "assertions": [
+       "a_counter_clears_on_rise",
+       "a_counter_clears_on_rise_across_reset",
+       "a_prev_period_measured_at_port_across_reset",
+       "a_prev_period_measured_at_port",
+       "a_prev_period_captures_on_rise",
+       "a_prev_period_captures_on_rise_across_reset",
+       "a_duty_count_measured_at_port_across_reset",
+       "a_duty_count_measured_at_port"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -2645,6 +3573,11 @@
     },
     {
      "run": 15,
+     "status": "lint",
+     "detail": "make lint: ALWCOMBORDER, UNOPTFLAT"
+    },
+    {
+     "run": 16,
      "status": "lint",
      "detail": "make lint: ALWCOMBORDER, UNOPTFLAT"
     }
@@ -2692,6 +3625,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_clears_on_rise +10",
+     "killed_by": {
+      "assertions": [
+       "a_counter_clears_on_rise",
+       "a_counter_clears_on_rise_across_reset",
+       "a_prev_period_measured_at_port_across_reset",
+       "a_prev_period_measured_at_port",
+       "a_prev_period_captures_on_rise",
+       "a_prev_period_captures_on_rise_across_reset",
+       "a_duty_count_measured_at_port_across_reset",
+       "a_duty_count_measured_at_port"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -2726,6 +3678,23 @@
        "a_counter_advances_otherwise",
        "a_counter_advances_otherwise_across_reset",
        "a_prev_period_measured_at_port",
+       "a_duty_count_measured_at_port"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_advances_otherwise +5",
+     "killed_by": {
+      "assertions": [
+       "a_counter_advances_otherwise",
+       "a_counter_advances_otherwise_across_reset",
+       "a_prev_period_measured_at_port_across_reset",
+       "a_prev_period_measured_at_port",
+       "a_duty_count_measured_at_port_across_reset",
        "a_duty_count_measured_at_port"
       ],
       "tests": [],
@@ -2779,6 +3748,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_clears_on_rise +16",
+     "killed_by": {
+      "assertions": [
+       "a_counter_clears_on_rise",
+       "a_counter_clears_on_rise_across_reset",
+       "a_prev_period_measured_at_port_across_reset",
+       "a_prev_period_measured_at_port",
+       "a_prev_period_captures_on_rise",
+       "a_prev_period_captures_on_rise_across_reset",
+       "a_counter_never_wraps",
+       "a_counter_never_wraps_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -2822,6 +3810,25 @@
        "a_counter_never_wraps",
        "a_counter_never_wraps_across_reset",
        "a_prev_period_stable_otherwise"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_advances_otherwise +15",
+     "killed_by": {
+      "assertions": [
+       "a_counter_advances_otherwise",
+       "a_counter_advances_otherwise_across_reset",
+       "a_counter_clears_on_rise",
+       "a_counter_clears_on_rise_across_reset",
+       "a_prev_period_measured_at_port_across_reset",
+       "a_prev_period_measured_at_port",
+       "a_counter_never_wraps",
+       "a_counter_never_wraps_across_reset"
       ],
       "tests": [],
       "checks": 0
@@ -2876,6 +3883,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_reset_values_after_pulse +19",
+     "killed_by": {
+      "assertions": [
+       "a_reset_values_after_pulse",
+       "a_counter_never_wraps",
+       "a_counter_never_wraps_across_reset",
+       "a_counter_advances_otherwise",
+       "a_counter_advances_otherwise_across_reset",
+       "a_prev_period_stable_otherwise",
+       "a_prev_period_stable_otherwise_across_reset",
+       "a_counter_clears_on_rise"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -2909,6 +3935,20 @@
       "assertions": [
        "a_outputs_zero_in_reset",
        "a_reset_values_after_pulse"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_outputs_zero_in_reset +2",
+     "killed_by": {
+      "assertions": [
+       "a_outputs_zero_in_reset",
+       "a_reset_values_after_pulse",
+       "a_prev_period_measured_at_port_across_reset"
       ],
       "tests": [],
       "checks": 0
@@ -2951,6 +3991,21 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_outputs_zero_in_reset +3",
+     "killed_by": {
+      "assertions": [
+       "a_outputs_zero_in_reset",
+       "a_reset_values_after_pulse",
+       "a_prev_period_measured_at_port_across_reset",
+       "a_prev_period_measured_at_port"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -2985,6 +4040,23 @@
        "a_counter_advances_otherwise",
        "a_counter_advances_otherwise_across_reset",
        "a_prev_period_measured_at_port",
+       "a_duty_count_measured_at_port"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_advances_otherwise +5",
+     "killed_by": {
+      "assertions": [
+       "a_counter_advances_otherwise",
+       "a_counter_advances_otherwise_across_reset",
+       "a_prev_period_measured_at_port_across_reset",
+       "a_prev_period_measured_at_port",
+       "a_duty_count_measured_at_port_across_reset",
        "a_duty_count_measured_at_port"
       ],
       "tests": [],
@@ -3032,6 +4104,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_outputs_zero_in_reset +7",
+     "killed_by": {
+      "assertions": [
+       "a_outputs_zero_in_reset",
+       "a_reset_values_after_pulse",
+       "a_counter_advances_otherwise",
+       "a_counter_advances_otherwise_across_reset",
+       "a_prev_period_measured_at_port_across_reset",
+       "a_prev_period_measured_at_port",
+       "a_duty_count_measured_at_port_across_reset",
+       "a_duty_count_measured_at_port"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -3065,6 +4156,21 @@
       "assertions": [
        "a_outputs_zero_in_reset",
        "a_reset_values_after_pulse",
+       "a_prev_period_measured_at_port"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_outputs_zero_in_reset +3",
+     "killed_by": {
+      "assertions": [
+       "a_outputs_zero_in_reset",
+       "a_reset_values_after_pulse",
+       "a_prev_period_measured_at_port_across_reset",
        "a_prev_period_measured_at_port"
       ],
       "tests": [],
@@ -3107,6 +4213,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_outputs_zero_in_reset +2",
+     "killed_by": {
+      "assertions": [
+       "a_outputs_zero_in_reset",
+       "a_reset_values_after_pulse",
+       "a_prev_period_measured_at_port_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -3134,6 +4254,19 @@
     },
     {
      "run": 15,
+     "status": "killed",
+     "detail": "assertion a_outputs_zero_in_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_outputs_zero_in_reset",
+       "a_reset_values_after_pulse"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
      "status": "killed",
      "detail": "assertion a_outputs_zero_in_reset +1",
      "killed_by": {
@@ -3181,6 +4314,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_outputs_zero_in_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_outputs_zero_in_reset",
+       "a_reset_values_after_pulse"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -3218,6 +4364,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_outputs_zero_in_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_outputs_zero_in_reset",
+       "a_reset_values_after_pulse"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -3245,6 +4404,19 @@
     },
     {
      "run": 15,
+     "status": "killed",
+     "detail": "assertion a_outputs_zero_in_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_outputs_zero_in_reset",
+       "a_reset_values_after_pulse"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
      "status": "killed",
      "detail": "assertion a_outputs_zero_in_reset +1",
      "killed_by": {
@@ -3299,6 +4471,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_clears_on_rise +8",
+     "killed_by": {
+      "assertions": [
+       "a_counter_clears_on_rise",
+       "a_prev_period_measured_at_port_across_reset",
+       "a_counter_clears_on_rise_across_reset",
+       "a_prev_period_measured_at_port",
+       "a_prev_period_captures_on_rise",
+       "a_prev_period_captures_on_rise_across_reset",
+       "a_duty_count_measured_at_port_across_reset",
+       "a_duty_count_measured_at_port"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -3346,6 +4537,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_advances_otherwise +15",
+     "killed_by": {
+      "assertions": [
+       "a_counter_advances_otherwise",
+       "a_counter_advances_otherwise_across_reset",
+       "a_counter_clears_on_rise",
+       "a_counter_clears_on_rise_across_reset",
+       "a_prev_period_measured_at_port_across_reset",
+       "a_prev_period_measured_at_port",
+       "a_counter_never_wraps",
+       "a_counter_never_wraps_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -3366,6 +4576,11 @@
     },
     {
      "run": 15,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 16,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
     }
@@ -3390,6 +4605,11 @@
      "run": 15,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 16,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
@@ -3410,6 +4630,11 @@
     },
     {
      "run": 15,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 16,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
     }
@@ -3434,6 +4659,11 @@
      "run": 15,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 16,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
@@ -3454,6 +4684,11 @@
     },
     {
      "run": 15,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 16,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
     }
@@ -3488,6 +4723,22 @@
      "detail": "assertion a_prev_period_measured_at_port +3",
      "killed_by": {
       "assertions": [
+       "a_prev_period_measured_at_port",
+       "a_prev_period_captures_on_rise",
+       "a_prev_period_captures_on_rise_across_reset",
+       "a_duty_within_period"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_prev_period_measured_at_port_across_reset +4",
+     "killed_by": {
+      "assertions": [
+       "a_prev_period_measured_at_port_across_reset",
        "a_prev_period_measured_at_port",
        "a_prev_period_captures_on_rise",
        "a_prev_period_captures_on_rise_across_reset",
@@ -3536,6 +4787,22 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_prev_period_measured_at_port_across_reset +4",
+     "killed_by": {
+      "assertions": [
+       "a_prev_period_measured_at_port_across_reset",
+       "a_prev_period_measured_at_port",
+       "a_prev_period_captures_on_rise",
+       "a_prev_period_captures_on_rise_across_reset",
+       "a_duty_within_period"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -3567,6 +4834,21 @@
      "detail": "assertion a_prev_period_measured_at_port +2",
      "killed_by": {
       "assertions": [
+       "a_prev_period_measured_at_port",
+       "a_prev_period_captures_on_rise",
+       "a_prev_period_captures_on_rise_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_prev_period_measured_at_port_across_reset +3",
+     "killed_by": {
+      "assertions": [
+       "a_prev_period_measured_at_port_across_reset",
        "a_prev_period_measured_at_port",
        "a_prev_period_captures_on_rise",
        "a_prev_period_captures_on_rise_across_reset"
@@ -3606,6 +4888,22 @@
      "detail": "assertion a_prev_period_measured_at_port +3",
      "killed_by": {
       "assertions": [
+       "a_prev_period_measured_at_port",
+       "a_prev_period_captures_on_rise",
+       "a_prev_period_captures_on_rise_across_reset",
+       "a_duty_within_period"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_prev_period_measured_at_port_across_reset +4",
+     "killed_by": {
+      "assertions": [
+       "a_prev_period_measured_at_port_across_reset",
        "a_prev_period_measured_at_port",
        "a_prev_period_captures_on_rise",
        "a_prev_period_captures_on_rise_across_reset",
@@ -3654,6 +4952,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_clears_on_rise +7",
+     "killed_by": {
+      "assertions": [
+       "a_counter_clears_on_rise",
+       "a_counter_clears_on_rise_across_reset",
+       "a_duty_count_measured_at_port_across_reset",
+       "a_duty_count_measured_at_port",
+       "a_prev_period_measured_at_port_across_reset",
+       "a_prev_period_measured_at_port",
+       "a_rise_after_reset_release",
+       "a_rise_after_any_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -3688,6 +5005,23 @@
        "a_counter_clears_on_rise",
        "a_counter_clears_on_rise_across_reset",
        "a_duty_count_measured_at_port",
+       "a_prev_period_measured_at_port"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_clears_on_rise +5",
+     "killed_by": {
+      "assertions": [
+       "a_counter_clears_on_rise",
+       "a_counter_clears_on_rise_across_reset",
+       "a_duty_count_measured_at_port_across_reset",
+       "a_duty_count_measured_at_port",
+       "a_prev_period_measured_at_port_across_reset",
        "a_prev_period_measured_at_port"
       ],
       "tests": [],
@@ -3735,6 +5069,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_holds_at_ceiling +7",
+     "killed_by": {
+      "assertions": [
+       "a_counter_holds_at_ceiling",
+       "a_counter_holds_at_ceiling_across_reset",
+       "a_counter_never_wraps",
+       "a_counter_never_wraps_across_reset",
+       "a_duty_count_measured_at_port_across_reset",
+       "a_duty_count_measured_at_port",
+       "a_prev_period_measured_at_port_across_reset",
+       "a_prev_period_measured_at_port"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -3769,6 +5122,23 @@
        "a_counter_advances_otherwise",
        "a_counter_advances_otherwise_across_reset",
        "a_prev_period_measured_at_port",
+       "a_duty_count_measured_at_port"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_advances_otherwise +5",
+     "killed_by": {
+      "assertions": [
+       "a_counter_advances_otherwise",
+       "a_counter_advances_otherwise_across_reset",
+       "a_prev_period_measured_at_port_across_reset",
+       "a_prev_period_measured_at_port",
+       "a_duty_count_measured_at_port_across_reset",
        "a_duty_count_measured_at_port"
       ],
       "tests": [],
@@ -3813,6 +5183,23 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_advances_otherwise +5",
+     "killed_by": {
+      "assertions": [
+       "a_counter_advances_otherwise",
+       "a_counter_advances_otherwise_across_reset",
+       "a_prev_period_measured_at_port_across_reset",
+       "a_prev_period_measured_at_port",
+       "a_duty_count_measured_at_port_across_reset",
+       "a_duty_count_measured_at_port"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -3833,6 +5220,11 @@
     },
     {
      "run": 15,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 16,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
     }
@@ -3874,6 +5266,23 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_advances_otherwise +5",
+     "killed_by": {
+      "assertions": [
+       "a_counter_advances_otherwise",
+       "a_counter_advances_otherwise_across_reset",
+       "a_prev_period_measured_at_port_across_reset",
+       "a_prev_period_measured_at_port",
+       "a_duty_count_measured_at_port_across_reset",
+       "a_duty_count_measured_at_port"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -3902,6 +5311,20 @@
     },
     {
      "run": 15,
+     "status": "killed",
+     "detail": "assertion a_duty_within_period +2",
+     "killed_by": {
+      "assertions": [
+       "a_duty_within_period",
+       "a_duty_count_stable_otherwise",
+       "a_duty_count_stable_otherwise_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
      "status": "killed",
      "detail": "assertion a_duty_within_period +2",
      "killed_by": {
@@ -3952,6 +5375,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_duty_within_period +2",
+     "killed_by": {
+      "assertions": [
+       "a_duty_within_period",
+       "a_duty_count_stable_otherwise",
+       "a_duty_count_stable_otherwise_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -3983,6 +5420,21 @@
      "detail": "assertion a_duty_count_measured_at_port +2",
      "killed_by": {
       "assertions": [
+       "a_duty_count_measured_at_port",
+       "a_duty_count_captures_on_fall",
+       "a_duty_count_captures_on_fall_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_duty_count_measured_at_port_across_reset +3",
+     "killed_by": {
+      "assertions": [
+       "a_duty_count_measured_at_port_across_reset",
        "a_duty_count_measured_at_port",
        "a_duty_count_captures_on_fall",
        "a_duty_count_captures_on_fall_across_reset"
@@ -4028,6 +5480,21 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_duty_count_measured_at_port_across_reset +3",
+     "killed_by": {
+      "assertions": [
+       "a_duty_count_measured_at_port_across_reset",
+       "a_duty_count_measured_at_port",
+       "a_duty_count_captures_on_fall",
+       "a_duty_count_captures_on_fall_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -4056,6 +5523,20 @@
     },
     {
      "run": 15,
+     "status": "killed",
+     "detail": "assertion a_duty_within_period +2",
+     "killed_by": {
+      "assertions": [
+       "a_duty_within_period",
+       "a_duty_count_stable_otherwise",
+       "a_duty_count_stable_otherwise_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
      "status": "killed",
      "detail": "assertion a_duty_within_period +2",
      "killed_by": {
@@ -4105,6 +5586,21 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_duty_count_measured_at_port_across_reset +3",
+     "killed_by": {
+      "assertions": [
+       "a_duty_count_measured_at_port_across_reset",
+       "a_duty_count_measured_at_port",
+       "a_duty_count_captures_on_fall",
+       "a_duty_count_captures_on_fall_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -4124,6 +5620,10 @@
     },
     {
      "run": 15,
+     "status": "survived"
+    },
+    {
+     "run": 16,
      "status": "survived"
     }
    ],
@@ -4177,6 +5677,21 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_duty_count_measured_at_port_across_reset +3",
+     "killed_by": {
+      "assertions": [
+       "a_duty_count_measured_at_port_across_reset",
+       "a_duty_count_measured_at_port",
+       "a_duty_count_captures_on_fall",
+       "a_duty_count_captures_on_fall_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -4214,6 +5729,25 @@
        "a_counter_advances_otherwise_across_reset",
        "a_duty_count_captures_on_fall",
        "a_duty_count_captures_on_fall_across_reset",
+       "a_prev_period_measured_at_port"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_advances_otherwise +7",
+     "killed_by": {
+      "assertions": [
+       "a_counter_advances_otherwise",
+       "a_duty_count_measured_at_port_across_reset",
+       "a_counter_advances_otherwise_across_reset",
+       "a_duty_count_measured_at_port",
+       "a_duty_count_captures_on_fall",
+       "a_duty_count_captures_on_fall_across_reset",
+       "a_prev_period_measured_at_port_across_reset",
        "a_prev_period_measured_at_port"
       ],
       "tests": [],
@@ -4262,6 +5796,24 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_duty_count_stable_otherwise +6",
+     "killed_by": {
+      "assertions": [
+       "a_duty_count_stable_otherwise",
+       "a_duty_count_stable_otherwise_across_reset",
+       "a_duty_within_period",
+       "a_duty_count_measured_at_port_across_reset",
+       "a_duty_count_measured_at_port",
+       "a_duty_count_captures_on_fall",
+       "a_duty_count_captures_on_fall_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -4300,6 +5852,21 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_duty_count_measured_at_port_across_reset +3",
+     "killed_by": {
+      "assertions": [
+       "a_duty_count_measured_at_port_across_reset",
+       "a_duty_count_measured_at_port",
+       "a_duty_count_captures_on_fall",
+       "a_duty_count_captures_on_fall_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -4328,6 +5895,20 @@
     },
     {
      "run": 15,
+     "status": "killed",
+     "detail": "assertion a_duty_count_stable_otherwise +2",
+     "killed_by": {
+      "assertions": [
+       "a_duty_count_stable_otherwise",
+       "a_duty_count_stable_otherwise_across_reset",
+       "a_duty_within_period"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
      "status": "killed",
      "detail": "assertion a_duty_count_stable_otherwise +2",
      "killed_by": {
@@ -4378,6 +5959,23 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_advances_otherwise +5",
+     "killed_by": {
+      "assertions": [
+       "a_counter_advances_otherwise",
+       "a_counter_advances_otherwise_across_reset",
+       "a_prev_period_measured_at_port_across_reset",
+       "a_prev_period_measured_at_port",
+       "a_duty_count_measured_at_port_across_reset",
+       "a_duty_count_measured_at_port"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -4409,6 +6007,21 @@
      "detail": "assertion a_duty_count_measured_at_port +2",
      "killed_by": {
       "assertions": [
+       "a_duty_count_measured_at_port",
+       "a_duty_count_captures_on_fall",
+       "a_duty_count_captures_on_fall_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_duty_count_measured_at_port_across_reset +3",
+     "killed_by": {
+      "assertions": [
+       "a_duty_count_measured_at_port_across_reset",
        "a_duty_count_measured_at_port",
        "a_duty_count_captures_on_fall",
        "a_duty_count_captures_on_fall_across_reset"
@@ -4459,6 +6072,24 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_duty_count_stable_otherwise +6",
+     "killed_by": {
+      "assertions": [
+       "a_duty_count_stable_otherwise",
+       "a_duty_count_stable_otherwise_across_reset",
+       "a_duty_within_period",
+       "a_duty_count_measured_at_port_across_reset",
+       "a_duty_count_measured_at_port",
+       "a_duty_count_captures_on_fall",
+       "a_duty_count_captures_on_fall_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -4497,6 +6128,21 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_duty_count_measured_at_port_across_reset +3",
+     "killed_by": {
+      "assertions": [
+       "a_duty_count_measured_at_port_across_reset",
+       "a_duty_count_measured_at_port",
+       "a_duty_count_captures_on_fall",
+       "a_duty_count_captures_on_fall_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -4528,6 +6174,21 @@
      "detail": "assertion a_duty_count_measured_at_port +2",
      "killed_by": {
       "assertions": [
+       "a_duty_count_measured_at_port",
+       "a_duty_count_captures_on_fall",
+       "a_duty_count_captures_on_fall_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_duty_count_measured_at_port_across_reset +3",
+     "killed_by": {
+      "assertions": [
+       "a_duty_count_measured_at_port_across_reset",
        "a_duty_count_measured_at_port",
        "a_duty_count_captures_on_fall",
        "a_duty_count_captures_on_fall_across_reset"
@@ -4575,6 +6236,22 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_duty_count_measured_at_port_across_reset +4",
+     "killed_by": {
+      "assertions": [
+       "a_duty_count_measured_at_port_across_reset",
+       "a_duty_count_measured_at_port",
+       "a_duty_count_captures_on_fall",
+       "a_duty_count_captures_on_fall_across_reset",
+       "a_duty_within_period"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -4607,6 +6284,22 @@
      "detail": "assertion a_duty_count_measured_at_port +3",
      "killed_by": {
       "assertions": [
+       "a_duty_count_measured_at_port",
+       "a_duty_count_captures_on_fall",
+       "a_duty_count_captures_on_fall_across_reset",
+       "a_duty_within_period"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_duty_count_measured_at_port_across_reset +4",
+     "killed_by": {
+      "assertions": [
+       "a_duty_count_measured_at_port_across_reset",
        "a_duty_count_measured_at_port",
        "a_duty_count_captures_on_fall",
        "a_duty_count_captures_on_fall_across_reset",
@@ -4656,6 +6349,23 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_never_wraps +5",
+     "killed_by": {
+      "assertions": [
+       "a_counter_never_wraps",
+       "a_counter_never_wraps_across_reset",
+       "a_counter_advances_otherwise",
+       "a_counter_advances_otherwise_across_reset",
+       "a_prev_period_measured_at_port_across_reset",
+       "a_prev_period_measured_at_port"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -4689,6 +6399,21 @@
       "assertions": [
        "a_counter_advances_otherwise",
        "a_counter_advances_otherwise_across_reset",
+       "a_prev_period_measured_at_port"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_advances_otherwise +3",
+     "killed_by": {
+      "assertions": [
+       "a_counter_advances_otherwise",
+       "a_counter_advances_otherwise_across_reset",
+       "a_prev_period_measured_at_port_across_reset",
        "a_prev_period_measured_at_port"
       ],
       "tests": [],
@@ -4732,6 +6457,21 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_advances_otherwise +3",
+     "killed_by": {
+      "assertions": [
+       "a_counter_advances_otherwise",
+       "a_counter_advances_otherwise_across_reset",
+       "a_prev_period_measured_at_port_across_reset",
+       "a_prev_period_measured_at_port"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -4765,6 +6505,21 @@
       "assertions": [
        "a_counter_advances_otherwise",
        "a_counter_advances_otherwise_across_reset",
+       "a_prev_period_measured_at_port"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_advances_otherwise +3",
+     "killed_by": {
+      "assertions": [
+       "a_counter_advances_otherwise",
+       "a_counter_advances_otherwise_across_reset",
+       "a_prev_period_measured_at_port_across_reset",
        "a_prev_period_measured_at_port"
       ],
       "tests": [],
@@ -4811,6 +6566,23 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_never_wraps +5",
+     "killed_by": {
+      "assertions": [
+       "a_counter_never_wraps",
+       "a_counter_never_wraps_across_reset",
+       "a_counter_advances_otherwise",
+       "a_counter_advances_otherwise_across_reset",
+       "a_prev_period_measured_at_port_across_reset",
+       "a_prev_period_measured_at_port"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -4849,6 +6621,21 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_advances_otherwise +3",
+     "killed_by": {
+      "assertions": [
+       "a_counter_advances_otherwise",
+       "a_counter_advances_otherwise_across_reset",
+       "a_prev_period_measured_at_port_across_reset",
+       "a_prev_period_measured_at_port"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -4882,6 +6669,21 @@
       "assertions": [
        "a_counter_advances_otherwise",
        "a_counter_advances_otherwise_across_reset",
+       "a_prev_period_measured_at_port"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_advances_otherwise +3",
+     "killed_by": {
+      "assertions": [
+       "a_counter_advances_otherwise",
+       "a_counter_advances_otherwise_across_reset",
+       "a_prev_period_measured_at_port_across_reset",
        "a_prev_period_measured_at_port"
       ],
       "tests": [],
@@ -4929,6 +6731,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_prev_period_measured_at_port_across_reset +7",
+     "killed_by": {
+      "assertions": [
+       "a_prev_period_measured_at_port_across_reset",
+       "a_prev_period_measured_at_port",
+       "a_counter_advances_otherwise",
+       "a_counter_advances_otherwise_across_reset",
+       "a_duty_count_measured_at_port_across_reset",
+       "a_duty_count_measured_at_port",
+       "a_counter_never_wraps",
+       "a_counter_never_wraps_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -4963,6 +6784,23 @@
        "a_counter_advances_otherwise",
        "a_counter_advances_otherwise_across_reset",
        "a_prev_period_measured_at_port",
+       "a_duty_count_measured_at_port"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_advances_otherwise +5",
+     "killed_by": {
+      "assertions": [
+       "a_counter_advances_otherwise",
+       "a_counter_advances_otherwise_across_reset",
+       "a_prev_period_measured_at_port_across_reset",
+       "a_prev_period_measured_at_port",
+       "a_duty_count_measured_at_port_across_reset",
        "a_duty_count_measured_at_port"
       ],
       "tests": [],
@@ -5010,6 +6848,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_advances_otherwise +7",
+     "killed_by": {
+      "assertions": [
+       "a_counter_advances_otherwise",
+       "a_counter_advances_otherwise_across_reset",
+       "a_prev_period_measured_at_port_across_reset",
+       "a_prev_period_measured_at_port",
+       "a_duty_count_measured_at_port_across_reset",
+       "a_duty_count_measured_at_port",
+       "a_counter_never_wraps",
+       "a_counter_never_wraps_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -5044,6 +6901,23 @@
        "a_counter_advances_otherwise",
        "a_counter_advances_otherwise_across_reset",
        "a_prev_period_measured_at_port",
+       "a_duty_count_measured_at_port"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_advances_otherwise +5",
+     "killed_by": {
+      "assertions": [
+       "a_counter_advances_otherwise",
+       "a_counter_advances_otherwise_across_reset",
+       "a_prev_period_measured_at_port_across_reset",
+       "a_prev_period_measured_at_port",
+       "a_duty_count_measured_at_port_across_reset",
        "a_duty_count_measured_at_port"
       ],
       "tests": [],
@@ -5091,6 +6965,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_advances_otherwise +7",
+     "killed_by": {
+      "assertions": [
+       "a_counter_advances_otherwise",
+       "a_counter_advances_otherwise_across_reset",
+       "a_prev_period_measured_at_port_across_reset",
+       "a_prev_period_measured_at_port",
+       "a_duty_count_measured_at_port_across_reset",
+       "a_duty_count_measured_at_port",
+       "a_counter_never_wraps",
+       "a_counter_never_wraps_across_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -5125,6 +7018,23 @@
        "a_prev_period_measured_at_port",
        "a_counter_advances_otherwise",
        "a_counter_advances_otherwise_across_reset",
+       "a_duty_count_measured_at_port"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_prev_period_measured_at_port_across_reset +5",
+     "killed_by": {
+      "assertions": [
+       "a_prev_period_measured_at_port_across_reset",
+       "a_prev_period_measured_at_port",
+       "a_counter_advances_otherwise",
+       "a_counter_advances_otherwise_across_reset",
+       "a_duty_count_measured_at_port_across_reset",
        "a_duty_count_measured_at_port"
       ],
       "tests": [],
@@ -5167,6 +7077,25 @@
        "a_counter_advances_otherwise",
        "a_counter_advances_otherwise_across_reset",
        "a_prev_period_measured_at_port",
+       "a_duty_count_measured_at_port"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 16,
+     "status": "killed",
+     "detail": "assertion a_counter_never_wraps +7",
+     "killed_by": {
+      "assertions": [
+       "a_counter_never_wraps",
+       "a_counter_never_wraps_across_reset",
+       "a_counter_advances_otherwise",
+       "a_counter_advances_otherwise_across_reset",
+       "a_prev_period_measured_at_port_across_reset",
+       "a_prev_period_measured_at_port",
+       "a_duty_count_measured_at_port_across_reset",
        "a_duty_count_measured_at_port"
       ],
       "tests": [],
