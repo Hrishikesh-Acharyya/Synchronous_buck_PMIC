@@ -15,6 +15,7 @@ Run from `verif_automation/`:
 | `make lint RULES=C1,S1` | only these rules |
 | `make lint FILES=sva/protect` | only these files or folders, written from the repository root |
 | `make lint_evidence` | save the full report as `evidence/lint/<date>_lint.txt` |
+| `make lint_self_check` | the P4 / P5 fixture cases in `sv_lint.py` (`SELF_CHECK_P4`); fails if any gives other findings than expected |
 
 Accepted exceptions go in `exemptions.txt`, one per line: rule, path glob and
 the reason. A line without a reason stops the run.
@@ -44,6 +45,7 @@ the reason. A line without a reason stops the run.
 | P2 | error | No `===` / `!==` in a checker; `==` in properties. |
 | P3 | error | No `$rose` / `$fell` on a multi-bit signal (judged where the argument is declared in the same file). |
 | P4 | error | A checker property that reaches back one edge (`$past`, `$stable`, `$changed`, `\|=>`) is guarded against a reset between the edges: it reads `$past(rst_n)` or an out-of-reset helper (a checker-local signal named for reset or its release, such as `out_of_reset` or `clks_since_release`). A property about reset itself (its antecedent tests `!rst_n`) needs none. |
+| P5 | error | P4 on the later edges. A checker property whose sequence spans forward - a `##N` delay (N >= 1, or `##[M:N]` reaching 1 or more), a `[*N]` / `[*M:N]` repetition that can run 2 or more clocks, a goto or non-consecutive repetition (`[->`, `[=`), `nexttime`, `eventually`, `until` - reads `$past(rst_n)` or an out-of-reset helper after its last multi-edge operator (`\|=>` counted among them): a reset pulse between two of those edges resets the DUT while neither edge samples `rst_n` low, so a guard read only on the antecedent edge misses it. Named sequences are read through. A property about reset itself needs none, as in P4. Presence only: whether the guard covers each edge spanned is judgement. `sv_lint.py --self-check` (`make lint_self_check`) runs the P4 / P5 fixture cases. |
 | B1 | error | Every checker module is bound in `sva/bind_sva.sv`, and every bind names a checker that exists. |
 | B2 | error | A checker reaches DUT internals only through its `dut_` ports, wired by the bind; no hierarchical name (`u_core.state`). A field or method of the checker's own signal (`state.name()`) is not a path. |
 | T1 | error | In a SystemVerilog / Verilog testbench, an assignment that follows `@(posedge clk)` - on the same line or as the next statement - is offset by `#(DRIVE_OFFSET_NS)` first, so stimulus never races the edge. A drive through a clocking block (`cb.sig <= v`) is exempt: the block's output skew already places it after the edge. |

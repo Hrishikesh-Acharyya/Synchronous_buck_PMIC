@@ -12,6 +12,8 @@
 #                   MODULE, OPERATORS, SAMPLE, SEED, JOBS, IDS, SIM_ARGS, TWO_PASS, SLICE, FIRST_FAIL,
 #                   TRIAGE, AUDIT, CHUNK, MODEL, EFFORT, RESUME, DRY, COUNT,
 #                   RECORD, AS, WHY, SEEDS, CYCLES, SHADOW, MINE_OPTS, MUTANTS - see below
+#                   STRICT, FAST, TRACE_RECORD - for the traceability targets,
+#                   see trace_matrix and trace_check below
 
 # PYTHON: the interpreter for the tools (standard library only)
 PYTHON   ?= python3
@@ -143,7 +145,8 @@ WRITE_ARGS = $(if $(MODULE),--modules $(MODULE)) $(if $(COUNT),--count $(COUNT))
         close_gaps close_load close_recheck close_mutate close_show close_promote \
         expand expand_load expand_recheck expand_show expand_promote \
         shadow shadow_load shadow_recheck shadow_show \
-        mine mine_again mine_traces mine_traces_recheck mine_traces_show mine_traces_promote
+        mine mine_again mine_traces mine_traces_recheck mine_traces_show mine_traces_promote \
+        trace_seed trace_matrix trace_check
 
 help:  ## list the commands
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z_]+:.*## / {printf "  %-21s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -156,6 +159,13 @@ lint:  ## lint RTL, checkers and testbenches; fails on any error (RULES=, FILES=
 
 lint_report:  ## the same report, always exit 0
 	@$(PYTHON) $(SV_LINT) --report-only $(if $(RULES),--rules $(RULES)) $(FILES)
+
+# lint_self_check: the linter's own fixture cases for P4 and P5 (SELF_CHECK_P4
+#                  in sv_lint.py) - each a small checker with the findings it
+#                  must give; fails if any case gives others
+.PHONY: lint_self_check
+lint_self_check:  ## self-check of the P4 / P5 lint rules on fixed cases
+	@$(PYTHON) $(SV_LINT) --self-check
 
 # lint_evidence: the full report saved as evidence/lint/<date>_lint.txt; the
 #                report's first line names the commit it was run on
@@ -416,3 +426,53 @@ check_scripts:  ## syntax-check every script in this folder
 	done; \
 	for f in $$(find tools ai -name '*.sh' 2>/dev/null); do bash -n "$$f" || rc=1; done; \
 	if [ $$rc = 0 ]; then echo "scripts check clean"; else echo "script check failed"; exit 1; fi
+
+# Traceability - no AI, no simulation. The requirement tables in
+#   requirements/<module>.json and requirements/system.json name each
+#   requirement (a stable id, its verbatim quote, its source and hash) and the
+#   evidence linked to it; the matrix is built from them and from the
+#   records already in evidence/ and the newest regression results
+#   (tools/traceability/).
+#     make trace_seed    seed the tables from the clause tables of the
+#                        shadow-model and expand_checkers runs, the kept
+#                        trace-mined properties and the README - a first draft
+#                        for the designer's review; a table that exists is
+#                        left alone (MODULE= for some, SYS for system.json)
+.PHONY: trace_seed
+
+trace_seed:  ## seed requirements/<module>.json from the clause tables - a first draft for review; existing tables are left alone (MODULE=)
+	@$(PYTHON) tools/traceability/seed.py $(if $(MODULE),--modules $(MODULE))
+
+# trace_matrix: the requirements traceability matrix - the requirement tables
+#   against the recorded evidence (contracts at HEAD, checkers, mutation
+#   records, the newest regression's cover hits, test inventories, coverage
+#   bins, shadow-model, gap-closure and trace-mining runs). Writes
+#   build/trace_matrix/ (index.md, <module>.md, gaps.md, suggestions.md,
+#   matrix.csv, matrix.json); runs no simulation. Stale inputs are flagged,
+#   not refused. The headline numbers count confirmed links only.
+.PHONY: trace_matrix
+
+# TRACE_RECORD: --record when RECORD=1 is given on the command line or in
+#               the environment - RECORD's default of 1 is for the mutation
+#               steps, and a plain make trace_matrix records nothing.
+#               RECORD=1 keeps the build in evidence/traceability/<date>_matrix/
+#               with a ledger row, once make trace_check passes on it and
+#               the tracked inputs have no uncommitted change.
+TRACE_RECORD = $(if $(and $(filter 1,$(RECORD)),$(filter command line environment,$(origin RECORD))),--record)
+
+trace_matrix:  ## build the traceability matrix and gap report in build/trace_matrix/ from requirements/ and the recorded evidence, no simulation (RECORD=1 keeps it in evidence/traceability/)
+	@$(PYTHON) tools/traceability/trace_matrix.py $(TRACE_RECORD)
+
+# trace_check: the matrix's self-check (tools/traceability/trace_check.py) -
+#   the tables' form; ids unique and never reused against every committed
+#   version of a table; every link target present; every input read and
+#   hashed; the kills reconciled with the mutation records; the labels equal
+#   to a fresh parse of sva/; two builds byte-identical; and the fixtures, a
+#   fake module in tools/traceability/fixtures/ whose gaps are known in
+#   advance. Fails on any error. Stale inputs and stale quotes are warnings
+#   (the matrix builds with them flagged); STRICT=1 fails on them too, and
+#   FAST=1 skips the two-build comparison.
+.PHONY: trace_check
+
+trace_check:  ## self-check of the traceability matrix: tables, ids, links, inputs, kill totals, labels, determinism, fixtures; fails on any error (STRICT=1, FAST=1)
+	@$(PYTHON) tools/traceability/trace_check.py $(if $(filter 1,$(STRICT)),--strict) $(if $(filter 1,$(FAST)),--no-determinism)

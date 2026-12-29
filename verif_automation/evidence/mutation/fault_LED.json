@@ -537,6 +537,26 @@
    "baseline": {
     "tb_fault_LED": 0.46565842628479004
    }
+  },
+  {
+   "n": 28,
+   "kind": "mutation",
+   "date": "2026-12-28",
+   "time": "19:31",
+   "commit": "7eecbc8",
+   "uncommitted": false,
+   "scope": "every mutant of the module",
+   "mutants": 224,
+   "counts": {
+    "killed": 206,
+    "lint": 18
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_fault_LED": 3.8308866024017334
+   }
   }
  ],
  "mutants": {
@@ -560,6 +580,20 @@
      "detail": "assertion a_blink_first_step_after_release +1",
      "killed_by": {
       "assertions": [
+       "a_blink_first_step_after_release",
+       "a_blink_counter_advances"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_blink_counter_advances_across_reset +2",
+     "killed_by": {
+      "assertions": [
+       "a_blink_counter_advances_across_reset",
        "a_blink_first_step_after_release",
        "a_blink_counter_advances"
       ],
@@ -597,6 +631,19 @@
     },
     {
      "run": 27,
+     "status": "killed",
+     "detail": "assertion a_blink_counter_in_range +1",
+     "killed_by": {
+      "assertions": [
+       "a_blink_counter_in_range",
+       "a_blink_counter_wraps"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
      "status": "killed",
      "detail": "assertion a_blink_counter_in_range +1",
      "killed_by": {
@@ -646,6 +693,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running_across_reset",
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -680,6 +740,19 @@
      "detail": "assertion a_green_shows_healthy_running",
      "killed_by": {
       "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running_across_reset",
        "a_green_shows_healthy_running"
       ],
       "tests": [],
@@ -724,6 +797,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red1_solid_on_latch_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red1_solid_on_latch_across_reset",
+       "a_red1_solid_on_latch"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -763,6 +849,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red1_blinks_on_strikes_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red1_blinks_on_strikes_across_reset",
+       "a_red1_blinks_on_strikes"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -797,6 +896,18 @@
     },
     {
      "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red1_dark_when_clean",
+     "killed_by": {
+      "assertions": [
+       "a_red1_dark_when_clean"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
      "status": "killed",
      "detail": "assertion a_red1_dark_when_clean",
      "killed_by": {
@@ -859,6 +970,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red2_follows_otp_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red2_follows_otp_across_reset",
+       "a_red2_follows_otp"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -893,6 +1017,19 @@
      "detail": "assertion a_red3_follows_uvlo",
      "killed_by": {
       "assertions": [
+       "a_red3_follows_uvlo"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red3_follows_uvlo_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red3_follows_uvlo_across_reset",
        "a_red3_follows_uvlo"
       ],
       "tests": [],
@@ -936,6 +1073,19 @@
      "detail": "assertion a_pgood_led_follows_pgood",
      "killed_by": {
       "assertions": [
+       "a_pgood_led_follows_pgood"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_pgood_led_follows_pgood_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_led_follows_pgood_across_reset",
        "a_pgood_led_follows_pgood"
       ],
       "tests": [],
@@ -1000,6 +1150,23 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_blink_counter_in_range +5",
+     "killed_by": {
+      "assertions": [
+       "a_blink_counter_in_range",
+       "a_blink_counter_wraps",
+       "a_blink_toggles_on_wrap_across_reset",
+       "a_blink_toggles_on_wrap",
+       "a_blink_stable_otherwise_across_reset",
+       "a_blink_stable_otherwise"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1030,6 +1197,18 @@
     },
     {
      "run": 27,
+     "status": "killed",
+     "detail": "assertion a_blink_counter_wraps",
+     "killed_by": {
+      "assertions": [
+       "a_blink_counter_wraps"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
      "status": "killed",
      "detail": "assertion a_blink_counter_wraps",
      "killed_by": {
@@ -1079,6 +1258,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red1_dark_when_clean +2",
+     "killed_by": {
+      "assertions": [
+       "a_red1_dark_when_clean",
+       "a_red1_blinks_on_strikes_across_reset",
+       "a_red1_blinks_on_strikes"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1117,6 +1310,19 @@
      "detail": "assertion a_red1_blinks_on_strikes",
      "killed_by": {
       "assertions": [
+       "a_red1_blinks_on_strikes"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red1_blinks_on_strikes_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red1_blinks_on_strikes_across_reset",
        "a_red1_blinks_on_strikes"
       ],
       "tests": [],
@@ -1179,6 +1385,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red1_blinks_on_strikes_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red1_blinks_on_strikes_across_reset",
+       "a_red1_blinks_on_strikes"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1232,6 +1451,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running_across_reset",
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1266,6 +1498,19 @@
      "detail": "assertion a_pgood_led_follows_pgood",
      "killed_by": {
       "assertions": [
+       "a_pgood_led_follows_pgood"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_pgood_led_follows_pgood_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_led_follows_pgood_across_reset",
        "a_pgood_led_follows_pgood"
       ],
       "tests": [],
@@ -1310,6 +1555,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red2_follows_otp_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red2_follows_otp_across_reset",
+       "a_red2_follows_otp"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1344,6 +1602,19 @@
      "detail": "assertion a_red3_follows_uvlo",
      "killed_by": {
       "assertions": [
+       "a_red3_follows_uvlo"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red3_follows_uvlo_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red3_follows_uvlo_across_reset",
        "a_red3_follows_uvlo"
       ],
       "tests": [],
@@ -1388,6 +1659,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running_across_reset",
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1422,6 +1706,19 @@
      "detail": "assertion a_red1_blinks_on_strikes",
      "killed_by": {
       "assertions": [
+       "a_red1_blinks_on_strikes"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red1_blinks_on_strikes_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red1_blinks_on_strikes_across_reset",
        "a_red1_blinks_on_strikes"
       ],
       "tests": [],
@@ -1466,6 +1763,18 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red1_dark_when_clean",
+     "killed_by": {
+      "assertions": [
+       "a_red1_dark_when_clean"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1500,6 +1809,19 @@
      "detail": "assertion a_red2_follows_otp",
      "killed_by": {
       "assertions": [
+       "a_red2_follows_otp"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red2_follows_otp_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red2_follows_otp_across_reset",
        "a_red2_follows_otp"
       ],
       "tests": [],
@@ -1560,6 +1882,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red3_follows_uvlo_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red3_follows_uvlo_across_reset",
+       "a_red3_follows_uvlo"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1615,6 +1950,21 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red1_blinks_on_strikes_across_reset +3",
+     "killed_by": {
+      "assertions": [
+       "a_red1_blinks_on_strikes_across_reset",
+       "a_red1_blinks_on_strikes",
+       "a_red1_solid_on_latch_across_reset",
+       "a_red1_solid_on_latch"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1649,6 +1999,19 @@
      "detail": "assertion a_green_shows_healthy_running",
      "killed_by": {
       "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running_across_reset",
        "a_green_shows_healthy_running"
       ],
       "tests": [],
@@ -1692,6 +2055,19 @@
      "detail": "assertion a_red3_follows_uvlo",
      "killed_by": {
       "assertions": [
+       "a_red3_follows_uvlo"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red3_follows_uvlo_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red3_follows_uvlo_across_reset",
        "a_red3_follows_uvlo"
       ],
       "tests": [],
@@ -1754,6 +2130,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_pgood_led_follows_pgood_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_led_follows_pgood_across_reset",
+       "a_pgood_led_follows_pgood"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -1807,6 +2196,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_blink_stable_otherwise_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_blink_stable_otherwise_across_reset",
+       "a_blink_stable_otherwise"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1845,6 +2247,19 @@
      "detail": "assertion a_red1_blinks_on_strikes",
      "killed_by": {
       "assertions": [
+       "a_red1_blinks_on_strikes"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red1_blinks_on_strikes_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red1_blinks_on_strikes_across_reset",
        "a_red1_blinks_on_strikes"
       ],
       "tests": [],
@@ -1903,6 +2318,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red1_blinks_on_strikes_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red1_blinks_on_strikes_across_reset",
+       "a_red1_blinks_on_strikes"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -1937,6 +2365,19 @@
      "detail": "assertion a_pgood_led_follows_pgood",
      "killed_by": {
       "assertions": [
+       "a_pgood_led_follows_pgood"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_pgood_led_follows_pgood_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_led_follows_pgood_across_reset",
        "a_pgood_led_follows_pgood"
       ],
       "tests": [],
@@ -1980,6 +2421,19 @@
      "detail": "assertion a_red3_follows_uvlo",
      "killed_by": {
       "assertions": [
+       "a_red3_follows_uvlo"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red3_follows_uvlo_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red3_follows_uvlo_across_reset",
        "a_red3_follows_uvlo"
       ],
       "tests": [],
@@ -2038,6 +2492,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red3_follows_uvlo_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red3_follows_uvlo_across_reset",
+       "a_red3_follows_uvlo"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -2076,6 +2543,19 @@
      "detail": "assertion a_green_shows_healthy_running",
      "killed_by": {
       "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running_across_reset",
        "a_green_shows_healthy_running"
       ],
       "tests": [],
@@ -2134,6 +2614,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red2_follows_otp_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red2_follows_otp_across_reset",
+       "a_red2_follows_otp"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -2168,6 +2661,19 @@
      "detail": "assertion a_red1_solid_on_latch",
      "killed_by": {
       "assertions": [
+       "a_red1_solid_on_latch"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red1_solid_on_latch_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red1_solid_on_latch_across_reset",
        "a_red1_solid_on_latch"
       ],
       "tests": [],
@@ -2214,6 +2720,21 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_blink_toggles_on_wrap_across_reset +3",
+     "killed_by": {
+      "assertions": [
+       "a_blink_toggles_on_wrap_across_reset",
+       "a_blink_toggles_on_wrap",
+       "a_blink_counter_advances_across_reset",
+       "a_blink_counter_advances"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -2248,6 +2769,19 @@
      "detail": "assertion a_blink_stable_otherwise",
      "killed_by": {
       "assertions": [
+       "a_blink_stable_otherwise"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_blink_stable_otherwise_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_blink_stable_otherwise_across_reset",
        "a_blink_stable_otherwise"
       ],
       "tests": [],
@@ -2292,6 +2826,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red2_follows_otp_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red2_follows_otp_across_reset",
+       "a_red2_follows_otp"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -2330,6 +2877,19 @@
      "detail": "assertion a_red3_follows_uvlo",
      "killed_by": {
       "assertions": [
+       "a_red3_follows_uvlo"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red3_follows_uvlo_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red3_follows_uvlo_across_reset",
        "a_red3_follows_uvlo"
       ],
       "tests": [],
@@ -2392,6 +2952,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running_across_reset",
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -2445,6 +3018,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running_across_reset",
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -2479,6 +3065,19 @@
      "detail": "assertion a_green_shows_healthy_running",
      "killed_by": {
       "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running_across_reset",
        "a_green_shows_healthy_running"
       ],
       "tests": [],
@@ -2522,6 +3121,19 @@
      "detail": "assertion a_red2_follows_otp",
      "killed_by": {
       "assertions": [
+       "a_red2_follows_otp"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red2_follows_otp_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red2_follows_otp_across_reset",
        "a_red2_follows_otp"
       ],
       "tests": [],
@@ -2582,6 +3194,21 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_blink_counter_advances_across_reset +3",
+     "killed_by": {
+      "assertions": [
+       "a_blink_counter_advances_across_reset",
+       "a_blink_counter_advances",
+       "a_blink_stable_otherwise_across_reset",
+       "a_blink_stable_otherwise"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -2616,6 +3243,20 @@
      "detail": "assertion a_blink_first_step_after_release +1",
      "killed_by": {
       "assertions": [
+       "a_blink_first_step_after_release",
+       "a_blink_counter_advances"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_blink_counter_advances_across_reset +2",
+     "killed_by": {
+      "assertions": [
+       "a_blink_counter_advances_across_reset",
        "a_blink_first_step_after_release",
        "a_blink_counter_advances"
       ],
@@ -2660,6 +3301,19 @@
      "detail": "assertion a_red2_follows_otp",
      "killed_by": {
       "assertions": [
+       "a_red2_follows_otp"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red2_follows_otp_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red2_follows_otp_across_reset",
        "a_red2_follows_otp"
       ],
       "tests": [],
@@ -2722,6 +3376,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red2_follows_otp_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red2_follows_otp_across_reset",
+       "a_red2_follows_otp"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -2775,6 +3442,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red3_follows_uvlo_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red3_follows_uvlo_across_reset",
+       "a_red3_follows_uvlo"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -2809,6 +3489,19 @@
      "detail": "assertion a_red1_blinks_on_strikes",
      "killed_by": {
       "assertions": [
+       "a_red1_blinks_on_strikes"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red1_blinks_on_strikes_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red1_blinks_on_strikes_across_reset",
        "a_red1_blinks_on_strikes"
       ],
       "tests": [],
@@ -2856,6 +3549,22 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_blink_first_step_after_release +4",
+     "killed_by": {
+      "assertions": [
+       "a_blink_first_step_after_release",
+       "a_blink_stable_otherwise_across_reset",
+       "a_blink_toggles_on_wrap_across_reset",
+       "a_blink_toggles_on_wrap",
+       "a_blink_stable_otherwise"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -2890,6 +3599,20 @@
      "detail": "assertion a_blink_first_step_after_release +1",
      "killed_by": {
       "assertions": [
+       "a_blink_first_step_after_release",
+       "a_blink_counter_advances"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_blink_counter_advances_across_reset +2",
+     "killed_by": {
+      "assertions": [
+       "a_blink_counter_advances_across_reset",
        "a_blink_first_step_after_release",
        "a_blink_counter_advances"
       ],
@@ -2934,6 +3657,19 @@
      "detail": "assertion a_pgood_led_follows_pgood",
      "killed_by": {
       "assertions": [
+       "a_pgood_led_follows_pgood"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_pgood_led_follows_pgood_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_led_follows_pgood_across_reset",
        "a_pgood_led_follows_pgood"
       ],
       "tests": [],
@@ -2996,6 +3732,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red1_solid_on_latch_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red1_solid_on_latch_across_reset",
+       "a_red1_solid_on_latch"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -3049,6 +3798,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running_across_reset",
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -3087,6 +3849,19 @@
      "detail": "assertion a_green_shows_healthy_running",
      "killed_by": {
       "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running_across_reset",
        "a_green_shows_healthy_running"
       ],
       "tests": [],
@@ -3149,6 +3924,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_pgood_led_follows_pgood_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_led_follows_pgood_across_reset",
+       "a_pgood_led_follows_pgood"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -3201,6 +3989,19 @@
      "detail": "assertion a_pgood_led_follows_pgood",
      "killed_by": {
       "assertions": [
+       "a_pgood_led_follows_pgood"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_pgood_led_follows_pgood_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_led_follows_pgood_across_reset",
        "a_pgood_led_follows_pgood"
       ],
       "tests": [],
@@ -3263,6 +4064,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red1_blinks_on_strikes_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red1_blinks_on_strikes_across_reset",
+       "a_red1_blinks_on_strikes"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -3316,6 +4130,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red3_follows_uvlo_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red3_follows_uvlo_across_reset",
+       "a_red3_follows_uvlo"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -3350,6 +4177,18 @@
     },
     {
      "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red1_dark_when_clean",
+     "killed_by": {
+      "assertions": [
+       "a_red1_dark_when_clean"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
      "status": "killed",
      "detail": "assertion a_red1_dark_when_clean",
      "killed_by": {
@@ -3416,6 +4255,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running_across_reset",
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -3469,6 +4321,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running_across_reset",
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -3503,6 +4368,19 @@
      "detail": "assertion a_red2_follows_otp",
      "killed_by": {
       "assertions": [
+       "a_red2_follows_otp"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red2_follows_otp_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red2_follows_otp_across_reset",
        "a_red2_follows_otp"
       ],
       "tests": [],
@@ -3547,6 +4425,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red3_follows_uvlo_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red3_follows_uvlo_across_reset",
+       "a_red3_follows_uvlo"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -3581,6 +4472,19 @@
      "detail": "assertion a_pgood_led_follows_pgood",
      "killed_by": {
       "assertions": [
+       "a_pgood_led_follows_pgood"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_pgood_led_follows_pgood_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_led_follows_pgood_across_reset",
        "a_pgood_led_follows_pgood"
       ],
       "tests": [],
@@ -3625,6 +4529,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red1_blinks_on_strikes_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red1_blinks_on_strikes_across_reset",
+       "a_red1_blinks_on_strikes"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -3664,6 +4581,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red3_follows_uvlo_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red3_follows_uvlo_across_reset",
+       "a_red3_follows_uvlo"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -3698,6 +4628,18 @@
     },
     {
      "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red1_dark_when_clean",
+     "killed_by": {
+      "assertions": [
+       "a_red1_dark_when_clean"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
      "status": "killed",
      "detail": "assertion a_red1_dark_when_clean",
      "killed_by": {
@@ -3764,6 +4706,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red2_follows_otp_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red2_follows_otp_across_reset",
+       "a_red2_follows_otp"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -3812,6 +4767,19 @@
      "detail": "assertion a_pgood_led_follows_pgood",
      "killed_by": {
       "assertions": [
+       "a_pgood_led_follows_pgood"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_pgood_led_follows_pgood_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_led_follows_pgood_across_reset",
        "a_pgood_led_follows_pgood"
       ],
       "tests": [],
@@ -3872,6 +4840,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red1_blinks_on_strikes_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red1_blinks_on_strikes_across_reset",
+       "a_red1_blinks_on_strikes"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -3910,6 +4891,19 @@
      "detail": "assertion a_green_shows_healthy_running",
      "killed_by": {
       "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running_across_reset",
        "a_green_shows_healthy_running"
       ],
       "tests": [],
@@ -3972,6 +4966,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red1_blinks_on_strikes_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red1_blinks_on_strikes_across_reset",
+       "a_red1_blinks_on_strikes"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -4025,6 +5032,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red1_blinks_on_strikes_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red1_blinks_on_strikes_across_reset",
+       "a_red1_blinks_on_strikes"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -4059,6 +5079,19 @@
      "detail": "assertion a_red1_solid_on_latch",
      "killed_by": {
       "assertions": [
+       "a_red1_solid_on_latch"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red1_solid_on_latch_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red1_solid_on_latch_across_reset",
        "a_red1_solid_on_latch"
       ],
       "tests": [],
@@ -4103,6 +5136,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red3_follows_uvlo_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red3_follows_uvlo_across_reset",
+       "a_red3_follows_uvlo"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -4137,6 +5183,19 @@
      "detail": "assertion a_green_shows_healthy_running",
      "killed_by": {
       "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running_across_reset",
        "a_green_shows_healthy_running"
       ],
       "tests": [],
@@ -4182,6 +5241,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red1_dark_when_clean +2",
+     "killed_by": {
+      "assertions": [
+       "a_red1_dark_when_clean",
+       "a_red1_blinks_on_strikes_across_reset",
+       "a_red1_blinks_on_strikes"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -4220,6 +5293,19 @@
      "detail": "assertion a_red1_solid_on_latch",
      "killed_by": {
       "assertions": [
+       "a_red1_solid_on_latch"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red1_solid_on_latch_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red1_solid_on_latch_across_reset",
        "a_red1_solid_on_latch"
       ],
       "tests": [],
@@ -4278,6 +5364,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running_across_reset",
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -4316,6 +5415,19 @@
      "detail": "assertion a_red2_follows_otp",
      "killed_by": {
       "assertions": [
+       "a_red2_follows_otp"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red2_follows_otp_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red2_follows_otp_across_reset",
        "a_red2_follows_otp"
       ],
       "tests": [],
@@ -4378,6 +5490,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_pgood_led_follows_pgood_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_led_follows_pgood_across_reset",
+       "a_pgood_led_follows_pgood"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -4430,6 +5555,19 @@
      "detail": "assertion a_red2_follows_otp",
      "killed_by": {
       "assertions": [
+       "a_red2_follows_otp"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red2_follows_otp_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red2_follows_otp_across_reset",
        "a_red2_follows_otp"
       ],
       "tests": [],
@@ -4488,6 +5626,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red1_blinks_on_strikes_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red1_blinks_on_strikes_across_reset",
+       "a_red1_blinks_on_strikes"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -4511,6 +5662,18 @@
     {
      "run": 27,
      "status": "survived"
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_all_clear_after_any_reset",
+     "killed_by": {
+      "assertions": [
+       "a_all_clear_after_any_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -4577,6 +5740,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_blink_timebase_clear_in_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_blink_timebase_clear_in_reset",
+       "a_all_clear_after_any_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -4627,6 +5803,19 @@
      "killed_by": {
       "assertions": [
        "a_blink_timebase_clear_in_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_blink_timebase_clear_in_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_blink_timebase_clear_in_reset",
+       "a_all_clear_after_any_reset"
       ],
       "tests": [],
       "checks": 0
@@ -4682,6 +5871,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_blink_counter_advances_across_reset +2",
+     "killed_by": {
+      "assertions": [
+       "a_blink_counter_advances_across_reset",
+       "a_blink_first_step_after_release",
+       "a_blink_counter_advances"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -4715,6 +5918,23 @@
       "assertions": [
        "a_blink_timebase_clear_in_reset",
        "a_blink_first_step_after_release",
+       "a_blink_counter_advances"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_blink_timebase_clear_in_reset +5",
+     "killed_by": {
+      "assertions": [
+       "a_blink_timebase_clear_in_reset",
+       "a_all_clear_after_any_reset",
+       "a_blink_counter_advances_across_reset",
+       "a_blink_first_step_after_release",
+       "a_blink_stable_otherwise_across_reset",
        "a_blink_counter_advances"
       ],
       "tests": [],
@@ -4757,6 +5977,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_blink_timebase_clear_in_reset +2",
+     "killed_by": {
+      "assertions": [
+       "a_blink_timebase_clear_in_reset",
+       "a_blink_counter_in_range",
+       "a_all_clear_after_any_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -4793,6 +6027,19 @@
      "killed_by": {
       "assertions": [
        "a_blink_timebase_clear_in_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_blink_timebase_clear_in_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_blink_timebase_clear_in_reset",
+       "a_all_clear_after_any_reset"
       ],
       "tests": [],
       "checks": 0
@@ -4851,6 +6098,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_blink_timebase_clear_in_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_blink_timebase_clear_in_reset",
+       "a_all_clear_after_any_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -4901,6 +6161,19 @@
      "killed_by": {
       "assertions": [
        "a_blink_timebase_clear_in_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_blink_timebase_clear_in_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_blink_timebase_clear_in_reset",
+       "a_all_clear_after_any_reset"
       ],
       "tests": [],
       "checks": 0
@@ -4963,6 +6236,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_blink_counter_in_range +7",
+     "killed_by": {
+      "assertions": [
+       "a_blink_counter_in_range",
+       "a_blink_counter_wraps",
+       "a_blink_toggles_on_wrap_across_reset",
+       "a_blink_toggles_on_wrap",
+       "a_blink_counter_advances_across_reset",
+       "a_blink_counter_advances",
+       "a_blink_stable_otherwise_across_reset",
+       "a_blink_stable_otherwise"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -4996,6 +6288,20 @@
      "killed_by": {
       "assertions": [
        "a_blink_counter_wraps",
+       "a_blink_toggles_on_wrap"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_blink_counter_wraps +2",
+     "killed_by": {
+      "assertions": [
+       "a_blink_counter_wraps",
+       "a_blink_toggles_on_wrap_across_reset",
        "a_blink_toggles_on_wrap"
       ],
       "tests": [],
@@ -5041,6 +6347,21 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_blink_counter_in_range +3",
+     "killed_by": {
+      "assertions": [
+       "a_blink_counter_in_range",
+       "a_blink_counter_wraps",
+       "a_blink_toggles_on_wrap_across_reset",
+       "a_blink_toggles_on_wrap"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -5074,6 +6395,22 @@
      "killed_by": {
       "assertions": [
        "a_blink_first_step_after_release",
+       "a_blink_counter_advances",
+       "a_blink_stable_otherwise"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_blink_counter_advances_across_reset +4",
+     "killed_by": {
+      "assertions": [
+       "a_blink_counter_advances_across_reset",
+       "a_blink_first_step_after_release",
+       "a_blink_stable_otherwise_across_reset",
        "a_blink_counter_advances",
        "a_blink_stable_otherwise"
       ],
@@ -5124,6 +6461,25 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_blink_counter_in_range +7",
+     "killed_by": {
+      "assertions": [
+       "a_blink_counter_in_range",
+       "a_blink_counter_wraps",
+       "a_blink_toggles_on_wrap_across_reset",
+       "a_blink_toggles_on_wrap",
+       "a_blink_counter_advances_across_reset",
+       "a_blink_counter_advances",
+       "a_blink_stable_otherwise_across_reset",
+       "a_blink_stable_otherwise"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -5162,6 +6518,21 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_blink_counter_advances_across_reset +3",
+     "killed_by": {
+      "assertions": [
+       "a_blink_counter_advances_across_reset",
+       "a_blink_counter_advances",
+       "a_blink_stable_otherwise_across_reset",
+       "a_blink_stable_otherwise"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -5182,6 +6553,11 @@
     },
     {
      "run": 27,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 28,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
     }
@@ -5223,6 +6599,22 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_blink_counter_advances_across_reset +4",
+     "killed_by": {
+      "assertions": [
+       "a_blink_counter_advances_across_reset",
+       "a_blink_first_step_after_release",
+       "a_blink_stable_otherwise_across_reset",
+       "a_blink_counter_advances",
+       "a_blink_stable_otherwise"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -5251,6 +6643,19 @@
     },
     {
      "run": 27,
+     "status": "killed",
+     "detail": "assertion a_blink_counter_in_range +1",
+     "killed_by": {
+      "assertions": [
+       "a_blink_counter_in_range",
+       "a_blink_counter_wraps"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
      "status": "killed",
      "detail": "assertion a_blink_counter_in_range +1",
      "killed_by": {
@@ -5297,6 +6702,18 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_blink_counter_wraps",
+     "killed_by": {
+      "assertions": [
+       "a_blink_counter_wraps"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -5328,6 +6745,19 @@
      "detail": "assertion a_blink_toggles_on_wrap",
      "killed_by": {
       "assertions": [
+       "a_blink_toggles_on_wrap"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_blink_toggles_on_wrap_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_blink_toggles_on_wrap_across_reset",
        "a_blink_toggles_on_wrap"
       ],
       "tests": [],
@@ -5369,6 +6799,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_blink_toggles_on_wrap_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_blink_toggles_on_wrap_across_reset",
+       "a_blink_toggles_on_wrap"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -5405,6 +6848,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_blink_toggles_on_wrap_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_blink_toggles_on_wrap_across_reset",
+       "a_blink_toggles_on_wrap"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -5436,6 +6892,19 @@
      "detail": "assertion a_blink_toggles_on_wrap",
      "killed_by": {
       "assertions": [
+       "a_blink_toggles_on_wrap"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_blink_toggles_on_wrap_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_blink_toggles_on_wrap_across_reset",
        "a_blink_toggles_on_wrap"
       ],
       "tests": [],
@@ -5480,6 +6949,21 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_blink_counter_in_range +3",
+     "killed_by": {
+      "assertions": [
+       "a_blink_counter_in_range",
+       "a_blink_counter_advances_across_reset",
+       "a_blink_first_step_after_release",
+       "a_blink_counter_advances"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -5511,6 +6995,20 @@
      "detail": "assertion a_blink_first_step_after_release +1",
      "killed_by": {
       "assertions": [
+       "a_blink_first_step_after_release",
+       "a_blink_counter_advances"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_blink_counter_advances_across_reset +2",
+     "killed_by": {
+      "assertions": [
+       "a_blink_counter_advances_across_reset",
        "a_blink_first_step_after_release",
        "a_blink_counter_advances"
       ],
@@ -5554,6 +7052,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_blink_counter_advances_across_reset +2",
+     "killed_by": {
+      "assertions": [
+       "a_blink_counter_advances_across_reset",
+       "a_blink_first_step_after_release",
+       "a_blink_counter_advances"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -5585,6 +7097,20 @@
      "detail": "assertion a_blink_first_step_after_release +1",
      "killed_by": {
       "assertions": [
+       "a_blink_first_step_after_release",
+       "a_blink_counter_advances"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_blink_counter_advances_across_reset +2",
+     "killed_by": {
+      "assertions": [
+       "a_blink_counter_advances_across_reset",
        "a_blink_first_step_after_release",
        "a_blink_counter_advances"
       ],
@@ -5630,6 +7156,21 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_blink_counter_in_range +3",
+     "killed_by": {
+      "assertions": [
+       "a_blink_counter_in_range",
+       "a_blink_counter_advances_across_reset",
+       "a_blink_first_step_after_release",
+       "a_blink_counter_advances"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -5663,6 +7204,21 @@
      "killed_by": {
       "assertions": [
        "a_blink_counter_in_range",
+       "a_blink_first_step_after_release",
+       "a_blink_counter_advances"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_blink_counter_in_range +3",
+     "killed_by": {
+      "assertions": [
+       "a_blink_counter_in_range",
+       "a_blink_counter_advances_across_reset",
        "a_blink_first_step_after_release",
        "a_blink_counter_advances"
       ],
@@ -5705,6 +7261,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running_across_reset",
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -5736,6 +7305,19 @@
      "detail": "assertion a_green_shows_healthy_running",
      "killed_by": {
       "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running_across_reset",
        "a_green_shows_healthy_running"
       ],
       "tests": [],
@@ -5777,6 +7359,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running_across_reset",
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -5808,6 +7403,19 @@
      "detail": "assertion a_green_shows_healthy_running",
      "killed_by": {
       "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running_across_reset",
        "a_green_shows_healthy_running"
       ],
       "tests": [],
@@ -5849,6 +7457,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running_across_reset",
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -5880,6 +7501,19 @@
      "detail": "assertion a_green_shows_healthy_running",
      "killed_by": {
       "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running_across_reset",
        "a_green_shows_healthy_running"
       ],
       "tests": [],
@@ -5921,6 +7555,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running_across_reset",
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -5952,6 +7599,19 @@
      "detail": "assertion a_green_shows_healthy_running",
      "killed_by": {
       "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running_across_reset",
        "a_green_shows_healthy_running"
       ],
       "tests": [],
@@ -5993,6 +7653,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running_across_reset",
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -6024,6 +7697,19 @@
      "detail": "assertion a_green_shows_healthy_running",
      "killed_by": {
       "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running_across_reset",
        "a_green_shows_healthy_running"
       ],
       "tests": [],
@@ -6065,6 +7751,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running_across_reset",
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -6085,6 +7784,11 @@
     },
     {
      "run": 27,
+     "status": "lint",
+     "detail": "make lint: UNDRIVEN"
+    },
+    {
+     "run": 28,
      "status": "lint",
      "detail": "make lint: UNDRIVEN"
     }
@@ -6118,6 +7822,19 @@
      "detail": "assertion a_green_shows_healthy_running",
      "killed_by": {
       "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running_across_reset",
        "a_green_shows_healthy_running"
       ],
       "tests": [],
@@ -6159,6 +7876,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running_across_reset",
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -6190,6 +7920,19 @@
      "detail": "assertion a_green_shows_healthy_running",
      "killed_by": {
       "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running_across_reset",
        "a_green_shows_healthy_running"
       ],
       "tests": [],
@@ -6231,6 +7974,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running_across_reset",
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -6262,6 +8018,19 @@
      "detail": "assertion a_green_shows_healthy_running",
      "killed_by": {
       "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running_across_reset",
        "a_green_shows_healthy_running"
       ],
       "tests": [],
@@ -6303,6 +8072,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running_across_reset",
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -6334,6 +8116,19 @@
      "detail": "assertion a_green_shows_healthy_running",
      "killed_by": {
       "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running_across_reset",
        "a_green_shows_healthy_running"
       ],
       "tests": [],
@@ -6375,6 +8170,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running_across_reset",
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -6406,6 +8214,19 @@
      "detail": "assertion a_green_shows_healthy_running",
      "killed_by": {
       "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running_across_reset",
        "a_green_shows_healthy_running"
       ],
       "tests": [],
@@ -6447,6 +8268,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running_across_reset",
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -6479,6 +8313,20 @@
      "killed_by": {
       "assertions": [
        "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running_across_reset +2",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running_across_reset",
+       "a_green_shows_healthy_running",
+       "a_all_clear_after_any_reset"
       ],
       "tests": [],
       "checks": 0
@@ -6519,6 +8367,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_all_leds_dark_in_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_all_leds_dark_in_reset",
+       "a_all_clear_after_any_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -6550,6 +8411,19 @@
      "detail": "assertion a_green_shows_healthy_running",
      "killed_by": {
       "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running_across_reset",
        "a_green_shows_healthy_running"
       ],
       "tests": [],
@@ -6591,6 +8465,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_all_leds_dark_in_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_all_leds_dark_in_reset",
+       "a_all_clear_after_any_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -6623,6 +8510,19 @@
      "killed_by": {
       "assertions": [
        "a_all_leds_dark_in_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_all_leds_dark_in_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_all_leds_dark_in_reset",
+       "a_all_clear_after_any_reset"
       ],
       "tests": [],
       "checks": 0
@@ -6665,6 +8565,21 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running_across_reset +3",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running_across_reset",
+       "a_green_shows_healthy_running",
+       "a_all_leds_dark_in_reset",
+       "a_all_clear_after_any_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -6685,6 +8600,11 @@
     },
     {
      "run": 27,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 28,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
     }
@@ -6709,6 +8629,11 @@
      "run": 27,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 28,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
@@ -6731,6 +8656,11 @@
      "run": 27,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 28,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
@@ -6751,6 +8681,11 @@
     },
     {
      "run": 27,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 28,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
     }
@@ -6784,6 +8719,19 @@
      "detail": "assertion a_green_shows_healthy_running",
      "killed_by": {
       "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running_across_reset",
        "a_green_shows_healthy_running"
       ],
       "tests": [],
@@ -6825,6 +8773,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running_across_reset",
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -6856,6 +8817,19 @@
      "detail": "assertion a_green_shows_healthy_running",
      "killed_by": {
       "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running_across_reset",
        "a_green_shows_healthy_running"
       ],
       "tests": [],
@@ -6897,6 +8871,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running_across_reset",
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -6933,6 +8920,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running_across_reset",
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -6953,6 +8953,11 @@
     },
     {
      "run": 27,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 28,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
     }
@@ -6977,6 +8982,11 @@
      "run": 27,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 28,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
@@ -6997,6 +9007,11 @@
     },
     {
      "run": 27,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 28,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
     }
@@ -7021,6 +9036,11 @@
      "run": 27,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 28,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
@@ -7041,6 +9061,11 @@
     },
     {
      "run": 27,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 28,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
     }
@@ -7074,6 +9099,19 @@
      "detail": "assertion a_green_shows_healthy_running",
      "killed_by": {
       "assertions": [
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running_across_reset",
        "a_green_shows_healthy_running"
       ],
       "tests": [],
@@ -7115,6 +9153,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_green_shows_healthy_running_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_green_shows_healthy_running_across_reset",
+       "a_green_shows_healthy_running"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -7147,6 +9198,20 @@
      "killed_by": {
       "assertions": [
        "a_pgood_led_follows_pgood"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_pgood_led_follows_pgood_across_reset +2",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_led_follows_pgood_across_reset",
+       "a_pgood_led_follows_pgood",
+       "a_all_clear_after_any_reset"
       ],
       "tests": [],
       "checks": 0
@@ -7187,6 +9252,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_all_leds_dark_in_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_all_leds_dark_in_reset",
+       "a_all_clear_after_any_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -7218,6 +9296,19 @@
      "detail": "assertion a_pgood_led_follows_pgood",
      "killed_by": {
       "assertions": [
+       "a_pgood_led_follows_pgood"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_pgood_led_follows_pgood_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_led_follows_pgood_across_reset",
        "a_pgood_led_follows_pgood"
       ],
       "tests": [],
@@ -7259,6 +9350,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_all_leds_dark_in_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_all_leds_dark_in_reset",
+       "a_all_clear_after_any_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -7291,6 +9395,19 @@
      "killed_by": {
       "assertions": [
        "a_all_leds_dark_in_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_all_leds_dark_in_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_all_leds_dark_in_reset",
+       "a_all_clear_after_any_reset"
       ],
       "tests": [],
       "checks": 0
@@ -7333,6 +9450,21 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_pgood_led_follows_pgood_across_reset +3",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_led_follows_pgood_across_reset",
+       "a_pgood_led_follows_pgood",
+       "a_all_leds_dark_in_reset",
+       "a_all_clear_after_any_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -7353,6 +9485,11 @@
     },
     {
      "run": 27,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 28,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
     }
@@ -7377,6 +9514,11 @@
      "run": 27,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 28,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
@@ -7397,6 +9539,11 @@
     },
     {
      "run": 27,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 28,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
     }
@@ -7430,6 +9577,19 @@
      "detail": "assertion a_pgood_led_follows_pgood",
      "killed_by": {
       "assertions": [
+       "a_pgood_led_follows_pgood"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_pgood_led_follows_pgood_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_pgood_led_follows_pgood_across_reset",
        "a_pgood_led_follows_pgood"
       ],
       "tests": [],
@@ -7474,6 +9634,22 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red1_blinks_on_strikes_across_reset +4",
+     "killed_by": {
+      "assertions": [
+       "a_red1_blinks_on_strikes_across_reset",
+       "a_red1_blinks_on_strikes",
+       "a_red1_solid_on_latch_across_reset",
+       "a_red1_solid_on_latch",
+       "a_red1_dark_when_clean"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -7505,6 +9681,18 @@
     },
     {
      "run": 27,
+     "status": "killed",
+     "detail": "assertion a_all_leds_dark_in_reset",
+     "killed_by": {
+      "assertions": [
+       "a_all_leds_dark_in_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
      "status": "killed",
      "detail": "assertion a_all_leds_dark_in_reset",
      "killed_by": {
@@ -7566,6 +9754,21 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red1_blinks_on_strikes_across_reset +3",
+     "killed_by": {
+      "assertions": [
+       "a_red1_blinks_on_strikes_across_reset",
+       "a_red1_blinks_on_strikes",
+       "a_red1_solid_on_latch_across_reset",
+       "a_red1_solid_on_latch"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -7598,6 +9801,19 @@
      "killed_by": {
       "assertions": [
        "a_all_leds_dark_in_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_all_leds_dark_in_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_all_leds_dark_in_reset",
+       "a_all_clear_after_any_reset"
       ],
       "tests": [],
       "checks": 0
@@ -7638,6 +9854,19 @@
      "killed_by": {
       "assertions": [
        "a_all_leds_dark_in_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_all_leds_dark_in_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_all_leds_dark_in_reset",
+       "a_all_clear_after_any_reset"
       ],
       "tests": [],
       "checks": 0
@@ -7694,6 +9923,21 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red1_blinks_on_strikes_across_reset +3",
+     "killed_by": {
+      "assertions": [
+       "a_red1_blinks_on_strikes_across_reset",
+       "a_red1_blinks_on_strikes",
+       "a_red1_solid_on_latch_across_reset",
+       "a_red1_solid_on_latch"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -7734,6 +9978,22 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red1_dark_when_clean +4",
+     "killed_by": {
+      "assertions": [
+       "a_red1_dark_when_clean",
+       "a_red1_blinks_on_strikes_across_reset",
+       "a_red1_blinks_on_strikes",
+       "a_red1_solid_on_latch_across_reset",
+       "a_red1_solid_on_latch"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -7765,6 +10025,19 @@
      "detail": "assertion a_red1_solid_on_latch",
      "killed_by": {
       "assertions": [
+       "a_red1_solid_on_latch"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red1_solid_on_latch_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red1_solid_on_latch_across_reset",
        "a_red1_solid_on_latch"
       ],
       "tests": [],
@@ -7808,6 +10081,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red1_dark_when_clean +2",
+     "killed_by": {
+      "assertions": [
+       "a_red1_dark_when_clean",
+       "a_red1_blinks_on_strikes_across_reset",
+       "a_red1_blinks_on_strikes"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -7839,6 +10126,19 @@
      "detail": "assertion a_red1_solid_on_latch",
      "killed_by": {
       "assertions": [
+       "a_red1_solid_on_latch"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red1_solid_on_latch_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red1_solid_on_latch_across_reset",
        "a_red1_solid_on_latch"
       ],
       "tests": [],
@@ -7880,6 +10180,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red1_solid_on_latch_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red1_solid_on_latch_across_reset",
+       "a_red1_solid_on_latch"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -7911,6 +10224,19 @@
      "detail": "assertion a_red1_solid_on_latch",
      "killed_by": {
       "assertions": [
+       "a_red1_solid_on_latch"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red1_solid_on_latch_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red1_solid_on_latch_across_reset",
        "a_red1_solid_on_latch"
       ],
       "tests": [],
@@ -7956,6 +10282,22 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red1_dark_when_clean +4",
+     "killed_by": {
+      "assertions": [
+       "a_red1_dark_when_clean",
+       "a_red1_blinks_on_strikes_across_reset",
+       "a_red1_blinks_on_strikes",
+       "a_red1_solid_on_latch_across_reset",
+       "a_red1_solid_on_latch"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -7996,6 +10338,22 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red1_dark_when_clean +4",
+     "killed_by": {
+      "assertions": [
+       "a_red1_dark_when_clean",
+       "a_red1_blinks_on_strikes_across_reset",
+       "a_red1_blinks_on_strikes",
+       "a_red1_solid_on_latch_across_reset",
+       "a_red1_solid_on_latch"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -8016,6 +10374,11 @@
     },
     {
      "run": 27,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 28,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
     }
@@ -8054,6 +10417,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red1_solid_on_latch_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red1_solid_on_latch_across_reset",
+       "a_red1_solid_on_latch"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -8085,6 +10461,19 @@
      "detail": "assertion a_red1_solid_on_latch",
      "killed_by": {
       "assertions": [
+       "a_red1_solid_on_latch"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red1_solid_on_latch_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red1_solid_on_latch_across_reset",
        "a_red1_solid_on_latch"
       ],
       "tests": [],
@@ -8129,6 +10518,22 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red1_dark_when_clean +4",
+     "killed_by": {
+      "assertions": [
+       "a_red1_dark_when_clean",
+       "a_red1_solid_on_latch_across_reset",
+       "a_red1_solid_on_latch",
+       "a_red1_blinks_on_strikes_across_reset",
+       "a_red1_blinks_on_strikes"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -8163,6 +10568,22 @@
       "assertions": [
        "a_red1_dark_when_clean",
        "a_red1_solid_on_latch",
+       "a_red1_blinks_on_strikes"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red1_dark_when_clean +4",
+     "killed_by": {
+      "assertions": [
+       "a_red1_dark_when_clean",
+       "a_red1_solid_on_latch_across_reset",
+       "a_red1_solid_on_latch",
+       "a_red1_blinks_on_strikes_across_reset",
        "a_red1_blinks_on_strikes"
       ],
       "tests": [],
@@ -8204,6 +10625,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red1_solid_on_latch_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red1_solid_on_latch_across_reset",
+       "a_red1_solid_on_latch"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -8226,6 +10660,11 @@
      "run": 27,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 28,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
     }
    ],
    "judgements": [],
@@ -8246,6 +10685,11 @@
     },
     {
      "run": 27,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 28,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
     }
@@ -8285,6 +10729,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red1_dark_when_clean +2",
+     "killed_by": {
+      "assertions": [
+       "a_red1_dark_when_clean",
+       "a_red1_blinks_on_strikes_across_reset",
+       "a_red1_blinks_on_strikes"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -8305,6 +10763,11 @@
     },
     {
      "run": 27,
+     "status": "lint",
+     "detail": "make lint: UNUSEDSIGNAL"
+    },
+    {
+     "run": 28,
      "status": "lint",
      "detail": "make lint: UNUSEDSIGNAL"
     }
@@ -8340,6 +10803,20 @@
      "killed_by": {
       "assertions": [
        "a_red1_dark_when_clean",
+       "a_red1_blinks_on_strikes"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red1_dark_when_clean +2",
+     "killed_by": {
+      "assertions": [
+       "a_red1_dark_when_clean",
+       "a_red1_blinks_on_strikes_across_reset",
        "a_red1_blinks_on_strikes"
       ],
       "tests": [],
@@ -8381,6 +10858,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red1_blinks_on_strikes_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red1_blinks_on_strikes_across_reset",
+       "a_red1_blinks_on_strikes"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -8412,6 +10902,19 @@
      "detail": "assertion a_red1_blinks_on_strikes",
      "killed_by": {
       "assertions": [
+       "a_red1_blinks_on_strikes"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red1_blinks_on_strikes_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red1_blinks_on_strikes_across_reset",
        "a_red1_blinks_on_strikes"
       ],
       "tests": [],
@@ -8453,6 +10956,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red1_blinks_on_strikes_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red1_blinks_on_strikes_across_reset",
+       "a_red1_blinks_on_strikes"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -8484,6 +11000,19 @@
      "detail": "assertion a_red1_blinks_on_strikes",
      "killed_by": {
       "assertions": [
+       "a_red1_blinks_on_strikes"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red1_blinks_on_strikes_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red1_blinks_on_strikes_across_reset",
        "a_red1_blinks_on_strikes"
       ],
       "tests": [],
@@ -8525,6 +11054,18 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red1_dark_when_clean",
+     "killed_by": {
+      "assertions": [
+       "a_red1_dark_when_clean"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -8556,6 +11097,18 @@
     },
     {
      "run": 27,
+     "status": "killed",
+     "detail": "assertion a_red1_dark_when_clean",
+     "killed_by": {
+      "assertions": [
+       "a_red1_dark_when_clean"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
      "status": "killed",
      "detail": "assertion a_red1_dark_when_clean",
      "killed_by": {
@@ -8615,6 +11168,20 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red2_follows_otp_across_reset +2",
+     "killed_by": {
+      "assertions": [
+       "a_red2_follows_otp_across_reset",
+       "a_red2_follows_otp",
+       "a_all_clear_after_any_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -8651,6 +11218,19 @@
      "killed_by": {
       "assertions": [
        "a_all_leds_dark_in_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_all_leds_dark_in_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_all_leds_dark_in_reset",
+       "a_all_clear_after_any_reset"
       ],
       "tests": [],
       "checks": 0
@@ -8705,6 +11285,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red2_follows_otp_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red2_follows_otp_across_reset",
+       "a_red2_follows_otp"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -8737,6 +11330,19 @@
      "killed_by": {
       "assertions": [
        "a_all_leds_dark_in_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_all_leds_dark_in_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_all_leds_dark_in_reset",
+       "a_all_clear_after_any_reset"
       ],
       "tests": [],
       "checks": 0
@@ -8777,6 +11383,19 @@
      "killed_by": {
       "assertions": [
        "a_all_leds_dark_in_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_all_leds_dark_in_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_all_leds_dark_in_reset",
+       "a_all_clear_after_any_reset"
       ],
       "tests": [],
       "checks": 0
@@ -8832,6 +11451,21 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red2_follows_otp_across_reset +3",
+     "killed_by": {
+      "assertions": [
+       "a_red2_follows_otp_across_reset",
+       "a_red2_follows_otp",
+       "a_all_leds_dark_in_reset",
+       "a_all_clear_after_any_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -8863,6 +11497,19 @@
      "detail": "assertion a_red2_follows_otp",
      "killed_by": {
       "assertions": [
+       "a_red2_follows_otp"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red2_follows_otp_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red2_follows_otp_across_reset",
        "a_red2_follows_otp"
       ],
       "tests": [],
@@ -8904,6 +11551,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red2_follows_otp_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red2_follows_otp_across_reset",
+       "a_red2_follows_otp"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -8935,6 +11595,19 @@
      "detail": "assertion a_red2_follows_otp",
      "killed_by": {
       "assertions": [
+       "a_red2_follows_otp"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red2_follows_otp_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red2_follows_otp_across_reset",
        "a_red2_follows_otp"
       ],
       "tests": [],
@@ -8976,6 +11649,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red2_follows_otp_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red2_follows_otp_across_reset",
+       "a_red2_follows_otp"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -9007,6 +11693,19 @@
      "detail": "assertion a_red2_follows_otp",
      "killed_by": {
       "assertions": [
+       "a_red2_follows_otp"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red2_follows_otp_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red2_follows_otp_across_reset",
        "a_red2_follows_otp"
       ],
       "tests": [],
@@ -9048,6 +11747,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red2_follows_otp_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red2_follows_otp_across_reset",
+       "a_red2_follows_otp"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -9080,6 +11792,20 @@
      "killed_by": {
       "assertions": [
        "a_red3_follows_uvlo"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red3_follows_uvlo_across_reset +2",
+     "killed_by": {
+      "assertions": [
+       "a_red3_follows_uvlo_across_reset",
+       "a_red3_follows_uvlo",
+       "a_all_clear_after_any_reset"
       ],
       "tests": [],
       "checks": 0
@@ -9120,6 +11846,19 @@
      "killed_by": {
       "assertions": [
        "a_all_leds_dark_in_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_all_leds_dark_in_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_all_leds_dark_in_reset",
+       "a_all_clear_after_any_reset"
       ],
       "tests": [],
       "checks": 0
@@ -9174,6 +11913,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red3_follows_uvlo_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red3_follows_uvlo_across_reset",
+       "a_red3_follows_uvlo"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -9206,6 +11958,19 @@
      "killed_by": {
       "assertions": [
        "a_all_leds_dark_in_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_all_leds_dark_in_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_all_leds_dark_in_reset",
+       "a_all_clear_after_any_reset"
       ],
       "tests": [],
       "checks": 0
@@ -9246,6 +12011,19 @@
      "killed_by": {
       "assertions": [
        "a_all_leds_dark_in_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_all_leds_dark_in_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_all_leds_dark_in_reset",
+       "a_all_clear_after_any_reset"
       ],
       "tests": [],
       "checks": 0
@@ -9301,6 +12079,21 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red3_follows_uvlo_across_reset +3",
+     "killed_by": {
+      "assertions": [
+       "a_red3_follows_uvlo_across_reset",
+       "a_red3_follows_uvlo",
+       "a_all_leds_dark_in_reset",
+       "a_all_clear_after_any_reset"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -9332,6 +12125,19 @@
      "detail": "assertion a_red3_follows_uvlo",
      "killed_by": {
       "assertions": [
+       "a_red3_follows_uvlo"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red3_follows_uvlo_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red3_follows_uvlo_across_reset",
        "a_red3_follows_uvlo"
       ],
       "tests": [],
@@ -9373,6 +12179,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red3_follows_uvlo_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red3_follows_uvlo_across_reset",
+       "a_red3_follows_uvlo"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -9404,6 +12223,19 @@
      "detail": "assertion a_red3_follows_uvlo",
      "killed_by": {
       "assertions": [
+       "a_red3_follows_uvlo"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red3_follows_uvlo_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red3_follows_uvlo_across_reset",
        "a_red3_follows_uvlo"
       ],
       "tests": [],
@@ -9445,6 +12277,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red3_follows_uvlo_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red3_follows_uvlo_across_reset",
+       "a_red3_follows_uvlo"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -9481,6 +12326,19 @@
       "tests": [],
       "checks": 0
      }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red3_follows_uvlo_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red3_follows_uvlo_across_reset",
+       "a_red3_follows_uvlo"
+      ],
+      "tests": [],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -9512,6 +12370,19 @@
      "detail": "assertion a_red3_follows_uvlo",
      "killed_by": {
       "assertions": [
+       "a_red3_follows_uvlo"
+      ],
+      "tests": [],
+      "checks": 0
+     }
+    },
+    {
+     "run": 28,
+     "status": "killed",
+     "detail": "assertion a_red3_follows_uvlo_across_reset +1",
+     "killed_by": {
+      "assertions": [
+       "a_red3_follows_uvlo_across_reset",
        "a_red3_follows_uvlo"
       ],
       "tests": [],

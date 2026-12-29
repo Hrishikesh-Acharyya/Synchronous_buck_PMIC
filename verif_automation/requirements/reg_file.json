@@ -1,0 +1,3011 @@
+{
+ "schema": 1,
+ "module": "reg_file",
+ "generated": "Seeded by tools/traceability/seed.py at commit 9799efe from evidence/ai_runs/2026-12-21_shadow_model_15 (76 clauses); 1 mine_traces runs (9 kept properties). A generated first draft for the designer's review: the requirement boundaries, kind, verify_by and every link are unconfirmed until reviewed - set confirmed: true on a link once checked, retire (never delete) a requirement that is not one, and give each new requirement the number in next_id.",
+ "contract_commit": "9799efe",
+ "next_id": {
+  "R": 77,
+  "D": 10
+ },
+ "requirements": [
+  {
+   "id": "reg_file.R001",
+   "source": "description",
+   "text": "Register map for the PMIC supervisor.",
+   "fingerprint": "cc84c4150c37688b1a3d81e50aac8c568b51c0a6",
+   "kind": "informative",
+   "verify_by": "none",
+   "verify_by_basis": "shadow not_modelled: A title.",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C1",
+    "shadow:2026-12-18_shadow_model_9:C1",
+    "shadow:2026-12-18_shadow_model_11:C1"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": []
+  },
+  {
+   "id": "reg_file.R002",
+   "source": "description",
+   "text": "Presents a byte-addressable view of supervisor status to a host, and holds the writable control bits and protection thresholds..",
+   "fingerprint": "7437724aa71eff2870c207e8e4fce4033ea40aab",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C2",
+    "shadow:2026-12-18_shadow_model_9:C2",
+    "shadow:2026-12-18_shadow_model_11:C2"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R003",
+   "source": "description",
+   "text": "Every address not listed reads 0x00 and ignores writes: 0x04-0x0F, 0x17, 0x21-0x3F, 0x42-0x4E, 0x5B-0x7F.",
+   "fingerprint": "c7411c6134c70921d2a4a0e52bf4f2f91a096625",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C3",
+    "shadow:2026-12-18_shadow_model_11:C3"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R004",
+   "source": "description",
+   "text": "R = read only (writes ignored).",
+   "fingerprint": "7ec5a96e252a793cac586b8fdca53cc0876cc649",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C4",
+    "shadow:2026-12-18_shadow_model_11:C4"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R005",
+   "source": "description",
+   "text": "Multi-byte values are little endian (byte 0 = bits 7:0); narrow fields read zero-extended.",
+   "fingerprint": "aff991c6a2f57d66d54a429424ac42fe6b88c6db",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C5",
+    "shadow:2026-12-18_shadow_model_11:C5"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R006",
+   "source": "regmap:0x00",
+   "text": "0x00 PMIC_ID R - PMIC_ID parameter (0xB5)",
+   "fingerprint": "518c265fa2cff3ceaf017212de898b1ad060cbfa",
+   "kind": "register",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C6",
+    "shadow:2026-12-18_shadow_model_11:C6"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R007",
+   "source": "regmap:0x01",
+   "text": "0x01 VERSION R - VERSION_ID parameter (0x01)",
+   "fingerprint": "fb6262782a03cff15ef030ce513d73591d83d4b0",
+   "kind": "register",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C7",
+    "shadow:2026-12-18_shadow_model_11:C7"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R008",
+   "source": "regmap:0x02",
+   "text": "0x02 CAPABILITY R - 0x3D",
+   "fingerprint": "46d70966ceebbdb0cf99e4f37e4bf789abef331b",
+   "kind": "register",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C8",
+    "shadow:2026-12-18_shadow_model_11:C8"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R009",
+   "source": "regmap:0x03",
+   "text": "0x03 SCRATCH RW 0x00 last committed SCRATCH write",
+   "fingerprint": "d8f90859f4b2f4feef3bb57682af3fa3ab02d557",
+   "kind": "register",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C9",
+    "shadow:2026-12-18_shadow_model_11:C9"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R010",
+   "source": "regmap:0x10",
+   "text": "0x10 STATUS R - {write_rejected, disable_armed, spi_enable, en_switch, latch_state, pgood, sup_state[1:0]}",
+   "fingerprint": "c881546729070aae23a11a7209e06de4774fde1f",
+   "kind": "register",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C10",
+    "shadow:2026-12-18_shadow_model_11:C10"
+   ],
+   "parent": [
+    "SYS.R042"
+   ],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R011",
+   "source": "regmap:0x11",
+   "text": "0x11 FAULT_FLAGS R - {5'b0, cp_state, otp_state, uvlo_state}",
+   "fingerprint": "6eac03bd78dc1d03615c36595dffe048eae7a612",
+   "kind": "register",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C11",
+    "shadow:2026-12-18_shadow_model_11:C11"
+   ],
+   "parent": [
+    "SYS.R043"
+   ],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R012",
+   "source": "regmap:0x12",
+   "text": "0x12 STRIKE_LEVEL R - strike_level (2 bits)",
+   "fingerprint": "39e84a4456898e109825351643e938170b6faf0f",
+   "kind": "register",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C12",
+    "shadow:2026-12-18_shadow_model_11:C12"
+   ],
+   "parent": [
+    "SYS.R044"
+   ],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R013",
+   "source": "regmap:0x13",
+   "text": "0x13 DUTY_COUNT R - duty_count (CNT_W = 8 bits)",
+   "fingerprint": "f4612f0e0819464281bbdfeb02198eec0df6aa5b",
+   "kind": "register",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C13",
+    "shadow:2026-12-18_shadow_model_11:C13"
+   ],
+   "parent": [
+    "SYS.R045"
+   ],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R014",
+   "source": "regmap:0x14",
+   "text": "0x14 PREV_PERIOD R - prev_period (8 bits)",
+   "fingerprint": "0297170630055092f39a2f2670175f102d8eab41",
+   "kind": "register",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C14",
+    "shadow:2026-12-18_shadow_model_11:C14"
+   ],
+   "parent": [
+    "SYS.R046"
+   ],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R015",
+   "source": "regmap:0x15",
+   "text": "0x15 FCOUNT_RUN R - fault_count_run (5 bits)",
+   "fingerprint": "04345e4d99a09471bbcb37d23c472539c2feed72",
+   "kind": "register",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C15",
+    "shadow:2026-12-18_shadow_model_11:C15"
+   ],
+   "parent": [
+    "SYS.R047"
+   ],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R016",
+   "source": "regmap:0x16",
+   "text": "0x16 FCOUNT_SS R - fault_count_ss (6 bits)",
+   "fingerprint": "d36f0503b9fc5640b64cf87737eb33d6f40ecf7b",
+   "kind": "register",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C16",
+    "shadow:2026-12-18_shadow_model_11:C16"
+   ],
+   "parent": [
+    "SYS.R048"
+   ],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R017",
+   "source": "regmap:0x18-0x1A",
+   "text": "0x18-0x1A TIME_0..2 R - timestamp_ms bytes; the live value while rd_first = 1, else timestamp_snap",
+   "fingerprint": "3129bd1ff0ffb56ec1e0a7f5ba8b8b03a8d01ed9",
+   "kind": "register",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C17",
+    "shadow:2026-12-18_shadow_model_11:C17"
+   ],
+   "parent": [
+    "SYS.R049"
+   ],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R018",
+   "source": "regmap:0x1B-0x1C",
+   "text": "0x1B-0x1C BUS_ERR_L/H R 0x0000 bus_err_count",
+   "fingerprint": "1b0228a196c6e4ecb0fe91f64ccc496fb8250ff4",
+   "kind": "register",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C18",
+    "shadow:2026-12-18_shadow_model_11:C18"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R019",
+   "source": "regmap:0x1D",
+   "text": "0x1D FAULT_CAUSE R - fault_reg (5 bits)",
+   "fingerprint": "6b3206e97290de32d8e46e16bcaa86650d6312ad",
+   "kind": "register",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C19",
+    "shadow:2026-12-18_shadow_model_11:C19"
+   ],
+   "parent": [
+    "SYS.R050"
+   ],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R020",
+   "source": "regmap:0x1E-0x20",
+   "text": "0x1E-0x20 FTIME_0..2 R - fault_time bytes",
+   "fingerprint": "26a48dd126e993b203654977675ac370f24bba14",
+   "kind": "register",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C20",
+    "shadow:2026-12-18_shadow_model_11:C20"
+   ],
+   "parent": [
+    "SYS.R051"
+   ],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R021",
+   "source": "regmap:0x40",
+   "text": "0x40 DISABLE_KEY RW* 0 {7'b0, disable_armed}",
+   "fingerprint": "519b2b2cf2f740c4f8d2916982707466e5919d11",
+   "kind": "register",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C21",
+    "shadow:2026-12-18_shadow_model_11:C21"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R022",
+   "source": "regmap:0x41",
+   "text": "0x41 CONTROL RW* 0x01 {4'b0, wd_restored, en_pending, disable_armed, spi_enable}",
+   "fingerprint": "eee9b9d5a7334c2d37516f30091256cb02da8490",
+   "kind": "register",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C22",
+    "shadow:2026-12-18_shadow_model_11:C22"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R023",
+   "source": "regmap:0x4F",
+   "text": "0x4F WRITE_KEY RW* 0 {7'b0, unlock_armed}",
+   "fingerprint": "5e989c1902021d4756d337b47758cc841f62f164",
+   "kind": "register",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C23",
+    "shadow:2026-12-18_shadow_model_11:C23"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R024",
+   "source": "regmap:0x50",
+   "text": "0x50 TRIP_RUN RW 12 trip_run, clamp 1..WINDOW_RUN (16)",
+   "fingerprint": "6a74819f17f31059c416a686ddf83b32903b44ae",
+   "kind": "register",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C24",
+    "shadow:2026-12-18_shadow_model_11:C24"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R025",
+   "source": "regmap:0x51",
+   "text": "0x51 TRIP_SS RW 28 trip_ss, clamp 1..WINDOW_SS (32)",
+   "fingerprint": "9b706175788c7f0c6d5e1edb73a3575069b6d1cf",
+   "kind": "register",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C25",
+    "shadow:2026-12-18_shadow_model_11:C25"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R026",
+   "source": "regmap:0x52",
+   "text": "0x52 MAX_STRIKES RW 3 max_strikes, clamp 1..3",
+   "fingerprint": "ad3da4b82b0bd218a6d245f55f3d1a8e4f345e8d",
+   "kind": "register",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C26",
+    "shadow:2026-12-18_shadow_model_11:C26"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R027",
+   "source": "regmap:0x53",
+   "text": "0x53 MAX_ON RW 83 max_on_limit, clamp MIN_ON_COUNTS (12)..MAX_ON_COUNTS_DEFAULT (83)",
+   "fingerprint": "22371089f083fd6d188c349e73a7d7619b11fbe9",
+   "kind": "register",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C27",
+    "shadow:2026-12-18_shadow_model_11:C27"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R028",
+   "source": "regmap:0x54-0x56",
+   "text": "0x54-0x56 HICCUP_0..2 RW# 250000 hiccup_base (20 bits), clamp (0x03D090) 50000..1000000 (1 ms..20 ms)",
+   "fingerprint": "480b9cdca36537a862bef51e9eb5b24e7a41bb1d",
+   "kind": "register",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C28",
+    "shadow:2026-12-18_shadow_model_11:C28"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R029",
+   "source": "regmap:0x57",
+   "text": "0x57 CYC_PER_STEP RW# 16 cycles_per_step, clamp 1..64",
+   "fingerprint": "f7158cf01916f25ff507e3c7f343a2bb74be3377",
+   "kind": "register",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C29",
+    "shadow:2026-12-18_shadow_model_11:C29"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R030",
+   "source": "regmap:0x58-0x5A",
+   "text": "0x58-0x5A CLEAN_RUN_0..2 RW# 450000 clean_run_target (19 bits), clamp (0x06DDD0) 45000..524287 (2^19 - 1)",
+   "fingerprint": "7fd3f7a12493af166c65578e3c458d29fe1c13ff",
+   "kind": "register",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C30",
+    "shadow:2026-12-18_shadow_model_11:C30"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R031",
+   "source": "description",
+   "text": "RW* = read value is state, not the byte written (see below).",
+   "fingerprint": "7bdf45aa6b56e79d06faadbb57e3aa8e5f87af57",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C31",
+    "shadow:2026-12-18_shadow_model_11:C31"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R032",
+   "source": "description",
+   "text": "RW# = S_OFF-only: changeable only while sup_state == S_OFF.",
+   "fingerprint": "3500ff7d1f85cb28f90b87c86a834cd8a292a6a2",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C32",
+    "shadow:2026-12-18_shadow_model_11:C32"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R033",
+   "source": "description",
+   "text": "Reset 1 for spi_enable; 0 for write_rejected, wd_restored, keys.",
+   "fingerprint": "b6bc6eb024b05dcc4f6b57746fd9001952183f09",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C33",
+    "shadow:2026-12-18_shadow_model_11:C33"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R034",
+   "source": "description",
+   "text": "sup_state encoding (pmic_types_pkg::state_t): S_OFF = 2'b00, S_SS = 2'b01, S_RUN = 2'b10, S_HICCUP = 2'b11.",
+   "fingerprint": "d66d304cd24f11edea5a170debb0408245e8f6d8",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C34",
+    "shadow:2026-12-18_shadow_model_11:C34"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R035",
+   "source": "description",
+   "text": "Read: rdata is combinational from addr - no strobe, no latency.",
+   "fingerprint": "8cb1ad86ea9db035865c5b7a07e21bbbe4d09e88",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C35",
+    "shadow:2026-12-18_shadow_model_11:C35"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R036",
+   "source": "description",
+   "text": "Reads have no side effect except: at a clk edge with rd_first = 1, timestamp_snap <= timestamp_ms; and fault_reg_read_done = rd_byte_done && (addr == 0x20), combinational (clears the fault record in fault_cause once its top byte has been read).",
+   "fingerprint": "d7add284b6aad984e2f4617fdf4002423b7c6793",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C36",
+    "shadow:2026-12-18_shadow_model_11:C36"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R037",
+   "source": "description",
+   "text": "Write, step 1 - at a clk edge with wr_en = 1, wdata is staged by addr: SCRATCH -> scratch_temp; 0x50-0x5A -> a temp byte and its dirty bit; CONTROL -> en_pending (below).",
+   "fingerprint": "23fde909cb6f80de451e53ac317b8dcc10339fcc",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C37",
+    "shadow:2026-12-18_shadow_model_11:C37"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R038",
+   "source": "description",
+   "text": "The KEY addresses act at once: disable_armed / unlock_armed <= (wdata == DISABLE_KEY_ID 0xD1 / WRITE_ACCESS_KEY_ID 0xA7), so a wrong byte disarms.",
+   "fingerprint": "dece351674e07c7da4f677f5da57f817c91f4a5c",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C38",
+    "shadow:2026-12-18_shadow_model_11:C38"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R039",
+   "source": "description",
+   "text": "CONTROL write uses bit 0 only: 1 = pending enable (no key needed; also disarms the disable key); 0 = pending disable only if disable_armed, which it consumes; 0 with no arm is ignored.",
+   "fingerprint": "f7a10418ae563575182fa4d488ee7cb09976a92d",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C39",
+    "shadow:2026-12-18_shadow_model_11:C39"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R040",
+   "source": "description",
+   "text": "Step 2 - at a clk edge with integrity_OK = 1 the staged values commit (visible from the next cycle).",
+   "fingerprint": "21fb400e2d6ef83ef730bd07574d1c79900acd85",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C40",
+    "shadow:2026-12-18_shadow_model_11:C40"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R041",
+   "source": "description",
+   "text": "At integrity_OK OR txn_abort every dirty bit, scratch_pending, en_pending, disable_armed and unlock_armed is cleared, so a key lives for one frame: unlock_armed must still be 1 when integrity_OK arrives (a frame from 0x4F auto-increments into 0x50), and disable_armed must already be 1 when CONTROL is written (0x40 then 0x41).",
+   "fingerprint": "90f0cf6b151e9600df8a0a4f91a2288feefdcfcb",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C41",
+    "shadow:2026-12-18_shadow_model_11:C41"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R042",
+   "source": "description",
+   "text": "arm_timer counts every clk while either key is armed and disarms both 2^ARM_TIMEOUT_W clks after it started.",
+   "fingerprint": "a313b8a16036de8d817bc4359a665312eaae23c3",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C42",
+    "shadow:2026-12-18_shadow_model_11:C42"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R043",
+   "source": "description",
+   "text": "Threshold commit (only when the frame wrote a threshold): the whole set is rejected - nothing changes, write_rejected <= 1 - if unlock_armed is 0 at the commit, or a HICCUP or CLEAN_RUN group was written partly (all three bytes or none), or sup_state != S_OFF and the RAW staged CYC_PER_STEP / HICCUP / CLEAN_RUN value differs from the live value (rewriting the present value is allowed in any state).",
+   "fingerprint": "36ce3a8c0a878069d7c8f3e5b8538cd0bc2f9d2b",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C43",
+    "shadow:2026-12-18_shadow_model_11:C43"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R044",
+   "source": "description",
+   "text": "Otherwise each written register takes its clamped value and write_rejected <= 0.",
+   "fingerprint": "48a100ea4cb0e42aab24b6ab86f1c58434106ebd",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C44",
+    "shadow:2026-12-18_shadow_model_11:C44"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R045",
+   "source": "description",
+   "text": "Clamps saturate, never reject.",
+   "fingerprint": "d7eac06103779e4ccdc25828124f85a6ca937add",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C45",
+    "shadow:2026-12-18_shadow_model_11:C45"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R046",
+   "source": "description",
+   "text": "A frame with no threshold write leaves write_rejected unchanged.",
+   "fingerprint": "022e32f3ceee8cce247019de533ca16415beaefd",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C46",
+    "shadow:2026-12-18_shadow_model_11:C46"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R047",
+   "source": "description",
+   "text": "spi_enable: takes the pending value at integrity_OK; then the watchdog (while spi_enable = 0 and timestamp_ms - wd_mark >= 5000 ms, 24-bit unsigned: spi_enable <= 1, wd_restored <= 1) and last en_switch_rise (spi_enable <= 1) override.",
+   "fingerprint": "970f0b3ff5e230febf618c2a81a9da269e834ee8",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C47",
+    "shadow:2026-12-18_shadow_model_11:C47"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R048",
+   "source": "description",
+   "text": "wd_mark follows timestamp_ms every clk while spi_enable = 1 and at each integrity_OK.",
+   "fingerprint": "ccf05a4e8bcaaa1953828486ba15b589d1cf5761",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C48",
+    "shadow:2026-12-18_shadow_model_11:C48"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R049",
+   "source": "description",
+   "text": "A committed disable clears wd_restored.",
+   "fingerprint": "173ab0270f5864e879a79ee988e31b4e83057f03",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C49",
+    "shadow:2026-12-18_shadow_model_11:C49"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R050",
+   "source": "description",
+   "text": "bus_err_count: +1 per txn_abort, saturating at 0xFFFF, reset only by rst_n.",
+   "fingerprint": "38f352abba4fda1018202877d58497ee3deba81d",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C50",
+    "shadow:2026-12-18_shadow_model_11:C50"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R051",
+   "source": "param:PMIC_ID",
+   "text": "PMIC_ID: fixed identifier byte; lets the host confirm it is talking to this device rather than another slave answering on the same select",
+   "fingerprint": "473193cbb5811bcd98c0a0a14ff4f66ce5e1fc9c",
+   "kind": "parameter",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C51",
+    "shadow:2026-12-18_shadow_model_9:C3",
+    "shadow:2026-12-18_shadow_model_11:C51"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R052",
+   "source": "param:VERSION_ID",
+   "text": "VERSION_ID: {major[3:0], minor[3:0]} revision of the REGISTER MAP, not the RTL.",
+   "fingerprint": "6f8dac2075d321e0a10b87d7a956f284966d1a45",
+   "kind": "parameter",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C52",
+    "shadow:2026-12-18_shadow_model_9:C4",
+    "shadow:2026-12-18_shadow_model_11:C52"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R053",
+   "source": "param:DISABLE_KEY_ID",
+   "text": "DISABLE_KEY_ID: magic byte arming a host-commanded disable",
+   "fingerprint": "34b8f212ec208600df0d161ebd724f601a707484",
+   "kind": "parameter",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C53",
+    "shadow:2026-12-18_shadow_model_9:C6",
+    "shadow:2026-12-18_shadow_model_11:C53"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R054",
+   "source": "param:WRITE_ACCESS_KEY_ID",
+   "text": "WRITE_ACCESS_KEY_ID: magic byte unlocking the threshold bank",
+   "fingerprint": "526a9af1d8a7fe84edc0ba03ad7b84caed588797",
+   "kind": "parameter",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C54",
+    "shadow:2026-12-18_shadow_model_9:C7",
+    "shadow:2026-12-18_shadow_model_11:C54"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R055",
+   "source": "param:ARM_TIMEOUT_W",
+   "text": "ARM_TIMEOUT_W: width of the arm expiry counter.",
+   "fingerprint": "94e01a4faf43afdb8407f9f36c39cd031c91f846",
+   "kind": "parameter",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C55",
+    "shadow:2026-12-18_shadow_model_9:C8",
+    "shadow:2026-12-18_shadow_model_11:C55"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R056",
+   "source": "port:rd_first",
+   "text": "rd_first : first data byte of a read -> triggers snapshot",
+   "fingerprint": "5d5377cb5d9707146f297456b587e4deada04108",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C56",
+    "shadow:2026-12-18_shadow_model_9:C13",
+    "shadow:2026-12-18_shadow_model_11:C56"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R057",
+   "source": "port:integrity_OK",
+   "text": "integrity_OK : write transaction passed length check and CRC",
+   "fingerprint": "25e5d4fd2071a04bc4c8d9b83866620c91bde871",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C57",
+    "shadow:2026-12-18_shadow_model_9:C15",
+    "shadow:2026-12-18_shadow_model_11:C57"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R058",
+   "source": "port:txn_abort",
+   "text": "txn_abort : transaction ended unvalidated -> discard temporary flop data.",
+   "fingerprint": "9cf867a7127bbfa5cda4c97028a7c8efc1fe33fb",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C58",
+    "shadow:2026-12-18_shadow_model_9:C16",
+    "shadow:2026-12-18_shadow_model_11:C58"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R059",
+   "source": "port:sup_state",
+   "text": "sup_state: supervisor FSM state. Telemetry, and ALSO the gate on hiccup_base, cycles_per_step and clean_run_target - those never change outside S_OFF (writing back their present value is allowed in any state)",
+   "fingerprint": "8d67480dc8b4ebb7a7bf4f8cc969452bfa0658c7",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C59",
+    "shadow:2026-12-18_shadow_model_11:C59"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R060",
+   "source": "port:pgood",
+   "text": "pgood: read at STATUS (0x10) bit 2",
+   "fingerprint": "426c2e2a91b927ccbb169705f6073630e620c5dd",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C60",
+    "shadow:2026-12-18_shadow_model_11:C60"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R061",
+   "source": "port:latch_state",
+   "text": "latch_state: read at STATUS (0x10) bit 3",
+   "fingerprint": "e27f584e967de7f07c5c311892944e49980417fc",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C61",
+    "shadow:2026-12-18_shadow_model_11:C61"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R062",
+   "source": "port:en_switch",
+   "text": "en_switch: read at STATUS (0x10) bit 4",
+   "fingerprint": "f64b60b02ce9ea3415992303c46fa897a65be701",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C62",
+    "shadow:2026-12-18_shadow_model_11:C62"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R063",
+   "source": "port:en_switch_rise",
+   "text": "en_switch_rise: one-clk pulse; sets spi_enable to 1, overriding all else",
+   "fingerprint": "efa991777c3f7ff7483cae2d404de986723ce457",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C63",
+    "shadow:2026-12-18_shadow_model_11:C63"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R064",
+   "source": "port:cp_state",
+   "text": "cp_state: read at FAULT_FLAGS (0x11) bit 2",
+   "fingerprint": "1e917e7738e27c0388ed26ccb4c862c5aed993cd",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C64",
+    "shadow:2026-12-18_shadow_model_11:C64"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R065",
+   "source": "port:otp_state",
+   "text": "otp_state: read at FAULT_FLAGS (0x11) bit 1",
+   "fingerprint": "41fc677c126558c69b13ba0628ce0739d2be143d",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C65",
+    "shadow:2026-12-18_shadow_model_11:C65"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R066",
+   "source": "port:uvlo_state",
+   "text": "uvlo_state: read at FAULT_FLAGS (0x11) bit 0",
+   "fingerprint": "9f5c887dbe79df0eeb6020ba64fb6795f56cd1cb",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C66",
+    "shadow:2026-12-18_shadow_model_11:C66"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R067",
+   "source": "port:strike_level",
+   "text": "strike_level: read at 0x12, zero-extended",
+   "fingerprint": "9f893a06a0e7d9bd05ce5cdfcc78e04d976e32bf",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C67",
+    "shadow:2026-12-18_shadow_model_11:C67"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R068",
+   "source": "port:duty_count",
+   "text": "duty_count: read at 0x13",
+   "fingerprint": "3ebec4736f3cde8898d44e4195e635e5c2ec75f0",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C68",
+    "shadow:2026-12-18_shadow_model_11:C68"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R069",
+   "source": "port:prev_period",
+   "text": "prev_period: read at 0x14",
+   "fingerprint": "7bc7e581ff787a0f14d04b693ce96ab34a6a5f62",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C69",
+    "shadow:2026-12-18_shadow_model_11:C69"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R070",
+   "source": "port:fault_count_run",
+   "text": "fault_count_run: read at 0x15, zero-extended",
+   "fingerprint": "913b3af4e7514b5e5e4ac2af17ca799e392e7957",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C70",
+    "shadow:2026-12-18_shadow_model_11:C70"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R071",
+   "source": "port:fault_count_ss",
+   "text": "fault_count_ss: read at 0x16, zero-extended",
+   "fingerprint": "968efb7db1ce2fdea28b7933c74a367bab1f84eb",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C71",
+    "shadow:2026-12-18_shadow_model_11:C71"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R072",
+   "source": "port:fault_reg",
+   "text": "fault_reg: read at FAULT_CAUSE (0x1D), zero-extended",
+   "fingerprint": "1f8dfa25a2e5c162c8a5302465854c950f47fd0b",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C72",
+    "shadow:2026-12-18_shadow_model_11:C72"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R073",
+   "source": "port:fault_time",
+   "text": "fault_time: read at 0x1E-0x20, low byte first",
+   "fingerprint": "dfd4d0f903be5e6a20fa050beab45ddcb750b7f8",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C73",
+    "shadow:2026-12-18_shadow_model_11:C73"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R074",
+   "source": "port:timestamp_ms",
+   "text": "timestamp_ms: free-running millisecond counter; timestamp source for the fault log",
+   "fingerprint": "72026f6d772b065f2421e058726406c6cdadfd11",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C74",
+    "shadow:2026-12-18_shadow_model_9:C19",
+    "shadow:2026-12-18_shadow_model_11:C74"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R075",
+   "source": "port:hiccup_base",
+   "text": "hiccup_base: strike-level-0 cool-down in clk counts, not milliseconds",
+   "fingerprint": "a3e5f9ea13bb804e70ffdee6977ce3929c198e87",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C75",
+    "shadow:2026-12-18_shadow_model_9:C21",
+    "shadow:2026-12-18_shadow_model_11:C75"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.R076",
+   "source": "port:fault_reg_read_done",
+   "text": "fault_reg_read_done: Indicated that the fault_register was read",
+   "fingerprint": "b9ee2532a2672a786bffd4a167b5fba56a1b3ace",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_15:C76",
+    "shadow:2026-12-18_shadow_model_9:C24",
+    "shadow:2026-12-18_shadow_model_11:C76"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_15",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_15",
+     "confirmed": false,
+     "note": "modelled; contract at 68c3366; 8 seeds x 20000 clocks, 1600133 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reg_file.D001",
+   "source": "mined:2026-12-23_mine_traces:M178",
+   "text": "A pending enable or disable value exists only with its pending flag: a CONTROL write sets en_pending and en_pending_val on the same edge, and every frame end clears both, so en_pending_val is never high alone.",
+   "fingerprint": "e93c7221e702028263567a62c39d77e4940f7766",
+   "kind": "derived",
+   "verify_by": "assertion",
+   "verify_by_basis": "mine_traces verdict intended, kept by its gate",
+   "origin": "mined",
+   "aliases": [
+    "mined:2026-12-23_mine_traces:M178"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "reg_file_sva:a_pending_value_needs_pending",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-23_mine_traces",
+     "confirmed": false,
+     "note": "Group 9 (trace-mined candidate M178 of run 2026-12-23_123417_mine_traces)"
+    },
+    {
+     "to": "reg_file_sva:c_pending_value_needs_pending",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-23_mine_traces",
+     "confirmed": false,
+     "note": "Group 9 (trace-mined candidate M178 of run 2026-12-23_123417_mine_traces)"
+    }
+   ],
+   "rationale": "en_pending_val is meaningful only beside en_pending: a CONTROL write sets the two together (enable, or a keyed disable), and the end of every frame clears both, so a set value with nothing pending never occurs. The checker reads both as contract internals but no assertion ties them on the same clock - the release and lapse groups even compare en_pending_val only when en_pending was set, assuming exactly this.",
+   "rule": "en_pending_val -> en_pending"
+  },
+  {
+   "id": "reg_file.D002",
+   "source": "mined:2026-12-23_mine_traces:M182",
+   "text": "CONTROL bit 3 says the watchdog re-enabled the converter: wd_restored rises only with spi_enable on an expiry, and the committed disable that takes spi_enable down clears it on the same edge, so wd_restored is never high while spi_enable is low.",
+   "fingerprint": "bc0a8898373aec88680fd2fa4d3415f568746363",
+   "kind": "derived",
+   "verify_by": "assertion",
+   "verify_by_basis": "mine_traces verdict intended, kept by its gate",
+   "origin": "mined",
+   "aliases": [
+    "mined:2026-12-23_mine_traces:M182"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "reg_file_sva:a_restored_means_enabled",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-23_mine_traces",
+     "confirmed": false,
+     "note": "Group 10 (trace-mined candidate M182 of run 2026-12-23_123417_mine_traces)"
+    },
+    {
+     "to": "reg_file_sva:c_restored_means_enabled",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-23_mine_traces",
+     "confirmed": false,
+     "note": "Group 10 (trace-mined candidate M182 of run 2026-12-23_123417_mine_traces)"
+    }
+   ],
+   "rationale": "wd_restored means the watchdog, not the host, re-enabled the converter: it is set only together with spi_enable on an expiry, and the only way spi_enable falls - a committed keyed disable - clears wd_restored on the same edge (header: 'A committed disable clears wd_restored'). So while wd_restored is high the converter is enabled. The checker bounds when wd_restored rises and falls, but nothing makes it fall when a host disable takes spi_enable down (a_wd_restored_cleared_by_disable_on_expiry_clock covers only an expiry on that clock), so a flag left high under a fresh veto would pass.",
+   "rule": "wd_restored -> spi_enable"
+  },
+  {
+   "id": "reg_file.D003",
+   "source": "mined:2026-12-23_mine_traces:M346",
+   "text": "Whenever the bus-silence watchdog expires the converter is re-enabled on the next clock, whatever else happens on that clock - a committed keyed disable included, which the watchdog overrides by the header's order of precedence (pending value, then watchdog, then switch).",
+   "fingerprint": "19bab59a10293bbfa24dd82cac8ad8b6fd79a6dc",
+   "kind": "derived",
+   "verify_by": "assertion",
+   "verify_by_basis": "mine_traces verdict intended, kept by its gate",
+   "origin": "mined",
+   "aliases": [
+    "mined:2026-12-23_mine_traces:M346"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "reg_file_sva:a_watchdog_always_enables",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-23_mine_traces",
+     "confirmed": false,
+     "note": "Group 11 (trace-mined candidate M346 of run 2026-12-23_123417_mine_traces)"
+    },
+    {
+     "to": "reg_file_sva:c_watchdog_always_enables",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-23_mine_traces",
+     "confirmed": false,
+     "note": "Group 11 (trace-mined candidate M346 of run 2026-12-23_123417_mine_traces)"
+    }
+   ],
+   "rationale": "The watchdog overrides everything but the switch: header 'spi_enable: takes the pending value at integrity_OK; then the watchdog ... and last en_switch_rise override'. So on every clock wd_expired is high, spi_enable is high on the next. The checker checks this case by case (no frame end, a write commit with nothing pending, an enable commit, an abort, a key armed), but not on the clock a keyed disable commits as the watchdog expires - there only !wd_restored is checked (a_wd_restored_cleared_by_disable_on_expiry_clock) - so a disable allowed to win over the watchdog there would pass. Restated over the checker's own chk_wd_expired, its copy of wd_expired from the same ports.",
+   "rule": "wd_expired |=> spi_enable"
+  },
+  {
+   "id": "reg_file.D004",
+   "source": "mined:2026-12-23_mine_traces:M529",
+   "text": "The staged CYC_PER_STEP byte is written only by a data strobe: with wr_en low it holds on the next clock, so what commits is what the host wrote.",
+   "fingerprint": "88d947056c9b14530cbe2fe0d92ca14f3d3f4b94",
+   "kind": "derived",
+   "verify_by": "assertion",
+   "verify_by_basis": "mine_traces verdict intended, kept by its gate",
+   "origin": "mined",
+   "aliases": [
+    "mined:2026-12-23_mine_traces:M529"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "reg_file_sva:a_staged_cyc_step_moves_only_on_strobe",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-23_mine_traces",
+     "confirmed": false,
+     "note": "Group 12 (trace-mined candidate M529 of run 2026-12-23_123417_mine_traces)"
+    },
+    {
+     "to": "reg_file_sva:c_staged_cyc_step_moves_only_on_strobe",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-23_mine_traces",
+     "confirmed": false,
+     "note": "Group 12 (trace-mined candidate M529 of run 2026-12-23_123417_mine_traces)"
+    }
+   ],
+   "rationale": "Header, Write step 1: at a clk edge with wr_en = 1, wdata is staged by addr into a temp byte and its dirty bit, and the temps move at no other time (the end of a frame clears only temp_dirty). The checker reads dut_temp_cyc_step - it feeds the S_OFF-change test and the clamp checks - but no assertion requires it to hold between strobes, so a staged value that drifted before its commit would be clamped and committed unnoticed by the checker.",
+   "rule": "temp_cyc_step changes only on the clock after wr_en"
+  },
+  {
+   "id": "reg_file.D005",
+   "source": "mined:2026-12-23_mine_traces:M540",
+   "text": "The three staged HICCUP bytes are written only by data strobes: with wr_en low they hold on the next clock, so the commit clamps what the host wrote.",
+   "fingerprint": "9b797a687cc7b977cbcee6be9c72b058afa97591",
+   "kind": "derived",
+   "verify_by": "assertion",
+   "verify_by_basis": "mine_traces verdict intended, kept by its gate",
+   "origin": "mined",
+   "aliases": [
+    "mined:2026-12-23_mine_traces:M540"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "reg_file_sva:a_staged_hiccup_moves_only_on_strobe",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-23_mine_traces",
+     "confirmed": false,
+     "note": "Group 13 (trace-mined candidate M540 of run 2026-12-23_123417_mine_traces)"
+    },
+    {
+     "to": "reg_file_sva:c_staged_hiccup_moves_only_on_strobe",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-23_mine_traces",
+     "confirmed": false,
+     "note": "Group 13 (trace-mined candidate M540 of run 2026-12-23_123417_mine_traces)"
+    }
+   ],
+   "rationale": "Header, Write step 1: at a clk edge with wr_en = 1, wdata is staged by addr into a temp byte and its dirty bit, and the temps move at no other time (the end of a frame clears only temp_dirty). The checker reads dut_temp_hiccup_full - it feeds the S_OFF-change test and the clamp checks - but no assertion requires it to hold between strobes, so a staged value that drifted before its commit would be clamped and committed unnoticed by the checker.",
+   "rule": "temp_hiccup_full changes only on the clock after wr_en"
+  },
+  {
+   "id": "reg_file.D006",
+   "source": "mined:2026-12-23_mine_traces:M542",
+   "text": "The three staged CLEAN_RUN bytes are written only by data strobes: with wr_en low they hold on the next clock, so the commit clamps what the host wrote.",
+   "fingerprint": "cccc82d82cbbabe4c1b85be1d55ec98f657869a0",
+   "kind": "derived",
+   "verify_by": "assertion",
+   "verify_by_basis": "mine_traces verdict intended, kept by its gate",
+   "origin": "mined",
+   "aliases": [
+    "mined:2026-12-23_mine_traces:M542"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "reg_file_sva:a_staged_clean_run_moves_only_on_strobe",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-23_mine_traces",
+     "confirmed": false,
+     "note": "Group 14 (trace-mined candidate M542 of run 2026-12-23_123417_mine_traces)"
+    },
+    {
+     "to": "reg_file_sva:c_staged_clean_run_moves_only_on_strobe",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-23_mine_traces",
+     "confirmed": false,
+     "note": "Group 14 (trace-mined candidate M542 of run 2026-12-23_123417_mine_traces)"
+    }
+   ],
+   "rationale": "Header, Write step 1: at a clk edge with wr_en = 1, wdata is staged by addr into a temp byte and its dirty bit, and the temps move at no other time (the end of a frame clears only temp_dirty). The checker reads dut_temp_clean_full - it feeds the S_OFF-change test and the clamp checks - but no assertion requires it to hold between strobes, so a staged value that drifted before its commit would be clamped and committed unnoticed by the checker.",
+   "rule": "temp_clean_full changes only on the clock after wr_en"
+  },
+  {
+   "id": "reg_file.D007",
+   "source": "mined:2026-12-23_mine_traces:M571",
+   "text": "A change of the staged HICCUP bytes always comes with a HICCUP dirty bit, set by the same strobe, so the all-three-bytes rule and the commit see every staged byte.",
+   "fingerprint": "f5a92d5dd441ab1d97f447be25b81aaa0d50f1f3",
+   "kind": "derived",
+   "verify_by": "assertion",
+   "verify_by_basis": "mine_traces verdict intended, kept by its gate",
+   "origin": "mined",
+   "aliases": [
+    "mined:2026-12-23_mine_traces:M571"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "reg_file_sva:a_staged_hiccup_change_is_marked",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-23_mine_traces",
+     "confirmed": false,
+     "note": "Group 15 (trace-mined candidate M571 of run 2026-12-23_123417_mine_traces)"
+    },
+    {
+     "to": "reg_file_sva:c_staged_hiccup_change_is_marked",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-23_mine_traces",
+     "confirmed": false,
+     "note": "Group 15 (trace-mined candidate M571 of run 2026-12-23_123417_mine_traces)"
+    }
+   ],
+   "rationale": "A HICCUP byte is staged with its dirty bit on the same edge (Write step 1: 'a temp byte and its dirty bit'), and temp_dirty clears only at a frame end, when the temps do not move; so on any clock the staged HICCUP value has just changed, some HICCUP dirty bit is set. Restated by the miner with hiccup_any's RTL expression. The checker pins temp_dirty to the strobes but never ties the staged value's change to its own address's bit, so a byte staged from a strobe to another address would pass.",
+   "rule": "temp_hiccup_full changes only on a clock where hiccup_any"
+  },
+  {
+   "id": "reg_file.D008",
+   "source": "mined:2026-12-23_mine_traces:M572",
+   "text": "A change of the staged CLEAN_RUN bytes always comes with a CLEAN_RUN dirty bit, set by the same strobe, so the all-three-bytes rule and the commit see every staged byte.",
+   "fingerprint": "174e598d184f21d8ffa5020be7ddde8901639053",
+   "kind": "derived",
+   "verify_by": "assertion",
+   "verify_by_basis": "mine_traces verdict intended, kept by its gate",
+   "origin": "mined",
+   "aliases": [
+    "mined:2026-12-23_mine_traces:M572"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "reg_file_sva:a_staged_clean_run_change_is_marked",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-23_mine_traces",
+     "confirmed": false,
+     "note": "Group 16 (trace-mined candidate M572 of run 2026-12-23_123417_mine_traces)"
+    },
+    {
+     "to": "reg_file_sva:c_staged_clean_run_change_is_marked",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-23_mine_traces",
+     "confirmed": false,
+     "note": "Group 16 (trace-mined candidate M572 of run 2026-12-23_123417_mine_traces)"
+    }
+   ],
+   "rationale": "As for HICCUP: a CLEAN_RUN byte is staged with its dirty bit on the same edge, so a change of the staged CLEAN_RUN value always shows a CLEAN_RUN dirty bit set. Restated by the miner with clean_any's RTL expression; no assertion ties the two.",
+   "rule": "temp_clean_full changes only on a clock where clean_any"
+  },
+  {
+   "id": "reg_file.D009",
+   "source": "mined:2026-12-23_mine_traces:M976",
+   "text": "While the converter is enabled the watchdog mark follows the millisecond counter on every clock, so a veto's 5000 ms timeout is measured from the moment the veto is applied.",
+   "fingerprint": "c75493dd13008c9078cc3623028fd53fc493ed22",
+   "kind": "derived",
+   "verify_by": "assertion",
+   "verify_by_basis": "mine_traces verdict intended, kept by its gate",
+   "origin": "mined",
+   "aliases": [
+    "mined:2026-12-23_mine_traces:M976"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "reg_file_sva:a_mark_follows_time_while_enabled",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-23_mine_traces",
+     "confirmed": false,
+     "note": "Group 17 (trace-mined candidate M976 of run 2026-12-23_123417_mine_traces)"
+    },
+    {
+     "to": "reg_file_sva:c_mark_follows_time_while_enabled",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-23_mine_traces",
+     "confirmed": false,
+     "note": "Group 17 (trace-mined candidate M976 of run 2026-12-23_123417_mine_traces)"
+    }
+   ],
+   "rationale": "Header: 'wd_mark follows timestamp_ms every clk while spi_enable = 1', so the bus-silence timeout starts from the instant the veto is applied. The checker covers the veto side (the mark holds without a write, a_veto_mark_moves_only_on_write, and re-marks on one, a_veto_write_remarks), but nothing checks the mark while enabled, so a mark left stale while enabled - which would make the watchdog fire early after a disable - would pass.",
+   "rule": "spi_enable |=> wd_mark == $past(timestamp_ms)"
+  }
+ ],
+ "letter_ids": [
+  {
+   "id": "A1",
+   "defined": false,
+   "cited_by": [
+    {
+     "file": "sva/telemetry/reg_file_sva.sv",
+     "line": 202,
+     "what": "Group 1"
+    }
+   ],
+   "labels": [
+    "reg_file_sva:a_reset_values",
+    "reg_file_sva:c_in_reset"
+   ],
+   "resolves_to": []
+  },
+  {
+   "id": "B1",
+   "defined": false,
+   "cited_by": [
+    {
+     "file": "sva/telemetry/reg_file_sva.sv",
+     "line": 245,
+     "what": "Group 2"
+    }
+   ],
+   "labels": [
+    "reg_file_sva:a_live_regs_move_only_on_commit",
+    "reg_file_sva:a_no_state_survives_transaction",
+    "reg_file_sva:c_abort_with_pending",
+    "reg_file_sva:c_commit",
+    "reg_file_sva:c_scratch_committed"
+   ],
+   "resolves_to": []
+  },
+  {
+   "id": "B2",
+   "defined": false,
+   "cited_by": [
+    {
+     "file": "sva/telemetry/reg_file_sva.sv",
+     "line": 533,
+     "what": "Group 5"
+    }
+   ],
+   "labels": [
+    "reg_file_sva:a_arm_timer_lapses_keys",
+    "reg_file_sva:a_disable_key_falls_known_ways",
+    "reg_file_sva:a_disable_key_rises_only_on_key",
+    "reg_file_sva:a_enable_falls_only_on_keyed_disable",
+    "reg_file_sva:a_enable_moves_known_ways",
+    "reg_file_sva:a_pending_disable_needs_key",
+    "reg_file_sva:a_switch_wins",
+    "reg_file_sva:a_unlock_key_falls_known_ways",
+    "reg_file_sva:a_unlock_key_rises_only_on_key",
+    "reg_file_sva:c_arm_lapse",
+    "reg_file_sva:c_disable_armed",
+    "reg_file_sva:c_disable_without_key",
+    "reg_file_sva:c_host_disable",
+    "reg_file_sva:c_switch_while_vetoed",
+    "reg_file_sva:c_unlock_armed",
+    "reg_file_sva:c_wrong_key_value"
+   ],
+   "resolves_to": []
+  },
+  {
+   "id": "B3",
+   "defined": false,
+   "cited_by": [
+    {
+     "file": "sva/telemetry/reg_file_sva.sv",
+     "line": 245,
+     "what": "Group 2"
+    }
+   ],
+   "labels": [
+    "reg_file_sva:a_live_regs_move_only_on_commit",
+    "reg_file_sva:a_no_state_survives_transaction",
+    "reg_file_sva:c_abort_with_pending",
+    "reg_file_sva:c_commit",
+    "reg_file_sva:c_scratch_committed"
+   ],
+   "resolves_to": []
+  },
+  {
+   "id": "B4",
+   "defined": false,
+   "cited_by": [
+    {
+     "file": "sva/telemetry/reg_file_sva.sv",
+     "line": 252,
+     "what": "Group 2"
+    }
+   ],
+   "labels": [
+    "reg_file_sva:a_live_regs_move_only_on_commit",
+    "reg_file_sva:a_no_state_survives_transaction",
+    "reg_file_sva:c_abort_with_pending",
+    "reg_file_sva:c_commit",
+    "reg_file_sva:c_scratch_committed"
+   ],
+   "resolves_to": []
+  },
+  {
+   "id": "C1",
+   "defined": false,
+   "cited_by": [
+    {
+     "file": "sva/telemetry/reg_file_sva.sv",
+     "line": 305,
+     "what": "Group 3"
+    }
+   ],
+   "labels": [
+    "reg_file_sva:a_max_strikes_ceiling",
+    "reg_file_sva:a_thresholds_in_safe_range",
+    "reg_file_sva:c_max_on_at_ceiling"
+   ],
+   "resolves_to": []
+  },
+  {
+   "id": "C2",
+   "defined": false,
+   "cited_by": [
+    {
+     "file": "sva/telemetry/reg_file_sva.sv",
+     "line": 365,
+     "what": "Group 4"
+    }
+   ],
+   "labels": [
+    "reg_file_sva:a_multibyte_whole_or_nothing",
+    "reg_file_sva:a_no_key_no_change",
+    "reg_file_sva:a_off_only_registers",
+    "reg_file_sva:a_only_written_thresholds_change",
+    "reg_file_sva:a_rejected_commit_changes_nothing",
+    "reg_file_sva:a_write_rejected_matches_decision",
+    "reg_file_sva:a_write_rejected_only_at_threshold_commit",
+    "reg_file_sva:c_control_only_commit",
+    "reg_file_sva:c_mixed_set_rejected",
+    "reg_file_sva:c_rejected_no_key",
+    "reg_file_sva:c_rejected_not_off",
+    "reg_file_sva:c_rejected_partial",
+    "reg_file_sva:c_threshold_accepted",
+    "reg_file_sva:c_writeback_running",
+    "reg_file_sva:c_writeback_with_change"
+   ],
+   "resolves_to": []
+  },
+  {
+   "id": "C3",
+   "defined": false,
+   "cited_by": [
+    {
+     "file": "sva/telemetry/reg_file_sva.sv",
+     "line": 365,
+     "what": "Group 4"
+    }
+   ],
+   "labels": [
+    "reg_file_sva:a_multibyte_whole_or_nothing",
+    "reg_file_sva:a_no_key_no_change",
+    "reg_file_sva:a_off_only_registers",
+    "reg_file_sva:a_only_written_thresholds_change",
+    "reg_file_sva:a_rejected_commit_changes_nothing",
+    "reg_file_sva:a_write_rejected_matches_decision",
+    "reg_file_sva:a_write_rejected_only_at_threshold_commit",
+    "reg_file_sva:c_control_only_commit",
+    "reg_file_sva:c_mixed_set_rejected",
+    "reg_file_sva:c_rejected_no_key",
+    "reg_file_sva:c_rejected_not_off",
+    "reg_file_sva:c_rejected_partial",
+    "reg_file_sva:c_threshold_accepted",
+    "reg_file_sva:c_writeback_running",
+    "reg_file_sva:c_writeback_with_change"
+   ],
+   "resolves_to": []
+  },
+  {
+   "id": "C4",
+   "defined": false,
+   "cited_by": [
+    {
+     "file": "sva/telemetry/reg_file_sva.sv",
+     "line": 365,
+     "what": "Group 4"
+    }
+   ],
+   "labels": [
+    "reg_file_sva:a_multibyte_whole_or_nothing",
+    "reg_file_sva:a_no_key_no_change",
+    "reg_file_sva:a_off_only_registers",
+    "reg_file_sva:a_only_written_thresholds_change",
+    "reg_file_sva:a_rejected_commit_changes_nothing",
+    "reg_file_sva:a_write_rejected_matches_decision",
+    "reg_file_sva:a_write_rejected_only_at_threshold_commit",
+    "reg_file_sva:c_control_only_commit",
+    "reg_file_sva:c_mixed_set_rejected",
+    "reg_file_sva:c_rejected_no_key",
+    "reg_file_sva:c_rejected_not_off",
+    "reg_file_sva:c_rejected_partial",
+    "reg_file_sva:c_threshold_accepted",
+    "reg_file_sva:c_writeback_running",
+    "reg_file_sva:c_writeback_with_change"
+   ],
+   "resolves_to": []
+  },
+  {
+   "id": "C6",
+   "defined": false,
+   "cited_by": [
+    {
+     "file": "sva/telemetry/reg_file_sva.sv",
+     "line": 365,
+     "what": "Group 4"
+    }
+   ],
+   "labels": [
+    "reg_file_sva:a_multibyte_whole_or_nothing",
+    "reg_file_sva:a_no_key_no_change",
+    "reg_file_sva:a_off_only_registers",
+    "reg_file_sva:a_only_written_thresholds_change",
+    "reg_file_sva:a_rejected_commit_changes_nothing",
+    "reg_file_sva:a_write_rejected_matches_decision",
+    "reg_file_sva:a_write_rejected_only_at_threshold_commit",
+    "reg_file_sva:c_control_only_commit",
+    "reg_file_sva:c_mixed_set_rejected",
+    "reg_file_sva:c_rejected_no_key",
+    "reg_file_sva:c_rejected_not_off",
+    "reg_file_sva:c_rejected_partial",
+    "reg_file_sva:c_threshold_accepted",
+    "reg_file_sva:c_writeback_running",
+    "reg_file_sva:c_writeback_with_change"
+   ],
+   "resolves_to": []
+  },
+  {
+   "id": "C7",
+   "defined": false,
+   "cited_by": [
+    {
+     "file": "sva/telemetry/reg_file_sva.sv",
+     "line": 365,
+     "what": "Group 4"
+    }
+   ],
+   "labels": [
+    "reg_file_sva:a_multibyte_whole_or_nothing",
+    "reg_file_sva:a_no_key_no_change",
+    "reg_file_sva:a_off_only_registers",
+    "reg_file_sva:a_only_written_thresholds_change",
+    "reg_file_sva:a_rejected_commit_changes_nothing",
+    "reg_file_sva:a_write_rejected_matches_decision",
+    "reg_file_sva:a_write_rejected_only_at_threshold_commit",
+    "reg_file_sva:c_control_only_commit",
+    "reg_file_sva:c_mixed_set_rejected",
+    "reg_file_sva:c_rejected_no_key",
+    "reg_file_sva:c_rejected_not_off",
+    "reg_file_sva:c_rejected_partial",
+    "reg_file_sva:c_threshold_accepted",
+    "reg_file_sva:c_writeback_running",
+    "reg_file_sva:c_writeback_with_change"
+   ],
+   "resolves_to": []
+  },
+  {
+   "id": "D1",
+   "defined": false,
+   "cited_by": [
+    {
+     "file": "sva/telemetry/reg_file_sva.sv",
+     "line": 533,
+     "what": "Group 5"
+    }
+   ],
+   "labels": [
+    "reg_file_sva:a_arm_timer_lapses_keys",
+    "reg_file_sva:a_disable_key_falls_known_ways",
+    "reg_file_sva:a_disable_key_rises_only_on_key",
+    "reg_file_sva:a_enable_falls_only_on_keyed_disable",
+    "reg_file_sva:a_enable_moves_known_ways",
+    "reg_file_sva:a_pending_disable_needs_key",
+    "reg_file_sva:a_switch_wins",
+    "reg_file_sva:a_unlock_key_falls_known_ways",
+    "reg_file_sva:a_unlock_key_rises_only_on_key",
+    "reg_file_sva:c_arm_lapse",
+    "reg_file_sva:c_disable_armed",
+    "reg_file_sva:c_disable_without_key",
+    "reg_file_sva:c_host_disable",
+    "reg_file_sva:c_switch_while_vetoed",
+    "reg_file_sva:c_unlock_armed",
+    "reg_file_sva:c_wrong_key_value"
+   ],
+   "resolves_to": []
+  },
+  {
+   "id": "D2",
+   "defined": false,
+   "cited_by": [
+    {
+     "file": "sva/telemetry/reg_file_sva.sv",
+     "line": 533,
+     "what": "Group 5"
+    }
+   ],
+   "labels": [
+    "reg_file_sva:a_arm_timer_lapses_keys",
+    "reg_file_sva:a_disable_key_falls_known_ways",
+    "reg_file_sva:a_disable_key_rises_only_on_key",
+    "reg_file_sva:a_enable_falls_only_on_keyed_disable",
+    "reg_file_sva:a_enable_moves_known_ways",
+    "reg_file_sva:a_pending_disable_needs_key",
+    "reg_file_sva:a_switch_wins",
+    "reg_file_sva:a_unlock_key_falls_known_ways",
+    "reg_file_sva:a_unlock_key_rises_only_on_key",
+    "reg_file_sva:c_arm_lapse",
+    "reg_file_sva:c_disable_armed",
+    "reg_file_sva:c_disable_without_key",
+    "reg_file_sva:c_host_disable",
+    "reg_file_sva:c_switch_while_vetoed",
+    "reg_file_sva:c_unlock_armed",
+    "reg_file_sva:c_wrong_key_value"
+   ],
+   "resolves_to": []
+  },
+  {
+   "id": "D3",
+   "defined": false,
+   "cited_by": [
+    {
+     "file": "sva/telemetry/reg_file_sva.sv",
+     "line": 533,
+     "what": "Group 5"
+    }
+   ],
+   "labels": [
+    "reg_file_sva:a_arm_timer_lapses_keys",
+    "reg_file_sva:a_disable_key_falls_known_ways",
+    "reg_file_sva:a_disable_key_rises_only_on_key",
+    "reg_file_sva:a_enable_falls_only_on_keyed_disable",
+    "reg_file_sva:a_enable_moves_known_ways",
+    "reg_file_sva:a_pending_disable_needs_key",
+    "reg_file_sva:a_switch_wins",
+    "reg_file_sva:a_unlock_key_falls_known_ways",
+    "reg_file_sva:a_unlock_key_rises_only_on_key",
+    "reg_file_sva:c_arm_lapse",
+    "reg_file_sva:c_disable_armed",
+    "reg_file_sva:c_disable_without_key",
+    "reg_file_sva:c_host_disable",
+    "reg_file_sva:c_switch_while_vetoed",
+    "reg_file_sva:c_unlock_armed",
+    "reg_file_sva:c_wrong_key_value"
+   ],
+   "resolves_to": []
+  },
+  {
+   "id": "D4",
+   "defined": false,
+   "cited_by": [
+    {
+     "file": "sva/telemetry/reg_file_sva.sv",
+     "line": 533,
+     "what": "Group 5"
+    }
+   ],
+   "labels": [
+    "reg_file_sva:a_arm_timer_lapses_keys",
+    "reg_file_sva:a_disable_key_falls_known_ways",
+    "reg_file_sva:a_disable_key_rises_only_on_key",
+    "reg_file_sva:a_enable_falls_only_on_keyed_disable",
+    "reg_file_sva:a_enable_moves_known_ways",
+    "reg_file_sva:a_pending_disable_needs_key",
+    "reg_file_sva:a_switch_wins",
+    "reg_file_sva:a_unlock_key_falls_known_ways",
+    "reg_file_sva:a_unlock_key_rises_only_on_key",
+    "reg_file_sva:c_arm_lapse",
+    "reg_file_sva:c_disable_armed",
+    "reg_file_sva:c_disable_without_key",
+    "reg_file_sva:c_host_disable",
+    "reg_file_sva:c_switch_while_vetoed",
+    "reg_file_sva:c_unlock_armed",
+    "reg_file_sva:c_wrong_key_value"
+   ],
+   "resolves_to": []
+  },
+  {
+   "id": "E1",
+   "defined": false,
+   "cited_by": [
+    {
+     "file": "sva/telemetry/reg_file_sva.sv",
+     "line": 715,
+     "what": "Group 6"
+    }
+   ],
+   "labels": [
+    "reg_file_sva:a_veto_mark_moves_only_on_write",
+    "reg_file_sva:a_watchdog_restores",
+    "reg_file_sva:a_wd_restored_falls_only_on_host_disable",
+    "reg_file_sva:a_wd_restored_rises_only_on_expiry",
+    "reg_file_sva:c_heartbeat_in_veto",
+    "reg_file_sva:c_wd_expired",
+    "reg_file_sva:c_wd_restored_cleared"
+   ],
+   "resolves_to": []
+  },
+  {
+   "id": "E2",
+   "defined": false,
+   "cited_by": [
+    {
+     "file": "sva/telemetry/reg_file_sva.sv",
+     "line": 706,
+     "what": "Group 6"
+    }
+   ],
+   "labels": [
+    "reg_file_sva:a_veto_mark_moves_only_on_write",
+    "reg_file_sva:a_watchdog_restores",
+    "reg_file_sva:a_wd_restored_falls_only_on_host_disable",
+    "reg_file_sva:a_wd_restored_rises_only_on_expiry",
+    "reg_file_sva:c_heartbeat_in_veto",
+    "reg_file_sva:c_wd_expired",
+    "reg_file_sva:c_wd_restored_cleared"
+   ],
+   "resolves_to": []
+  },
+  {
+   "id": "E3",
+   "defined": false,
+   "cited_by": [
+    {
+     "file": "sva/telemetry/reg_file_sva.sv",
+     "line": 706,
+     "what": "Group 6"
+    }
+   ],
+   "labels": [
+    "reg_file_sva:a_veto_mark_moves_only_on_write",
+    "reg_file_sva:a_watchdog_restores",
+    "reg_file_sva:a_wd_restored_falls_only_on_host_disable",
+    "reg_file_sva:a_wd_restored_rises_only_on_expiry",
+    "reg_file_sva:c_heartbeat_in_veto",
+    "reg_file_sva:c_wd_expired",
+    "reg_file_sva:c_wd_restored_cleared"
+   ],
+   "resolves_to": []
+  },
+  {
+   "id": "E4",
+   "defined": false,
+   "cited_by": [
+    {
+     "file": "sva/telemetry/reg_file_sva.sv",
+     "line": 706,
+     "what": "Group 6"
+    }
+   ],
+   "labels": [
+    "reg_file_sva:a_veto_mark_moves_only_on_write",
+    "reg_file_sva:a_watchdog_restores",
+    "reg_file_sva:a_wd_restored_falls_only_on_host_disable",
+    "reg_file_sva:a_wd_restored_rises_only_on_expiry",
+    "reg_file_sva:c_heartbeat_in_veto",
+    "reg_file_sva:c_wd_expired",
+    "reg_file_sva:c_wd_restored_cleared"
+   ],
+   "resolves_to": []
+  },
+  {
+   "id": "F1",
+   "defined": false,
+   "cited_by": [
+    {
+     "file": "sva/telemetry/reg_file_sva.sv",
+     "line": 789,
+     "what": "Group 7"
+    }
+   ],
+   "labels": [
+    "reg_file_sva:a_fault_clear_exact",
+    "reg_file_sva:a_identity_bytes",
+    "reg_file_sva:a_snapshot_moves_only_on_rd_first",
+    "reg_file_sva:a_snapshot_takes_live_time",
+    "reg_file_sva:a_unmapped_reads_zero",
+    "reg_file_sva:c_fault_cleared",
+    "reg_file_sva:c_snapshot",
+    "reg_file_sva:c_unmapped_read"
+   ],
+   "resolves_to": []
+  },
+  {
+   "id": "F2",
+   "defined": false,
+   "cited_by": [
+    {
+     "file": "sva/telemetry/reg_file_sva.sv",
+     "line": 789,
+     "what": "Group 7"
+    }
+   ],
+   "labels": [
+    "reg_file_sva:a_fault_clear_exact",
+    "reg_file_sva:a_identity_bytes",
+    "reg_file_sva:a_snapshot_moves_only_on_rd_first",
+    "reg_file_sva:a_snapshot_takes_live_time",
+    "reg_file_sva:a_unmapped_reads_zero",
+    "reg_file_sva:c_fault_cleared",
+    "reg_file_sva:c_snapshot",
+    "reg_file_sva:c_unmapped_read"
+   ],
+   "resolves_to": []
+  },
+  {
+   "id": "F4",
+   "defined": false,
+   "cited_by": [
+    {
+     "file": "sva/telemetry/reg_file_sva.sv",
+     "line": 789,
+     "what": "Group 7"
+    }
+   ],
+   "labels": [
+    "reg_file_sva:a_fault_clear_exact",
+    "reg_file_sva:a_identity_bytes",
+    "reg_file_sva:a_snapshot_moves_only_on_rd_first",
+    "reg_file_sva:a_snapshot_takes_live_time",
+    "reg_file_sva:a_unmapped_reads_zero",
+    "reg_file_sva:c_fault_cleared",
+    "reg_file_sva:c_snapshot",
+    "reg_file_sva:c_unmapped_read"
+   ],
+   "resolves_to": []
+  },
+  {
+   "id": "F5",
+   "defined": false,
+   "cited_by": [
+    {
+     "file": "tb/telemetry/host_if/test_host_if.py",
+     "line": 534,
+     "what": "timestamp_coherent_across_carry"
+    }
+   ],
+   "labels": [
+    "host_if:timestamp_coherent_across_carry"
+   ],
+   "resolves_to": []
+  },
+  {
+   "id": "F6",
+   "defined": false,
+   "cited_by": [
+    {
+     "file": "sva/telemetry/reg_file_sva.sv",
+     "line": 789,
+     "what": "Group 7"
+    },
+    {
+     "file": "tb/telemetry/host_if/test_host_if.py",
+     "line": 567,
+     "what": "fault_record_clear_pulse"
+    }
+   ],
+   "labels": [
+    "host_if:fault_record_clear_pulse",
+    "reg_file_sva:a_fault_clear_exact",
+    "reg_file_sva:a_identity_bytes",
+    "reg_file_sva:a_snapshot_moves_only_on_rd_first",
+    "reg_file_sva:a_snapshot_takes_live_time",
+    "reg_file_sva:a_unmapped_reads_zero",
+    "reg_file_sva:c_fault_cleared",
+    "reg_file_sva:c_snapshot",
+    "reg_file_sva:c_unmapped_read"
+   ],
+   "resolves_to": []
+  },
+  {
+   "id": "G1",
+   "defined": false,
+   "cited_by": [
+    {
+     "file": "sva/telemetry/reg_file_sva.sv",
+     "line": 885,
+     "what": "Group 8"
+    }
+   ],
+   "labels": [
+    "reg_file_sva:a_bus_err_counts_one",
+    "reg_file_sva:a_bus_err_moves_only_on_abort",
+    "reg_file_sva:a_bus_err_saturates",
+    "reg_file_sva:c_bus_err_counted",
+    "reg_file_sva:c_bus_err_saturated"
+   ],
+   "resolves_to": []
+  }
+ ]
+}

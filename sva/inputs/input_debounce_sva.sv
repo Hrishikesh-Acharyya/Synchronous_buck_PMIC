@@ -138,6 +138,14 @@ end
 Purpose: PAC(Property, Assertion, Cover) Group 1: 
          Flag out never changes on a clock flag in still agrees with it
          
+
+         Limitation: clks_since_release guards only the antecedent edge. A
+         reset pulse that falls wholly between that edge and the next one
+         returns flag_out to RESET_VALUE with neither edge sampling rst_n
+         low, so this group fires on correct hardware there whenever flag_out
+         stood at the other level. It stays as written; group 16 in the
+         RESET-PULSE GAPS section at the end of this file is the same claim
+         with the consequent gated on clks_since_release as well.
 */
 
 property p_flag_out_faithful;
@@ -165,6 +173,13 @@ c_flag_out_faithful: cover property (@(posedge clk) disable iff (!rst_n) flag_ou
 Purpose: PAC(Property, Assertion, Cover) Group 2: 
          flag Out takes Reset value on reset assertion
          
+
+         Limitation: only a reset an edge samples is checked. After a reset
+         pulse that falls wholly between two edges flag_out reads RESET_VALUE
+         on the next edge, but rst_n reads high there, so a flag_out left off
+         the asynchronous reset is not seen here. Group 18 in the RESET-PULSE
+         GAPS section at the end of this file checks the reset values on the
+         first edge after any reset, sampled or not.
 */
 
 property p_flag_out_takes_RESET;
@@ -245,6 +260,13 @@ Purpose: PAC(Property, Assertion, Cover) Group 4:
          edge the transition is owed; hold_count saturates, so >= would demand
          a change on every later edge too.
 
+
+         Limitation: as group 1's. A reset pulse that falls wholly between the
+         window's last edge and the next one returns flag_out to RESET_VALUE,
+         so this group fires on correct hardware there whenever flag_in is at
+         the other level. It stays as written; group 17 in the RESET-PULSE
+         GAPS section at the end of this file is the same claim with the
+         consequent gated on clks_since_release as well.
 */
 property p_ASSERT_and_RELEASE_work;
 
@@ -335,6 +357,11 @@ Purpose: PAC(Property, Assertion, Cover) Gap group 1:
          on the clock edge, after the asynchronous clear has landed. The
          early qualification itself is caught by gap group 2's strict lower
          bound once the testbench resets in the middle of a window.
+
+         Limitation: as group 2's, only a reset an edge samples is checked;
+         group 18 in the RESET-PULSE GAPS section at the end of this file
+         checks the counter on the first edge after any reset, sampled or
+         not.
 */
 
 property p_gap1_counter_clear_in_reset;
@@ -783,6 +810,142 @@ c_abandoned_assert_count_cleared: cover property (@(posedge clk) disable iff (!r
 ////////////////////////////////////////////////////////////////////////////////
 */
 
+
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+
+Section: RESET-PULSE GAPS
+         Owner decision: two-edge checks and reset values that hold across a
+         reset pulse that starts and ends between two clock edges. The DUT
+         sees such a pulse (flag_out returns to RESET_VALUE and the counter
+         to zero, asynchronously) but neither edge does. clks_since_release
+         and the model (hold_count, flag_out_q) already reset asynchronously,
+         so the groups gated on clks_since_release at the edge they judge are
+         safe; groups 1 and 4 read it only on the antecedent edge and can
+         fire on correct hardware, and groups 2 and gap 1 never see the reset
+         values that follow such a pulse. The groups below restate them so
+         they hold across it. Safe as written: group 3, gap group 2 and
+         groups 10, 11 and 13 (gated on clks_since_release at the edge they
+         judge), group 5 (its consequent holds whatever the pulse did: the
+         counter clears on agreement), groups 6 and 7 (one edge), and groups
+         8, 9, 12, 14 and 15 (a pulse leaves the counter at zero, which each
+         of them accepts). Everything above this banner is unchanged.
+
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 16:
+         FLAG OUT FAITHFUL, ACROSS A RESET PULSE. Group 1's claim - flag_out
+         never changes on a clock flag_in still agrees with it - with the
+         consequent gated on clks_since_release too. clks_since_release is
+         cleared asynchronously, so a pulse between the two edges reads 0 on
+         the second and disarms the claim; the edge's reset values are group
+         18's.
+
+         Cover as in group 1, with clks_since_release high on both edges.
+*/
+
+property p_flag_out_faithful_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    (clks_since_release && (flag_out == flag_in)) |=> (clks_since_release -> $stable(flag_out));
+
+endproperty
+
+a_flag_out_faithful_across_reset: assert property (p_flag_out_faithful_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_flag_out_faithful_across_reset: flag_out changed to %b while flag_in agreed at %b",
+      flag_out, $past(flag_in)));
+
+  end
+
+c_flag_out_faithful_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+                                      clks_since_release && (flag_out == flag_in) ##1 clks_since_release);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 17:
+         A COMPLETED WINDOW FLIPS, ACROSS A RESET PULSE. Group 4's claim - a
+         window that completes produces the transition on the next edge -
+         with the consequent gated on clks_since_release too, as group 16
+         gates group 1.
+
+         Covers as in group 4: an assert window and a release window
+         completing, here with clks_since_release high on the edge after.
+*/
+
+property p_ASSERT_and_RELEASE_work_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    (flag_out != flag_in) && clks_since_release && ((hold_count + 1'b1) == qual_target)
+    |=> (clks_since_release -> ($stable(flag_in) -> (flag_out == flag_in)));
+
+endproperty
+
+a_ASSERT_and_RELEASE_work_across_reset: assert property (p_ASSERT_and_RELEASE_work_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_ASSERT_and_RELEASE_work_across_reset: window completed at hold_count=%0d target=%0d, but flag_out=%b did not follow flag_in=%b",
+       $past(hold_count) + 1'b1, $past(qual_target), flag_out, flag_in));
+
+  end
+
+c_ASSERT_works_across_reset:  cover property (@(posedge clk) disable iff (!rst_n)
+                                  (clks_since_release && flag_in && (flag_in != flag_out)
+                                   && ((hold_count + 1'b1) == qual_target)) ##1 clks_since_release);
+c_RELEASE_works_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+                                  (clks_since_release && !flag_in && (flag_in != flag_out)
+                                   && ((hold_count + 1'b1) == qual_target)) ##1 clks_since_release);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 18:
+         RESET VALUES ON THE FIRST EDGE AFTER ANY RESET. Group 2 and gap group
+         1 check flag_out and the counter only while an edge samples rst_n
+         low. On the first edge with rst_n high after a reset - sampled, or a
+         pulse between two edges that no edge sampled - clks_since_release
+         reads 0, and the DUT has not yet moved out of its reset values, so
+         flag_out reads RESET_VALUE and the counter zero there. A flag_out or
+         counter left off the asynchronous reset keeps its value across such
+         a pulse and fails here.
+
+         Cover: that edge. The repository testbench builds no pulse between
+         edges, so it is hit by the release edge of each ordinary reset.
+*/
+
+property p_reset_values_after_any_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    (rst_n && !clks_since_release) |-> ((flag_out == RESET_VALUE) && (dut_disagree_counter == '0));
+
+endproperty
+
+a_reset_values_after_any_reset: assert property (p_reset_values_after_any_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_reset_values_after_any_reset: first edge after a reset with flag_out=%b disagree_counter=%0d",
+      flag_out, dut_disagree_counter));
+
+  end
+
+c_reset_values_after_any_reset: cover property (@(posedge clk) disable iff (!rst_n)
+                                    rst_n && !clks_since_release);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
 
 endmodule
 

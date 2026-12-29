@@ -17,6 +17,8 @@
 #                                    and tb/ trees, tracked files only)
 #                     --report-only  exit 0 even with errors
 #                     --rules        run only these rules
+#                     --self-check   run the P4 / P5 fixture cases
+#                                    (SELF_CHECK_P4) and exit
 #                   Exit status 1 if any error remains after exemptions.
 #
 #                   Every rule is one function named rule_<id>, documented in
@@ -29,6 +31,8 @@
 #
 # Global variables: DEFAULT_ROOTS, EXEMPTIONS_FILE, RULES, and the keyword
 #                   patterns *_OPENERS - see below
+#                   since: _MULTI_EDGE (P5's operators) and SELF_CHECK_P4
+#                   (the fixture cases)
 
 import argparse
 import datetime
@@ -959,6 +963,108 @@ def rule_P4(src):
         yield n + 1, f"{name} reaches back one edge but is not guarded by $past(rst_n) or an out-of-reset helper"
 
 
+def rule_P5(src):
+
+    """
+    Purpose: P4 on the later edges. P4 looks for $past, $stable, $changed
+             and |=>, not for the edges a sequence spans forward: a ##N delay
+             (N >= 1), a [*N] repetition that can run past one clock, a goto
+             or non-consecutive repetition, nexttime, eventually or until move
+             the property onto later edges, and a reset pulse between any two
+             of them is seen by the DUT (its registers reset asynchronously)
+             and by neither edge, whatever the antecedent edge reads. Such a
+             property reads $past(rst_n) or an out-of-reset helper after its
+             last multi-edge operator, |=> counted among them. Named sequences
+             are read through, as written into the property. A property about
+             reset itself (its antecedent tests !rst_n) needs no guard, as in
+             P4. Presence only: whether the guard covers every edge spanned
+             is judgement, out of scope.
+    """
+    if not src.is_checker:
+        return
+    helpers = _reset_helpers(src)
+    sequences = _sequences(src)
+    for name, n, body in _properties(src):
+        body = re.sub(r"disable\s+iff\s*\([^)]*\)", "", body)
+        body = _expand_sequences(body, sequences)
+        ops = [m for m in _MULTI_EDGE.finditer(body) if _spans(m)]
+        if not ops:
+            continue
+        head = re.split(r"\|->|\|=>", body, maxsplit=1)[0]
+        if re.search(r"(!|~)\s*rst_n\b", head):
+            continue
+        last = max([m.end() for m in ops] + [m.end() for m in re.finditer(r"\|=>", body)])
+        tail = body[last:]
+        if re.search(r"\$past\s*\(\s*rst_n\b", tail) or any(re.search(rf"\b{h}\b", tail) for h in helpers):
+            continue
+        yield n + 1, (f"{name} spans later edges ({ops[0].group(0).strip()}) with no $past(rst_n) "
+                      "or out-of-reset helper read after its last multi-edge operator")
+
+
+# _MULTI_EDGE: sequence operators that can move a property onto a later edge;
+#              _spans() drops the forms that stay on one edge (##0, [*1], [*0:1])
+_MULTI_EDGE = re.compile(r"##\s*(?P<d>\d+)"
+                         r"|##\s*\[\s*\d+\s*:\s*(?P<dmax>\d+|\$)\s*\]"
+                         r"|\[\s*\*\s*(?P<r>\d+)\s*(?::\s*(?P<rmax>\d+|\$)\s*)?\]"
+                         r"|\[\s*(?:->|=)"
+                         r"|\b(?:s_)?nexttime\b|\b(?:s_)?eventually\b|\b(?:s_)?until(?:_with)?\b"
+                         r"|\bs_always\b|\balways\s*\[")
+
+
+def _spans(m):
+
+    """
+    Purpose: Whether a _MULTI_EDGE match reaches past the edge it starts on:
+             ##N for N >= 1, ##[M:N] for N >= 1 or $, [*N] / [*M:N] for a
+             most of 2 or more (or $); every other form always does.
+    """
+    if m.group("d") is not None:
+        return int(m.group("d")) >= 1
+    if m.group("dmax") is not None:
+        return m.group("dmax") == "$" or int(m.group("dmax")) >= 1
+    if m.group("r") is not None:
+        most = m.group("rmax") or m.group("r")
+        return most == "$" or int(most) >= 2
+    return True
+
+
+def _sequences(src):
+
+    """
+    Purpose: Every named sequence: {name: code text of its body}, for P4 to
+             read a property through the sequences it names.
+    """
+    found = {}
+    for n, code in enumerate(src.code):
+        m = re.match(r"\s*sequence\s+(\w+)", code)
+        if m:
+            k = n
+            while k < len(src.code) and not re.match(r"\s*endsequence\b", src.code[k]):
+                k += 1
+            found[m.group(1)] = "\n".join(src.code[n + 1:k])
+    return found
+
+
+def _expand_sequences(body, sequences, depth=4):
+
+    """
+    Purpose: A property body with every named sequence it uses written in
+             place, in parentheses (arguments are left as named; only the
+             operators and the guards matter to P4). Nested sequences are
+             read through up to depth levels.
+    """
+    for _ in range(depth):
+        changed = False
+        for name, seq in sequences.items():
+            pattern = rf"\b{name}\b(\s*\([^()]*\))?"
+            if re.search(pattern, body):
+                body = re.sub(pattern, lambda _m, s=seq: f"({s})", body)
+                changed = True
+        if not changed:
+            break
+    return body
+
+
 def rule_B2(src):
 
     """
@@ -1058,6 +1164,57 @@ def rule_B1(sources):
 
 
 # ==============================================================================
+# Self-check
+# ==============================================================================
+
+# SELF_CHECK_P4: small checker texts with the P4 / P5 findings each must give,
+#                as (rule, property) pairs - the cases the rules were written for
+SELF_CHECK_P4 = [
+    ("p_a |=> b",                  "@(posedge clk) a |=> b;",                                  {("P4", "p_x")}),
+    ("p_a |=> b, $past(rst_n)",    "@(posedge clk) ($past(rst_n) && a) |=> b;",                set()),
+    ("##2, no guard",              "@(posedge clk) disable iff (!rst_n) a |-> ##2 b;",         {("P5", "p_x")}),
+    ("##2, antecedent guard only", "@(posedge clk) ($past(rst_n) && a) |-> ##2 b;",            {("P5", "p_x")}),
+    ("##2, guard on the last edge", "@(posedge clk) a |-> ##2 ($past(out_of_reset) && b);",     set()),
+    ("##[1:3], helper after it",   "@(posedge clk) a |-> ##[1:3] (out_of_reset -> b);",        set()),
+    ("##0 stays on one edge",      "@(posedge clk) a ##0 b |-> c;",                            set()),
+    ("[*1] stays on one edge",     "@(posedge clk) a[*1] |-> c;",                              set()),
+    ("[*2], no guard",             "@(posedge clk) a[*2] |-> c;",                              {("P5", "p_x")}),
+    ("[->1], no guard",            "@(posedge clk) a |-> b[->1];",                             {("P5", "p_x")}),
+    ("about reset itself",         "@(posedge clk) (!rst_n ##1 rst_n) |-> c;",                 set()),
+    ("named sequence, |=> unguarded",
+     "@(posedge clk) disable iff (!rst_n) s_two |=> (c == 1'b0);",                             {("P4", "p_x"), ("P5", "p_x")}),
+    ("named sequence, |=> guarded",
+     "@(posedge clk) disable iff (!rst_n) s_two |=> (out_of_reset -> (c == 1'b0));",           set()),
+]
+
+
+def self_check():
+
+    """
+    Purpose: Run P4 and P5 over the SELF_CHECK_P4 cases, each written into a
+             scratch checker file, and report any case whose findings differ
+             from the expected. Returns the number of failing cases.
+    """
+    import tempfile
+    fails = 0
+    with tempfile.TemporaryDirectory() as tmp:
+        for what, prop, want in SELF_CHECK_P4:
+            path = pathlib.Path(tmp) / "fixture_sva.sv"
+            path.write_text("module fixture_sva (input logic clk, rst_n, a, b, c);\n\n"
+                            "logic out_of_reset;\n\n"
+                            "sequence s_two;\n\n  a ##1 b;\n\nendsequence\n\n"
+                            f"property p_x;\n\n  {prop}\n\nendproperty\n\nendmodule\n")
+            src = load(path, "sva/fixture/fixture_sva.sv")
+            got = {(rule, msg.split()[0]) for rule, fn in (("P4", rule_P4), ("P5", rule_P5))
+                   for _, msg in fn(src)}
+            if got != want:
+                fails += 1
+                print(f"self-check FAIL: {what}: expected {sorted(want)}, got {sorted(got)}")
+    print(f"sv_lint self-check: {len(SELF_CHECK_P4)} cases, " + (f"{fails} FAILED" if fails else "ok"))
+    return fails
+
+
+# ==============================================================================
 # Driver
 # ==============================================================================
 
@@ -1085,6 +1242,7 @@ RULES = {
     "P2": ("error",   rule_P2, "no === / !== in checkers"),
     "P3": ("error",   rule_P3, "no $rose / $fell on multi-bit signals"),
     "P4": ("error",   rule_P4, "a property reaching back one edge is guarded by $past(rst_n) or an out-of-reset helper"),
+    "P5": ("error",   rule_P5, "a property spanning later edges (##N, [*N], ...) reads a reset guard on them"),
     "B2": ("error",   rule_B2, "checkers reach DUT internals through dut_ ports, not hierarchical names"),
     "T1": ("error",   rule_T1, "testbench stimulus after a clock edge is offset by #(DRIVE_OFFSET_NS)"),
     "B1": ("error",   rule_B1, "every checker bound, every bind's checker exists"),
@@ -1137,7 +1295,11 @@ def main():
     parser.add_argument("paths", nargs="*")
     parser.add_argument("--report-only", action="store_true")
     parser.add_argument("--rules")
+    parser.add_argument("--self-check", action="store_true",
+                        help="run the P4 / P5 fixture cases and exit")
     args = parser.parse_args()
+    if args.self_check:
+        sys.exit(1 if self_check() else 0)
     repo = pathlib.Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True,
                                        text=True).stdout.strip() or ".")
     wanted = set(args.rules.split(",")) if args.rules else set(RULES)

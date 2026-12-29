@@ -415,6 +415,11 @@ Purpose: PAC(Property, Assertion, Cover) Group 7 (gap group 1):
          Group 2's rise check cannot see this. $rose reads the previous sample
          of pwm_sync, which is already high across the release, and its
          $past(rst_n) guard skips this very edge.
+
+         Limitation: the rise after a reset pulse no edge sampled is not
+         checked, as the antecedent needs !$past(rst_n). It stays as written;
+         group 17 in the RESET-PULSE GAPS section at the end of this file is
+         the same claim with the release edge found by out_of_reset.
 */
 
 property p_rise_after_reset_release;
@@ -532,6 +537,15 @@ Purpose: PAC(Property, Assertion, Cover) Group 8 (contract clauses C1, C2,
          Covers: a rise with a non-zero count to capture - every complete
          period the testbench drives - and a rise with the count saturated,
          the stall C7 is about.
+
+         Limitation: a two-edge property guarded only by $past(rst_n). A reset
+         pulse that falls wholly between the rise edge and the next one clears
+         the prev_period just captured with neither edge sampling rst_n low,
+         while $past(model_clks) still reads the count from before the pulse,
+         so this group fires on correct hardware there. The $past(rst_n)
+         guard also leaves the rise on the first edge after a sampled reset
+         unchecked. It stays as written; group 15 in the RESET-PULSE GAPS
+         section at the end of this file covers both.
 */
 
 property p_prev_period_measured_at_port;
@@ -571,6 +585,12 @@ Purpose: PAC(Property, Assertion, Cover) Group 9 (contract clauses C1, C3):
 
          Cover: a fall with a non-zero count to capture - every high phase
          the testbench drives.
+
+         Limitation: as group 8's. A reset pulse that falls wholly between
+         the fall edge and the next one clears the duty_count just captured,
+         so this group fires on correct hardware there. It stays as written;
+         group 16 in the RESET-PULSE GAPS section at the end of this file is
+         the same claim with the consequent gated on out_of_reset.
 */
 
 property p_duty_count_measured_at_port;
@@ -901,6 +921,155 @@ a_reset_values_after_pulse: assert property (p_reset_values_after_pulse)
   end
 
 c_reset_values_after_pulse: cover property (@(posedge clk) rst_n && !out_of_reset);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+
+Section: RESET-PULSE GAPS
+         Owner decision, continued: the groups the guarded copies above left
+         out. A reset pulse that starts and ends between two clock edges is
+         seen by the DUT (its registers reset asynchronously) but by neither
+         edge, so $past(rst_n) and disable iff miss it. Contract groups 8 and
+         9 can then fire on correct hardware, and gap group 7 can fire, or
+         miss the rise after such a pulse; the groups below restate them so
+         they hold across it. Everything above this banner is unchanged.
+
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 15:
+         PREV_PERIOD MEASURED AT THE PORT, ACROSS A RESET PULSE. Group 8's
+         claim - on the edge after a rise, prev_period equals the checker's
+         count as it stood at the rise - with the consequent gated on
+         out_of_reset. Group 8 fires when a reset pulse falls between the rise
+         edge and the next one: the DUT captured the period on the rise edge,
+         and the pulse then cleared prev_period to 0, while $past(model_clks)
+         still reads the count from before the pulse. out_of_reset reads 0 on
+         that edge and disarms the claim; the edge's reset values are group
+         14's.
+
+         The antecedent edge takes no guard, unlike group 8's $past(rst_n):
+         pwm_sync_q and model_clks reset asynchronously, as the DUT's own
+         registers do, so on the edge after any reset, sampled or not, both
+         read 0 and a high pwm_sync is a rise to the DUT and to the model
+         alike; prev_period must then read 0 on the next edge. Group 8's guard
+         left that first rise unchecked. Checked here, a delayed copy of
+         pwm_sync left off the asynchronous reset - which misses that rise, so
+         the counter runs one ahead of the model - fails at the next capture.
+
+         Covers as in group 8: a rise with a non-zero count, and a rise with
+         the count saturated.
+*/
+
+property p_prev_period_measured_at_port_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    model_rise |=> (out_of_reset -> (prev_period == $past(model_clks)));
+
+endproperty
+
+a_prev_period_measured_at_port_across_reset: assert property (p_prev_period_measured_at_port_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_prev_period_measured_at_port_across_reset: prev_period=%0d, the checker counted %0d at the rise",
+      prev_period, $past(model_clks)));
+
+  end
+
+c_prev_period_measured_at_port_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+                                                 out_of_reset && model_rise && (model_clks != '0));
+c_prev_period_reads_saturated_across_reset:  cover property (@(posedge clk) disable iff (!rst_n)
+                                                 out_of_reset && model_rise && (model_clks == '1));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 16:
+         DUTY_COUNT MEASURED AT THE PORT, ACROSS A RESET PULSE. Group 9's
+         claim - on the edge after a fall, duty_count equals the checker's
+         count as it stood at the fall - with the consequent gated on
+         out_of_reset, as group 15 gates group 8. Group 9 fires when a reset
+         pulse falls between the fall edge and the next one: the pulse clears
+         the duty_count the DUT just captured, while $past(model_clks) still
+         reads the count from before the pulse.
+
+         The antecedent edge takes no guard, for group 15's reason: on the
+         edge after any reset pwm_sync_q reads 0, so it is never a fall, for
+         the DUT or the model.
+
+         Cover as in group 9: a fall with a non-zero count.
+*/
+
+property p_duty_count_measured_at_port_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    model_fall |=> (out_of_reset -> (duty_count == $past(model_clks)));
+
+endproperty
+
+a_duty_count_measured_at_port_across_reset: assert property (p_duty_count_measured_at_port_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_duty_count_measured_at_port_across_reset: duty_count=%0d, the checker counted %0d at the fall",
+      duty_count, $past(model_clks)));
+
+  end
+
+c_duty_count_measured_at_port_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+                                                out_of_reset && model_fall && (model_clks != '0));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 17:
+         A RISE AFTER ANY RESET, SAMPLED OR NOT. Gap group 7's claim - a reset
+         released while pwm_sync is high makes the first edge after it a
+         rise, so the counter reads zero one clock later - with the release
+         edge found by out_of_reset instead of !$past(rst_n), so it is also
+         checked after a reset pulse no edge sampled, and the consequent gated
+         on out_of_reset. Gap group 7 misses the rise after such a pulse (its
+         antecedent needs !$past(rst_n)), and fires when a second pulse falls
+         between the release edge and the next one only if the counter's
+         reset value were not 0; the gate keeps the claim to the edge it is
+         about. A delayed copy of pwm_sync left off the asynchronous reset
+         keeps its high value across the pulse, misses the rise, and fails
+         here directly.
+
+         One cover, the antecedent. The testbench builds no reset pulse
+         between edges, so it is hit by the release edge of each ordinary
+         reset that ends with pwm_sync high.
+*/
+
+property p_rise_after_any_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    (rst_n && !out_of_reset && pwm_sync) |=> (out_of_reset -> (dut_period_counter == '0));
+
+endproperty
+
+a_rise_after_any_reset: assert property (p_rise_after_any_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_rise_after_any_reset: period_counter=%0d after a reset released with pwm_sync high",
+      dut_period_counter));
+
+  end
+
+c_rise_after_any_reset: cover property (@(posedge clk) disable iff (!rst_n)
+                          rst_n && !out_of_reset && pwm_sync);
 
 /*
 ////////////////////////////////////////////////////////////////////////////////

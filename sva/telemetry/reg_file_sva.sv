@@ -204,6 +204,13 @@ Purpose: PAC(Property, Assertion, Cover) Group 1 (contract A1):
          their package defaults, spi_enable high, SCRATCH zero, both keys
          disarmed, no rejection, no bus errors, no watchdog flag, no pending
          state. No disable iff - reset is the condition under test.
+
+         Limitation: only a reset an edge samples is checked. After a reset
+         pulse that falls wholly between two edges the registers read their
+         reset values on the next edge, but rst_n reads high there, so a
+         register left off the asynchronous reset is not seen here. Group 61 in
+         the RESET-PULSE GAPS section at the end of this file checks the reset
+         values on the first edge after any reset, sampled or not.
 */
 
 property p_reset_values;
@@ -252,6 +259,13 @@ Purpose: PAC(Property, Assertion, Cover) Group 2 (contract B1, B3):
          Considered and subsumed: contract B4 ("txn_abort changes no live
          register") follows from the first property, since integrity_OK and
          txn_abort never share a clock.
+
+         Limitation: p_live_regs_move_only_on_commit is a two-edge property
+         guarded only by $past(rst_n). A reset pulse that falls wholly between
+         the two edges returns the registers it reads to their reset values
+         with neither edge sampling rst_n low, so it fires on correct hardware
+         there. It stays as written; group 18 in the RESET-PULSE GAPS section
+         at the end of this file restates it so it holds across such a pulse.
 */
 
 property p_live_regs_move_only_on_commit;
@@ -378,6 +392,17 @@ Purpose: PAC(Property, Assertion, Cover) Group 4 (contract C2-C4, C6, C7):
              and then equals the contract's rejection decision.
          That every accepted threshold DID take its clamped value is an M
          claim for the scoreboard.
+
+         Limitation: p_no_key_no_change, p_off_only_registers,
+         p_multibyte_whole_or_nothing, p_only_written_thresholds_change,
+         p_rejected_commit_changes_nothing,
+         p_write_rejected_only_at_threshold_commit,
+         p_write_rejected_matches_decision are two-edge properties guarded only
+         by $past(rst_n). A reset pulse that falls wholly between the two edges
+         returns the registers they read to their reset values with neither
+         edge sampling rst_n low, so they fire on correct hardware there. They
+         stay as written; group 19 in the RESET-PULSE GAPS section at the end
+         of this file restates them so they hold across such a pulse.
 */
 
 property p_no_key_no_change;
@@ -544,6 +569,15 @@ Purpose: PAC(Property, Assertion, Cover) Group 5 (contract D1-D4, B2):
              disable_armed was set - so no host disable without the key.
            - The physical switch wins: en_switch_rise forces spi_enable high
              on the next clock.
+
+         Limitation: p_disable_key_falls_known_ways,
+         p_unlock_key_falls_known_ways, p_enable_moves_known_ways are two-edge
+         properties guarded only by $past(rst_n). A reset pulse that falls
+         wholly between the two edges returns the registers they read to their
+         reset values with neither edge sampling rst_n low, so they fire on
+         correct hardware there. They stay as written; group 20 in the
+         RESET-PULSE GAPS section at the end of this file restates them so they
+         hold across such a pulse.
 */
 
 property p_disable_key_rises_only_on_key;
@@ -714,6 +748,15 @@ Purpose: PAC(Property, Assertion, Cover) Group 6 (contract E2-E4):
              integrity_OK: reads do not prove the host is alive, writes do.
          Considered and subsumed: contract E1 (wd_expired only while the veto
          is held) is the definition of chk_wd_expired.
+
+         Limitation: p_watchdog_restores,
+         p_wd_restored_falls_only_on_host_disable,
+         p_veto_mark_moves_only_on_write are two-edge properties guarded only
+         by $past(rst_n). A reset pulse that falls wholly between the two edges
+         returns the registers they read to their reset values with neither
+         edge sampling rst_n low, so they fire on correct hardware there. They
+         stay as written; group 21 in the RESET-PULSE GAPS section at the end
+         of this file restates them so they hold across such a pulse.
 */
 
 property p_watchdog_restores;
@@ -796,6 +839,14 @@ Purpose: PAC(Property, Assertion, Cover) Group 7 (contract F1, F2, F4, F6):
              of the fault record, and never otherwise.
          Every other mapped address, the STATUS packing and the coherence of
          a timestamp burst are M claims for the scoreboard.
+
+         Limitation: p_snapshot_moves_only_on_rd_first,
+         p_snapshot_takes_live_time are two-edge properties guarded only by
+         $past(rst_n). A reset pulse that falls wholly between the two edges
+         returns the registers they read to their reset values with neither
+         edge sampling rst_n low, so they fire on correct hardware there. They
+         stay as written; group 22 in the RESET-PULSE GAPS section at the end
+         of this file restates them so they hold across such a pulse.
 */
 
 property p_unmapped_reads_zero;
@@ -887,6 +938,14 @@ Purpose: PAC(Property, Assertion, Cover) Group 8 (contract G1):
            - It moves only on txn_abort.
            - Each txn_abort adds exactly one.
            - It holds at 0xFFFF rather than wrapping.
+
+         Limitation: p_bus_err_moves_only_on_abort, p_bus_err_counts_one,
+         p_bus_err_saturates are two-edge properties guarded only by
+         $past(rst_n). A reset pulse that falls wholly between the two edges
+         returns the registers they read to their reset values with neither
+         edge sampling rst_n low, so they fire on correct hardware there. They
+         stay as written; group 23 in the RESET-PULSE GAPS section at the end
+         of this file restates them so they hold across such a pulse.
 */
 
 property p_bus_err_moves_only_on_abort;
@@ -1321,6 +1380,10 @@ Purpose: PAC(Property, Assertion, Cover) Group 2a (gap group 2, reset):
          armed, a CONTROL or SCRATCH change pending), which only the stimulus
          of the closure tests produces. a_reset_values then sees every one of
          those registers on the clock after rst_n falls.
+
+         Limitation: as group 1's, only a reset an edge samples is checked;
+         group 61 in the RESET-PULSE GAPS section at the end of this file
+         checks the snapshot on the first edge after any reset, sampled or not.
 */
 
 property p_snapshot_reset;
@@ -1362,6 +1425,13 @@ Purpose: PAC(Property, Assertion, Cover) Group 2b (gap group 2, expiry on the
          the same clock and may move spi_enable itself), the next clock has
          spi_enable high and wd_restored set. The cover needs exactly that
          clock, driven by moving timestamp_ms on the clock integrity_OK is up.
+
+         Limitation: p_watchdog_restores_on_write_clock is a two-edge property
+         guarded only by $past(rst_n). A reset pulse that falls wholly between
+         the two edges returns the registers it reads to their reset values
+         with neither edge sampling rst_n low, so it fires on correct hardware
+         there. It stays as written; group 24 in the RESET-PULSE GAPS section
+         at the end of this file restates it so it holds across such a pulse.
 */
 
 property p_watchdog_restores_on_write_clock;
@@ -1419,6 +1489,13 @@ Purpose: PAC(Property, Assertion, Cover) Group 2d (gap group 2, proof of life):
          must move with one. The covers need the mark to be stale (different
          from the live counter), or a mark that was not moved could not be
          told from one that was.
+
+         Limitation: p_veto_write_remarks is a two-edge property guarded only
+         by $past(rst_n). A reset pulse that falls wholly between the two edges
+         returns the registers it reads to their reset values with neither edge
+         sampling rst_n low, so it fires on correct hardware there. It stays as
+         written; group 25 in the RESET-PULSE GAPS section at the end of this
+         file restates it so it holds across such a pulse.
 */
 
 property p_veto_write_remarks;
@@ -1482,6 +1559,13 @@ Purpose: PAC(Property, Assertion, Cover) Group 2f (gap group 2, expiry with a
          are driven (a key taken in a frame that is still waiting for its
          CRC while the counter moves past the timeout). A watchdog that waits
          for a key to disarm leaves spi_enable low and fails here.
+
+         Limitation: p_watchdog_restores_key_armed is a two-edge property
+         guarded only by $past(rst_n). A reset pulse that falls wholly between
+         the two edges returns the registers it reads to their reset values
+         with neither edge sampling rst_n low, so it fires on correct hardware
+         there. It stays as written; group 26 in the RESET-PULSE GAPS section
+         at the end of this file restates it so it holds across such a pulse.
 */
 
 property p_watchdog_restores_key_armed;
@@ -1517,6 +1601,13 @@ Purpose: PAC(Property, Assertion, Cover) Group 2g (gap group 2, expiry on the
          runs out on the clock txn_abort is up, the next clock still has
          spi_enable high and wd_restored set. The cover needs exactly that
          clock, driven by moving timestamp_ms on the clock the abort is up.
+
+         Limitation: p_watchdog_restores_on_abort_clock is a two-edge property
+         guarded only by $past(rst_n). A reset pulse that falls wholly between
+         the two edges returns the registers it reads to their reset values
+         with neither edge sampling rst_n low, so it fires on correct hardware
+         there. It stays as written; group 27 in the RESET-PULSE GAPS section
+         at the end of this file restates it so it holds across such a pulse.
 */
 
 property p_watchdog_restores_on_abort_clock;
@@ -1554,6 +1645,14 @@ Purpose: PAC(Property, Assertion, Cover) Group 2h (gap group 2, expiry on the
          (A pending disable on that clock is not stated here: the contract
          leaves open which of the two wins.) The cover needs exactly that
          clock.
+
+         Limitation: p_watchdog_restores_on_enable_commit is a two-edge
+         property guarded only by $past(rst_n). A reset pulse that falls wholly
+         between the two edges returns the registers it reads to their reset
+         values with neither edge sampling rst_n low, so it fires on correct
+         hardware there. It stays as written; group 28 in the RESET-PULSE GAPS
+         section at the end of this file restates it so it holds across such a
+         pulse.
 */
 
 property p_watchdog_restores_on_enable_commit;
@@ -1615,6 +1714,13 @@ Purpose: PAC(Property, Assertion, Cover) Group 2j (gap group 2, the release
          cannot be seen at the end of the frame (spi_enable is already high),
          so only this check sees it. One cover per kind of state, each needing
          that state present on the expiry clock.
+
+         Limitation: p_wd_release_keeps_pending_state is a two-edge property
+         guarded only by $past(rst_n). A reset pulse that falls wholly between
+         the two edges returns the registers it reads to their reset values
+         with neither edge sampling rst_n low, so it fires on correct hardware
+         there. It stays as written; group 29 in the RESET-PULSE GAPS section
+         at the end of this file restates it so it holds across such a pulse.
 */
 
 property p_wd_release_keeps_pending_state;
@@ -1668,6 +1774,13 @@ Purpose: PAC(Property, Assertion, Cover) Group 2k (gap group 2, the release
          only a restart takes it back to zero). A restart would let a key
          outlive its timeout, which nothing else sees within the testbench's
          runtime.
+
+         Limitation: p_wd_release_keeps_arm_timer is a two-edge property
+         guarded only by $past(rst_n). A reset pulse that falls wholly between
+         the two edges returns the registers it reads to their reset values
+         with neither edge sampling rst_n low, so it fires on correct hardware
+         there. It stays as written; group 30 in the RESET-PULSE GAPS section
+         at the end of this file restates it so it holds across such a pulse.
 */
 
 property p_wd_release_keeps_arm_timer;
@@ -1763,6 +1876,13 @@ Purpose: PAC(Property, Assertion, Cover) Group 1i (gap group 1, clean-run clamp)
          bytes written), so a rejected or partial write is not judged here.
          The covers need each region on its own, or a clamp that fails in one
          region could not be told from one that does not.
+
+         Limitation: p_clean_run_clamped is a two-edge property guarded only by
+         $past(rst_n). A reset pulse that falls wholly between the two edges
+         returns the registers it reads to their reset values with neither edge
+         sampling rst_n low, so it fires on correct hardware there. It stays as
+         written; group 31 in the RESET-PULSE GAPS section at the end of this
+         file restates it so it holds across such a pulse.
 */
 
 property p_clean_run_clamped;
@@ -1857,6 +1977,13 @@ Purpose: PAC(Property, Assertion, Cover) Group 2a (gap group 2, staging per regi
          end of the transaction. A write strobe on the end clock is covered
          by the same assertion if the stimulus ever produces one; it has no
          cover of its own because the bus may never line one up.
+
+         Limitation: p_dirty_is_what_was_written reads chk_staged, which has
+         only a clocked reset: a reset pulse that falls wholly between two
+         edges clears the DUT's dirty bits but not chk_staged, so it fires on
+         correct hardware there. It stays as written; group 32 in the
+         RESET-PULSE GAPS section at the end of this file restates it so it
+         holds across such a pulse.
 */
 
 property p_dirty_is_what_was_written;
@@ -2013,6 +2140,13 @@ Purpose: PAC(Property, Assertion, Cover) Group 1m (gap group 1, the timer runs
          lapse), counts with the host disable key armed alone, and is not
          restarted by a write strobe to any other address (bus activity must
          not keep a key alive). Each cover needs one of those situations.
+
+         Limitation: p_arm_timer_counts_while_armed is a two-edge property
+         guarded only by $past(rst_n). A reset pulse that falls wholly between
+         the two edges returns the registers it reads to their reset values
+         with neither edge sampling rst_n low, so it fires on correct hardware
+         there. It stays as written; group 33 in the RESET-PULSE GAPS section
+         at the end of this file restates it so it holds across such a pulse.
 */
 
 property p_arm_timer_counts_while_armed;
@@ -2092,6 +2226,13 @@ Purpose: PAC(Property, Assertion, Cover) Group 1o (gap group 1, a lapse takes
          expiry of a key is no reason to drop the write the host is in the
          middle of. The covers need a lapse with the host disable key armed,
          with a CONTROL change pending and with a SCRATCH write pending.
+
+         Limitation: p_arm_lapse_takes_only_keys is a two-edge property guarded
+         only by $past(rst_n). A reset pulse that falls wholly between the two
+         edges returns the registers it reads to their reset values with
+         neither edge sampling rst_n low, so it fires on correct hardware
+         there. It stays as written; group 34 in the RESET-PULSE GAPS section
+         at the end of this file restates it so it holds across such a pulse.
 */
 
 property p_arm_lapse_takes_only_keys;
@@ -2173,6 +2314,13 @@ Purpose: PAC(Property, Assertion, Cover) Group 1p (gap group 1, the host disable
          in either state is missed only there. (A wrong key value arming, or the
          key being matched on a nibble, is already seen by
          a_disable_key_rises_only_on_key once such a value is driven.)
+
+         Limitation: p_disable_key_arms is a two-edge property guarded only by
+         $past(rst_n). A reset pulse that falls wholly between the two edges
+         returns the registers it reads to their reset values with neither edge
+         sampling rst_n low, so it fires on correct hardware there. It stays as
+         written; group 35 in the RESET-PULSE GAPS section at the end of this
+         file restates it so it holds across such a pulse.
 */
 
 property p_disable_key_arms;
@@ -2216,6 +2364,13 @@ Purpose: PAC(Property, Assertion, Cover) Group 1q (gap group 1, an armed write
          write to 0x4F, an end pulse or the timer may take it. The covers need
          each of the two writes with the key armed, which a burst reaches by
          letting the 7-bit address wrap past 0x7F.
+
+         Limitation: p_unlock_survives_other_writes is a two-edge property
+         guarded only by $past(rst_n). A reset pulse that falls wholly between
+         the two edges returns the registers it reads to their reset values
+         with neither edge sampling rst_n low, so it fires on correct hardware
+         there. It stays as written; group 36 in the RESET-PULSE GAPS section
+         at the end of this file restates it so it holds across such a pulse.
 */
 
 property p_unlock_survives_other_writes;
@@ -2255,6 +2410,13 @@ Purpose: PAC(Property, Assertion, Cover) Group 1r (gap group 1, a SCRATCH write
          disable), on the next clock. The covers need one of each value. (A
          SCRATCH write cannot meet an armed host disable key: CONTROL always
          lies between the key and any later address of the burst.)
+
+         Limitation: p_scratch_keeps_control_pending is a two-edge property
+         guarded only by $past(rst_n). A reset pulse that falls wholly between
+         the two edges returns the registers it reads to their reset values
+         with neither edge sampling rst_n low, so it fires on correct hardware
+         there. It stays as written; group 37 in the RESET-PULSE GAPS section
+         at the end of this file restates it so it holds across such a pulse.
 */
 
 property p_scratch_keeps_control_pending;
@@ -2294,6 +2456,16 @@ Purpose: PAC(Property, Assertion, Cover) Group 1s (gap group 1, several SCRATCH
          of the commit is left out: whether it lands is the end-of-transaction
          corner the stall tests drive.) The cover needs a second SCRATCH write
          of a different value in a transaction.
+
+         Limitation: p_scratch_commits_latest is a two-edge property guarded
+         only by $past(rst_n). A reset pulse that falls wholly between the two
+         edges returns the registers it reads to their reset values with
+         neither edge sampling rst_n low, so it fires on correct hardware
+         there. p_scratch_commits_latest also reads chk_scr_seen / chk_scr_val,
+         which have only a clocked reset and keep the state of a transaction
+         such a pulse ended. It stays as written; group 38 in the RESET-PULSE
+         GAPS section at the end of this file restates it so it holds across
+         such a pulse.
 */
 
 property p_scratch_commits_latest;
@@ -2330,6 +2502,14 @@ Purpose: PAC(Property, Assertion, Cover) Group 1t (gap group 1, a write to the
          leaves the change pending, with the same value, on the next clock. The
          address 0x40 is reached after a CONTROL write only by a burst that
          wraps past 0x7F. The cover needs a write to 0x40 with a change pending.
+
+         Limitation: p_disable_key_write_keeps_control_pending is a two-edge
+         property guarded only by $past(rst_n). A reset pulse that falls wholly
+         between the two edges returns the registers it reads to their reset
+         values with neither edge sampling rst_n low, so it fires on correct
+         hardware there. It stays as written; group 39 in the RESET-PULSE GAPS
+         section at the end of this file restates it so it holds across such a
+         pulse.
 */
 
 property p_disable_key_write_keeps_control_pending;
@@ -2439,6 +2619,13 @@ Purpose: PAC(Property, Assertion, Cover) Group 1w (gap group 1, a write of the
          while a key is armed). A restart to zero shows as a drop. The cover
          needs the key written a second time well into a transaction, which a
          burst reaches by wrapping the address.
+
+         Limitation: p_write_key_keeps_arm_timer is a two-edge property guarded
+         only by $past(rst_n). A reset pulse that falls wholly between the two
+         edges returns the registers it reads to their reset values with
+         neither edge sampling rst_n low, so it fires on correct hardware
+         there. It stays as written; group 40 in the RESET-PULSE GAPS section
+         at the end of this file restates it so it holds across such a pulse.
 */
 
 property p_write_key_keeps_arm_timer;
@@ -2475,6 +2662,13 @@ Purpose: PAC(Property, Assertion, Cover) Group 1x (gap group 1, the host disable
          and the timer saturated, with no end pulse, has disable_armed set on
          the next clock: the write wins over the expiry. The cover needs the
          strobe on exactly that clock, which the test reaches by pacing SCK.
+
+         Limitation: p_disable_key_wins_at_saturation is a two-edge property
+         guarded only by $past(rst_n). A reset pulse that falls wholly between
+         the two edges returns the registers it reads to their reset values
+         with neither edge sampling rst_n low, so it fires on correct hardware
+         there. It stays as written; group 41 in the RESET-PULSE GAPS section
+         at the end of this file restates it so it holds across such a pulse.
 */
 
 property p_disable_key_wins_at_saturation;
@@ -2506,6 +2700,13 @@ Purpose: PAC(Property, Assertion, Cover) Group 1y (gap group 1, the write key
          written on the clock the arm timer saturates):
          The same for WRITE_ACCESS_KEY_ID written to 0x4F: unlock_armed is set
          on the next clock, the write wins over the expiry.
+
+         Limitation: p_write_key_wins_at_saturation is a two-edge property
+         guarded only by $past(rst_n). A reset pulse that falls wholly between
+         the two edges returns the registers it reads to their reset values
+         with neither edge sampling rst_n low, so it fires on correct hardware
+         there. It stays as written; group 42 in the RESET-PULSE GAPS section
+         at the end of this file restates it so it holds across such a pulse.
 */
 
 property p_write_key_wins_at_saturation;
@@ -2542,6 +2743,13 @@ Purpose: PAC(Property, Assertion, Cover) Group 1aa (gap group 1, a CONTROL write
          converter is enabled or held off, whether a disable was already pending
          (the later enable wins, the first intent does not stand) and whatever
          the other bits are. The covers need each of those four situations.
+
+         Limitation: p_control_enable_write_pends is a two-edge property
+         guarded only by $past(rst_n). A reset pulse that falls wholly between
+         the two edges returns the registers it reads to their reset values
+         with neither edge sampling rst_n low, so it fires on correct hardware
+         there. It stays as written; group 43 in the RESET-PULSE GAPS section
+         at the end of this file restates it so it holds across such a pulse.
 */
 
 property p_control_enable_write_pends;
@@ -2590,6 +2798,15 @@ Purpose: PAC(Property, Assertion, Cover) Group 1ab (gap group 1, a CONTROL write
            - with the key not armed, the pending change and its value are
              exactly as they were: the write is ignored
          The covers need a non-zero value with bit 0 clear in each case.
+
+         Limitation: p_control_disable_write_keyed,
+         p_control_clear_bit_ignored_without_key are two-edge properties
+         guarded only by $past(rst_n). A reset pulse that falls wholly between
+         the two edges returns the registers they read to their reset values
+         with neither edge sampling rst_n low, so they fire on correct hardware
+         there. They stay as written; group 44 in the RESET-PULSE GAPS section
+         at the end of this file restates them so they hold across such a
+         pulse.
 */
 
 property p_control_disable_write_keyed;
@@ -2655,6 +2872,13 @@ Purpose: PAC(Property, Assertion, Cover) Group 1ac (gap group 1, a CONTROL write
              saturation, the same write leaves the write key armed
          The covers need the disable key spent by an enable write, and the write
          key held through an enable write and through a disable write.
+
+         Limitation: p_control_write_keeps_write_key is a two-edge property
+         guarded only by $past(rst_n). A reset pulse that falls wholly between
+         the two edges returns the registers it reads to their reset values
+         with neither edge sampling rst_n low, so it fires on correct hardware
+         there. It stays as written; group 45 in the RESET-PULSE GAPS section
+         at the end of this file restates it so it holds across such a pulse.
 */
 
 property p_control_write_spends_disable_key;
@@ -2711,6 +2935,13 @@ Purpose: PAC(Property, Assertion, Cover) Group 1ad (gap group 1, the write key i
          timer short of saturation, leaves unlock_armed set on the next clock -
          also with a CONTROL change already pending and with a SCRATCH write
          already staged. The covers need those two situations.
+
+         Limitation: p_write_key_arms is a two-edge property guarded only by
+         $past(rst_n). A reset pulse that falls wholly between the two edges
+         returns the registers it reads to their reset values with neither edge
+         sampling rst_n low, so it fires on correct hardware there. It stays as
+         written; group 46 in the RESET-PULSE GAPS section at the end of this
+         file restates it so it holds across such a pulse.
 */
 
 property p_write_key_arms;
@@ -2753,6 +2984,14 @@ Purpose: PAC(Property, Assertion, Cover) Group 1ae (gap group 1, a staged SCRATC
          (0x4F) or to the host disable key (0x40), with no end pulse, leaves it
          staged on the next clock: only the end of the transaction takes it.
          The covers need each of the three writes with SCRATCH staged.
+
+         Limitation: p_scratch_survives_key_and_control_writes is a two-edge
+         property guarded only by $past(rst_n). A reset pulse that falls wholly
+         between the two edges returns the registers it reads to their reset
+         values with neither edge sampling rst_n low, so it fires on correct
+         hardware there. It stays as written; group 47 in the RESET-PULSE GAPS
+         section at the end of this file restates it so it holds across such a
+         pulse.
 */
 
 property p_scratch_survives_key_and_control_writes;
@@ -2799,6 +3038,14 @@ Purpose: PAC(Property, Assertion, Cover) Group 1af (gap group 1, an honoured
          write key still armed, and the arm timer not lower than it was (a
          restart to zero shows as a drop). The cover needs the write on a
          clock where both keys are armed, away from the end of the transaction.
+
+         Limitation: p_honoured_disable_keeps_write_key_and_timer is a two-edge
+         property guarded only by $past(rst_n). A reset pulse that falls wholly
+         between the two edges returns the registers it reads to their reset
+         values with neither edge sampling rst_n low, so it fires on correct
+         hardware there. It stays as written; group 48 in the RESET-PULSE GAPS
+         section at the end of this file restates it so it holds across such a
+         pulse.
 */
 
 property p_honoured_disable_keeps_write_key_and_timer;
@@ -2843,6 +3090,13 @@ Purpose: PAC(Property, Assertion, Cover) Group 1ag (gap group 1, an armed CONTRO
          was valid when the write was seen, so the expiry must not take the
          write with it. The cover needs the strobe on exactly that clock, which
          the test reaches by pacing SCK.
+
+         Limitation: p_disable_honoured_at_saturation is a two-edge property
+         guarded only by $past(rst_n). A reset pulse that falls wholly between
+         the two edges returns the registers it reads to their reset values
+         with neither edge sampling rst_n low, so it fires on correct hardware
+         there. It stays as written; group 49 in the RESET-PULSE GAPS section
+         at the end of this file restates it so it holds across such a pulse.
 */
 
 property p_disable_honoured_at_saturation;
@@ -2886,6 +3140,13 @@ Purpose: PAC(Property, Assertion, Cover) Group 1ah (gap group 1, an armed CONTRO
          host disable key (which must not be honoured) - and the clean-of-end
          case, where the CONTROL write is followed by one more clock of the
          transaction, so the spent key is seen apart from the commit.
+
+         Limitation: p_honoured_disable_replaces_enable is a two-edge property
+         guarded only by $past(rst_n). A reset pulse that falls wholly between
+         the two edges returns the registers it reads to their reset values
+         with neither edge sampling rst_n low, so it fires on correct hardware
+         there. It stays as written; group 50 in the RESET-PULSE GAPS section
+         at the end of this file restates it so it holds across such a pulse.
 */
 
 property p_honoured_disable_replaces_enable;
@@ -2947,6 +3208,16 @@ Purpose: PAC(Property, Assertion, Cover) Group 1ai (gap group 1, a commit takes
          with an accepted threshold set, each with no SCRATCH write in the
          transaction; the test puts an aborted SCRATCH value of a different
          value in the staging register before them.
+
+         Limitation: p_scratch_holds_without_write is a two-edge property
+         guarded only by $past(rst_n). A reset pulse that falls wholly between
+         the two edges returns the registers it reads to their reset values
+         with neither edge sampling rst_n low, so it fires on correct hardware
+         there. p_scratch_holds_without_write also reads chk_scr_seen /
+         chk_scr_val, which have only a clocked reset and keep the state of a
+         transaction such a pulse ended. It stays as written; group 51 in the
+         RESET-PULSE GAPS section at the end of this file restates it so it
+         holds across such a pulse.
 */
 
 property p_scratch_holds_without_write;
@@ -3005,6 +3276,13 @@ Purpose: PAC(Property, Assertion, Cover) Group 2a (gap group 2, the switch press
          these clocks: with the disable key armed, with the write key armed,
          with the veto held and a CONTROL change pending (an enable and a
          disable), and on the commit clock of a disable.
+
+         Limitation: p_switch_rise_keeps_keys is a two-edge property guarded
+         only by $past(rst_n). A reset pulse that falls wholly between the two
+         edges returns the registers it reads to their reset values with
+         neither edge sampling rst_n low, so it fires on correct hardware
+         there. It stays as written; group 52 in the RESET-PULSE GAPS section
+         at the end of this file restates it so it holds across such a pulse.
 */
 
 property p_switch_rise_keeps_keys;
@@ -3084,6 +3362,14 @@ Purpose: PAC(Property, Assertion, Cover) Group 1g (gap group 1, the switch press
              pending on the next clock: the press does not discard it.
          The covers need each situation, and the pending CONTROL change and the
          pending SCRATCH write together with the veto held.
+
+         Limitation: p_switch_keeps_pending_control,
+         p_switch_keeps_pending_scratch are two-edge properties guarded only by
+         $past(rst_n). A reset pulse that falls wholly between the two edges
+         returns the registers they read to their reset values with neither
+         edge sampling rst_n low, so they fire on correct hardware there. They
+         stay as written; group 53 in the RESET-PULSE GAPS section at the end
+         of this file restates them so they hold across such a pulse.
 */
 
 property p_switch_beats_armed_disable_key;
@@ -3290,6 +3576,15 @@ Purpose: PAC(Property, Assertion, Cover) Group 1m (gap group 1, clamps of the
          written). The covers need an over-range raw value whose truncated
          low bits are below the minimum, so a clamp that only looks at the
          truncated bits goes the wrong way.
+
+         Limitation: p_trip_run_clamped_full_width,
+         p_trip_ss_clamped_full_width, p_cyc_step_clamped_full_width,
+         p_hiccup_clamped_full_width are two-edge properties guarded only by
+         $past(rst_n). A reset pulse that falls wholly between the two edges
+         returns the registers they read to their reset values with neither
+         edge sampling rst_n low, so they fire on correct hardware there. They
+         stay as written; group 54 in the RESET-PULSE GAPS section at the end
+         of this file restates them so they hold across such a pulse.
 */
 
 property p_trip_run_clamped_full_width;
@@ -3558,6 +3853,14 @@ Purpose: PAC(Property, Assertion, Cover) Group 12 (trace-mined candidate M529
          The staged CYC_PER_STEP byte is written only by a data strobe: with
          wr_en low it holds on the next clock, so what commits is what the host
          wrote.
+
+         Limitation: p_staged_cyc_step_moves_only_on_strobe is a two-edge
+         property guarded only by $past(rst_n). A reset pulse that falls wholly
+         between the two edges returns the registers it reads to their reset
+         values with neither edge sampling rst_n low, so it fires on correct
+         hardware there. It stays as written; group 55 in the RESET-PULSE GAPS
+         section at the end of this file restates it so it holds across such a
+         pulse.
 */
 
 // mined: changes_only_when `temp_cyc_step changes only on the clock after
@@ -3592,6 +3895,14 @@ Purpose: PAC(Property, Assertion, Cover) Group 13 (trace-mined candidate M540
          The three staged HICCUP bytes are written only by data strobes: with
          wr_en low they hold on the next clock, so the commit clamps what the
          host wrote.
+
+         Limitation: p_staged_hiccup_moves_only_on_strobe is a two-edge
+         property guarded only by $past(rst_n). A reset pulse that falls wholly
+         between the two edges returns the registers it reads to their reset
+         values with neither edge sampling rst_n low, so it fires on correct
+         hardware there. It stays as written; group 56 in the RESET-PULSE GAPS
+         section at the end of this file restates it so it holds across such a
+         pulse.
 */
 
 // mined: changes_only_when `temp_hiccup_full changes only on the clock after
@@ -3626,6 +3937,14 @@ Purpose: PAC(Property, Assertion, Cover) Group 14 (trace-mined candidate M542
          The three staged CLEAN_RUN bytes are written only by data strobes:
          with wr_en low they hold on the next clock, so the commit clamps what
          the host wrote.
+
+         Limitation: p_staged_clean_run_moves_only_on_strobe is a two-edge
+         property guarded only by $past(rst_n). A reset pulse that falls wholly
+         between the two edges returns the registers it reads to their reset
+         values with neither edge sampling rst_n low, so it fires on correct
+         hardware there. It stays as written; group 57 in the RESET-PULSE GAPS
+         section at the end of this file restates it so it holds across such a
+         pulse.
 */
 
 // mined: changes_only_when `temp_clean_full changes only on the clock after
@@ -3660,6 +3979,13 @@ Purpose: PAC(Property, Assertion, Cover) Group 15 (trace-mined candidate M571
          A change of the staged HICCUP bytes always comes with a HICCUP dirty
          bit, set by the same strobe, so the all-three-bytes rule and the
          commit see every staged byte.
+
+         Limitation: p_staged_hiccup_change_is_marked is a two-edge property
+         guarded only by $past(rst_n). A reset pulse that falls wholly between
+         the two edges returns the registers it reads to their reset values
+         with neither edge sampling rst_n low, so it fires on correct hardware
+         there. It stays as written; group 58 in the RESET-PULSE GAPS section
+         at the end of this file restates it so it holds across such a pulse.
 */
 
 // mined: changes_with `temp_hiccup_full changes only on a clock where
@@ -3696,6 +4022,13 @@ Purpose: PAC(Property, Assertion, Cover) Group 16 (trace-mined candidate M572
          A change of the staged CLEAN_RUN bytes always comes with a CLEAN_RUN
          dirty bit, set by the same strobe, so the all-three-bytes rule and the
          commit see every staged byte.
+
+         Limitation: p_staged_clean_run_change_is_marked is a two-edge property
+         guarded only by $past(rst_n). A reset pulse that falls wholly between
+         the two edges returns the registers it reads to their reset values
+         with neither edge sampling rst_n low, so it fires on correct hardware
+         there. It stays as written; group 59 in the RESET-PULSE GAPS section
+         at the end of this file restates it so it holds across such a pulse.
 */
 
 // mined: changes_with `temp_clean_full changes only on a clock where
@@ -3732,6 +4065,13 @@ Purpose: PAC(Property, Assertion, Cover) Group 17 (trace-mined candidate M976
          While the converter is enabled the watchdog mark follows the
          millisecond counter on every clock, so a veto's 5000 ms timeout is
          measured from the moment the veto is applied.
+
+         Limitation: p_mark_follows_time_while_enabled is a two-edge property
+         guarded only by $past(rst_n). A reset pulse that falls wholly between
+         the two edges returns the registers it reads to their reset values
+         with neither edge sampling rst_n low, so it fires on correct hardware
+         there. It stays as written; group 60 in the RESET-PULSE GAPS section
+         at the end of this file restates it so it holds across such a pulse.
 */
 
 // mined: cond_load `spi_enable |=> wd_mark == $past(timestamp_ms)`, support
@@ -3760,6 +4100,2090 @@ c_mark_follows_time_while_enabled: cover property (@(posedge clk) disable iff (!
 ////////////////////////////////////////////////////////////////////////////////
 */
 
+
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+
+Section: RESET-PULSE GAPS
+         Owner decision: two-edge checks, models and reset values that hold
+         across a reset pulse that starts and ends between two clock edges.
+         The DUT sees such a pulse - every register resets asynchronously:
+         the thresholds to their package defaults, spi_enable high, wd_restored
+         low, the keys, the pending CONTROL and SCRATCH changes, the staging
+         bank, the arm timer, the snapshot, the watchdog mark, SCRATCH and the
+         bus-error count to zero - but neither edge does, so $past(rst_n) and
+         disable iff miss it. Every two-edge property whose consequent a reset
+         value can break then fires on correct hardware; the groups below
+         restate each of them with the consequent gated on out_of_reset (for
+         a |=> property), or with out_of_reset added to the antecedent (for a
+         |-> property that reaches one edge back), their own guards kept.
+         Three checker models, chk_staged and chk_scr_seen / chk_scr_val,
+         have only a clocked reset and keep their state across a pulse the DUT
+         restarts on; their groups below read copies with an asynchronous
+         reset. Group 1 and group 2a (the snapshot) check the reset values only
+         while an edge samples rst_n low; the last group below checks them on
+         the first edge after any reset, sampled or not.
+
+         Safe as written, and why: the one-edge claims (groups 3, 7's read
+         mux, 1a to 1c, 1e to 1h, 9, 10); the claims a reset value satisfies
+         (no stray state after a transaction, keys that only fall or are
+         cleared, spi_enable high after a switch rise or a watchdog expiry,
+         wd_restored low after a host disable, an idle arm timer, a rejection
+         that is not raised, a timer short of saturation); the claims whose
+         antecedent a reset value makes false (a key, wd_restored or the
+         pending disable rising, spi_enable falling - none can on the edge
+         after a pulse); group 1d, whose consequent the DUT drives from the
+         same terms as its antecedent, so the stale chk_in_first_byte it
+         reads cannot make it fail; and chk_raw_trip_run / chk_raw_trip_ss,
+         read only while the dirty bit that the same write strobe sets is
+         high. Everything above this banner is unchanged.
+
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+// out_of_reset: low from an asynchronous reset until the first clock edge with
+//               rst_n high. Entering edge k it reads 1 only if no reset was
+//               seen since edge k-1, and rst_n was high at edge k-1, so it
+//               gates every claim that reaches one edge back or forward -
+//               $past(rst_n) and disable iff see only the edges, and miss a
+//               reset pulse that falls between two.
+// chk_staged_ar: chk_staged again, with an asynchronous reset
+// chk_scr_seen_ar / chk_scr_val_ar: chk_scr_seen / chk_scr_val again, with
+//               an asynchronous reset
+logic        out_of_reset;
+logic [10:0] chk_staged_ar;
+logic        chk_scr_seen_ar;
+logic [7:0]  chk_scr_val_ar;
+
+always_ff @(posedge clk or negedge rst_n) begin
+
+  /*
+  Purpose:
+  ---
+  The checker's own reset tracker, and copies of the chk_staged and
+  chk_scr_seen / chk_scr_val models that step exactly as theirs do but are
+  cleared asynchronously, so a reset pulse between two edges clears them as
+  it clears the DUT's staging bank and pending SCRATCH write.
+  */
+
+  if (!rst_n) begin
+
+    out_of_reset    <= 1'b0;
+    chk_staged_ar   <= '0;
+    chk_scr_seen_ar <= 1'b0;
+    chk_scr_val_ar  <= 8'h00;
+
+  end
+
+  else begin
+
+    out_of_reset <= 1'b1;
+
+    if (integrity_OK || txn_abort) begin
+
+      chk_staged_ar   <= '0;
+      chk_scr_seen_ar <= 1'b0;
+      chk_scr_val_ar  <= 8'h00;
+
+    end
+
+    else if (wr_en) begin
+
+      for (int i = 0; i < 11; i++) begin
+
+        if (addr == (7'h50 + 7'(i))) chk_staged_ar[i] <= 1'b1;
+
+      end
+
+      if (addr == ADDR_SCRATCH) begin
+
+        chk_scr_seen_ar <= 1'b1;
+        chk_scr_val_ar  <= wdata;
+
+      end
+
+    end
+
+  end
+
+end
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 18:
+         GROUP 2, ACROSS A RESET PULSE. Group 2's claim
+         p_live_regs_move_only_on_commit restated so it holds across a reset
+         pulse that falls wholly between two edges, which returns the registers
+         it reads to their reset values with neither edge sampling rst_n low.
+         Each |=> claim keeps its antecedent and has its consequent gated on
+         out_of_reset, which reads 0 on the edge after such a pulse. Cover:
+         c_commit of group 2 with out_of_reset high.
+*/
+
+property p_live_regs_move_only_on_commit_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && !integrity_OK)
+      |=> (out_of_reset -> ($stable({trip_run, trip_ss, max_strikes, max_on_limit,
+                       hiccup_base, cycles_per_step, clean_run_target, dut_scratch_r})));
+
+endproperty
+
+a_live_regs_move_only_on_commit_across_reset: assert property (p_live_regs_move_only_on_commit_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_live_regs_move_only_on_commit_across_reset: a live register changed with no integrity_OK (trip_run %0d->%0d, scratch %0h->%0h)",
+      $past(trip_run), trip_run, $past(dut_scratch_r), dut_scratch_r));
+
+  end
+
+c_commit_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+    out_of_reset ##0 (integrity_OK));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 19:
+         GROUP 4, ACROSS A RESET PULSE. Group 4's claims p_no_key_no_change,
+         p_off_only_registers, p_multibyte_whole_or_nothing,
+         p_only_written_thresholds_change, p_rejected_commit_changes_nothing,
+         p_write_rejected_only_at_threshold_commit,
+         p_write_rejected_matches_decision restated so they hold across a reset
+         pulse that falls wholly between two edges, which returns the registers
+         they read to their reset values with neither edge sampling rst_n low.
+         Each |=> claim keeps its antecedent and has its consequent gated on
+         out_of_reset, which reads 0 on the edge after such a pulse. Cover:
+         c_threshold_accepted of group 4 with out_of_reset high.
+*/
+
+property p_no_key_no_change_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && integrity_OK && !dut_unlock_armed)
+      |=> (out_of_reset -> ($stable({trip_run, trip_ss, max_strikes, max_on_limit,
+                       hiccup_base, cycles_per_step, clean_run_target})));
+
+endproperty
+
+a_no_key_no_change_across_reset: assert property (p_no_key_no_change_across_reset)
+  else begin
+
+    sva_pkg::note_failure("a_no_key_no_change_across_reset: a threshold changed at a commit without the write key");
+
+  end
+
+property p_off_only_registers_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && integrity_OK && !chk_off_ok)
+      |=> (out_of_reset -> ($stable({hiccup_base, cycles_per_step, clean_run_target})));
+
+endproperty
+
+a_off_only_registers_across_reset: assert property (p_off_only_registers_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_off_only_registers_across_reset: an S_OFF-only threshold changed in state %0d", $past(sup_state)));
+
+  end
+
+property p_multibyte_whole_or_nothing_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && integrity_OK)
+      |=> (out_of_reset -> ((($past(chk_hiccup_all) || $stable(hiccup_base))
+            && ($past(chk_clean_all)  || $stable(clean_run_target)))));
+
+endproperty
+
+a_multibyte_whole_or_nothing_across_reset: assert property (p_multibyte_whole_or_nothing_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_multibyte_whole_or_nothing_across_reset: a multi-byte threshold changed from a partial write (dirty=%0h)",
+      $past(dut_temp_dirty)));
+
+  end
+
+property p_only_written_thresholds_change_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && integrity_OK)
+      |=> (out_of_reset -> ((($past(dut_temp_dirty[0]) || $stable(trip_run))
+            && ($past(dut_temp_dirty[1]) || $stable(trip_ss))
+            && ($past(dut_temp_dirty[2]) || $stable(max_strikes))
+            && ($past(dut_temp_dirty[3]) || $stable(max_on_limit))
+            && ($past(dut_temp_dirty[7]) || $stable(cycles_per_step))
+            && ($past(chk_hiccup_any)    || $stable(hiccup_base))
+            && ($past(chk_clean_any)     || $stable(clean_run_target)))));
+
+endproperty
+
+a_only_written_thresholds_change_across_reset: assert property (p_only_written_thresholds_change_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_only_written_thresholds_change_across_reset: an unwritten threshold changed at a commit (dirty=%0h)",
+      $past(dut_temp_dirty)));
+
+  end
+
+property p_rejected_commit_changes_nothing_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && integrity_OK && (|dut_temp_dirty) && chk_reject)
+      |=> (out_of_reset -> ($stable({trip_run, trip_ss, max_strikes, max_on_limit,
+                       hiccup_base, cycles_per_step, clean_run_target})));
+
+endproperty
+
+a_rejected_commit_changes_nothing_across_reset: assert property (p_rejected_commit_changes_nothing_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_rejected_commit_changes_nothing_across_reset: a rejected commit changed a threshold (dirty=%0h key=%0b state=%0d)",
+      $past(dut_temp_dirty), $past(dut_unlock_armed), $past(sup_state)));
+
+  end
+
+property p_write_rejected_only_at_threshold_commit_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && !(integrity_OK && (|dut_temp_dirty)))
+      |=> (out_of_reset -> ($stable(dut_write_rejected)));
+
+endproperty
+
+a_write_rejected_only_at_threshold_commit_across_reset: assert property (p_write_rejected_only_at_threshold_commit_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_write_rejected_only_at_threshold_commit_across_reset: write_rejected went %0b -> %0b outside a threshold commit",
+      $past(dut_write_rejected), dut_write_rejected));
+
+  end
+
+property p_write_rejected_matches_decision_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && integrity_OK && (|dut_temp_dirty))
+      |=> (out_of_reset -> ((dut_write_rejected == $past(chk_reject))));
+
+endproperty
+
+a_write_rejected_matches_decision_across_reset: assert property (p_write_rejected_matches_decision_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_write_rejected_matches_decision_across_reset: write_rejected=%0b, contract says %0b (dirty=%0h key=%0b state=%0d)",
+      dut_write_rejected, $past(chk_reject), $past(dut_temp_dirty), $past(dut_unlock_armed), $past(sup_state)));
+
+  end
+
+c_threshold_accepted_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+    out_of_reset ##0 (integrity_OK && (|dut_temp_dirty) && !chk_reject));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 20:
+         GROUP 5, ACROSS A RESET PULSE. Group 5's claims
+         p_disable_key_falls_known_ways, p_unlock_key_falls_known_ways,
+         p_enable_moves_known_ways restated so they hold across a reset pulse
+         that falls wholly between two edges, which returns the registers they
+         read to their reset values with neither edge sampling rst_n low. Each
+         |=> claim keeps its antecedent and has its consequent gated on
+         out_of_reset, which reads 0 on the edge after such a pulse. Each |->
+         claim that reaches one edge back has out_of_reset added to its
+         antecedent, so the edge after such a pulse is not judged against the
+         edge before it. Cover: c_disable_armed of group 5 with out_of_reset
+         high.
+*/
+
+property p_disable_key_falls_known_ways_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    (out_of_reset && (($past(rst_n) && $fell(dut_disable_armed))))
+      |-> $past(integrity_OK || txn_abort || (&dut_arm_timer)
+                    || (wr_en && ((addr == ADDR_CONTROL) || (addr == ADDR_DISABLE_KEY))));
+
+endproperty
+
+a_disable_key_falls_known_ways_across_reset: assert property (p_disable_key_falls_known_ways_across_reset)
+  else begin
+
+    sva_pkg::note_failure("a_disable_key_falls_known_ways_across_reset: disable_armed cleared by something outside the contract");
+
+  end
+
+property p_unlock_key_falls_known_ways_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    (out_of_reset && (($past(rst_n) && $fell(dut_unlock_armed))))
+      |-> $past(integrity_OK || txn_abort || (&dut_arm_timer)
+                    || (wr_en && (addr == ADDR_WRITE_KEY)));
+
+endproperty
+
+a_unlock_key_falls_known_ways_across_reset: assert property (p_unlock_key_falls_known_ways_across_reset)
+  else begin
+
+    sva_pkg::note_failure("a_unlock_key_falls_known_ways_across_reset: unlock_armed cleared by something outside the contract");
+
+  end
+
+property p_enable_moves_known_ways_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && !(integrity_OK && dut_en_pending) && !chk_wd_expired && !en_switch_rise)
+      |=> (out_of_reset -> ($stable(spi_enable)));
+
+endproperty
+
+a_enable_moves_known_ways_across_reset: assert property (p_enable_moves_known_ways_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_enable_moves_known_ways_across_reset: spi_enable went %0b -> %0b with no commit, watchdog or switch",
+      $past(spi_enable), spi_enable));
+
+  end
+
+c_disable_armed_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+    out_of_reset ##0 ($rose(dut_disable_armed)));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 21:
+         GROUP 6, ACROSS A RESET PULSE. Group 6's claims p_watchdog_restores,
+         p_wd_restored_falls_only_on_host_disable,
+         p_veto_mark_moves_only_on_write restated so they hold across a reset
+         pulse that falls wholly between two edges, which returns the registers
+         they read to their reset values with neither edge sampling rst_n low.
+         Each |=> claim keeps its antecedent and has its consequent gated on
+         out_of_reset, which reads 0 on the edge after such a pulse. Each |->
+         claim that reaches one edge back has out_of_reset added to its
+         antecedent, so the edge after such a pulse is not judged against the
+         edge before it. Cover: c_wd_expired of group 6 with out_of_reset high.
+*/
+
+property p_watchdog_restores_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && chk_wd_expired && !integrity_OK)
+      |=> (out_of_reset -> ((spi_enable && dut_wd_restored)));
+
+endproperty
+
+a_watchdog_restores_across_reset: assert property (p_watchdog_restores_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_watchdog_restores_across_reset: veto expired but en=%0b restored=%0b", spi_enable, dut_wd_restored));
+
+  end
+
+property p_wd_restored_falls_only_on_host_disable_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    (out_of_reset && (($past(rst_n) && $fell(dut_wd_restored))))
+      |-> $past(integrity_OK && dut_en_pending && !dut_en_pending_val);
+
+endproperty
+
+a_wd_restored_falls_only_on_host_disable_across_reset: assert property (p_wd_restored_falls_only_on_host_disable_across_reset)
+  else begin
+
+    sva_pkg::note_failure("a_wd_restored_falls_only_on_host_disable_across_reset: wd_restored cleared without a host disable");
+
+  end
+
+property p_veto_mark_moves_only_on_write_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && !spi_enable && !integrity_OK)
+      |=> (out_of_reset -> ($stable(dut_wd_mark)));
+
+endproperty
+
+a_veto_mark_moves_only_on_write_across_reset: assert property (p_veto_mark_moves_only_on_write_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_veto_mark_moves_only_on_write_across_reset: wd_mark moved %0d -> %0d while the veto was held, with no write",
+      $past(dut_wd_mark), dut_wd_mark));
+
+  end
+
+c_wd_expired_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+    out_of_reset ##0 (chk_wd_expired));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 22:
+         GROUP 7, ACROSS A RESET PULSE. Group 7's claims
+         p_snapshot_moves_only_on_rd_first, p_snapshot_takes_live_time restated
+         so they hold across a reset pulse that falls wholly between two edges,
+         which returns the registers they read to their reset values with
+         neither edge sampling rst_n low. Each |=> claim keeps its antecedent
+         and has its consequent gated on out_of_reset, which reads 0 on the
+         edge after such a pulse. Cover: c_unmapped_read of group 7 with
+         out_of_reset high.
+*/
+
+property p_snapshot_moves_only_on_rd_first_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && !rd_first)
+      |=> (out_of_reset -> ($stable(dut_timestamp_snap)));
+
+endproperty
+
+a_snapshot_moves_only_on_rd_first_across_reset: assert property (p_snapshot_moves_only_on_rd_first_across_reset)
+  else begin
+
+    sva_pkg::note_failure("a_snapshot_moves_only_on_rd_first_across_reset: timestamp_snap changed without rd_first");
+
+  end
+
+property p_snapshot_takes_live_time_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && rd_first)
+      |=> (out_of_reset -> ((dut_timestamp_snap == $past(timestamp_ms))));
+
+endproperty
+
+a_snapshot_takes_live_time_across_reset: assert property (p_snapshot_takes_live_time_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_snapshot_takes_live_time_across_reset: snapshot %0d, counter was %0d", dut_timestamp_snap, $past(timestamp_ms)));
+
+  end
+
+c_unmapped_read_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+    out_of_reset ##0 (rd_byte_done && !chk_addr_mapped));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 23:
+         GROUP 8, ACROSS A RESET PULSE. Group 8's claims
+         p_bus_err_moves_only_on_abort, p_bus_err_counts_one,
+         p_bus_err_saturates restated so they hold across a reset pulse that
+         falls wholly between two edges, which returns the registers they read
+         to their reset values with neither edge sampling rst_n low. Each |=>
+         claim keeps its antecedent and has its consequent gated on
+         out_of_reset, which reads 0 on the edge after such a pulse. Cover:
+         c_bus_err_counted of group 8 with out_of_reset high.
+*/
+
+property p_bus_err_moves_only_on_abort_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && !txn_abort)
+      |=> (out_of_reset -> ($stable(dut_bus_err_count)));
+
+endproperty
+
+a_bus_err_moves_only_on_abort_across_reset: assert property (p_bus_err_moves_only_on_abort_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_bus_err_moves_only_on_abort_across_reset: count went %0d -> %0d with no txn_abort",
+      $past(dut_bus_err_count), dut_bus_err_count));
+
+  end
+
+property p_bus_err_counts_one_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && txn_abort && (dut_bus_err_count != 16'hFFFF))
+      |=> (out_of_reset -> ((dut_bus_err_count == ($past(dut_bus_err_count) + 16'd1))));
+
+endproperty
+
+a_bus_err_counts_one_across_reset: assert property (p_bus_err_counts_one_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_bus_err_counts_one_across_reset: count went %0d -> %0d on one txn_abort",
+      $past(dut_bus_err_count), dut_bus_err_count));
+
+  end
+
+property p_bus_err_saturates_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && txn_abort && (dut_bus_err_count == 16'hFFFF))
+      |=> (out_of_reset -> ((dut_bus_err_count == 16'hFFFF)));
+
+endproperty
+
+a_bus_err_saturates_across_reset: assert property (p_bus_err_saturates_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf("a_bus_err_saturates_across_reset: count wrapped to %0d", dut_bus_err_count));
+
+  end
+
+c_bus_err_counted_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+    out_of_reset ##0 (txn_abort));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 24:
+         GROUP 2B, ACROSS A RESET PULSE. Group 2b's claim
+         p_watchdog_restores_on_write_clock restated so it holds across a reset
+         pulse that falls wholly between two edges, which returns the registers
+         it reads to their reset values with neither edge sampling rst_n low.
+         Each |=> claim keeps its antecedent and has its consequent gated on
+         out_of_reset, which reads 0 on the edge after such a pulse. Cover:
+         c_wd_expired_on_write_clock of group 2b with out_of_reset high.
+*/
+
+property p_watchdog_restores_on_write_clock_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && chk_wd_expired && integrity_OK && !dut_en_pending)
+      |=> (out_of_reset -> ((spi_enable && dut_wd_restored)));
+
+endproperty
+
+a_watchdog_restores_on_write_clock_across_reset: assert property (p_watchdog_restores_on_write_clock_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_watchdog_restores_on_write_clock_across_reset: veto expired on the clock of a valid write but en=%0b restored=%0b",
+      spi_enable, dut_wd_restored));
+
+  end
+
+c_wd_expired_on_write_clock_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+    out_of_reset ##0 (chk_wd_expired && integrity_OK && !dut_en_pending));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 25:
+         GROUP 2D, ACROSS A RESET PULSE. Group 2d's claim p_veto_write_remarks
+         restated so it holds across a reset pulse that falls wholly between
+         two edges, which returns the registers it reads to their reset values
+         with neither edge sampling rst_n low. Each |=> claim keeps its
+         antecedent and has its consequent gated on out_of_reset, which reads 0
+         on the edge after such a pulse. Cover: c_veto_write_stale_mark of
+         group 2d with out_of_reset high.
+*/
+
+property p_veto_write_remarks_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && !spi_enable && integrity_OK && !chk_wd_expired)
+      |=> (out_of_reset -> ((dut_wd_mark == $past(timestamp_ms))));
+
+endproperty
+
+a_veto_write_remarks_across_reset: assert property (p_veto_write_remarks_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_veto_write_remarks_across_reset: valid write under the veto, wd_mark=%0d, counter was %0d",
+      dut_wd_mark, $past(timestamp_ms)));
+
+  end
+
+c_veto_write_stale_mark_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+    out_of_reset ##0 (!spi_enable && integrity_OK && !chk_wd_expired &&
+    (dut_wd_mark != timestamp_ms)));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 26:
+         GROUP 2F, ACROSS A RESET PULSE. Group 2f's claim
+         p_watchdog_restores_key_armed restated so it holds across a reset
+         pulse that falls wholly between two edges, which returns the registers
+         it reads to their reset values with neither edge sampling rst_n low.
+         Each |=> claim keeps its antecedent and has its consequent gated on
+         out_of_reset, which reads 0 on the edge after such a pulse. Cover:
+         c_wd_expired_disable_key_armed of group 2f with out_of_reset high.
+*/
+
+property p_watchdog_restores_key_armed_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && chk_wd_expired && !integrity_OK && (dut_disable_armed || dut_unlock_armed))
+      |=> (out_of_reset -> ((spi_enable && dut_wd_restored)));
+
+endproperty
+
+a_watchdog_restores_key_armed_across_reset: assert property (p_watchdog_restores_key_armed_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_watchdog_restores_key_armed_across_reset: veto expired with a key armed (%0b/%0b) but en=%0b restored=%0b",
+      dut_disable_armed, dut_unlock_armed, spi_enable, dut_wd_restored));
+
+  end
+
+c_wd_expired_disable_key_armed_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+    out_of_reset ##0 (chk_wd_expired && !integrity_OK && dut_disable_armed));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 27:
+         GROUP 2G, ACROSS A RESET PULSE. Group 2g's claim
+         p_watchdog_restores_on_abort_clock restated so it holds across a reset
+         pulse that falls wholly between two edges, which returns the registers
+         it reads to their reset values with neither edge sampling rst_n low.
+         Each |=> claim keeps its antecedent and has its consequent gated on
+         out_of_reset, which reads 0 on the edge after such a pulse. Cover:
+         c_wd_expired_on_abort_clock of group 2g with out_of_reset high.
+*/
+
+property p_watchdog_restores_on_abort_clock_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && chk_wd_expired && txn_abort)
+      |=> (out_of_reset -> ((spi_enable && dut_wd_restored)));
+
+endproperty
+
+a_watchdog_restores_on_abort_clock_across_reset: assert property (p_watchdog_restores_on_abort_clock_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_watchdog_restores_on_abort_clock_across_reset: veto expired on the clock of an abort but en=%0b restored=%0b",
+      spi_enable, dut_wd_restored));
+
+  end
+
+c_wd_expired_on_abort_clock_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+    out_of_reset ##0 (chk_wd_expired && txn_abort));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 28:
+         GROUP 2H, ACROSS A RESET PULSE. Group 2h's claim
+         p_watchdog_restores_on_enable_commit restated so it holds across a
+         reset pulse that falls wholly between two edges, which returns the
+         registers it reads to their reset values with neither edge sampling
+         rst_n low. Each |=> claim keeps its antecedent and has its consequent
+         gated on out_of_reset, which reads 0 on the edge after such a pulse.
+         Cover: c_wd_expired_on_enable_commit of group 2h with out_of_reset
+         high.
+*/
+
+property p_watchdog_restores_on_enable_commit_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && chk_wd_expired && integrity_OK && dut_en_pending && dut_en_pending_val)
+      |=> (out_of_reset -> ((spi_enable && dut_wd_restored)));
+
+endproperty
+
+a_watchdog_restores_on_enable_commit_across_reset: assert property (p_watchdog_restores_on_enable_commit_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_watchdog_restores_on_enable_commit_across_reset: veto expired on the clock an enable committed but en=%0b restored=%0b",
+      spi_enable, dut_wd_restored));
+
+  end
+
+c_wd_expired_on_enable_commit_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+    out_of_reset ##0 (chk_wd_expired && integrity_OK && dut_en_pending &&
+    dut_en_pending_val));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 29:
+         GROUP 2J, ACROSS A RESET PULSE. Group 2j's claim
+         p_wd_release_keeps_pending_state restated so it holds across a reset
+         pulse that falls wholly between two edges, which returns the registers
+         it reads to their reset values with neither edge sampling rst_n low.
+         Each |=> claim keeps its antecedent and has its consequent gated on
+         out_of_reset, which reads 0 on the edge after such a pulse. Cover:
+         c_wd_release_en_pending of group 2j with out_of_reset high.
+*/
+
+property p_wd_release_keeps_pending_state_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && chk_wd_expired && !integrity_OK && !txn_abort && !wr_en
+                  && !(&dut_arm_timer))
+      |=> (out_of_reset -> (((dut_en_pending    == $past(dut_en_pending))
+            && (!$past(dut_en_pending) || (dut_en_pending_val == $past(dut_en_pending_val)))
+            && (dut_scratch_pending == $past(dut_scratch_pending))
+            && (dut_disable_armed   == $past(dut_disable_armed))
+            && (dut_unlock_armed    == $past(dut_unlock_armed)))));
+
+endproperty
+
+a_wd_release_keeps_pending_state_across_reset: assert property (p_wd_release_keeps_pending_state_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_wd_release_keeps_pending_state_across_reset: watchdog release changed pending state (en_pending %0b->%0b, scratch_pending %0b->%0b, armed %0b/%0b -> %0b/%0b)",
+      $past(dut_en_pending), dut_en_pending, $past(dut_scratch_pending), dut_scratch_pending,
+      $past(dut_disable_armed), $past(dut_unlock_armed), dut_disable_armed, dut_unlock_armed));
+
+  end
+
+c_wd_release_en_pending_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+    out_of_reset ##0 (chk_wd_expired && !integrity_OK && !txn_abort && !wr_en
+    && !(&dut_arm_timer) && dut_en_pending));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 30:
+         GROUP 2K, ACROSS A RESET PULSE. Group 2k's claim
+         p_wd_release_keeps_arm_timer restated so it holds across a reset pulse
+         that falls wholly between two edges, which returns the registers it
+         reads to their reset values with neither edge sampling rst_n low. Each
+         |=> claim keeps its antecedent and has its consequent gated on
+         out_of_reset, which reads 0 on the edge after such a pulse. Cover:
+         c_wd_release_timer_running of group 2k with out_of_reset high.
+*/
+
+property p_wd_release_keeps_arm_timer_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && chk_wd_expired && !integrity_OK && !txn_abort && !wr_en
+                  && (dut_disable_armed || dut_unlock_armed)
+                  && (dut_arm_timer != '0) && !(&dut_arm_timer))
+      |=> (out_of_reset -> ((dut_arm_timer != '0)));
+
+endproperty
+
+a_wd_release_keeps_arm_timer_across_reset: assert property (p_wd_release_keeps_arm_timer_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_wd_release_keeps_arm_timer_across_reset: arm timer went from %0d to %0d at the watchdog release",
+      $past(dut_arm_timer), dut_arm_timer));
+
+  end
+
+c_wd_release_timer_running_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+    out_of_reset ##0 (chk_wd_expired && !integrity_OK && !txn_abort && !wr_en
+    && (dut_disable_armed || dut_unlock_armed) && (dut_arm_timer != '0) &&
+    !(&dut_arm_timer)));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 31:
+         GROUP 1I, ACROSS A RESET PULSE. Group 1i's claim p_clean_run_clamped
+         restated so it holds across a reset pulse that falls wholly between
+         two edges, which returns the registers it reads to their reset values
+         with neither edge sampling rst_n low. Each |=> claim keeps its
+         antecedent and has its consequent gated on out_of_reset, which reads 0
+         on the edge after such a pulse. Cover: c_clean_commit_accepted of
+         group 1i with out_of_reset high.
+*/
+
+property p_clean_run_clamped_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && integrity_OK && chk_clean_all && !chk_reject)
+      |=> (out_of_reset -> ((24'(clean_run_target) == $past(chk_clean_clamped))));
+
+endproperty
+
+a_clean_run_clamped_across_reset: assert property (p_clean_run_clamped_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_clean_run_clamped_across_reset: clean_run_target=%0d, staged raw %0d clamps to %0d",
+      clean_run_target, $past(dut_temp_clean_full), $past(chk_clean_clamped)));
+
+  end
+
+c_clean_commit_accepted_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+    out_of_reset ##0 (integrity_OK && chk_clean_all && !chk_reject));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 32:
+         GROUP 2A, ACROSS A RESET PULSE. Group 2a's claim
+         p_dirty_is_what_was_written restated so it holds across a reset pulse
+         that falls wholly between two edges, which returns the registers it
+         reads to their reset values with neither edge sampling rst_n low. The
+         plain invariant needs no gate: the model it reads now resets as the
+         DUT does, so both read zero on the edge after a pulse.
+         p_dirty_is_what_was_written reads the asynchronously reset model above
+         (chk_staged_ar) in place of the clocked one, which keeps its state
+         across a pulse the DUT restarts on. Cover: c_staged_trip_ss_alone of
+         group 2a with out_of_reset high.
+*/
+
+property p_dirty_is_what_was_written_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    (dut_temp_dirty == chk_staged_ar);
+
+endproperty
+
+a_dirty_is_what_was_written_across_reset: assert property (p_dirty_is_what_was_written_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_dirty_is_what_was_written_across_reset: dirty bits %0b, bytes written %0b", dut_temp_dirty, chk_staged_ar));
+
+  end
+
+c_staged_trip_ss_alone_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+    out_of_reset ##0 ((integrity_OK || txn_abort) && (chk_staged ==
+    11'b000_0000_0010)));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 33:
+         GROUP 1M, ACROSS A RESET PULSE. Group 1m's claim
+         p_arm_timer_counts_while_armed restated so it holds across a reset
+         pulse that falls wholly between two edges, which returns the registers
+         it reads to their reset values with neither edge sampling rst_n low.
+         Each |=> claim keeps its antecedent and has its consequent gated on
+         out_of_reset, which reads 0 on the edge after such a pulse. Cover:
+         c_arm_counts_veto of group 1m with out_of_reset high.
+*/
+
+property p_arm_timer_counts_while_armed_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && chk_arm_armed && $past(chk_arm_armed) && !(&dut_arm_timer)
+                  && !chk_arm_key_write && !integrity_OK && !txn_abort)
+      |=> (out_of_reset -> ((dut_arm_timer == ($past(dut_arm_timer) + ARM_TIMEOUT_W'(1)))));
+
+endproperty
+
+a_arm_timer_counts_while_armed_across_reset: assert property (p_arm_timer_counts_while_armed_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_arm_timer_counts_while_armed_across_reset: arm timer went %0d -> %0d with a key armed (disable=%0b unlock=%0b spi_enable=%0b wr_en=%0b)",
+      $past(dut_arm_timer), dut_arm_timer, dut_disable_armed, dut_unlock_armed, spi_enable, wr_en));
+
+  end
+
+c_arm_counts_veto_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+    out_of_reset ##0 (chk_arm_armed && $past(chk_arm_armed) &&
+    !(&dut_arm_timer) && !chk_arm_key_write && !integrity_OK && !txn_abort &&
+    !spi_enable));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 34:
+         GROUP 1O, ACROSS A RESET PULSE. Group 1o's claim
+         p_arm_lapse_takes_only_keys restated so it holds across a reset pulse
+         that falls wholly between two edges, which returns the registers it
+         reads to their reset values with neither edge sampling rst_n low. Each
+         |=> claim keeps its antecedent and has its consequent gated on
+         out_of_reset, which reads 0 on the edge after such a pulse. Cover:
+         c_arm_lapse_disable_armed of group 1o with out_of_reset high.
+*/
+
+property p_arm_lapse_takes_only_keys_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && chk_arm_armed && (&dut_arm_timer) && !wr_en && !integrity_OK && !txn_abort)
+      |=> (out_of_reset -> ((!dut_disable_armed && !dut_unlock_armed
+               && (dut_en_pending == $past(dut_en_pending))
+               && (!$past(dut_en_pending) || (dut_en_pending_val == $past(dut_en_pending_val)))
+               && (dut_scratch_pending == $past(dut_scratch_pending)))));
+
+endproperty
+
+a_arm_lapse_takes_only_keys_across_reset: assert property (p_arm_lapse_takes_only_keys_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_arm_lapse_takes_only_keys_across_reset: after a lapse armed=%0b/%0b (was %0b/%0b) en_pending %0b->%0b scratch_pending %0b->%0b",
+      dut_disable_armed, dut_unlock_armed, $past(dut_disable_armed), $past(dut_unlock_armed),
+      $past(dut_en_pending), dut_en_pending, $past(dut_scratch_pending), dut_scratch_pending));
+
+  end
+
+c_arm_lapse_disable_armed_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+    out_of_reset ##0 (dut_disable_armed && (&dut_arm_timer) && !wr_en &&
+    !integrity_OK && !txn_abort));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 35:
+         GROUP 1P, ACROSS A RESET PULSE. Group 1p's claim p_disable_key_arms
+         restated so it holds across a reset pulse that falls wholly between
+         two edges, which returns the registers it reads to their reset values
+         with neither edge sampling rst_n low. Each |=> claim keeps its
+         antecedent and has its consequent gated on out_of_reset, which reads 0
+         on the edge after such a pulse. Cover: c_disable_key_written of group
+         1p with out_of_reset high.
+*/
+
+property p_disable_key_arms_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && wr_en && (addr == ADDR_DISABLE_KEY) && (wdata == DISABLE_KEY_ID)
+                  && !integrity_OK && !txn_abort && !(&dut_arm_timer))
+      |=> (out_of_reset -> (dut_disable_armed));
+
+endproperty
+
+a_disable_key_arms_across_reset: assert property (p_disable_key_arms_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_disable_key_arms_across_reset: the disable key was written and disable_armed is %0b (spi_enable=%0b en_pending=%0b)",
+      dut_disable_armed, $past(spi_enable), $past(dut_en_pending)));
+
+  end
+
+c_disable_key_written_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+    out_of_reset ##0 (wr_en && (addr == ADDR_DISABLE_KEY) && (wdata ==
+    DISABLE_KEY_ID) && !integrity_OK && !txn_abort && !(&dut_arm_timer)));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 36:
+         GROUP 1Q, ACROSS A RESET PULSE. Group 1q's claim
+         p_unlock_survives_other_writes restated so it holds across a reset
+         pulse that falls wholly between two edges, which returns the registers
+         it reads to their reset values with neither edge sampling rst_n low.
+         Each |=> claim keeps its antecedent and has its consequent gated on
+         out_of_reset, which reads 0 on the edge after such a pulse. Cover:
+         c_unlock_kept_disable_key_write of group 1q with out_of_reset high.
+*/
+
+property p_unlock_survives_other_writes_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && dut_unlock_armed && wr_en
+                  && ((addr == ADDR_DISABLE_KEY) || (addr == ADDR_SCRATCH))
+                  && !integrity_OK && !txn_abort && !(&dut_arm_timer))
+      |=> (out_of_reset -> (dut_unlock_armed));
+
+endproperty
+
+a_unlock_survives_other_writes_across_reset: assert property (p_unlock_survives_other_writes_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_unlock_survives_other_writes_across_reset: unlock_armed dropped by a write to %0h", $past(addr)));
+
+  end
+
+c_unlock_kept_disable_key_write_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+    out_of_reset ##0 (dut_unlock_armed && wr_en && (addr == ADDR_DISABLE_KEY)
+    && !integrity_OK && !txn_abort && !(&dut_arm_timer)));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 37:
+         GROUP 1R, ACROSS A RESET PULSE. Group 1r's claim
+         p_scratch_keeps_control_pending restated so it holds across a reset
+         pulse that falls wholly between two edges, which returns the registers
+         it reads to their reset values with neither edge sampling rst_n low.
+         Each |=> claim keeps its antecedent and has its consequent gated on
+         out_of_reset, which reads 0 on the edge after such a pulse. Cover:
+         c_scratch_with_enable_pending of group 1r with out_of_reset high.
+*/
+
+property p_scratch_keeps_control_pending_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && wr_en && (addr == ADDR_SCRATCH) && dut_en_pending
+                  && !integrity_OK && !txn_abort)
+      |=> (out_of_reset -> ((dut_en_pending && (dut_en_pending_val == $past(dut_en_pending_val)))));
+
+endproperty
+
+a_scratch_keeps_control_pending_across_reset: assert property (p_scratch_keeps_control_pending_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_scratch_keeps_control_pending_across_reset: after a SCRATCH write en_pending=%0b/%0b, was %0b",
+      dut_en_pending, dut_en_pending_val, $past(dut_en_pending_val)));
+
+  end
+
+c_scratch_with_enable_pending_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+    out_of_reset ##0 (wr_en && (addr == ADDR_SCRATCH) && dut_en_pending &&
+    dut_en_pending_val && !integrity_OK && !txn_abort));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 38:
+         GROUP 1S, ACROSS A RESET PULSE. Group 1s's claim
+         p_scratch_commits_latest restated so it holds across a reset pulse
+         that falls wholly between two edges, which returns the registers it
+         reads to their reset values with neither edge sampling rst_n low. Each
+         |=> claim keeps its antecedent and has its consequent gated on
+         out_of_reset, which reads 0 on the edge after such a pulse.
+         p_scratch_commits_latest reads the asynchronously reset models above
+         (chk_scr_seen_ar, chk_scr_val_ar) in place of the clocked ones, which
+         keep their state across a pulse the DUT restarts on. Cover:
+         c_scratch_rewritten of group 1s with out_of_reset high.
+*/
+
+property p_scratch_commits_latest_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && integrity_OK && chk_scr_seen_ar && !(wr_en && (addr == ADDR_SCRATCH)))
+      |=> (out_of_reset -> ((dut_scratch_r == $past(chk_scr_val_ar))));
+
+endproperty
+
+a_scratch_commits_latest_across_reset: assert property (p_scratch_commits_latest_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_scratch_commits_latest_across_reset: SCRATCH committed %0h, the latest write was %0h",
+      dut_scratch_r, $past(chk_scr_val_ar)));
+
+  end
+
+c_scratch_rewritten_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+    out_of_reset ##0 (wr_en && (addr == ADDR_SCRATCH) && chk_scr_seen && (wdata
+    != chk_scr_val) && !integrity_OK && !txn_abort));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 39:
+         GROUP 1T, ACROSS A RESET PULSE. Group 1t's claim
+         p_disable_key_write_keeps_control_pending restated so it holds across
+         a reset pulse that falls wholly between two edges, which returns the
+         registers it reads to their reset values with neither edge sampling
+         rst_n low. Each |=> claim keeps its antecedent and has its consequent
+         gated on out_of_reset, which reads 0 on the edge after such a pulse.
+         Cover: c_disable_key_write_with_control_pending of group 1t with
+         out_of_reset high.
+*/
+
+property p_disable_key_write_keeps_control_pending_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && wr_en && (addr == ADDR_DISABLE_KEY) && dut_en_pending
+                  && !integrity_OK && !txn_abort)
+      |=> (out_of_reset -> ((dut_en_pending && (dut_en_pending_val == $past(dut_en_pending_val)))));
+
+endproperty
+
+a_disable_key_write_keeps_control_pending_across_reset: assert property (p_disable_key_write_keeps_control_pending_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_disable_key_write_keeps_control_pending_across_reset: after a write to 0x40 en_pending=%0b/%0b, was %0b",
+      dut_en_pending, dut_en_pending_val, $past(dut_en_pending_val)));
+
+  end
+
+c_disable_key_write_with_control_pending_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+    out_of_reset ##0 (wr_en && (addr == ADDR_DISABLE_KEY) && dut_en_pending &&
+    !integrity_OK && !txn_abort));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 40:
+         GROUP 1W, ACROSS A RESET PULSE. Group 1w's claim
+         p_write_key_keeps_arm_timer restated so it holds across a reset pulse
+         that falls wholly between two edges, which returns the registers it
+         reads to their reset values with neither edge sampling rst_n low. Each
+         |=> claim keeps its antecedent and has its consequent gated on
+         out_of_reset, which reads 0 on the edge after such a pulse. Cover:
+         c_write_key_rewritten_late of group 1w with out_of_reset high.
+*/
+
+property p_write_key_keeps_arm_timer_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && wr_en && (addr == ADDR_WRITE_KEY) && (wdata == WRITE_ACCESS_KEY_ID)
+                  && chk_arm_armed && (dut_arm_timer > ARM_TIMEOUT_W'(2)) && !(&dut_arm_timer)
+                  && !integrity_OK && !txn_abort)
+      |=> (out_of_reset -> ((dut_arm_timer >= $past(dut_arm_timer))));
+
+endproperty
+
+a_write_key_keeps_arm_timer_across_reset: assert property (p_write_key_keeps_arm_timer_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_write_key_keeps_arm_timer_across_reset: arm timer fell %0d -> %0d on a write of the write key", $past(dut_arm_timer), dut_arm_timer));
+
+  end
+
+c_write_key_rewritten_late_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+    out_of_reset ##0 (wr_en && (addr == ADDR_WRITE_KEY) && (wdata ==
+    WRITE_ACCESS_KEY_ID) && chk_arm_armed && (dut_arm_timer >
+    ARM_TIMEOUT_W'(2)) && !(&dut_arm_timer) && !integrity_OK && !txn_abort));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 41:
+         GROUP 1X, ACROSS A RESET PULSE. Group 1x's claim
+         p_disable_key_wins_at_saturation restated so it holds across a reset
+         pulse that falls wholly between two edges, which returns the registers
+         it reads to their reset values with neither edge sampling rst_n low.
+         Each |=> claim keeps its antecedent and has its consequent gated on
+         out_of_reset, which reads 0 on the edge after such a pulse. Cover:
+         c_disable_key_at_saturation of group 1x with out_of_reset high.
+*/
+
+property p_disable_key_wins_at_saturation_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && wr_en && (addr == ADDR_DISABLE_KEY) && (wdata == DISABLE_KEY_ID)
+                  && chk_arm_armed && (&dut_arm_timer) && !integrity_OK && !txn_abort)
+      |=> (out_of_reset -> (dut_disable_armed));
+
+endproperty
+
+a_disable_key_wins_at_saturation_across_reset: assert property (p_disable_key_wins_at_saturation_across_reset)
+  else begin
+
+    sva_pkg::note_failure("a_disable_key_wins_at_saturation_across_reset: the disable key written on the saturating clock was lost to the expiry");
+
+  end
+
+c_disable_key_at_saturation_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+    out_of_reset ##0 (wr_en && (addr == ADDR_DISABLE_KEY) && (wdata ==
+    DISABLE_KEY_ID) && chk_arm_armed && (&dut_arm_timer) && !integrity_OK &&
+    !txn_abort));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 42:
+         GROUP 1Y, ACROSS A RESET PULSE. Group 1y's claim
+         p_write_key_wins_at_saturation restated so it holds across a reset
+         pulse that falls wholly between two edges, which returns the registers
+         it reads to their reset values with neither edge sampling rst_n low.
+         Each |=> claim keeps its antecedent and has its consequent gated on
+         out_of_reset, which reads 0 on the edge after such a pulse. Cover:
+         c_write_key_at_saturation of group 1y with out_of_reset high.
+*/
+
+property p_write_key_wins_at_saturation_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && wr_en && (addr == ADDR_WRITE_KEY) && (wdata == WRITE_ACCESS_KEY_ID)
+                  && chk_arm_armed && (&dut_arm_timer) && !integrity_OK && !txn_abort)
+      |=> (out_of_reset -> (dut_unlock_armed));
+
+endproperty
+
+a_write_key_wins_at_saturation_across_reset: assert property (p_write_key_wins_at_saturation_across_reset)
+  else begin
+
+    sva_pkg::note_failure("a_write_key_wins_at_saturation_across_reset: the write key written on the saturating clock was lost to the expiry");
+
+  end
+
+c_write_key_at_saturation_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+    out_of_reset ##0 (wr_en && (addr == ADDR_WRITE_KEY) && (wdata ==
+    WRITE_ACCESS_KEY_ID) && chk_arm_armed && (&dut_arm_timer) && !integrity_OK
+    && !txn_abort));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 43:
+         GROUP 1AA, ACROSS A RESET PULSE. Group 1aa's claim
+         p_control_enable_write_pends restated so it holds across a reset pulse
+         that falls wholly between two edges, which returns the registers it
+         reads to their reset values with neither edge sampling rst_n low. Each
+         |=> claim keeps its antecedent and has its consequent gated on
+         out_of_reset, which reads 0 on the edge after such a pulse. Cover:
+         c_enable_write_enabled of group 1aa with out_of_reset high.
+*/
+
+property p_control_enable_write_pends_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && wr_en && (addr == ADDR_CONTROL) && wdata[0]
+                  && !integrity_OK && !txn_abort)
+      |=> (out_of_reset -> ((dut_en_pending && dut_en_pending_val)));
+
+endproperty
+
+a_control_enable_write_pends_across_reset: assert property (p_control_enable_write_pends_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_control_enable_write_pends_across_reset: CONTROL = %0h written, en_pending=%0b/%0b (was %0b/%0b, spi_enable=%0b)",
+      $past(wdata), dut_en_pending, dut_en_pending_val,
+      $past(dut_en_pending), $past(dut_en_pending_val), $past(spi_enable)));
+
+  end
+
+c_enable_write_enabled_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+    out_of_reset ##0 (wr_en && (addr == ADDR_CONTROL) && wdata[0] && spi_enable
+    && !dut_en_pending && !integrity_OK && !txn_abort));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 44:
+         GROUP 1AB, ACROSS A RESET PULSE. Group 1ab's claims
+         p_control_disable_write_keyed, p_control_clear_bit_ignored_without_key
+         restated so they hold across a reset pulse that falls wholly between
+         two edges, which returns the registers they read to their reset values
+         with neither edge sampling rst_n low. Each |=> claim keeps its
+         antecedent and has its consequent gated on out_of_reset, which reads 0
+         on the edge after such a pulse. Cover: c_disable_write_keyed_nonzero
+         of group 1ab with out_of_reset high.
+*/
+
+property p_control_disable_write_keyed_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && wr_en && (addr == ADDR_CONTROL) && !wdata[0] && dut_disable_armed
+                  && !integrity_OK && !txn_abort)
+      |=> (out_of_reset -> ((dut_en_pending && !dut_en_pending_val)));
+
+endproperty
+
+a_control_disable_write_keyed_across_reset: assert property (p_control_disable_write_keyed_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_control_disable_write_keyed_across_reset: CONTROL = %0h written under the disable key, en_pending=%0b/%0b",
+      $past(wdata), dut_en_pending, dut_en_pending_val));
+
+  end
+
+property p_control_clear_bit_ignored_without_key_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && wr_en && (addr == ADDR_CONTROL) && !wdata[0] && !dut_disable_armed
+                  && !integrity_OK && !txn_abort)
+      |=> (out_of_reset -> (((dut_en_pending == $past(dut_en_pending))
+            && (!$past(dut_en_pending) || (dut_en_pending_val == $past(dut_en_pending_val))))));
+
+endproperty
+
+a_control_clear_bit_ignored_without_key_across_reset: assert property (p_control_clear_bit_ignored_without_key_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_control_clear_bit_ignored_without_key_across_reset: CONTROL = %0h written with no key, en_pending %0b/%0b -> %0b/%0b",
+      $past(wdata), $past(dut_en_pending), $past(dut_en_pending_val), dut_en_pending, dut_en_pending_val));
+
+  end
+
+c_disable_write_keyed_nonzero_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+    out_of_reset ##0 (wr_en && (addr == ADDR_CONTROL) && !wdata[0] && (wdata !=
+    8'h00) && dut_disable_armed && !integrity_OK && !txn_abort));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 45:
+         GROUP 1AC, ACROSS A RESET PULSE. Group 1ac's claim
+         p_control_write_keeps_write_key restated so it holds across a reset
+         pulse that falls wholly between two edges, which returns the registers
+         it reads to their reset values with neither edge sampling rst_n low.
+         Each |=> claim keeps its antecedent and has its consequent gated on
+         out_of_reset, which reads 0 on the edge after such a pulse. Cover:
+         c_enable_write_spends_key of group 1ac with out_of_reset high.
+*/
+
+property p_control_write_keeps_write_key_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && wr_en && (addr == ADDR_CONTROL) && dut_unlock_armed
+                  && !integrity_OK && !txn_abort && !(&dut_arm_timer))
+      |=> (out_of_reset -> (dut_unlock_armed));
+
+endproperty
+
+a_control_write_keeps_write_key_across_reset: assert property (p_control_write_keeps_write_key_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_control_write_keeps_write_key_across_reset: unlock_armed dropped by CONTROL = %0h", $past(wdata)));
+
+  end
+
+c_enable_write_spends_key_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+    out_of_reset ##0 (wr_en && (addr == ADDR_CONTROL) && wdata[0] &&
+    dut_disable_armed && !integrity_OK && !txn_abort));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 46:
+         GROUP 1AD, ACROSS A RESET PULSE. Group 1ad's claim p_write_key_arms
+         restated so it holds across a reset pulse that falls wholly between
+         two edges, which returns the registers it reads to their reset values
+         with neither edge sampling rst_n low. Each |=> claim keeps its
+         antecedent and has its consequent gated on out_of_reset, which reads 0
+         on the edge after such a pulse. Cover: c_write_key_with_en_pending of
+         group 1ad with out_of_reset high.
+*/
+
+property p_write_key_arms_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && wr_en && (addr == ADDR_WRITE_KEY) && (wdata == WRITE_ACCESS_KEY_ID)
+                  && !integrity_OK && !txn_abort && !(&dut_arm_timer))
+      |=> (out_of_reset -> (dut_unlock_armed));
+
+endproperty
+
+a_write_key_arms_across_reset: assert property (p_write_key_arms_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_write_key_arms_across_reset: the write key was written and unlock_armed is %0b (en_pending=%0b scratch_pending=%0b)",
+      dut_unlock_armed, $past(dut_en_pending), $past(dut_scratch_pending)));
+
+  end
+
+c_write_key_with_en_pending_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+    out_of_reset ##0 (wr_en && (addr == ADDR_WRITE_KEY) && (wdata ==
+    WRITE_ACCESS_KEY_ID) && dut_en_pending && !integrity_OK && !txn_abort &&
+    !(&dut_arm_timer)));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 47:
+         GROUP 1AE, ACROSS A RESET PULSE. Group 1ae's claim
+         p_scratch_survives_key_and_control_writes restated so it holds across
+         a reset pulse that falls wholly between two edges, which returns the
+         registers it reads to their reset values with neither edge sampling
+         rst_n low. Each |=> claim keeps its antecedent and has its consequent
+         gated on out_of_reset, which reads 0 on the edge after such a pulse.
+         Cover: c_scratch_kept_control of group 1ae with out_of_reset high.
+*/
+
+property p_scratch_survives_key_and_control_writes_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && wr_en && dut_scratch_pending
+                  && ((addr == ADDR_CONTROL) || (addr == ADDR_WRITE_KEY) || (addr == ADDR_DISABLE_KEY))
+                  && !integrity_OK && !txn_abort)
+      |=> (out_of_reset -> (dut_scratch_pending));
+
+endproperty
+
+a_scratch_survives_key_and_control_writes_across_reset: assert property (p_scratch_survives_key_and_control_writes_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_scratch_survives_key_and_control_writes_across_reset: the staged SCRATCH write was dropped by a write to %0h", $past(addr)));
+
+  end
+
+c_scratch_kept_control_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+    out_of_reset ##0 (wr_en && (addr == ADDR_CONTROL) && dut_scratch_pending &&
+    !integrity_OK && !txn_abort));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 48:
+         GROUP 1AF, ACROSS A RESET PULSE. Group 1af's claim
+         p_honoured_disable_keeps_write_key_and_timer restated so it holds
+         across a reset pulse that falls wholly between two edges, which
+         returns the registers it reads to their reset values with neither edge
+         sampling rst_n low. Each |=> claim keeps its antecedent and has its
+         consequent gated on out_of_reset, which reads 0 on the edge after such
+         a pulse. Cover: c_honoured_disable_both_keys of group 1af with
+         out_of_reset high.
+*/
+
+property p_honoured_disable_keeps_write_key_and_timer_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && wr_en && (addr == ADDR_CONTROL) && !wdata[0]
+                  && dut_disable_armed && dut_unlock_armed
+                  && (dut_arm_timer > ARM_TIMEOUT_W'(2)) && !(&dut_arm_timer)
+                  && !integrity_OK && !txn_abort)
+      |=> (out_of_reset -> ((dut_en_pending && !dut_en_pending_val
+               && !dut_disable_armed && dut_unlock_armed
+               && (dut_arm_timer >= $past(dut_arm_timer)))));
+
+endproperty
+
+a_honoured_disable_keeps_write_key_and_timer_across_reset: assert property (p_honoured_disable_keeps_write_key_and_timer_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_honoured_disable_keeps_write_key_and_timer_across_reset: after a keyed CONTROL disable armed=%0b/%0b pending=%0b/%0b timer %0d -> %0d",
+      dut_disable_armed, dut_unlock_armed, dut_en_pending, dut_en_pending_val,
+      $past(dut_arm_timer), dut_arm_timer));
+
+  end
+
+c_honoured_disable_both_keys_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+    out_of_reset ##0 (wr_en && (addr == ADDR_CONTROL) && !wdata[0] &&
+    dut_disable_armed && dut_unlock_armed && (dut_arm_timer >
+    ARM_TIMEOUT_W'(2)) && !(&dut_arm_timer) && !integrity_OK && !txn_abort));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 49:
+         GROUP 1AG, ACROSS A RESET PULSE. Group 1ag's claim
+         p_disable_honoured_at_saturation restated so it holds across a reset
+         pulse that falls wholly between two edges, which returns the registers
+         it reads to their reset values with neither edge sampling rst_n low.
+         Each |=> claim keeps its antecedent and has its consequent gated on
+         out_of_reset, which reads 0 on the edge after such a pulse. Cover:
+         c_disable_honoured_at_saturation of group 1ag with out_of_reset high.
+*/
+
+property p_disable_honoured_at_saturation_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && wr_en && (addr == ADDR_CONTROL) && !wdata[0]
+                  && dut_disable_armed && (&dut_arm_timer)
+                  && !integrity_OK && !txn_abort)
+      |=> (out_of_reset -> ((dut_en_pending && !dut_en_pending_val && !dut_disable_armed)));
+
+endproperty
+
+a_disable_honoured_at_saturation_across_reset: assert property (p_disable_honoured_at_saturation_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_disable_honoured_at_saturation_across_reset: keyed CONTROL disable on the saturating clock left en_pending=%0b/%0b armed=%0b",
+      dut_en_pending, dut_en_pending_val, dut_disable_armed));
+
+  end
+
+c_disable_honoured_at_saturation_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+    out_of_reset ##0 (wr_en && (addr == ADDR_CONTROL) && !wdata[0] &&
+    dut_disable_armed && (&dut_arm_timer) && !integrity_OK && !txn_abort));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 50:
+         GROUP 1AH, ACROSS A RESET PULSE. Group 1ah's claim
+         p_honoured_disable_replaces_enable restated so it holds across a reset
+         pulse that falls wholly between two edges, which returns the registers
+         it reads to their reset values with neither edge sampling rst_n low.
+         Each |=> claim keeps its antecedent and has its consequent gated on
+         out_of_reset, which reads 0 on the edge after such a pulse. Cover:
+         c_honoured_disable_over_enable of group 1ah with out_of_reset high.
+*/
+
+property p_honoured_disable_replaces_enable_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && wr_en && (addr == ADDR_CONTROL) && !wdata[0]
+                  && dut_disable_armed && dut_en_pending && dut_en_pending_val
+                  && !integrity_OK && !txn_abort)
+      |=> (out_of_reset -> ((dut_en_pending && !dut_en_pending_val)));
+
+endproperty
+
+a_honoured_disable_replaces_enable_across_reset: assert property (p_honoured_disable_replaces_enable_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_honoured_disable_replaces_enable_across_reset: a pending enable stayed after a keyed CONTROL disable (en_pending=%0b/%0b)",
+      dut_en_pending, dut_en_pending_val));
+
+  end
+
+c_honoured_disable_over_enable_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+    out_of_reset ##0 (wr_en && (addr == ADDR_CONTROL) && !wdata[0] &&
+    dut_disable_armed && dut_en_pending && dut_en_pending_val && !integrity_OK
+    && !txn_abort));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 51:
+         GROUP 1AI, ACROSS A RESET PULSE. Group 1ai's claim
+         p_scratch_holds_without_write restated so it holds across a reset
+         pulse that falls wholly between two edges, which returns the registers
+         it reads to their reset values with neither edge sampling rst_n low.
+         Each |=> claim keeps its antecedent and has its consequent gated on
+         out_of_reset, which reads 0 on the edge after such a pulse.
+         p_scratch_holds_without_write reads the asynchronously reset models
+         above (chk_scr_seen_ar, chk_scr_val_ar) in place of the clocked ones,
+         which keep their state across a pulse the DUT restarts on. Cover:
+         c_commit_control_no_scratch of group 1ai with out_of_reset high.
+*/
+
+property p_scratch_holds_without_write_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && integrity_OK && !chk_scr_seen_ar && !(wr_en && (addr == ADDR_SCRATCH)))
+      |=> (out_of_reset -> ($stable(dut_scratch_r)));
+
+endproperty
+
+a_scratch_holds_without_write_across_reset: assert property (p_scratch_holds_without_write_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_scratch_holds_without_write_across_reset: SCRATCH moved %0h -> %0h at a commit with no SCRATCH write (en_pending=%0b dirty=%0h)",
+      $past(dut_scratch_r), dut_scratch_r, $past(dut_en_pending), $past(dut_temp_dirty)));
+
+  end
+
+c_commit_control_no_scratch_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+    out_of_reset ##0 (integrity_OK && !chk_scr_seen && !(wr_en && (addr ==
+    ADDR_SCRATCH)) && dut_en_pending));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 52:
+         GROUP 2A, ACROSS A RESET PULSE. Group 2a's claim
+         p_switch_rise_keeps_keys restated so it holds across a reset pulse
+         that falls wholly between two edges, which returns the registers it
+         reads to their reset values with neither edge sampling rst_n low. Each
+         |=> claim keeps its antecedent and has its consequent gated on
+         out_of_reset, which reads 0 on the edge after such a pulse. Cover:
+         c_switch_with_disable_key of group 2a with out_of_reset high.
+*/
+
+property p_switch_rise_keeps_keys_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && chk_switch_quiet)
+      |=> (out_of_reset -> ($stable({dut_disable_armed, dut_unlock_armed})));
+
+endproperty
+
+a_switch_rise_keeps_keys_across_reset: assert property (p_switch_rise_keeps_keys_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_switch_rise_keeps_keys_across_reset: a switch press moved the keys, disable_armed %0b->%0b unlock_armed %0b->%0b",
+      $past(dut_disable_armed), dut_disable_armed, $past(dut_unlock_armed), dut_unlock_armed));
+
+  end
+
+c_switch_with_disable_key_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+    out_of_reset ##0 (chk_switch_quiet && dut_disable_armed));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 53:
+         GROUP 1G, ACROSS A RESET PULSE. Group 1g's claims
+         p_switch_keeps_pending_control, p_switch_keeps_pending_scratch
+         restated so they hold across a reset pulse that falls wholly between
+         two edges, which returns the registers they read to their reset values
+         with neither edge sampling rst_n low. Each |=> claim keeps its
+         antecedent and has its consequent gated on out_of_reset, which reads 0
+         on the edge after such a pulse. Cover: c_switch_veto_disable_armed of
+         group 1g with out_of_reset high.
+*/
+
+property p_switch_keeps_pending_control_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && chk_switch_quiet && dut_en_pending)
+      |=> (out_of_reset -> (dut_en_pending));
+
+endproperty
+
+a_switch_keeps_pending_control_across_reset: assert property (p_switch_keeps_pending_control_across_reset)
+  else begin
+
+    sva_pkg::note_failure("a_switch_keeps_pending_control_across_reset: a switch press cancelled a pending CONTROL change");
+
+  end
+
+property p_switch_keeps_pending_scratch_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && chk_switch_quiet && dut_scratch_pending)
+      |=> (out_of_reset -> (dut_scratch_pending));
+
+endproperty
+
+a_switch_keeps_pending_scratch_across_reset: assert property (p_switch_keeps_pending_scratch_across_reset)
+  else begin
+
+    sva_pkg::note_failure("a_switch_keeps_pending_scratch_across_reset: a switch press discarded a pending SCRATCH write");
+
+  end
+
+c_switch_veto_disable_armed_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+    out_of_reset ##0 (en_switch_rise && dut_disable_armed && !spi_enable));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 54:
+         GROUP 1M, ACROSS A RESET PULSE. Group 1m's claims
+         p_trip_run_clamped_full_width, p_trip_ss_clamped_full_width,
+         p_cyc_step_clamped_full_width, p_hiccup_clamped_full_width restated so
+         they hold across a reset pulse that falls wholly between two edges,
+         which returns the registers they read to their reset values with
+         neither edge sampling rst_n low. Each |=> claim keeps its antecedent
+         and has its consequent gated on out_of_reset, which reads 0 on the
+         edge after such a pulse. Cover: c_trip_run_commit of group 1m with
+         out_of_reset high.
+*/
+
+property p_trip_run_clamped_full_width_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && integrity_OK && dut_temp_dirty[0] && !chk_reject)
+      |=> (out_of_reset -> ((32'(trip_run) == $past(chk_trip_run_clamped))));
+
+endproperty
+
+a_trip_run_clamped_full_width_across_reset: assert property (p_trip_run_clamped_full_width_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_trip_run_clamped_full_width_across_reset: trip_run=%0d, raw %0d clamps to %0d",
+      trip_run, $past(chk_raw_trip_run), $past(chk_trip_run_clamped)));
+
+  end
+
+property p_trip_ss_clamped_full_width_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && integrity_OK && dut_temp_dirty[1] && !chk_reject)
+      |=> (out_of_reset -> ((32'(trip_ss) == $past(chk_trip_ss_clamped))));
+
+endproperty
+
+a_trip_ss_clamped_full_width_across_reset: assert property (p_trip_ss_clamped_full_width_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_trip_ss_clamped_full_width_across_reset: trip_ss=%0d, raw %0d clamps to %0d",
+      trip_ss, $past(chk_raw_trip_ss), $past(chk_trip_ss_clamped)));
+
+  end
+
+property p_cyc_step_clamped_full_width_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && integrity_OK && dut_temp_dirty[7] && !chk_reject)
+      |=> (out_of_reset -> ((32'(cycles_per_step) == $past(chk_cyc_clamped))));
+
+endproperty
+
+a_cyc_step_clamped_full_width_across_reset: assert property (p_cyc_step_clamped_full_width_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_cyc_step_clamped_full_width_across_reset: cycles_per_step=%0d, raw %0d clamps to %0d",
+      cycles_per_step, $past(dut_temp_cyc_step), $past(chk_cyc_clamped)));
+
+  end
+
+property p_hiccup_clamped_full_width_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && integrity_OK && chk_hiccup_all && !chk_reject)
+      |=> (out_of_reset -> ((32'(hiccup_base) == $past(chk_hiccup_clamped))));
+
+endproperty
+
+a_hiccup_clamped_full_width_across_reset: assert property (p_hiccup_clamped_full_width_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_hiccup_clamped_full_width_across_reset: hiccup_base=%0d, raw %0d clamps to %0d",
+      hiccup_base, $past(dut_temp_hiccup_full), $past(chk_hiccup_clamped)));
+
+  end
+
+c_trip_run_commit_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+    out_of_reset ##0 (integrity_OK && dut_temp_dirty[0] && !chk_reject));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 55:
+         GROUP 12, ACROSS A RESET PULSE. Group 12's claim
+         p_staged_cyc_step_moves_only_on_strobe restated so it holds across a
+         reset pulse that falls wholly between two edges, which returns the
+         registers it reads to their reset values with neither edge sampling
+         rst_n low. Each |=> claim keeps its antecedent and has its consequent
+         gated on out_of_reset, which reads 0 on the edge after such a pulse.
+         Cover: c_staged_cyc_step_moves_only_on_strobe of group 12 with
+         out_of_reset high.
+*/
+
+property p_staged_cyc_step_moves_only_on_strobe_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    $past(rst_n) && !wr_en
+      |=> (out_of_reset -> ($stable(dut_temp_cyc_step)));
+
+endproperty
+
+a_staged_cyc_step_moves_only_on_strobe_across_reset: assert property (p_staged_cyc_step_moves_only_on_strobe_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+     "a_staged_cyc_step_moves_only_on_strobe_across_reset: temp_cyc_step changed with no data strobe on the clock before"));
+
+  end
+
+c_staged_cyc_step_moves_only_on_strobe_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+    out_of_reset ##0 ($past(rst_n) && $changed(dut_temp_cyc_step)));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 56:
+         GROUP 13, ACROSS A RESET PULSE. Group 13's claim
+         p_staged_hiccup_moves_only_on_strobe restated so it holds across a
+         reset pulse that falls wholly between two edges, which returns the
+         registers it reads to their reset values with neither edge sampling
+         rst_n low. Each |=> claim keeps its antecedent and has its consequent
+         gated on out_of_reset, which reads 0 on the edge after such a pulse.
+         Cover: c_staged_hiccup_moves_only_on_strobe of group 13 with
+         out_of_reset high.
+*/
+
+property p_staged_hiccup_moves_only_on_strobe_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    $past(rst_n) && !wr_en
+      |=> (out_of_reset -> ($stable(dut_temp_hiccup_full)));
+
+endproperty
+
+a_staged_hiccup_moves_only_on_strobe_across_reset: assert property (p_staged_hiccup_moves_only_on_strobe_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+     "a_staged_hiccup_moves_only_on_strobe_across_reset: the staged HICCUP bytes changed with no data strobe on the clock before"));
+
+  end
+
+c_staged_hiccup_moves_only_on_strobe_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+    out_of_reset ##0 ($past(rst_n) && $changed(dut_temp_hiccup_full)));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 57:
+         GROUP 14, ACROSS A RESET PULSE. Group 14's claim
+         p_staged_clean_run_moves_only_on_strobe restated so it holds across a
+         reset pulse that falls wholly between two edges, which returns the
+         registers it reads to their reset values with neither edge sampling
+         rst_n low. Each |=> claim keeps its antecedent and has its consequent
+         gated on out_of_reset, which reads 0 on the edge after such a pulse.
+         Cover: c_staged_clean_run_moves_only_on_strobe of group 14 with
+         out_of_reset high.
+*/
+
+property p_staged_clean_run_moves_only_on_strobe_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    $past(rst_n) && !wr_en
+      |=> (out_of_reset -> ($stable(dut_temp_clean_full)));
+
+endproperty
+
+a_staged_clean_run_moves_only_on_strobe_across_reset: assert property (p_staged_clean_run_moves_only_on_strobe_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+     "a_staged_clean_run_moves_only_on_strobe_across_reset: the staged CLEAN_RUN bytes changed with no data strobe on the clock before"));
+
+  end
+
+c_staged_clean_run_moves_only_on_strobe_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+    out_of_reset ##0 ($past(rst_n) && $changed(dut_temp_clean_full)));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 58:
+         GROUP 15, ACROSS A RESET PULSE. Group 15's claim
+         p_staged_hiccup_change_is_marked restated so it holds across a reset
+         pulse that falls wholly between two edges, which returns the registers
+         it reads to their reset values with neither edge sampling rst_n low.
+         Each |-> claim that reaches one edge back has out_of_reset added to
+         its antecedent, so the edge after such a pulse is not judged against
+         the edge before it. Cover: c_staged_hiccup_change_is_marked of group
+         15 with out_of_reset high.
+*/
+
+property p_staged_hiccup_change_is_marked_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    (out_of_reset && (($past(rst_n) && $changed(dut_temp_hiccup_full))))
+      |-> (|(dut_temp_dirty[6:4]));
+
+endproperty
+
+a_staged_hiccup_change_is_marked_across_reset: assert property (p_staged_hiccup_change_is_marked_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+     "a_staged_hiccup_change_is_marked_across_reset: the staged HICCUP bytes changed with no HICCUP dirty bit set"));
+
+  end
+
+c_staged_hiccup_change_is_marked_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+    out_of_reset ##0 ($past(rst_n) && $changed(dut_temp_hiccup_full)));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 59:
+         GROUP 16, ACROSS A RESET PULSE. Group 16's claim
+         p_staged_clean_run_change_is_marked restated so it holds across a
+         reset pulse that falls wholly between two edges, which returns the
+         registers it reads to their reset values with neither edge sampling
+         rst_n low. Each |-> claim that reaches one edge back has out_of_reset
+         added to its antecedent, so the edge after such a pulse is not judged
+         against the edge before it. Cover: c_staged_clean_run_change_is_marked
+         of group 16 with out_of_reset high.
+*/
+
+property p_staged_clean_run_change_is_marked_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    (out_of_reset && (($past(rst_n) && $changed(dut_temp_clean_full))))
+      |-> (|(dut_temp_dirty[10:8]));
+
+endproperty
+
+a_staged_clean_run_change_is_marked_across_reset: assert property (p_staged_clean_run_change_is_marked_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+     "a_staged_clean_run_change_is_marked_across_reset: the staged CLEAN_RUN bytes changed with no CLEAN_RUN dirty bit set"));
+
+  end
+
+c_staged_clean_run_change_is_marked_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+    out_of_reset ##0 ($past(rst_n) && $changed(dut_temp_clean_full)));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 60:
+         GROUP 17, ACROSS A RESET PULSE. Group 17's claim
+         p_mark_follows_time_while_enabled restated so it holds across a reset
+         pulse that falls wholly between two edges, which returns the registers
+         it reads to their reset values with neither edge sampling rst_n low.
+         Each |=> claim keeps its antecedent and has its consequent gated on
+         out_of_reset, which reads 0 on the edge after such a pulse. Cover:
+         c_mark_follows_time_while_enabled of group 17 with out_of_reset high.
+*/
+
+property p_mark_follows_time_while_enabled_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    $past(rst_n) && spi_enable
+      |=> (out_of_reset -> ((dut_wd_mark == $past(timestamp_ms))));
+
+endproperty
+
+a_mark_follows_time_while_enabled_across_reset: assert property (p_mark_follows_time_while_enabled_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+     "a_mark_follows_time_while_enabled_across_reset: wd_mark did not take timestamp_ms while spi_enable was high"));
+
+  end
+
+c_mark_follows_time_while_enabled_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+    out_of_reset ##0 ($past(rst_n) && spi_enable && $changed(timestamp_ms)));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 61:
+         RESET VALUES ON THE FIRST EDGE AFTER ANY RESET. Groups 1 and 2a
+         check the registers only while an edge samples rst_n low. On the
+         first edge with rst_n high after a reset - sampled, or a pulse
+         between two edges that no edge sampled - out_of_reset reads 0, and
+         the DUT has not yet moved out of its reset values, so they read as
+         group 1 and group 2a's snapshot claim demand, and the arm timer, the
+         staging bank, the pending enable value and the watchdog mark read
+         zero as well. A register left off the asynchronous reset keeps its
+         value across such a pulse and fails here.
+
+         The bus-error count is checked by a second property, on the edge
+         after a pulse no edge sampled ($past(rst_n) high) only: the host_if
+         suite's bus_error_counter_saturates deposits 0xFFFE into the count
+         on the clock a sampled reset is released, before the first edge
+         that samples rst_n high, so the release edge of a sampled reset
+         does not hold its reset value there. Group 1 checks it while rst_n
+         is low. The second property shares the group's cover; the suites
+         build no pulse between edges, so its own antecedent is never hit
+         by them.
+
+         Cover: that edge. The repository suites build no pulse between
+         edges, so it is hit by the release edge of each ordinary reset.
+*/
+
+property p_reset_values_after_any_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    (rst_n && !out_of_reset)
+      |-> ((trip_run         == TRIP_W'(TRIP_RUN_DEFAULT))
+        && (trip_ss          == TRIP_W'(TRIP_SS_DEFAULT))
+        && (max_strikes      == STRIKE_W'(MAX_STRIKES_DEFAULT))
+        && (max_on_limit     == ON_TIME_W'(MAX_ON_COUNTS_DEFAULT))
+        && (hiccup_base      == HICCUP_BASE_W'(HICCUP_BASE_DEFAULT_CLKS))
+        && (cycles_per_step  == CYC_STEP_W'(CYCLES_PER_STEP_DEFAULT))
+        && (clean_run_target == CLEAN_RUN_W'(CLEAN_RUN_CYCLES))
+        && spi_enable
+        && (dut_scratch_r == 8'h00)
+        && !dut_disable_armed && !dut_unlock_armed
+        && !dut_write_rejected && !dut_wd_restored
+        && (dut_temp_dirty == '0) && !dut_en_pending && !dut_en_pending_val && !dut_scratch_pending
+        && (dut_arm_timer == '0) && (dut_temp_cyc_step == '0)
+        && (dut_temp_hiccup_full == '0) && (dut_temp_clean_full == '0)
+        && (dut_wd_mark == '0) && (dut_timestamp_snap == '0));
+
+endproperty
+
+a_reset_values_after_any_reset: assert property (p_reset_values_after_any_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_reset_values_after_any_reset: trip_run=%0d trip_ss=%0d strikes=%0d max_on=%0d en=%0b scratch=%0h armed=%0b/%0b rej=%0b dirty=%0h timer=%0d mark=%0d snap=%0d",
+      trip_run, trip_ss, max_strikes, max_on_limit, spi_enable, dut_scratch_r,
+      dut_disable_armed, dut_unlock_armed, dut_write_rejected, dut_temp_dirty,
+      dut_arm_timer, dut_wd_mark, dut_timestamp_snap));
+
+  end
+
+property p_bus_err_zero_after_reset_pulse;
+
+  @(posedge clk) disable iff (!rst_n)
+    (rst_n && !out_of_reset && $past(rst_n)) |-> (dut_bus_err_count == 16'h0000);
+
+endproperty
+
+a_bus_err_zero_after_reset_pulse: assert property (p_bus_err_zero_after_reset_pulse)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_bus_err_zero_after_reset_pulse: bus-error count %0d on the first edge after a reset pulse",
+      dut_bus_err_count));
+
+  end
+
+c_reset_values_after_any_reset: cover property (@(posedge clk) disable iff (!rst_n)
+                                    rst_n && !out_of_reset);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
 
 endmodule
 

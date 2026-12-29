@@ -1,0 +1,366 @@
+{
+ "schema": 1,
+ "module": "timestamp",
+ "generated": "Seeded by tools/traceability/seed.py at commit 9799efe from evidence/ai_runs/2026-12-21_shadow_model_8 (9 clauses); evidence/ai_runs/2026-12-17_expand_checkers_4 (9 clauses). A generated first draft for the designer's review: the requirement boundaries, kind, verify_by and every link are unconfirmed until reviewed - set confirmed: true on a link once checked, retire (never delete) a requirement that is not one, and give each new requirement the number in next_id.",
+ "contract_commit": "9799efe",
+ "next_id": {
+  "R": 13,
+  "D": 1
+ },
+ "requirements": [
+  {
+   "id": "timestamp.R001",
+   "source": "description",
+   "text": "Free-running millisecond counter.",
+   "fingerprint": "6f58fc1594e1a5622432a11aa937ebf718dc4161",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_8:C1",
+    "shadow:2026-12-18_shadow_model:C1"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_8",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_8",
+     "confirmed": false,
+     "note": "modelled; contract at 05c9830; 4 seeds x 4000 clocks, 16011 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "timestamp.R002",
+   "source": "description",
+   "text": "Sole purpose is to supply a timestamp to the fault log, so an entry records WHEN a cause occurred and not merely that it did.",
+   "fingerprint": "e96def3ffa2e947547ece2f6cd7d270a7707b1eb",
+   "kind": "functional",
+   "verify_by": "cross_module",
+   "verify_by_basis": "expand_checkers status cross_module",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_8:C2",
+    "shadow:2026-12-18_shadow_model:C2",
+    "expand:2026-12-17_expand_checkers_4:C1"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": []
+  },
+  {
+   "id": "timestamp.R003",
+   "source": "description",
+   "text": "The counter free-runs in every supervisor state and wraps naturally; it is cleared only by rst_n.",
+   "fingerprint": "b2c7c14b0fe3e80b2ea16429772478eb685644ce",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "expand_checkers status added",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_8:C3",
+    "shadow:2026-12-18_shadow_model:C3",
+    "expand:2026-12-17_expand_checkers_4:C5"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_8",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_8",
+     "confirmed": false,
+     "note": "modelled; contract at 05c9830; 4 seeds x 4000 clocks, 16011 values compared; 0 divergences"
+    },
+    {
+     "to": "timestamp_sva:a_timestamp_stable_otherwise",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_4",
+     "confirmed": false,
+     "note": "C5 added (existing)"
+    },
+    {
+     "to": "timestamp_sva:a_timestamp_increments_on_wrap",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_4",
+     "confirmed": false,
+     "note": "C5 added (existing)"
+    },
+    {
+     "to": "timestamp_sva:a_counters_zero_in_reset",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_4",
+     "confirmed": false,
+     "note": "C5 added (existing)"
+    },
+    {
+     "to": "timestamp_sva:a_timestamp_counts_elapsed_ticks",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_4",
+     "confirmed": false,
+     "note": "C5 added (added)"
+    },
+    {
+     "to": "timestamp_sva:c_timestamp_counts_elapsed_ticks",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_4",
+     "confirmed": false,
+     "note": "C5 added (added)"
+    }
+   ]
+  },
+  {
+   "id": "timestamp.R004",
+   "source": "description",
+   "text": "Telemetry only. Drives no control path; removing this module leaves the converter functionally identical.",
+   "fingerprint": "a54d7b0ab410b3a0ab6f10c5f809501735bd4210",
+   "kind": "functional",
+   "verify_by": "cross_module",
+   "verify_by_basis": "expand_checkers status cross_module",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_8:C4",
+    "shadow:2026-12-18_shadow_model:C4",
+    "expand:2026-12-17_expand_checkers_4:C7"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": []
+  },
+  {
+   "id": "timestamp.R005",
+   "source": "param:PRESCALE_VAL",
+   "text": "PRESCALE_VAL: clocks per timestamp tick.",
+   "fingerprint": "c00f1eeed53cae07769c6e25d4740970425c98a4",
+   "kind": "parameter",
+   "verify_by": "assertion",
+   "verify_by_basis": "expand_checkers status added",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_8:C5",
+    "shadow:2026-12-18_shadow_model:C5",
+    "expand:2026-12-17_expand_checkers_4:C4"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_8",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_8",
+     "confirmed": false,
+     "note": "modelled; contract at 05c9830; 4 seeds x 4000 clocks, 16011 values compared; 0 divergences"
+    },
+    {
+     "to": "timestamp_sva:a_prescalar_advances_by_one",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_4",
+     "confirmed": false,
+     "note": "C4 added (existing)"
+    },
+    {
+     "to": "timestamp_sva:a_prescalar_wraps_to_zero",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_4",
+     "confirmed": false,
+     "note": "C4 added (existing)"
+    },
+    {
+     "to": "timestamp_sva:a_timestamp_increments_on_wrap",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_4",
+     "confirmed": false,
+     "note": "C4 added (existing)"
+    },
+    {
+     "to": "timestamp_sva:a_timestamp_counts_elapsed_ticks",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_4",
+     "confirmed": false,
+     "note": "C4 added (added)"
+    },
+    {
+     "to": "timestamp_sva:c_timestamp_counts_elapsed_ticks",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_4",
+     "confirmed": false,
+     "note": "C4 added (added)"
+    }
+   ]
+  },
+  {
+   "id": "timestamp.R006",
+   "source": "param:TIMESTAMP_W",
+   "text": "TIMESTAMP_W: width of the millisecond counter.",
+   "fingerprint": "8384a06104e2ba0c3c6ad1a72660c9a3e47de9d5",
+   "kind": "parameter",
+   "verify_by": "static",
+   "verify_by_basis": "expand_checkers status static",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_8:C6",
+    "shadow:2026-12-18_shadow_model:C6",
+    "expand:2026-12-17_expand_checkers_4:C8"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_8",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_8",
+     "confirmed": false,
+     "note": "modelled; contract at 05c9830; 4 seeds x 4000 clocks, 16011 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "timestamp.R007",
+   "source": "param:TIMESTAMP_W",
+   "text": "Also overridden down, so the natural wrap at 2**TIMESTAMP_W can be reached.",
+   "fingerprint": "e19300b25b1d483646f0d59114cb4fd6669624b2",
+   "kind": "parameter",
+   "verify_by": "static",
+   "verify_by_basis": "expand_checkers status static",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_8:C7",
+    "shadow:2026-12-18_shadow_model:C7",
+    "expand:2026-12-17_expand_checkers_4:C8"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_8",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_8",
+     "confirmed": false,
+     "note": "modelled; contract at 05c9830; 4 seeds x 4000 clocks, 16011 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "timestamp.R008",
+   "source": "param:PRESCALAR_W",
+   "text": "PRESCALAR_W: derived from PRESCALE_VAL rather than taken independently, so an override cannot leave the two disagreeing.",
+   "fingerprint": "fd1cdbf22776ecf6d8ca356e42b0bb91bced1c7a",
+   "kind": "parameter",
+   "verify_by": "static",
+   "verify_by_basis": "expand_checkers status static",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_8:C8",
+    "shadow:2026-12-18_shadow_model:C8",
+    "expand:2026-12-17_expand_checkers_4:C9"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": []
+  },
+  {
+   "id": "timestamp.R009",
+   "source": "port:timestamp_ms",
+   "text": "timestamp_ms: the free-running millisecond counter",
+   "fingerprint": "827ca67af1923016cef18e7282d16dd050efd5fe",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_8:C9",
+    "shadow:2026-12-18_shadow_model:C9"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_8",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_8",
+     "confirmed": false,
+     "note": "modelled; contract at 05c9830; 4 seeds x 4000 clocks, 16011 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "timestamp.R010",
+   "source": "description",
+   "text": "Counts milliseconds rather than switching cycles, which was the alternative.",
+   "fingerprint": "d7358588397d99967b65c03a175f0f9ed8aa7c85",
+   "kind": "functional",
+   "verify_by": "static",
+   "verify_by_basis": "expand_checkers status static",
+   "origin": "expand",
+   "aliases": [
+    "expand:2026-12-17_expand_checkers_4:C2"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": []
+  },
+  {
+   "id": "timestamp.R011",
+   "source": "description",
+   "text": "It would also wrap in about 37 seconds at 450 kHz over TIMESTAMP_W bits, against 4.66 hours here.",
+   "fingerprint": "d5dad7e138201302973e656a52b09509a44a2c83",
+   "kind": "functional",
+   "verify_by": "static",
+   "verify_by_basis": "expand_checkers status static",
+   "origin": "expand",
+   "aliases": [
+    "expand:2026-12-17_expand_checkers_4:C3"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": []
+  },
+  {
+   "id": "timestamp.R012",
+   "source": "description",
+   "text": "A host reading a timestamp older than one wrap period cannot distinguish it from a recent one, which is a documented limitation rather than a bug - the fault log is read during a debug session, not weeks later.",
+   "fingerprint": "12236b7fc2a59d1155fb600fc9961dd3cf51eb80",
+   "kind": "functional",
+   "verify_by": "untestable",
+   "verify_by_basis": "expand_checkers status untestable",
+   "origin": "expand",
+   "aliases": [
+    "expand:2026-12-17_expand_checkers_4:C6"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": []
+  }
+ ]
+}

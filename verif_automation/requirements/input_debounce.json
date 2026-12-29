@@ -1,0 +1,642 @@
+{
+ "schema": 1,
+ "module": "input_debounce",
+ "generated": "Seeded by tools/traceability/seed.py at commit 9799efe from evidence/ai_runs/2026-12-21_shadow_model_11 (11 clauses); 2 mine_traces runs (10 kept properties). A generated first draft for the designer's review: the requirement boundaries, kind, verify_by and every link are unconfirmed until reviewed - set confirmed: true on a link once checked, retire (never delete) a requirement that is not one, and give each new requirement the number in next_id.",
+ "contract_commit": "9799efe",
+ "next_id": {
+  "R": 12,
+  "D": 11
+ },
+ "requirements": [
+  {
+   "id": "input_debounce.R001",
+   "source": "description",
+   "text": "Disagreement-counter debouncer for a single synchronised fault flag.",
+   "fingerprint": "520b1f7b657a86fbcf0dc018d96b486645c08d24",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_11:C1",
+    "shadow:2026-12-17_shadow_model_6:C1"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_11",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_11",
+     "confirmed": false,
+     "note": "modelled; contract at ac47742; 4 seeds x 3000 clocks, 11890 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "input_debounce.R002",
+   "source": "description",
+   "text": "Requires the input to hold a new level for a parameterised number of clocks before the output follows it,",
+   "fingerprint": "68e2ee4290e5dafc23e1213faa7b7b4241f4750c",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_11:C2",
+    "shadow:2026-12-17_shadow_model_6:C2"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_11",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_11",
+     "confirmed": false,
+     "note": "modelled; contract at ac47742; 4 seeds x 3000 clocks, 11890 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "input_debounce.R003",
+   "source": "description",
+   "text": "and clears the counter on any disagreement, so only a continuously stable input qualifies.",
+   "fingerprint": "0849a2fe3761342b9a6113edcc55953bf9f8612f",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_11:C3",
+    "shadow:2026-12-17_shadow_model_6:C3"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_11",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_11",
+     "confirmed": false,
+     "note": "modelled; contract at ac47742; 4 seeds x 3000 clocks, 11890 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "input_debounce.R004",
+   "source": "description",
+   "text": "Asymmetric by default: assert qualification is the longer of the two,",
+   "fingerprint": "9dd6140b6926eead39c97d99cee7d8e2391e9c1a",
+   "kind": "functional",
+   "verify_by": "static",
+   "verify_by_basis": "shadow not_modelled: A fact about the parameter defaults; the model uses the values the unit was buil",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_11:C4",
+    "shadow:2026-12-17_shadow_model_6:C4"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": []
+  },
+  {
+   "id": "input_debounce.R005",
+   "source": "description",
+   "text": "One instance per flag, parameters overridden at the call site.",
+   "fingerprint": "d438f8f5cb4897a1eaf531cb518cd7bd4e1bfdb2",
+   "kind": "functional",
+   "verify_by": "static",
+   "verify_by_basis": "shadow not_modelled: An elaboration fact about pmic_top.",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_11:C5",
+    "shadow:2026-12-17_shadow_model_6:C5"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": []
+  },
+  {
+   "id": "input_debounce.R006",
+   "source": "description",
+   "text": "That instance also overrides RESET_VALUE low, since fail-safe for an enable is off, not on.",
+   "fingerprint": "aecfb115af01bdca99d14bf884726e5258141fcb",
+   "kind": "functional",
+   "verify_by": "cross_module",
+   "verify_by_basis": "shadow not_modelled: About the en_from_switch instance in pmic_top; this unit is built with the defau",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_11:C6",
+    "shadow:2026-12-17_shadow_model_6:C6"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": []
+  },
+  {
+   "id": "input_debounce.R007",
+   "source": "param:ASSERT_CLKS",
+   "text": "ASSERT_CLKS: clocks flag_in must hold high before flag_out asserts",
+   "fingerprint": "91ad9f37fecd13de01b05916c6991ac9106f7e0b",
+   "kind": "parameter",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_11:C7",
+    "shadow:2026-12-17_shadow_model_6:C7"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_11",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_11",
+     "confirmed": false,
+     "note": "modelled; contract at ac47742; 4 seeds x 3000 clocks, 11890 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "input_debounce.R008",
+   "source": "param:RELEASE_CLKS",
+   "text": "RELEASE_CLKS: clocks flag_in must hold low before flag_out releases",
+   "fingerprint": "39529391ea2e26b39759c381b5385baaf4e41eb8",
+   "kind": "parameter",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_11:C8",
+    "shadow:2026-12-17_shadow_model_6:C8"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_11",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_11",
+     "confirmed": false,
+     "note": "modelled; contract at ac47742; 4 seeds x 3000 clocks, 11890 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "input_debounce.R009",
+   "source": "param:RESET_VALUE",
+   "text": "RESET_VALUE: value flag_out takes out of reset;",
+   "fingerprint": "71875108d1f590b97e0680037051c2b870806a93",
+   "kind": "parameter",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_11:C9",
+    "shadow:2026-12-17_shadow_model_6:C9"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_11",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_11",
+     "confirmed": false,
+     "note": "modelled; contract at ac47742; 4 seeds x 3000 clocks, 11890 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "input_debounce.R010",
+   "source": "port:flag_in",
+   "text": "synchronised comparator flag",
+   "fingerprint": "13029e238eb682c09613981c1efc3e0b415992ca",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_11:C10",
+    "shadow:2026-12-17_shadow_model_6:C10"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_11",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_11",
+     "confirmed": false,
+     "note": "modelled; contract at ac47742; 4 seeds x 3000 clocks, 11890 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "input_debounce.R011",
+   "source": "port:flag_out",
+   "text": "debounced flag to the supervisor",
+   "fingerprint": "45806fa0bc765b79e24221a2c579f44300569f35",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_11:C11",
+    "shadow:2026-12-17_shadow_model_6:C11"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_11",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_11",
+     "confirmed": false,
+     "note": "modelled; contract at ac47742; 4 seeds x 3000 clocks, 11890 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "input_debounce.D001",
+   "source": "mined:2026-12-20_mine_traces_8:M1",
+   "text": "The disagreement counter never exceeds the longer qualification time less one. The count clears on the edge it reaches its window's target (the edge flag_out flips on) and a window keeps one target from start to end, so a value of CNT_MAX or more means a count that ran past its target or was never cleared. Groups 3, 4 and gap 2 time the flips with the checker's own hold_count, so a DUT counter that overruns while flag_out still flips on time passed them.",
+   "fingerprint": "dab0d20b72c99d3fdcd8b6d86bd5096c07c688aa",
+   "kind": "derived",
+   "verify_by": "assertion",
+   "verify_by_basis": "mine_traces verdict intended, kept by its gate",
+   "origin": "mined",
+   "aliases": [
+    "mined:2026-12-20_mine_traces_8:M1"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "input_debounce_sva:a_counter_below_cnt_max",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-20_mine_traces_8",
+     "confirmed": false,
+     "note": "Group 6 (trace-mined candidate M1)"
+    },
+    {
+     "to": "input_debounce_sva:c_counter_below_cnt_max",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-20_mine_traces_8",
+     "confirmed": false,
+     "note": "Group 6 (trace-mined candidate M1)"
+    }
+   ],
+   "rationale": "Restated from the number 7 (CNT_MAX - 1 of the shadow build, ASSERT_CLKS 8) to the parameter form; the testbench build's largest count, 4, is CNT_MAX - 1 there too. The header promises the count clears on the edge it reaches its target, and a disagreement window keeps one target throughout (flag_in reversing makes it agree with flag_out, which clears), so the count never exceeds the larger target less one, for every parameter value. No existing assertion bounds the DUT's own disagree_counter: groups 3, 4 and gap 2 time the flips with the checker's hold_count, and gap 1 and group 5 read the counter only in reset and after a glitch.",
+   "rule": "disagree_counter <= 7"
+  },
+  {
+   "id": "input_debounce.D002",
+   "source": "mined:2026-12-20_mine_traces_8:M5",
+   "text": "A disagreement count of RELEASE_CLKS or more can only belong to an assert qualification in progress, so flag_out is low. A release window clears its count on the edge it reaches RELEASE_CLKS - 1, the edge flag_out falls, so a release count that ran on past its target - or a count left from an assert window after flag_out rose - shows here on the clock it appears, before any flip is mistimed.",
+   "fingerprint": "a4333f3a9b7a40a804c77f211fc14fc42dbc2023",
+   "kind": "derived",
+   "verify_by": "assertion",
+   "verify_by_basis": "mine_traces verdict intended, kept by its gate",
+   "origin": "mined",
+   "aliases": [
+    "mined:2026-12-20_mine_traces_8:M5"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "input_debounce_sva:a_long_count_is_assert_window",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-20_mine_traces_8",
+     "confirmed": false,
+     "note": "Group 7 (trace-mined candidate M5)"
+    },
+    {
+     "to": "input_debounce_sva:c_long_count_is_assert_window",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-20_mine_traces_8",
+     "confirmed": false,
+     "note": "Group 7 (trace-mined candidate M5)"
+    }
+   ],
+   "rationale": "Generalized from == RELEASE_CLKS to >= RELEASE_CLKS, which holds for every parameter value. A release window's count clears on reaching RELEASE_CLKS - 1, so a count of RELEASE_CLKS or more can only be an assert window in progress: flag_in high against flag_out low, and the edge that wrote that count did not flip flag_out (it incremented, which the flip condition excludes). When RELEASE_CLKS is not below ASSERT_CLKS the antecedent never holds. No existing assertion ties the DUT's counter to the window direction.",
+   "rule": "(disagree_counter == RELEASE_CLKS) -> !flag_out"
+  },
+  {
+   "id": "input_debounce.D003",
+   "source": "mined:2026-12-20_mine_traces_8:M16",
+   "text": "The qualification window that earns a flip is spent by it: the disagreement counter clears on the edge flag_out changes, so the next window, even one that starts on the very next clock with flag_in reversing, has to earn its full qualification time. A count carried over shows here on the flip itself, whatever flag_in does next.",
+   "fingerprint": "da7d8cb16bd32bcc3bbe6ac310f4d5ffcf0607f6",
+   "kind": "derived",
+   "verify_by": "assertion",
+   "verify_by_basis": "mine_traces verdict intended, kept by its gate",
+   "origin": "mined",
+   "aliases": [
+    "mined:2026-12-20_mine_traces_8:M16"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "input_debounce_sva:a_counter_clear_on_flip",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-20_mine_traces_8",
+     "confirmed": false,
+     "note": "Group 8 (trace-mined candidate M16)"
+    },
+    {
+     "to": "input_debounce_sva:c_counter_clear_on_flip",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-20_mine_traces_8",
+     "confirmed": false,
+     "note": "Group 8 (trace-mined candidate M16)"
+    }
+   ],
+   "rationale": "The header promises the count clears on the edge it reaches its target, which is the edge flag_out flips on, so on the clock a change of flag_out is first seen the counter reads 0 and the next window starts from zero. No existing assertion reads the DUT's counter at a flip: gap 2 times the next window with the checker's own hold_count and catches a stale count only when flag_in reverses at once and the window is cut short; group 5 reads the counter only after a glitch. Holds for every parameter value; the drafted property is kept as it stands.",
+   "rule": "flag_out changes only on a clock where (disagree_counter == 3'd0)"
+  },
+  {
+   "id": "input_debounce.D004",
+   "source": "mined:2026-12-20_mine_traces_8:M22",
+   "text": "The disagreement counter moves by exactly one of two steps on every edge: +1 while flag_in keeps disagreeing below the window's target, or back to 0 on agreement or at the target. It never holds a non-zero count, never skips and never decrements, so a window's length is the count of consecutive disagreeing clocks, which is what the qualification time measures.",
+   "fingerprint": "b37a169dffdf3a2d4c6d6ede613634bc31c99cb9",
+   "kind": "derived",
+   "verify_by": "assertion",
+   "verify_by_basis": "mine_traces verdict intended, kept by its gate",
+   "origin": "mined",
+   "aliases": [
+    "mined:2026-12-20_mine_traces_8:M22"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "input_debounce_sva:a_counter_steps_or_clears",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-20_mine_traces_8",
+     "confirmed": false,
+     "note": "Group 9 (trace-mined candidate M22)"
+    },
+    {
+     "to": "input_debounce_sva:c_counter_steps_or_clears",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-20_mine_traces_8",
+     "confirmed": false,
+     "note": "Group 9 (trace-mined candidate M22)"
+    }
+   ],
+   "rationale": "Tightened from hold, +1 or clear to +1 or clear: on every edge the RTL either increments the count (disagreeing, below target - 1) or clears it, so it never holds a non-zero value - every hold in the traces was 0 -> 0, which is the clear. The header promises the count runs only through continuous disagreement and clears on any agreement and at its target. No existing assertion checks the DUT counter's steps (group 5 reads it only after a glitch of more than one clock, gap 1 only in reset), so a counter that froze on agreement for one edge, stepped by two, or held at its target passed. Holds for every parameter value.",
+   "rule": "disagree_counter steps only by hold, +1, clear to 0"
+  },
+  {
+   "id": "input_debounce.D005",
+   "source": "mined:2026-12-21_mine_traces_9:M13",
+   "text": "A release window whose own disagreement counter has reached RELEASE_CLKS - 1, with flag_in still low against flag_out high, releases flag_out on the next edge. This ties the DUT's counter, which the header names, to the flip it times: the flip-timing groups use the checker's own hold_count, so a counter whose terminal count stopped producing the flip, or a flip compare that read some other count, showed only where the two models disagreed.",
+   "fingerprint": "1db51f021a99317aa25a30cc681afd5da1da5ec0",
+   "kind": "derived",
+   "verify_by": "assertion",
+   "verify_by_basis": "mine_traces verdict intended, kept by its gate",
+   "origin": "mined",
+   "aliases": [
+    "mined:2026-12-21_mine_traces_9:M13"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "input_debounce_sva:a_release_terminal_count_flips",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_mine_traces_9",
+     "confirmed": false,
+     "note": "Group 10 (trace-mined candidate M13)"
+    },
+    {
+     "to": "input_debounce_sva:c_release_terminal_count_flips",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_mine_traces_9",
+     "confirmed": false,
+     "note": "Group 10 (trace-mined candidate M13)"
+    }
+   ],
+   "rationale": "Restated from the count 3 (RELEASE_CLKS - 1 of the shadow build only; the testbench's 3 is its RELEASE_CLKS, where no release window reaches it) to the parameter form, with flag_out high added to the antecedent so it names the release window (with flag_out low the clock is an agreement and nothing is owed). The RTL comment promises it: flip the believed state once the disagreement has persisted for the selected qualification time, the count reaching target - 1 being that edge. The checker times flips only with its own hold_count; nothing ties the DUT's disagree_counter at its terminal count to the flip (a_counter_clear_on_flip is the other direction: a flip clears it). The consequent is gated on clks_since_release, as a_window_abandoned is, so a reset pulse between edges that returns a RESET_VALUE 1 flag high is excused.",
+   "rule": "(!flag_in && (disagree_counter == 3)) |=> !flag_out"
+  },
+  {
+   "id": "input_debounce.D006",
+   "source": "mined:2026-12-21_mine_traces_9:M14",
+   "text": "An assert window whose own disagreement counter has reached ASSERT_CLKS - 1, with flag_in still high against flag_out low, asserts flag_out on the next edge - the counter's terminal count is the qualification the header describes. Complements the release form and a_counter_clear_on_flip, which reads the counter after a flip but not the flip a terminal count owes.",
+   "fingerprint": "08a226b263390368c2e183523ce543b833e6294e",
+   "kind": "derived",
+   "verify_by": "assertion",
+   "verify_by_basis": "mine_traces verdict intended, kept by its gate",
+   "origin": "mined",
+   "aliases": [
+    "mined:2026-12-21_mine_traces_9:M14"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "input_debounce_sva:a_assert_terminal_count_flips",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_mine_traces_9",
+     "confirmed": false,
+     "note": "Group 11 (trace-mined candidate M14)"
+    },
+    {
+     "to": "input_debounce_sva:c_assert_terminal_count_flips",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_mine_traces_9",
+     "confirmed": false,
+     "note": "Group 11 (trace-mined candidate M14)"
+    }
+   ],
+   "rationale": "As M13 for the assert direction: restated from the count 7 (ASSERT_CLKS - 1 of the shadow build only) to ASSERT_CLKS - 1, with flag_out low added to name the assert window. An assert window at its terminal count asserts flag_out on the next edge, the promise the RTL's flip block and its comment make; no assertion ties the DUT's counter to it. Gated on clks_since_release for a reset pulse between edges into a RESET_VALUE 0 instance.",
+   "rule": "(flag_in && (disagree_counter == 7)) |=> flag_out"
+  },
+  {
+   "id": "input_debounce.D007",
+   "source": "mined:2026-12-21_mine_traces_9:M15",
+   "text": "With flag_in and flag_out both low there is no transition pending, and the disagreement counter is cleared on the next edge whatever it held, so a later assert must earn its whole ASSERT_CLKS from zero. A counter that kept or advanced a count through agreement would let separated glitches add up into a false assert - the false shutdown the header guards against.",
+   "fingerprint": "b126316702e3b7687a8ddbf928e6c9fc4817c805",
+   "kind": "derived",
+   "verify_by": "assertion",
+   "verify_by_basis": "mine_traces verdict intended, kept by its gate",
+   "origin": "mined",
+   "aliases": [
+    "mined:2026-12-21_mine_traces_9:M15"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "input_debounce_sva:a_agree_low_clears_counter",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_mine_traces_9",
+     "confirmed": false,
+     "note": "Group 12 (trace-mined candidate M15)"
+    },
+    {
+     "to": "input_debounce_sva:c_agree_low_clears_counter",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_mine_traces_9",
+     "confirmed": false,
+     "note": "Group 12 (trace-mined candidate M15)"
+    }
+   ],
+   "rationale": "The RTL comment promises it: count the clocks flag_in has disagreed with the believed state, and clear the count the moment they agree again, so only a continuously stable input qualifies. Agreement with both low clears the counter on the next edge, from any count. No assertion says so: a_counter_steps_or_clears allows a +1 on an agreeing clock, and a_window_abandoned reads the counter only after a window of more than one disagreeing clock is cut. Kept as drafted; a reset pulse between edges also lands 0, so no extra guard is needed.",
+   "rule": "(!flag_in && !flag_out) |=> (disagree_counter == 0)"
+  },
+  {
+   "id": "input_debounce.D008",
+   "source": "mined:2026-12-21_mine_traces_9:M16",
+   "text": "While a transition is pending - flag_in differing from flag_out - and the count is still below the pending direction's target less one, the disagreement counter advances by exactly one each edge. Together with the clear on agreement and the flip at the terminal count, this pins the DUT's counter to the number of consecutive disagreeing clocks, which is what the qualification time measures.",
+   "fingerprint": "16f04e903986d50ba5effef33034478b3411b141",
+   "kind": "derived",
+   "verify_by": "assertion",
+   "verify_by_basis": "mine_traces verdict intended, kept by its gate",
+   "origin": "mined",
+   "aliases": [
+    "mined:2026-12-21_mine_traces_9:M16"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "input_debounce_sva:a_counter_counts_disagreement",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_mine_traces_9",
+     "confirmed": false,
+     "note": "Group 13 (trace-mined candidate M16)"
+    },
+    {
+     "to": "input_debounce_sva:c_counter_counts_disagreement",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_mine_traces_9",
+     "confirmed": false,
+     "note": "Group 13 (trace-mined candidate M16)"
+    }
+   ],
+   "rationale": "Restated from the count 5 -> 6 (inside the shadow build's 8-clock assert window only) to the promise behind it: while flag_in disagrees with flag_out and the count is below the pending target less one, the counter advances by exactly one - the RTL's count of continuous disagreement (the counter block's increment branch, compared against target_clks - 1 as written there, with target_clks the choice by flag_in). a_counter_steps_or_clears allows a clear instead of the step, so a counter that dropped a window part-way was caught only by the flip timing of the checker's own hold_count. Gated on clks_since_release, as a reset pulse between edges legally clears the count.",
+   "rule": "(flag_in && (disagree_counter == 5)) |=> (disagree_counter == 6)"
+  },
+  {
+   "id": "input_debounce.D009",
+   "source": "mined:2026-12-21_mine_traces_9:M18",
+   "text": "With flag_in and flag_out both high there is no transition pending, and the disagreement counter is cleared on the next edge, so a later release must earn its whole RELEASE_CLKS from zero and short low glitches on a faulted flag cannot add up into a false release.",
+   "fingerprint": "e6327a9d6f390a78971b6b83fd5e722a0876bec1",
+   "kind": "derived",
+   "verify_by": "assertion",
+   "verify_by_basis": "mine_traces verdict intended, kept by its gate",
+   "origin": "mined",
+   "aliases": [
+    "mined:2026-12-21_mine_traces_9:M18"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "input_debounce_sva:a_agree_high_clears_counter",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_mine_traces_9",
+     "confirmed": false,
+     "note": "Group 14 (trace-mined candidate M18)"
+    },
+    {
+     "to": "input_debounce_sva:c_agree_high_clears_counter",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_mine_traces_9",
+     "confirmed": false,
+     "note": "Group 14 (trace-mined candidate M18)"
+    }
+   ],
+   "rationale": "As M15 with both high: the count clears the moment flag_in agrees again, the RTL comment's promise; no assertion clears it on agreement. A release attempt that is abandoned (flag_in back high) therefore leaves no count for the next one.",
+   "rule": "(flag_in && flag_out) |=> (disagree_counter == 0)"
+  },
+  {
+   "id": "input_debounce.D010",
+   "source": "mined:2026-12-21_mine_traces_9:M20",
+   "text": "An assert window abandoned past RELEASE_CLKS clocks - flag_in falling back while the count is already at or above the release target - clears the count on the next edge. A count carried over would already meet the release target and could flip flag_out with no release window behind it, which is the sharpest form of the glitch-accumulation the clear on agreement exists to stop.",
+   "fingerprint": "2109f2444712a8df12311a5167094025dac8e9e3",
+   "kind": "derived",
+   "verify_by": "assertion",
+   "verify_by_basis": "mine_traces verdict intended, kept by its gate",
+   "origin": "mined",
+   "aliases": [
+    "mined:2026-12-21_mine_traces_9:M20"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "input_debounce_sva:a_abandoned_assert_count_cleared",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_mine_traces_9",
+     "confirmed": false,
+     "note": "Group 15 (trace-mined candidate M20)"
+    },
+    {
+     "to": "input_debounce_sva:c_abandoned_assert_count_cleared",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_mine_traces_9",
+     "confirmed": false,
+     "note": "Group 15 (trace-mined candidate M20)"
+    }
+   ],
+   "rationale": "Generalized from == RELEASE_CLKS to >= RELEASE_CLKS, as for a_long_count_is_assert_window: a count of RELEASE_CLKS or more is an assert window in progress (flag_out low), so flag_in low there is an abandoned assert, and the count clears on the next edge rather than being handed to the release direction - where it would already be past the release target. Promised by the clear on agreement in the RTL comment for every parameter value (vacuous when RELEASE_CLKS is not below ASSERT_CLKS). The == form is never reached in the testbench (support 0 there), the >= form is: its glitch scenario abandons an assert window at a count of 4.",
+   "rule": "(!flag_in && (disagree_counter == RELEASE_CLKS)) |=> (disagree_counter == 0)"
+  }
+ ]
+}

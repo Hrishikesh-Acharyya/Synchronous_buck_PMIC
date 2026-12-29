@@ -1,0 +1,703 @@
+{
+ "schema": 1,
+ "module": "fault_arbiter",
+ "generated": "Seeded by tools/traceability/seed.py at commit 9799efe from evidence/ai_runs/2026-12-21_shadow_model_4 (20 clauses); evidence/ai_runs/2026-12-17_expand_checkers_3 (13 clauses). A generated first draft for the designer's review: the requirement boundaries, kind, verify_by and every link are unconfirmed until reviewed - set confirmed: true on a link once checked, retire (never delete) a requirement that is not one, and give each new requirement the number in next_id.",
+ "contract_commit": "9799efe",
+ "next_id": {
+  "R": 21,
+  "D": 1
+ },
+ "requirements": [
+  {
+   "id": "fault_arbiter.R001",
+   "source": "description",
+   "text": "Rolling-window overcurrent detector.",
+   "fingerprint": "759ab93937a2f7cec1aa736563275e91028a253d",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_4:C1",
+    "shadow:2026-12-18_shadow_model_7:C1"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_4",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_4",
+     "confirmed": false,
+     "note": "modelled; contract at adc064c; 4 seeds x 8000 clocks, 100428 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "fault_arbiter.R002",
+   "source": "description",
+   "text": "Samples the current-protection flag at the valley, one sample per switching cycle taken at the rising edge of pwm_sync, and asserts window_trip / window_trip_SS when the number of faulted cycles within the trailing window reaches the threshold for the present state.",
+   "fingerprint": "b7b42f2f68c44b4ba3cb2d8dd57b930f5264dd07",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "expand_checkers status already_checked",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_4:C2",
+    "shadow:2026-12-18_shadow_model_7:C2",
+    "expand:2026-12-17_expand_checkers_3:C1",
+    "expand:2026-12-17_expand_checkers_3:C2"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_4",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_4",
+     "confirmed": false,
+     "note": "modelled; contract at adc064c; 4 seeds x 8000 clocks, 100428 values compared; 0 divergences"
+    },
+    {
+     "to": "fault_arbiter_sva:a_run_count_holds",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_3",
+     "confirmed": false,
+     "note": "C1 already_checked (existing)"
+    },
+    {
+     "to": "fault_arbiter_sva:a_ss_count_holds",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_3",
+     "confirmed": false,
+     "note": "C1 already_checked (existing)"
+    },
+    {
+     "to": "fault_arbiter_sva:a_run_count_step",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_3",
+     "confirmed": false,
+     "note": "C1 already_checked (existing)"
+    },
+    {
+     "to": "fault_arbiter_sva:a_ss_count_step",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_3",
+     "confirmed": false,
+     "note": "C1 already_checked (existing)"
+    },
+    {
+     "to": "fault_arbiter_sva:a_window_trip_decode",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_3",
+     "confirmed": false,
+     "note": "C2 already_checked (existing)"
+    },
+    {
+     "to": "fault_arbiter_sva:a_window_trip_ss_decode",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_3",
+     "confirmed": false,
+     "note": "C2 already_checked (existing)"
+    }
+   ]
+  },
+  {
+   "id": "fault_arbiter.R003",
+   "source": "description",
+   "text": "Two thresholds are used because elevated current during soft start is expected as the output capacitor charges, whereas sustained overcurrent in S_RUN is a real load fault.",
+   "fingerprint": "c9a61c130941b20f737f0700bcde0451d8576685",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_4:C3",
+    "shadow:2026-12-18_shadow_model_7:C3"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_4",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_4",
+     "confirmed": false,
+     "note": "modelled; contract at adc064c; 4 seeds x 8000 clocks, 100428 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "fault_arbiter.R004",
+   "source": "description",
+   "text": "Each trip is asserted only while its own state is active: window_trip only in S_RUN, window_trip_SS only in S_SS.",
+   "fingerprint": "08aa07295d95c3aec5ec99da2e807a5ead47a62f",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "expand_checkers status already_checked",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_4:C4",
+    "shadow:2026-12-18_shadow_model_7:C4",
+    "expand:2026-12-17_expand_checkers_3:C3"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_4",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_4",
+     "confirmed": false,
+     "note": "modelled; contract at adc064c; 4 seeds x 8000 clocks, 100428 values compared; 0 divergences"
+    },
+    {
+     "to": "fault_arbiter_sva:a_trip_run_confined",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_3",
+     "confirmed": false,
+     "note": "C3 already_checked (existing)"
+    },
+    {
+     "to": "fault_arbiter_sva:a_trip_ss_confined",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_3",
+     "confirmed": false,
+     "note": "C3 already_checked (existing)"
+    },
+    {
+     "to": "fault_arbiter_sva:a_window_trip_decode",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_3",
+     "confirmed": false,
+     "note": "C3 already_checked (existing)"
+    },
+    {
+     "to": "fault_arbiter_sva:a_window_trip_ss_decode",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_3",
+     "confirmed": false,
+     "note": "C3 already_checked (existing)"
+    }
+   ]
+  },
+  {
+   "id": "fault_arbiter.R005",
+   "source": "description",
+   "text": "The soft-start count is not cleared on the S_SS -> S_RUN transition - it holds through S_RUN for telemetry - so without the gate a count that reached trip_ss on the very edge the FSM left S_SS (or a TRIP_SS lowered during S_RUN) would hold window_trip_SS high through the whole run, and fault_cause would log an overcurrent that never happened.",
+   "fingerprint": "ff919d9dcd04b5d4a193e2d11b088b6b70550bd5",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "expand_checkers status already_checked",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_4:C5",
+    "expand:2026-12-17_expand_checkers_3:C8",
+    "expand:2026-12-17_expand_checkers_3:C9"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_4",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_4",
+     "confirmed": false,
+     "note": "modelled; contract at adc064c; 4 seeds x 8000 clocks, 100428 values compared; 0 divergences"
+    },
+    {
+     "to": "fault_arbiter_sva:a_ss_count_holds",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_3",
+     "confirmed": false,
+     "note": "C8 already_checked (existing)"
+    },
+    {
+     "to": "fault_arbiter_sva:a_trip_ss_confined",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_3",
+     "confirmed": false,
+     "note": "C9 already_checked (existing)"
+    },
+    {
+     "to": "fault_arbiter_sva:a_window_trip_ss_decode",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_3",
+     "confirmed": false,
+     "note": "C9 already_checked (existing)"
+    }
+   ]
+  },
+  {
+   "id": "fault_arbiter.R006",
+   "source": "param:WINDOW_RUN",
+   "text": "WINDOW_RUN: trailing switching cycles examined while in S_RUN",
+   "fingerprint": "f795f04a6ba1848105039b9a61479ca7ef829f7a",
+   "kind": "parameter",
+   "verify_by": "assertion",
+   "verify_by_basis": "expand_checkers status added",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_4:C6",
+    "shadow:2026-12-18_shadow_model_7:C7",
+    "expand:2026-12-17_expand_checkers_3:C4"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_4",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_4",
+     "confirmed": false,
+     "note": "modelled; contract at adc064c; 4 seeds x 8000 clocks, 100428 values compared; 0 divergences"
+    },
+    {
+     "to": "fault_arbiter_sva:a_run_window_slides",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_3",
+     "confirmed": false,
+     "note": "C4 added (added)"
+    },
+    {
+     "to": "fault_arbiter_sva:c_run_window_slides",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_3",
+     "confirmed": false,
+     "note": "C4 added (added)"
+    }
+   ]
+  },
+  {
+   "id": "fault_arbiter.R007",
+   "source": "param:WINDOW_RUN",
+   "text": "A window entered from idle (neither state active) starts on the cleared cp_delay, so a pwm_rise within BLANK_CLKS clocks of the entry takes an unfaulted sample whatever cp_sync was.",
+   "fingerprint": "fc09a32c6a3bb727e20b61d6c1b8d1be38af835c",
+   "kind": "parameter",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_4:C7"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_4",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_4",
+     "confirmed": false,
+     "note": "modelled; contract at adc064c; 4 seeds x 8000 clocks, 100428 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "fault_arbiter.R008",
+   "source": "param:WINDOW_RUN",
+   "text": "The supervisor enters S_RUN only from S_SS on the same edge, so cp_delay is not cleared there and the first S_RUN sample reads the live comparator; only S_SS entry from S_OFF or S_HICCUP sees this, and loses at most one sample.",
+   "fingerprint": "98a73cc87f6886c1b55f505aef716c4bf3f40a04",
+   "kind": "parameter",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_4:C8"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_4",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_4",
+     "confirmed": false,
+     "note": "modelled; contract at adc064c; 4 seeds x 8000 clocks, 100428 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "fault_arbiter.R009",
+   "source": "param:WINDOW_SS",
+   "text": "WINDOW_SS: trailing switching cycles examined while in S_SS",
+   "fingerprint": "43d23a5fd7a7b2889ed3788e2b9afd733fd741e3",
+   "kind": "parameter",
+   "verify_by": "assertion",
+   "verify_by_basis": "expand_checkers status added",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_4:C9",
+    "shadow:2026-12-18_shadow_model_7:C8",
+    "expand:2026-12-17_expand_checkers_3:C5"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_4",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_4",
+     "confirmed": false,
+     "note": "modelled; contract at adc064c; 4 seeds x 8000 clocks, 100428 values compared; 0 divergences"
+    },
+    {
+     "to": "fault_arbiter_sva:a_ss_window_slides",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_3",
+     "confirmed": false,
+     "note": "C5 added (added)"
+    },
+    {
+     "to": "fault_arbiter_sva:c_ss_window_slides",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_3",
+     "confirmed": false,
+     "note": "C5 added (added)"
+    }
+   ]
+  },
+  {
+   "id": "fault_arbiter.R010",
+   "source": "param:BLANK_CLKS",
+   "text": "BLANK_CLKS: clocks of lookback applied to cp_sync, so the sample taken at pwm_rise reads the comparator as it was before high-side turn-on rather than during the switch-node slew.",
+   "fingerprint": "766f413199fb4a00b9f513eaddaaa7e27fa5b591",
+   "kind": "parameter",
+   "verify_by": "assertion",
+   "verify_by_basis": "expand_checkers status needs_dut_port",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_4:C10",
+    "shadow:2026-12-18_shadow_model_7:C6",
+    "expand:2026-12-17_expand_checkers_3:C6"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_4",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_4",
+     "confirmed": false,
+     "note": "modelled; contract at adc064c; 4 seeds x 8000 clocks, 100428 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "fault_arbiter.R011",
+   "source": "param:BLANK_CLKS",
+   "text": "Must be >= 2; the shift concatenation below is malformed at 1.",
+   "fingerprint": "8ef88427d67a8a25e9a977d7ecf5310bfc4abe2e",
+   "kind": "parameter",
+   "verify_by": "static",
+   "verify_by_basis": "expand_checkers status static",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_4:C11",
+    "expand:2026-12-17_expand_checkers_3:C7"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": []
+  },
+  {
+   "id": "fault_arbiter.R012",
+   "source": "port:pwm_sync",
+   "text": "synchronised raw PWM, for the cycle boundary",
+   "fingerprint": "d6d56fb1934b045fd4eed04e6a6cbcf378b98a49",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_4:C12"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_4",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_4",
+     "confirmed": false,
+     "note": "modelled; contract at adc064c; 4 seeds x 8000 clocks, 100428 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "fault_arbiter.R013",
+   "source": "port:ss_active",
+   "text": "high only while the supervisor is in S_SS",
+   "fingerprint": "bfa3cc6904f7446d54b1dfc044e5a80c3f46d6bd",
+   "kind": "interface",
+   "verify_by": "cross_module",
+   "verify_by_basis": "expand_checkers status cross_module",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_4:C13",
+    "shadow:2026-12-18_shadow_model_7:C9",
+    "expand:2026-12-17_expand_checkers_3:C12"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_4",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_4",
+     "confirmed": false,
+     "note": "modelled; contract at adc064c; 4 seeds x 8000 clocks, 100428 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "fault_arbiter.R014",
+   "source": "port:run_active",
+   "text": "high only while the supervisor is in S_RUN",
+   "fingerprint": "f6971aeba034ef86d426fe0cc89e1a8253a26494",
+   "kind": "interface",
+   "verify_by": "cross_module",
+   "verify_by_basis": "expand_checkers status cross_module",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_4:C14",
+    "shadow:2026-12-18_shadow_model_7:C10",
+    "expand:2026-12-17_expand_checkers_3:C13"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_4",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_4",
+     "confirmed": false,
+     "note": "modelled; contract at adc064c; 4 seeds x 8000 clocks, 100428 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "fault_arbiter.R015",
+   "source": "port:trip_run",
+   "text": "TRIP_RUN: faulted cycles within WINDOW_RUN that assert window_trip",
+   "fingerprint": "3fdbc6a80783d3ff9750a5b7703103c30dde298c",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "expand_checkers status already_checked",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_4:C15",
+    "shadow:2026-12-18_shadow_model_7:C11",
+    "expand:2026-12-17_expand_checkers_3:C10"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_4",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_4",
+     "confirmed": false,
+     "note": "modelled; contract at adc064c; 4 seeds x 8000 clocks, 100428 values compared; 0 divergences"
+    },
+    {
+     "to": "fault_arbiter_sva:a_window_trip_decode",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_3",
+     "confirmed": false,
+     "note": "C10 already_checked (existing)"
+    }
+   ]
+  },
+  {
+   "id": "fault_arbiter.R016",
+   "source": "port:trip_ss",
+   "text": "TRIP_SS: faulted cycles within WINDOW_SS that assert window_trip_SS",
+   "fingerprint": "a5e8a9b990e2372575f334afa3d0d537f7ed0b0e",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "expand_checkers status already_checked",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_4:C16",
+    "shadow:2026-12-18_shadow_model_7:C12",
+    "expand:2026-12-17_expand_checkers_3:C11"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_4",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_4",
+     "confirmed": false,
+     "note": "modelled; contract at adc064c; 4 seeds x 8000 clocks, 100428 values compared; 0 divergences"
+    },
+    {
+     "to": "fault_arbiter_sva:a_window_trip_ss_decode",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_3",
+     "confirmed": false,
+     "note": "C11 already_checked (existing)"
+    }
+   ]
+  },
+  {
+   "id": "fault_arbiter.R017",
+   "source": "port:window_trip",
+   "text": "fault window exceeded while running",
+   "fingerprint": "0fd737f8932778f760fdc376f784fa8fa89de361",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_4:C17",
+    "shadow:2026-12-18_shadow_model_7:C13"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_4",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_4",
+     "confirmed": false,
+     "note": "modelled; contract at adc064c; 4 seeds x 8000 clocks, 100428 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "fault_arbiter.R018",
+   "source": "port:window_trip_SS",
+   "text": "fault window exceeded during soft start",
+   "fingerprint": "7ed6332b87d1b7ed554895f40f86798ef5b7e1f9",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_4:C18",
+    "shadow:2026-12-18_shadow_model_7:C14"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_4",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_4",
+     "confirmed": false,
+     "note": "modelled; contract at adc064c; 4 seeds x 8000 clocks, 100428 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "fault_arbiter.R019",
+   "source": "port:fault_count_run_out",
+   "text": "telemetry output",
+   "fingerprint": "2d251ad2643c16afd2309e46ea621af94dda743b",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_4:C19",
+    "shadow:2026-12-18_shadow_model_7:C15"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_4",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_4",
+     "confirmed": false,
+     "note": "modelled; contract at adc064c; 4 seeds x 8000 clocks, 100428 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "fault_arbiter.R020",
+   "source": "port:fault_count_ss_out",
+   "text": "telemetry output",
+   "fingerprint": "2d251ad2643c16afd2309e46ea621af94dda743b",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_4:C20",
+    "shadow:2026-12-18_shadow_model_7:C16"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_4",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_4",
+     "confirmed": false,
+     "note": "modelled; contract at adc064c; 4 seeds x 8000 clocks, 100428 values compared; 0 divergences"
+    }
+   ]
+  }
+ ]
+}

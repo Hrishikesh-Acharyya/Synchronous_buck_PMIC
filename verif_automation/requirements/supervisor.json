@@ -1,0 +1,525 @@
+{
+ "schema": 1,
+ "module": "supervisor",
+ "generated": "Seeded by tools/traceability/seed.py at commit 9799efe from evidence/ai_runs/2026-12-21_shadow_model_14 (18 clauses); 1 mine_traces runs (1 kept properties). A generated first draft for the designer's review: the requirement boundaries, kind, verify_by and every link are unconfirmed until reviewed - set confirmed: true on a link once checked, retire (never delete) a requirement that is not one, and give each new requirement the number in next_id.",
+ "contract_commit": "9799efe",
+ "next_id": {
+  "R": 19,
+  "D": 2
+ },
+ "requirements": [
+  {
+   "id": "supervisor.R001",
+   "source": "description",
+   "text": "Supervisory state machine for the buck converter.",
+   "fingerprint": "63179ae852e8ee3b74728416aca78e359dd5097c",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_14:C1",
+    "shadow:2026-12-17_shadow_model_7:C1"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_14",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_14",
+     "confirmed": false,
+     "note": "modelled; contract at 5a3e064; 4 seeds x 4000 clocks, 58736 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "supervisor.R002",
+   "source": "description",
+   "text": "Decides when the power stage may run, sequences soft start into regulation, sends a faulting converter into a hiccup cool-down, and shuts it off on any hard fault.",
+   "fingerprint": "24682e973d4fcaf72f4d0abc70379aef77d757b1",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_14:C2",
+    "shadow:2026-12-17_shadow_model_7:C2"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_14",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_14",
+     "confirmed": false,
+     "note": "modelled; contract at 5a3e064; 4 seeds x 4000 clocks, 58736 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "supervisor.R003",
+   "source": "description",
+   "text": "S_OFF disabled; leaves only when enabled and no fault is present",
+   "fingerprint": "d401b073fbf02b2b21074565982e530e829ca572",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_14:C3",
+    "shadow:2026-12-17_shadow_model_7:C3"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_14",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_14",
+     "confirmed": false,
+     "note": "modelled; contract at 5a3e064; 4 seeds x 4000 clocks, 58736 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "supervisor.R004",
+   "source": "description",
+   "text": "S_SS enabled, ramping the duty ceiling; to S_RUN on SS_done, to S_HICCUP on window_trip_SS",
+   "fingerprint": "86c124c1482a82b16b455af60cb9cd81732e35a8",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_14:C4",
+    "shadow:2026-12-17_shadow_model_7:C4"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_14",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_14",
+     "confirmed": false,
+     "note": "modelled; contract at 5a3e064; 4 seeds x 4000 clocks, 58736 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "supervisor.R005",
+   "source": "description",
+   "text": "S_RUN enabled, regulating; to S_HICCUP on window_trip",
+   "fingerprint": "42a39bf587b0fe745c9083eeca5225a9216072ba",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_14:C5",
+    "shadow:2026-12-17_shadow_model_7:C5"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_14",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_14",
+     "confirmed": false,
+     "note": "modelled; contract at 5a3e064; 4 seeds x 4000 clocks, 58736 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "supervisor.R006",
+   "source": "description",
+   "text": "S_HICCUP disabled for the cool-down; back to S_SS on hiccup_done - a retry always re-ramps, never re-enables straight into S_RUN",
+   "fingerprint": "50616eeab7f0c468ebe5789573b359fbc11361f5",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_14:C6",
+    "shadow:2026-12-17_shadow_model_7:C6"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_14",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_14",
+     "confirmed": false,
+     "note": "modelled; contract at 5a3e064; 4 seeds x 4000 clocks, 58736 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "supervisor.R007",
+   "source": "description",
+   "text": "OTP, UVLO, the latch read-back, latch_assert and losing the enable force S_OFF from every state.",
+   "fingerprint": "50755e77e3fe2ec888f7e6910a32ec56ec3813ce",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_14:C7",
+    "shadow:2026-12-17_shadow_model_7:C7"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_14",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_14",
+     "confirmed": false,
+     "note": "modelled; contract at 5a3e064; 4 seeds x 4000 clocks, 58736 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "supervisor.R008",
+   "source": "description",
+   "text": "The analog OVP comparator needs no input here: it trips the shared protection latch directly, and the latch is seen on latch_state at once.",
+   "fingerprint": "ab762b4b544d7f1073fe1522685b5d6b6b3b2eda",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow not_modelled: OVP reaches this module only as latch_state, modelled in C7.",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_14:C8",
+    "shadow:2026-12-17_shadow_model_7:C8"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": []
+  },
+  {
+   "id": "supervisor.R009",
+   "source": "description",
+   "text": "en, the Gate Driver enable, is gated combinationally by the fault inputs as well as by the state, so a trip pulls the gate drive low on the same clock rather than waiting for the next state to register.",
+   "fingerprint": "2ace0ef156e1d0924d5fc5661fa1a51337e83f27",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_14:C9",
+    "shadow:2026-12-17_shadow_model_7:C9"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_14",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_14",
+     "confirmed": false,
+     "note": "modelled; contract at 5a3e064; 4 seeds x 4000 clocks, 58736 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "supervisor.R010",
+   "source": "port:en_SW",
+   "text": "physical on/off switch, synchronised and debounced",
+   "fingerprint": "2663fd8086e20bf9ff24168d27e5d8f11805427f",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_14:C10",
+    "shadow:2026-12-17_shadow_model_7:C10"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_14",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_14",
+     "confirmed": false,
+     "note": "modelled; contract at 5a3e064; 4 seeds x 4000 clocks, 58736 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "supervisor.R011",
+   "source": "port:spi_enable",
+   "text": "host enable over SPI (tied high without telemetry)",
+   "fingerprint": "bc6937e285d733b1ffc30b7e77927dfb3e60db16",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_14:C11",
+    "shadow:2026-12-17_shadow_model_7:C11"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_14",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_14",
+     "confirmed": false,
+     "note": "modelled; contract at 5a3e064; 4 seeds x 4000 clocks, 58736 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "supervisor.R012",
+   "source": "port:window_trip_SS",
+   "text": "fault_arbiter: overcurrent window exceeded in S_SS",
+   "fingerprint": "02bbf62d92759cb6d1a6d686eed9bf28cef2ca62",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_14:C12",
+    "shadow:2026-12-17_shadow_model_7:C12"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_14",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_14",
+     "confirmed": false,
+     "note": "modelled; contract at 5a3e064; 4 seeds x 4000 clocks, 58736 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "supervisor.R013",
+   "source": "port:window_trip",
+   "text": "fault_arbiter: overcurrent window exceeded in S_RUN",
+   "fingerprint": "d5b72a00e757e750aa1caa7bfd861499c343f0a4",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_14:C13",
+    "shadow:2026-12-17_shadow_model_7:C13"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_14",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_14",
+     "confirmed": false,
+     "note": "modelled; contract at 5a3e064; 4 seeds x 4000 clocks, 58736 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "supervisor.R014",
+   "source": "port:en",
+   "text": "LM5106 enable",
+   "fingerprint": "cde3dc98e0e4bb638f4840dd9eb5e468afb4767f",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_14:C14",
+    "shadow:2026-12-17_shadow_model_7:C14"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_14",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_14",
+     "confirmed": false,
+     "note": "modelled; contract at 5a3e064; 4 seeds x 4000 clocks, 58736 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "supervisor.R015",
+   "source": "port:ss_active",
+   "text": "high only in S_SS",
+   "fingerprint": "d5132e6ae49c101ba4bea204df33a019b48e4652",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_14:C15",
+    "shadow:2026-12-17_shadow_model_7:C15"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_14",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_14",
+     "confirmed": false,
+     "note": "modelled; contract at 5a3e064; 4 seeds x 4000 clocks, 58736 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "supervisor.R016",
+   "source": "port:run_active",
+   "text": "high only in S_RUN",
+   "fingerprint": "c5c07dfe0601b7746d7a12070ee12aaa3ecf6608",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_14:C16",
+    "shadow:2026-12-17_shadow_model_7:C16"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_14",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_14",
+     "confirmed": false,
+     "note": "modelled; contract at 5a3e064; 4 seeds x 4000 clocks, 58736 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "supervisor.R017",
+   "source": "port:hiccup_active",
+   "text": "high only in S_HICCUP",
+   "fingerprint": "89f427da7cc065c101c787b6aca37c21dfd62e0a",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_14:C17",
+    "shadow:2026-12-17_shadow_model_7:C17"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_14",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_14",
+     "confirmed": false,
+     "note": "modelled; contract at 5a3e064; 4 seeds x 4000 clocks, 58736 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "supervisor.R018",
+   "source": "port:state_out",
+   "text": "present state, for telemetry",
+   "fingerprint": "465493b075d11707fa90af78d8226ce1dfd74646",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status left_undefined",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_14:C18",
+    "shadow:2026-12-17_shadow_model_7:C18"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_14",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_14",
+     "confirmed": false,
+     "note": "left_undefined; contract at 5a3e064; 4 seeds x 4000 clocks, 58736 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "supervisor.D001",
+   "source": "mined:2026-12-21_mine_traces:N5",
+   "text": "RESET LANDS IN S_OFF, EVEN UNSEEN. On the first edge after a reset - out_of_reset still low, so a reset was seen since the edge before - the state is S_OFF, the reset value the RTL header promises. This includes a reset pulse that falls entirely between two edges, which rst_n sampled at an edge misses: group 1 cannot see it, and groups 6 to 10 are disarmed on that edge by out_of_reset, so without this group a state register the asynchronous reset did not reach would pass every check. The cover is the unsampled pulse itself: rst_n high on the edge before and out_of_reset low on this one.",
+   "fingerprint": "8e9af07965a239a811e8598dee7abfbaf50c7601",
+   "kind": "derived",
+   "verify_by": "assertion",
+   "verify_by_basis": "mine_traces verdict unchecked_property, kept by its gate",
+   "origin": "mined",
+   "aliases": [
+    "mined:2026-12-21_mine_traces:N5"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "supervisor_sva:a_reset_pulse_lands_off",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_mine_traces",
+     "confirmed": false,
+     "note": "Group 11 (trace-mined anomaly N5)"
+    },
+    {
+     "to": "supervisor_sva:c_reset_pulse_lands_off",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_mine_traces",
+     "confirmed": false,
+     "note": "Group 11 (trace-mined anomaly N5)"
+    }
+   ],
+   "rationale": "next_state S_RUN at -1 was not loaded: state_out reads S_OFF at *0. E1 (testbench clock 165): the testbench pulses rst_n low between the edges at -1 and *0 (VCD 3295000-3300100), a quarter-period after an edge on purpose. The state register resets asynchronously, so state_out goes from S_RUN to S_OFF with next_state S_RUN and no sampled cause; next_state then reads S_SS (S_OFF with no fault). This is the module's documented reset ('Reset puts the converter in S_OFF'), not a fault; the checker's out_of_reset helper exists for exactly this pulse. What the break shows is a promise no assertion checks: every transition row is disarmed by out_of_reset on the first edge after a reset (sampled or not), and group 1 checks S_OFF only on edges where rst_n is sampled low, so a DUT whose asynchronous reset did not reach the state register (or reset it to another state) passes the whole checker on that edge. The property: on an edge where out_of_reset reads low - a reset seen since the edge before, including a pulse no edge sampled - and rst_n is high, the state is S_OFF. It holds on every first edge after a release and at E1; en low there then follows from group 3.",
+   "rule": "(next_state == 2'd2) |=> (state_out == 2'd2)"
+  }
+ ]
+}

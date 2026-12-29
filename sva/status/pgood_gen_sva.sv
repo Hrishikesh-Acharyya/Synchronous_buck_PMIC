@@ -57,6 +57,13 @@ Purpose: PAC(Property, Assertion, Cover) Group 1:
          combinational on the counter, which reset clears, so this holds
          through the output expression rather than through a reset branch of
          its own.
+
+         Limitation: only a reset an edge samples is checked. After a reset
+         pulse that falls wholly between two edges the DUT holds its reset
+         values on the next edge, but rst_n reads high there, so a register
+         left off the asynchronous reset is not seen here. Group 17 in the
+         RESET-PULSE GAPS section at the end of this file checks the reset
+         values on the first edge after any reset, sampled or not.
 */
 
 property p_rst_n_mean_pgood_low;
@@ -228,6 +235,13 @@ Purpose: PAC(Property, Assertion, Cover) Group 6:
          the consequent it read pgood_comp one clock late, so a rail drop-out
          of a single clock - cleared on edge N, rail good again by edge N+1 -
          was reported as a wrap.
+
+         Limitation: a two-edge property guarded only by $past(rst_n). A reset
+         pulse that falls wholly between its two edges clears the saturated
+         counter with neither edge sampling rst_n low, so this group fires on
+         correct hardware there. It stays as written; group 12 in the
+         RESET-PULSE GAPS section at the end of this file is the same claim
+         with the consequent gated on out_of_reset.
 */
 
 property p_qualify_counter_saturates;
@@ -312,6 +326,14 @@ Purpose: PAC(Property, Assertion, Cover) Group 7 (closes gap groups 1 and 3):
          stored previous pwm_sync, which shows as a spurious cycle boundary on
          the first clock - is seen there. Qualification time is therefore
          timed in pwm_sync falling edges, not in the module's own pulse.
+
+         Limitation: model_qual_count and model_pwm_prev have only a clocked
+         reset, while the DUT resets asynchronously. A reset pulse that falls
+         wholly between two edges clears the DUT's counter and pwm_sync_d but
+         not the model, which keeps its count, so this group fires on correct
+         hardware there. It stays as written; group 13 in the RESET-PULSE GAPS
+         section at the end of this file is the same claim over a copy of the
+         model with an asynchronous reset.
 */
 
 property p_qualify_counter_matches_pwm_sync_falls;
@@ -345,6 +367,13 @@ Purpose: PAC(Property, Assertion, Cover) Group 8 (closes gap group 1):
          PGOOD stays low until the externally timed count has reached
          QUAL_CYCLES falling edges of pwm_sync. A rise one cycle early, or on
          the wrong edge of pwm_sync, is seen on the edge where it happens.
+
+         Limitation: reads model_qual_count, which a reset pulse between two
+         edges does not clear (see group 7). After such a pulse with the model
+         at QUAL_CYCLES the DUT qualifies again from zero, and this group does
+         not hold PGOOD low through that time (missed check). It stays as
+         written; group 14 in the RESET-PULSE GAPS section at the end of this
+         file is the same claim over the asynchronously reset model.
 */
 
 property p_pgood_low_until_timed_qualified;
@@ -432,6 +461,13 @@ Purpose: PAC(Property, Assertion, Cover) Group 10 (contract clause C1):
 
          The cover is the antecedent: a qualified rail with both live
          conditions high, the state the testbench must hold PGOOD in.
+
+         Limitation: reads model_qual_count, which a reset pulse between two
+         edges does not clear (see group 7). After such a pulse with the model
+         at QUAL_CYCLES the DUT counts again from zero and PGOOD is rightly
+         low, so this group fires on correct hardware there. It stays as
+         written; group 15 in the RESET-PULSE GAPS section at the end of this
+         file is the same claim over the asynchronously reset model.
 */
 
 property p_pgood_asserts_when_qualified;
@@ -481,6 +517,13 @@ Purpose: PAC(Property, Assertion, Cover) Group 11 (trace-mined candidate M3):
          spuriously, or not at all, while the counter is cleared or saturated
          passed both. Trace mining found the relation on every counted clock
          pair of five traces (119,958).
+
+         Limitation: the $past(rst_n) guard does not skip a reset pulse that
+         falls wholly between the two edges. The pulse clears pwm_sync_d, so
+         dut_pwm_fall is low on the next edge while $fell(pwm_sync) can read
+         high, and this group fires on correct hardware there. It stays as
+         written; group 16 in the RESET-PULSE GAPS section at the end of this
+         file is the same claim gated on out_of_reset.
 */
 
 // mined: past `pwm_fall == $fell(pwm_sync)`, support 119958 (tested on
@@ -509,6 +552,306 @@ c_pwm_fall_is_pwm_sync_falling_edge: cover property (@(posedge clk) disable iff 
 ////////////////////////////////////////////////////////////////////////////////
 */
 
+
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+
+Section: RESET-PULSE GAPS
+         Owner decision: two-edge checks, the model and reset values that hold
+         across a reset pulse that starts and ends between two clock edges.
+         The DUT sees such a pulse (pwm_sync_d and qualify_counter reset
+         asynchronously) but neither edge does, so $past(rst_n) and disable
+         iff miss it, and the gap-closure model, reset only on a clock edge,
+         keeps counting through it. Groups 6, 7, 10 and 11 can then fire on
+         correct hardware, group 8 misses the re-qualification after it, and
+         group 1 never sees the reset values that follow it. The groups below
+         restate them so they hold across it. Safe as written: groups 2 and 3
+         (one edge), groups 4 and 9 (a pulse leaves the counter at 0, the
+         value they demand; group 9 reads the model's edge only in its
+         antecedent), group 5 (a pulse leaves the counter at 0, never above
+         its value one edge back). Everything above this banner is unchanged.
+
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+// out_of_reset: low from an asynchronous reset until the first clock edge with
+//               rst_n high. Entering edge k it reads 1 only if no reset was
+//               seen since edge k-1, and rst_n was high at edge k-1, so it
+//               gates every claim that reaches one edge back or forward -
+//               $past(rst_n) and disable iff see only the edges, and miss a
+//               reset pulse that falls between two.
+// model_pwm_prev_ar, model_qual_count_ar, model_pwm_fall_ar: the gap-closure
+//               model of groups 7 to 9 again, with an asynchronous reset, so
+//               a reset pulse that no edge sampled restarts it as it restarts
+//               the DUT
+logic                     out_of_reset;
+logic [PGOOD_DELAY_W-1:0] model_qual_count_ar;
+logic                     model_pwm_prev_ar;
+logic                     model_pwm_fall_ar;
+
+assign model_pwm_fall_ar = model_pwm_prev_ar && !pwm_sync;
+
+always_ff @(posedge clk or negedge rst_n) begin
+
+  /*
+  Purpose:
+  ---
+  The checker's own reset tracker and the asynchronously reset copy of the
+  gap-closure model, for the groups below. The model steps as the gap
+  closure block's does: a bad rail or a departure from S_RUN restarts the
+  count and wins over a cycle boundary on the same clock; otherwise the
+  count advances once per falling edge of pwm_sync and holds at
+  QUAL_CYCLES. Cleared asynchronously, so a reset pulse between two edges
+  clears it, as it clears the DUT.
+  */
+
+  if (!rst_n) begin
+
+    out_of_reset        <= 1'b0;
+    model_pwm_prev_ar   <= 1'b0;
+    model_qual_count_ar <= '0;
+
+  end
+
+  else begin
+
+    out_of_reset      <= 1'b1;
+    model_pwm_prev_ar <= pwm_sync;
+
+    if (!pgood_comp || !run_active) begin
+
+      model_qual_count_ar <= '0;
+
+    end
+
+    else if (model_pwm_fall_ar && (model_qual_count_ar != QUAL_CYCLES)) begin
+
+      model_qual_count_ar <= model_qual_count_ar + PGOOD_DELAY_W'(1);
+
+    end
+
+  end
+
+end
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 12:
+         THE COUNTER SATURATES, ACROSS A RESET PULSE. Group 6's claim - a
+         saturated counter that is not being cleared holds - with the
+         consequent gated on out_of_reset. Group 6 fires when a reset pulse
+         falls between its two edges and clears the counter. The antecedent
+         edge takes no guard: a counter at QUAL_CYCLES is never the first edge
+         out of a reset, and on any edge that samples rst_n high the DUT
+         acts on the sampled inputs.
+
+         Cover as in group 6, here with out_of_reset high.
+*/
+
+property p_qualify_counter_saturates_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ((dut_qualify_counter == QUAL_CYCLES) && pgood_comp && run_active)
+      |=> (out_of_reset -> $stable(dut_qualify_counter));
+
+endproperty
+
+a_qualify_counter_saturates_across_reset: assert property (p_qualify_counter_saturates_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+     "a_qualify_counter_saturates_across_reset: run counter went past saturation, it reads = %0d",
+     dut_qualify_counter));
+
+  end
+
+c_qualify_counter_saturates_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+  out_of_reset && (dut_qualify_counter == QUAL_CYCLES) && pgood_comp && run_active);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 13:
+         THE COUNTER MATCHES THE PWM_SYNC FALLS, ACROSS A RESET PULSE. Group
+         7's claim - the DUT's qualifying counter equals the count of
+         pwm_sync falling edges since the start of the current good run, on
+         every edge out of reset - over model_qual_count_ar, which a reset
+         pulse between two edges clears as it clears the DUT. Group 7's model
+         keeps its count across such a pulse and fires. The first edge after
+         any reset is included, as in group 7, so a counter or a stored
+         previous pwm_sync left off the asynchronous reset shows here.
+
+         Cover: a mid-count, as group 7's.
+*/
+
+property p_qualify_counter_matches_pwm_sync_falls_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    dut_qualify_counter == model_qual_count_ar;
+
+endproperty
+
+a_qualify_counter_matches_pwm_sync_falls_across_reset: assert property (p_qualify_counter_matches_pwm_sync_falls_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+     "a_qualify_counter_matches_pwm_sync_falls_across_reset: counter reads %0d, pwm_sync falling edges give %0d",
+     dut_qualify_counter, model_qual_count_ar));
+
+  end
+
+c_qualify_counter_midcount_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+  (model_qual_count_ar != 0) && (model_qual_count_ar != QUAL_CYCLES));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 14:
+         PGOOD LOW UNTIL TIMED QUALIFIED, ACROSS A RESET PULSE. Group 8's
+         claim over model_qual_count_ar: PGOOD stays low until the externally
+         timed count, restarted by any reset, has reached QUAL_CYCLES. Group 8
+         reads the clock-reset model, which after a pulse can stand at
+         QUAL_CYCLES while the DUT qualifies again from zero, and so leaves
+         that time unchecked.
+
+         Cover as in group 8, over the asynchronously reset model.
+*/
+
+property p_pgood_low_until_timed_qualified_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    (model_qual_count_ar != QUAL_CYCLES) |-> !PGOOD;
+
+endproperty
+
+a_pgood_low_until_timed_qualified_across_reset: assert property (p_pgood_low_until_timed_qualified_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+     "a_pgood_low_until_timed_qualified_across_reset: PGOOD high with only %0d pwm_sync falling edges counted",
+     model_qual_count_ar));
+
+  end
+
+c_timed_count_short_rail_good_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+  (model_qual_count_ar != QUAL_CYCLES) && pgood_comp && run_active);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 15:
+         QUALIFIED MEANS ASSERTED, ACROSS A RESET PULSE. Group 10's claim over
+         model_qual_count_ar: once the count since the last reset, sampled or
+         not, has reached QUAL_CYCLES with the rail good and the supervisor
+         in S_RUN, PGOOD is high on that same edge. Group 10 reads the
+         clock-reset model, which a pulse does not clear, and fires while the
+         DUT rightly qualifies again.
+
+         Cover: the antecedent, as group 10's.
+*/
+
+property p_pgood_asserts_when_qualified_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ((model_qual_count_ar == QUAL_CYCLES) && pgood_comp && run_active) |-> PGOOD;
+
+endproperty
+
+a_pgood_asserts_when_qualified_across_reset: assert property (p_pgood_asserts_when_qualified_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+     "a_pgood_asserts_when_qualified_across_reset: PGOOD low with %0d pwm_sync falling edges counted, pgood_comp = %b, run_active = %b",
+     model_qual_count_ar, pgood_comp, run_active));
+
+  end
+
+c_pgood_asserts_when_qualified_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+  (model_qual_count_ar == QUAL_CYCLES) && pgood_comp && run_active);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 16:
+         PWM_FALL IS THE FALLING EDGE OF PWM_SYNC, ACROSS A RESET PULSE. Group
+         11's claim gated on out_of_reset instead of $past(rst_n).
+         out_of_reset reads 1 at an edge only if rst_n was high at the edge
+         before and no reset came between, which is exactly when pwm_sync_d
+         holds the pwm_sync of that edge; a pulse between the edges clears
+         pwm_sync_d, reads 0 here and disarms the claim, and the edge's
+         reset value is group 17's.
+
+         Cover: a fall with out_of_reset high, as group 11's.
+*/
+
+property p_pwm_fall_is_pwm_sync_falling_edge_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    out_of_reset |-> (dut_pwm_fall == $fell(pwm_sync));
+
+endproperty
+
+a_pwm_fall_is_pwm_sync_falling_edge_across_reset: assert property (p_pwm_fall_is_pwm_sync_falling_edge_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+     "a_pwm_fall_is_pwm_sync_falling_edge_across_reset: pwm_fall=%b, pwm_sync went %b -> %b",
+     dut_pwm_fall, $past(pwm_sync), pwm_sync));
+
+  end
+
+c_pwm_fall_is_pwm_sync_falling_edge_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+  out_of_reset && dut_pwm_fall);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 17:
+         RESET VALUES ON THE FIRST EDGE AFTER ANY RESET. Group 1 checks PGOOD
+         only while an edge samples rst_n low. On the first edge with rst_n
+         high after a reset - sampled, or a pulse between two edges that no
+         edge sampled - out_of_reset reads 0 and the DUT has not yet moved out
+         of its reset values: the counter reads 0 and pwm_sync_d 0, so no
+         cycle boundary shows there whatever pwm_sync reads. A pwm_sync_d left
+         off the asynchronous reset keeps a high value across such a pulse
+         and shows a spurious boundary here.
+
+         Cover: that edge. The repository testbench builds no pulse between
+         edges, so it is hit by the release edge of each ordinary reset.
+*/
+
+property p_reset_values_after_any_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    (rst_n && !out_of_reset) |-> ((dut_qualify_counter == '0) && !dut_pwm_fall);
+
+endproperty
+
+a_reset_values_after_any_reset: assert property (p_reset_values_after_any_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+     "a_reset_values_after_any_reset: first edge after a reset with qualify_counter=%0d pwm_fall=%b",
+     dut_qualify_counter, dut_pwm_fall));
+
+  end
+
+c_reset_values_after_any_reset: cover property (@(posedge clk) disable iff (!rst_n)
+  rst_n && !out_of_reset);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
 
 endmodule
 

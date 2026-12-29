@@ -312,6 +312,13 @@ Purpose: PAC(Property, Assertion, Cover) Group 1:
          Every output is at rest while rst_n is low: S_IDLE, MISO disabled
          and low, no strobes, no end-of-transaction pulse, addr zero. No
          disable iff - reset is the condition under test.
+
+         Limitation: only a reset an edge samples is checked. After a reset
+         pulse that falls wholly between two edges the outputs read their
+         reset values on the next edge, but rst_n reads high there, so an
+         output left off the asynchronous reset is not seen here. Group 26 in
+         the RESET-PULSE GAPS section at the end of this file checks the reset
+         values on the first edge after any reset, sampled or not.
 */
 
 
@@ -386,6 +393,16 @@ Purpose: PAC(Property, Assertion, Cover) Group 3:
              so the turnaround is exactly one byte.
          Each entry pins its precondition, so a transition the FSM should
          not make fails here whichever state it lands in.
+
+         Limitation: p_cs_fall_enters_cmd and p_idle_entered_only_on_cs_rise
+         are guarded only by $past(rst_n). A reset pulse that falls wholly
+         between two edges sends the FSM to S_IDLE with neither edge sampling
+         rst_n low, so the first fires when a CS fall preceded the pulse and
+         the second reads the reset as an S_IDLE entry with no CS rise, on
+         correct hardware. They stay as written; group 20 in the RESET-PULSE
+         GAPS section at the end of this file restates both gated on
+         out_of_reset. The other entries are safe as written: a pulse lands
+         in S_IDLE, which they accept or do not look at.
 */
 
 property p_state_legal;
@@ -591,6 +608,13 @@ Purpose: PAC(Property, Assertion, Cover) Group 5:
          Considered and subsumed: "MISO is low outside a transaction" follows
          from the first property plus group 3's CS rise -> S_IDLE. Whether
          the bits are the right DATA is an M claim for the cocotb scoreboard.
+
+         Limitation: p_miso_changes_on_sck_fall is a two-edge property guarded
+         only by $past(rst_n). A reset pulse that falls wholly between its two
+         edges clears sdio_out, which holds its last bit outside S_READ, so it
+         fires on correct hardware there. It stays as written; group 21 in
+         the RESET-PULSE GAPS section at the end of this file is the same
+         claim with the consequent gated on out_of_reset.
 */
 
 property p_miso_enable_tracks_read;
@@ -642,6 +666,14 @@ Purpose: PAC(Property, Assertion, Cover) Group 6:
          Considered and subsumed: "wr_en arrives with the address its byte
          belongs to" follows from the load, the post-strobe increment and
          the hold together.
+
+         Limitation: all four properties are two-edge properties guarded only
+         by $past(rst_n). A reset pulse that falls wholly between their two
+         edges clears addr with neither edge sampling rst_n low, so each fires
+         on correct hardware there unless the value it demands is zero. They
+         stay as written; group 22 in the RESET-PULSE GAPS section at the end
+         of this file restates them with the consequent gated on
+         out_of_reset.
 */
 
 property p_addr_loads_from_command;
@@ -908,6 +940,15 @@ Purpose: PAC(Property, Assertion, Cover) Group 9:
              for the scoreboard's independent CRC model.
          Considered and subsumed: "each is a one-clock pulse" follows from
          the second property, since CS cannot rise on consecutive clocks.
+
+         Limitation: p_write_always_resolved and p_truncated_command_aborts
+         are two-edge properties guarded only by $past(rst_n). A reset pulse
+         that falls wholly between the CS-rise edge and the next one clears
+         the end pulse the DUT owed, so they fire on correct hardware there.
+         They stay as written; group 23 in the RESET-PULSE GAPS section at the
+         end of this file restates both with the consequent gated on
+         out_of_reset. The other three are safe as written: a pulse leaves no
+         end pulse, which they demand or accept.
 */
 
 property p_end_pulses_exclusive;
@@ -1057,6 +1098,13 @@ Purpose: PAC(Property, Assertion, Cover) Group 10 (closes gap group 3):
              required so a transition into the state is never judged.
          Whether the launched bit is the right one is an M claim that needs
          rdata; see out/pkg_request.md.
+
+         Limitation: the guard $past(rst_n, 2) reads the oldest edge only. A
+         reset pulse that falls wholly between the last two edges clears
+         sdio_out, which can hold a 1 from an earlier read in these states, so
+         this group fires on correct hardware there. It stays as written;
+         group 24 in the RESET-PULSE GAPS section at the end of this file is
+         the same claim gated on out_of_reset as well.
 */
 
 property p_miso_still_outside_read;
@@ -1107,6 +1155,11 @@ Purpose: PAC(Property, Assertion, Cover) Group 11 (closes gap group 1):
          the checks were made after a reset that really interrupted a bus
          with SCK high, with CS low, and with the idle counter part-way up,
          the three histories on which a missing or wrong reset value shows.
+
+         Limitation: as group 1's, only a reset an edge samples is checked;
+         group 26 in the RESET-PULSE GAPS section at the end of this file
+         checks these registers on the first edge after any reset, sampled or
+         not.
 */
 
 property p_input_regs_reset_values;
@@ -1187,6 +1240,12 @@ Purpose: PAC(Property, Assertion, Cover) Group 13 (trace-mined candidate M24 of
          run 2026-12-23_131251_mine_traces):
          sck_d is sck one clock late, the copy every detected SCK rise and fall
          is compared against.
+
+         Limitation: the $past(rst_n) guard does not skip a reset pulse that
+         falls wholly between the two edges; the pulse clears sck_d while
+         $past(sck) can read high, so this group fires on correct hardware
+         there. It stays as written; group 25 in the RESET-PULSE GAPS section
+         at the end of this file is the same claim gated on out_of_reset.
 */
 
 // mined: past `sck_d == $past(sck)`, support 2287675 (tested on testbench
@@ -1219,6 +1278,12 @@ Purpose: PAC(Property, Assertion, Cover) Group 14 (trace-mined candidate M25 of
          run 2026-12-23_131251_mine_traces):
          cs_n_d is cs_n one clock late, the copy every detected CS rise and
          fall is compared against.
+
+         Limitation: as group 13's. A reset pulse between the two edges sets
+         cs_n_d while $past(cs_n) can read low, so this group fires on
+         correct hardware there. It stays as written; group 25 in the
+         RESET-PULSE GAPS section at the end of this file is the same claim
+         gated on out_of_reset.
 */
 
 // mined: past `cs_n_d == $past(cs_n)`, support 2287675 (tested on testbench
@@ -1412,6 +1477,436 @@ c_strobe_follows_byte_done: cover property (@(posedge clk) disable iff (!rst_n)
 ////////////////////////////////////////////////////////////////////////////////
 */
 
+
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+
+Section: RESET-PULSE GAPS
+         Owner decision: two-edge checks and reset values that hold across a
+         reset pulse that starts and ends between two clock edges. The DUT
+         sees such a pulse (every register resets asynchronously: S_IDLE,
+         addr zero, sdio_out low, sck_d low, cs_n_d high) but neither edge
+         does, so $past(rst_n) and disable iff miss it. The checker's own
+         bus models (sck_q, cs_n_q, the chk_* framing, chk_silence) already
+         reset asynchronously, to the same idle bus, so the claims judged on
+         them alone are safe. Groups 3 (the CS fall and S_IDLE entry), 5 (the
+         MISO hold), 6, 9 (write resolved, truncated command aborts), 10, 13
+         and 14 can fire on correct hardware, and groups 1 and 11 never see
+         the reset values that follow such a pulse. The groups below restate
+         them so they hold across it.
+
+         Safe as written: group 2 reads only the inputs, which the DUT's
+         reset does not move (where a reset of the bus filters in front of
+         spi_slave moves cs_n mid-cycle, as in the host_if wrapper, it is the
+         input contract that breaks, as after any reset mid-transaction, not
+         the checker); groups 4, 7, 8, 12 and 15 to 19 (one edge, or a pulse
+         leaves a value they accept: S_IDLE, no strobe, a cleared counter);
+         the other properties of groups 3 and 9. Everything above this banner
+         is unchanged.
+
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+// out_of_reset: low from an asynchronous reset until the first clock edge with
+//               rst_n high. Entering edge k it reads 1 only if no reset was
+//               seen since edge k-1, and rst_n was high at edge k-1, so it
+//               gates every claim that reaches one edge back or forward -
+//               $past(rst_n) and disable iff see only the edges, and miss a
+//               reset pulse that falls between two.
+logic out_of_reset;
+
+always_ff @(posedge clk or negedge rst_n) begin
+
+  /*
+  Purpose:
+  ---
+  The checker's own reset tracker for the groups below. Cleared
+  asynchronously, so a reset pulse between two edges still disarms the
+  two-edge claims at the second of them.
+  */
+
+  if (!rst_n) begin
+
+    out_of_reset <= 1'b0;
+
+  end
+
+  else begin
+
+    out_of_reset <= 1'b1;
+
+  end
+
+end
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 20:
+         CS EDGES AND THE FSM, ACROSS A RESET PULSE. Group 3's two claims that
+         a pulse breaks:
+           - every CS fall enters S_CMD, with the consequent gated on
+             out_of_reset; a pulse between the fall edge and the next sends
+             the FSM to S_IDLE instead. The antecedent edge takes no guard:
+             cs_n_q and the DUT's cs_n_d both reset high, so a CS low on the
+             first edge after any reset is a fall to both.
+           - S_IDLE is entered only from a CS rise, gated on out_of_reset in
+             place of $past(rst_n); a pulse is an S_IDLE entry with no rise,
+             and reads out_of_reset 0 there.
+
+         Covers: a CS fall, and an S_IDLE entry, each with out_of_reset high
+         on the edge judged.
+*/
+
+property p_cs_fall_enters_cmd_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    chk_cs_fall |=> (out_of_reset -> (dut_spi_state == S_CMD));
+
+endproperty
+
+a_cs_fall_enters_cmd_across_reset: assert property (p_cs_fall_enters_cmd_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_cs_fall_enters_cmd_across_reset: state=%0d on the clock after a CS fall", dut_spi_state));
+
+  end
+
+property p_idle_entered_only_on_cs_rise_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    (out_of_reset && $rose(dut_spi_state == S_IDLE)) |-> $past(chk_cs_rise);
+
+endproperty
+
+a_idle_entered_only_on_cs_rise_across_reset: assert property (p_idle_entered_only_on_cs_rise_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_idle_entered_only_on_cs_rise_across_reset: S_IDLE entered from state %0d with no CS rise",
+      $past(dut_spi_state)));
+
+  end
+
+c_cs_fall_enters_cmd_across_reset:      cover property (@(posedge clk) disable iff (!rst_n)
+                                            chk_cs_fall ##1 out_of_reset);
+c_idle_entered_on_cs_rise_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+                                            out_of_reset && $rose(dut_spi_state == S_IDLE));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 21:
+         SDIO_OUT CHANGES ONLY AFTER A FALLING SCK EDGE, ACROSS A RESET PULSE.
+         Group 5's timing claim with the consequent gated on out_of_reset. A
+         pulse between its two edges clears sdio_out, which holds its last
+         bit outside S_READ. The antecedent edge takes no guard: on the first
+         edge after any reset the DUT's sck_d reads 0, so it sees no falling
+         edge there whatever sck did, and sdio_out must hold.
+
+         Cover: a clock with no SCK fall and sdio_out high, out_of_reset high
+         on the edge after.
+*/
+
+property p_miso_changes_on_sck_fall_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    !$fell(sck) |=> (out_of_reset -> $stable(sdio_out));
+
+endproperty
+
+a_miso_changes_on_sck_fall_across_reset: assert property (p_miso_changes_on_sck_fall_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_miso_changes_on_sck_fall_across_reset: sdio_out went %0b -> %0b with no SCK fall",
+      $past(sdio_out), sdio_out));
+
+  end
+
+c_miso_held_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+                              (!$fell(sck) && sdio_out) ##1 out_of_reset);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 22:
+         HOW ADDR MOVES, ACROSS A RESET PULSE. Group 6's four claims - load
+         from the command byte, +1 after each wr_en, +1 after each
+         rd_byte_done, otherwise unchanged - with the consequent gated on
+         out_of_reset. A pulse between the two edges clears addr. The
+         antecedent edges take no guard: on the first edge after any reset
+         wr_en and rd_byte_done are low and the framing model holds no
+         completed byte, so only the hold applies, and addr reads 0 on both
+         edges.
+
+         Covers: each antecedent with out_of_reset high on the edge after.
+*/
+
+property p_addr_loads_from_command_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    (chk_byte_done && (dut_spi_state == S_CMD))
+      |=> (out_of_reset -> (addr == chk_shift_byte[6:0]));
+
+endproperty
+
+a_addr_loads_from_command_across_reset: assert property (p_addr_loads_from_command_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_addr_loads_from_command_across_reset: addr=%02h, command byte %02h", addr, chk_shift_byte));
+
+  end
+
+property p_addr_steps_after_strobe_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    wr_en |=> (out_of_reset -> (addr == ($past(addr) + 7'd1)));
+
+endproperty
+
+a_addr_steps_after_strobe_across_reset: assert property (p_addr_steps_after_strobe_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_addr_steps_after_strobe_across_reset: addr went %02h -> %02h after wr_en", $past(addr), addr));
+
+  end
+
+property p_addr_steps_after_read_byte_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    rd_byte_done |=> (out_of_reset -> (addr == ($past(addr) + 7'd1)));
+
+endproperty
+
+a_addr_steps_after_read_byte_across_reset: assert property (p_addr_steps_after_read_byte_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_addr_steps_after_read_byte_across_reset: addr went %02h -> %02h after rd_byte_done",
+      $past(addr), addr));
+
+  end
+
+property p_addr_holds_otherwise_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    (!wr_en && !rd_byte_done && !(chk_byte_done && (dut_spi_state == S_CMD)))
+      |=> (out_of_reset -> $stable(addr));
+
+endproperty
+
+a_addr_holds_otherwise_across_reset: assert property (p_addr_holds_otherwise_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_addr_holds_otherwise_across_reset: addr went %02h -> %02h with no load or step", $past(addr), addr));
+
+  end
+
+c_addr_loads_across_reset:      cover property (@(posedge clk) disable iff (!rst_n)
+                                    (chk_byte_done && (dut_spi_state == S_CMD)) ##1 out_of_reset);
+c_addr_steps_write_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+                                    wr_en ##1 out_of_reset);
+c_addr_steps_read_across_reset:  cover property (@(posedge clk) disable iff (!rst_n)
+                                    rd_byte_done ##1 out_of_reset);
+c_addr_holds_across_reset:      cover property (@(posedge clk) disable iff (!rst_n)
+                                    (!wr_en && !rd_byte_done && (addr != 7'h00)) ##1 out_of_reset);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 23:
+         END PULSES OWED ON A CS RISE, ACROSS A RESET PULSE. Group 9's two
+         claims that a pulse breaks - a write whose command completed always
+         resolves, and a transaction whose command was never accepted always
+         aborts - with the consequent gated on out_of_reset. A pulse between
+         the CS-rise edge and the next clears the end pulse the DUT owed. The
+         antecedent edges take no guard: cs_n_q resets high, so the first
+         edge after any reset is never a CS rise.
+
+         Covers: each antecedent with out_of_reset high on the edge after.
+*/
+
+property p_write_always_resolved_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    (chk_cs_rise && chk_cmd_valid && !chk_is_read)
+      |=> (out_of_reset -> (integrity_ok || txn_abort));
+
+endproperty
+
+a_write_always_resolved_across_reset: assert property (p_write_always_resolved_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_write_always_resolved_across_reset: a write ended with neither integrity_ok nor txn_abort"));
+
+  end
+
+property p_truncated_command_aborts_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    (chk_cs_rise && !chk_cmd_valid) |=> (out_of_reset -> txn_abort);
+
+endproperty
+
+a_truncated_command_aborts_across_reset: assert property (p_truncated_command_aborts_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_truncated_command_aborts_across_reset: CS rose before an accepted command and no txn_abort followed"));
+
+  end
+
+c_write_resolved_across_reset:   cover property (@(posedge clk) disable iff (!rst_n)
+                                     (chk_cs_rise && chk_cmd_valid && !chk_is_read) ##1 out_of_reset);
+c_truncated_aborts_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+                                     (chk_cs_rise && !chk_cmd_valid) ##1 out_of_reset);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 24:
+         MISO DOES NOT MOVE OUTSIDE S_READ, ACROSS A RESET PULSE. Group 10's
+         claim, gated on out_of_reset as well as its $past(rst_n, 2).
+         $stable(sdio_out) reaches from the edge before to this one, and
+         out_of_reset reads 1 here only if no reset came between them; a
+         pulse between the two older edges already leaves the FSM in S_IDLE
+         on the middle one, outside the antecedent.
+
+         Cover as in group 10, with out_of_reset high.
+*/
+
+property p_miso_still_outside_read_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n, 2) && out_of_reset && $past(chk_quiet_state) && $past(chk_quiet_state, 2) &&
+     !$past(chk_turn_last_fall) && !$past(chk_turn_last_fall, 2))
+        |-> $stable(sdio_out);
+
+endproperty
+
+a_miso_still_outside_read_across_reset: assert property (p_miso_still_outside_read_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_miso_still_outside_read_across_reset: sdio_out went %0b -> %0b in state %0d",
+      $past(sdio_out), sdio_out, dut_spi_state));
+
+  end
+
+c_miso_still_outside_read_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+                                            out_of_reset && $past(chk_quiet_state) && $past(chk_quiet_state, 2)
+                                            && sdio_out);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 25:
+         SCK_D AND CS_N_D ARE THE LAST CLOCK'S BUS, ACROSS A RESET PULSE.
+         Groups 13 and 14 gated on out_of_reset in place of $past(rst_n).
+         out_of_reset reads 1 at an edge only if rst_n was high at the edge
+         before and no reset came between, which is exactly when the copies
+         hold the bus of that edge; a pulse between the edges resets them,
+         reads 0 here and disarms the claims, and the edge's reset values are
+         group 26's.
+
+         Covers: each copy changing with out_of_reset high, as groups 13 and
+         14's.
+*/
+
+property p_sck_d_is_last_sck_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    out_of_reset |-> (dut_sck_d == $past(sck));
+
+endproperty
+
+a_sck_d_is_last_sck_across_reset: assert property (p_sck_d_is_last_sck_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_sck_d_is_last_sck_across_reset: sck_d is not the last clock's sck"));
+
+  end
+
+property p_cs_n_d_is_last_cs_n_across_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    out_of_reset |-> (dut_cs_n_d == $past(cs_n));
+
+endproperty
+
+a_cs_n_d_is_last_cs_n_across_reset: assert property (p_cs_n_d_is_last_cs_n_across_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_cs_n_d_is_last_cs_n_across_reset: cs_n_d is not the last clock's cs_n"));
+
+  end
+
+c_sck_d_is_last_sck_across_reset:   cover property (@(posedge clk) disable iff (!rst_n)
+                                        out_of_reset && $changed(dut_sck_d));
+c_cs_n_d_is_last_cs_n_across_reset: cover property (@(posedge clk) disable iff (!rst_n)
+                                        out_of_reset && $changed(dut_cs_n_d));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 26:
+         RESET VALUES ON THE FIRST EDGE AFTER ANY RESET. Groups 1 and 11 check
+         the outputs and the input-side registers only while an edge samples
+         rst_n low. On the first edge with rst_n high after a reset - sampled,
+         or a pulse between two edges that no edge sampled - out_of_reset
+         reads 0, and the DUT has not yet moved out of its reset values, so
+         they read as in reset there. A register left off the asynchronous
+         reset keeps its value across such a pulse and fails here.
+
+         Cover: that edge. The repository suites build no pulse between
+         edges, so it is hit by the release edge of each ordinary reset.
+*/
+
+property p_reset_values_after_any_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    (rst_n && !out_of_reset)
+      |-> ((dut_spi_state == S_IDLE) && !sdio_oe && !sdio_out && !wr_en &&
+           !rd_first && !rd_byte_done && !integrity_ok && !txn_abort &&
+           (addr == 7'h00) && !dut_sck_d && dut_cs_n_d && (dut_idle_counter == '0));
+
+endproperty
+
+a_reset_values_after_any_reset: assert property (p_reset_values_after_any_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_reset_values_after_any_reset: first edge after a reset with state=%0d oe=%0b out=%0b wr_en=%0b rd_first=%0b rd_byte_done=%0b ok=%0b abort=%0b addr=%02h sck_d=%0b cs_n_d=%0b idle=%0d",
+      dut_spi_state, sdio_oe, sdio_out, wr_en, rd_first, rd_byte_done, integrity_ok, txn_abort,
+      addr, dut_sck_d, dut_cs_n_d, dut_idle_counter));
+
+  end
+
+c_reset_values_after_any_reset: cover property (@(posedge clk) disable iff (!rst_n)
+                                    rst_n && !out_of_reset);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
 
 endmodule
 

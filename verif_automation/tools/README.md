@@ -17,7 +17,7 @@ it. They never replace it.
 | `contract/` | `extract_contract.py`: each module's contract - header, parameters, ports, never its body - as JSON and Markdown in `build/contract/`, with the gaps (anything undescribed) | in use |
 | `mutation/` | `mutants.py` finds the mutation sites (operators in `mutation/OPERATORS.md`); `run_mutation.py` makes each mutant in a scratch copy of the RTL (never the real files), runs the module's own testbench and checker on it, and reports what survived | in use |
 | `shadow/` | the differential harness: runs a shadow model of one module - written from its contract by the `shadow_model` AI task, or by hand - beside the real RTL with seeded constrained-random stimulus, and reports every clock they disagree on (`shadow/README.md`) | in use |
-| `traceability/` | traceability matrix: contract clause, then the property or cover that checks it, then the test that exercises it | planned |
+| `traceability/` | traceability matrix: contract clause, then the property or cover that checks it, then the test that exercises it - requirement tables in `requirements/` with stable ids, a matrix and gap report built from the recorded evidence, a self-check with fixtures (`traceability/README.md`) | in use |
 | `trace_mining/` | trace mining: captures the waveforms of a module's passing runs (its testbench, and the shadow harness's stimulus) and lists candidate invariants - rules no sampled clock broke, with their support - for a person or the `mine_traces` AI task to judge (`trace_mining/README.md`) | in use |
 
 Each tool gets its own folder with its script(s), a `RULES.md` or `README.md`
@@ -49,6 +49,9 @@ From `verif_automation/`, which has its own Makefile, separate from
 | `make ai_check` | check that Claude Code is installed, logged in, answers in the tasks' form, can read the RTL and cannot read the testbenches |
 | `make mine` | trace mining: capture a module's passing runs as VCD and list candidate invariants (`MODULE=`, `SHADOW=0`, `MINE_OPTS=`); `make mine_again` mines the captured traces again |
 | `make check_scripts` | syntax check of every script under `tools/` and `ai/` |
+| `make trace_seed` | seed the requirement tables in `requirements/` from the clause tables of the shadow-model and expand_checkers runs, the kept trace-mined properties and the README - a first draft for review; a table that exists is left alone (`MODULE=`) |
+| `make trace_matrix` | build the requirements traceability matrix and gap report in `build/trace_matrix/` from the requirement tables and the recorded evidence, no simulation; `RECORD=1` keeps it in `evidence/traceability/` with a ledger row |
+| `make trace_check` | self-check of the matrix: tables, ids never reused, links, inputs, kill totals against the mutation records, labels against a fresh parse, determinism, fixtures; fails on any error (`STRICT=1`, `FAST=1`) |
 
 Generated output (contracts, mutation runs) goes to `verif_automation/build/`,
 which is not committed; anything kept as a record is copied into `evidence/`.

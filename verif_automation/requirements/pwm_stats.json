@@ -1,0 +1,543 @@
+{
+ "schema": 1,
+ "module": "pwm_stats",
+ "generated": "Seeded by tools/traceability/seed.py at commit 9799efe from evidence/ai_runs/2026-12-21_shadow_model_13 (12 clauses); evidence/ai_runs/2026-12-17_expand_checkers_7 (9 clauses). A generated first draft for the designer's review: the requirement boundaries, kind, verify_by and every link are unconfirmed until reviewed - set confirmed: true on a link once checked, retire (never delete) a requirement that is not one, and give each new requirement the number in next_id.",
+ "contract_commit": "9799efe",
+ "next_id": {
+  "R": 13,
+  "D": 1
+ },
+ "requirements": [
+  {
+   "id": "pwm_stats.R001",
+   "source": "description",
+   "text": "Measures the length of each switching period in clk counts and the length of the high phase within it, and exports both for the previous complete period.",
+   "fingerprint": "a614ca12745ac21b198e96a8bcb68f2909b50f59",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "expand_checkers status added",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_13:C1",
+    "shadow:2026-12-18_shadow_model_6:C1",
+    "expand:2026-12-17_expand_checkers_7:C1"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_13",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_13",
+     "confirmed": false,
+     "note": "modelled; contract at 87355f9; 4 seeds x 4000 clocks, 30530 values compared; 0 divergences"
+    },
+    {
+     "to": "pwm_stats_sva:a_prev_period_captures_on_rise",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_7",
+     "confirmed": false,
+     "note": "C1 added (existing)"
+    },
+    {
+     "to": "pwm_stats_sva:a_duty_count_captures_on_fall",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_7",
+     "confirmed": false,
+     "note": "C1 added (existing)"
+    },
+    {
+     "to": "pwm_stats_sva:a_counter_clears_on_rise",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_7",
+     "confirmed": false,
+     "note": "C1 added (existing)"
+    },
+    {
+     "to": "pwm_stats_sva:a_counter_advances_otherwise",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_7",
+     "confirmed": false,
+     "note": "C1 added (existing)"
+    },
+    {
+     "to": "pwm_stats_sva:a_prev_period_measured_at_port",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_7",
+     "confirmed": false,
+     "note": "C1 added (added)"
+    },
+    {
+     "to": "pwm_stats_sva:a_duty_count_measured_at_port",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_7",
+     "confirmed": false,
+     "note": "C1 added (added)"
+    },
+    {
+     "to": "pwm_stats_sva:c_prev_period_measured_at_port",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_7",
+     "confirmed": false,
+     "note": "C1 added (added)"
+    },
+    {
+     "to": "pwm_stats_sva:c_duty_count_measured_at_port",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_7",
+     "confirmed": false,
+     "note": "C1 added (added)"
+    }
+   ]
+  },
+  {
+   "id": "pwm_stats.R002",
+   "source": "description",
+   "text": "The period is measured rather than assumed because the analog oscillator drifts from its nominal 111.1 clk ticks with temperature and component tolerance.",
+   "fingerprint": "3f32045e4680aef802699e12e52f17acfabc7dd1",
+   "kind": "informative",
+   "verify_by": "none",
+   "verify_by_basis": "shadow not_modelled: Rationale; the model measures whatever period the stimulus gives.",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_13:C2",
+    "shadow:2026-12-18_shadow_model_6:C2"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": []
+  },
+  {
+   "id": "pwm_stats.R003",
+   "source": "description",
+   "text": "Exports raw clock counts rather than a computed duty cycle.",
+   "fingerprint": "b255b9106baac371c9d2ff00ee730222eb22ea22",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "expand_checkers status already_checked",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_13:C3",
+    "shadow:2026-12-18_shadow_model_6:C3",
+    "expand:2026-12-17_expand_checkers_7:C4"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_13",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_13",
+     "confirmed": false,
+     "note": "modelled; contract at 87355f9; 4 seeds x 4000 clocks, 30530 values compared; 0 divergences"
+    },
+    {
+     "to": "pwm_stats_sva:a_prev_period_captures_on_rise",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_7",
+     "confirmed": false,
+     "note": "C4 already_checked (existing)"
+    },
+    {
+     "to": "pwm_stats_sva:a_duty_count_captures_on_fall",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_7",
+     "confirmed": false,
+     "note": "C4 already_checked (existing)"
+    }
+   ]
+  },
+  {
+   "id": "pwm_stats.R004",
+   "source": "description",
+   "text": "Both outputs describe the previous complete period and are captured from the same counter run, so they are always consistent with each other.",
+   "fingerprint": "e7595d53453b7f91d8f1135939c3cf891eab7c04",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "expand_checkers status already_checked",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_13:C4",
+    "shadow:2026-12-18_shadow_model_6:C4",
+    "expand:2026-12-17_expand_checkers_7:C5"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_13",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_13",
+     "confirmed": false,
+     "note": "modelled; contract at 87355f9; 4 seeds x 4000 clocks, 30530 values compared; 0 divergences"
+    },
+    {
+     "to": "pwm_stats_sva:a_duty_within_period",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_7",
+     "confirmed": false,
+     "note": "C5 already_checked (existing)"
+    }
+   ]
+  },
+  {
+   "id": "pwm_stats.R005",
+   "source": "description",
+   "text": "Data is therefore one switching cycle old: the period is only known once it has ended.",
+   "fingerprint": "7442228783cca52683ea274e3d6ea95013817c62",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "expand_checkers status already_checked",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_13:C5",
+    "shadow:2026-12-18_shadow_model_6:C5",
+    "expand:2026-12-17_expand_checkers_7:C6"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_13",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_13",
+     "confirmed": false,
+     "note": "modelled; contract at 87355f9; 4 seeds x 4000 clocks, 30530 values compared; 0 divergences"
+    },
+    {
+     "to": "pwm_stats_sva:a_prev_period_captures_on_rise",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_7",
+     "confirmed": false,
+     "note": "C6 already_checked (existing)"
+    },
+    {
+     "to": "pwm_stats_sva:a_prev_period_stable_otherwise",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_7",
+     "confirmed": false,
+     "note": "C6 already_checked (existing)"
+    }
+   ]
+  },
+  {
+   "id": "pwm_stats.R006",
+   "source": "description",
+   "text": "Note: both values read one count below the true clock counts, because the counter enters each period at zero; the host can add one to each.",
+   "fingerprint": "42669e56fd7e7626366a4d5d787af6fcd5ca11ba",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_13:C6",
+    "shadow:2026-12-18_shadow_model_6:C6"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_13",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_13",
+     "confirmed": false,
+     "note": "modelled; contract at 87355f9; 4 seeds x 4000 clocks, 30530 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "pwm_stats.R007",
+   "source": "description",
+   "text": "Note: they are a matched pair only from a pwm_sync rise to the next fall. From a fall to the next rise duty_count already holds the period in progress while prev_period holds the one before; reg_file reads both live (DUTY_COUNT, PREV_PERIOD) with no snapshot, so a host read can pair values from different periods.",
+   "fingerprint": "3fecaaeaed8fc5ca02fe9a94a705a83a0580a791",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_13:C7",
+    "shadow:2026-12-18_shadow_model_6:C7"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_13",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_13",
+     "confirmed": false,
+     "note": "modelled; contract at 87355f9; 4 seeds x 4000 clocks, 30530 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "pwm_stats.R008",
+   "source": "description",
+   "text": "The period counter saturates at all-ones rather than wrapping.",
+   "fingerprint": "16e943cd7101e634c0d7e5cc464aed0cb43f37e9",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "expand_checkers status added",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_13:C8",
+    "shadow:2026-12-18_shadow_model_6:C8",
+    "expand:2026-12-17_expand_checkers_7:C7"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_13",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_13",
+     "confirmed": false,
+     "note": "modelled; contract at 87355f9; 4 seeds x 4000 clocks, 30530 values compared; 0 divergences"
+    },
+    {
+     "to": "pwm_stats_sva:a_counter_never_wraps",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_7",
+     "confirmed": false,
+     "note": "C7 added (existing)"
+    },
+    {
+     "to": "pwm_stats_sva:a_counter_holds_at_ceiling",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_7",
+     "confirmed": false,
+     "note": "C7 added (existing)"
+    },
+    {
+     "to": "pwm_stats_sva:a_prev_period_measured_at_port",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_7",
+     "confirmed": false,
+     "note": "C7 added (added)"
+    },
+    {
+     "to": "pwm_stats_sva:c_prev_period_reads_saturated",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_7",
+     "confirmed": false,
+     "note": "C7 added (added)"
+    }
+   ]
+  },
+  {
+   "id": "pwm_stats.R009",
+   "source": "description",
+   "text": "All-ones is a value a correct period can never produce, so it reads as out-of-range instead.",
+   "fingerprint": "528b594c13c66b12dffa74a2659ab242f1913c11",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "expand_checkers status already_checked",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_13:C9",
+    "shadow:2026-12-18_shadow_model_6:C9",
+    "expand:2026-12-17_expand_checkers_7:C8"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_13",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_13",
+     "confirmed": false,
+     "note": "modelled; contract at 87355f9; 4 seeds x 4000 clocks, 30530 values compared; 0 divergences"
+    },
+    {
+     "to": "pwm_stats_sva:a_counter_never_wraps",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_7",
+     "confirmed": false,
+     "note": "C8 already_checked (existing)"
+    },
+    {
+     "to": "pwm_stats_sva:a_counter_holds_at_ceiling",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_7",
+     "confirmed": false,
+     "note": "C8 already_checked (existing)"
+    }
+   ]
+  },
+  {
+   "id": "pwm_stats.R010",
+   "source": "description",
+   "text": "Telemetry only. Drives no control path and takes no part in any protection timing.",
+   "fingerprint": "010fa2baaf5c6bb3002728ba449e82d1a763a136",
+   "kind": "functional",
+   "verify_by": "cross_module",
+   "verify_by_basis": "expand_checkers status cross_module",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_13:C10",
+    "shadow:2026-12-18_shadow_model_6:C10",
+    "expand:2026-12-17_expand_checkers_7:C9"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": []
+  },
+  {
+   "id": "pwm_stats.R011",
+   "source": "port:duty_count",
+   "text": "duty_count: keeps track of number of clock ticks the PWM was high for",
+   "fingerprint": "17363168424a751246d1701fd394ad02fe6120bd",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "expand_checkers status added",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_13:C11",
+    "shadow:2026-12-18_shadow_model_6:C11",
+    "expand:2026-12-17_expand_checkers_7:C3"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_13",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_13",
+     "confirmed": false,
+     "note": "modelled; contract at 87355f9; 4 seeds x 4000 clocks, 30530 values compared; 0 divergences"
+    },
+    {
+     "to": "pwm_stats_sva:a_duty_count_captures_on_fall",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_7",
+     "confirmed": false,
+     "note": "C3 added (existing)"
+    },
+    {
+     "to": "pwm_stats_sva:a_duty_count_stable_otherwise",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_7",
+     "confirmed": false,
+     "note": "C3 added (existing)"
+    },
+    {
+     "to": "pwm_stats_sva:a_duty_count_measured_at_port",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_7",
+     "confirmed": false,
+     "note": "C3 added (added)"
+    },
+    {
+     "to": "pwm_stats_sva:c_duty_count_measured_at_port",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_7",
+     "confirmed": false,
+     "note": "C3 added (added)"
+    }
+   ]
+  },
+  {
+   "id": "pwm_stats.R012",
+   "source": "port:prev_period",
+   "text": "prev_period: Stores the previous period length for calculations",
+   "fingerprint": "e17d2ae8910e73d356ac6ab1e612aaea94cdb55d",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "expand_checkers status added",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_13:C12",
+    "shadow:2026-12-18_shadow_model_6:C12",
+    "expand:2026-12-17_expand_checkers_7:C2"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_13",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_13",
+     "confirmed": false,
+     "note": "modelled; contract at 87355f9; 4 seeds x 4000 clocks, 30530 values compared; 0 divergences"
+    },
+    {
+     "to": "pwm_stats_sva:a_prev_period_captures_on_rise",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_7",
+     "confirmed": false,
+     "note": "C2 added (existing)"
+    },
+    {
+     "to": "pwm_stats_sva:a_prev_period_stable_otherwise",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_7",
+     "confirmed": false,
+     "note": "C2 added (existing)"
+    },
+    {
+     "to": "pwm_stats_sva:a_prev_period_measured_at_port",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_7",
+     "confirmed": false,
+     "note": "C2 added (added)"
+    },
+    {
+     "to": "pwm_stats_sva:c_prev_period_measured_at_port",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_7",
+     "confirmed": false,
+     "note": "C2 added (added)"
+    }
+   ]
+  }
+ ]
+}

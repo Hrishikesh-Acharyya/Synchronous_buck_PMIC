@@ -1,0 +1,148 @@
+{
+ "schema": 1,
+ "module": "reset_sync",
+ "generated": "Seeded by tools/traceability/seed.py at commit 9799efe from evidence/ai_runs/2026-12-21_shadow_model_10 (4 clauses); evidence/ai_runs/2026-12-17_expand_checkers_5 (5 clauses). A generated first draft for the designer's review: the requirement boundaries, kind, verify_by and every link are unconfirmed until reviewed - set confirmed: true on a link once checked, retire (never delete) a requirement that is not one, and give each new requirement the number in next_id.",
+ "contract_commit": "9799efe",
+ "next_id": {
+  "R": 5,
+  "D": 1
+ },
+ "requirements": [
+  {
+   "id": "reset_sync.R001",
+   "source": "description",
+   "text": "Two-flop synchronizer for the supervisor clock domain.",
+   "fingerprint": "40d2bc5ea359362decb3e7945c6024faf7cba468",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_10:C1",
+    "shadow:2026-12-18_shadow_model_3:C1"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_10",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_10",
+     "confirmed": false,
+     "note": "modelled; contract at cf1f475; 4 seeds x 4000 clocks, 15931 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "reset_sync.R002",
+   "source": "description",
+   "text": "Reset asserts asynchronously the instant rst_n_enter falls,",
+   "fingerprint": "c813d180926e31bb629ec969c170ac4cde69e1b1",
+   "kind": "functional",
+   "verify_by": "untestable",
+   "verify_by_basis": "expand_checkers status untestable",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_10:C2",
+    "shadow:2026-12-18_shadow_model_3:C2",
+    "expand:2026-12-17_expand_checkers_5:C1",
+    "expand:2026-12-17_expand_checkers_5:C2"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_10",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_10",
+     "confirmed": false,
+     "note": "modelled; contract at cf1f475; 4 seeds x 4000 clocks, 15931 values compared; 0 divergences"
+    },
+    {
+     "to": "reset_sync_sva:a_exit_low_in_reset",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_5",
+     "confirmed": false,
+     "note": "C1 already_checked (existing)"
+    },
+    {
+     "to": "reset_sync_sva:a_no_early_release",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_5",
+     "confirmed": false,
+     "note": "C1 already_checked (existing)"
+    }
+   ]
+  },
+  {
+   "id": "reset_sync.R003",
+   "source": "description",
+   "text": "and releases synchronously two clocks after rst_n_enter rises,",
+   "fingerprint": "93cdaaaa681a10a28793b54a942551c12e0c556e",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "expand_checkers status already_checked",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_10:C3",
+    "shadow:2026-12-18_shadow_model_3:C3",
+    "expand:2026-12-17_expand_checkers_5:C3",
+    "expand:2026-12-17_expand_checkers_5:C4"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_10",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_10",
+     "confirmed": false,
+     "note": "modelled; contract at cf1f475; 4 seeds x 4000 clocks, 15931 values compared; 0 divergences"
+    },
+    {
+     "to": "reset_sync_sva:a_no_early_release",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_5",
+     "confirmed": false,
+     "note": "C3 untestable (existing)"
+    },
+    {
+     "to": "reset_sync_sva:a_release_on_time",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_5",
+     "confirmed": false,
+     "note": "C3 untestable (existing)"
+    }
+   ]
+  },
+  {
+   "id": "reset_sync.R004",
+   "source": "description",
+   "text": "so every flop clocked by clk comes out of reset on the same edge.",
+   "fingerprint": "96b37bcf285def991d55df5c23122e802114a726",
+   "kind": "functional",
+   "verify_by": "cross_module",
+   "verify_by_basis": "expand_checkers status cross_module",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_10:C4",
+    "shadow:2026-12-18_shadow_model_3:C4",
+    "expand:2026-12-17_expand_checkers_5:C5"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": []
+  }
+ ]
+}

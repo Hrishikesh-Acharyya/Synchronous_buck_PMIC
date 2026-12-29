@@ -1,0 +1,465 @@
+{
+ "schema": 1,
+ "module": "soft_start",
+ "generated": "Seeded by tools/traceability/seed.py at commit 9799efe from evidence/ai_runs/2026-12-21_shadow_model_5 (17 clauses). A generated first draft for the designer's review: the requirement boundaries, kind, verify_by and every link are unconfirmed until reviewed - set confirmed: true on a link once checked, retire (never delete) a requirement that is not one, and give each new requirement the number in next_id.",
+ "contract_commit": "9799efe",
+ "next_id": {
+  "R": 18,
+  "D": 1
+ },
+ "requirements": [
+  {
+   "id": "soft_start.R001",
+   "source": "description",
+   "text": "Generates the ramping on-time count ceiling used during soft start.",
+   "fingerprint": "16622c0e414153b9ac83c1cc24ca6119e099fded",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_5:C1",
+    "shadow:2026-12-17_shadow_model_4:C1"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_5",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_5",
+     "confirmed": false,
+     "note": "modelled; contract at 3cb891b; 4 seeds x 4000 clocks, 31813 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "soft_start.R002",
+   "source": "description",
+   "text": "Counts switching cycles of the incoming PWM and widens max_on_counts by one clk count every cycles_per_step cycles, from MIN_ON_COUNTS up to max_on_limit, then asserts SS_done.",
+   "fingerprint": "59812a79804cba9938caa27062f9637d12183efd",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_5:C2",
+    "shadow:2026-12-17_shadow_model_4:C2"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_5",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_5",
+     "confirmed": false,
+     "note": "modelled; contract at 3cb891b; 4 seeds x 4000 clocks, 31813 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "soft_start.R003",
+   "source": "description",
+   "text": "The ceiling is held through S_RUN as a digital backstop sitting above the 70% analog duty clamp, and resets to the floor in any other state so that a hiccup retry always re-ramps.",
+   "fingerprint": "f8b2b8febf75e2b7727302c0d5ef7d2aef76d670",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_5:C3"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_5",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_5",
+     "confirmed": false,
+     "note": "modelled; contract at 3cb891b; 4 seeds x 4000 clocks, 31813 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "soft_start.R004",
+   "source": "description",
+   "text": "A max_on_limit lowered during S_RUN is therefore applied at the next ramp, not under the running loop; the held ceiling passed reg_file's downward-only clamp when it was reached, so it is never above the safe maximum.",
+   "fingerprint": "0169ccaa99ac703daf9e5f2c9784efe92902407d",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_5:C4"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_5",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_5",
+     "confirmed": false,
+     "note": "modelled; contract at 3cb891b; 4 seeds x 4000 clocks, 31813 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "soft_start.R005",
+   "source": "description",
+   "text": "The ceiling widens on every cycles_per_step-th pwm_sync falling edge counted from the first clock of S_SS, so the partial first cycle counts toward the first step.",
+   "fingerprint": "a846852423d50b9111fb58a6cb9bc1cc04ea63ba",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_5:C5"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_5",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_5",
+     "confirmed": false,
+     "note": "modelled; contract at 3cb891b; 4 seeds x 4000 clocks, 31813 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "soft_start.R006",
+   "source": "description",
+   "text": "cycles_per_step changes only in S_OFF (reg_file), and S_SS is entered only from S_OFF or S_HICCUP, where the step count is cleared, so it is stable through a ramp.",
+   "fingerprint": "9ead81c8bd7de759b4f3ac01b2e4600f3970abbd",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_5:C6"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_5",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_5",
+     "confirmed": false,
+     "note": "modelled; contract at 3cb891b; 4 seeds x 4000 clocks, 31813 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "soft_start.R007",
+   "source": "description",
+   "text": "SS_done is held with the ceiling through S_RUN; in reset and in any state other than S_SS and S_RUN it is 0 and the ceiling is MIN_ON_COUNTS.",
+   "fingerprint": "947e1c2bf8c3829b3fd2c35734ac7be9f06cad41",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_5:C7"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_5",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_5",
+     "confirmed": false,
+     "note": "modelled; contract at 3cb891b; 4 seeds x 4000 clocks, 31813 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "soft_start.R008",
+   "source": "description",
+   "text": "A max_on_limit lowered below the ceiling during S_SS clamps it and ends the ramp.",
+   "fingerprint": "b850f6daae37802ec741ebc843eb3877c31a0674",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_5:C8"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_5",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_5",
+     "confirmed": false,
+     "note": "modelled; contract at 3cb891b; 4 seeds x 4000 clocks, 31813 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "soft_start.R009",
+   "source": "param:MIN_ON_COUNTS",
+   "text": "MIN_ON_COUNTS: starting on-time ceiling in clk counts",
+   "fingerprint": "5fbc9729be9616682ead1c5c0cb1255a3dbe1369",
+   "kind": "parameter",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_5:C9",
+    "shadow:2026-12-17_shadow_model_4:C7"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_5",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_5",
+     "confirmed": false,
+     "note": "modelled; contract at 3cb891b; 4 seeds x 4000 clocks, 31813 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "soft_start.R010",
+   "source": "param:ON_TIME_W",
+   "text": "ON_TIME_W: width of the on-time ceiling bus",
+   "fingerprint": "9cf2b744fbcedb9809c7331c53408dfb99725485",
+   "kind": "parameter",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_5:C10",
+    "shadow:2026-12-17_shadow_model_4:C8"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_5",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_5",
+     "confirmed": false,
+     "note": "modelled; contract at 3cb891b; 4 seeds x 4000 clocks, 31813 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "soft_start.R011",
+   "source": "port:pwm_sync",
+   "text": "synchronised raw PWM from the analog modulator",
+   "fingerprint": "34155cd4e091d174eee713734bf5a791f1b3ae17",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_5:C11",
+    "shadow:2026-12-17_shadow_model_4:C9"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_5",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_5",
+     "confirmed": false,
+     "note": "modelled; contract at 3cb891b; 4 seeds x 4000 clocks, 31813 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "soft_start.R012",
+   "source": "port:ss_active",
+   "text": "high only while the supervisor is in S_SS",
+   "fingerprint": "bfa3cc6904f7446d54b1dfc044e5a80c3f46d6bd",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_5:C12",
+    "shadow:2026-12-17_shadow_model_4:C10"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_5",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_5",
+     "confirmed": false,
+     "note": "modelled; contract at 3cb891b; 4 seeds x 4000 clocks, 31813 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "soft_start.R013",
+   "source": "port:run_active",
+   "text": "high only while the supervisor is in S_RUN",
+   "fingerprint": "f6971aeba034ef86d426fe0cc89e1a8253a26494",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_5:C13",
+    "shadow:2026-12-17_shadow_model_4:C11"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_5",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_5",
+     "confirmed": false,
+     "note": "modelled; contract at 3cb891b; 4 seeds x 4000 clocks, 31813 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "soft_start.R014",
+   "source": "port:cycles_per_step",
+   "text": "switching cycles held at each ceiling before widening",
+   "fingerprint": "7191204efcc183405adcaaa57ec61c763cf31958",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_5:C14",
+    "shadow:2026-12-17_shadow_model_4:C12"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_5",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_5",
+     "confirmed": false,
+     "note": "modelled; contract at 3cb891b; 4 seeds x 4000 clocks, 31813 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "soft_start.R015",
+   "source": "port:max_on_limit",
+   "text": "final target, from reg_file",
+   "fingerprint": "b8f12dca1812c80505f4061437f1d6698322c5ae",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_5:C15",
+    "shadow:2026-12-17_shadow_model_4:C13"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_5",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_5",
+     "confirmed": false,
+     "note": "modelled; contract at 3cb891b; 4 seeds x 4000 clocks, 31813 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "soft_start.R016",
+   "source": "port:max_on_counts",
+   "text": "on-time ceiling count handed to pwm_mask",
+   "fingerprint": "451f915a0ec095bfe081ddb7b11e9f9882b1c03b",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_5:C16",
+    "shadow:2026-12-17_shadow_model_4:C14"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_5",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_5",
+     "confirmed": false,
+     "note": "modelled; contract at 3cb891b; 4 seeds x 4000 clocks, 31813 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "soft_start.R017",
+   "source": "port:SS_done",
+   "text": "ramp has reached MAX_ON_COUNTS",
+   "fingerprint": "30fe04ef383e822da8865a2724bc49fd45ba05af",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_5:C17",
+    "shadow:2026-12-17_shadow_model_4:C15"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_5",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_5",
+     "confirmed": false,
+     "note": "modelled; contract at 3cb891b; 4 seeds x 4000 clocks, 31813 values compared; 0 divergences"
+    }
+   ]
+  }
+ ]
+}

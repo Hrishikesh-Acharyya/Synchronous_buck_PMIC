@@ -1,0 +1,606 @@
+{
+ "schema": 1,
+ "module": "fault_cause",
+ "generated": "Seeded by tools/traceability/seed.py at commit 9799efe from evidence/ai_runs/2026-12-21_shadow_model_2 (20 clauses); 1 mine_traces runs (2 kept properties). A generated first draft for the designer's review: the requirement boundaries, kind, verify_by and every link are unconfirmed until reviewed - set confirmed: true on a link once checked, retire (never delete) a requirement that is not one, and give each new requirement the number in next_id.",
+ "contract_commit": "9799efe",
+ "next_id": {
+  "R": 21,
+  "D": 3
+ },
+ "requirements": [
+  {
+   "id": "fault_cause.R001",
+   "source": "description",
+   "text": "Records WHICH fault conditions occurred during an episode of converter operation, as a one-hot vector that accumulates until the host reads it.",
+   "fingerprint": "5b2ab9e3a3cb51677d23420e607e3be4d8237ad7",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_2:C1",
+    "shadow:2026-12-18_shadow_model_5:C1"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_2",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_2",
+     "confirmed": false,
+     "note": "modelled; contract at 8725b2a; 4 seeds x 4000 clocks, 31614 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "fault_cause.R002",
+   "source": "description",
+   "text": "Every fault input in this design is transient.",
+   "fingerprint": "c2aa35a3d6432fdb67430535dcae24c68c173efc",
+   "kind": "functional",
+   "verify_by": "cross_module",
+   "verify_by_basis": "shadow not_modelled: A statement about the inputs' sources; the stimulus drives them freely.",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_2:C2",
+    "shadow:2026-12-18_shadow_model_5:C2"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": []
+  },
+  {
+   "id": "fault_cause.R003",
+   "source": "description",
+   "text": "This module stores history to tell what went wrong after the fact.",
+   "fingerprint": "00a1ff0f73a0a7e015264ebf14598d92fdf20d37",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_2:C3",
+    "shadow:2026-12-18_shadow_model_5:C3"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_2",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_2",
+     "confirmed": false,
+     "note": "modelled; contract at 8725b2a; 4 seeds x 4000 clocks, 31614 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "fault_cause.R004",
+   "source": "description",
+   "text": "Priority is encoded in bit position, MSB highest.",
+   "fingerprint": "29d10754744b8bae49b1a43a0b3ef5a5f602af05",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_2:C4",
+    "shadow:2026-12-18_shadow_model_5:C4"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_2",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_2",
+     "confirmed": false,
+     "note": "modelled; contract at 8725b2a; 4 seeds x 4000 clocks, 31614 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "fault_cause.R005",
+   "source": "description",
+   "text": "So latch_assert is always already high on a CPLD-originated trip, and latch_state high with latch_assert low isolates an analog-origin trip.",
+   "fingerprint": "30561b769ab48eec29e3e3177ae2dac487dc0309",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_2:C5",
+    "shadow:2026-12-18_shadow_model_5:C5"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_2",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_2",
+     "confirmed": false,
+     "note": "modelled; contract at 8725b2a; 4 seeds x 4000 clocks, 31614 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "fault_cause.R006",
+   "source": "description",
+   "text": "No ordering or repetition is preserved.",
+   "fingerprint": "f7801b9c5ef0c8577f07f2d619bf060f3b4cd19a",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_2:C6",
+    "shadow:2026-12-18_shadow_model_5:C6"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_2",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_2",
+     "confirmed": false,
+     "note": "modelled; contract at 8725b2a; 4 seeds x 4000 clocks, 31614 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "fault_cause.R007",
+   "source": "description",
+   "text": "A fault asserting while the converter is already stopped is not captured.",
+   "fingerprint": "52dfcfab0b6469e49da5542b3960d6c8e406a0c6",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_2:C7",
+    "shadow:2026-12-18_shadow_model_5:C7"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_2",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_2",
+     "confirmed": false,
+     "note": "modelled; contract at 8725b2a; 4 seeds x 4000 clocks, 31614 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "fault_cause.R008",
+   "source": "description",
+   "text": "The register means \"faults that interrupted operation\", not \"conditions that were ever true\".",
+   "fingerprint": "309fbcea2bf986b1acf8e54c5192670c632dec7a",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_2:C8",
+    "shadow:2026-12-18_shadow_model_5:C8"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_2",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_2",
+     "confirmed": false,
+     "note": "modelled; contract at 8725b2a; 4 seeds x 4000 clocks, 31614 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "fault_cause.R009",
+   "source": "description",
+   "text": "Telemetry only. Drives no control path and takes no part in any protection decision; removing this module leaves the converter functionally identical.",
+   "fingerprint": "8d4e0e8038c40ee1eee5cdd1f39f57bf8cb6afdd",
+   "kind": "functional",
+   "verify_by": "cross_module",
+   "verify_by_basis": "shadow not_modelled: A statement about the system around the unit, not visible at its ports.",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_2:C9",
+    "shadow:2026-12-18_shadow_model_5:C9"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": []
+  },
+  {
+   "id": "fault_cause.R010",
+   "source": "port:ss_active",
+   "text": "---- episode scoping ----",
+   "fingerprint": "2201b908fdf498f9bb76df3fdad5c2b920385b4e",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_2:C10",
+    "shadow:2026-12-18_shadow_model_5:C10"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_2",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_2",
+     "confirmed": false,
+     "note": "modelled; contract at 8725b2a; 4 seeds x 4000 clocks, 31614 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "fault_cause.R011",
+   "source": "port:run_active",
+   "text": "---- episode scoping ----",
+   "fingerprint": "2201b908fdf498f9bb76df3fdad5c2b920385b4e",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_2:C11",
+    "shadow:2026-12-18_shadow_model_5:C11"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_2",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_2",
+     "confirmed": false,
+     "note": "modelled; contract at 8725b2a; 4 seeds x 4000 clocks, 31614 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "fault_cause.R012",
+   "source": "port:fault_time",
+   "text": "fault_time: timestamp_ms latched at the instant this episode began - the empty-to-non-empty transition of fault_reg. Held while further causes accumulate, cleared with the bits on a host read.",
+   "fingerprint": "3018cf34cc28bd0f07702190127678c8d98a455d",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_2:C12",
+    "shadow:2026-12-18_shadow_model_5:C12"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_2",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_2",
+     "confirmed": false,
+     "note": "modelled; contract at 8725b2a; 4 seeds x 4000 clocks, 31614 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "fault_cause.R013",
+   "source": "port:fault_reg",
+   "text": "fault_reg: Keeps state of the faults that have occured, 1- hot encoded and OR-accumulated. [10000] - OVP [01000] - LATCH_ASSERT (OCP/SCP) [00100] - OTP [00010] - UVLO [00001] - OVERCURRENT -> WINDOW_TRIP/WINDOW_SS FIRED",
+   "fingerprint": "ddd5a11dd7a68a48a8b00b2faac684ad3faa6760",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_2:C13",
+    "shadow:2026-12-18_shadow_model_5:C13"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_2",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_2",
+     "confirmed": false,
+     "note": "modelled; contract at 8725b2a; 4 seeds x 4000 clocks, 31614 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "fault_cause.R014",
+   "source": "port:fault_reg_read_done",
+   "text": "one-clk pulse from reg_file",
+   "fingerprint": "00a1316453a62c79259f66c615e6f73e0bcaccb8",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_2:C14",
+    "shadow:2026-12-18_shadow_model_5:C14"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_2",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_2",
+     "confirmed": false,
+     "note": "modelled; contract at 8725b2a; 4 seeds x 4000 clocks, 31614 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "fault_cause.R015",
+   "source": "port:timestamp_ms",
+   "text": "free-running ms counter",
+   "fingerprint": "d3e9eeada3eb72a053463854c5d2123c5b79214d",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_2:C15",
+    "shadow:2026-12-18_shadow_model_5:C15"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_2",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_2",
+     "confirmed": false,
+     "note": "modelled; contract at 8725b2a; 4 seeds x 4000 clocks, 31614 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "fault_cause.R016",
+   "source": "port:otp_state",
+   "text": "debounced OTP comparator",
+   "fingerprint": "b2fc3810f126e90b5c0be18c0b38c4e893c742bc",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_2:C16",
+    "shadow:2026-12-18_shadow_model_5:C16"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_2",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_2",
+     "confirmed": false,
+     "note": "modelled; contract at 8725b2a; 4 seeds x 4000 clocks, 31614 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "fault_cause.R017",
+   "source": "port:uvlo_state",
+   "text": "debounced input UVLO comparator",
+   "fingerprint": "46d1c8a46da3b09cc518a31051884b02f0a19ac2",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_2:C17",
+    "shadow:2026-12-18_shadow_model_5:C17"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_2",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_2",
+     "confirmed": false,
+     "note": "modelled; contract at 8725b2a; 4 seeds x 4000 clocks, 31614 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "fault_cause.R018",
+   "source": "port:latch_assert",
+   "text": "CPLD's own trip into the latch",
+   "fingerprint": "c717dd4d79a45c12871fa7d60ee3112097527b24",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_2:C18",
+    "shadow:2026-12-18_shadow_model_5:C18"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_2",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_2",
+     "confirmed": false,
+     "note": "modelled; contract at 8725b2a; 4 seeds x 4000 clocks, 31614 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "fault_cause.R019",
+   "source": "port:window_trip",
+   "text": "overcurrent window exceeded in S_RUN",
+   "fingerprint": "aaaa5b77cd46f04c7fe31e84cf8e13f057a72a70",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_2:C19",
+    "shadow:2026-12-18_shadow_model_5:C19"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_2",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_2",
+     "confirmed": false,
+     "note": "modelled; contract at 8725b2a; 4 seeds x 4000 clocks, 31614 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "fault_cause.R020",
+   "source": "port:window_trip_SS",
+   "text": "overcurrent window exceeded in S_SS",
+   "fingerprint": "04fd2b2f63c04e29c663278ce405edc7a2f42a33",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_2:C20",
+    "shadow:2026-12-18_shadow_model_5:C20"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_2",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_2",
+     "confirmed": false,
+     "note": "modelled; contract at 8725b2a; 4 seeds x 4000 clocks, 31614 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "fault_cause.D001",
+   "source": "mined:2026-12-21_mine_traces_11:M10",
+   "text": "INPUT CONTRACT. The OVP inference reads latch_state high with latch_assert low as an analog trip. That is sound only because a CPLD trip raises latch_assert first and the latch and latch_assert clear together (rst_n is the drain button): so on the clock after latch_assert was high the latch never reads set with latch_assert low. A violation would log a CPLD trip as OVP; this points at strike_counter or the latch read-back, not at fault_cause.",
+   "fingerprint": "5bd566423a1d365690cdfa41b89999958247c0d1",
+   "kind": "derived",
+   "verify_by": "assertion",
+   "verify_by_basis": "mine_traces verdict intended, kept by its gate",
+   "origin": "mined",
+   "aliases": [
+    "mined:2026-12-21_mine_traces_11:M10"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "fault_cause_sva:a_contract_latch_clears_with_trip",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_mine_traces_11",
+     "confirmed": false,
+     "note": "Group 7 (trace-mined candidate M10)"
+    },
+    {
+     "to": "fault_cause_sva:c_contract_latch_clears_with_trip",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_mine_traces_11",
+     "confirmed": false,
+     "note": "Group 7 (trace-mined candidate M10)"
+    }
+   ],
+   "rationale": "The header states the condition the OVP inference rests on: 'latch_assert is always already high on a CPLD-originated trip, and latch_state high with latch_assert low isolates an analog-origin trip. This holds only because rst_n_pin is wired to the latch's manual drain button, so the SCR and latch_assert always clear together.' So the latch never reads set with latch_assert low on the clock after latch_assert was high - latch_assert does not fall while the latch holds. If a neighbour broke that, the module would record a false OVP for a CPLD trip. No assertion states it: the checker builds causes[4] by the same rule, so it would agree with the false OVP. Kept as an input contract beside the checker's existing one, with the checker's |=> (out_of_reset -> ...) form; it is a promise of strike_counter (latch_assert set-only) and the latch read-back, written here so a violation points at them.",
+   "rule": "latch_assert |=> !ovp"
+  },
+  {
+   "id": "fault_cause.D002",
+   "source": "mined:2026-12-21_mine_traces_11:M17",
+   "text": "INPUT CONTRACT. On the clock after latch_assert is high, the OVP reading (latch_state with latch_assert low) does not change: a CPLD trip and the latch it sets clear together, by reset alone, so latch_assert never falls while the latch reads set. The same condition as the trip contract above, stated as stability; both point at the neighbours, not at fault_cause.",
+   "fingerprint": "548a687ba222a97ab3e21b404065f151e04795f3",
+   "kind": "derived",
+   "verify_by": "assertion",
+   "verify_by_basis": "mine_traces verdict intended, kept by its gate",
+   "origin": "mined",
+   "aliases": [
+    "mined:2026-12-21_mine_traces_11:M17"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "fault_cause_sva:a_contract_no_ovp_after_trip",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_mine_traces_11",
+     "confirmed": false,
+     "note": "Group 8 (trace-mined candidate M17)"
+    },
+    {
+     "to": "fault_cause_sva:c_contract_no_ovp_after_trip",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_mine_traces_11",
+     "confirmed": false,
+     "note": "Group 8 (trace-mined candidate M17)"
+    }
+   ],
+   "rationale": "The same input contract as M10, said as a change: ovp, which is low on any clock latch_assert is high, does not change on the clock after it, so latch_assert never falls while the latch still reads set. The header's condition for the OVP inference (see M10). Given in this change form as well because it names the stability the inference needs; M10's form names the false OVP it would cause.",
+   "rule": "ovp changes only on the clock after !latch_assert"
+  }
+ ]
+}

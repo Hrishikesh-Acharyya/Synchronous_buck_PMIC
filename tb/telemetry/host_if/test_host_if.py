@@ -6297,3 +6297,434 @@ async def ftime0_first_bit_on_miso(dut):
 
     await scoreboard_check(dut, model)
     await check_sva(dut, failures_before)
+
+
+# ------------------------------------------------------------------------------
+# AI-written tests for the spi_slave mutation survivors of the 2026-12-23 run
+# (a read cut inside its turnaround byte). Every read above that the host cuts
+# short ends in its command byte, at the end of the turnaround (16 bits) or
+# inside a data byte; none raises CS while spi_slave is still in S_TURN, after
+# 8 to 15 bits. There a read must still give neither integrity_ok nor
+# txn_abort. Added below the earlier group 1 tests.
+# ------------------------------------------------------------------------------
+
+@cocotb.test()
+async def read_cut_inside_turnaround_byte(dut):
+
+    """
+    Purpose: Targets spi_slave.865.AIM.52 (a read that ends in S_TURN judged
+             as a write at cs_rise, so txn_abort pulses). A one-byte read of
+             SCRATCH is cut after every bit count from 8 (the command byte
+             whole, the turnaround not started) to 15 (one bit short of the
+             turnaround's end, after rd_first has loaded the first read
+             byte), at the fastest and the slowest SCK speed of the random
+             walk. Each cut is told to the model (a read: no commit, no
+             abort). After each cut neither integrity_ok nor txn_abort may
+             have pulsed and the bus-error counter must read what the model
+             predicts. a_read_never_resolved sees a wrong pulse at the port;
+             the scoreboard compares every register with the model at the
+             end, and a clean write and read-back of SCRATCH show the slave
+             recovered.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    pulses = {"integrity_ok": 0, "txn_abort": 0}     # counted by the watchers below
+
+    async def count_pulses(signal, name):
+        while True:
+            await RisingEdge(signal)
+            pulses[name] = pulses[name] + 1
+
+    cocotb.start_soon(count_pulses(dut.spi_integrity_ok, "integrity_ok"))
+    cocotb.start_soon(count_pulses(dut.spi_abort, "txn_abort"))
+
+    # read_scratch: a one-byte read of SCRATCH - no read side effects
+    read_scratch = [READ_FLAG | ADDR_SCRATCH, 0x00, 0x00]
+
+    for half_period_ns in (SCK_HALF_PERIODS[0], SCK_HALF_PERIODS[-1]):
+        for cut_bit in range(8, 16):
+            dut._log.info(f"read cut after {cut_bit} bits (S_TURN), SCK half period {half_period_ns} ns")
+            before = dict(pulses)
+            await spi_transfer(dut, read_scratch, half_period_ns=half_period_ns, stop_after_bits=cut_bit)
+            ending = model.apply_frame(read_scratch, bits_sent=cut_bit)
+            await ClockCycles(dut.clk, IDLE_CLKS)
+
+            assert ending in ("read", "read_cut"), \
+                f"cut after {cut_bit} bits: the model judged the frame {ending}, expected a read"
+            seen = {name: pulses[name] - before[name] for name in pulses}
+            assert seen == {"integrity_ok": 0, "txn_abort": 0}, \
+                (f"read cut after {cut_bit} bits ({half_period_ns} ns): integrity_ok pulsed "
+                 f"{seen['integrity_ok']}, txn_abort {seen['txn_abort']} time(s), expected neither")
+
+            bus_err = await spi_read(dut, ADDR_BUS_ERR_L, 2, half_period_ns=half_period_ns)
+            expected = model.predict_reads(ADDR_BUS_ERR_L, 2)
+            assert bus_err == expected, \
+                (f"read cut after {cut_bit} bits ({half_period_ns} ns): bus-error counter "
+                 f"{[hex(b) for b in bus_err]}, model {[hex(b) for b in expected]}")
+
+    await scoreboard_check(dut, model)
+
+    # the slave recovered: a clean write and read-back of SCRATCH
+    await spi_write(dut, ADDR_SCRATCH, [0xA7])
+    model.apply_write(ADDR_SCRATCH, [0xA7])
+    read_back = await spi_read(dut, ADDR_SCRATCH, 1)
+    assert read_back[0] == model.predict_read(ADDR_SCRATCH), \
+        f"SCRATCH read {read_back[0]:#04x} after the cut reads, expected {model.predict_read(ADDR_SCRATCH):#04x}"
+
+    await scoreboard_check(dut, model)
+    await check_sva(dut, failures_before)
+
+
+# ------------------------------------------------------------------------------
+# AI-written tests for the spi_slave mutation survivors of the 2026-12-23 run
+# (a write cut mid-byte whose CRC remainder is still zero). The writes above
+# that end mid-byte are cut inside their data or CRC bytes, so the remainder is
+# not zero there and the CRC check alone refuses them. Here a whole valid
+# write is followed by part of a zero byte: the remainder stays zero, at least
+# three whole bytes have arrived, and only the partial byte (bit_count not
+# zero) is left to refuse the commit. Added below the test above.
+# ------------------------------------------------------------------------------
+
+@cocotb.test()
+async def write_cut_mid_byte_with_zero_crc(dut):
+
+    """
+    Purpose: Targets spi_slave.867.CTD.2 (the bit_count == 0 term dropped from
+             the commit check). A valid write of one byte to SCRATCH, its CRC
+             and then an extra 0x00 byte is cut after 24 + k bits for k = 1
+             to 7, at the fastest and the slowest SCK speed of the random
+             walk. CRC-8 over zero bits from a zero remainder stays zero, so
+             every cut has three whole bytes, a zero CRC and a partial byte:
+             it must abort (one txn_abort, no integrity_ok, one bus error)
+             and SCRATCH must keep its value. Each row writes a different
+             data byte, so a wrong commit shows in SCRATCH. A first row cut
+             on the byte boundary (24 bits) commits, to show the frame
+             itself is valid. a_no_commit_unframed sees a commit with a
+             partial byte at the port; the pulses, SCRATCH and the
+             bus-error counter are checked here after every cut, and the
+             scoreboard compares every register with the model at the end.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    pulses = {"integrity_ok": 0, "txn_abort": 0}     # counted by the watchers below
+
+    async def count_pulses(signal, name):
+        while True:
+            await RisingEdge(signal)
+            pulses[name] = pulses[name] + 1
+
+    cocotb.start_soon(count_pulses(dut.spi_integrity_ok, "integrity_ok"))
+    cocotb.start_soon(count_pulses(dut.spi_abort, "txn_abort"))
+
+    # (description, data byte, bits sent, expected integrity_ok / txn_abort pulses)
+    rows = [("cut on the byte boundary", 0x5A, 24, (1, 0))]
+    rows += [(f"cut {k} bit(s) into the extra 0x00", 0x30 + k, 24 + k, (0, 1)) for k in range(1, 8)]
+
+    for half_period_ns in (SCK_HALF_PERIODS[0], SCK_HALF_PERIODS[-1]):
+        for description, data_byte, bits_sent, (ok_expected, abort_expected) in rows:
+            # a valid [command][data][CRC] write, then one extra zero byte
+            frame = build_write_frame(ADDR_SCRATCH, [data_byte]) + [0x00]
+            assert crc8(frame[:3]) == 0, "the frame's first three bytes must have a zero remainder"
+            dut._log.info(f"write {[hex(b) for b in frame]} {description} ({bits_sent} bits), "
+                          f"SCK half period {half_period_ns} ns")
+
+            before = dict(pulses)
+            await spi_transfer(dut, frame, half_period_ns=half_period_ns, stop_after_bits=bits_sent)
+            ending = model.apply_frame(frame, bits_sent=bits_sent)
+            await ClockCycles(dut.clk, IDLE_CLKS)
+
+            expected_ending = "clean" if ok_expected else "cut_mid_byte"
+            assert ending == expected_ending, \
+                f"{description}: the model judged the frame {ending}, expected {expected_ending}"
+            seen = {name: pulses[name] - before[name] for name in pulses}
+            assert seen == {"integrity_ok": ok_expected, "txn_abort": abort_expected}, \
+                (f"{description} ({half_period_ns} ns): integrity_ok pulsed {seen['integrity_ok']}, "
+                 f"txn_abort {seen['txn_abort']} time(s), expected {ok_expected} and {abort_expected}")
+
+            scratch = await spi_read(dut, ADDR_SCRATCH, 1, half_period_ns=half_period_ns)
+            assert scratch[0] == model.predict_read(ADDR_SCRATCH), \
+                (f"{description} ({half_period_ns} ns): SCRATCH {scratch[0]:#04x}, "
+                 f"model {model.predict_read(ADDR_SCRATCH):#04x}")
+            bus_err = await spi_read(dut, ADDR_BUS_ERR_L, 2, half_period_ns=half_period_ns)
+            expected = model.predict_reads(ADDR_BUS_ERR_L, 2)
+            assert bus_err == expected, \
+                (f"{description} ({half_period_ns} ns): bus-error counter "
+                 f"{[hex(b) for b in bus_err]}, model {[hex(b) for b in expected]}")
+
+    await scoreboard_check(dut, model)
+    await check_sva(dut, failures_before)
+
+
+# ------------------------------------------------------------------------------
+# AI-written tests for the reg_file mutation survivors of the 2026-12-26 run.
+# random_walk reached each of these cases in the 2026-12-01 run, but its draws
+# changed with the cocotb version (the seed derivation), so nothing reaches them
+# now: the enable switch held high through a host veto and its watchdog
+# release, a MAX_ON byte with bit 7 set and small low bits, a write-back cut
+# after hiccup_base with a stale cycles_per_step temp, a partial
+# clean_run_target write whose bytes match the live value, and a MAX_STRIKES
+# write below the present strike level. Added below the spi_slave tests above.
+# ------------------------------------------------------------------------------
+
+def ai_bank_frame(model, **changes):
+
+    """
+    Purpose: The key and the whole threshold bank (0x4F-0x5A) as the model holds
+             it, with the named registers replaced by raw values - the frame
+             firmware sends to rewrite the bank. Slice it to cut the frame.
+    """
+    values = dict(model.thresholds)
+    values.update(changes)
+    data = [WRITE_KEY]
+    for name, info in THRESHOLD_BIODATA.items():
+        data += [(values[name] >> (8 * i)) & 0xFF for i in range(info["bytes"])]
+    return data
+
+
+async def ai_bank_row(dut, model, description, state, data, wanted):
+
+    """
+    Purpose: One threshold row: set sup_state, send data from the write key,
+             check that the model reaches the verdict the row expects, then
+             compare every register with the model.
+    """
+    dut._log.info(f"bank row: {description}")
+    set_sup_state(dut, model, state)
+    await spi_write(dut, ADDR_WRITE_KEY, data)
+    reason = model.apply_write(ADDR_WRITE_KEY, data)
+    assert reason == wanted, f"{description}: model decided {reason}, the row expects {wanted}"
+    await scoreboard_check(dut, model)
+
+
+@cocotb.test()
+async def veto_and_watchdog_with_switch_held(dut):
+
+    """
+    Purpose: Targets reg_file.1093.AIM.412 and reg_file.1122.AIM.370 (the
+             switch's level, not only its rising edge, beats a host disable)
+             and reg_file.447.AIM.318 and reg_file.1115.AIM.474 (the watchdog
+             does not release the veto, or does not record the release in
+             wd_restored, while the switch is held). en_from_switch_sync_db is
+             held high for the whole test, as on a running board, with no
+             en_switch_rise pulse. A keyed disable must take spi_enable to 0
+             (checked on the port and in STATUS and CONTROL); 1 ms short of
+             WD_TIMEOUT_MS of silence the veto must still hold; at
+             WD_TIMEOUT_MS spi_enable must be 1 and wd_restored 1 (CONTROL
+             0x09). A second keyed disable then clears wd_restored and holds
+             the veto again, and a second silence releases it again.
+             a_watchdog_restores sees a release that does not happen; the
+             port checks here and the scoreboard after every step see the rest.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    keyed_disable = [DISABLE_KEY, 0x00]
+
+    t_start = 1000
+    await set_timestamp(dut, model, t_start)
+    set_status_input(dut, model, "en_from_switch_sync_db", 1)
+    await ClockCycles(dut.clk, IDLE_CLKS)
+    await scoreboard_check(dut, model)
+
+    for round_number in (1, 2):
+        dut._log.info(f"switch held: keyed disable, round {round_number}")
+        t_disable = model.timestamp_ms
+        await spi_write(dut, ADDR_DISABLE_KEY, keyed_disable)
+        model.apply_write(ADDR_DISABLE_KEY, keyed_disable)
+        await ClockCycles(dut.clk, IDLE_CLKS)
+        assert int(dut.spi_enable.value) == 0, \
+            f"round {round_number}: keyed disable with the switch held high left spi_enable at 1"
+        await scoreboard_check(dut, model)
+
+        await set_timestamp(dut, model, t_disable + WD_TIMEOUT_MS - 1)
+        assert int(dut.spi_enable.value) == 0, \
+            f"round {round_number}: the veto was released 1 ms short of the timeout"
+        await scoreboard_check(dut, model)
+
+        await set_timestamp(dut, model, t_disable + WD_TIMEOUT_MS)
+        assert model.spi_enable == 1 and model.wd_restored == 1, \
+            f"round {round_number}: the model did not release the veto at the timeout"
+        assert int(dut.spi_enable.value) == 1, \
+            f"round {round_number}: WD_TIMEOUT_MS of silence with the switch held high left spi_enable at 0"
+        control = await spi_read(dut, ADDR_CONTROL, 1)
+        assert control[0] == 0x09, \
+            (f"round {round_number}: CONTROL {control[0]:#04x} after the watchdog release, "
+             f"expected 0x09 (wd_restored and the enable)")
+        await scoreboard_check(dut, model)
+
+        await set_timestamp(dut, model, model.timestamp_ms + 10)
+
+    await check_sva(dut, failures_before)
+
+
+@cocotb.test()
+async def max_on_bit7_low_bits_small(dut):
+
+    """
+    Purpose: Targets reg_file.562.AIM.377 (the MAX_ON upper clamp tests only the
+             ON_TIME_W = 7 bits the register holds). In S_OFF, MAX_ON is written
+             through a whole-bank frame with bit 7 set and the low seven bits
+             at or below the ceiling: 0x80 (low bits 0), 0x8C (12, the floor),
+             0x90 (16), 0xC0 (64) and 0xD3 (83, the ceiling itself, so it reads
+             83 either way). Each must read back MAX_ON_COUNTS_DEFAULT = 83
+             (duty_to_counts(75)); a clamp on the truncated bits reads back the
+             low bits, or 12 for 0x80. Each over-range row follows an in-range
+             one so a clamp that sticks at 83 is also seen. The readback and the
+             max_on_limit port are checked here after every row, and the
+             scoreboard compares every register at the end.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+    set_sup_state(dut, model, SUP_S_OFF)
+
+    ceiling = THRESHOLD_BIODATA["max_on_limit"]["max"]
+    assert ceiling == THRESHOLD_DEFAULTS["max_on_limit"] == 83
+
+    # (raw byte written, value it must read back as)
+    rows = [
+        (40,   40), (0x80, 83),
+        (12,   12), (0x8C, 83),
+        (70,   70), (0x90, 83),
+        (20,   20), (0xC0, 83),
+        (50,   50), (0xD3, 83),
+    ]
+
+    for raw_value, expected in rows:
+        dut._log.info(f"MAX_ON row: raw {raw_value:#04x} -> {expected}")
+        data = ai_bank_frame(model, max_on_limit=raw_value)
+        await spi_write(dut, ADDR_WRITE_KEY, data)
+        reason = model.apply_write(ADDR_WRITE_KEY, data)
+        assert reason == "accepted", f"MAX_ON raw {raw_value:#04x}: model decided {reason}"
+        assert model.thresholds["max_on_limit"] == expected, \
+            f"MAX_ON raw {raw_value:#04x}: model clamps to {model.thresholds['max_on_limit']}, expected {expected}"
+
+        read_back = await read_thresholds(dut)
+        assert read_back["max_on_limit"] == expected, \
+            f"MAX_ON raw {raw_value:#04x}: DUT reads back {read_back['max_on_limit']}, expected {expected}"
+        assert int(dut.max_on_limit.value) == expected, \
+            f"MAX_ON raw {raw_value:#04x}: max_on_limit port {int(dut.max_on_limit.value)}, expected {expected}"
+        assert read_back == model.thresholds, \
+            f"MAX_ON raw {raw_value:#04x}: another threshold moved: DUT {read_back}, model {model.thresholds}"
+
+    await scoreboard_check(dut, model)
+    await check_sva(dut, failures_before)
+
+
+@cocotb.test()
+async def writeback_to_hiccup_base_with_stale_cyc_step(dut):
+
+    """
+    Purpose: Targets reg_file.889.AIM.105 and reg_file.889.BSL.1 (the
+             cycles_per_step change test also run when hiccup_base, or only
+             its top byte, is written). The temp bytes keep their value between
+             transactions, so cycles_per_step's temp can differ from the live
+             register in a frame that never writes it. In S_RUN, a keyed frame
+             from 0x4F cut after hiccup_base (seven bank bytes, 0x50-0x56) with
+             hiccup_base written back unchanged and trip_run changed must be
+             accepted as a write-back, in two cases:
+               - the first frame after reset: the temp is 0, the live value 16
+               - after a keyless frame wrote cycles_per_step 40 (refused, no
+                 key): the temp is 40
+             a_write_rejected_matches_decision sees the refusal on the commit;
+             the scoreboard sees write_rejected and the unchanged trip_run.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+    assert model.thresholds["cycles_per_step"] != 0, "the reset temp (0) must differ from the live value"
+
+    await ai_bank_row(dut, model, "first frame after reset, cut after hiccup_base, trip_run 9",
+                      SUP_S_RUN, ai_bank_frame(model, trip_run=9)[:8], "writeback")
+
+    keyless = ai_bank_frame(model, cycles_per_step=40)
+    keyless[0] = 0x00                                   # no write key: refused, temp_cyc_step = 40
+    await ai_bank_row(dut, model, "keyless frame, cycles_per_step 40",
+                      SUP_S_RUN, keyless, "no_key")
+    assert model.thresholds["cycles_per_step"] != 40
+
+    await ai_bank_row(dut, model, "after the keyless frame, cut after hiccup_base, trip_run 5",
+                      SUP_S_RUN, ai_bank_frame(model, trip_run=5)[:8], "writeback")
+
+    await ai_bank_row(dut, model, "soft start, cut after hiccup_base, trip_run 7",
+                      SUP_S_SS, ai_bank_frame(model, trip_run=7)[:8], "writeback")
+
+    await check_sva(dut, failures_before)
+
+
+@cocotb.test()
+async def partial_clean_run_matching_live(dut):
+
+    """
+    Purpose: Targets reg_file.914.AIM.357 (the partial clean_run_target rule
+             applied only when the staged value differs from the live one). A
+             whole-bank write-back first loads every temp byte with the live
+             value; then a keyed frame cut inside clean_run_target (after its
+             first byte, 0x58, and after its second, 0x59) sends the live
+             bytes, so the assembled value equals the live register and no
+             S_OFF-only register changes. The frame also changes trip_run.
+             It must be refused as partial (write_rejected set, trip_run
+             unchanged), in S_RUN and in S_OFF, with an accepted write-back
+             between rows to clear write_rejected.
+             a_write_rejected_matches_decision and
+             a_rejected_commit_changes_nothing see an acceptance on the
+             commit; the scoreboard sees write_rejected and trip_run.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+
+    for state, label, writeback in ((SUP_S_RUN, "running", "writeback"), (SUP_S_OFF, "off", "accepted")):
+        for cut_bytes, where in ((10, "after clean_run byte 0"), (11, "after clean_run byte 1")):
+            await ai_bank_row(dut, model, f"{label}, whole bank written back",
+                              state, ai_bank_frame(model), writeback)
+            assert model.write_rejected == 0
+            new_trip_run = 4 if model.thresholds["trip_run"] != 4 else 6
+            await ai_bank_row(dut, model, f"{label}, cut {where}, bytes as live, trip_run {new_trip_run}",
+                              state, ai_bank_frame(model, trip_run=new_trip_run)[:cut_bytes], "partial")
+            assert model.write_rejected == 1
+
+    await check_sva(dut, failures_before)
+
+
+@cocotb.test()
+async def max_strikes_below_strike_level(dut):
+
+    """
+    Purpose: Targets reg_file.979.AIM.471 (a MAX_STRIKES write below the present
+             strike_level dropped). max_strikes may change in any state, and
+             strike_counter compares with >= (strike_counter.sv, the latch
+             test), so a limit below a count already reached is legal: the
+             next hiccup at or past it trips the latch. With strike_level
+             driven on the status input, a keyed frame from 0x4F through
+             MAX_STRIKES (0x52) must be accepted and read back what was
+             written: level 3 then 1, level 3 then 2, level 2 then 1, and
+             level 3 then 3 (at the level). The readback, the max_strikes port
+             and STRIKE_LVL (0x12) are checked here after every row, and the
+             scoreboard compares every register.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+    set_sup_state(dut, model, SUP_S_HICCUP)
+
+    # (strike_level driven, MAX_STRIKES written)
+    rows = [(3, 1), (3, 2), (2, 1), (3, 3), (1, 1), (3, 1)]
+
+    for level, limit in rows:
+        dut._log.info(f"strike_level {level}, MAX_STRIKES write {limit}")
+        set_status_input(dut, model, "strike_level", level)
+        data = ai_bank_frame(model, max_strikes=limit)[:4]      # key, trip_run, trip_ss, max_strikes
+        await spi_write(dut, ADDR_WRITE_KEY, data)
+        reason = model.apply_write(ADDR_WRITE_KEY, data)
+        assert reason == "accepted", f"level {level}, MAX_STRIKES {limit}: model decided {reason}"
+        assert model.thresholds["max_strikes"] == limit
+
+        read_back = await read_thresholds(dut)
+        assert read_back["max_strikes"] == limit, \
+            f"strike_level {level}: MAX_STRIKES {limit} written, DUT reads back {read_back['max_strikes']}"
+        assert int(dut.max_strikes.value) == limit, \
+            f"strike_level {level}: MAX_STRIKES {limit} written, max_strikes port {int(dut.max_strikes.value)}"
+        level_read = await spi_read(dut, 0x12, 1)
+        assert level_read[0] == level, f"STRIKE_LVL reads {level_read[0]}, driven {level}"
+        await scoreboard_check(dut, model)
+
+    await check_sva(dut, failures_before)

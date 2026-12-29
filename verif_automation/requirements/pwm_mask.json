@@ -1,0 +1,435 @@
+{
+ "schema": 1,
+ "module": "pwm_mask",
+ "generated": "Seeded by tools/traceability/seed.py at commit 9799efe from evidence/ai_runs/2026-12-21_shadow_model_12 (11 clauses); 3 mine_traces runs (4 kept properties). A generated first draft for the designer's review: the requirement boundaries, kind, verify_by and every link are unconfirmed until reviewed - set confirmed: true on a link once checked, retire (never delete) a requirement that is not one, and give each new requirement the number in next_id.",
+ "contract_commit": "9799efe",
+ "next_id": {
+  "R": 12,
+  "D": 5
+ },
+ "requirements": [
+  {
+   "id": "pwm_mask.R001",
+   "source": "description",
+   "text": "Per-cycle on-time limiter.",
+   "fingerprint": "7b98107e4cc03a33a84b2df9d2810e3d6112b646",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_12:C1",
+    "shadow:2026-12-17_shadow_model_5:C1"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_12",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_12",
+     "confirmed": false,
+     "note": "modelled; contract at fdc80f0; 4 seeds x 4000 clocks, 15649 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "pwm_mask.R002",
+   "source": "description",
+   "text": "Counts clk ticks for the duration of each incoming PWM pulse and truncates that pulse once the count reaches max_on_counts,",
+   "fingerprint": "d3a280622829133910b110d61356a400ec5cd3a2",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_12:C2",
+    "shadow:2026-12-17_shadow_model_5:C2"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_12",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_12",
+     "confirmed": false,
+     "note": "modelled; contract at fdc80f0; 4 seeds x 4000 clocks, 15649 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "pwm_mask.R003",
+   "source": "description",
+   "text": "re-arming on the low phase of the next switching cycle.",
+   "fingerprint": "dd4f7da0897e07de752fafad571714341ecc661f",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_12:C3",
+    "shadow:2026-12-17_shadow_model_5:C3"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_12",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_12",
+     "confirmed": false,
+     "note": "modelled; contract at fdc80f0; 4 seeds x 4000 clocks, 15649 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "pwm_mask.R004",
+   "source": "description",
+   "text": "The block can only shorten a pulse, never extend one, so the analog modulator keeps control whenever it commands less than the ceiling.",
+   "fingerprint": "6be259d8b1eb0d0778bdec7640a8e5fafbe7a5ee",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_12:C4",
+    "shadow:2026-12-17_shadow_model_5:C4"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_12",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_12",
+     "confirmed": false,
+     "note": "modelled; contract at fdc80f0; 4 seeds x 4000 clocks, 15649 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "pwm_mask.R005",
+   "source": "description",
+   "text": "Enforced on-time is max_on_counts + 1 clk.",
+   "fingerprint": "9916899a8448cceccf38a7e5f7ea25792f3e896c",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_12:C5",
+    "shadow:2026-12-17_shadow_model_5:C5"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_12",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_12",
+     "confirmed": false,
+     "note": "modelled; contract at fdc80f0; 4 seeds x 4000 clocks, 15649 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "pwm_mask.R006",
+   "source": "description",
+   "text": "pulse_allowed is decided from the pre-edge run_counter, so it clears one clock after the ceiling is reached.",
+   "fingerprint": "c6a54a700b875a834ecbfb93dc9465b69600d076",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_12:C6",
+    "shadow:2026-12-17_shadow_model_5:C6"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_12",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_12",
+     "confirmed": false,
+     "note": "modelled; contract at fdc80f0; 4 seeds x 4000 clocks, 15649 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "pwm_mask.R007",
+   "source": "description",
+   "text": "Fixed offset, measured, not an error — account for it when setting MIN_ON_COUNTS / MAX_ON_COUNTS in soft_start.",
+   "fingerprint": "46d9425516d007cbfe4c48f78ec5c8d108e2d094",
+   "kind": "informative",
+   "verify_by": "none",
+   "verify_by_basis": "shadow not_modelled: Advice to the designer of soft_start; nothing further at these ports beyond C5.",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_12:C7",
+    "shadow:2026-12-17_shadow_model_5:C7"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": []
+  },
+  {
+   "id": "pwm_mask.R008",
+   "source": "param:ON_TIME_W",
+   "text": "ON_TIME_W: width of the on-time ceiling bus, must match soft_start",
+   "fingerprint": "e5f1c0cace35c442e73b64bca111f47363121217",
+   "kind": "parameter",
+   "verify_by": "static",
+   "verify_by_basis": "shadow not_modelled: An elaboration fact; the profile keeps max_on_counts well inside the bus.",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_12:C8",
+    "shadow:2026-12-17_shadow_model_5:C8"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": []
+  },
+  {
+   "id": "pwm_mask.R009",
+   "source": "port:pwm_sync",
+   "text": "synchronised raw PWM from the analog modulator",
+   "fingerprint": "34155cd4e091d174eee713734bf5a791f1b3ae17",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_12:C9",
+    "shadow:2026-12-17_shadow_model_5:C9"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_12",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_12",
+     "confirmed": false,
+     "note": "modelled; contract at fdc80f0; 4 seeds x 4000 clocks, 15649 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "pwm_mask.R010",
+   "source": "port:max_on_counts",
+   "text": "on-time ceiling count from soft_start",
+   "fingerprint": "e8b4dc23882d1b1d4c8ce80a69ba9c90ce1a8f1d",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_12:C10",
+    "shadow:2026-12-17_shadow_model_5:C10"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_12",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_12",
+     "confirmed": false,
+     "note": "modelled; contract at fdc80f0; 4 seeds x 4000 clocks, 15649 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "pwm_mask.R011",
+   "source": "port:pwm_out",
+   "text": "truncated PWM to the gate driver",
+   "fingerprint": "6d7959d32fe422e0231ce4f34c426fedfb74d6b6",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_12:C11",
+    "shadow:2026-12-17_shadow_model_5:C11"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_12",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_12",
+     "confirmed": false,
+     "note": "modelled; contract at fdc80f0; 4 seeds x 4000 clocks, 15649 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "pwm_mask.D001",
+   "source": "mined:2026-12-20_mine_traces_11:M9",
+   "text": "The on-time count only holds, adds one on a high clock below the ceiling, or clears to zero in the low phase; it never loads, jumps or counts down. A count that skipped ahead would cut a pulse early and one pulled back would let it run late. Trace mining found 37,567 increments and 4,689 clears and no other step over four traces.",
+   "fingerprint": "9297adb731c83f1f0c4e8c9c1f6a7513f65b4f83",
+   "kind": "derived",
+   "verify_by": "assertion",
+   "verify_by_basis": "mine_traces verdict intended, kept by its gate",
+   "origin": "mined",
+   "aliases": [
+    "mined:2026-12-20_mine_traces_11:M9"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "pwm_mask_sva:a_run_counter_steps",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-20_mine_traces_11",
+     "confirmed": false,
+     "note": "Group 7 (trace-mined candidate M9)"
+    },
+    {
+     "to": "pwm_mask_sva:c_run_counter_steps",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-20_mine_traces_11",
+     "confirmed": false,
+     "note": "Group 7 (trace-mined candidate M9)"
+    }
+   ],
+   "rationale": "run_counter counts the clocks of the present pulse: it is held at zero for the whole low phase, counts up through the high phase, and holds rather than wraps at the ceiling (RTL Purpose). Its only steps are hold, +1 and clear to 0. No group checks the counter's steps: group 4 checks the low-phase clear, and the gap closure groups pin the cut from the ports only while the ceiling is steady, so a count that jumped or was pulled to another value on a ceiling change passes them. The drafted property is kept; a reset between edges clears the count, which the rule allows.",
+   "rule": "run_counter steps only by hold, +1, clear to 0"
+  },
+  {
+   "id": "pwm_mask.D002",
+   "source": "mined:2026-12-20_mine_traces_11:M10",
+   "text": "Once the on-time count has reached the ceiling - or a ceiling lowered mid-pulse has dropped below it - it holds until the low phase clears it: it neither counts on (and wraps, which could re-open the envelope on a stuck-high input) nor is pulled to the new ceiling. Restated from the trace-mined saturation of run_counter at 96, the testbench's largest ceiling, over max_on_counts. The cover is the lowered-ceiling case.",
+   "fingerprint": "44197ba80f976267af03231bcb8bfa64457c50d2",
+   "kind": "derived",
+   "verify_by": "assertion",
+   "verify_by_basis": "mine_traces verdict intended, kept by its gate",
+   "origin": "mined",
+   "aliases": [
+    "mined:2026-12-20_mine_traces_11:M10"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "pwm_mask_sva:a_run_counter_holds_at_ceiling",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-20_mine_traces_11",
+     "confirmed": false,
+     "note": "Group 8 (trace-mined candidate M10)"
+    },
+    {
+     "to": "pwm_mask_sva:c_run_counter_holds_at_ceiling",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-20_mine_traces_11",
+     "confirmed": false,
+     "note": "Group 8 (trace-mined candidate M10)"
+    }
+   ],
+   "rationale": "The drafted bound 96 is the testbench's ceiling, a coincidence; the rule the module promises is the same saturation over max_on_counts: from a count at or past the ceiling the counter only holds or clears (RTL: run_counter <= run_counter in the saturation branch; Purpose: saturates rather than wrapping, so a stuck-high input cannot re-open the envelope). Restated with the ceiling as sampled on the same edge as the count, the compare the RTL makes. No group checks it: gap group 4 checks the output stays cut, not the count, and a count clamped down to a ceiling lowered mid-pulse, or loaded with any other value, is invisible at pwm_out while the pulse lasts.",
+   "rule": "run_counter saturates at 96: from there it only holds or clears"
+  },
+  {
+   "id": "pwm_mask.D003",
+   "source": "mined:2026-12-21_mine_traces_12:M8",
+   "text": "The envelope's lower bound, over the ports: pulse_allowed is the register of (pwm_sync low, or the on-time count below the ceiling) from the clock before, and pwm_out is the register of pwm_sync and pulse_allowed. So a high pwm_sync with that condition true on the clock before reaches pwm_out on the next edge. This covers the clock the count reaches the ceiling - the +1 of the documented max_on_counts + 1 on-time - also when the ceiling was moved in mid-pulse or is 0, which group 5 and gap group 2 leave out. The cover is that last passed clock.",
+   "fingerprint": "8e157f803e787f3f4e73ceb5653e11639e639604",
+   "kind": "derived",
+   "verify_by": "assertion",
+   "verify_by_basis": "mine_traces verdict intended, kept by its gate",
+   "origin": "mined",
+   "aliases": [
+    "mined:2026-12-21_mine_traces_12:M8"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "pwm_mask_sva:a_pwm_out_follows_envelope",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_mine_traces_12",
+     "confirmed": false,
+     "note": "Group 9 (trace-mined candidate M8)"
+    },
+    {
+     "to": "pwm_mask_sva:c_pwm_out_follows_envelope",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_mine_traces_12",
+     "confirmed": false,
+     "note": "Group 9 (trace-mined candidate M8)"
+    }
+   ],
+   "rationale": "pulse_allowed has no port, but it is a register of ports the checker sees: pulse_allowed == $past(!pwm_sync || (dut_run_counter < max_on_counts)) out of reset (RTL: armed on the low phase, kept while the count is below the ceiling, cleared once it is not). Restated over the ports, the rule is the output register's definition: a high pwm_sync with the envelope open reaches pwm_out on the next edge (RTL: pwm_out <= pwm_sync & pulse_allowed, flopped so the gate driver sees no glitch). Group 5 says it only where the count is still below the ceiling on this clock, and gap group 2 only where max_on_counts was steady for the whole pulse. Neither covers the clock on which the count has just reached the ceiling while the ceiling was moved in mid-pulse (a MAX_ON write during soft start), nor a ceiling of 0, where the envelope is still open and the RTL passes the pulse for that clock - the documented max_on_counts + 1 on-time. A DUT that cut there one clock early, or decided the envelope from the post-edge count, passes every existing group; this one fails it. The lower bound of the envelope, beside group 6's upper bound.",
+   "rule": "(pwm_sync && pulse_allowed) |=> pwm_out"
+  },
+  {
+   "id": "pwm_mask.D004",
+   "source": "mined:2026-12-21_mine_traces_26:M6",
+   "text": "The on-time count moves only in two ways: it clears in the low phase, and it adds one on a high clock below the ceiling. Once a pulse has reached the ceiling - or a ceiling lowered mid-pulse has dropped below the count - the count holds until pwm_sync goes low; it neither restarts from zero nor moves while pwm_sync stays high, so the envelope cannot re-open within the pulse. Group 8 accepts a clear from the ceiling, which is right for the low phase but not while the pulse continues. The cover is the step that reaches the ceiling.",
+   "fingerprint": "73867c50523cadedb38d7a2e89a044893b07122f",
+   "kind": "derived",
+   "verify_by": "assertion",
+   "verify_by_basis": "mine_traces verdict intended, kept by its gate",
+   "origin": "mined",
+   "aliases": [
+    "mined:2026-12-21_mine_traces_26:M6"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "pwm_mask_sva:a_run_counter_moves_only_below_ceiling",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_mine_traces_26",
+     "confirmed": false,
+     "note": "Group 10 (trace-mined candidate M6 of run 2026-12-21_201743_mine_traces)"
+    },
+    {
+     "to": "pwm_mask_sva:c_run_counter_moves_only_below_ceiling",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_mine_traces_26",
+     "confirmed": false,
+     "note": "Group 10 (trace-mined candidate M6 of run 2026-12-21_201743_mine_traces)"
+    }
+   ],
+   "rationale": "The header: 'run_counter is held at zero for the whole low phase and counts up through the high phase' and saturates at max_on_counts, so a pulse at its ceiling keeps the count until the low phase. pulse_allowed on the clock after is high exactly when pwm_sync was low or the count was below the ceiling, so the rule restated over the ports is: the count changes only on the clock after a low pwm_sync (the clear) or a high one below the ceiling (the +1). Group 8 lets the count clear to zero from the ceiling (its 'or 0' is for the low phase), and group 7 lets any clear through, so a count that restarted from zero while pwm_sync stayed high at the ceiling passes both; it shows on pwm_out only if pwm_sync stays high another clock (group 5). Restated: pulse_allowed as $past(!pwm_sync || (dut_run_counter < max_on_counts)), its RTL expression. Like every two-edge group of this checker it is guarded by $past(rst_n) alone, as the checker has no out-of-reset helper; a reset pulse no edge samples would clear the count and fire it, as it would groups 5 and 9 (the traces hold none).",
+   "rule": "run_counter changes only on a clock where pulse_allowed"
+  }
+ ]
+}

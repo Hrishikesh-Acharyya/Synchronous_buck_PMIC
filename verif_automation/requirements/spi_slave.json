@@ -1,0 +1,2066 @@
+{
+ "schema": 1,
+ "module": "spi_slave",
+ "generated": "Seeded by tools/traceability/seed.py at commit 9799efe from evidence/ai_runs/2026-12-21_shadow_model_16 (64 clauses); 1 mine_traces runs (8 kept properties). A generated first draft for the designer's review: the requirement boundaries, kind, verify_by and every link are unconfirmed until reviewed - set confirmed: true on a link once checked, retire (never delete) a requirement that is not one, and give each new requirement the number in next_id.",
+ "contract_commit": "9799efe",
+ "next_id": {
+  "R": 65,
+  "D": 9
+ },
+ "requirements": [
+  {
+   "id": "spi_slave.R001",
+   "source": "description",
+   "text": "SPI slave front end for the PMIC supervisor.",
+   "fingerprint": "e615ce600800fecc3fd91567407dc9615b57fbdd",
+   "kind": "informative",
+   "verify_by": "none",
+   "verify_by_basis": "shadow not_modelled: A title; no behaviour of its own.",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C1",
+    "shadow:2026-12-18_shadow_model_8:C1",
+    "shadow:2026-12-18_shadow_model_10:C1",
+    "shadow:2026-12-18_shadow_model_12:C1"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": []
+  },
+  {
+   "id": "spi_slave.R002",
+   "source": "description",
+   "text": "Converts bus transactions into addr / wr_en / wdata / rdata accesses on reg_file.",
+   "fingerprint": "2f0b964308d5baafe8943cfc7b9b87538a0c2928",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C2",
+    "shadow:2026-12-18_shadow_model_8:C2",
+    "shadow:2026-12-18_shadow_model_10:C2",
+    "shadow:2026-12-18_shadow_model_12:C2"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R003",
+   "source": "description",
+   "text": "Mode 0 (CPOL = 0, CPHA = 0), MSB first, 4-wire: data arrives on MOSI (port sdio_in) and leaves on MISO (sdio_out, enabled by sdio_oe, which pmic_top gates onto the pin).",
+   "fingerprint": "debc0d2e2521a14a99fa728103262361e4396b99",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C3",
+    "shadow:2026-12-18_shadow_model_8:C3",
+    "shadow:2026-12-18_shadow_model_10:C3",
+    "shadow:2026-12-18_shadow_model_12:C3"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R004",
+   "source": "description",
+   "text": "Frames are half duplex - the slave never sends while it receives - the framing of the original 3-wire bus, kept so the host protocol did not change when the data line was split.",
+   "fingerprint": "6b465f2a71c32e1be71db0ee5e14f7e90776c831",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C4",
+    "shadow:2026-12-18_shadow_model_8:C4",
+    "shadow:2026-12-18_shadow_model_10:C4",
+    "shadow:2026-12-18_shadow_model_12:C4"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R005",
+   "source": "description",
+   "text": "SCK, CS and MOSI are oversampled in the supervisor clock domain rather than SCK being used as a clock: that keeps the design in one clock domain, keeps SCK off the global clock network, and is what makes digital filtering of SCK possible at all.",
+   "fingerprint": "b9532ae33ee8d090e5f53818c5d2eb4964b47df8",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C5",
+    "shadow:2026-12-18_shadow_model_8:C5",
+    "shadow:2026-12-18_shadow_model_10:C5",
+    "shadow:2026-12-18_shadow_model_12:C5"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R006",
+   "source": "description",
+   "text": "Filtering required as a 450 kHz half-bridge large voltage swings sits a few centimetres away for the life of the board.",
+   "fingerprint": "04bd0569569e9c75f9b5f4e1cd8938170ff62eda",
+   "kind": "informative",
+   "verify_by": "none",
+   "verify_by_basis": "shadow not_modelled: Rationale; the filtering is in pmic_top, not at these ports.",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C6",
+    "shadow:2026-12-18_shadow_model_8:C6",
+    "shadow:2026-12-18_shadow_model_10:C6",
+    "shadow:2026-12-18_shadow_model_12:C6"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": []
+  },
+  {
+   "id": "spi_slave.R007",
+   "source": "description",
+   "text": "Write frame: [cmd] [data ...] [CRC] Read frame: [cmd] [turnaround] [data ...]",
+   "fingerprint": "e671c3cb800266b1234b071e16fa765f12887ab3",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C7",
+    "shadow:2026-12-18_shadow_model_8:C7",
+    "shadow:2026-12-18_shadow_model_10:C7",
+    "shadow:2026-12-18_shadow_model_12:C7"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R008",
+   "source": "description",
+   "text": "The turnaround BYTE, rather than a single dummy bit, exists because MCU hardware SPI peripherals clock whole 8- or 16-bit frames and cannot generate a lone 9th clock.",
+   "fingerprint": "e802e41da5a1230b6afac26881663b5d5a475f25",
+   "kind": "informative",
+   "verify_by": "none",
+   "verify_by_basis": "shadow not_modelled: Rationale for the turnaround's length, which C7 and C30 already give.",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C8",
+    "shadow:2026-12-18_shadow_model_8:C8",
+    "shadow:2026-12-18_shadow_model_10:C8",
+    "shadow:2026-12-18_shadow_model_12:C8"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": []
+  },
+  {
+   "id": "spi_slave.R009",
+   "source": "description",
+   "text": "On the original shared data line it also gave the master eight clocks to release the line before the slave drove it; with separate MOSI and MISO it is simply the dummy byte a host clocks before read data.",
+   "fingerprint": "3cfd8b86ffe658eb1ad50a713a2e8f814345d3eb",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C9",
+    "shadow:2026-12-18_shadow_model_8:C9",
+    "shadow:2026-12-18_shadow_model_10:C9",
+    "shadow:2026-12-18_shadow_model_12:C9"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R010",
+   "source": "description",
+   "text": "Command byte: bit 7 = R/W (1 = read, 0 = write), bits 6:0 = start address; no other field.",
+   "fingerprint": "d3dbc6bc1093571404c0cc7ad3155e58d1f8f312",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C10",
+    "shadow:2026-12-18_shadow_model_10:C10",
+    "shadow:2026-12-18_shadow_model_12:C10"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R011",
+   "source": "description",
+   "text": "The address steps by one per data byte in both directions and wraps 0x7F -> 0x00.",
+   "fingerprint": "29f376126a741d2e03cd46668a40f99b98754c21",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C11",
+    "shadow:2026-12-18_shadow_model_10:C11",
+    "shadow:2026-12-18_shadow_model_12:C11"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R012",
+   "source": "description",
+   "text": "No length field: CS ends a frame.",
+   "fingerprint": "1ceef0f296c41fe0899118a0cb4ba72b5bd752ef",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C12",
+    "shadow:2026-12-18_shadow_model_10:C12",
+    "shadow:2026-12-18_shadow_model_12:C12"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R013",
+   "source": "description",
+   "text": "Write: [cmd] [data 0] ... [data N-1] [CRC]; data k goes to addr + k.",
+   "fingerprint": "85adfa15b9f052d65c61c0ada259c14c1d0557d5",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C13",
+    "shadow:2026-12-18_shadow_model_10:C13",
+    "shadow:2026-12-18_shadow_model_12:C13"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R014",
+   "source": "description",
+   "text": "CRC byte = CRC-8 over the cmd and data bytes: polynomial 0x07, init 0x00, MSB first, no reflection, no final XOR.",
+   "fingerprint": "7b240df9aa28e0c673032d413064f85cc7695a85",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C14",
+    "shadow:2026-12-18_shadow_model_10:C14",
+    "shadow:2026-12-18_shadow_model_12:C14"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R015",
+   "source": "description",
+   "text": "The slave runs the same CRC over every bit from CS falling, CRC byte included, and needs 0.",
+   "fingerprint": "b223550952321bb9393de85a83541c09e42afa04",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C15",
+    "shadow:2026-12-18_shadow_model_10:C15",
+    "shadow:2026-12-18_shadow_model_12:C15"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R016",
+   "source": "description",
+   "text": "Read: [cmd] [turnaround] [data from addr] [addr + 1] ... for as long as the host clocks; no CRC, no length rule.",
+   "fingerprint": "9ba9ac539b601622b4a397bf86a64e2a8b1f9e04",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C16",
+    "shadow:2026-12-18_shadow_model_10:C16",
+    "shadow:2026-12-18_shadow_model_12:C16"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R017",
+   "source": "description",
+   "text": "Turnaround MOSI is ignored.",
+   "fingerprint": "d04dca2e7f03f57d58e0d7c0cbd9915f9910bdb5",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C17",
+    "shadow:2026-12-18_shadow_model_10:C17",
+    "shadow:2026-12-18_shadow_model_12:C17"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R018",
+   "source": "description",
+   "text": "No synchroniser inside: in pmic_top each pin passes a 2-flop input_sync and an SPI_FILTER_CLKS (8) input_debounce, so a pin edge reaches sck / cs_n / sdio_in about 10 clks later, equally on all three.",
+   "fingerprint": "70f23e3e209f951c6d2080b64520c2f5e9760d48",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C18",
+    "shadow:2026-12-18_shadow_model_10:C18",
+    "shadow:2026-12-18_shadow_model_12:C18"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R019",
+   "source": "description",
+   "text": "Here a port edge is detected at the first clk edge that sees the new level (compared with the one-clk delayed copy sck_d / cs_n_d).",
+   "fingerprint": "cd423a533f67cea5c0157fc0c268cb12da4ffc85",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C19",
+    "shadow:2026-12-18_shadow_model_10:C19",
+    "shadow:2026-12-18_shadow_model_12:C19"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R020",
+   "source": "description",
+   "text": "Every registered output (addr, wr_en, wdata, sdio_out, sdio_oe, integrity_ok, txn_abort) changes AT that clk edge; rd_first and rd_byte_done are combinational, high only in the clk cycle that ends at it.",
+   "fingerprint": "28f074ef1a01b5c62604321db563e040ae00e70c",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C20",
+    "shadow:2026-12-18_shadow_model_10:C20",
+    "shadow:2026-12-18_shadow_model_12:C20"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R021",
+   "source": "description",
+   "text": "MOSI is sdio_in sampled at a detected SCK rise; MISO changes only at a detected SCK fall.",
+   "fingerprint": "751992a52f56072bfb37b6ae3001207c2d4e0391",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C21",
+    "shadow:2026-12-18_shadow_model_10:C21",
+    "shadow:2026-12-18_shadow_model_12:C21"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R022",
+   "source": "description",
+   "text": "Command: at its 8th rise addr <= cmd[6:0]; rw <= cmd[7].",
+   "fingerprint": "4e97f14dea2c0117df2adabc63bbaae6149a3f30",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C22",
+    "shadow:2026-12-18_shadow_model_10:C22",
+    "shadow:2026-12-18_shadow_model_12:C22"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R023",
+   "source": "description",
+   "text": "wr_en: data byte k is held until the NEXT byte (data k+1 or the CRC) completes.",
+   "fingerprint": "7636ec627ee0037b2185ba018544dede6855bce7",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C23",
+    "shadow:2026-12-18_shadow_model_10:C23",
+    "shadow:2026-12-18_shadow_model_12:C23"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R024",
+   "source": "description",
+   "text": "At that byte's 8th rise wr_en goes high for one clk with wdata = data k and addr = start + k; addr increments on the next clk.",
+   "fingerprint": "3d5242ebcef0a5ab25155063508a684122032960",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C24",
+    "shadow:2026-12-18_shadow_model_10:C24",
+    "shadow:2026-12-18_shadow_model_12:C24"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R025",
+   "source": "description",
+   "text": "So N data bytes give N wr_en pulses, the CRC byte none, all of them BEFORE CS rises and before the frame is judged: the consumer must stage them until integrity_ok / txn_abort.",
+   "fingerprint": "d9c256001ce1a1a261aa97b397f9a096fa2bdbc8",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C25",
+    "shadow:2026-12-18_shadow_model_10:C25",
+    "shadow:2026-12-18_shadow_model_12:C25"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R026",
+   "source": "description",
+   "text": "wdata and addr hold their last value between frames (reset 0x00); cs_fall does not clear addr.",
+   "fingerprint": "6a3bb13ac8d2f19ac65aae951bad71bd41f901c4",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C26",
+    "shadow:2026-12-18_shadow_model_10:C26",
+    "shadow:2026-12-18_shadow_model_12:C26"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R027",
+   "source": "description",
+   "text": "Read: rd_first is high for one clk at the 7th SCK fall of the turnaround byte, where sdio_out <= rdata[7] (byte at addr) is first loaded.",
+   "fingerprint": "621eeaf7557e641d82de517801e03adc7d6c0564",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C27",
+    "shadow:2026-12-18_shadow_model_10:C27",
+    "shadow:2026-12-18_shadow_model_12:C27"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R028",
+   "source": "description",
+   "text": "At every SCK fall in S_READ with no bits yet in the byte (including the fall after the turnaround's 8th rise) the shifter reloads from rdata and sdio_out <= rdata[7]; at the next seven falls it shifts out bits 6..0.",
+   "fingerprint": "10f02870aa0adeab1ce1181ff9af1cd39b44b940",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C28",
+    "shadow:2026-12-18_shadow_model_10:C28",
+    "shadow:2026-12-18_shadow_model_12:C28"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R029",
+   "source": "description",
+   "text": "At each data byte's 8th rise rd_byte_done is high (addr = that byte) and addr increments, so the next byte is loaded from rdata for addr + 1 at the following fall.",
+   "fingerprint": "db7687a0ee7f48e0b3fdd6be7074880623c1ebd5",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C29",
+    "shadow:2026-12-18_shadow_model_10:C29",
+    "shadow:2026-12-18_shadow_model_12:C29"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R030",
+   "source": "description",
+   "text": "sdio_oe: 1 from the clk edge that detects the turnaround's 8th rise (entry to S_READ) until the edge that detects CS rising or that enters S_DEAD; 0 at all other times, including the whole cmd and turnaround bytes and every write.",
+   "fingerprint": "4ca9921bcd0bdebf4d7909035003c1f312e4d407",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C30",
+    "shadow:2026-12-18_shadow_model_10:C30",
+    "shadow:2026-12-18_shadow_model_12:C30"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R031",
+   "source": "description",
+   "text": "sdio_out is only meaningful while sdio_oe = 1: it is not cleared when a read ends.",
+   "fingerprint": "c6a2956795bcc6c5a74f17b9e63aad3dea454608",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C31",
+    "shadow:2026-12-18_shadow_model_10:C31",
+    "shadow:2026-12-18_shadow_model_12:C31"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R032",
+   "source": "description",
+   "text": "End of frame, at the clk edge that detects CS rising: one-clk pulse on integrity_ok OR txn_abort, only when rw = 0 (a write, or a cmd byte that never completed - rw is cleared at CS falling).",
+   "fingerprint": "ea066897ba836816b3ebc528307205f471b564df",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C32",
+    "shadow:2026-12-18_shadow_model_10:C32",
+    "shadow:2026-12-18_shadow_model_12:C32"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R033",
+   "source": "description",
+   "text": "integrity_ok needs ALL of: not S_DEAD, bit count 0 (no partial byte), at least 3 whole bytes (cmd + data + CRC; the count saturates at 15), CRC remainder 0.",
+   "fingerprint": "8eeaa5140ecaaa571e3462145a26b691228991f2",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C33",
+    "shadow:2026-12-18_shadow_model_10:C33",
+    "shadow:2026-12-18_shadow_model_12:C33"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R034",
+   "source": "description",
+   "text": "Otherwise txn_abort.",
+   "fingerprint": "0ad1bae852c9d9b3f7bd7f2e4ed6610918bd795f",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C34",
+    "shadow:2026-12-18_shadow_model_10:C34",
+    "shadow:2026-12-18_shadow_model_12:C34"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R035",
+   "source": "description",
+   "text": "A read (cmd bit 7 = 1, completed) gives neither pulse, even if it stopped mid-byte or timed out.",
+   "fingerprint": "4c7717ceaab09cf1bf3660db9c373cbaaf8ff6d0",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C35",
+    "shadow:2026-12-18_shadow_model_10:C35",
+    "shadow:2026-12-18_shadow_model_12:C35"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R036",
+   "source": "description",
+   "text": "CS rising mid-byte: the partial byte is dropped, a write gets txn_abort, state returns to S_IDLE, sdio_oe falls.",
+   "fingerprint": "bf7351f5519527a31b2457bb7b8054905eb1ccc1",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C36",
+    "shadow:2026-12-18_shadow_model_10:C36",
+    "shadow:2026-12-18_shadow_model_12:C36"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R037",
+   "source": "description",
+   "text": "CS falling starts a new frame from any state (bit/byte count, CRC, rw and held byte cleared).",
+   "fingerprint": "df18995c1165dca9ad913320437ce74120d2de2b",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C37",
+    "shadow:2026-12-18_shadow_model_10:C37",
+    "shadow:2026-12-18_shadow_model_12:C37"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R038",
+   "source": "description",
+   "text": "SCK idle timeout: idle_counter is held at 0 while cs_n is high and on every detected SCK edge, else counts each clk.",
+   "fingerprint": "0c98fd86e9918873266e2c1dca22a9058da2b541",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C38",
+    "shadow:2026-12-18_shadow_model_10:C38",
+    "shadow:2026-12-18_shadow_model_12:C38"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R039",
+   "source": "description",
+   "text": "When it equals SCK_IDLE_TIMEOUT_CLKS (100000 = 2 ms at 50 MHz) a one-clk sck_timeout fires (about N + 1 clks after the last SCK edge) and the next clk enters S_DEAD unless idle.",
+   "fingerprint": "eae48cd09aa52c573ac93260fe9e6357766709ac",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C39",
+    "shadow:2026-12-18_shadow_model_10:C39",
+    "shadow:2026-12-18_shadow_model_12:C39"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R040",
+   "source": "description",
+   "text": "S_DEAD releases no held byte, drops sdio_oe, stops addr and rd_byte_done, and lasts until CS rises; a timed-out write then gets txn_abort whatever its length and CRC.",
+   "fingerprint": "94660267d0fecf8fa001060f3e970f35eef7e219",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C40",
+    "shadow:2026-12-18_shadow_model_10:C40",
+    "shadow:2026-12-18_shadow_model_12:C40"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R041",
+   "source": "description",
+   "text": "Let L be the clk edge that detects an SCK edge (idle_counter <= 0); after edge L + k it holds k.",
+   "fingerprint": "f91fc433533d2de7a12542592f7557da73a820b7",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C41",
+    "shadow:2026-12-18_shadow_model_12:C41"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R042",
+   "source": "description",
+   "text": "At L + N + 1 it reads N.",
+   "fingerprint": "855cde6fac8aef4afafb514c49a0d27f85e8cd09",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C42",
+    "shadow:2026-12-18_shadow_model_12:C42"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R043",
+   "source": "description",
+   "text": "An SCK edge detected at that same clk edge wins: the counter restarts, sck_timeout stays 0 and the frame goes on.",
+   "fingerprint": "b4ac1303262e8e0b9e56e59005b5dae2823d29b8",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C43",
+    "shadow:2026-12-18_shadow_model_12:C43"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R044",
+   "source": "description",
+   "text": "So SCK may be silent for exactly N clks (no SCK edge detected at L + 1 .. L + N) with no effect.",
+   "fingerprint": "d7a3a0d5a8273aeb71aeed6bd212759e0be014bf",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C44",
+    "shadow:2026-12-18_shadow_model_12:C44"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R045",
+   "source": "description",
+   "text": "Otherwise sck_timeout is high in the clk ending at L + N + 2, the edge that enters S_DEAD.",
+   "fingerprint": "922b2b34f9ac88038cc1f24ce75b91b75fef5520",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C45",
+    "shadow:2026-12-18_shadow_model_12:C45"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R046",
+   "source": "description",
+   "text": "An SCK edge detected at L + N + 2 (silent N + 1 clks) does not undo the timeout, but what that edge does is still decided from the OLD state: a fall in S_READ still loads or shifts sdio_out while sdio_oe drops to 0 on the same edge, so that bit is never driven; the turnaround's 7th fall still loads the shifter and pulses rd_first; a byte- completing rise in S_WRITE still releases the held byte (wr_en with wdata, addr + 1 on the next clk, already in S_DEAD), in S_READ still pulses rd_byte_done and steps addr, in S_CMD still captures rw and addr (a read command completing there then gives neither pulse at CS rising).",
+   "fingerprint": "c9ab13e358052d8215ebb157f7de3d0fc906d73c",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C46",
+    "shadow:2026-12-18_shadow_model_12:C46"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R047",
+   "source": "description",
+   "text": "Bit and byte count, CRC and rx_shift update as on any edge; idle_counter restarts at 0.",
+   "fingerprint": "d626dc4c97c8e2bdaeaee59d080b98bc09466092",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C47",
+    "shadow:2026-12-18_shadow_model_12:C47"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R048",
+   "source": "description",
+   "text": "A write is still poisoned and ends in txn_abort at CS rising.",
+   "fingerprint": "3fac5065a157e305b2ee804cea53f0414cbe1b1a",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C48",
+    "shadow:2026-12-18_shadow_model_12:C48"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R049",
+   "source": "description",
+   "text": "CS rising detected at L + N + 2 instead beats the timeout: the state goes to S_IDLE, never S_DEAD, and the frame is judged as if no timeout had fired.",
+   "fingerprint": "bd69745012163780878b6fbb8f84e31bdfcd3ea2",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C49",
+    "shadow:2026-12-18_shadow_model_12:C49"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R050",
+   "source": "param:SCK_IDLE_TIMEOUT_CLKS",
+   "text": "SCK_IDLE_TIMEOUT_CLKS: SCK silent this long with CS still low means the master died mid-transaction.",
+   "fingerprint": "58fcc55e681a238257fb386fa690cfed65209fdf",
+   "kind": "parameter",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C50",
+    "shadow:2026-12-18_shadow_model_8:C10",
+    "shadow:2026-12-18_shadow_model_10:C41",
+    "shadow:2026-12-18_shadow_model_12:C50"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R051",
+   "source": "param:SCK_IDLE_TIMEOUT_CLKS",
+   "text": "Without this the slave can sit waiting forever, and on a read it would keep MISO active.",
+   "fingerprint": "205f04ace8b47820d64f54b4867c57e6efaad9ae",
+   "kind": "parameter",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C51",
+    "shadow:2026-12-18_shadow_model_8:C11",
+    "shadow:2026-12-18_shadow_model_10:C42",
+    "shadow:2026-12-18_shadow_model_12:C51"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R052",
+   "source": "port:sck",
+   "text": "Already synchronised AND filtered in pmic_top.",
+   "fingerprint": "bd339591d7af9a53259093588879625121d88cfe",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C52",
+    "shadow:2026-12-18_shadow_model_8:C12",
+    "shadow:2026-12-18_shadow_model_10:C43",
+    "shadow:2026-12-18_shadow_model_12:C52"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R053",
+   "source": "port:sck",
+   "text": "This module never sees a raw pin, and all three lines must use IDENTICAL filter settings - unequal delay between sck and sdio_in (MOSI) shifts the data relative to the clock.",
+   "fingerprint": "ce65fc1e419aec83c21aa3fa8c19f2552d8bcc88",
+   "kind": "interface",
+   "verify_by": "cross_module",
+   "verify_by_basis": "shadow not_modelled: A requirement on pmic_top's filters, not visible at this module's ports.",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C53",
+    "shadow:2026-12-18_shadow_model_8:C13",
+    "shadow:2026-12-18_shadow_model_10:C44",
+    "shadow:2026-12-18_shadow_model_12:C53"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": []
+  },
+  {
+   "id": "spi_slave.R054",
+   "source": "port:sdio_out",
+   "text": "sdio_oe: high exactly while in S_READ; pmic_top drives MISO = sdio_out only then and holds it low at every other time.",
+   "fingerprint": "8ed272c24101190cea4cab8c4324d6f031269b53",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C54",
+    "shadow:2026-12-18_shadow_model_8:C15",
+    "shadow:2026-12-18_shadow_model_10:C45",
+    "shadow:2026-12-18_shadow_model_12:C54"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R055",
+   "source": "port:sdio_oe",
+   "text": "sdio_oe: 1 exactly from entry to S_READ until CS rises or S_DEAD; 0 otherwise (header Timing notes)",
+   "fingerprint": "41526056c41135dd48f4456f5f529f24430ce387",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C55",
+    "shadow:2026-12-18_shadow_model_10:C46",
+    "shadow:2026-12-18_shadow_model_12:C55"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R056",
+   "source": "port:addr",
+   "text": "cmd[6:0] at the cmd byte's 8th SCK rise, then +1 the clk after each wr_en and at each read byte's 8th rise; wraps 0x7F -> 0x00; held between frames",
+   "fingerprint": "afee4855c1bfddb7d7f7f5946220d25c9f313b9a",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C56",
+    "shadow:2026-12-18_shadow_model_10:C47",
+    "shadow:2026-12-18_shadow_model_12:C56"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R057",
+   "source": "port:wr_en",
+   "text": "wr_en: one pulse per DATA byte.",
+   "fingerprint": "a212119ee0b45221c56d79193e98e575a3a5e294",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C57",
+    "shadow:2026-12-18_shadow_model_8:C16",
+    "shadow:2026-12-18_shadow_model_10:C48",
+    "shadow:2026-12-18_shadow_model_12:C57"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R058",
+   "source": "port:wr_en",
+   "text": "Never pulses for the command byte or the CRC byte - see BLOCK 5.",
+   "fingerprint": "3190f65c4af3f7a8e74b034de424678bade93aa1",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C58",
+    "shadow:2026-12-18_shadow_model_8:C17",
+    "shadow:2026-12-18_shadow_model_10:C49",
+    "shadow:2026-12-18_shadow_model_12:C58"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R059",
+   "source": "port:wdata",
+   "text": "wdata: the released data byte; valid while wr_en is high, held after",
+   "fingerprint": "7c1e06bb966800118589dbca7e7acba4d05b7778",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C59",
+    "shadow:2026-12-18_shadow_model_10:C50",
+    "shadow:2026-12-18_shadow_model_12:C59"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R060",
+   "source": "port:rdata",
+   "text": "rdata: reg_file's byte at addr; loaded into the shifter at SCK falls in S_TURN (7th) and S_READ (byte boundary)",
+   "fingerprint": "d77150d99914cd1df3da7e341ced9667b478d315",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C60",
+    "shadow:2026-12-18_shadow_model_10:C51",
+    "shadow:2026-12-18_shadow_model_12:C60"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R061",
+   "source": "port:rd_first",
+   "text": "rd_first: combinational, high for one clk at the turnaround byte's 7th SCK fall, the clk the first read byte is loaded from rdata",
+   "fingerprint": "fa89c04ecebb09c84998b058c87962a7b4dfe954",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C61",
+    "shadow:2026-12-18_shadow_model_10:C52",
+    "shadow:2026-12-18_shadow_model_12:C61"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R062",
+   "source": "port:rd_byte_done",
+   "text": "rd_byte_done: one-clock pulse when a READ data byte has been fully clocked out, on its eighth rising SCK edge, while addr still names that byte",
+   "fingerprint": "056cabb29b4c2a714d3e97a1ccbfd6b956031435",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C62",
+    "shadow:2026-12-18_shadow_model_8:C18",
+    "shadow:2026-12-18_shadow_model_10:C53",
+    "shadow:2026-12-18_shadow_model_12:C62"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R063",
+   "source": "port:integrity_ok",
+   "text": "integrity_ok: CS rose on a byte boundary, length was legal, CRC checked out",
+   "fingerprint": "5f85e2085e2b16515f033514117344cac60a3129",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C63",
+    "shadow:2026-12-18_shadow_model_8:C19",
+    "shadow:2026-12-18_shadow_model_10:C54",
+    "shadow:2026-12-18_shadow_model_12:C63"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.R064",
+   "source": "port:txn_abort",
+   "text": "txn_abort: write transaction ended any other way",
+   "fingerprint": "f72eac7d4ce93f8cfc60547d8709fdbae238d2a1",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-21_shadow_model_16:C64",
+    "shadow:2026-12-18_shadow_model_8:C20",
+    "shadow:2026-12-18_shadow_model_10:C55",
+    "shadow:2026-12-18_shadow_model_12:C64"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-21_shadow_model_16",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-21_shadow_model_16",
+     "confirmed": false,
+     "note": "modelled; contract at a1ee5bf; 8 seeds x 60000 clocks, 4298691 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "spi_slave.D001",
+   "source": "mined:2026-12-23_mine_traces_2:M2",
+   "text": "The SCK idle counter restarts at 0 when it reaches the timeout, so it never exceeds SCK_IDLE_TIMEOUT_CLKS - the boundary the timeout fires at.",
+   "fingerprint": "f86819344ebbee94a2dfb88df5a86833ec6e938a",
+   "kind": "derived",
+   "verify_by": "assertion",
+   "verify_by_basis": "mine_traces verdict intended, kept by its gate",
+   "origin": "mined",
+   "aliases": [
+    "mined:2026-12-23_mine_traces_2:M2"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "spi_slave_sva:a_idle_counter_never_past_timeout",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-23_mine_traces_2",
+     "confirmed": false,
+     "note": "Group 12 (trace-mined candidate M2 of run 2026-12-23_131251_mine_traces)"
+    },
+    {
+     "to": "spi_slave_sva:c_idle_counter_never_past_timeout",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-23_mine_traces_2",
+     "confirmed": false,
+     "note": "Group 12 (trace-mined candidate M2 of run 2026-12-23_131251_mine_traces)"
+    }
+   ],
+   "rationale": "Header: 'When it equals SCK_IDLE_TIMEOUT_CLKS a one-clk sck_timeout fires' and the counter restarts at 0, so it never passes the parameter (the traces' 100 is the testbench build's value, 22 the shadow build's). The checker reads dut_idle_counter only for its reset value. Written with the parameter, not the number.",
+   "rule": "idle_counter <= 100"
+  },
+  {
+   "id": "spi_slave.D002",
+   "source": "mined:2026-12-23_mine_traces_2:M24",
+   "text": "sck_d is sck one clock late, the copy every detected SCK rise and fall is compared against.",
+   "fingerprint": "a987e13ed5b6a0405383cb4002b34c811a4d1095",
+   "kind": "derived",
+   "verify_by": "assertion",
+   "verify_by_basis": "mine_traces verdict intended, kept by its gate",
+   "origin": "mined",
+   "aliases": [
+    "mined:2026-12-23_mine_traces_2:M24"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "spi_slave_sva:a_sck_d_is_last_sck",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-23_mine_traces_2",
+     "confirmed": false,
+     "note": "Group 13 (trace-mined candidate M24 of run 2026-12-23_131251_mine_traces)"
+    },
+    {
+     "to": "spi_slave_sva:c_sck_d_is_last_sck",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-23_mine_traces_2",
+     "confirmed": false,
+     "note": "Group 13 (trace-mined candidate M24 of run 2026-12-23_131251_mine_traces)"
+    }
+   ],
+   "rationale": "Header: 'a port edge is detected at the first clk edge that sees the new level (compared with the one-clk delayed copy sck_d / cs_n_d)'. The checker reads dut_sck_d only for its reset value; nothing checks that it is the copy every edge decision of the DUT is made against.",
+   "rule": "sck_d == $past(sck)"
+  },
+  {
+   "id": "spi_slave.D003",
+   "source": "mined:2026-12-23_mine_traces_2:M25",
+   "text": "cs_n_d is cs_n one clock late, the copy every detected CS rise and fall is compared against.",
+   "fingerprint": "6437338cf80b95f6e918983a689fcd755b1926f7",
+   "kind": "derived",
+   "verify_by": "assertion",
+   "verify_by_basis": "mine_traces verdict intended, kept by its gate",
+   "origin": "mined",
+   "aliases": [
+    "mined:2026-12-23_mine_traces_2:M25"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "spi_slave_sva:a_cs_n_d_is_last_cs_n",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-23_mine_traces_2",
+     "confirmed": false,
+     "note": "Group 14 (trace-mined candidate M25 of run 2026-12-23_131251_mine_traces)"
+    },
+    {
+     "to": "spi_slave_sva:c_cs_n_d_is_last_cs_n",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-23_mine_traces_2",
+     "confirmed": false,
+     "note": "Group 14 (trace-mined candidate M25 of run 2026-12-23_131251_mine_traces)"
+    }
+   ],
+   "rationale": "As for sck_d: cs_n_d is the one-clock delayed copy CS edges are detected against (header). The checker reads dut_cs_n_d only for its reset value.",
+   "rule": "cs_n_d == $past(cs_n)"
+  },
+  {
+   "id": "spi_slave.D004",
+   "source": "mined:2026-12-23_mine_traces_2:M315",
+   "text": "The SCK idle counter only holds, counts up by one or clears to 0, so the timeout fires a fixed number of silent clocks after the last edge.",
+   "fingerprint": "32b1e78801d59bc1225be74961025074a83d1875",
+   "kind": "derived",
+   "verify_by": "assertion",
+   "verify_by_basis": "mine_traces verdict intended, kept by its gate",
+   "origin": "mined",
+   "aliases": [
+    "mined:2026-12-23_mine_traces_2:M315"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "spi_slave_sva:a_idle_counter_steps",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-23_mine_traces_2",
+     "confirmed": false,
+     "note": "Group 15 (trace-mined candidate M315 of run 2026-12-23_131251_mine_traces)"
+    },
+    {
+     "to": "spi_slave_sva:c_idle_counter_steps",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-23_mine_traces_2",
+     "confirmed": false,
+     "note": "Group 15 (trace-mined candidate M315 of run 2026-12-23_131251_mine_traces)"
+    }
+   ],
+   "rationale": "Header: 'idle_counter is held at 0 while cs_n is high and on every detected SCK edge, else counts each clk' and restarts at 0 when it fires. So it only holds, counts one or returns to 0. The checker models silence itself (chk_silence) but never checks the DUT's counter, which is what actually fires the timeout.",
+   "rule": "idle_counter steps only by hold, +1, clear to 0"
+  },
+  {
+   "id": "spi_slave.D005",
+   "source": "mined:2026-12-23_mine_traces_2:M321",
+   "text": "With SCK low and not falling on this clock there was no rise on the clock before, so no write strobe is due.",
+   "fingerprint": "27fd06892d16f27a6f6a1abdfbae141a32881935",
+   "kind": "derived",
+   "verify_by": "assertion",
+   "verify_by_basis": "mine_traces verdict intended, kept by its gate",
+   "origin": "mined",
+   "aliases": [
+    "mined:2026-12-23_mine_traces_2:M321"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "spi_slave_sva:a_no_strobe_with_sck_quiet_low",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-23_mine_traces_2",
+     "confirmed": false,
+     "note": "Group 16 (trace-mined candidate M321 of run 2026-12-23_131251_mine_traces)"
+    },
+    {
+     "to": "spi_slave_sva:c_no_strobe_with_sck_quiet_low",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-23_mine_traces_2",
+     "confirmed": false,
+     "note": "Group 16 (trace-mined candidate M321 of run 2026-12-23_131251_mine_traces)"
+    }
+   ],
+   "rationale": "Restated from the RTL's sck_fall: a strobe comes only on the clock after an SCK rise, so if SCK is low now without falling now it was low on the clock before and no strobe can come. The same promise as M421 seen from SCK's level; given as the miner drafted it.",
+   "rule": "(!sck && !sck_fall) -> !wr_en"
+  },
+  {
+   "id": "spi_slave.D006",
+   "source": "mined:2026-12-23_mine_traces_2:M402",
+   "text": "While the slave is deselected the idle counter is held at 0, so a frame's silence is measured from its own start.",
+   "fingerprint": "3a79cc3a375a0b3ad7c76216097e88b2bfda9698",
+   "kind": "derived",
+   "verify_by": "assertion",
+   "verify_by_basis": "mine_traces verdict intended, kept by its gate",
+   "origin": "mined",
+   "aliases": [
+    "mined:2026-12-23_mine_traces_2:M402"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "spi_slave_sva:a_idle_counter_zero_after_cs_high",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-23_mine_traces_2",
+     "confirmed": false,
+     "note": "Group 17 (trace-mined candidate M402 of run 2026-12-23_131251_mine_traces)"
+    },
+    {
+     "to": "spi_slave_sva:c_idle_counter_zero_after_cs_high",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-23_mine_traces_2",
+     "confirmed": false,
+     "note": "Group 17 (trace-mined candidate M402 of run 2026-12-23_131251_mine_traces)"
+    }
+   ],
+   "rationale": "Header: 'idle_counter is held at 0 while cs_n is high'. cs_n_d high means CS was high on the clock before, so the counter is 0 now. Nothing in the checker checks the DUT's counter while deselected - a counter that ran with CS high would time out a frame on its first byte.",
+   "rule": "cs_n_d -> idle_counter == 0"
+  },
+  {
+   "id": "spi_slave.D007",
+   "source": "mined:2026-12-23_mine_traces_2:M403",
+   "text": "Every detected SCK edge proves the master alive and restarts the idle counter at 0.",
+   "fingerprint": "65f34439032a50463c55356dc226cbe6f0bda7d2",
+   "kind": "derived",
+   "verify_by": "assertion",
+   "verify_by_basis": "mine_traces verdict intended, kept by its gate",
+   "origin": "mined",
+   "aliases": [
+    "mined:2026-12-23_mine_traces_2:M403"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "spi_slave_sva:a_sck_edge_clears_idle_counter",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-23_mine_traces_2",
+     "confirmed": false,
+     "note": "Group 18 (trace-mined candidate M403 of run 2026-12-23_131251_mine_traces)"
+    },
+    {
+     "to": "spi_slave_sva:c_sck_edge_clears_idle_counter",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-23_mine_traces_2",
+     "confirmed": false,
+     "note": "Group 18 (trace-mined candidate M403 of run 2026-12-23_131251_mine_traces)"
+    }
+   ],
+   "rationale": "Every detected SCK edge restarts the idle counter (header: 'held at 0 ... on every detected SCK edge'); the miner saw it on the strobe clock, which always follows a detected rise. Restated as the promise itself - after a clock whose sck differs from sck_d (a detected edge) the counter is 0 - over the same ports.",
+   "rule": "wr_en -> idle_counter == 0"
+  },
+  {
+   "id": "spi_slave.D008",
+   "source": "mined:2026-12-23_mine_traces_2:M421",
+   "text": "A write strobe comes only on the clock after a byte's 8th SCK rise - the rise that completes the next byte releases the held one.",
+   "fingerprint": "8b07592082d8fbb5cb541fc03a8bf1b988d9fea4",
+   "kind": "derived",
+   "verify_by": "assertion",
+   "verify_by_basis": "mine_traces verdict intended, kept by its gate",
+   "origin": "mined",
+   "aliases": [
+    "mined:2026-12-23_mine_traces_2:M421"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "spi_slave_sva:a_strobe_follows_byte_done",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-23_mine_traces_2",
+     "confirmed": false,
+     "note": "Group 19 (trace-mined candidate M421 of run 2026-12-23_131251_mine_traces)"
+    },
+    {
+     "to": "spi_slave_sva:c_strobe_follows_byte_done",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-23_mine_traces_2",
+     "confirmed": false,
+     "note": "Group 19 (trace-mined candidate M421 of run 2026-12-23_131251_mine_traces)"
+    }
+   ],
+   "rationale": "Header: 'At that byte's 8th rise wr_en goes high for one clk' - a strobe comes on the clock after a byte-completing SCK rise and at no other time. The checker checks that a strobe comes from S_WRITE, lasts one clock and is counted right at CS rise, but not when it comes, so a strobe a clock late or early would pass. Restated over the checker's own chk_byte_done (an SCK rise with its bit count at 7) - the miner's form compared the edge detect's changes.",
+   "rule": "wr_en changes only 1 clock after a change of sck_rise"
+  }
+ ]
+}
