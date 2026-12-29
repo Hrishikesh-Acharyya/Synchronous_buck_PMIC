@@ -550,24 +550,111 @@ RW\* — the read value is state, not the byte written. RW# — changeable only 
 
 The fault record (`fault_cause`) exists because every fault input is transient: OTP clears as the board cools, UVLO as V_in recovers, and the overcurrent window empties the moment the supervisor leaves `S_RUN`. By the time anyone asks why the converter stopped, the cause is usually gone. The record keeps no order or count, and captures only causes that interrupted operation; its known read-window limitation is listed under *Still open*.
 
+### Implementation targets
+
+| Target | Files | What it is | State |
+|---|---|---|---|
+| Intel MAX 10 CPLD (10M08SAE144C8G), Quartus 20.1 Lite | `quartus/` | the board target: `pmic_top` from the SystemVerilog source, a 50 MHz clock constraint (`constraints.sdc`), `SAFE_STATE_MACHINE` on | no pin assignments yet; the SDC false-path list still names ports of an earlier pinout (`OTP`, `UVLO`, `latch_state`, `latch_assert`, `g_en`); the project's simulation entry points at `tb/supervisor_tb.sv`, now `tb/top/supervisor_tb.sv`; no fit report is kept |
+| PYNQ-Z2 bench harness | `fpga/` (`pynq_test_top.sv`, `pynq_z2.xdc`, `pynq_test_tb.sv`) | `pmic_top` unchanged inside a harness that stands in for the analog side: an MMCM makes 50 MHz from the 125 MHz board clock, a counter generates the 450 kHz PWM (40% duty by default; set above 75% to watch `pwm_mask` clamp it), buttons play the CP, OTP and UVLO comparators, a flop plays the SCR latch, switches are the enable and reset, and LEDs and PMOD JA show `En`, `PGOOD`, `latch_out` and `PWM_out` | the SPI pins are not wired, so it exercises the protection path, not telemetry; `pynq_test_tb.sv` simulates it; not yet run on the board |
+| Silicluster v3 shuttle, SKY130 | tag `silicluster-v3-submission`; `docs/silicluster_area.md` | the 10 MHz Verilog build with telemetry (`TELEMETRY_EN = 1`) | submitted |
+
+Synthesis area, yosys against `sky130_fd_sc_hd` (typical corner), from the area log `docs/silicluster_area.md`; the submission row matches `Build/area_summary.txt`:
+
+| Build | Clock | Flops | Combinational cells | Cell area (µm²) | Against the 20,700 µm² digital slot |
+|---|---|---:|---:|---:|---|
+| `main` baseline, 2026-10-31 | 50 MHz | 730 | 2,281 | 32,369 | — |
+| Submission, `TELEMETRY_EN = 1` | 10 MHz | 694 | 2,119 | 30,737 | 1.48× in cell area alone, so it needs more than one slot |
+| Reduced, `TELEMETRY_EN = 0` | 10 MHz | 252 | 705 | 10,523 | cells fill 51% of the slot |
+
+Cell area is the sum of standard-cell footprints, not die area. Almost all of the difference between the two builds is the host interface: 448 flops and about 20,300 µm² of cells. The area log also records OpenROAD place and route of both: the reduced build routes inside the slot at 66% utilisation (and in a die as small as 180 × 90 µm), while the full build does not route at twice the slot, routes at 2.5× (180 × 288 µm, 72%) only after 41 router passes, and comfortably at 3× (180 × 345 µm, 61%). That flow and its results (`pnr/`) are on the submission branch, not on this one. All of these figures are of the RTL as of 2026-10-31; on every pull request that touches the RTL, CI (`synth.yml`) synthesises head and base to generic gates and posts the flop, cell and latch counts side by side, without recording them.
+
 ### Verification so far
+
+Every module has its own testbench with its checker bound, two cocotb suites check the host interface and the whole supervisor against reference models, and an integration testbench drives the whole chip through its pins. The flow in `verif_automation/` then measures that work and extends it under deterministic gates. Every figure below is copied from the record named beside it.
+
+#### Suites
 
 | What | Status |
 |---|---|
-| Unit testbenches with bound SVA checkers | 14 modules: `reset_sync`, `input_sync`, `input_debounce`, `pwm_mask`, `soft_start`, `fault_arbiter`, `hiccup_timer`, `strike_counter`, `supervisor`, `pgood_gen`, `timestamp`, `fault_LED`, `pwm_stats`, `fault_cause` — all passing |
-| Host interface, cocotb (`tb/telemetry/host_if`) | `spi_slave` + `reg_file`: reference model, scoreboard, constrained-random traffic, covergroups. **Closed:** a 200-run, 40,000-event soak on the current RTL with no failure, 83/83 covergroup bins, every SVA cover hit across soak and directed suite, and an independent audit of every transaction found no anomaly — see [`soak/README.md`](tb/telemetry/host_if/soak/README.md). Since then: directed tests for the cases the random walk stopped reaching when the cocotb version changed its seeding, and the suite now reads INCONCLUSIVE only because the SPI line filters never reach four covers of `input_debounce`'s trace-mined checker (295 of 299 covers hit) |
-| Whole supervisor, cocotb (`tb/top/pmic_top`) | `pmic_top` in a board model with a timed supervisor reference model and a top-level checker: directed tests, design-intent edge cases, a constrained-random board walk and covergroups. **Closed:** a 64-run soak with every checker bound, 112/112 covergroup bins, every `pmic_top_sva` cover hit across soak and directed suite, and an independent audit of every event found no anomaly — see [`soak/README.md`](tb/top/pmic_top/soak/README.md) |
-| Integration testbench `tb/pmic_top_tb.v` | whole chip through its pins and SPI, self-checking, two scoreboards and 86 coverage bins: 277 checks passing; the SPI-less build 173 checks |
+| Unit testbenches with bound SVA checkers | 14 SystemVerilog testbenches (`tb/<group>/<module>_tb.sv`, `tb/top/supervisor_tb.sv`): `reset_sync`, `input_sync`, `input_debounce`, `pwm_mask`, `soft_start`, `fault_arbiter`, `hiccup_timer`, `strike_counter`, `supervisor`, `pgood_gen`, `timestamp`, `fault_LED`, `pwm_stats`, `fault_cause` — all passing. `spi_slave`, `reg_file` and `pmic_top` are covered by the cocotb suites below |
+| Host interface, cocotb (`tb/telemetry/host_if`, 109 tests) | `spi_slave` + `reg_file`: reference model, scoreboard, constrained-random traffic, covergroups. **Closed:** a 200-run, 40,000-event soak on the current RTL with no failure, 83/83 covergroup bins, every SVA cover hit across soak and directed suite, and an independent audit of every transaction found no anomaly — see [`soak/README.md`](tb/telemetry/host_if/soak/README.md). Since then: directed tests for the cases the random walk stopped reaching when the cocotb version changed its seeding, and the suite now reads INCONCLUSIVE only because the SPI line filters never reach four covers of `input_debounce`'s trace-mined checker (295 of 299 covers hit) |
+| Whole supervisor, cocotb (`tb/top/pmic_top`, 80 tests) | `pmic_top` in a board model with a timed supervisor reference model and a top-level checker: directed tests, design-intent edge cases, a constrained-random board walk and covergroups. **Closed** (11 Nov, at 22 tests): a 64-run soak with every checker bound, 112/112 covergroup bins, every `pmic_top_sva` cover hit across soak and directed suite, and an independent audit of every event found no anomaly — see [`soak/README.md`](tb/top/pmic_top/soak/README.md). The other 58 tests were added since by gap closure |
+| Integration testbench `tb/pmic_top_tb.v` | whole chip through its pins and SPI, in 13 phases, from reset and register defaults to restart after a latch, plain Verilog-2005 so one file runs on the source and on the converted Verilog. Four layers of checking: directed checks, run-long monitors, two scoreboards (a reference model of the FSM and a shadow of the register map, compared every clock), and 86 coverage bins, any unhit bin failing the run: 277 checks passing; the SPI-less build 173 checks, with the 32 bins for hardware it does not build reported n/a |
 | Converted Verilog | every testbench also runs against the sv2v output, and `rtl-verilog/` is checked to match it code for code |
-| Synthesis (yosys, sky130) | about 720 flip-flops, roughly 32,000 µm² of standard cells — an estimate before place and route |
-| Lint (`verif_automation/tools/lint`) | 25 house rules over the RTL, checkers and testbenches, including the reset guards on two-edge and multi-edge properties (P4, P5): clean |
-| Mutation testing | 4,814 mutants of the 17 modules, 1,553 of them design-aware faults from the agent step, each through a gate before it is kept; 94.9% caught. Of the 246 survivors, 233 are decided equivalent or accepted with a reason; `pmic_top` has 12 gaps still to close and 1 survivor undecided. Per module in [`evidence/mutation/README.md`](verif_automation/evidence/mutation/README.md) |
-| Independent checks | shadow models written from each module's contract alone, never its RTL, match the RTL on every clock of their runs for 16 of the 17 modules; checkers extended from the contract (5 modules), from mined traces (15) and from closed mutation gaps (9), each addition gated by lint, a passing run on the real RTL and its cover hit; guarded copies of the two-edge checks that a reset pulse between clock edges would break, in 8 checkers |
-| Requirements traceability | 449 requirements in 18 tables, each traced to its checks, the tests that exercise them and the mutants they kill; the first recorded matrix (T1, 2026-12-27) holds 485 links, none confirmed yet |
+| Lint | strict Verilator lint of the RTL in both builds, elaborated from `pmic_top`; and the house linter (`verif_automation/tools/lint`): 25 rules over the RTL, checkers and testbenches, including the reset guards on two-edge and multi-edge properties (P4, P5) — clean at ba5b7d0, 57 files, 0 errors, 0 warnings, 10 exempted with reasons |
 
-Commands: `cd sim && make help`; every target is listed with examples in [`COMMANDS.md`](COMMANDS.md). CI runs lint, the full regression on source and converted Verilog, and the SPI-less build on every pull request.
+Commands: `cd sim && make help`; every target is listed with examples in [`COMMANDS.md`](COMMANDS.md). CI runs lint, the full regression on source and converted Verilog — with `STRICT=1`, so a cover at zero fails the build — and the SPI-less build on every pull request.
 
-The verification flow beyond the suites — lint, mutation, shadow models, checker expansion, trace mining, traceability — with its commands, results and limits: [`verif_automation/README.md`](verif_automation/README.md).
+#### Per module
+
+| Module | Testbench | Checker: assertions / covers | Sections | Mutants (agent-written) | Score (survivors explained out) | Survivors: equivalent / accepted / gap / undecided | Shadow model: clauses modelled, seeds × clocks |
+|---|---|---:|---|---:|---|---|---|
+| `reset_sync` | unit | 3 / 7 | — | 22 (2) | 100.0% (100.0%) | — | 3 of 4, 4 × 4,000 |
+| `input_sync` | unit | 4 / 5 | T | 27 (5) | 100.0% (100.0%) | — | 4 of 5, 4 × 4,000 |
+| `input_debounce` | unit | 20 / 22 | T, R | 85 (16) | 96.5% (100.0%) | 3 / 0 / 0 / 0 | 8 of 11, 4 × 3,000 |
+| `supervisor` | unit | 18 / 35 | T | 285 (76) | 95.8% (100.0%) | 12 / 0 / 0 / 0 | 16 of 18, 4 × 4,000 |
+| `soft_start` | unit | 16 / 24 | T | 173 (50) | 97.1% (100.0%) | 2 / 3 / 0 / 0 | 17 of 17, 4 × 4,000 |
+| `pwm_mask` | unit | 27 / 30 | T, R | 71 (11) | 94.4% (100.0%) | 1 / 3 / 0 / 0 | 9 of 11, 4 × 4,000 |
+| `fault_arbiter` | unit | 17 / 26 | C, T | 321 (128) | 89.7% (100.0%) | 5 / 28 / 0 / 0 | 19 of 20, 4 × 8,000 |
+| `hiccup_timer` | unit | 9 / 14 | T | 55 (12) | 90.9% (100.0%) | 5 / 0 / 0 / 0 | 7 of 11, 4 × 4,000 |
+| `strike_counter` | unit | 22 / 31 | T | 151 (33) | 96.0% (100.0%) | 1 / 5 / 0 / 0 | 16 of 17, 4 × 4,000 |
+| `pgood_gen` | unit | 17 / 17 | C, T, R | 90 (18) | 98.9% (100.0%) | 1 / 0 / 0 / 0 | 8 of 11, 4 × 2,000 |
+| `fault_LED` | unit | 25 / 25 | T, R | 224 (86) | 100.0% (100.0%) | — | 17 of 21, 4 × 4,000 |
+| `timestamp` | unit | 11 / 11 | C, R | 46 (5) | 95.7% (100.0%) | 2 / 0 / 0 / 0 | 6 of 9, 4 × 4,000 |
+| `pwm_stats` | unit | 25 / 21 | C, T, R | 123 (23) | 99.2% (100.0%) | 1 / 0 / 0 / 0 | 10 of 12, 4 × 4,000 |
+| `fault_cause` | unit | 10 / 18 | T | 246 (110) | 99.2% (100.0%) | 0 / 2 / 0 / 0 | 18 of 20, 4 × 4,000 |
+| `spi_slave` | `tb_host_if` | 55 / 55 | T, R | 657 (67) | 93.5% (100.0%) | 42 / 1 / 0 / 0 | 60 of 64, 8 × 60,000 |
+| `reg_file` | `tb_host_if` | 161 / 217 | T, R | 1,705 (531) | 94.5% (100.0%) | 88 / 5 / 0 / 0 | 75 of 76, 8 × 20,000 |
+| `pmic_top` | `tb_top_cocotb`, `tb_top` | 15 / 22 | C, T | 533 (380) | 93.2% (97.5%) — **re-run pending pmic_top** | 22 / 1 / 12 / 1 — **pending pmic_top** | none — **pending pmic_top** |
+| **all** | | **455 / 580** | | **4,814 (1,553)** | **94.9%** | **185 / 48 / 12 / 1** | **16 of 17 modules, 0 divergences** |
+
+- **Checker** counts are the assertions and covers in `sva/` as committed, the 110 / 95 of the reset-pulse sections included. **Sections** are the ones added after the handwritten groups: C = `CONTRACT-EXTRACTED CHECKERS`, T = `TRACE-MINED CHECKERS`, R = `RESET-PULSE GAPS`. Gap-closure groups, in 9 checkers, sit under comments naming the gaps they close.
+- **Mutation** from [`evidence/mutation/README.md`](verif_automation/evidence/mutation/README.md): score = (killed + lint + covers + timeout) / (those + survived), over each mutant's newest outcome; no timeouts and no mutant left unrun. The survivor split is each survivor's newest decision in its module record; every survivor outside `pmic_top` is decided, each with its reason.
+- **Shadow models** from the agent-run ledger, runs A364–A379 (2026-12-21): each Python model, written from the module's contract alone, matched the RTL on every clock of every seed, with 0 divergence classes. A model covers the clauses it lists, not always all of them. Since those runs the RTL of `fault_cause`, `pwm_mask` and `reg_file` has changed in comments only (4b2e5bd, 59971df, 929b1b3).
+
+#### Pending pmic_top completion
+
+> **Pending pmic_top completion.** The top level is the one module whose verification is still being closed. The results below wait on it and are not yet in; none is estimated here.
+>
+> | Result | Recorded now | Pending |
+> |---|---|---|
+> | Integration-level shadow model | none: no profile in `tools/shadow/profiles/`, no run in the ledger — `pmic_top`'s contract describes how it wires the blocks, not its behaviour at its pins | a top-level behavioural description, a profile and a gated run — **pending pmic_top** |
+> | `pmic_top` mutation score | 93.2% (97.5% with survivors explained out), from the record's newest step, 2026-12-16 (e5eacd6) — before its contract-extracted (a3c819a) and trace-mined (b5c48c9) sections | a re-run against the current checker and suite — **pending pmic_top** |
+> | Open gap survivors | 12 decided `gap`, listed below; 1 survivor not yet decided (`pmic_top.496.AIM.374`) | each gap closed and its mutant killed on the real tree — **pending pmic_top** |
+> | RTL change requests R2–R6 | raised by `pmic_top` gap closure ([`rtl_change_requests.md`](verif_automation/evidence/rtl_change_requests.md)), open | the designer's decision on each — **pending pmic_top** |
+> | Top-level traceability | `pmic_top`'s table holds 21 contract and 7 derived requirements, the system table 51; T1 confirms no link | confirmed links and headline gaps for `pmic_top` and SYS — **pending pmic_top** |
+> | Chip-level coverage | the 11 Nov closure: covergroups 112/112, `pmic_top_sva` 14 of 14 covers — when the checker had 14 covers and the suite 22 tests | merged coverage of the current suite (80 tests) against the current checker (22 covers) — **pending pmic_top** |
+
+The 12 open gaps, by the reason each was decided on (shortened from the `pmic_top` mutation record):
+
+| Gap | Mutants (`pmic_top.`…) |
+|---|---|
+| `MISO` driven to z outside a read shows only in a 4-state simulator; the mutation run uses Verilator, which is 2-state | `350.AIM.107` |
+| No burst read checks that every byte comes from the snapshot taken at the first byte, outside the TIME bank too (R4) | `369.AIM.225`, `378.AIM.327` |
+| Strike accounting: the clean-run clear to the cycle, and strikes kept across a switch off, a host disable or a switch press | `315.AIM.325`, `313.AIM.328` |
+| A switch press restoring a host-disabled enable is never exercised | `388.AIM.342` |
+| The ramp and gate path: ramp steps against the modulator edges to the clock, `MAX_ON` written as 0 or changed in `S_RUN`, `cycles_per_step` above the default | `325.AIM.350` |
+| The LED pins are not checked at `pmic_top` (R2) | `499.AIM.361` |
+| Synchroniser and filter reset values: reset is always released with every input at its idle level | `97.CST.1`, `165.CST.1` |
+| The `g_no_telemetry` branch is elaborated only in the SPI-less build; the mutation run uses the full build | `457.STK.2` |
+| `PGOOD` qualification and drop are not checked to the cycle at `pmic_top` | `526.AIM.302` |
+
+#### The verification flow, in short
+
+The suites above stay the reference. `verif_automation/` adds eight steps around them; each step reads only what the steps before it recorded.
+
+1. **Contract extraction** — a module's header, parameters and ports, never its body, so a model or checker written from it cannot copy the design's mistakes.
+2. **Shadow model** — a Python model of the module, written from the contract alone, run beside the RTL on every clock with seeded constrained-random stimulus; every divergence must be explained. 16 of 17 modules, 0 divergences.
+3. **Checker expansion** — the contract's clauses the checker misses, added as property–assertion–cover groups; 5 checkers.
+4. **Trace mining** — candidate invariants mined from passing runs, each judged and gated into the checker; 15 checkers.
+5. **Mutation testing** — one small edit per mutant, run against the module's own testbench and checker: 4,814 mutants, 1,553 of them design-aware faults from the agent step, each kept only through a gate; 94.9% caught. Of the 246 survivors, 185 are decided equivalent and 48 accepted, each with its reason; the other 13 are `pmic_top`'s.
+6. **Gap closure** — a survivor the designer decides is a `gap` gets new checks or tests, written in scratch, gated on the real RTL and promoted by the designer; the mutant is then killed on the real tree. Alongside it: directed tests for the host_if random walk's lost kills, and hand-written `RESET-PULSE GAPS` sections in 8 checkers (110 assertions, 95 covers).
+7. **Traceability** — 449 requirements in 18 tables, each traced to its checks, the tests that exercise them and the mutants they kill. The first recorded matrix (T1, 2026-12-27) holds 485 links, none confirmed yet.
+8. **Lint** — the 25 house rules, run by every gate that writes a checker.
+
+The agent steps never edit RTL — a suspected design bug becomes a change request for the designer — write only in scratch, and are judged by the simulator, never by their own word; a model or checker written from the contract never sees the RTL body, and an agent writing or judging mutants never sees the testbenches or checkers. Every run is kept with one row in the [ledger](verif_automation/evidence/ai_runs/ledger.md): 410 runs, A1 (2026-11-14) to A410 (2026-12-23), each Verdict still `pending` the designer's sign-off. Of the RTL change requests, R1 is done (820cc71) and R2–R6 are open.
+
+The full flow — every step's commands, gates, results and limits: [`verif_automation/README.md`](verif_automation/README.md).
 
 ### Still open
 
