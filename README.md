@@ -289,7 +289,7 @@ A multi-tier fault response strategy ensures safe operation across fault scenari
 
 The converter's inner control loop — error amplifier, PWM comparator, ramp — stays analog. What is moving into logic is the **supervisory layer**: the sequencing, fault-latching and retry logic that is otherwise built from RC networks, comparators and discrete flip-flops. The supervisor is written for a CPLD/FPGA (Quartus and PYNQ projects under `quartus/` and `fpga/`); a 10 MHz Verilog build of it was also submitted to the Silicluster v3 SKY130 shuttle (tag `silicluster-v3-submission`).
 
-> **Status:** the RTL for every planned block exists and the integration testbench passes, but the digital side is **not finished**. Unit testbenches are still being written for half the modules, known issues are open (below), and nothing has run on hardware yet.
+> **Status:** the RTL for every planned block exists and the integration testbench passes, but the digital side is **not finished**. Every module now has a unit testbench and all of them pass (see *Verification so far*), but known issues are still open (below), and nothing has run on hardware yet.
 
 ### Why move it
 
