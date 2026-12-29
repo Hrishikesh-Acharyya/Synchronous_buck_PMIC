@@ -287,9 +287,9 @@ A multi-tier fault response strategy ensures safe operation across fault scenari
 
 ## Digital Supervisor — *work in progress*
 
-The converter's inner control loop — error amplifier, PWM comparator, ramp — stays analog. What is moving into logic is the **supervisory layer**: the sequencing, fault-latching and retry logic that is otherwise built from RC networks, comparators and discrete flip-flops. The supervisor is written for a CPLD/FPGA (Quartus and PYNQ projects under `quartus/` and `fpga/`); a 10 MHz Verilog build of it was also submitted to the Silicluster v3 SKY130 shuttle (tag `silicluster-v3-submission`).
+The converter's inner control loop — error amplifier, PWM comparator, ramp — stays analog. What is moving into logic is the **supervisory layer**: the sequencing, fault-latching and retry logic that is otherwise built from RC networks, comparators and discrete flip-flops. The supervisor is written in SystemVerilog for a CPLD/FPGA (a Quartus project for an Intel MAX 10 under `quartus/`, and a PYNQ-Z2 bench harness under `fpga/`); a 10 MHz Verilog build of it was also submitted to the Silicluster v3 SKY130 shuttle (tag `silicluster-v3-submission`).
 
-> **Status:** the RTL for every planned block exists and the integration testbench passes, but the digital side is **not finished**. Every module now has a unit testbench and all of them pass (see *Verification so far*), but known issues are still open (below), and nothing has run on hardware yet.
+> **Status:** the RTL for every planned block exists, every module has a unit testbench or suite and all of them pass, and the whole supervisor passes its integration testbench and its cocotb suite. The digital side is **not finished**: the top-level (`pmic_top`) verification is still being closed — every result that waits on it is marked **Pending pmic_top completion** below — known issues are still open, no property is formally proved, and nothing has run on hardware yet.
 
 ### Why move it
 
@@ -304,19 +304,118 @@ The analog protection blocks work, but each one has costs that digital removes:
 
 The analog comparators stay — they are the fast path. The supervisor consumes their outputs as trigger flags and owns the decision-making.
 
+#### What stays analog
+
+| Stays analog | Why |
+|---|---|
+| Error amplifier, Type III compensator, oscillator ramp, PWM comparator | the voltage loop itself. The supervisor receives the modulator's PWM on `Osc_in` and passes it through to the LM5106; it can shorten a pulse, never lengthen one |
+| The 70% analog duty clamp | the primary duty limit. The digital ceiling sits above it at 75%, as a backstop |
+| LM5106 dead time and bootstrap | gate-drive timing, set by the driver and RDT |
+| Valley-current, OTP, UVLO and PGOOD comparators | the sensing. Each comparator output becomes a flag the supervisor synchronises and judges |
+| OVP comparator, SCR protection latch and PMOS disconnect | the hard overvoltage path trips without the logic, so a supervisor fault cannot defeat it (see *The shared protection latch*) |
+
+### Architecture
+
+Simplified data flow of `pmic_top` (`rtl-systemverilog/pmic_top.sv`). The pins under INPUTS are asynchronous; nothing past the conditioning column sees a raw pin.
+
+```
+ rst_n_pin ---> [reset_sync] ---> rst_n, to every block              clk, 50 MHz: the only clock
+
+ INPUTS (asynchronous pins)              CONDITIONING
+ Osc_in, CP_trig, PGOOD_comp ----------> [input_sync] -----------------------------------+
+ OTP_trig, UVLO_trig, latch_stat ------> [input_sync] -> [input_debounce, 1 ms / 200 us] +
+ en_from_switch -----------------------> [input_sync] -> [input_debounce, 20 ms] --------+
+                                                                                         |
+ PROTECTION AND SEQUENCING                                                               v
+ [fault_arbiter]   overcurrent window --- window_trip, window_trip_SS ------------> [supervisor] ---> En
+ [soft_start]      on-time ramp --------- SS_done --------------------------------> S_OFF  S_SS
+ [hiccup_timer]    cool-down ------------ hiccup_done ----------------------------> S_RUN  S_HICCUP
+ [strike_counter]  strikes -------------- latch_assert --------------------------->      |
+       ^                                                                                 |
+       +------------- ss_active, run_active, hiccup_active (state decode) ---------------+
+
+ OUTPUTS
+ [soft_start] --- ceiling ---> [pwm_mask] <--- Osc_in ------------------------------------> PWM_out
+ [strike_counter] ------------------------------------------------------------------------> latch_out
+ [pgood_gen] <--- PGOOD_comp, run_active -------------------------------------------------> PGOOD, switch_supply
+ [fault_LED] <--- faults, latch, strikes, state, PGOOD -----------------------------------> Green_LED, pgood_LED, Red_LED1-3
+
+ TELEMETRY (TELEMETRY_EN = 1 only)
+ SCK, CS_n, MOSI -> [input_sync] -> [input_debounce, 8 clocks] -> [spi_slave] ------------> MISO
+                                                                       ^
+                                                                       v
+ spi_enable, thresholds and limits, to the blocks above <-------- [reg_file] <--- status, counters,
+                                                                       ^          fault record, time
+                                                     [fault_cause] [timestamp] [pwm_stats]
+```
+
+The supervisor's state decode (`ss_active`, `run_active`, `hiccup_active`) goes to every block that acts in one state only; `reg_file` supplies the writable thresholds (`trip_run`, `trip_ss`, `max_strikes`, `max_on_limit`, `hiccup_base`, `cycles_per_step`, `clean_run_target`) and the host enable. With `TELEMETRY_EN = 0` the telemetry row is not built and those values are tied to the package defaults that `reg_file` resets to, so the reduced build behaves exactly as a full build whose host never writes.
+
+#### Clocking and reset
+
+- **One clock domain.** Every flop runs on `clk`, the 50 MHz external oscillator. SCK is oversampled as data, never used as a clock, so there is no second domain, nothing on the global clock network but `clk`, and no tri-state anywhere in the design.
+- **Every count is derived, not hand-computed.** `pmic_types_pkg.sv` derives every timing constant from two quantities, `CLK_HZ` and `CONVERTOR_HZ` (450 kHz): 111 clocks per switching period. The true ratio is 111.1; every counter re-references to a PWM edge each cycle, so the fraction never accumulates. Changing either frequency moves every dependent count: the 10 MHz Silicluster build was made by changing `CLK_HZ`, and the counters narrowed as derived (see the area log under *Implementation targets*).
+- **`reset_sync`** asserts reset asynchronously the instant `rst_n_pin` falls and releases it synchronously two clocks after it rises, so every flop leaves reset on the same edge. `rst_n_pin` is wired to the protection latch's manual drain button, so draining the SCR also resets the logic.
+- **`input_sync`** — one two-flop synchroniser per asynchronous pin, in `pmic_top` and nowhere else, with an asynchronous clear so the flops hold a defined level before the first clock. Each reset value is the fail-safe level for its pin: a fault flag resets to *fault asserted*, the enable switch to *off*, and the SPI lines to their idle levels (CS high, SCK and MOSI low) so that leaving reset manufactures no edge.
+- **`input_debounce`** — a disagreement counter: the output follows the input only after the input has held a new level continuously for the qualification time, and any disagreement restarts the count. Assert and release times are set per instance:
+
+| Pin | Synchroniser reset | Debounce (assert / release) | Why |
+|---|---|---|---|
+| `CP_trig` | 1 | none | `fault_arbiter`'s rolling window is the duration filter; a second layer would only slow the fastest protection |
+| `OTP_trig`, `UVLO_trig`, `latch_stat` | 1 | 1 ms / 200 µs, output resets to 1 | slow flags by nature — a thermal event develops over tens of milliseconds, an input sag over mains or load timescales — so a millisecond loses nothing real while rejecting switch-node pickup, ground bounce on load steps and rail-changeover transients. The failure guarded against is a false shutdown of a healthy board |
+| `en_from_switch` | 0 | 20 ms / 20 ms, output resets to 0 | mechanical contacts bounce equally on make and break; fail-safe for an enable is off |
+| `PGOOD_comp` | 0 | none | `pgood_gen` qualifies the assertion itself, and its drop must be immediate |
+| `Osc_in` | 0 | none | it is the PWM |
+| `SCK`, `CS_n`, `MOSI` | 0 / 1 / 0 | 8 clocks (160 ns) both ways, identical on all three | equal delay keeps MOSI aligned to the SCK edge it is sampled on. 160 ns is far longer than a switch-node edge couples in and far shorter than the 500 ns SCK half-period at 1 MHz; noise longer than that is caught by the CRC |
+
 ### Blocks
 
-SystemVerilog source in `rtl-systemverilog/` (17 modules and a package); a Verilog-2005 copy of each, generated by sv2v with the comments carried over, in `rtl-verilog/`.
+SystemVerilog source in `rtl-systemverilog/` (17 modules and a package); a Verilog-2005 copy of each, generated by sv2v with the comments carried over, in `rtl-verilog/`. Values below are the 50 MHz build's.
 
-| Group | Modules | Role |
+| Group | Module | Role |
 |---|---|---|
-| Clock, reset, inputs | `reset_sync`, `input_sync`, `input_debounce` | reset synchroniser; two-flop synchroniser on every asynchronous pin; debouncing of the slow fault flags |
-| Protection | `supervisor`, `soft_start`, `pwm_mask`, `fault_arbiter`, `hiccup_timer`, `strike_counter` | state machine; soft-start on-time ramp; per-cycle on-time limit on the analog PWM; rolling overcurrent window; hiccup cool-down that doubles per strike; strike limit that trips the shared latch |
-| Status | `pgood_gen`, `fault_LED`, `timestamp` | qualified power-good; front-panel LEDs; millisecond counter for the fault log |
-| Telemetry | `spi_slave`, `reg_file`, `fault_cause`, `pwm_stats` | SPI slave with CRC; register map with key-locked thresholds; fault log; PWM period and duty measurement |
-| Top | `pmic_top` | wires it together; `TELEMETRY_EN` builds it with or without the telemetry group |
+| Clock, reset, inputs | `reset_sync` | reset synchroniser: asynchronous assert, release two clocks after the pin |
+| | `input_sync` | two-flop synchroniser on every asynchronous pin, fail-safe reset value per instance |
+| | `input_debounce` | disagreement-counter debouncer for the slow fault flags, the enable switch and the SPI line filters |
+| Protection | `supervisor` | the four-state FSM; drives `En`, gated combinationally by the fault inputs |
+| | `soft_start` | ramps the on-time ceiling from `MIN_ON_COUNTS` (12 clocks) to `max_on_limit` (83), one clock every `cycles_per_step` (16) switching cycles — 71 steps, about 2.5 ms at the defaults — then asserts `SS_done`. The ceiling is held through `S_RUN` and returns to the floor in every other state, so a retry always re-ramps; a `MAX_ON` written in `S_RUN` takes effect at the next ramp |
+| | `pwm_mask` | per-cycle on-time limiter: counts each `Osc_in` pulse and truncates it at the ceiling (enforced on-time is the ceiling + 1 clock), re-arming in the low phase. It only shortens pulses, so the analog modulator keeps control below the ceiling. `PWM_out` is not gated by `En` in logic: the LM5106 enable already holds both gates low |
+| | `fault_arbiter` | rolling overcurrent window. Samples `CP_trig` once per switching cycle at the PWM rising edge — the end of low-side conduction, where inductor current is at its valley — reading the comparator from 5 clocks (100 ns) earlier so the sample is never taken while the switch node slews. Trips at 12 faulted cycles of the last 16 in `S_RUN` and 28 of 32 in `S_SS`, each trip only in its own state |
+| | `hiccup_timer` | cool-down: holds the gate drive off for `hiccup_base << strike_level` clocks, then asserts `hiccup_done`. Counts clocks, not switching cycles — the power stage is off, so there is no PWM to count |
+| | `strike_counter` | one strike per entry into `S_HICCUP`; `latch_assert` on the entry that reaches `max_strikes`. A fault-free stretch of `clean_run_target` cycles (1 s) in `S_RUN` clears the strikes. `latch_assert` is set-only and clears only with reset |
+| Status | `pgood_gen` | `PGOOD` after 4,050 switching cycles (9 ms) of a good rail in `S_RUN`; drops on the same clock either condition fails. `switch_supply` carries the same value on its own pin, because it sources the NPN base current for the housekeeping-rail changeover |
+| | `fault_LED` | front-panel indicators: what is wrong *now* (below). Status only; removing it leaves the converter functionally identical |
+| | `timestamp` | free-running millisecond counter, 24 bits (wraps after about 4.66 h), for the fault log. Milliseconds, not switching cycles, so it keeps counting in `S_HICCUP` and `S_OFF`, where elapsed time matters most |
+| Telemetry | `spi_slave` | SPI Mode 0 slave, oversampled in the `clk` domain; frames, CRC-8, SCK idle timeout (see *Host interface*) |
+| | `reg_file` | the register map: status, counters, the fault record, keyed writes, clamped thresholds, the host enable and its watchdog |
+| | `fault_cause` | the fault log: a one-hot record of every cause that interrupted operation since the host last read it, with the time of the first |
+| | `pwm_stats` | length of the previous switching period and of its high phase, in clocks. Raw counts, not a duty quotient: a variable-denominator divide costs a few hundred logic elements and would not close timing at 50 MHz, the reading MCU divides for free, and the raw period doubles as switching-frequency telemetry. The period is measured, not assumed, because the analog oscillator drifts with temperature and tolerance |
+| Top | `pmic_top` | instances and wires the blocks, holds all clock-domain crossing; `TELEMETRY_EN` builds it with or without the telemetry group |
 
-All timing derives from two constants in `pmic_types_pkg.sv`: the supervisor clock (50 MHz) and the switching frequency (450 kHz).
+#### Constants and where they come from
+
+All in `rtl-systemverilog/pkg/pmic_types_pkg.sv`, except where a module is named. Writable ones are the reset values of `reg_file` registers.
+
+| Constant | Value | Reason |
+|---|---|---|
+| `CLK_HZ`, `CONVERTOR_HZ` | 50 MHz, 450 kHz; 111 clocks per period | every count below derives from these two |
+| `MIN_ON_COUNTS` | 12 clocks (240 ns, about 10.8% duty) | the LM5106 delays turn-on but not turn-off, so every pulse reaches the gate up to 128 ns short (160 ns maximum turn-on delay against 32 ns typical turn-off, RDT = 10 kΩ). 112 ns at the gate is the design minimum to drive the FET past the Miller plateau. `ns_to_clks` rounds up, because every caller asks for a minimum |
+| `MAX_ON_COUNTS_DEFAULT` | 83 clocks (75%), writable down to 12 | above the 70% analog clamp, so the mask is a secondary backstop, never the primary limiter |
+| `CYCLES_PER_STEP_DEFAULT` | 16 cycles, writable 1–64 | soft-start ramp rate |
+| `WINDOW_RUN` / `TRIP_RUN_DEFAULT` | 16 cycles / 12, writable 1–16 | sustained overcurrent while regulating is a load fault |
+| `WINDOW_SS` / `TRIP_SS_DEFAULT` | 32 cycles / 28, writable 1–32 | elevated current in soft start is expected while the output capacitor charges from zero |
+| `BLANK_CLKS` (`fault_arbiter`) | 5 clocks (100 ns) | keeps the valley sample inside low-side conduction at every duty, away from the high-side turn-on edge |
+| `HICCUP_BASE_MS` | 5 ms, writable 1–20 ms | doubled per strike: with the defaults a first strike cools down for 10 ms, a second for 20 ms, and the third entry trips the latch |
+| `MAX_STRIKES_DEFAULT` | 3, writable downward only | raising it would allow more retries into a persistent fault, and would widen the strike and timer counters |
+| `CLEAN_RUN_MS` | 1 s (450,000 cycles), writable 100 ms – 2^19−1 cycles | unrelated transients separated in time cannot add up to a permanent shutdown |
+| `PGOOD_DELAY_MS` | 9 ms (4,050 cycles) | the rail must be continuously good before the secondary circuitry is moved off the input LDO onto the converter's own output |
+| `DEBOUNCE_ASSERT_CLKS` / `_RELEASE_CLKS` | 1 ms / 200 µs | the slow fault flags (see the debounce table) |
+| `SPI_FILTER_CLKS` | 8 clocks (160 ns) | the SPI line filters |
+| `LED_BLINK_HALF_CLKS` (`fault_LED`) | 125 ms | the strike blink on `Red_LED1` |
+| `TIMESTAMP_W` | 24 bits of milliseconds | about 4.66 h before it wraps; the fault log is read during a debug session, not weeks later |
+| `SCK_IDLE_TIMEOUT_CLKS` (`spi_slave`) | 2 ms | a frame whose SCK stops is poisoned rather than left open |
+| `WD_TIMEOUT_MS` (`reg_file`) | 5,000 ms | host silence tolerated before a host disable is released |
+| `ARM_TIMEOUT_W` (`reg_file`) | 2^16 clocks, about 1.3 ms | an armed key lapses: far longer than any legal transaction, far shorter than a human notices |
 
 ### Pins
 
@@ -330,7 +429,19 @@ All timing derives from two constants in `pmic_types_pkg.sv`: the supervisor clo
 
 There is no OVP input: the analog OVP comparator trips the shared latch directly, and the supervisor infers an overvoltage trip from `latch_stat` going high without its own `latch_out`.
 
-> The LTspice symbol `simulations/CPLD_super.asy` predates the RTL and still shows the earlier pinout (I²C, `OVP_trig`, `Fault_LED`); the table above is the current one.
+`MISO` is a plain output: it carries read data during a read's data phase and is held low at every other time. In the SPI-less build (`TELEMETRY_EN = 0`) `MOSI`, `SCK` and `CS_n` are unused and `MISO` is tied low.
+
+The indicators (`fault_LED`) show the present state, not the history:
+
+| LED | Lit when |
+|---|---|
+| `Green_LED` | soft start or regulating, with no OTP, UVLO, latch or latch trip present |
+| `pgood_LED` | `PGOOD` |
+| `Red_LED1` | solid on a latch (`latch_stat` or `latch_out`); blinking at 125 ms while strikes are outstanding. Green and `Red_LED1` are both lit during a clean-run window: the board is running with strikes still counted |
+| `Red_LED2` | over-temperature |
+| `Red_LED3` | input undervoltage |
+
+> The LTspice symbol `simulations/CPLD_super.asy` predates the RTL and still shows the earlier pinout (I²C, `OVP_trig`, `Fault_LED`); the tables above are the current ones.
 
 ### The shared protection latch
 
@@ -342,9 +453,22 @@ There is no OVP input: the analog OVP comparator trips the shared latch directly
 
 One latch with two trip sources and one observer: analog speed where it matters, digital judgement where it matters, and no second disconnect path to keep consistent.
 
+`latch_out` is driven straight from `strike_counter`'s `latch_assert`, which is set-only: an SCR cannot be un-tripped in logic, so nothing but reset clears it. Because `rst_n_pin` is the latch's drain button, the SCR and `latch_assert` always clear together — which is also what lets the fault log tell the two sources apart: an overcurrent reaches the latch only through the strikes, so `latch_stat` high with `latch_assert` low can only be the analog OVP comparator.
+
 ### Supervisory state machine
 
-`supervisor.sv` implements the sequencing and fault arbitration. Four states:
+`supervisor.sv` implements the sequencing and fault arbitration. Four states, binary-encoded (two flops):
+
+```
+                       enabled, no fault                 SS_done
+   reset ---> S_OFF ----------------------> S_SS -------------------> S_RUN
+                ^                            |  ^                       |
+                |              window_trip_SS |  | hiccup_done          | window_trip
+                |                            v  |                       |
+                |                           S_HICCUP <------------------+
+                |
+                +---- from every state: switch or host disabled, OTP, UVLO, latch_stat, latch_assert
+```
 
 | State | Power stage | Leaves when |
 |---|---|---|
@@ -355,31 +479,207 @@ One latch with two trip sources and one observer: analog speed where it matters,
 
 Over-temperature, undervoltage, the latch (set by either source) or a disable force `S_OFF` from every state. `S_HICCUP` never returns directly to `S_RUN`: a converter that re-enables at full duty into an unresolved fault is how a hiccup mode becomes a destructive oscillation.
 
+**Priority.** In every state the hard conditions are tested first — losing the enable (`en_SW` and `spi_enable` must both be high), `OTP`, `UVLO`, `latch_stat`, `latch_assert` — so no sequencing condition can outrank a shutdown. Then the overcurrent window, then the state's own progress condition (`SS_done`, `hiccup_done`). `latch_assert` also blocks start-up from `S_OFF`, so a strike-latched part cannot restart before the latch is read back; an illegal state encoding goes to `S_OFF` (and the Quartus project sets `SAFE_STATE_MACHINE`).
+
+**Gate enable.** `En = enabled & (S_SS or S_RUN) & ~OTP & ~UVLO & ~latch_stat & ~latch_assert`. The fault terms gate it combinationally as well as through the state, so a trip pulls the gate drive low on the clock it is seen, not a clock later when the FSM has registered `S_OFF`.
+
+**What runs in each state:**
+
+| State | Active blocks |
+|---|---|
+| `S_OFF` | the S_OFF-only registers (`HICCUP`, `CYC_PER_STEP`, `CLEAN_RUN`) can be changed |
+| `S_SS` | `soft_start` ramps; `fault_arbiter` fills the 32-cycle window; `Green_LED` lit |
+| `S_RUN` | ceiling held; 16-cycle window; `strike_counter` counts the clean run; `pgood_gen` qualifies; `fault_cause` captures (also in `S_SS`) |
+| `S_HICCUP` | a strike is counted on entry; `hiccup_timer` runs; the PWM window and `PGOOD` are cleared |
+
+### Host interface
+
+Built only with `TELEMETRY_EN = 1`: `spi_slave` turns bus frames into register accesses, `reg_file` holds the map. Full timing, bit by bit, is in the headers of `spi_slave.sv` and `reg_file.sv`.
+
+#### Framing and integrity
+
+- **SPI Mode 0** (CPOL = 0, CPHA = 0), MSB first, 4-wire. Frames are half duplex, the framing of the original 3-wire bus, kept so the host protocol did not change when the data line was split.
+- **Command byte:** bit 7 = R/W (1 = read), bits 6:0 = start address. The address steps by one per data byte and wraps 0x7F → 0x00; there is no length field — CS rising ends the frame.
+- **Write:** `[cmd] [data 0] ... [data N-1] [CRC]`. **Read:** `[cmd] [turnaround] [data from addr] [addr + 1] ...` for as long as the host clocks, with no CRC. The turnaround is a whole byte because MCU SPI peripherals clock whole frames and cannot make a lone ninth clock.
+- **CRC-8** over the command and data bytes: polynomial 0x07, init 0x00, MSB first, no reflection, no final XOR. The slave runs the same CRC over every bit from CS falling, CRC byte included, and needs a zero remainder.
+- **Nothing commits before the frame is judged.** Write data is staged in `reg_file` and committed only on `integrity_ok`: whole bytes only, at least three (command, data, CRC), CRC zero and no timeout. Anything else — a bad CRC, CS rising mid-byte, a short frame, an SCK that stops for 2 ms — ends in `txn_abort`, commits nothing and adds one to `BUS_ERR` (saturating at 0xFFFF).
+
+#### Keyed writes and clamps
+
+- **Threshold bank** (0x50–0x5A) commits only when the same frame first wrote the write key 0xA7 to `WRITE_KEY` (0x4F) — a burst starting at 0x4F auto-increments into 0x50. A key lives for one frame, and lapses after about 1.3 ms.
+- **The whole set is rejected** (`STATUS.write_rejected = 1`, nothing changes) if the key is missing, a three-byte group (`HICCUP`, `CLEAN_RUN`) was written only partly, or an S_OFF-only register (`HICCUP`, `CYC_PER_STEP`, `CLEAN_RUN`) would change while the converter is not in `S_OFF`. Rewriting a register's present value is allowed in any state.
+- **Clamps saturate, never reject**, into the range proved safe at design time, so no firmware bug can place a threshold outside it. `MAX_STRIKES` and `MAX_ON` can only be lowered from their defaults.
+- **Host disable** needs the disable key: 0xD1 to `DISABLE_KEY` (0x40), then 0 to `CONTROL` bit 0 (0x41), in one frame. Enabling needs no key. The host enable is ANDed with the physical switch in the supervisor; it never overrides the switch.
+
+#### Watchdog
+
+A host that disables the converter and then dies must not hold it off for ever. While `spi_enable` is 0, a host that completes no valid write for 5,000 ms loses the veto: `spi_enable` returns to 1 and `CONTROL.wd_restored` is set. Reads do not count as proof of life; the intended heartbeat is a write to `SCRATCH`, which commits only on a good CRC, so it proves the whole write path. A fresh press of the enable switch also restores `spi_enable`.
+
+#### Register map
+
+Multi-byte values are little-endian (byte 0 = bits 7:0); unlisted addresses read 0x00 and ignore writes.
+
+| Addr | Name | Access | Reset | Contents |
+|---|---|---|---|---|
+| 0x00 | `PMIC_ID` | R | 0xB5 | identifier, so the host knows which slave answered |
+| 0x01 | `VERSION` | R | 0x01 | register-map revision {major, minor}, not the RTL's |
+| 0x02 | `CAPABILITY` | R | 0x3D | blocks built in: PWM statistics, writable thresholds, fault record, timestamp, bus-error counter |
+| 0x03 | `SCRATCH` | RW | 0x00 | last committed write; the watchdog heartbeat |
+| 0x10 | `STATUS` | R | — | {`write_rejected`, `disable_armed`, `spi_enable`, `en_switch`, `latch_state`, `pgood`, `sup_state[1:0]`} |
+| 0x11 | `FAULT_FLAGS` | R | — | live {`cp_state`, `otp_state`, `uvlo_state`} |
+| 0x12 | `STRIKE_LEVEL` | R | — | strikes outstanding |
+| 0x13 | `DUTY_COUNT` | R | — | high time of the previous period, clocks |
+| 0x14 | `PREV_PERIOD` | R | — | length of the previous period, clocks |
+| 0x15, 0x16 | `FCOUNT_RUN`, `FCOUNT_SS` | R | — | faulted cycles in the trailing 16- and 32-cycle windows |
+| 0x18–0x1A | `TIME_0..2` | R | — | `timestamp_ms`, snapshotted at a read's first data byte so a burst read is coherent |
+| 0x1B–0x1C | `BUS_ERR_L/H` | R | 0x0000 | aborted frames, saturating |
+| 0x1D | `FAULT_CAUSE` | R | — | the fault record: bit 4 OVP (inferred), 3 strike latch, 2 OTP, 1 UVLO, 0 overcurrent; higher bit is higher priority |
+| 0x1E–0x20 | `FTIME_0..2` | R | — | time of the episode's first cause; reading 0x20 clears the record |
+| 0x40 | `DISABLE_KEY` | RW* | 0 | write 0xD1 to arm a host disable for this frame |
+| 0x41 | `CONTROL` | RW* | 0x01 | bit 0 = enable; reads {`wd_restored`, `en_pending`, `disable_armed`, `spi_enable`} |
+| 0x4F | `WRITE_KEY` | RW* | 0 | write 0xA7 to unlock the threshold bank for this frame |
+| 0x50 | `TRIP_RUN` | RW | 12 | clamp 1–16 |
+| 0x51 | `TRIP_SS` | RW | 28 | clamp 1–32 |
+| 0x52 | `MAX_STRIKES` | RW | 3 | clamp 1–3 |
+| 0x53 | `MAX_ON` | RW | 83 | clamp 12–83 clocks |
+| 0x54–0x56 | `HICCUP_0..2` | RW# | 250,000 (5 ms) | clamp 50,000–1,000,000 clocks (1–20 ms) |
+| 0x57 | `CYC_PER_STEP` | RW# | 16 | clamp 1–64 |
+| 0x58–0x5A | `CLEAN_RUN_0..2` | RW# | 450,000 (1 s) | clamp 45,000–524,287 cycles |
+
+RW\* — the read value is state, not the byte written. RW# — changeable only in `S_OFF`. `sup_state`: `S_OFF` = 00, `S_SS` = 01, `S_RUN` = 10, `S_HICCUP` = 11.
+
+The fault record (`fault_cause`) exists because every fault input is transient: OTP clears as the board cools, UVLO as V_in recovers, and the overcurrent window empties the moment the supervisor leaves `S_RUN`. By the time anyone asks why the converter stopped, the cause is usually gone. The record keeps no order or count, and captures only causes that interrupted operation; its known read-window limitation is listed under *Still open*.
+
+### Implementation targets
+
+| Target | Files | What it is | State |
+|---|---|---|---|
+| Intel MAX 10 CPLD (10M08SAE144C8G), Quartus 20.1 Lite | `quartus/` | the board target: `pmic_top` from the SystemVerilog source, a 50 MHz clock constraint (`constraints.sdc`), `SAFE_STATE_MACHINE` on | no pin assignments yet; the SDC false-path list still names ports of an earlier pinout (`OTP`, `UVLO`, `latch_state`, `latch_assert`, `g_en`); the project's simulation entry points at `tb/supervisor_tb.sv`, now `tb/top/supervisor_tb.sv`; no fit report is kept |
+| PYNQ-Z2 bench harness | `fpga/` (`pynq_test_top.sv`, `pynq_z2.xdc`, `pynq_test_tb.sv`) | `pmic_top` unchanged inside a harness that stands in for the analog side: an MMCM makes 50 MHz from the 125 MHz board clock, a counter generates the 450 kHz PWM (40% duty by default; set above 75% to watch `pwm_mask` clamp it), buttons play the CP, OTP and UVLO comparators, a flop plays the SCR latch, switches are the enable and reset, and LEDs and PMOD JA show `En`, `PGOOD`, `latch_out` and `PWM_out` | the SPI pins are not wired, so it exercises the protection path, not telemetry; `pynq_test_tb.sv` simulates it; not yet run on the board |
+| Silicluster v3 shuttle, SKY130 | tag `silicluster-v3-submission`; `docs/silicluster_area.md` | the 10 MHz Verilog build with telemetry (`TELEMETRY_EN = 1`) | submitted |
+
+Synthesis area, yosys against `sky130_fd_sc_hd` (typical corner), from the area log `docs/silicluster_area.md`; the submission row matches `Build/area_summary.txt`:
+
+| Build | Clock | Flops | Combinational cells | Cell area (µm²) | Against the 20,700 µm² digital slot |
+|---|---|---:|---:|---:|---|
+| `main` baseline, 2026-10-31 | 50 MHz | 730 | 2,281 | 32,369 | — |
+| Submission, `TELEMETRY_EN = 1` | 10 MHz | 694 | 2,119 | 30,737 | 1.48× in cell area alone, so it needs more than one slot |
+| Reduced, `TELEMETRY_EN = 0` | 10 MHz | 252 | 705 | 10,523 | cells fill 51% of the slot |
+
+Cell area is the sum of standard-cell footprints, not die area. Almost all of the difference between the two builds is the host interface: 448 flops and about 20,300 µm² of cells. The area log also records OpenROAD place and route of both: the reduced build routes inside the slot at 66% utilisation (and in a die as small as 180 × 90 µm), while the full build does not route at twice the slot, routes at 2.5× (180 × 288 µm, 72%) only after 41 router passes, and comfortably at 3× (180 × 345 µm, 61%). That flow and its results (`pnr/`) are on the submission branch, not on this one. All of these figures are of the RTL as of 2026-10-31; on every pull request that touches the RTL, CI (`synth.yml`) synthesises head and base to generic gates and posts the flop, cell and latch counts side by side, without recording them.
+
 ### Verification so far
+
+Every module has its own testbench with its checker bound, two cocotb suites check the host interface and the whole supervisor against reference models, and an integration testbench drives the whole chip through its pins. The flow in `verif_automation/` then measures that work and extends it under deterministic gates. Every figure below is copied from the record named beside it.
+
+#### Suites
 
 | What | Status |
 |---|---|
-| Unit testbenches with bound SVA checkers | 14 modules: `reset_sync`, `input_sync`, `input_debounce`, `pwm_mask`, `soft_start`, `fault_arbiter`, `hiccup_timer`, `strike_counter`, `supervisor`, `pgood_gen`, `timestamp`, `fault_LED`, `pwm_stats`, `fault_cause` — all passing |
-| Host interface, cocotb (`tb/telemetry/host_if`) | `spi_slave` + `reg_file`: reference model, scoreboard, constrained-random traffic, covergroups. **Closed:** a 200-run, 40,000-event soak on the current RTL with no failure, 83/83 covergroup bins, every SVA cover hit across soak and directed suite, and an independent audit of every transaction found no anomaly — see [`soak/README.md`](tb/telemetry/host_if/soak/README.md). Since then: directed tests for the cases the random walk stopped reaching when the cocotb version changed its seeding, and the suite now reads INCONCLUSIVE only because the SPI line filters never reach four covers of `input_debounce`'s trace-mined checker (295 of 299 covers hit) |
-| Whole supervisor, cocotb (`tb/top/pmic_top`) | `pmic_top` in a board model with a timed supervisor reference model and a top-level checker: directed tests, design-intent edge cases, a constrained-random board walk and covergroups. **Closed:** a 64-run soak with every checker bound, 112/112 covergroup bins, every `pmic_top_sva` cover hit across soak and directed suite, and an independent audit of every event found no anomaly — see [`soak/README.md`](tb/top/pmic_top/soak/README.md) |
-| Integration testbench `tb/pmic_top_tb.v` | whole chip through its pins and SPI, self-checking, two scoreboards and 86 coverage bins: 277 checks passing; the SPI-less build 173 checks |
+| Unit testbenches with bound SVA checkers | 14 SystemVerilog testbenches (`tb/<group>/<module>_tb.sv`, `tb/top/supervisor_tb.sv`): `reset_sync`, `input_sync`, `input_debounce`, `pwm_mask`, `soft_start`, `fault_arbiter`, `hiccup_timer`, `strike_counter`, `supervisor`, `pgood_gen`, `timestamp`, `fault_LED`, `pwm_stats`, `fault_cause` — all passing. `spi_slave`, `reg_file` and `pmic_top` are covered by the cocotb suites below |
+| Host interface, cocotb (`tb/telemetry/host_if`, 109 tests) | `spi_slave` + `reg_file`: reference model, scoreboard, constrained-random traffic, covergroups. **Closed:** a 200-run, 40,000-event soak on the current RTL with no failure, 83/83 covergroup bins, every SVA cover hit across soak and directed suite, and an independent audit of every transaction found no anomaly — see [`soak/README.md`](tb/telemetry/host_if/soak/README.md). Since then: directed tests for the cases the random walk stopped reaching when the cocotb version changed its seeding, and the suite now reads INCONCLUSIVE only because the SPI line filters never reach four covers of `input_debounce`'s trace-mined checker (295 of 299 covers hit) |
+| Whole supervisor, cocotb (`tb/top/pmic_top`, 80 tests) | `pmic_top` in a board model with a timed supervisor reference model and a top-level checker: directed tests, design-intent edge cases, a constrained-random board walk and covergroups. **Closed** (11 Nov, at 22 tests): a 64-run soak with every checker bound, 112/112 covergroup bins, every `pmic_top_sva` cover hit across soak and directed suite, and an independent audit of every event found no anomaly — see [`soak/README.md`](tb/top/pmic_top/soak/README.md). The other 58 tests were added since by gap closure |
+| Integration testbench `tb/pmic_top_tb.v` | whole chip through its pins and SPI, in 13 phases, from reset and register defaults to restart after a latch, plain Verilog-2005 so one file runs on the source and on the converted Verilog. Four layers of checking: directed checks, run-long monitors, two scoreboards (a reference model of the FSM and a shadow of the register map, compared every clock), and 86 coverage bins, any unhit bin failing the run: 277 checks passing; the SPI-less build 173 checks, with the 32 bins for hardware it does not build reported n/a |
 | Converted Verilog | every testbench also runs against the sv2v output, and `rtl-verilog/` is checked to match it code for code |
-| Synthesis (yosys, sky130) | about 720 flip-flops, roughly 32,000 µm² of standard cells — an estimate before place and route |
-| Lint (`verif_automation/tools/lint`) | 25 house rules over the RTL, checkers and testbenches, including the reset guards on two-edge and multi-edge properties (P4, P5): clean |
-| Mutation testing | 4,814 mutants of the 17 modules, 1,553 of them design-aware faults from the agent step, each through a gate before it is kept; 94.9% caught. Of the 246 survivors, 233 are decided equivalent or accepted with a reason; `pmic_top` has 12 gaps still to close and 1 survivor undecided. Per module in [`evidence/mutation/README.md`](verif_automation/evidence/mutation/README.md) |
-| Independent checks | shadow models written from each module's contract alone, never its RTL, match the RTL on every clock of their runs for 16 of the 17 modules; checkers extended from the contract (5 modules), from mined traces (15) and from closed mutation gaps (9), each addition gated by lint, a passing run on the real RTL and its cover hit; guarded copies of the two-edge checks that a reset pulse between clock edges would break, in 8 checkers |
-| Requirements traceability | 449 requirements in 18 tables, each traced to its checks, the tests that exercise them and the mutants they kill; the first recorded matrix (T1, 2026-12-27) holds 485 links, none confirmed yet |
+| Lint | strict Verilator lint of the RTL in both builds, elaborated from `pmic_top`; and the house linter (`verif_automation/tools/lint`): 25 rules over the RTL, checkers and testbenches, including the reset guards on two-edge and multi-edge properties (P4, P5) — clean at ba5b7d0, 57 files, 0 errors, 0 warnings, 10 exempted with reasons |
 
-Commands: `cd sim && make help`; every target is listed with examples in [`COMMANDS.md`](COMMANDS.md). CI runs lint, the full regression on source and converted Verilog, and the SPI-less build on every pull request.
+Commands: `cd sim && make help`; every target is listed with examples in [`COMMANDS.md`](COMMANDS.md). CI runs lint, the full regression on source and converted Verilog — with `STRICT=1`, so a cover at zero fails the build — and the SPI-less build on every pull request.
 
-The verification flow beyond the suites — lint, mutation, shadow models, checker expansion, trace mining, traceability — with its commands, results and limits: [`verif_automation/README.md`](verif_automation/README.md).
+#### Per module
+
+| Module | Testbench | Checker: assertions / covers | Sections | Mutants (agent-written) | Score (survivors explained out) | Survivors: equivalent / accepted / gap / undecided | Shadow model: clauses modelled, seeds × clocks |
+|---|---|---:|---|---:|---|---|---|
+| `reset_sync` | unit | 3 / 7 | — | 22 (2) | 100.0% (100.0%) | — | 3 of 4, 4 × 4,000 |
+| `input_sync` | unit | 4 / 5 | T | 27 (5) | 100.0% (100.0%) | — | 4 of 5, 4 × 4,000 |
+| `input_debounce` | unit | 20 / 22 | T, R | 85 (16) | 96.5% (100.0%) | 3 / 0 / 0 / 0 | 8 of 11, 4 × 3,000 |
+| `supervisor` | unit | 18 / 35 | T | 285 (76) | 95.8% (100.0%) | 12 / 0 / 0 / 0 | 16 of 18, 4 × 4,000 |
+| `soft_start` | unit | 16 / 24 | T | 173 (50) | 97.1% (100.0%) | 2 / 3 / 0 / 0 | 17 of 17, 4 × 4,000 |
+| `pwm_mask` | unit | 27 / 30 | T, R | 71 (11) | 94.4% (100.0%) | 1 / 3 / 0 / 0 | 9 of 11, 4 × 4,000 |
+| `fault_arbiter` | unit | 17 / 26 | C, T | 321 (128) | 89.7% (100.0%) | 5 / 28 / 0 / 0 | 19 of 20, 4 × 8,000 |
+| `hiccup_timer` | unit | 9 / 14 | T | 55 (12) | 90.9% (100.0%) | 5 / 0 / 0 / 0 | 7 of 11, 4 × 4,000 |
+| `strike_counter` | unit | 22 / 31 | T | 151 (33) | 96.0% (100.0%) | 1 / 5 / 0 / 0 | 16 of 17, 4 × 4,000 |
+| `pgood_gen` | unit | 17 / 17 | C, T, R | 90 (18) | 98.9% (100.0%) | 1 / 0 / 0 / 0 | 8 of 11, 4 × 2,000 |
+| `fault_LED` | unit | 25 / 25 | T, R | 224 (86) | 100.0% (100.0%) | — | 17 of 21, 4 × 4,000 |
+| `timestamp` | unit | 11 / 11 | C, R | 46 (5) | 95.7% (100.0%) | 2 / 0 / 0 / 0 | 6 of 9, 4 × 4,000 |
+| `pwm_stats` | unit | 25 / 21 | C, T, R | 123 (23) | 99.2% (100.0%) | 1 / 0 / 0 / 0 | 10 of 12, 4 × 4,000 |
+| `fault_cause` | unit | 10 / 18 | T | 246 (110) | 99.2% (100.0%) | 0 / 2 / 0 / 0 | 18 of 20, 4 × 4,000 |
+| `spi_slave` | `tb_host_if` | 55 / 55 | T, R | 657 (67) | 93.5% (100.0%) | 42 / 1 / 0 / 0 | 60 of 64, 8 × 60,000 |
+| `reg_file` | `tb_host_if` | 161 / 217 | T, R | 1,705 (531) | 94.5% (100.0%) | 88 / 5 / 0 / 0 | 75 of 76, 8 × 20,000 |
+| `pmic_top` | `tb_top_cocotb`, `tb_top` | 15 / 22 | C, T | 533 (380) | 93.2% (97.5%) — **re-run pending pmic_top** | 22 / 1 / 12 / 1 — **pending pmic_top** | none — **pending pmic_top** |
+| **all** | | **455 / 580** | | **4,814 (1,553)** | **94.9%** | **185 / 48 / 12 / 1** | **16 of 17 modules, 0 divergences** |
+
+- **Checker** counts are the assertions and covers in `sva/` as committed, the 110 / 95 of the reset-pulse sections included. **Sections** are the ones added after the handwritten groups: C = `CONTRACT-EXTRACTED CHECKERS`, T = `TRACE-MINED CHECKERS`, R = `RESET-PULSE GAPS`. Gap-closure groups, in 9 checkers, sit under comments naming the gaps they close.
+- **Mutation** from [`evidence/mutation/README.md`](verif_automation/evidence/mutation/README.md): score = (killed + lint + covers + timeout) / (those + survived), over each mutant's newest outcome; no timeouts and no mutant left unrun. The survivor split is each survivor's newest decision in its module record; every survivor outside `pmic_top` is decided, each with its reason.
+- **Shadow models** from the agent-run ledger, runs A364–A379 (2026-12-21): each Python model, written from the module's contract alone, matched the RTL on every clock of every seed, with 0 divergence classes. A model covers the clauses it lists, not always all of them. Since those runs the RTL of `fault_cause`, `pwm_mask` and `reg_file` has changed in comments only (4b2e5bd, 59971df, 929b1b3).
+
+#### Pending pmic_top completion
+
+> **Pending pmic_top completion.** The top level is the one module whose verification is still being closed. The results below wait on it and are not yet in; none is estimated here.
+>
+> | Result | Recorded now | Pending |
+> |---|---|---|
+> | Integration-level shadow model | none: no profile in `tools/shadow/profiles/`, no run in the ledger — `pmic_top`'s contract describes how it wires the blocks, not its behaviour at its pins | a top-level behavioural description, a profile and a gated run — **pending pmic_top** |
+> | `pmic_top` mutation score | 93.2% (97.5% with survivors explained out), from the record's newest step, 2026-12-16 (e5eacd6) — before its contract-extracted (a3c819a) and trace-mined (b5c48c9) sections | a re-run against the current checker and suite — **pending pmic_top** |
+> | Open gap survivors | 12 decided `gap`, listed below; 1 survivor not yet decided (`pmic_top.496.AIM.374`) | each gap closed and its mutant killed on the real tree — **pending pmic_top** |
+> | RTL change requests R2–R6 | raised by `pmic_top` gap closure ([`rtl_change_requests.md`](verif_automation/evidence/rtl_change_requests.md)), open | the designer's decision on each — **pending pmic_top** |
+> | Top-level traceability | `pmic_top`'s table holds 21 contract and 7 derived requirements, the system table 51; T1 confirms no link | confirmed links and headline gaps for `pmic_top` and SYS — **pending pmic_top** |
+> | Chip-level coverage | the 11 Nov closure: covergroups 112/112, `pmic_top_sva` 14 of 14 covers — when the checker had 14 covers and the suite 22 tests | merged coverage of the current suite (80 tests) against the current checker (22 covers) — **pending pmic_top** |
+
+The 12 open gaps, by the reason each was decided on (shortened from the `pmic_top` mutation record):
+
+| Gap | Mutants (`pmic_top.`…) |
+|---|---|
+| `MISO` driven to z outside a read shows only in a 4-state simulator; the mutation run uses Verilator, which is 2-state | `350.AIM.107` |
+| No burst read checks that every byte comes from the snapshot taken at the first byte, outside the TIME bank too (R4) | `369.AIM.225`, `378.AIM.327` |
+| Strike accounting: the clean-run clear to the cycle, and strikes kept across a switch off, a host disable or a switch press | `315.AIM.325`, `313.AIM.328` |
+| A switch press restoring a host-disabled enable is never exercised | `388.AIM.342` |
+| The ramp and gate path: ramp steps against the modulator edges to the clock, `MAX_ON` written as 0 or changed in `S_RUN`, `cycles_per_step` above the default | `325.AIM.350` |
+| The LED pins are not checked at `pmic_top` (R2) | `499.AIM.361` |
+| Synchroniser and filter reset values: reset is always released with every input at its idle level | `97.CST.1`, `165.CST.1` |
+| The `g_no_telemetry` branch is elaborated only in the SPI-less build; the mutation run uses the full build | `457.STK.2` |
+| `PGOOD` qualification and drop are not checked to the cycle at `pmic_top` | `526.AIM.302` |
+
+#### The verification flow, in short
+
+The suites above stay the reference. `verif_automation/` adds eight steps around them; each step reads only what the steps before it recorded.
+
+1. **Contract extraction** — a module's header, parameters and ports, never its body, so a model or checker written from it cannot copy the design's mistakes.
+2. **Shadow model** — a Python model of the module, written from the contract alone, run beside the RTL on every clock with seeded constrained-random stimulus; every divergence must be explained. 16 of 17 modules, 0 divergences.
+3. **Checker expansion** — the contract's clauses the checker misses, added as property–assertion–cover groups; 5 checkers.
+4. **Trace mining** — candidate invariants mined from passing runs, each judged and gated into the checker; 15 checkers.
+5. **Mutation testing** — one small edit per mutant, run against the module's own testbench and checker: 4,814 mutants, 1,553 of them design-aware faults from the agent step, each kept only through a gate; 94.9% caught. Of the 246 survivors, 185 are decided equivalent and 48 accepted, each with its reason; the other 13 are `pmic_top`'s.
+6. **Gap closure** — a survivor the designer decides is a `gap` gets new checks or tests, written in scratch, gated on the real RTL and promoted by the designer; the mutant is then killed on the real tree. Alongside it: directed tests for the host_if random walk's lost kills, and hand-written `RESET-PULSE GAPS` sections in 8 checkers (110 assertions, 95 covers).
+7. **Traceability** — 449 requirements in 18 tables, each traced to its checks, the tests that exercise them and the mutants they kill. The first recorded matrix (T1, 2026-12-27) holds 485 links, none confirmed yet.
+8. **Lint** — the 25 house rules, run by every gate that writes a checker.
+
+The agent steps never edit RTL — a suspected design bug becomes a change request for the designer — write only in scratch, and are judged by the simulator, never by their own word; a model or checker written from the contract never sees the RTL body, and an agent writing or judging mutants never sees the testbenches or checkers. Every run is kept with one row in the [ledger](verif_automation/evidence/ai_runs/ledger.md): 410 runs, A1 (2026-11-14) to A410 (2026-12-23), each Verdict still `pending` the designer's sign-off. Of the RTL change requests, R1 is done (820cc71) and R2–R6 are open.
+
+The full flow — every step's commands, gates, results and limits: [`verif_automation/README.md`](verif_automation/README.md).
+
+### Known limits
+
+What the verification above does not show, from the records themselves:
+
+- **No formal verification.** No property is proved; there is no SymbiYosys or other formal run in the repository. Every assertion holds on the clocks a simulation reached, not in general, and the traceability matrix keeps its formal column empty.
+- **Simulation only, and mostly two-state.** Verilator is two-state and starts every register at 0, so X and Z behaviour is seen only where the integration testbench runs on Icarus Verilog — the open `MISO` gap is one consequence — and a mutant that removes a reset to 0 survives unless the reset comes again with the register away from 0.
+- **No hardware test yet.** Neither the MAX 10 project nor the PYNQ-Z2 harness has run on a board, and the analog side has only ever been the testbenches' board models.
+- **Traceability links are not confirmed.** All 485 links in T1 were imported by the seeding; none has been read against its quote and confirmed, and the tables are a first draft whose clause boundaries come from the shadow-model segmentation. T1 was built at f2371ea, before the reset-pulse sections and the later mutation re-runs, with 10 stale inputs flagged. While no link is confirmed, every headline gap holds every requirement.
+- **The random walk depends on the cocotb version.** The walk's seed is fixed, but cocotb derives each test's seed from it and the test's name, and that derivation changed with the cocotb version: cases the 2026-12-01 walk reached were no longer reached. Directed tests now cover the kills that were lost, but the mutation records do not store the cocotb version a run used.
+- **Two mutation records predate their checkers' newest sections.** `reg_file`'s newest step (d4ff3c2, recorded in 5065ddb) comes before its `RESET-PULSE GAPS` section (a681b0b, 63 assertions), and `pmic_top`'s (2026-12-16) before its contract-extracted and trace-mined sections. Their scores do not yet count those checks.
+- **No suite makes an unsampled reset pulse.** The reset-pulse sections pass on every suite, but no suite in the repository pulses `rst_n` between two clock edges; a681b0b records one host_if run outside the repository with about 16,000 such pulses.
+- **The shadow models are partial.** Each covers the clauses it lists, not always all of them (`timestamp` 6 of 9, `reg_file` 75 of 76), over 4 to 8 seeds of 2,000 to 60,000 clocks. Agreement means the RTL and a model written independently from its contract matched on those clocks.
+- **The suite closures are dated.** The host_if (10 Nov) and `pmic_top` (11 Nov) soaks were judged against the checkers of that date; the sections added since are exercised by the regressions, not by a fresh soak.
+- **Attribution is suite-level for cocotb.** Cover hits credit a suite, not a test; with `FIRST_FAIL=1` a kill names only the first failing test.
+- **The agent runs are not signed off.** Every row of the agent-run ledger still reads `pending` in its Verdict column.
+- **The area figures are dated.** The sky130 synthesis and place-and-route numbers are of the 10 MHz RTL as of 2026-10-31; no newer sky130 area is recorded, and the place-and-route results are not on this branch.
 
 ### Still open
 
 - **Known issues:** the fault log's latch bit is never set in the full design (a latch trip is still visible through the STATUS latch bit and `Red_LED1`, and only a reset clears it); there is no minimum pulse width in `S_RUN`. The two equality-compare bugs - MAX_ON lowered during soft start, and MAX_STRIKES lowered below the strike count - are fixed and covered by the `soft_start` and `strike_counter` checkers. A MAX_ON written in `S_RUN` reaches the gate at the next soft start, by design: the duty ceiling only moves through a ramp, and the held one passed the same downward-only clamp.
 - **Known limitation, fault log:** a fault that lands during a host read of the fault record can be lost. Every cause stops the converter on the next clock, and the log only captures while running, so a cause captured after `FAULT_CAUSE` (0x1D) is sent but before the 0x20 byte completes is cleared unseen, and a read clear on a cause's first clock drops it. A latched OVP never shows in the log, because the reset that drains the latch also resets the log. Kept as designed; see the `fault_cause` header.
-- **Verification still open:** no property is formally proved; the traceability links are a seeded draft, none confirmed; `pmic_top` has 12 mutation gaps to close, one survivor to decide and no shadow model, and its mutation record, like `reg_file`'s, predates its newest checker sections; no suite applies a reset pulse between two clock edges; five RTL change requests (R2–R6) from `pmic_top`'s gap closure wait on a decision. See the [known limits](verif_automation/README.md#known-limits).
+- **Verification still open:** the `pmic_top` results under *Pending pmic_top completion* — a shadow model, a mutation re-run against the current checker, 12 gaps to close and one survivor to decide, the five RTL change requests (R2–R6) its gap closure raised, traceability and chip-level coverage; confirming the traceability links for every module; a re-run of `reg_file`'s mutation record against its reset-pulse section; a suite that applies a reset pulse between two clock edges; and no property is formally proved yet. See *Known limits* above and the [flow's known limits](verif_automation/README.md#known-limits).
 - **Board-level checks** still to do: level translation between the logic and the 5 V comparators and driver, and the effect on the analog loop of re-timing the PWM through the supervisor's clock.
+- **CPLD build:** the Quartus project needs pin assignments, an SDC that names the current ports, and a fit that records resource use on the MAX 10.
 - **Place and route** to be redone once the testbenches are complete.
 - **Hardware bring-up** has not started.
 
