@@ -470,7 +470,10 @@ branch a run was made from, and the record on this branch is the
 No timeouts and no mutant left unrun. `reg_file` and `spi_slave` were last
 run two-pass with first-fail (9a85955, ba5b7d0); the 9 `reg_file` and 2
 `spi_slave` random-walk survivors were then killed by the directed tests
-(5065ddb, 5b474a9). The one undecided survivor is `pmic_top`'s.
+(5065ddb, 5b474a9). Of the 246 survivors, 185 are decided equivalent and
+48 accepted, each with its reason in its record; the other 13 are
+`pmic_top`'s - 12 decided gap and still to close, and 1 not yet decided -
+which is why its explained-out score is 97.5%.
 
 **Shadow models**, from the ledger: 35 runs. The newest, A364 to A379
 (2026-12-21), modelled 16 of the 17 modules - all but `pmic_top` - each with 0
