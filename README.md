@@ -656,12 +656,30 @@ The agent steps never edit RTL — a suspected design bug becomes a change reque
 
 The full flow — every step's commands, gates, results and limits: [`verif_automation/README.md`](verif_automation/README.md).
 
+### Known limits
+
+What the verification above does not show, from the records themselves:
+
+- **No formal verification.** No property is proved; there is no SymbiYosys or other formal run in the repository. Every assertion holds on the clocks a simulation reached, not in general, and the traceability matrix keeps its formal column empty.
+- **Simulation only, and mostly two-state.** Verilator is two-state and starts every register at 0, so X and Z behaviour is seen only where the integration testbench runs on Icarus Verilog — the open `MISO` gap is one consequence — and a mutant that removes a reset to 0 survives unless the reset comes again with the register away from 0.
+- **No hardware test yet.** Neither the MAX 10 project nor the PYNQ-Z2 harness has run on a board, and the analog side has only ever been the testbenches' board models.
+- **Traceability links are not confirmed.** All 485 links in T1 were imported by the seeding; none has been read against its quote and confirmed, and the tables are a first draft whose clause boundaries come from the shadow-model segmentation. T1 was built at f2371ea, before the reset-pulse sections and the later mutation re-runs, with 10 stale inputs flagged. While no link is confirmed, every headline gap holds every requirement.
+- **The random walk depends on the cocotb version.** The walk's seed is fixed, but cocotb derives each test's seed from it and the test's name, and that derivation changed with the cocotb version: cases the 2026-12-01 walk reached were no longer reached. Directed tests now cover the kills that were lost, but the mutation records do not store the cocotb version a run used.
+- **Two mutation records predate their checkers' newest sections.** `reg_file`'s newest step (d4ff3c2, recorded in 5065ddb) comes before its `RESET-PULSE GAPS` section (a681b0b, 63 assertions), and `pmic_top`'s (2026-12-16) before its contract-extracted and trace-mined sections. Their scores do not yet count those checks.
+- **No suite makes an unsampled reset pulse.** The reset-pulse sections pass on every suite, but no suite in the repository pulses `rst_n` between two clock edges; a681b0b records one host_if run outside the repository with about 16,000 such pulses.
+- **The shadow models are partial.** Each covers the clauses it lists, not always all of them (`timestamp` 6 of 9, `reg_file` 75 of 76), over 4 to 8 seeds of 2,000 to 60,000 clocks. Agreement means the RTL and a model written independently from its contract matched on those clocks.
+- **The suite closures are dated.** The host_if (10 Nov) and `pmic_top` (11 Nov) soaks were judged against the checkers of that date; the sections added since are exercised by the regressions, not by a fresh soak.
+- **Attribution is suite-level for cocotb.** Cover hits credit a suite, not a test; with `FIRST_FAIL=1` a kill names only the first failing test.
+- **The agent runs are not signed off.** Every row of the agent-run ledger still reads `pending` in its Verdict column.
+- **The area figures are dated.** The sky130 synthesis and place-and-route numbers are of the 10 MHz RTL as of 2026-10-31; no newer sky130 area is recorded, and the place-and-route results are not on this branch.
+
 ### Still open
 
 - **Known issues:** the fault log's latch bit is never set in the full design (a latch trip is still visible through the STATUS latch bit and `Red_LED1`, and only a reset clears it); there is no minimum pulse width in `S_RUN`. The two equality-compare bugs - MAX_ON lowered during soft start, and MAX_STRIKES lowered below the strike count - are fixed and covered by the `soft_start` and `strike_counter` checkers. A MAX_ON written in `S_RUN` reaches the gate at the next soft start, by design: the duty ceiling only moves through a ramp, and the held one passed the same downward-only clamp.
 - **Known limitation, fault log:** a fault that lands during a host read of the fault record can be lost. Every cause stops the converter on the next clock, and the log only captures while running, so a cause captured after `FAULT_CAUSE` (0x1D) is sent but before the 0x20 byte completes is cleared unseen, and a read clear on a cause's first clock drops it. A latched OVP never shows in the log, because the reset that drains the latch also resets the log. Kept as designed; see the `fault_cause` header.
-- **Verification still open:** no property is formally proved; the traceability links are a seeded draft, none confirmed; `pmic_top` has 12 mutation gaps to close, one survivor to decide and no shadow model, and its mutation record, like `reg_file`'s, predates its newest checker sections; no suite applies a reset pulse between two clock edges; five RTL change requests (R2–R6) from `pmic_top`'s gap closure wait on a decision. See the [known limits](verif_automation/README.md#known-limits).
+- **Verification still open:** the `pmic_top` results under *Pending pmic_top completion* — a shadow model, a mutation re-run against the current checker, 12 gaps to close and one survivor to decide, the five RTL change requests (R2–R6) its gap closure raised, traceability and chip-level coverage; confirming the traceability links for every module; a re-run of `reg_file`'s mutation record against its reset-pulse section; a suite that applies a reset pulse between two clock edges; and no property is formally proved yet. See *Known limits* above and the [flow's known limits](verif_automation/README.md#known-limits).
 - **Board-level checks** still to do: level translation between the logic and the 5 V comparators and driver, and the effect on the analog loop of re-timing the PWM through the supervisor's clock.
+- **CPLD build:** the Quartus project needs pin assignments, an SDC that names the current ports, and a fit that records resource use on the MAX 10.
 - **Place and route** to be redone once the testbenches are complete.
 - **Hardware bring-up** has not started.
 
