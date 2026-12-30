@@ -29,6 +29,50 @@
 #                    to - so a disabled build behaves exactly as an enabled one
 #                    the host never writes. The Silicluster submission is the
 #                    enabled build; the disabled build only costs the telemetry.
+#
+#                    ---- Behaviour at the pins ----
+#                    Times are for the 50 MHz clock, the 450 kHz modulator and
+#                    the package defaults; a host may move the ones marked (w).
+#
+#                    Reset. rst_n_pin low clears every output at once. It is
+#                    also the protection latch's drain button, so the SCR and
+#                    latch_out always clear together. After release the fault
+#                    flags read as faulted and the switch as off until each
+#                    has qualified, so with the switch already on the converter
+#                    starts about 20 ms after reset.
+#
+#                    Start. With the switch on, the host enable set and OTP,
+#                    UVLO and the latch clear, En rises and soft start widens
+#                    the on-time ceiling from 12 to 83 clocks (w), one clock
+#                    every 16 switching cycles (w), about 2.5 ms in all.
+#
+#                    Gate. PWM_out is Osc_in three clocks later, cut to the
+#                    ceiling plus one clock. It is never longer than the
+#                    modulator's pulse. It keeps following Osc_in while the
+#                    converter is off: En is what stops the power stage.
+#
+#                    Stop. En falls once OTP_trig, UVLO_trig or latch_stat has
+#                    been high for 1 ms, once the switch has been low for
+#                    20 ms, or when a valid SPI frame disables the converter.
+#                    It restarts through soft start when the cause has gone.
+#
+#                    Overcurrent. CP_trig is sampled once per switching cycle.
+#                    12 faulted cycles of the last 16 in S_RUN (w), or 28 of
+#                    32 in soft start (w), drop En for a cool-down of 10 ms
+#                    after the first strike and 20 ms after the second (w),
+#                    then soft start runs again. The third strike (w) raises
+#                    latch_out instead, and only reset clears it. One second of
+#                    fault-free S_RUN (w) clears the strikes; switching off or
+#                    a host disable does not.
+#
+#                    Power good. PGOOD and switch_supply rise after 9 ms of
+#                    good PGOOD_comp in S_RUN. They fall two clocks after
+#                    PGOOD_comp does, or as soon as S_RUN is left.
+#
+#                    Indicators. Green_LED is lit in soft start and S_RUN with
+#                    no fault live. Red_LED1 is solid on a latched trip and
+#                    blinks, 125 ms on and 125 ms off, while strikes are
+#                    outstanding; it can be lit together with Green_LED.
 
 #                   Verilog-2005, converted from rtl-systemverilog/pmic_top.sv by sv2v,
 #                   with the comments restored by hand from the source.
@@ -75,20 +119,20 @@ module pmic_top (
 	parameter [0:0] TELEMETRY_EN = 1'b1;
 	// ---- clock and reset ----
 	input wire clk;  // Clk_Ext, 50 MHz external oscillator
-	input wire rst_n_pin;  // asynchronous external reset, active low
-	//---SPI pins: 4-wire, a separate data line each way
-	input wire SCK;
-	input wire CS_n;
+	input wire rst_n_pin;  // asynchronous external reset, active low; also drains the SCR latch
+	// ---- SPI pins: mode 0, 4-wire, a separate data line each way ----
+	input wire SCK;  // SPI clock from the master, idles low
+	input wire CS_n;  // SPI chip select, active low
 	input wire MOSI;  // SPI data in, master to supervisor
-	output wire MISO;  // SPI data out, supervisor to master
+	output wire MISO;  // SPI data out, supervisor to master; low outside read data
 	// ---- asynchronous inputs from the analog side ----
-	input wire Osc_in;  // Master_PWM from the analog modulator
-	input wire CP_trig;  // valley-current comparator
-	input wire OTP_trig;  // over-temperature comparator
-	input wire UVLO_trig;  // input undervoltage lockout comparator
-	input wire latch_stat;  // SCR protection latch, read back
-	input wire PGOOD_comp;  // output rail comparator
-	input wire en_from_switch;  // Hardware switch input, driven by user physically
+	input wire Osc_in;  // Master_PWM from the analog modulator, 450 kHz
+	input wire CP_trig;  // valley-current comparator, high = overcurrent
+	input wire OTP_trig;  // over-temperature comparator, high = too hot
+	input wire UVLO_trig;  // input undervoltage lockout comparator, high = input too low
+	input wire latch_stat;  // SCR protection latch, read back, high = tripped
+	input wire PGOOD_comp;  // output rail comparator, high = rail good
+	input wire en_from_switch;  // Enable switch operated by the user, high = on
 	// ---- outputs ----
 	output wire PWM_out;  // masked PWM to the LM5106 IN pin
 	output wire En;  // LM5106 enable driven by the supervisor FSM
@@ -101,7 +145,9 @@ module pmic_top (
 	output wire Red_LED1;  // latched trip (solid) or strikes outstanding (blink)
 	output wire Red_LED2;  // over-temperature
 	output wire Red_LED3;  // input undervoltage
-	// ---- reset synchronization----
+	// ---- reset synchronisation ----
+	// rst_n: reset for every flop in the design. Falls with rst_n_pin at once and
+	//        rises on a clock edge, two clocks after the pin.
 	wire rst_n;
 	reset_sync rst_sync(
 		.clk(clk),
@@ -109,6 +155,8 @@ module pmic_top (
 		.rst_n_exit(rst_n)
 	);
 	// ---- synchronised copies of the asynchronous inputs ----
+	// <name>_sync: the pin of that name two clocks later. Osc_sync, CP_sync and
+	//              PGOOD_comp_sync are used as they are; the rest are debounced.
 	wire en_from_switch_sync;
 	wire Osc_sync;
 	wire CP_sync;
@@ -116,7 +164,7 @@ module pmic_top (
 	wire UVLO_sync;
 	wire latch_stat_sync;
 	wire PGOOD_comp_sync;
-	//SPI SIGNALS
+	// SPI lines, synchronised. Driven only with TELEMETRY_EN.
 	wire sck_sync;
 	wire cs_n_sync;
 	wire mosi_sync;
@@ -193,12 +241,13 @@ module pmic_top (
 			);
 		end
 	endgenerate
-	//-- debounced and filtered inputs--//
+	// ---- debounced and filtered inputs ----
+	// <name>_db: the level the supervisor, the LEDs and the telemetry all act on
 	wire en_from_switch_sync_db;
 	wire OTP_sync_db;
 	wire UVLO_sync_db;
 	wire latch_stat_sync_db;
-	//spi signals
+	// SPI lines after the glitch filter. Driven only with TELEMETRY_EN.
 	wire sck_filt;
 	wire cs_n_filt;
 	wire mosi_filt;
@@ -259,8 +308,9 @@ module pmic_top (
 	//
 	// 8 clocks is 160 ns at 50 MHz: far longer than the tens of ns a switch-node edge
 	// couples in, far shorter than the 500 ns SCK half-period at 1 MHz. Noise lasting
-	// longer than the window is not a glitch and is not this layer's job - CRC-8 in
-	// spi_slave catches it and the transaction is discarded.
+	// longer than the window is not a glitch and is not this layer's job: on a write,
+	// CRC-8 in spi_slave catches it and the frame is discarded. A read carries no
+	// CRC, so there the host has to judge the data itself.
 	generate
 		if (TELEMETRY_EN) begin : g_spi_filt
 			input_debounce #(
@@ -295,11 +345,17 @@ module pmic_top (
 			);
 		end
 	endgenerate
+	// ---- supervisor, protection and ramp signals ----
+	// ss_active, run_active, hiccup_active: supervisor in S_SS, S_RUN, S_HICCUP;
+	//                                       at most one is high, none in S_OFF
+	// hiccup_done: the cool-down has elapsed, from hiccup_timer
+	// SS_done:     the ramp has reached its ceiling, from soft_start
 	wire ss_active;
 	wire run_active;
 	wire hiccup_active;
 	wire hiccup_done;
 	wire SS_done;
+	// window_trip, window_trip_SS: overcurrent window exceeded in S_RUN / in S_SS
 	wire window_trip;
 	wire window_trip_SS;
 	// MAX_STRIKES_DEFAULT: hiccup retries permitted before latch_assert, and
@@ -312,6 +368,7 @@ module pmic_top (
 	// STRIKE_W: width of the strike level bus, shared by strike_counter and
 	//           hiccup_timer
 	localparam signed [31:0] pmic_types_pkg_STRIKE_W = 2;
+	// strike_level: hiccups since the last clean run; doubles each cool-down
 	wire [1:0] strike_level;
 	// DIGITAL_DUTY_PCT: digital ceiling, deliberately above the 70% analog
 	//                   duty clamp so the mask is a secondary backstop and
@@ -334,21 +391,27 @@ module pmic_top (
 	// ON_TIME_W: width of the on-time ceiling bus, shared by soft_start and
 	//            pwm_mask. Sized to hold MAX_ON_COUNTS, hence the +1.
 	localparam signed [31:0] pmic_types_pkg_ON_TIME_W = $clog2(pmic_types_pkg_MAX_ON_COUNTS_DEFAULT + 1);
+	// max_on_counts: present on-time ceiling in clocks, soft_start to pwm_mask
 	wire [pmic_types_pkg_ON_TIME_W - 1:0] max_on_counts;
 	// CNT_W: width of a counter that must hold one full switching period in clk counts
 	localparam signed [31:0] pmic_types_pkg_CNT_W = $clog2(pmic_types_pkg_CLKS_PER_SW + 1) + 1;
+	// ---- telemetry signals, driven only with TELEMETRY_EN ----
+	// duty_count, prev_period: last measured high time and period of the modulator,
+	//                          each one below the true clock count (pwm_stats)
 	wire [pmic_types_pkg_CNT_W - 1:0] duty_count;
 	wire [pmic_types_pkg_CNT_W - 1:0] prev_period;
 	//TIMESTAMP_W: Width of timestamp generstor register. Arbitrary. Gives ~4.6 hours of timestamping
 	//              before resetting.
 	localparam signed [31:0] pmic_types_pkg_TIMESTAMP_W = 24;
-	//timestamp_ms: The current time to ms precision since start of convertor
+	// timestamp_ms: milliseconds since reset; free-running, wraps after 4.66 hours
 	wire [23:0] timestamp_ms;
-	//fault_time: The timestamp from the start of an episode's fault,episodes is one mcu host read long
+	// fault_time: timestamp_ms at the first fault of an episode. An episode runs
+	//             from one host read of the fault record to the next.
 	wire [23:0] fault_time;
-	// Driven here, consumed by reg_file.
-	// sup_state: supervisor state, state_t in the source. Encoding: 2'b00 S_OFF,
-	//            2'b01 S_SS, 2'b10 S_RUN, 2'b11 S_HICCUP.
+	// ---- status read by reg_file ----
+	// sup_state: present supervisor state, state_t in the source. Encoding: 2'b00
+	//            S_OFF, 2'b01 S_SS, 2'b10 S_RUN, 2'b11 S_HICCUP. Also the lock on
+	//            the registers that may change only in S_OFF.
 	wire [1:0] sup_state;
 	// Thresholds differ by state because elevated current during soft start
 	// is expected as the output capacitor charges from zero in FCCM, whereas
@@ -357,30 +420,43 @@ module pmic_top (
 	// WINDOW_RUN / TRIP_RUN: trailing switching cycles examined in S_RUN,
 	//                        and the faulted count that trips window_trip
 	localparam signed [31:0] pmic_types_pkg_WINDOW_RUN = 16;
+	// fault_count_run: faulted cycles now in the S_RUN overcurrent window
 	wire [4:0] fault_count_run;
 	// WINDOW_SS / TRIP_SS: the same for S_SS, more tolerant
 	localparam signed [31:0] pmic_types_pkg_WINDOW_SS = 32;
+	// fault_count_ss: faulted cycles now in the S_SS overcurrent window
 	wire [5:0] fault_count_ss;
-	reg en_switch_rise;  // en_from_switch_sync_db edge detction pulse
+	reg en_switch_rise;  // one-clk pulse when the debounced switch turns on
 	//FAULT_CAUSE_W: Width of the fault_cause reg in fault_cause.sv
 	//                Also the number of faults
 	localparam signed [31:0] pmic_types_pkg_FAULT_CAUSE_W = 5;
-	// fault_reg: one-hot accumulated fault causes, consumed by reg_file
+	// fault_reg: fault causes since the last host read, one bit per cause
 	wire [4:0] fault_reg;
-	// fault_reg_read_done: one-clk pulse from reg_file when the host reads 0x20
+	// fault_reg_read_done: one-clk pulse from reg_file once the host has read 0x20,
+	//                      the last byte of the fault record; clears the record
 	wire fault_reg_read_done;
 	// ---- host access port between spi_slave and reg_file ----
-	wire [6:0] spi_addr;
-	wire spi_wr_en;
-	wire [7:0] spi_wdata;
-	wire [7:0] spi_rdata;
-	wire spi_rd_first;
+	wire [6:0] spi_addr;  // register address, steps by one per data byte
+	wire spi_wr_en;  // one-clk pulse: stage spi_wdata at spi_addr
+	wire [7:0] spi_wdata;  // write data byte
+	wire [7:0] spi_rdata;  // register at spi_addr, combinational
+	wire spi_rd_first;  // first byte of a read is loading: snapshot the time
 	wire spi_rd_byte_done;  // a read data byte has been clocked out
-	wire spi_integrity_ok;
-	wire spi_abort;
+	wire spi_integrity_ok;  // write frame valid: commit what was staged
+	wire spi_abort;  // write frame invalid: discard what was staged
 	wire sdio_out;  // MISO data, from spi_slave
 	wire sdio_oe;  // high only while sdio_out is read data (S_READ)
-	// ---- reg_file control outputs ----
+	// ---- control values ----
+	// From reg_file, already clamped to their safe range, or tied to the package
+	// defaults without telemetry.
+	// spi_enable:       host enable, ANDed with the switch in the supervisor
+	// trip_run:         faulted cycles that trip the S_RUN window
+	// trip_ss:          faulted cycles that trip the S_SS window
+	// max_strikes:      hiccup entry that raises latch_out
+	// max_on_limit:     on-time ceiling the ramp ends at, in clocks
+	// hiccup_base:      cool-down before strike doubling, in clocks
+	// cycles_per_step:  switching cycles per ramp step
+	// clean_run_target: fault-free cycles in S_RUN that clear the strikes
 	wire spi_enable;
 	// TRIP_W: width of the fault-window trip thresholds, now that both are
 	//         host-writable registers rather than parameters. Sized from
@@ -422,9 +498,11 @@ module pmic_top (
 	//              is 1.000 s, where the saturating version gave 1.165 s.
 	localparam signed [31:0] pmic_types_pkg_CLEAN_RUN_W = $clog2(pmic_types_pkg_CLEAN_RUN_CYCLES + 1);
 	wire [pmic_types_pkg_CLEAN_RUN_W - 1:0] clean_run_target;
-	reg en_from_switch_sync_db_d;  // delayed en_from_switch_sync_db
+	reg en_from_switch_sync_db_d;  // en_from_switch_sync_db one clock earlier
 	// Edge detect on the debounced switch. Its only consumer is reg_file, which
-	// re-asserts spi_enable on a fresh switch press, so it goes with telemetry.
+	// re-asserts spi_enable on a fresh switch press, so it goes with telemetry. The
+	// user at the board can therefore always override a host disable, by switching
+	// off and on again.
 	generate
 		if (TELEMETRY_EN) begin : g_en_switch_edge
 			/*
@@ -446,6 +524,9 @@ module pmic_top (
 		end
 	endgenerate
 	// ---- supervisor FSM ----
+	// Decides when the power stage may run. It sees only debounced flags. latch_out
+	// comes back in as latch_assert, so the converter stops on the strike latch at
+	// once instead of waiting for the SCR to be read back on latch_stat.
 	supervisor u_supervisor(
 		.clk(clk),
 		.SS_done(SS_done),
@@ -466,8 +547,10 @@ module pmic_top (
 		.state_out(sup_state)
 	);
 	// ---- protection ----
-	// Rolling overcurrent window, hiccup cool-down, strike counter, soft-start
-	// ramp and the per-cycle PWM mask.
+	// Rolling overcurrent window, hiccup cool-down, strike counter, soft-start ramp
+	// and the per-cycle PWM mask. Switching cycles are counted on Osc_sync, the raw
+	// modulator, never on the masked PWM_out. The hiccup timer and the PWM mask
+	// count clocks.
 	fault_arbiter u_fault_arbiter(
 		.clk(clk),
 		.rst_n(rst_n),
@@ -566,8 +649,9 @@ module pmic_top (
 	// data and sdio_oe is high exactly while spi_slave is in S_READ, so MISO shows
 	// read data during the read data phase and is held low at every other time -
 	// a plain output, with no tri-state anywhere in the design. Both terms are
-	// flops that change on different SCK edges, so MISO does not glitch. The
-	// spi_slave port names keep the sdio_ prefix of the original 3-wire bus.
+	// flops that change on different SCK edges while bits are sent, so MISO does
+	// not glitch. The spi_slave port names keep the sdio_ prefix of the original
+	// 3-wire bus.
 	generate
 		if (TELEMETRY_EN) begin : g_telemetry
 			assign MISO = sdio_oe & sdio_out;
@@ -636,6 +720,9 @@ module pmic_top (
 				.duty_count(duty_count),
 				.prev_period(prev_period)
 			);
+			// The fault log. It captures only in S_SS and S_RUN, and latch_out rises in
+			// S_HICCUP, so in this design the log's LATCH bit is never set. A strike
+			// latch shows as the STATUS latch bit and a solid Red_LED1 instead.
 			fault_cause u_fault_cause(
 				.clk(clk),
 				.rst_n(rst_n),
@@ -654,11 +741,11 @@ module pmic_top (
 			);
 		end
 		else begin : g_no_telemetry
-			// No host interface. MISO is held low and MOSI is unused, and every value
-			// reg_file would have held is tied to the package constant reg_file resets
-			// to. spi_enable is tied high
-			// so the enable switch alone gates the converter - the same as an enabled
-			// build whose host has never written CONTROL.
+			// No host interface. MISO is held low, the SPI inputs are unused, and every
+			// value reg_file would have held is tied to the package constant reg_file
+			// resets to. spi_enable is tied high so the enable switch alone gates the
+			// converter - the same as an enabled build whose host has never written
+			// CONTROL.
 			assign MISO = 1'b0;
 			assign spi_enable = 1'b1;
 			assign trip_run = sv2v_cast_67DF8_signed(pmic_types_pkg_TRIP_RUN_DEFAULT);
@@ -671,6 +758,8 @@ module pmic_top (
 		end
 	endgenerate
 	// ---- status ----
+	// Power good. PGOOD_comp is synchronised but not debounced, so that the drop is
+	// immediate.
 	pgood_gen u_pgood_gen(
 		.clk(clk),
 		.rst_n(rst_n),
@@ -679,7 +768,8 @@ module pmic_top (
 		.run_active(run_active),
 		.PGOOD(PGOOD)
 	);
-	// Time base for the fault log only, so it goes with telemetry.
+	// Time base for the fault log and the host's 5 s watchdog, so it goes with
+	// telemetry.
 	generate
 		if (TELEMETRY_EN) begin : g_timestamp
 			timestamp u_timestamp(
@@ -689,6 +779,8 @@ module pmic_top (
 			);
 		end
 	endgenerate
+	// Front-panel indicators. They show what is wrong now; the fault log keeps what
+	// went wrong. Built in both configurations.
 	fault_LED u_fault_LED(
 		.clk(clk),
 		.rst_n(rst_n),
