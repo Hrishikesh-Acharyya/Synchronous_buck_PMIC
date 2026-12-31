@@ -5674,3 +5674,85 @@ async def k_status_switch_bit_on_the_debounce_edge_clock(dut):
     await settle(dut, model, SETTLE_START_MS)
     await check(dut, model)
     await check_sva(dut, failures_before)
+
+
+# ---------------------------------------------------------------------------
+# Gap closure, pmic_top, 2026-12-31
+#   l_aborted_read_of_ftime_2_keeps_the_fault_record   473.AIM.327
+#   (the mutation record lists it as pmic_top.378.AIM.327, its line before
+#   the comments added to pmic_top.sv moved the reg_file instance down)
+# ---------------------------------------------------------------------------
+from host_if_constants import ADDR_FTIME_2 as _L_ADDR_FTIME_2, READ_FLAG as _L_READ_FLAG
+from host_if_constants import ADDR_TIME_0 as _L_ADDR_TIME_0
+from spi_driver import spi_transfer as _l_spi_transfer
+
+# _L_FAULT_OTP: the over-temperature bit of the fault record's cause byte
+_L_FAULT_OTP = 0x04
+# _L_HEAD_BITS: SCK pulses of a read's command and turnaround bytes
+_L_HEAD_BITS = 16
+# _L_RECORD_HEAD: bytes 0x1D-0x1F of the record; a read that stops below
+#                 0x20 never clears it
+_L_RECORD_HEAD = 3
+# _L_RECORD_BYTES: the whole record, 0x1D-0x20; a read of it clears it
+_L_RECORD_BYTES = 4
+
+
+async def _l_aborted_read_of_ftime_2(dut, data_bits):
+
+    """
+    Purpose: A read of 0x20 the host gives up on: the command and turnaround
+             bytes, then data_bits (0 to 7) SCK pulses of the first data
+             byte, then CS_n rises before that byte is complete.
+    """
+    await _l_spi_transfer(dut, [_L_READ_FLAG | _L_ADDR_FTIME_2, 0x00, 0x00],
+                          stop_after_bits=_L_HEAD_BITS + data_bits)
+
+
+@cocotb.test(skip=not TELEMETRY)
+async def l_aborted_read_of_ftime_2_keeps_the_fault_record(dut):
+
+    """
+    Purpose: The fault record is cleared only by a read whose 0x20 byte has
+             been clocked out whole, not by a read of 0x20 that stops
+             earlier. spi_slave loads the first read byte and pulses
+             rd_first at the turnaround byte's 7th SCK fall, but the byte is
+             not delivered until its 8th SCK rise, when rd_byte_done pulses.
+             An over-temperature stop from S_RUN leaves a record; reads of
+             0x20 are then cut after the turnaround byte and after 1 to 7
+             bits of the data byte, and after each the record's first three
+             bytes (0x1D-0x1F, a read that never clears it) must read as
+             before. A complete read of 0x1D-0x20 must then return the same
+             record, with an episode time between the timestamps read just
+             before and after the stop, and clear it. A reg_file that counts
+             the rd_first strobe as a delivered byte clears the record at
+             the first cut read.
+    """
+    model = SupervisorModel()
+    failures_before = await start(dut, model)
+    await bring_up(dut, model, pgood=False)
+
+    time_before = await read_register(dut, _L_ADDR_TIME_0, 3)
+    await otp_episode(dut, model)
+    time_after = await read_register(dut, _L_ADDR_TIME_0, 3)
+    head = await read_register(dut, ADDR_FAULT_CAUSE, _L_RECORD_HEAD)
+    assert head & _L_FAULT_OTP, \
+        f"fault record head {head:#08x} without the over-temperature bit after an over-temperature stop"
+
+    for data_bits in range(8):
+        await _l_aborted_read_of_ftime_2(dut, data_bits)
+        held = await read_register(dut, ADDR_FAULT_CAUSE, _L_RECORD_HEAD)
+        assert held == head, \
+            (f"fault record head {held:#08x} after a read of 0x20 cut {data_bits} bit(s) into its data byte, "
+             f"was {head:#08x}: an undelivered byte cleared the record")
+
+    record = await read_register(dut, ADDR_FAULT_CAUSE, _L_RECORD_BYTES)
+    assert record & 0xFFFFFF == head, \
+        f"complete record read {record:#010x}, its first three bytes were {head:#08x}"
+    episode_ms = record >> 8
+    assert time_before <= episode_ms <= time_after, \
+        f"record episode time {episode_ms} ms outside the stop's window {time_before}-{time_after} ms"
+    cleared = await read_register(dut, ADDR_FAULT_CAUSE)
+    assert cleared == 0, f"fault record {cleared:#04x} after the complete read of 0x1D-0x20, wanted 0"
+
+    await check(dut, model)
+    await check_sva(dut, failures_before)
