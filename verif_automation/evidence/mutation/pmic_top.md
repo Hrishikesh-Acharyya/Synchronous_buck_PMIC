@@ -10,7 +10,7 @@
 | AI-written | 380 | 354 | 1 | 2 | 0 | 23 | 0 | 0 | 93.9% |
 | all | 533 | 482 | 13 | 2 | 0 | 36 | 0 | 0 | 93.2% |
 
-Survivors: 36 - 22 decided equivalent, 1 accepted, 12 a gap still to close, **1 not yet decided**. Score with the equivalent and accepted ones taken out: 97.5%.
+Survivors: 36 - 31 decided equivalent, 3 accepted, 2 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 99.6%.
 
 ## Survivors (36)
 
@@ -20,6 +20,7 @@ Survivors: 36 - 22 decided equivalent, 1 accepted, 12 a gap still to close, **1 
 - after: `input_sync #(.RESET_VALUE(1'b0)) u_cp_sync (.clk(clk), .rst_n(rst_n), .async_in(CP_trig), .sync_out(CP_sync));`
 - AI judgement (step 31): **plausible**, high confidence - CP_sync reset 1->0 (line 97) changes the CP value fault_arbiter and reg_file see for the first clocks after reset.
 - designer's decision (step 39): **gap** - synchroniser and filter reset values untested: reset is applied and released with every input at its idle level; needs a reset released with Osc_in, CP_trig, OTP_trig, UVLO_trig, latch_stat, SCK, CS_n and MOSI each in its opposite state, checking the first clocks after release
+- designer's decision (step 160): **equivalent** - input_sync reset value lasts 2 clocks; supervisor in S_OFF then, cp_delay held 0; FAULT_FLAGS can't reach MISO that fast.
 
 ### `pmic_top.165.CST.1` - u_mosi_filt parameter RESET_VALUE: 1'b0 -> 1'b1
 
@@ -27,6 +28,7 @@ Survivors: 36 - 22 decided equivalent, 1 accepted, 12 a gap still to close, **1 
 - after: `input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS), .RELEASE_CLKS(SPI_FILTER_CLKS), .RESET_VALUE(1'b1))`
 - AI judgement (step 31): **plausible**, high confidence - MOSI filter resets high (line 165) against a low-resetting synchroniser, so spi_slave sees a spurious data level after reset.
 - designer's decision (step 39): **gap** - synchroniser and filter reset values untested: reset is applied and released with every input at its idle level; needs a reset released with Osc_in, CP_trig, OTP_trig, UVLO_trig, latch_stat, SCK, CS_n and MOSI each in its opposite state, checking the first clocks after release
+- designer's decision (step 169): **accepted** - observable only if MOSI never holds a level ~10 clocks before a sampled SCK rise after reset; a host meeting setup time at 1 MHz re-qualifies the filter; reads carry no CRC so the host judges read data (pmic_top description).
 
 ### `pmic_top.234.CSK.1` - if (!rst_n) -> if (1'b0): never taken
 
@@ -139,6 +141,7 @@ Survivors: 36 - 22 decided equivalent, 1 accepted, 12 a gap still to close, **1 
 - after: `.hiccup_active(hiccup_active | hiccup_done),`
 - AI judgement (step 31): **plausible**, high confidence - hiccup_done rising makes a second hiccup_entry-like pulse, hiccup_done being a level. strike_level then increments again (strike_counter.sv:132-134), and hiccup_active_d is not involved.
 - designer's decision (step 54): **gap** - strike accounting untested for: the clean-run clear to the cycle, strikes kept across a switch off, host disable or switch press, a window trip lasting several clocks, the SCR read-back rising at hiccup entry, a PGOOD dip during the clean run, the clean-run cycle edge, and latch_out timing to the clock
+- designer's decision (step 161): **equivalent** - hiccup_done ORed into hiccup_active rises on the same clocks; a new hiccup can't start within 6 clocks of leaving one.
 
 ### `pmic_top.315.AIM.325` - strike_counter's clean-run streak is broken by either overcurrent window trip, not only the RUN window trip
 
@@ -146,6 +149,7 @@ Survivors: 36 - 22 decided equivalent, 1 accepted, 12 a gap still to close, **1 
 - after: `.window_trip(window_trip | window_trip_SS),`
 - AI judgement (step 31): **plausible**, medium confidence - OR-ing window_trip_SS into the strike_counter input (line 315) changes the streak-break condition unless SS trips are provably masked there, which is unproven.
 - designer's decision (step 54): **gap** - strike accounting untested for: the clean-run clear to the cycle, strikes kept across a switch off, host disable or switch press, a window trip lasting several clocks, the SCR read-back rising at hiccup entry, a PGOOD dip during the clean run, the clean-run cycle edge, and latch_out timing to the clock
+- designer's decision (step 162): **equivalent** - when window_trip_SS is high, run_active is low and already clears clean_counter.
 
 ### `pmic_top.325.AIM.350` - A host-written MAX_ON limit of zero falls back to the 75% default ceiling at soft_start
 
@@ -153,6 +157,7 @@ Survivors: 36 - 22 decided equivalent, 1 accepted, 12 a gap still to close, **1 
 - after: `.max_on_limit((max_on_limit == '0) ? ON_TIME_W'(MAX_ON_COUNTS_DEFAULT) : max_on_limit),`
 - AI judgement (step 31): **plausible**, high confidence - The host can write a MAX_ON limit of 0 via reg_file, and the mutant substitutes the 75% default on line 325, changing max_on_counts and PWM_out.
 - designer's decision (step 55): **gap** - ramp and gate path untested for: ramp steps against the modulator edges to the clock, MAX_ON written as 0 or changed in S_RUN, cycles_per_step above the default, PWM_out latency to the clock, and PWM_out with CP, the latch, a window trip or a host disable while En is still high
+- designer's decision (step 163): **equivalent** - max_on_limit is never 0 (reset 83, clamp 12..83).
 
 ### `pmic_top.350.AIM.107` - MISO is tri-stated outside the read-data phase, following the usual shared-bus SPI slave habit, instead of being driven low as a plain output
 
@@ -174,6 +179,7 @@ Survivors: 36 - 22 decided equivalent, 1 accepted, 12 a gap still to close, **1 
 - after: `logic rd_first_q; / always_ff @(posedge clk or negedge rst_n) begin / if (!rst_n) rd_first_q <= 1'b0; / else        rd_first_q <= spi_rd_first; / end / reg_file u_reg_file ( .clk(clk), / .rst_n(rst_n), /  / // host access port / .addr(spi_addr), / .wr_en(spi_wr_en), / .wdata(spi_wdata), / .rdata(spi_rdata), / .rd_first(rd_first_q),`
 - AI judgement (step 31): **plausible**, high confidence - Delaying rd_first by a clock moves reg_file's read snapshot after the first byte is loaded, which can change the returned timestamp or counter bytes.
 - designer's decision (step 44): **gap** - multi-byte read snapshot untested: no burst read checks that every byte, at addresses outside the TIME bank too, comes from the snapshot taken at the first data byte, with the source changing during the read
+- designer's decision (step 170): **accepted** - the read snapshot is taken 20 ns later; if the ms tick lands on that clock TIME reads T+1, still consistent across bytes; reg_file: "Consistency matters here and freshness does not."
 
 ### `pmic_top.378.AIM.327` - reg_file is told a read data byte has been transferred at the first-byte strobe as well as after each byte is clocked out, so the transfer is counted one byte early
 
@@ -188,6 +194,7 @@ Survivors: 36 - 22 decided equivalent, 1 accepted, 12 a gap still to close, **1 
 - after: `.en_switch_rise(en_switch_rise & (sup_state == S_OFF)),`
 - AI judgement (step 31): **plausible**, medium confidence - Passing the press pulse only in S_OFF can miss a press in another state, such as hiccup or SS, and so leave spi_enable cleared.
 - designer's decision (step 50): **gap** - the switch press restoring a host-disabled enable is never exercised: no test presses or releases the switch while CONTROL.enable is clear and checks spi_enable and En, collides a press with a host disable, or presses during a fault, a latch, S_SS or S_HICCUP
+- designer's decision (step 164): **equivalent** - en_switch_rise only pulses when sup_state is already S_OFF.
 
 ### `pmic_top.395.AIM.346` - FCOUNT_RUN telemetry is shown only while the supervisor is in S_RUN, though the RUN window count must stay readable after the converter leaves S_RUN.
 
@@ -223,6 +230,7 @@ Survivors: 36 - 22 decided equivalent, 1 accepted, 12 a gap still to close, **1 
 - after: `assign max_strikes      = '1;`
 - AI judgement (step 31): **equivalent**, high confidence - Line 457 is in the g_no_telemetry branch, which is not elaborated with TELEMETRY_EN=1, so the edit has no effect.
 - designer's decision (step 38): **gap** - lines in the g_no_telemetry branch are elaborated only in the SPI-less build (TELEMETRY_EN=0); the mutation run uses tb_top, the TELEMETRY_EN=1 build, so tb_top_notel must be added to pmic_top's mutation target to test them
+- designer's decision (step 165): **equivalent** - line not built with TELEMETRY_EN=1; with TELEMETRY_EN=0 STRIKE_W=2 so '1 = 3 = MAX_STRIKES_DEFAULT. Replaces the old "gap" decision.
 
 ### `pmic_top.472.ICS.1` - u_pgood_gen: .pgood_comp and .run_active swapped
 
@@ -242,7 +250,7 @@ Survivors: 36 - 22 decided equivalent, 1 accepted, 12 a gap still to close, **1 
 
 - before: `.latch_assert(latch_out),`
 - after: `.latch_assert(latch_out | latch_stat_sync_db),`
-- designer's decision: none yet
+- designer's decision (step 166): **equivalent** - fault_LED reads latch_assert only as latch_state || latch_assert, and latch_state is latch_stat_sync_db.
 
 ### `pmic_top.498.ICS.1` - u_fault_LED: .ss_active and .run_active swapped
 
@@ -257,6 +265,7 @@ Survivors: 36 - 22 decided equivalent, 1 accepted, 12 a gap still to close, **1 
 - after: `.run_active(run_active | ss_active),`
 - AI judgement (step 31): **plausible**, high confidence - Adding ss_active to the running input can light Green_LED during soft start, which the original does not.
 - designer's decision (step 49): **gap** - LED pins not checked at pmic_top: the strike blink period, Green_LED in soft start, Red_LED1 blinking during the hiccup and retry, Red_LED1 before the SCR read-back follows latch_out, and pgood_LED against PGOOD outside S_RUN are untested
+- designer's decision (step 167): **equivalent** - run_active is used only in (ss_active || run_active) — Boolean identity.
 
 ### `pmic_top.526.AIM.302` - The housekeeping changeover drive is dropped whenever the CPLD's strike latch is set, as if a latched board should hand back the supply regardless of PGOOD
 
@@ -264,6 +273,7 @@ Survivors: 36 - 22 decided equivalent, 1 accepted, 12 a gap still to close, **1 
 - after: `assign switch_supply = PGOOD & ~latch_out;`
 - AI judgement (step 31): **plausible**, medium confidence - switch_supply is an output port. Masking it with ~latch_out changes it whenever latch_out is high while PGOOD is high, and I have not shown that PGOOD is always low whenever latch_out is set (for example an OVP or CPLD trip while the rail is still good).
 - designer's decision (step 56): **gap** - PGOOD qualification and drop are not checked to the cycle at pmic_top, and no test has CP, UVLO, a window trip, strikes outstanding or a latch while the rail is good in S_RUN, or checks PGOOD stays low in S_SS; switch_supply is not checked on a latch with the rail good
+- designer's decision (step 168): **equivalent** - PGOOD includes run_active and is 0 whenever latch_out is 1.
 
 ## Caught only by a lost cover (2)
 
@@ -435,6 +445,17 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 157 | 2026-12-16 14:58 | e5eacd6 | gap mutants run against the new checkers (scratch) | scratch run 2026-12-16_145541_close_gaps: killed pmic_top.387.AIM.376; still alive none |
 | 158 | 2026-12-16 14:58 | e5eacd6 + | designer promoted the new checkers | scratch run 2026-12-16_145541_close_gaps: tb/top/pmic_top/test_pmic_top.py |
 | 159 | 2026-12-16 15:00 | e5eacd6 + | mutation run - ids pmic_top.387.AIM.376 | 1 mutants: 1 killed; score 100.0% |
+| 160 | 2026-12-31 12:25 | 609d4db | designer's decision: equivalent | pmic_top.97.CST.1 - input_sync reset value lasts 2 clocks; supervisor in S_OFF then, cp_delay held 0; FAULT_FLAGS can't reach MISO that fast. |
+| 161 | 2026-12-31 12:25 | 609d4db | designer's decision: equivalent | pmic_top.313.AIM.328 - hiccup_done ORed into hiccup_active rises on the same clocks; a new hiccup can't start within 6 clocks of leaving one. |
+| 162 | 2026-12-31 12:25 | 609d4db | designer's decision: equivalent | pmic_top.315.AIM.325 - when window_trip_SS is high, run_active is low and already clears clean_counter. |
+| 163 | 2026-12-31 12:25 | 609d4db | designer's decision: equivalent | pmic_top.325.AIM.350 - max_on_limit is never 0 (reset 83, clamp 12..83). |
+| 164 | 2026-12-31 12:25 | 609d4db | designer's decision: equivalent | pmic_top.388.AIM.342 - en_switch_rise only pulses when sup_state is already S_OFF. |
+| 165 | 2026-12-31 12:25 | 609d4db | designer's decision: equivalent | pmic_top.457.STK.2 - line not built with TELEMETRY_EN=1; with TELEMETRY_EN=0 STRIKE_W=2 so '1 = 3 = MAX_STRIKES_DEFAULT. Replaces the old "gap" decision. |
+| 166 | 2026-12-31 12:25 | 609d4db | designer's decision: equivalent | pmic_top.496.AIM.374 - fault_LED reads latch_assert only as latch_state \|\| latch_assert, and latch_state is latch_stat_sync_db. |
+| 167 | 2026-12-31 12:25 | 609d4db | designer's decision: equivalent | pmic_top.499.AIM.361 - run_active is used only in (ss_active \|\| run_active) — Boolean identity. |
+| 168 | 2026-12-31 12:25 | 609d4db | designer's decision: equivalent | pmic_top.526.AIM.302 - PGOOD includes run_active and is 0 whenever latch_out is 1. |
+| 169 | 2026-12-31 12:25 | 609d4db | designer's decision: accepted | pmic_top.165.CST.1 - observable only if MOSI never holds a level ~10 clocks before a sampled SCK rise after reset; a host meeting setup time at 1 MHz re-qualifies the filter; reads carry no CRC so the host judges read data (pmic_top description). |
+| 170 | 2026-12-31 12:25 | 609d4db | designer's decision: accepted | pmic_top.369.AIM.225 - the read snapshot is taken 20 ns later; if the ms tick lands on that clock TIME reads T+1, still consistent across bytes; reg_file: "Consistency matters here and freshness does not." |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 

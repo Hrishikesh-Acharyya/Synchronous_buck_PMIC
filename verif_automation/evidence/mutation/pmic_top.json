@@ -2937,6 +2937,149 @@
    "baseline": {
     "tb_top_cocotb": 79.06056666374207
    }
+  },
+  {
+   "n": 160,
+   "kind": "decision",
+   "date": "2026-12-31",
+   "time": "12:25",
+   "commit": "609d4db",
+   "uncommitted": false,
+   "decision": "equivalent",
+   "reason": "input_sync reset value lasts 2 clocks; supervisor in S_OFF then, cp_delay held 0; FAULT_FLAGS can't reach MISO that fast.",
+   "mutants": [
+    "pmic_top.97.CST.1"
+   ]
+  },
+  {
+   "n": 161,
+   "kind": "decision",
+   "date": "2026-12-31",
+   "time": "12:25",
+   "commit": "609d4db",
+   "uncommitted": false,
+   "decision": "equivalent",
+   "reason": "hiccup_done ORed into hiccup_active rises on the same clocks; a new hiccup can't start within 6 clocks of leaving one.",
+   "mutants": [
+    "pmic_top.313.AIM.328"
+   ]
+  },
+  {
+   "n": 162,
+   "kind": "decision",
+   "date": "2026-12-31",
+   "time": "12:25",
+   "commit": "609d4db",
+   "uncommitted": false,
+   "decision": "equivalent",
+   "reason": "when window_trip_SS is high, run_active is low and already clears clean_counter.",
+   "mutants": [
+    "pmic_top.315.AIM.325"
+   ]
+  },
+  {
+   "n": 163,
+   "kind": "decision",
+   "date": "2026-12-31",
+   "time": "12:25",
+   "commit": "609d4db",
+   "uncommitted": false,
+   "decision": "equivalent",
+   "reason": "max_on_limit is never 0 (reset 83, clamp 12..83).",
+   "mutants": [
+    "pmic_top.325.AIM.350"
+   ]
+  },
+  {
+   "n": 164,
+   "kind": "decision",
+   "date": "2026-12-31",
+   "time": "12:25",
+   "commit": "609d4db",
+   "uncommitted": false,
+   "decision": "equivalent",
+   "reason": "en_switch_rise only pulses when sup_state is already S_OFF.",
+   "mutants": [
+    "pmic_top.388.AIM.342"
+   ]
+  },
+  {
+   "n": 165,
+   "kind": "decision",
+   "date": "2026-12-31",
+   "time": "12:25",
+   "commit": "609d4db",
+   "uncommitted": false,
+   "decision": "equivalent",
+   "reason": "line not built with TELEMETRY_EN=1; with TELEMETRY_EN=0 STRIKE_W=2 so '1 = 3 = MAX_STRIKES_DEFAULT. Replaces the old \"gap\" decision.",
+   "mutants": [
+    "pmic_top.457.STK.2"
+   ]
+  },
+  {
+   "n": 166,
+   "kind": "decision",
+   "date": "2026-12-31",
+   "time": "12:25",
+   "commit": "609d4db",
+   "uncommitted": false,
+   "decision": "equivalent",
+   "reason": "fault_LED reads latch_assert only as latch_state || latch_assert, and latch_state is latch_stat_sync_db.",
+   "mutants": [
+    "pmic_top.496.AIM.374"
+   ]
+  },
+  {
+   "n": 167,
+   "kind": "decision",
+   "date": "2026-12-31",
+   "time": "12:25",
+   "commit": "609d4db",
+   "uncommitted": false,
+   "decision": "equivalent",
+   "reason": "run_active is used only in (ss_active || run_active) \u2014 Boolean identity.",
+   "mutants": [
+    "pmic_top.499.AIM.361"
+   ]
+  },
+  {
+   "n": 168,
+   "kind": "decision",
+   "date": "2026-12-31",
+   "time": "12:25",
+   "commit": "609d4db",
+   "uncommitted": false,
+   "decision": "equivalent",
+   "reason": "PGOOD includes run_active and is 0 whenever latch_out is 1.",
+   "mutants": [
+    "pmic_top.526.AIM.302"
+   ]
+  },
+  {
+   "n": 169,
+   "kind": "decision",
+   "date": "2026-12-31",
+   "time": "12:25",
+   "commit": "609d4db",
+   "uncommitted": false,
+   "decision": "accepted",
+   "reason": "observable only if MOSI never holds a level ~10 clocks before a sampled SCK rise after reset; a host meeting setup time at 1 MHz re-qualifies the filter; reads carry no CRC so the host judges read data (pmic_top description).",
+   "mutants": [
+    "pmic_top.165.CST.1"
+   ]
+  },
+  {
+   "n": 170,
+   "kind": "decision",
+   "date": "2026-12-31",
+   "time": "12:25",
+   "commit": "609d4db",
+   "uncommitted": false,
+   "decision": "accepted",
+   "reason": "the read snapshot is taken 20 ns later; if the ms tick lands on that clock TIME reads T+1, still consistent across bytes; reg_file: \"Consistency matters here and freshness does not.\"",
+   "mutants": [
+    "pmic_top.369.AIM.225"
+   ]
   }
  ],
  "mutants": {
@@ -10494,6 +10637,12 @@
      "date": "2026-11-30",
      "decision": "gap",
      "reason": "multi-byte read snapshot untested: no burst read checks that every byte, at addresses outside the TIME bank too, comes from the snapshot taken at the first data byte, with the source changing during the read"
+    },
+    {
+     "run": 170,
+     "date": "2026-12-31",
+     "decision": "accepted",
+     "reason": "the read snapshot is taken 20 ns later; if the ms tick lands on that clock TIME reads T+1, still consistent across bytes; reg_file: \"Consistency matters here and freshness does not.\""
     }
    ],
    "id": "pmic_top.369.AIM.225",
@@ -13458,6 +13607,12 @@
      "date": "2026-11-30",
      "decision": "gap",
      "reason": "strike accounting untested for: the clean-run clear to the cycle, strikes kept across a switch off, host disable or switch press, a window trip lasting several clocks, the SCR read-back rising at hiccup entry, a PGOOD dip during the clean run, the clean-run cycle edge, and latch_out timing to the clock"
+    },
+    {
+     "run": 162,
+     "date": "2026-12-31",
+     "decision": "equivalent",
+     "reason": "when window_trip_SS is high, run_active is low and already clears clean_counter."
     }
    ],
    "id": "pmic_top.315.AIM.325",
@@ -13581,6 +13736,12 @@
      "date": "2026-11-30",
      "decision": "gap",
      "reason": "strike accounting untested for: the clean-run clear to the cycle, strikes kept across a switch off, host disable or switch press, a window trip lasting several clocks, the SCR read-back rising at hiccup entry, a PGOOD dip during the clean run, the clean-run cycle edge, and latch_out timing to the clock"
+    },
+    {
+     "run": 161,
+     "date": "2026-12-31",
+     "decision": "equivalent",
+     "reason": "hiccup_done ORed into hiccup_active rises on the same clocks; a new hiccup can't start within 6 clocks of leaving one."
     }
    ],
    "id": "pmic_top.313.AIM.328",
@@ -14049,6 +14210,12 @@
      "date": "2026-11-30",
      "decision": "gap",
      "reason": "the switch press restoring a host-disabled enable is never exercised: no test presses or releases the switch while CONTROL.enable is clear and checks spi_enable and En, collides a press with a host disable, or presses during a fault, a latch, S_SS or S_HICCUP"
+    },
+    {
+     "run": 164,
+     "date": "2026-12-31",
+     "decision": "equivalent",
+     "reason": "en_switch_rise only pulses when sup_state is already S_OFF."
     }
    ],
    "id": "pmic_top.388.AIM.342",
@@ -14321,6 +14488,12 @@
      "date": "2026-11-30",
      "decision": "gap",
      "reason": "ramp and gate path untested for: ramp steps against the modulator edges to the clock, MAX_ON written as 0 or changed in S_RUN, cycles_per_step above the default, PWM_out latency to the clock, and PWM_out with CP, the latch, a window trip or a host disable while En is still high"
+    },
+    {
+     "run": 163,
+     "date": "2026-12-31",
+     "decision": "equivalent",
+     "reason": "max_on_limit is never 0 (reset 83, clamp 12..83)."
     }
    ],
    "id": "pmic_top.325.AIM.350",
@@ -14770,6 +14943,12 @@
      "date": "2026-11-30",
      "decision": "gap",
      "reason": "LED pins not checked at pmic_top: the strike blink period, Green_LED in soft start, Red_LED1 blinking during the hiccup and retry, Red_LED1 before the SCR read-back follows latch_out, and pgood_LED against PGOOD outside S_RUN are untested"
+    },
+    {
+     "run": 167,
+     "date": "2026-12-31",
+     "decision": "equivalent",
+     "reason": "run_active is used only in (ss_active || run_active) \u2014 Boolean identity."
     }
    ],
    "id": "pmic_top.499.AIM.361",
@@ -15178,6 +15357,12 @@
      "date": "2026-11-30",
      "decision": "gap",
      "reason": "synchroniser and filter reset values untested: reset is applied and released with every input at its idle level; needs a reset released with Osc_in, CP_trig, OTP_trig, UVLO_trig, latch_stat, SCK, CS_n and MOSI each in its opposite state, checking the first clocks after release"
+    },
+    {
+     "run": 160,
+     "date": "2026-12-31",
+     "decision": "equivalent",
+     "reason": "input_sync reset value lasts 2 clocks; supervisor in S_OFF then, cp_delay held 0; FAULT_FLAGS can't reach MISO that fast."
     }
    ],
    "id": "pmic_top.97.CST.1",
@@ -15870,6 +16055,12 @@
      "date": "2026-11-30",
      "decision": "gap",
      "reason": "synchroniser and filter reset values untested: reset is applied and released with every input at its idle level; needs a reset released with Osc_in, CP_trig, OTP_trig, UVLO_trig, latch_stat, SCK, CS_n and MOSI each in its opposite state, checking the first clocks after release"
+    },
+    {
+     "run": 169,
+     "date": "2026-12-31",
+     "decision": "accepted",
+     "reason": "observable only if MOSI never holds a level ~10 clocks before a sampled SCK rise after reset; a host meeting setup time at 1 MHz re-qualifies the filter; reads carry no CRC so the host judges read data (pmic_top description)."
     }
    ],
    "id": "pmic_top.165.CST.1",
@@ -18599,6 +18790,12 @@
      "date": "2026-11-30",
      "decision": "gap",
      "reason": "lines in the g_no_telemetry branch are elaborated only in the SPI-less build (TELEMETRY_EN=0); the mutation run uses tb_top, the TELEMETRY_EN=1 build, so tb_top_notel must be added to pmic_top's mutation target to test them"
+    },
+    {
+     "run": 165,
+     "date": "2026-12-31",
+     "decision": "equivalent",
+     "reason": "line not built with TELEMETRY_EN=1; with TELEMETRY_EN=0 STRIKE_W=2 so '1 = 3 = MAX_STRIKES_DEFAULT. Replaces the old \"gap\" decision."
     }
    ],
    "id": "pmic_top.457.STK.2",
@@ -19507,6 +19704,12 @@
      "date": "2026-11-30",
      "decision": "gap",
      "reason": "PGOOD qualification and drop are not checked to the cycle at pmic_top, and no test has CP, UVLO, a window trip, strikes outstanding or a latch while the rail is good in S_RUN, or checks PGOOD stays low in S_SS; switch_supply is not checked on a latch with the rail good"
+    },
+    {
+     "run": 168,
+     "date": "2026-12-31",
+     "decision": "equivalent",
+     "reason": "PGOOD includes run_active and is 0 whenever latch_out is 1."
     }
    ],
    "id": "pmic_top.526.AIM.302",
@@ -19701,7 +19904,14 @@
     }
    ],
    "judgements": [],
-   "decisions": [],
+   "decisions": [
+    {
+     "run": 166,
+     "date": "2026-12-31",
+     "decision": "equivalent",
+     "reason": "fault_LED reads latch_assert only as latch_state || latch_assert, and latch_state is latch_stat_sync_db."
+    }
+   ],
    "id": "pmic_top.496.AIM.374",
    "operator": "AIM",
    "line": 496,
