@@ -3100,6 +3100,26 @@
     "tb_top_cocotb": 48.39423608779907
    },
    "first_fail": true
+  },
+  {
+   "n": 172,
+   "kind": "mutation",
+   "date": "2026-12-31",
+   "time": "13:53",
+   "commit": "3e85303",
+   "uncommitted": false,
+   "scope": "ids pmic_top.445.AIM.107",
+   "mutants": 1,
+   "counts": {
+    "lint": 1
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "TESTCASE=l_aborted_read_of_ftime_2_keeps_the_fault_record",
+   "baseline": {
+    "tb_top": 76.74153709411621
+   },
+   "first_fail": true
   }
  ],
  "mutants": {
@@ -6633,6 +6653,11 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 172,
+     "status": "lint",
+     "detail": "make lint: R1"
     }
    ],
    "judgements": [
@@ -6651,9 +6676,9 @@
      "reason": "MISO driven z outside S_READ shows only in a 4-state simulator: the mutation run is Verilator (2-state), where z reads as 0; the Icarus flow's miso_xz monitor would see it, so the mutation target needs the iv_top flow too"
     }
    ],
-   "id": "pmic_top.350.AIM.107",
+   "id": "pmic_top.445.AIM.107",
    "operator": "AIM",
-   "line": 350,
+   "line": 445,
    "description": "MISO is tri-stated outside the read-data phase, following the usual shared-bus SPI slave habit, instead of being driven low as a plain output",
    "before": "assign MISO = sdio_oe & sdio_out;",
    "after": "assign MISO = sdio_oe ? sdio_out : 1'bz;",

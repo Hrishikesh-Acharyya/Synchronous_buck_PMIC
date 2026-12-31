@@ -7,12 +7,12 @@
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | mechanical | 153 | 128 | 12 | 0 | 0 | 13 | 0 | 0 | 91.5% |
-| AI-written | 380 | 355 | 1 | 2 | 0 | 22 | 0 | 0 | 94.2% |
-| all | 533 | 483 | 13 | 2 | 0 | 35 | 0 | 0 | 93.4% |
+| AI-written | 380 | 355 | 2 | 2 | 0 | 21 | 0 | 0 | 94.5% |
+| all | 533 | 483 | 14 | 2 | 0 | 34 | 0 | 0 | 93.6% |
 
-Survivors: 35 - 31 decided equivalent, 3 accepted, 1 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 99.8%.
+Survivors: 34 - 31 decided equivalent, 3 accepted, 0 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 100.0%.
 
-## Survivors (35)
+## Survivors (34)
 
 ### `pmic_top.97.CST.1` - u_cp_sync parameter RESET_VALUE: 1'b1 -> 1'b0
 
@@ -158,13 +158,6 @@ Survivors: 35 - 31 decided equivalent, 3 accepted, 1 a gap still to close, **0 n
 - AI judgement (step 31): **plausible**, high confidence - The host can write a MAX_ON limit of 0 via reg_file, and the mutant substitutes the 75% default on line 325, changing max_on_counts and PWM_out.
 - designer's decision (step 55): **gap** - ramp and gate path untested for: ramp steps against the modulator edges to the clock, MAX_ON written as 0 or changed in S_RUN, cycles_per_step above the default, PWM_out latency to the clock, and PWM_out with CP, the latch, a window trip or a host disable while En is still high
 - designer's decision (step 163): **equivalent** - max_on_limit is never 0 (reset 83, clamp 12..83).
-
-### `pmic_top.350.AIM.107` - MISO is tri-stated outside the read-data phase, following the usual shared-bus SPI slave habit, instead of being driven low as a plain output
-
-- before: `assign MISO = sdio_oe & sdio_out;`
-- after: `assign MISO = sdio_oe ? sdio_out : 1'bz;`
-- AI judgement (step 31): **plausible**, high confidence - The mutant drives MISO to high-impedance z outside S_READ (line 350), where the original drives 0, a different value at the port.
-- designer's decision (step 41): **gap** - MISO driven z outside S_READ shows only in a 4-state simulator: the mutation run is Verilator (2-state), where z reads as 0; the Icarus flow's miso_xz monitor would see it, so the mutation target needs the iv_top flow too
 
 ### `pmic_top.357.ICS.1` - u_spi_slave: .sdio_out and .sdio_oe swapped
 
@@ -450,6 +443,7 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 169 | 2026-12-31 12:25 | 609d4db | designer's decision: accepted | pmic_top.165.CST.1 - observable only if MOSI never holds a level ~10 clocks before a sampled SCK rise after reset; a host meeting setup time at 1 MHz re-qualifies the filter; reads carry no CRC so the host judges read data (pmic_top description). |
 | 170 | 2026-12-31 12:25 | 609d4db | designer's decision: accepted | pmic_top.369.AIM.225 - the read snapshot is taken 20 ns later; if the ms tick lands on that clock TIME reads T+1, still consistent across bytes; reg_file: "Consistency matters here and freshness does not." |
 | 171 | 2026-12-31 13:37 | dc6adce | mutation run - ids pmic_top.473.AIM.327 - each suite ended at its first failing test | 1 mutants: 1 killed; score 100.0% |
+| 172 | 2026-12-31 13:53 | 3e85303 | mutation run - ids pmic_top.445.AIM.107 - each suite ended at its first failing test | 1 mutants: 1 lint; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -563,7 +557,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 104 | 7 | missing_case | The FAULT_FLAGS current-protection status bit is masked by the gate-driver enable, on the idea that the valley comparator only means something while the stage is switching | killed | c_fault_flags_cp_is_live_comparator |
 | 105 | 7 | other | The CPLD's own strike trip latch_out is ORed into the SCR read-back before debouncing, as if the read-back had to follow the CPLD's drive, so the latch read-back no longer reports only the physical SCR | killed | i_latch_readback_debounces_the_scr_pin_alone |
 | 106 | 7 | boundary | hiccup_timer is handed strike_level plus one, as if it had to anticipate strike_counter's increment on entry to S_HICCUP, so every cool-down is one doubling longer than the strike count calls for | killed | 6 testbench checks |
-| 107 | 7 | protocol | MISO is tri-stated outside the read-data phase, following the usual shared-bus SPI slave habit, instead of being driven low as a plain output | survived |  |
+| 107 | 7 | protocol | MISO is tri-stated outside the read-data phase, following the usual shared-bus SPI slave habit, instead of being driven low as a plain output | lint | make lint: R1 |
 | 108 | 7 | missing_case | pwm_stats measures the synchronised modulator PWM only while the gate driver is enabled, though its block comment says it runs unconditionally because duty and period matter as much during a fault | killed | a_telemetry_counters_off_and_soft_start, a_telemetry_counters_in_hiccup +1 |
 | 109 | 7 | sequencing | The housekeeping changeover drive is held on for one extra clock after PGOOD drops, ORed with the registered pgood_LED copy as a glitch hold-off, so the hand-back is no longer immediate | killed | 1 testbench checks |
 | 110 | 7 | other | fault_arbiter's current flag is qualified by the modulator PWM, as if the current comparator were only valid during high-side on-time, though it is a valley comparator sampled in low-side conduction | killed | 42 testbench checks |
@@ -1168,7 +1162,6 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `pmic_top.333.AIM.171` | pwm_mask's on-time ceiling has the LM5106 turn-on shrinkage added at the call site, so the gate on-time is meant to equal the ceiling, but the shrinkage is then counted twice because MIN_ON_COUNTS already includes it | 30:killed | 18 testbench checks |
 | `pmic_top.333.AIM.318` | pwm_mask is handed the on-time ceiling minus one clock, an off-by-one in the ceiling that caps the gate pulse. | 30:killed | 13 testbench checks |
 | `pmic_top.333.AIM.373` | pwm_mask takes the soft-start ceiling only in S_SS and the host's MAX_ON limit in every other state, including S_OFF and S_HICCUP | 153:killed | max_on_lowered_while_running |
-| `pmic_top.350.AIM.107` | MISO is tri-stated outside the read-data phase, following the usual shared-bus SPI slave habit, instead of being driven low as a plain output | 30:survived 69:survived |  |
 | `pmic_top.350.AIM.13` | MISO idles high outside the read-data phase (open-drain pull-up convention) instead of held low | 30:killed | 4 testbench checks |
 | `pmic_top.350.AIM.138` | MISO is also cut by the unfiltered synchronised CS_n, so read data drops at once on a deselect (or a CS glitch) instead of following spi_slave's S_READ phase on the filtered chip select | 30:survived 68:killed | 1 testbench checks |
 | `pmic_top.350.AIM.207` | MISO is retimed through an extra clk flop 'to deglitch it', though the header says both terms are already flops and MISO is driven straight from them | 30:killed | 2 testbench checks |
@@ -1333,6 +1326,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `pmic_top.437.AIM.228` | The fault record is also cleared by a write to FAULT_CAUSE (0x1D), applying the write-1-to-clear convention to a register that is read-only and clears on read | 30:survived 69:survived 95:killed | fault_log_survives_switch_off_and_writes, fault_log_survives_disturbances |
 | `pmic_top.437.AIM.340` | fault_cause's record is also cleared when the hiccup cool-down finishes, as if the retry started a new fault episode, instead of only after the host reads 0x20 | 30:killed | 3 testbench checks |
 | `pmic_top.438.AIM.143` | fault_cause's episode-start snapshot is wired to its own fault_time output instead of the free-running timestamp_ms, a slip between the two adjacent TIMESTAMP_W ports, so the snapshot just reloads the cleared value | 30:killed | 1 testbench checks |
+| `pmic_top.445.AIM.107` | MISO is tri-stated outside the read-data phase, following the usual shared-bus SPI slave habit, instead of being driven low as a plain output | 30:survived 69:survived 172:lint | make lint: R1 |
 | `pmic_top.453.CST.1` | 1'b0 -> 1'b1 | 30:survived 58:killed | 7 testbench checks |
 | `pmic_top.454.CST.1` | 1'b1 -> 1'b0 | 30:survived 58:killed | 91 testbench checks |
 | `pmic_top.455.STK.1` | trip_run stuck at all-zeros (was 'TRIP_W'(TRIP_RUN_DEFAULT)') | 30:survived 58:killed | 73 testbench checks |
