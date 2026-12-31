@@ -6728,3 +6728,73 @@ async def max_strikes_below_strike_level(dut):
         await scoreboard_check(dut, model)
 
     await check_sva(dut, failures_before)
+
+
+# ==============================================================================
+# SPI line filters: glitches shorter than the filter window
+# ==============================================================================
+
+# FILTER_CLKS: qualification time of the SCK, CS_n and MOSI filters -
+#              SPI_FILTER_CLKS in pmic_types_pkg. A pulse of fewer clocks must
+#              never reach spi_slave.
+FILTER_CLKS = 8
+
+
+async def glitch_pin(dut, pin_name, width_clks):
+
+    """
+    Purpose: Invert one SPI pin for width_clks clocks and put it back, driven
+             on falling clk edges like every other pin change.
+    """
+    pin = getattr(dut, pin_name)
+    idle_level = int(pin.value)
+    await FallingEdge(dut.clk)
+    pin.value = 1 - idle_level
+    for _ in range(width_clks):
+        await FallingEdge(dut.clk)
+    pin.value = idle_level
+
+
+@cocotb.test()
+async def spi_filter_rejects_glitches(dut):
+
+    """
+    Purpose: Pulses shorter than the filter window, down to one clock and up
+             to one clock short of it, must not reach spi_slave. First on each
+             pin of an idle bus: a CS_n glitch let through would open and
+             close an empty frame, which counts as a bus error. Then on SCK
+             and MOSI inside a SCRATCH write, in the first SCK low phase: an
+             SCK glitch let through clocks an extra bit, so the frame would
+             fail its CRC. Both leave the filters' disagreement count part-way
+             on agreement, in both directions, which no clean frame does.
+    """
+    failures_before = await start_test(dut)
+    model = RegfileModel()
+    await ClockCycles(dut.clk, IDLE_CLKS)
+
+    for width_clks in (1, FILTER_CLKS // 2, FILTER_CLKS - 1):
+        for pin_name in ("SCK", "CS_n", "MOSI"):
+            dut._log.info(f"idle bus: {width_clks}-clock glitch on {pin_name}")
+            await glitch_pin(dut, pin_name, width_clks)
+            await ClockCycles(dut.clk, IDLE_CLKS)
+            dut_state = int(dut.u_spi_slave.spi_state.value)
+            assert dut_state == S_IDLE, \
+                f"{width_clks}-clock {pin_name} glitch moved spi_slave to state {dut_state}"
+    await scoreboard_check(dut, model)          # bus_err_count still 0
+
+    for pin_name in ("SCK", "MOSI"):
+        for width_clks in (1, FILTER_CLKS - 1):
+            scratch_value = 0x50 + width_clks
+            dut._log.info(f"inside a write: {width_clks}-clock glitch on {pin_name}")
+            write = cocotb.start_soon(spi_write(dut, ADDR_SCRATCH, [scratch_value]))
+            await FallingEdge(dut.CS_n)
+            await ClockCycles(dut.clk, 2)
+            await glitch_pin(dut, pin_name, width_clks)
+            await write
+            read_data = await spi_read(dut, ADDR_SCRATCH, 1)
+            assert read_data[0] == scratch_value, \
+                f"SCRATCH reads {read_data[0]:#04x} after a write of {scratch_value:#04x} " \
+                f"with a {width_clks}-clock {pin_name} glitch"
+    await scoreboard_check(dut, model)          # no frame was counted as an error
+
+    await check_sva(dut, failures_before)

@@ -264,7 +264,7 @@ the tool is `error`, not a result.
 - **Two-pass** (`TWO_PASS=1`) - pass 1 runs every mutant on its suite's
   **fast slice**, a named, fixed list of the suite's own tests with a shorter
   random walk ([`tools/mutation/slices.py`](tools/mutation/slices.py):
-  `host_if_fast`, 36 of the 109 `tb_host_if` tests; `top_fast`, 25 of the 80
+  `host_if_fast`, 36 of the 110 `tb_host_if` tests; `top_fast`, 25 of the 80
   `tb_top_cocotb` tests; `--list` prints them). A slice kill is a kill; a
   survivor, timeout, lost-cover catch, kill with no failing check named, or
   kill by the short walk's closing checks alone goes to pass 2 on the whole
@@ -566,14 +566,13 @@ designer.
   `tools/shadow/profiles/` and no run in the ledger: its contract describes
   how it wires the blocks, not its behaviour at its pins, so a model from the
   contract alone waits on a top-level description.
-- **`tb_host_if` reads INCONCLUSIVE.** Four covers of `input_debounce`'s
-  trace-mined section - `c_long_count_is_assert_window`,
-  `c_agree_low_clears_counter`, `c_agree_high_clears_counter`,
-  `c_abandoned_assert_count_cleared` - are never hit in that build: its
-  wrapper instances `input_debounce` symmetric and short, as the SPI line
-  filters, and never reaches them (295 of 299 covers hit; they are hit in
-  `input_debounce`'s own testbench). The gated steps that run this suite
-  measure against that baseline cover by cover.
+- **Two `input_debounce` covers are not elaborated in `tb_host_if`.**
+  `c_long_count_is_assert_window` and `c_abandoned_assert_count_cleared` need
+  a count at or above `RELEASE_CLKS`, which only an instance with
+  `ASSERT_CLKS` above `RELEASE_CLKS` can hold. The SPI line filters are
+  symmetric, so the covers are generated only in the asymmetric instances and
+  are hit in `input_debounce`'s own testbench; the assertions stay bound
+  everywhere.
 - **Verilator is two-state** and starts every register at 0, so a mutant
   that removes a reset to 0 survives unless the reset comes again with the
   register away from 0.

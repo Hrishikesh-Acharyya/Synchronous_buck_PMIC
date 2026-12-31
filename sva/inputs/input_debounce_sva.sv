@@ -483,6 +483,11 @@ Purpose: PAC(Property, Assertion, Cover) Group 7 (trace-mined candidate M5):
          flag_out falls, so a release count that ran on past its target - or a
          count left from an assert window after flag_out rose - shows here on
          the clock it appears, before any flip is mistimed.
+
+         The cover is elaborated only where ASSERT_CLKS is above RELEASE_CLKS.
+         In a symmetric instance (the SPI line filters) every window's count
+         clears at RELEASE_CLKS - 1, so no legal count reaches the antecedent;
+         the assertion stays in every instance.
 */
 
 // mined: implies `(disagree_counter == RELEASE_CLKS) -> !flag_out`, support
@@ -504,8 +509,12 @@ a_long_count_is_assert_window: assert property (p_long_count_is_assert_window)
 
   end
 
-c_long_count_is_assert_window: cover property (@(posedge clk) disable iff (!rst_n)
-  dut_disagree_counter >= CNT_W'(RELEASE_CLKS));
+generate if (ASSERT_CLKS > RELEASE_CLKS) begin : g_long_count_cover
+
+  c_long_count_is_assert_window: cover property (@(posedge clk) disable iff (!rst_n)
+    dut_disagree_counter >= CNT_W'(RELEASE_CLKS));
+
+end endgenerate
 
 /*
 ////////////////////////////////////////////////////////////////////////////////
@@ -782,6 +791,9 @@ Purpose: PAC(Property, Assertion, Cover) Group 15 (trace-mined candidate M20):
          meet the release target and could flip flag_out with no release window
          behind it, which is the sharpest form of the glitch-accumulation the
          clear on agreement exists to stop.
+
+         The cover is elaborated only where ASSERT_CLKS is above RELEASE_CLKS,
+         as group 7's: a symmetric instance has no such count to abandon.
 */
 
 // mined: next_and `(!flag_in && (disagree_counter == RELEASE_CLKS)) |=>
@@ -803,8 +815,12 @@ a_abandoned_assert_count_cleared: assert property (p_abandoned_assert_count_clea
 
   end
 
-c_abandoned_assert_count_cleared: cover property (@(posedge clk) disable iff (!rst_n)
-  !flag_in && (dut_disagree_counter >= CNT_W'(RELEASE_CLKS)));
+generate if (ASSERT_CLKS > RELEASE_CLKS) begin : g_abandoned_assert_cover
+
+  c_abandoned_assert_count_cleared: cover property (@(posedge clk) disable iff (!rst_n)
+    !flag_in && (dut_disagree_counter >= CNT_W'(RELEASE_CLKS)));
+
+end endgenerate
 
 /*
 ////////////////////////////////////////////////////////////////////////////////

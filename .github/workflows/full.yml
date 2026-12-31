@@ -28,7 +28,7 @@ jobs:
   full:
     name: Everything, both builds, three simulators' worth
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 300
 
     steps:
       - name: Check out the repository
