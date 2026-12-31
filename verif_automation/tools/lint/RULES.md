@@ -57,6 +57,52 @@ the reason. A line without a reason stops the run.
 | T1 | error | In a SystemVerilog / Verilog testbench, an assignment that follows `@(posedge clk)` - on the same line or as the next statement - is offset by `#(DRIVE_OFFSET_NS)` first, so stimulus never races the edge. A drive through a clocking block (`cb.sig <= v`) is exempt: the block's output skew already places it after the edge. |
 | R1 | error | In the RTL, an output port is never driven to high impedance: no assignment to a module's output port - continuous (`assign`) or procedural (`=` / `<=`) - has a z literal on its right-hand side (`'z`, `'Z`, `1'bz`, `4'bzz01`, `8'hzz`, `{N{1'bz}}`, ...). The design has no tri-state pin: every pin is a plain output (pmic_top's MISO is held low outside read data), and a port that must float is declared `inout`, which R1 leaves alone. Verilator is 2-state and reads z as 0, so no simulation under it can see a pin floated by mistake; this rule catches it at lint. Internal nets are not judged, nor an assignment to a concatenation (`{a, b} = ...`); the `?` spelling of a z digit is not read (in code it is the ternary operator). |
 
+## Why R1 exists
+
+R1 is the one rule here about what the RTL does rather than how it is
+written. It was added on 2026-12-31 to close the last open mutation gap in
+pmic_top, mutant `pmic_top.350.AIM.107` (now on line 445 of
+`rtl-systemverilog/pmic_top.sv`).
+
+**The bug it guards against.** That mutant changes one line:
+
+```
+assign MISO = sdio_oe & sdio_out;          // original: MISO is 0 outside read data
+assign MISO = sdio_oe ? sdio_out : 1'bz;   // mutant: MISO floats outside read data
+```
+
+On the board this matters. A floating MISO is an input pin on the host with
+nothing driving it, so it picks up noise and the host can read random bits
+in the command byte, the turnaround and between frames. pmic_top's own
+description says MISO is "low outside read data", and the host-interface
+code relies on that. A real edit like this one, made by hand or by a tool,
+would be a design bug.
+
+**Why simulation cannot catch it here.** Verilator, the simulator every
+testbench and cocotb suite in this repo runs on, is 2-state: every bit is 0
+or 1, and a z is read as 0. Under Verilator the mutant's MISO looks exactly
+like the original's on every clock, so no assertion, cover or cocotb test
+can ever tell them apart. The mutant survived every run, including the
+whole-supervisor suite and lockstep runs comparing every pin on every clock.
+A 4-state simulator would see it, but the project keeps its verification in
+SystemVerilog and cocotb on Verilator, and its Verilog copy is for the
+Silicluster build only.
+
+**Why a lint rule is the right place.** A high-impedance drive is visible in
+the source text itself: a z literal on the right-hand side of an assignment
+to an output port. The design has no tri-state pin at all, so any such
+assignment is a mistake by definition, and checking the text catches it
+without simulating. The mutation runner already screens every mutant with
+`make -C sim lint`, and R1 runs there, so the mutant is now recorded as
+caught by lint (`make lint: R1`) before any simulation, and pmic_top has no
+open gap.
+
+**What it does not cover.** A port that is meant to float must be declared
+`inout`; R1 leaves those alone. It does not judge internal nets, an
+assignment to a concatenation (`{a, b} = ...`), or a z digit written as `?`.
+If the design ever gains a real tri-state pin, declare it `inout` rather
+than exempting R1.
+
 ## Decided against
 
 | Proposed rule | Why not |
