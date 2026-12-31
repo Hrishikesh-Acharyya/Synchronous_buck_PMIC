@@ -5,25 +5,43 @@
 #                   static check of the repository's own shell and Python
 #                   scripts. The house-style linter has its own Makefile in
 #                   verif_automation/.
+#                   lint also runs one house-style rule, R1 (no output pin
+#                   driven to z), over $(SV_DIR): a design rule that a
+#                   2-state Verilator run cannot see, kept in this target so
+#                   that CI and the mutation screen (which runs this target
+#                   on every mutant's tree) both apply it.
 #
 # Global variables: none
+#                   since: SV_LINT_PY, the house-style linter's script
 
 ##@ Lint
 
 .PHONY: lint lint_notel lint_all check_scripts
 
+# SV_LINT_PY: the house-style linter (verif_automation/tools/lint/RULES.md).
+#             lint runs its rule R1 on $(SV_DIR) - given as an absolute path,
+#             so a copy of the tree outside the repository (a mutant's) is
+#             linted as RTL - printing each finding as %Warning-R1, the form
+#             the mutation screen reads.
+SV_LINT_PY := ../verif_automation/tools/lint/sv_lint.py
+SV_LINT_R1  = $(PYTHON) $(SV_LINT_PY) --rules R1 --verilator-format $(abspath $(SV_DIR))
+
 # if/else rather than `command -v ... && ... || echo`: in that form a lint
 # failure falls through to the fallback and make exits 0.
-lint:  ## strict Verilator lint over the RTL (what CI runs)
+lint:  ## strict Verilator lint over the RTL, and design rule R1: no output pin driven to z (what CI runs)
 	@if command -v $(VERILATOR) >/dev/null 2>&1; then \
 	  for top in $(LINT_TOPS); do \
 	    $(call say,linting $$top); \
 	    $(VERILATOR) --lint-only -Wall $(LINT_WAIVERS) $(RTL) \
 	      --top-module $$top || exit 1; \
 	  done; \
+	  $(call say,design rule R1 - no output pin driven to z); \
+	  $(SV_LINT_R1) || exit 1; \
 	  $(call ok,lint passed); \
 	else \
 	  $(call warn,verilator not installed - skipping lint); \
+	  $(call say,design rule R1 - no output pin driven to z); \
+	  $(SV_LINT_R1) || exit 1; \
 	fi
 
 # lint_notel: the TELEMETRY_EN=0 (SPI-less) configuration. UNUSEDSIGNAL is

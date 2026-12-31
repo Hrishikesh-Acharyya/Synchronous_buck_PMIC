@@ -15,7 +15,13 @@ Run from `verif_automation/`:
 | `make lint RULES=C1,S1` | only these rules |
 | `make lint FILES=sva/protect` | only these files or folders, written from the repository root |
 | `make lint_evidence` | save the full report as `evidence/lint/<date>_lint.txt` |
-| `make lint_self_check` | the P4 / P5 fixture cases in `sv_lint.py` (`SELF_CHECK_P4`); fails if any gives other findings than expected |
+| `make lint_self_check` | the P4 / P5 fixture cases in `sv_lint.py` (`SELF_CHECK_P4`), and the R1 cases (`SELF_CHECK_R1`); fails if any gives other findings than expected |
+
+R1 also runs in `make -C sim lint` (the strict lint CI runs), over that
+target's `SV_DIR`, with `--verilator-format`: each finding printed as
+`%Warning-R1: <file>:<line>: <message>`. The mutation runner screens every
+mutant with that target, so a mutant that breaks R1 is recorded as caught by
+lint (`make lint: R1`) before any simulation.
 
 Accepted exceptions go in `exemptions.txt`, one per line: rule, path glob and
 the reason. A line without a reason stops the run.
@@ -49,6 +55,7 @@ the reason. A line without a reason stops the run.
 | B1 | error | Every checker module is bound in `sva/bind_sva.sv`, and every bind names a checker that exists. |
 | B2 | error | A checker reaches DUT internals only through its `dut_` ports, wired by the bind; no hierarchical name (`u_core.state`). A field or method of the checker's own signal (`state.name()`) is not a path. |
 | T1 | error | In a SystemVerilog / Verilog testbench, an assignment that follows `@(posedge clk)` - on the same line or as the next statement - is offset by `#(DRIVE_OFFSET_NS)` first, so stimulus never races the edge. A drive through a clocking block (`cb.sig <= v`) is exempt: the block's output skew already places it after the edge. |
+| R1 | error | In the RTL, an output port is never driven to high impedance: no assignment to a module's output port - continuous (`assign`) or procedural (`=` / `<=`) - has a z literal on its right-hand side (`'z`, `'Z`, `1'bz`, `4'bzz01`, `8'hzz`, `{N{1'bz}}`, ...). The design has no tri-state pin: every pin is a plain output (pmic_top's MISO is held low outside read data), and a port that must float is declared `inout`, which R1 leaves alone. Verilator is 2-state and reads z as 0, so no simulation under it can see a pin floated by mistake; this rule catches it at lint. Internal nets are not judged, nor an assignment to a concatenation (`{a, b} = ...`); the `?` spelling of a z digit is not read (in code it is the ternary operator). |
 
 ## Decided against
 

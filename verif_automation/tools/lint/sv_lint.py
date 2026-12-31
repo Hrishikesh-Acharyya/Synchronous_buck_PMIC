@@ -19,6 +19,15 @@
 #                     --rules        run only these rules
 #                     --self-check   run the P4 / P5 fixture cases
 #                                    (SELF_CHECK_P4) and exit
+#                                    - and the R1 cases (SELF_CHECK_R1)
+#                     --verilator-format
+#                                    print only the findings, in Verilator's
+#                                    %Warning-<code> form (sim/'s make lint
+#                                    runs R1 this way, so the mutation screen
+#                                    counts its findings as lint)
+#                     an absolute path outside the repository (a copy of
+#                     rtl-systemverilog/, such as a mutant's tree) is linted
+#                     whole, named from the tree's own folder
 #                   Exit status 1 if any error remains after exemptions.
 #
 #                   Every rule is one function named rule_<id>, documented in
@@ -33,6 +42,8 @@
 #                   patterns *_OPENERS - see below
 #                   since: _MULTI_EDGE (P5's operators) and SELF_CHECK_P4
 #                   (the fixture cases)
+#                   and Z_LITERAL (R1's z literals) and SELF_CHECK_R1 (its
+#                   fixture cases)
 
 import argparse
 import datetime
@@ -1084,6 +1095,108 @@ def rule_B2(src):
 
 
 # ==============================================================================
+# Rules - RTL design
+# ==============================================================================
+
+# Z_LITERAL: a literal holding a high-impedance digit - 'z / 'Z (unbased,
+#            unsized) or a based literal with a z digit (1'bz, 4'bzz01, 8'hzz,
+#            'sbz, ...). {N{1'bz}} holds 1'bz, so it is caught too. The '?'
+#            form of a z digit is not read: in code it is far more often the
+#            ternary operator.
+Z_LITERAL = re.compile(r"(?:\b\d[\d_]*\s*)?'\s*[sS]?[bBoOhHdD]\s*[0-9a-fA-FxXzZ_]*[zZ]|'[zZ]\b")
+
+
+def _balanced(text, i):
+    """Purpose: the index just past the bracket that closes the one opening at text[i]."""
+    pairs = {"(": ")", "[": "]", "{": "}"}
+    stack = []
+    for k in range(i, len(text)):
+        c = text[k]
+        if c in pairs:
+            stack.append(pairs[c])
+        elif stack and c == stack[-1]:
+            stack.pop()
+            if not stack:
+                return k + 1
+    return len(text)
+
+
+def _output_ports(header, body):
+
+    """
+    Purpose: The names of a module's output ports: from an ANSI port list
+             (header, the text inside its parentheses) - a direction carries
+             over to the names after it until the next one - and from
+             non-ANSI output declarations at the start of a line in the body.
+             inout ports are not outputs here.
+    """
+    names = set()
+    flat = re.sub(r"\[[^\]]*\]", " ", header)
+    direction = None
+    for part in flat.split(","):
+        part = part.split("=", 1)[0]
+        words = re.findall(r"[A-Za-z_]\w*", part)
+        if not words:
+            continue
+        if words[0] in ("input", "output", "inout", "ref"):
+            direction = words[0]
+        if direction == "output":
+            names.add(words[-1])
+    for m in re.finditer(r"^\s*output\b([^;()]*);", body, re.MULTILINE):
+        for part in re.sub(r"\[[^\]]*\]", " ", m.group(1)).split(","):
+            words = re.findall(r"[A-Za-z_]\w*", part.split("=", 1)[0])
+            if words:
+                names.add(words[-1])
+    return names
+
+
+def rule_R1(src):
+
+    """
+    Purpose: An output port is never driven to high impedance. Flags any
+             assignment - continuous (assign) or procedural (= / <=) - to a
+             module's output port whose right-hand side holds a z literal
+             (Z_LITERAL). The design has no tri-state pin: every pin is a
+             plain output, and a port that must float is declared inout. A
+             two-state simulator such as Verilator reads z as 0, so no
+             simulation under it can see a pin floated by mistake - this
+             rule is where that is caught. RTL only. An assignment to a
+             concatenation ({a, b} = ...) is not read.
+    """
+    if src.kind != "rtl":
+        return
+    text = "\n".join(src.code)
+    for mod in re.finditer(r"\bmodule\s+(\w+)", text):
+        end = re.search(r"\bendmodule\b", text[mod.end():])
+        stop = mod.end() + (end.start() if end else len(text) - mod.end())
+        i = mod.end()
+        while i < stop and text[i].isspace():
+            i += 1
+        while text.startswith("import", i):         # skip package imports in the header
+            i = text.find(";", i) + 1 or stop
+            while i < stop and text[i].isspace():
+                i += 1
+        if text.startswith("#", i):                 # skip the parameter list
+            j = text.find("(", i)
+            i = _balanced(text, j) if j >= 0 else i
+            while i < stop and text[i].isspace():
+                i += 1
+        header, body_start = "", i
+        if text.startswith("(", i):
+            body_start = _balanced(text, i)
+            header = text[i + 1:body_start - 1]
+        body = text[body_start:stop]
+        for name in sorted(_output_ports(header, body)):
+            lhs = re.compile(r"(?<![\w$.'])" + re.escape(name) + r"\s*(?:\[[^\]]*\]\s*)*(<=|=)(?!=)([^;]*);")
+            for m in lhs.finditer(body):
+                z = Z_LITERAL.search(m.group(2))
+                if z:
+                    line = text.count("\n", 0, body_start + m.start()) + 1
+                    yield line, (f"output {name} driven with the high-impedance value {z.group(0).strip()} - "
+                                 "an output pin is never tri-stated (declare it inout if it must float)")
+
+
+# ==============================================================================
 # Rules - testbenches
 # ==============================================================================
 
@@ -1188,12 +1301,49 @@ SELF_CHECK_P4 = [
 ]
 
 
+# SELF_CHECK_R1: small RTL modules with the R1 findings each must give, as
+#                (port, line) pairs - the drives R1 is for and the ones it
+#                leaves alone
+SELF_CHECK_R1 = [
+    ("assign, 1'bz in a ternary",
+     "module m (input logic a, oe, output logic y);\nassign y = oe ? a : 1'bz;\nendmodule\n",          {("y", 2)}),
+    ("assign, unbased 'z",
+     "module m (input logic a, output logic y);\nassign y = 'z;\nendmodule\n",                          {("y", 2)}),
+    ("assign, replicated {4{1'bz}} to a bus",
+     "module m (input logic a, output logic [3:0] y);\nassign y = a ? 4'h1 : {4{1'bz}};\nendmodule\n",  {("y", 2)}),
+    ("procedural, 8'hzz to the second of two outputs",
+     "module m (input logic a, output logic x, y);\nalways_comb begin\n    x = a;\n    y = 8'hzz;\nend\nendmodule\n",
+                                                                                                      {("y", 4)}),
+    ("non-ANSI output declaration",
+     "module m (a, y);\ninput a;\noutput y;\nassign y = a ? 1'b1 : 1'bZ;\nendmodule\n",              {("y", 4)}),
+    ("a parameter list before the ports",
+     "module m #(parameter W = 2) (input logic a, output logic y);\nassign y = 1'bz;\nendmodule\n",   {("y", 2)}),
+    ("a package import before the parameters; an inout listed after the output",
+     "module m\n    import p::*;\n#(parameter W = 2) (\n    output logic y,\n    input logic oe,\n"
+     "    inout wire t\n);\nassign y = 1'b0;\nassign t = oe ? y : 1'bz;\nendmodule\n",                  set()),
+    ("a package import before the parameters; the output floated",
+     "module m\n    import p::*;\n#(parameter W = 2) (\n    input logic oe,\n    output logic y\n);\n"
+     "always_comb begin\n    y = '0;\n    if (oe) y = 'Z;\nend\nendmodule\n",                           {("y", 9)}),
+    ("inout may float",
+     "module m (input logic a, oe, inout wire y);\nassign y = oe ? a : 1'bz;\nendmodule\n",           set()),
+    ("internal net may hold z",
+     "module m (input logic a, output logic y);\nlogic t;\nassign t = 1'bz;\nassign y = a;\nendmodule\n", set()),
+    ("plain output, gated low (pmic_top's MISO)",
+     "module m (input logic d, oe, output logic y);\nassign y = oe & d;\nendmodule\n",                  set()),
+    ("a z in a comment, hex digits, a comparison",
+     "module m (input logic a, output logic y, output logic [7:0] b);\n// assign y = 1'bz;\n"
+     "assign b = 8'hAB;\nassign y = (a == 1'b1);\nendmodule\n",                                        set()),
+]
+
+
 def self_check():
 
     """
     Purpose: Run P4 and P5 over the SELF_CHECK_P4 cases, each written into a
              scratch checker file, and report any case whose findings differ
              from the expected. Returns the number of failing cases.
+             Then R1 over the SELF_CHECK_R1 cases, each written into a
+             scratch RTL file, the same way.
     """
     import tempfile
     fails = 0
@@ -1210,7 +1360,17 @@ def self_check():
             if got != want:
                 fails += 1
                 print(f"self-check FAIL: {what}: expected {sorted(want)}, got {sorted(got)}")
-    print(f"sv_lint self-check: {len(SELF_CHECK_P4)} cases, " + (f"{fails} FAILED" if fails else "ok"))
+        for what, text, want in SELF_CHECK_R1:
+            path = pathlib.Path(tmp) / "fixture.sv"
+            path.write_text(text)
+            src = load(path, "rtl-systemverilog/fixture.sv")
+            got = {(msg.split()[1], line) for line, msg in rule_R1(src)}
+            if got != want:
+                fails += 1
+                print(f"self-check FAIL: R1 {what}: expected {sorted(want)}, got {sorted(got)}")
+    cases = len(SELF_CHECK_P4) + len(SELF_CHECK_R1)
+    print(f"sv_lint self-check: {cases} cases (P4 / P5: {len(SELF_CHECK_P4)}, R1: {len(SELF_CHECK_R1)}), "
+          + (f"{fails} FAILED" if fails else "ok"))
     return fails
 
 
@@ -1245,6 +1405,7 @@ RULES = {
     "P5": ("error",   rule_P5, "a property spanning later edges (##N, [*N], ...) reads a reset guard on them"),
     "B2": ("error",   rule_B2, "checkers reach DUT internals through dut_ ports, not hierarchical names"),
     "T1": ("error",   rule_T1, "testbench stimulus after a clock edge is offset by #(DRIVE_OFFSET_NS)"),
+    "R1": ("error",   rule_R1, "an output port is never driven to z (high impedance)"),
     "B1": ("error",   rule_B1, "every checker bound, every bind's checker exists"),
 }
 CROSS_FILE_RULES = {"B1"}
@@ -1275,14 +1436,33 @@ def collect(paths, repo):
     """
     Purpose: The .sv / .v files to lint: the tracked files under the given
              paths (default the RTL, sva/ and tb/ trees).
+             Returned as (path, rel) pairs. An absolute path outside the
+             repository - a copy of a tree, such as a mutant's
+             rtl-systemverilog/ - is linted whole, each file named from the
+             tree's own folder (rel starts rtl-systemverilog/ for such a
+             copy, so the RTL rules apply).
     """
-    roots = paths or DEFAULT_ROOTS
-    tracked = subprocess.run(["git", "ls-files", "--", *roots], cwd=repo, capture_output=True,
-                             text=True).stdout.split()
-    if not tracked:     # not a git checkout, or untracked files named directly
-        tracked = [str(p.relative_to(repo)) for r in roots for p in
-                   ([repo / r] if (repo / r).is_file() else (repo / r).rglob("*"))]
-    return sorted(f for f in tracked if f.endswith((".sv", ".v")))
+    roots, outside = [], []
+    for r in paths or DEFAULT_ROOTS:
+        q = pathlib.Path(r)
+        if not q.is_absolute():
+            roots.append(r)
+            continue
+        try:
+            roots.append(str(q.resolve().relative_to(repo.resolve())))
+        except ValueError:
+            outside.append(q.resolve())
+    found = []
+    if roots:
+        tracked = subprocess.run(["git", "ls-files", "--", *roots], cwd=repo, capture_output=True,
+                                 text=True).stdout.split()
+        if not tracked:     # not a git checkout, or untracked files named directly
+            tracked = [str(p.relative_to(repo)) for r in roots for p in
+                       ([repo / r] if (repo / r).is_file() else (repo / r).rglob("*"))]
+        found += [(repo / f, f) for f in tracked]
+    for q in outside:
+        found += [(p, str(p.relative_to(q.parent))) for p in ([q] if q.is_file() else q.rglob("*"))]
+    return sorted((p, f) for p, f in found if f.endswith((".sv", ".v")))
 
 
 def main():
@@ -1296,7 +1476,9 @@ def main():
     parser.add_argument("--report-only", action="store_true")
     parser.add_argument("--rules")
     parser.add_argument("--self-check", action="store_true",
-                        help="run the P4 / P5 fixture cases and exit")
+                        help="run the P4 / P5 and R1 fixture cases and exit")
+    parser.add_argument("--verilator-format", action="store_true",
+                        help="print only the findings, as %%Warning-<rule>: <file>:<line>: <message>")
     args = parser.parse_args()
     if args.self_check:
         sys.exit(1 if self_check() else 0)
@@ -1309,11 +1491,12 @@ def main():
                             text=True).stdout.strip() or "unknown"
     dirty = subprocess.run(["git", "status", "--porcelain", "--", *(args.paths or DEFAULT_ROOTS)],
                            cwd=repo, capture_output=True, text=True).stdout.strip()
-    print(f"sv_lint report - {datetime.date.today().isoformat()} - commit {commit}"
-          + (" (linted files have uncommitted changes)" if dirty else ""))
-    print(f"scope: {' '.join(args.paths or DEFAULT_ROOTS)}\n")
+    if not args.verilator_format:
+        print(f"sv_lint report - {datetime.date.today().isoformat()} - commit {commit}"
+              + (" (linted files have uncommitted changes)" if dirty else ""))
+        print(f"scope: {' '.join(args.paths or DEFAULT_ROOTS)}\n")
 
-    sources = [load(repo / rel, rel) for rel in collect(args.paths, repo)]
+    sources = [load(path, rel) for path, rel in collect(args.paths, repo)]
     findings = []
     for rule_id, (level, fn, _) in RULES.items():
         if rule_id not in wanted:
@@ -1332,10 +1515,18 @@ def main():
         (exempted if any(f.rule == r and fnmatch.fnmatch(f.rel, g) for r, g, _ in exemptions)
          else kept).append(f)
 
-    for f in sorted(kept, key=lambda f: (f.rel, f.line, f.rule)):
-        print(f"{f.rel}:{f.line}: {f.level} {f.rule}: {f.message}")
     errors = sum(f.level == "error" for f in kept)
     warnings = len(kept) - errors
+    if args.verilator_format:
+        # Verilator's own form, for sim/'s make lint: the mutation screen
+        # (tools/mutation/run_mutation.py) reads %Warning-<code> lines from it
+        # and records the mutant as caught by lint, with the rule id
+        for f in sorted(kept, key=lambda f: (f.rel, f.line, f.rule)):
+            print(f"%Warning-{f.rule}: {f.rel}:{f.line}: {f.message}")
+        print(f"sv_lint {','.join(sorted(wanted))}: {len(sources)} files - {errors} errors, {warnings} warnings")
+        sys.exit(1 if errors and not args.report_only else 0)
+    for f in sorted(kept, key=lambda f: (f.rel, f.line, f.rule)):
+        print(f"{f.rel}:{f.line}: {f.level} {f.rule}: {f.message}")
     print(f"\nsv_lint: {len(sources)} files - {errors} errors, {warnings} warnings, {len(exempted)} exempted")
     print(f"  {'rule':<5}{'level':<9}{'found':>6}  description")
     for rule_id, (level, _, desc) in RULES.items():

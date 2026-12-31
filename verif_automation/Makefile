@@ -163,8 +163,9 @@ lint_report:  ## the same report, always exit 0
 # lint_self_check: the linter's own fixture cases for P4 and P5 (SELF_CHECK_P4
 #                  in sv_lint.py) - each a small checker with the findings it
 #                  must give; fails if any case gives others
+#                  - and for R1 (SELF_CHECK_R1), each a small RTL module
 .PHONY: lint_self_check
-lint_self_check:  ## self-check of the P4 / P5 lint rules on fixed cases
+lint_self_check:  ## self-check of the P4 / P5 and R1 lint rules on fixed cases
 	@$(PYTHON) $(SV_LINT) --self-check
 
 # lint_evidence: the full report saved as evidence/lint/<date>_lint.txt; the
