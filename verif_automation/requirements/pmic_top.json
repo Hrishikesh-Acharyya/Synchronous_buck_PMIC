@@ -1,10 +1,10 @@
 {
  "schema": 1,
  "module": "pmic_top",
- "generated": "Seeded by tools/traceability/seed.py at commit 9799efe from evidence/ai_runs/2026-12-17_expand_checkers_8 (21 clauses); 1 mine_traces runs (7 kept properties). A generated first draft for the designer's review: the requirement boundaries, kind, verify_by and every link are unconfirmed until reviewed - set confirmed: true on a link once checked, retire (never delete) a requirement that is not one, and give each new requirement the number in next_id.",
- "contract_commit": "9799efe",
+ "generated": "Seeded by tools/traceability/seed.py at commit 9799efe from evidence/ai_runs/2026-12-17_expand_checkers_8 (21 clauses); 1 mine_traces runs (7 kept properties). A generated first draft for the designer's review: the requirement boundaries, kind, verify_by and every link are unconfirmed until reviewed - set confirmed: true on a link once checked, retire (never delete) a requirement that is not one, and give each new requirement the number in next_id. Brought in line with the contract at 7e970fc (the pmic_top description of commit 1b79479) from evidence/ai_runs/2026-12-31_shadow_model (49 clauses): new quotes took new ids from next_id, a quote the new text extends was retired, and the shadow run's aliases and imported links were added; every added link is unconfirmed.",
+ "contract_commit": "7e970fc",
  "next_id": {
-  "R": 22,
+  "R": 50,
   "D": 8
  },
  "requirements": [
@@ -18,7 +18,8 @@
    "verify_by_basis": "expand_checkers status already_checked",
    "origin": "expand",
    "aliases": [
-    "expand:2026-12-17_expand_checkers_8:C1"
+    "expand:2026-12-17_expand_checkers_8:C1",
+    "shadow:2026-12-31_shadow_model:C2"
    ],
    "parent": [],
    "status": "active",
@@ -76,7 +77,8 @@
    "verify_by_basis": "expand_checkers status static",
    "origin": "expand",
    "aliases": [
-    "expand:2026-12-17_expand_checkers_8:C2"
+    "expand:2026-12-17_expand_checkers_8:C2",
+    "shadow:2026-12-31_shadow_model:C3"
    ],
    "parent": [],
    "status": "active",
@@ -93,7 +95,8 @@
    "verify_by_basis": "expand_checkers status static",
    "origin": "expand",
    "aliases": [
-    "expand:2026-12-17_expand_checkers_8:C3"
+    "expand:2026-12-17_expand_checkers_8:C3",
+    "shadow:2026-12-31_shadow_model:C4"
    ],
    "parent": [],
    "status": "active",
@@ -110,7 +113,8 @@
    "verify_by_basis": "expand_checkers status needs_dut_port",
    "origin": "expand",
    "aliases": [
-    "expand:2026-12-17_expand_checkers_8:C4"
+    "expand:2026-12-17_expand_checkers_8:C4",
+    "shadow:2026-12-31_shadow_model:C5"
    ],
    "parent": [],
    "status": "active",
@@ -123,6 +127,14 @@
      "from": "evidence/ai_runs/2026-12-17_expand_checkers_8",
      "confirmed": false,
      "note": "C4 needs_dut_port (existing)"
+    },
+    {
+     "to": "2026-12-31_shadow_model",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-31_shadow_model",
+     "confirmed": false,
+     "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
     }
    ]
   },
@@ -136,12 +148,22 @@
    "verify_by_basis": "expand_checkers status needs_dut_port",
    "origin": "expand",
    "aliases": [
-    "expand:2026-12-17_expand_checkers_8:C5"
+    "expand:2026-12-17_expand_checkers_8:C5",
+    "shadow:2026-12-31_shadow_model:C6"
    ],
    "parent": [],
    "status": "active",
    "waiver": null,
-   "links": []
+   "links": [
+    {
+     "to": "2026-12-31_shadow_model",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-31_shadow_model",
+     "confirmed": false,
+     "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    }
+   ]
   },
   {
    "id": "pmic_top.R006",
@@ -153,7 +175,8 @@
    "verify_by_basis": "expand_checkers status needs_dut_port",
    "origin": "expand",
    "aliases": [
-    "expand:2026-12-17_expand_checkers_8:C6"
+    "expand:2026-12-17_expand_checkers_8:C6",
+    "shadow:2026-12-31_shadow_model:C7"
    ],
    "parent": [],
    "status": "active",
@@ -166,6 +189,14 @@
      "from": "evidence/ai_runs/2026-12-17_expand_checkers_8",
      "confirmed": false,
      "note": "C6 needs_dut_port (existing)"
+    },
+    {
+     "to": "2026-12-31_shadow_model",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-31_shadow_model",
+     "confirmed": false,
+     "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
     }
    ]
   },
@@ -179,12 +210,22 @@
    "verify_by_basis": "expand_checkers status static",
    "origin": "expand",
    "aliases": [
-    "expand:2026-12-17_expand_checkers_8:C7"
+    "expand:2026-12-17_expand_checkers_8:C7",
+    "shadow:2026-12-31_shadow_model:C8"
    ],
    "parent": [],
    "status": "active",
    "waiver": null,
-   "links": []
+   "links": [
+    {
+     "to": "2026-12-31_shadow_model",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-31_shadow_model",
+     "confirmed": false,
+     "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    }
+   ]
   },
   {
    "id": "pmic_top.R008",
@@ -196,7 +237,8 @@
    "verify_by_basis": "expand_checkers status untestable",
    "origin": "expand",
    "aliases": [
-    "expand:2026-12-17_expand_checkers_8:C8"
+    "expand:2026-12-17_expand_checkers_8:C8",
+    "shadow:2026-12-31_shadow_model:C9"
    ],
    "parent": [],
    "status": "active",
@@ -209,6 +251,14 @@
      "from": "evidence/ai_runs/2026-12-17_expand_checkers_8",
      "confirmed": false,
      "note": "C8 untestable (existing)"
+    },
+    {
+     "to": "2026-12-31_shadow_model",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-31_shadow_model",
+     "confirmed": false,
+     "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
     }
    ]
   },
@@ -222,7 +272,8 @@
    "verify_by_basis": "expand_checkers status static",
    "origin": "expand",
    "aliases": [
-    "expand:2026-12-17_expand_checkers_8:C9"
+    "expand:2026-12-17_expand_checkers_8:C9",
+    "shadow:2026-12-31_shadow_model:C10"
    ],
    "parent": [],
    "status": "active",
@@ -239,7 +290,9 @@
    "verify_by_basis": "expand_checkers status static",
    "origin": "expand",
    "aliases": [
-    "expand:2026-12-17_expand_checkers_8:C10"
+    "expand:2026-12-17_expand_checkers_8:C10",
+    "shadow:2026-12-31_shadow_model:C48",
+    "shadow:2026-12-31_shadow_model:C49"
    ],
    "parent": [],
    "status": "active",
@@ -252,6 +305,14 @@
      "from": "evidence/ai_runs/2026-12-17_expand_checkers_8",
      "confirmed": false,
      "note": "C10 static (existing)"
+    },
+    {
+     "to": "2026-12-31_shadow_model",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-31_shadow_model",
+     "confirmed": false,
+     "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
     }
    ]
   },
@@ -268,7 +329,7 @@
     "expand:2026-12-17_expand_checkers_8:C11"
    ],
    "parent": [],
-   "status": "active",
+   "status": "retired",
    "waiver": null,
    "links": [
     {
@@ -279,7 +340,8 @@
      "confirmed": false,
      "note": "C11 already_checked (existing)"
     }
-   ]
+   ],
+   "retired_why": "superseded by pmic_top.R041: the port:rst_n_pin description at 7e970fc (pmic_top header of commit 1b79479) extends this quote, and a new quote takes a new id"
   },
   {
    "id": "pmic_top.R012",
@@ -291,7 +353,8 @@
    "verify_by_basis": "expand_checkers status added",
    "origin": "expand",
    "aliases": [
-    "expand:2026-12-17_expand_checkers_8:C12"
+    "expand:2026-12-17_expand_checkers_8:C12",
+    "shadow:2026-12-31_shadow_model:C38"
    ],
    "parent": [],
    "status": "active",
@@ -312,6 +375,14 @@
      "from": "evidence/ai_runs/2026-12-17_expand_checkers_8",
      "confirmed": false,
      "note": "C12 added (added)"
+    },
+    {
+     "to": "2026-12-31_shadow_model",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-31_shadow_model",
+     "confirmed": false,
+     "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
     }
    ]
   },
@@ -325,7 +396,8 @@
    "verify_by_basis": "expand_checkers status already_checked",
    "origin": "expand",
    "aliases": [
-    "expand:2026-12-17_expand_checkers_8:C13"
+    "expand:2026-12-17_expand_checkers_8:C13",
+    "shadow:2026-12-31_shadow_model:C39"
    ],
    "parent": [],
    "status": "active",
@@ -346,6 +418,14 @@
      "from": "evidence/ai_runs/2026-12-17_expand_checkers_8",
      "confirmed": false,
      "note": "C13 already_checked (existing)"
+    },
+    {
+     "to": "2026-12-31_shadow_model",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-31_shadow_model",
+     "confirmed": false,
+     "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
     }
    ]
   },
@@ -359,7 +439,8 @@
    "verify_by_basis": "expand_checkers status already_checked",
    "origin": "expand",
    "aliases": [
-    "expand:2026-12-17_expand_checkers_8:C14"
+    "expand:2026-12-17_expand_checkers_8:C14",
+    "shadow:2026-12-31_shadow_model:C40"
    ],
    "parent": [],
    "status": "active",
@@ -380,6 +461,14 @@
      "from": "evidence/ai_runs/2026-12-17_expand_checkers_8",
      "confirmed": false,
      "note": "C14 already_checked (existing)"
+    },
+    {
+     "to": "2026-12-31_shadow_model",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-31_shadow_model",
+     "confirmed": false,
+     "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
     }
    ]
   },
@@ -393,7 +482,8 @@
    "verify_by_basis": "expand_checkers status cross_module",
    "origin": "expand",
    "aliases": [
-    "expand:2026-12-17_expand_checkers_8:C15"
+    "expand:2026-12-17_expand_checkers_8:C15",
+    "shadow:2026-12-31_shadow_model:C41"
    ],
    "parent": [],
    "status": "active",
@@ -414,6 +504,14 @@
      "from": "evidence/ai_runs/2026-12-17_expand_checkers_8",
      "confirmed": false,
      "note": "C15 cross_module (existing)"
+    },
+    {
+     "to": "2026-12-31_shadow_model",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-31_shadow_model",
+     "confirmed": false,
+     "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
     }
    ]
   },
@@ -427,7 +525,8 @@
    "verify_by_basis": "expand_checkers status already_checked",
    "origin": "expand",
    "aliases": [
-    "expand:2026-12-17_expand_checkers_8:C16"
+    "expand:2026-12-17_expand_checkers_8:C16",
+    "shadow:2026-12-31_shadow_model:C42"
    ],
    "parent": [],
    "status": "active",
@@ -440,6 +539,14 @@
      "from": "evidence/ai_runs/2026-12-17_expand_checkers_8",
      "confirmed": false,
      "note": "C16 already_checked (existing)"
+    },
+    {
+     "to": "2026-12-31_shadow_model",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-31_shadow_model",
+     "confirmed": false,
+     "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
     }
    ]
   },
@@ -453,12 +560,22 @@
    "verify_by_basis": "expand_checkers status scoreboard",
    "origin": "expand",
    "aliases": [
-    "expand:2026-12-17_expand_checkers_8:C17"
+    "expand:2026-12-17_expand_checkers_8:C17",
+    "shadow:2026-12-31_shadow_model:C43"
    ],
    "parent": [],
    "status": "active",
    "waiver": null,
-   "links": []
+   "links": [
+    {
+     "to": "2026-12-31_shadow_model",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-31_shadow_model",
+     "confirmed": false,
+     "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    }
+   ]
   },
   {
    "id": "pmic_top.R018",
@@ -470,12 +587,22 @@
    "verify_by_basis": "expand_checkers status scoreboard",
    "origin": "expand",
    "aliases": [
-    "expand:2026-12-17_expand_checkers_8:C18"
+    "expand:2026-12-17_expand_checkers_8:C18",
+    "shadow:2026-12-31_shadow_model:C44"
    ],
    "parent": [],
    "status": "active",
    "waiver": null,
-   "links": []
+   "links": [
+    {
+     "to": "2026-12-31_shadow_model",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-31_shadow_model",
+     "confirmed": false,
+     "note": "left_undefined; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    }
+   ]
   },
   {
    "id": "pmic_top.R019",
@@ -487,12 +614,22 @@
    "verify_by_basis": "expand_checkers status scoreboard",
    "origin": "expand",
    "aliases": [
-    "expand:2026-12-17_expand_checkers_8:C19"
+    "expand:2026-12-17_expand_checkers_8:C19",
+    "shadow:2026-12-31_shadow_model:C45"
    ],
    "parent": [],
    "status": "active",
    "waiver": null,
-   "links": []
+   "links": [
+    {
+     "to": "2026-12-31_shadow_model",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-31_shadow_model",
+     "confirmed": false,
+     "note": "left_undefined; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    }
+   ]
   },
   {
    "id": "pmic_top.R020",
@@ -504,12 +641,22 @@
    "verify_by_basis": "expand_checkers status scoreboard",
    "origin": "expand",
    "aliases": [
-    "expand:2026-12-17_expand_checkers_8:C20"
+    "expand:2026-12-17_expand_checkers_8:C20",
+    "shadow:2026-12-31_shadow_model:C46"
    ],
    "parent": [],
    "status": "active",
    "waiver": null,
-   "links": []
+   "links": [
+    {
+     "to": "2026-12-31_shadow_model",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-31_shadow_model",
+     "confirmed": false,
+     "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    }
+   ]
   },
   {
    "id": "pmic_top.R021",
@@ -521,12 +668,741 @@
    "verify_by_basis": "expand_checkers status scoreboard",
    "origin": "expand",
    "aliases": [
-    "expand:2026-12-17_expand_checkers_8:C21"
+    "expand:2026-12-17_expand_checkers_8:C21",
+    "shadow:2026-12-31_shadow_model:C47"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-31_shadow_model",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-31_shadow_model",
+     "confirmed": false,
+     "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "pmic_top.R022",
+   "source": "description",
+   "text": "Top level of the CPLD supervisor.",
+   "fingerprint": "e8a8aabe4a9681c36c0b360251778c6ce53e7815",
+   "kind": "informative",
+   "verify_by": "none",
+   "verify_by_basis": "shadow not_modelled: A title.",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-31_shadow_model:C1"
    ],
    "parent": [],
    "status": "active",
    "waiver": null,
    "links": []
+  },
+  {
+   "id": "pmic_top.R023",
+   "source": "description",
+   "text": "Times are for the 50 MHz clock, the 450 kHz modulator and the package defaults; a host may move the ones marked (w).",
+   "fingerprint": "cc7dd6331dc672dc6711ef4dd74bc42f8d548d1a",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-31_shadow_model:C11"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-31_shadow_model",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-31_shadow_model",
+     "confirmed": false,
+     "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "pmic_top.R024",
+   "source": "description",
+   "text": "rst_n_pin low clears every output at once.",
+   "fingerprint": "dc9061ec01929d809ebedec90cc2b5f63d5e7f6f",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-31_shadow_model:C12"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-31_shadow_model",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-31_shadow_model",
+     "confirmed": false,
+     "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "pmic_top.R025",
+   "source": "description",
+   "text": "It is also the protection latch's drain button, so the SCR and latch_out always clear together.",
+   "fingerprint": "4ce1dc99557df6df5f6591949ebde7c1cbddc878",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-31_shadow_model:C13"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-31_shadow_model",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-31_shadow_model",
+     "confirmed": false,
+     "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "pmic_top.R026",
+   "source": "description",
+   "text": "After release the fault flags read as faulted and the switch as off until each has qualified, so with the switch already on the converter starts about 20 ms after reset.",
+   "fingerprint": "bd9f00f4a440a4c5a8b9c289cd208572e6e7b97d",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-31_shadow_model:C14"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-31_shadow_model",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-31_shadow_model",
+     "confirmed": false,
+     "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "pmic_top.R027",
+   "source": "description",
+   "text": "With the switch on, the host enable set and OTP, UVLO and the latch clear, En rises and soft start widens the on-time ceiling from 12 to 83 clocks (w), one clock every 16 switching cycles (w), about 2.5 ms in all.",
+   "fingerprint": "34007d701914d86c0cb6479f1e379a6322a77a9f",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-31_shadow_model:C15"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-31_shadow_model",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-31_shadow_model",
+     "confirmed": false,
+     "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "pmic_top.R028",
+   "source": "description",
+   "text": "PWM_out is Osc_in three clocks later, cut to the ceiling plus one clock.",
+   "fingerprint": "85c6497f29c909e546068a87f523410d01c41e05",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-31_shadow_model:C16"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-31_shadow_model",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-31_shadow_model",
+     "confirmed": false,
+     "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "pmic_top.R029",
+   "source": "description",
+   "text": "It is never longer than the modulator's pulse.",
+   "fingerprint": "a81b66c39494dc5ad7926d1a6390567d8b34742b",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-31_shadow_model:C17"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-31_shadow_model",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-31_shadow_model",
+     "confirmed": false,
+     "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "pmic_top.R030",
+   "source": "description",
+   "text": "It keeps following Osc_in while the converter is off: En is what stops the power stage.",
+   "fingerprint": "0fc344edc48d9be50e9ca4f1262b184803bf895c",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-31_shadow_model:C18"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-31_shadow_model",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-31_shadow_model",
+     "confirmed": false,
+     "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "pmic_top.R031",
+   "source": "description",
+   "text": "En falls once OTP_trig, UVLO_trig or latch_stat has been high for 1 ms, once the switch has been low for 20 ms, or when a valid SPI frame disables the converter.",
+   "fingerprint": "344a910da1a4d7bb56e36f60fd59d6beffca288a",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-31_shadow_model:C19"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-31_shadow_model",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-31_shadow_model",
+     "confirmed": false,
+     "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "pmic_top.R032",
+   "source": "description",
+   "text": "It restarts through soft start when the cause has gone.",
+   "fingerprint": "7d18dc599ff6f8f8c006757876227009e9dcaaf4",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-31_shadow_model:C20"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-31_shadow_model",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-31_shadow_model",
+     "confirmed": false,
+     "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "pmic_top.R033",
+   "source": "description",
+   "text": "CP_trig is sampled once per switching cycle.",
+   "fingerprint": "ff4f47dc0d2efec9d840b80c3b1680840aca5f0a",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-31_shadow_model:C21"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-31_shadow_model",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-31_shadow_model",
+     "confirmed": false,
+     "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "pmic_top.R034",
+   "source": "description",
+   "text": "12 faulted cycles of the last 16 in S_RUN (w), or 28 of 32 in soft start (w), drop En for a cool-down of 10 ms after the first strike and 20 ms after the second (w), then soft start runs again.",
+   "fingerprint": "6cc9a2eb59840ab39d0b3bb201e26119cbd11ff3",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-31_shadow_model:C22"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-31_shadow_model",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-31_shadow_model",
+     "confirmed": false,
+     "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "pmic_top.R035",
+   "source": "description",
+   "text": "The third strike (w) raises latch_out instead, and only reset clears it.",
+   "fingerprint": "dc5626733a6b7b80b724538726dc6519dded2dd0",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-31_shadow_model:C23"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-31_shadow_model",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-31_shadow_model",
+     "confirmed": false,
+     "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "pmic_top.R036",
+   "source": "description",
+   "text": "One second of fault-free S_RUN (w) clears the strikes; switching off or a host disable does not.",
+   "fingerprint": "0bee7308a66ab922c14dda1d79838ee438ad8427",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-31_shadow_model:C24"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-31_shadow_model",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-31_shadow_model",
+     "confirmed": false,
+     "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "pmic_top.R037",
+   "source": "description",
+   "text": "PGOOD and switch_supply rise after 9 ms of good PGOOD_comp in S_RUN.",
+   "fingerprint": "7abf47ea54f5b7e56f8f5d3c7d296b1129f043a5",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-31_shadow_model:C25"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-31_shadow_model",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-31_shadow_model",
+     "confirmed": false,
+     "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "pmic_top.R038",
+   "source": "description",
+   "text": "They fall two clocks after PGOOD_comp does, or as soon as S_RUN is left.",
+   "fingerprint": "3f16aec0764186ab7795ce72f4c6a68daea656e5",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-31_shadow_model:C26"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-31_shadow_model",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-31_shadow_model",
+     "confirmed": false,
+     "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "pmic_top.R039",
+   "source": "description",
+   "text": "Green_LED is lit in soft start and S_RUN with no fault live.",
+   "fingerprint": "65537ee9ab4025f1599bb91ed0926891a84515d2",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-31_shadow_model:C27"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-31_shadow_model",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-31_shadow_model",
+     "confirmed": false,
+     "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "pmic_top.R040",
+   "source": "description",
+   "text": "Red_LED1 is solid on a latched trip and blinks, 125 ms on and 125 ms off, while strikes are outstanding; it can be lit together with Green_LED.",
+   "fingerprint": "5218f7ffdae1cc393c51029d7316ee1be43c64f6",
+   "kind": "functional",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status left_undefined",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-31_shadow_model:C28"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-31_shadow_model",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-31_shadow_model",
+     "confirmed": false,
+     "note": "left_undefined; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "pmic_top.R041",
+   "source": "port:rst_n_pin",
+   "text": "asynchronous external reset, active low; also drains the SCR latch",
+   "fingerprint": "ab1659ee8f812a0beea175ba1218ee1890d54ca8",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "expand_checkers status already_checked",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-31_shadow_model:C29",
+    "expand:2026-12-17_expand_checkers_8:C11"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-31_shadow_model",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-31_shadow_model",
+     "confirmed": false,
+     "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    },
+    {
+     "to": "pmic_top_sva:a_reset_safe",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-17_expand_checkers_8",
+     "confirmed": false,
+     "note": "C11 already_checked (existing)"
+    }
+   ]
+  },
+  {
+   "id": "pmic_top.R042",
+   "source": "port:SCK",
+   "text": "SPI clock from the master, idles low",
+   "fingerprint": "6844a3282e1b91cbfabb40a0faebc0bf53a20626",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow not_modelled: A fact about the master's stimulus.",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-31_shadow_model:C30"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": []
+  },
+  {
+   "id": "pmic_top.R043",
+   "source": "port:MISO",
+   "text": "SPI data out, supervisor to master; low outside read data",
+   "fingerprint": "22639cb74e9ad43510ca8707dc32b4000d4f657a",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-31_shadow_model:C31"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-31_shadow_model",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-31_shadow_model",
+     "confirmed": false,
+     "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "pmic_top.R044",
+   "source": "port:CP_trig",
+   "text": "valley-current comparator, high = overcurrent",
+   "fingerprint": "c435d523d860b6118b8bb7534ae832cf9c7bc0bc",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-31_shadow_model:C32"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-31_shadow_model",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-31_shadow_model",
+     "confirmed": false,
+     "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "pmic_top.R045",
+   "source": "port:OTP_trig",
+   "text": "over-temperature comparator, high = too hot",
+   "fingerprint": "6b1472262395e01d3a91c0281a5d0afe4891378d",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-31_shadow_model:C33"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-31_shadow_model",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-31_shadow_model",
+     "confirmed": false,
+     "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "pmic_top.R046",
+   "source": "port:UVLO_trig",
+   "text": "input undervoltage lockout comparator, high = input too low",
+   "fingerprint": "3edf26e5f051c379fe5c46732e8190dd02ff365e",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-31_shadow_model:C34"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-31_shadow_model",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-31_shadow_model",
+     "confirmed": false,
+     "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "pmic_top.R047",
+   "source": "port:latch_stat",
+   "text": "SCR protection latch, read back, high = tripped",
+   "fingerprint": "93d4afeaa4cdd6fa62310e7128234c47b3cf330f",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-31_shadow_model:C35"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-31_shadow_model",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-31_shadow_model",
+     "confirmed": false,
+     "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "pmic_top.R048",
+   "source": "port:PGOOD_comp",
+   "text": "output rail comparator, high = rail good",
+   "fingerprint": "22de3e947baf4859f7317ce4e666d6593fb1708f",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-31_shadow_model:C36"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-31_shadow_model",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-31_shadow_model",
+     "confirmed": false,
+     "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    }
+   ]
+  },
+  {
+   "id": "pmic_top.R049",
+   "source": "port:en_from_switch",
+   "text": "Enable switch operated by the user, high = on",
+   "fingerprint": "9e52beb0ebb1d5278c8c1b1291824e1f6ce97538",
+   "kind": "interface",
+   "verify_by": "assertion",
+   "verify_by_basis": "shadow status modelled",
+   "origin": "shadow",
+   "aliases": [
+    "shadow:2026-12-31_shadow_model:C37"
+   ],
+   "parent": [],
+   "status": "active",
+   "waiver": null,
+   "links": [
+    {
+     "to": "2026-12-31_shadow_model",
+     "kind": "shadow",
+     "how": "imported",
+     "from": "evidence/ai_runs/2026-12-31_shadow_model",
+     "confirmed": false,
+     "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    }
+   ]
   },
   {
    "id": "pmic_top.D001",
