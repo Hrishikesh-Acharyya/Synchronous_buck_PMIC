@@ -1,0 +1,47 @@
+{
+ "unit": "pmic_top",
+ "clock": "clk",
+ "reset": {
+  "cycles": [
+   2,
+   5
+  ],
+  "rate": 2e-07,
+  "length": [
+   1,
+   4
+  ],
+  "port": "rst_n_pin",
+  "active": 0
+ },
+ "inputs": {
+  "rst_n_pin": 1,
+  "SCK": 1,
+  "CS_n": 1,
+  "MOSI": 1,
+  "Osc_in": 1,
+  "CP_trig": 1,
+  "OTP_trig": 1,
+  "UVLO_trig": 1,
+  "latch_stat": 1,
+  "PGOOD_comp": 1,
+  "en_from_switch": 1
+ },
+ "outputs": {
+  "MISO": 1,
+  "PWM_out": 1,
+  "En": 1,
+  "PGOOD": 1,
+  "latch_out": 1,
+  "switch_supply": 1,
+  "Green_LED": 1,
+  "pgood_LED": 1,
+  "Red_LED1": 1,
+  "Red_LED2": 1,
+  "Red_LED3": 1
+ },
+ "parameters": {
+  "TELEMETRY_EN": 1
+ },
+ "parameters_unread": []
+}

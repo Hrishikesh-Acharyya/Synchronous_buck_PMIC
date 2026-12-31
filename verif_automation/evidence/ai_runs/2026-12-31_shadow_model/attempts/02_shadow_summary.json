@@ -1,0 +1,32 @@
+{
+ "unit": "pmic_top",
+ "seeds_asked": [
+  1,
+  2,
+  3
+ ],
+ "cycles_asked": 3500000,
+ "seeds_run": [
+  1,
+  2,
+  3
+ ],
+ "cycles_run": {
+  "1": 3500000,
+  "2": 3500000,
+  "3": 3500000
+ },
+ "reset_cycles": {
+  "1": 5,
+  "2": 4,
+  "3": 2
+ },
+ "compares": 92560276,
+ "dont_care": 22939845,
+ "errors": [],
+ "parameters": {
+  "TELEMETRY_EN": 1
+ },
+ "classes": {},
+ "secs": 2698.3
+}

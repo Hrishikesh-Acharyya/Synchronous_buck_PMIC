@@ -1,0 +1,186 @@
+{
+ "problems": [
+  "7. `En/model0_rtl1` (92 clocks, 2 episodes): not in the answer",
+  "7. `En/model1_rtl0` (156 clocks, 3 episodes): not in the answer",
+  "7. `Green_LED/model0_rtl1` (92 clocks, 2 episodes): not in the answer",
+  "7. `Green_LED/model1_rtl0` (17 clocks, 2 episodes): not in the answer",
+  "7. `PGOOD/model1_rtl0` (1 clocks, 1 episodes): not in the answer",
+  "7. `PWM_out/model0_rtl1` (94612 clocks, 94612 episodes): not in the answer",
+  "7. `PWM_out/model1_rtl0` (90400 clocks, 90290 episodes): not in the answer",
+  "7. `Red_LED1/model0_rtl1` (2 clocks, 2 episodes): not in the answer",
+  "7. `Red_LED2/model0_rtl1` (2 clocks, 2 episodes): not in the answer",
+  "7. `Red_LED3/model0_rtl1` (2 clocks, 2 episodes): not in the answer",
+  "7. `switch_supply/model1_rtl0` (1 clocks, 1 episodes): not in the answer"
+ ],
+ "facts": {
+  "seeds": 3,
+  "cycles": 3500000,
+  "first_seed": 1,
+  "unexplained": [
+   "En/model0_rtl1",
+   "En/model1_rtl0",
+   "Green_LED/model0_rtl1",
+   "Green_LED/model1_rtl0",
+   "PGOOD/model1_rtl0",
+   "PWM_out/model0_rtl1",
+   "PWM_out/model1_rtl0",
+   "Red_LED1/model0_rtl1",
+   "Red_LED2/model0_rtl1",
+   "Red_LED3/model0_rtl1",
+   "switch_supply/model1_rtl0"
+  ],
+  "warnings": [],
+  "harness_ok": true,
+  "harness_secs": 3094.9,
+  "compares": 92866303,
+  "dont_care": 22633818,
+  "parameters": {
+   "TELEMETRY_EN": 1
+  },
+  "classes": {
+   "PWM_out/model0_rtl1": {
+    "output": "PWM_out",
+    "count": 94612,
+    "episodes": 94612,
+    "seeds": [
+     1,
+     2,
+     3
+    ],
+    "first": {
+     "seed": 1,
+     "clock": 115
+    }
+   },
+   "PWM_out/model1_rtl0": {
+    "output": "PWM_out",
+    "count": 90400,
+    "episodes": 90290,
+    "seeds": [
+     1,
+     2,
+     3
+    ],
+    "first": {
+     "seed": 1,
+     "clock": 128
+    }
+   },
+   "Red_LED1/model0_rtl1": {
+    "output": "Red_LED1",
+    "count": 2,
+    "episodes": 2,
+    "seeds": [
+     1,
+     2
+    ],
+    "first": {
+     "seed": 1,
+     "clock": 10008
+    }
+   },
+   "Red_LED2/model0_rtl1": {
+    "output": "Red_LED2",
+    "count": 2,
+    "episodes": 2,
+    "seeds": [
+     1,
+     2
+    ],
+    "first": {
+     "seed": 1,
+     "clock": 10008
+    }
+   },
+   "Red_LED3/model0_rtl1": {
+    "output": "Red_LED3",
+    "count": 2,
+    "episodes": 2,
+    "seeds": [
+     1,
+     2
+    ],
+    "first": {
+     "seed": 1,
+     "clock": 10008
+    }
+   },
+   "En/model1_rtl0": {
+    "output": "En",
+    "count": 156,
+    "episodes": 3,
+    "seeds": [
+     1,
+     2
+    ],
+    "first": {
+     "seed": 1,
+     "clock": 1651402
+    }
+   },
+   "En/model0_rtl1": {
+    "output": "En",
+    "count": 92,
+    "episodes": 2,
+    "seeds": [
+     1,
+     2
+    ],
+    "first": {
+     "seed": 1,
+     "clock": 2151404
+    }
+   },
+   "Green_LED/model0_rtl1": {
+    "output": "Green_LED",
+    "count": 92,
+    "episodes": 2,
+    "seeds": [
+     1,
+     2
+    ],
+    "first": {
+     "seed": 1,
+     "clock": 2151405
+    }
+   },
+   "Green_LED/model1_rtl0": {
+    "output": "Green_LED",
+    "count": 17,
+    "episodes": 2,
+    "seeds": [
+     2
+    ],
+    "first": {
+     "seed": 2,
+     "clock": 1000007
+    }
+   },
+   "PGOOD/model1_rtl0": {
+    "output": "PGOOD",
+    "count": 1,
+    "episodes": 1,
+    "seeds": [
+     2
+    ],
+    "first": {
+     "seed": 2,
+     "clock": 1728603
+    }
+   },
+   "switch_supply/model1_rtl0": {
+    "output": "switch_supply",
+    "count": 1,
+    "episodes": 1,
+    "seeds": [
+     2
+    ],
+    "first": {
+     "seed": 2,
+     "clock": 1728603
+    }
+   }
+  },
+  "harness_dir": "harness/01"
+ }
+}

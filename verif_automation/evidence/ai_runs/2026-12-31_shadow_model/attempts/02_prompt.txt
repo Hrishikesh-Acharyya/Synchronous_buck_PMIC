@@ -1,0 +1,1039 @@
+# Rules for the shadow-model agent
+
+These rules are part of every prompt the agent is given, and most of them are
+also enforced by the run script (`ai/scripts/shadow_model.py`), by the
+permission settings it generates and by the model checks
+(`tools/shadow/model_check.py`) - not only asked for. A run that breaks a rule
+the script can check is rejected and its output is not used.
+
+## What the agent may see
+
+1. **The contract, and nothing of the design.** The agent is given the
+   module's contract as `make contract` extracts it - the file header, the
+   parameters and the ports, never the body - the package's constants, the
+   harness API (`ref/API.md`), the unit's interface as the harness built it
+   (`ref/interface.json`: parameter values, port widths, clock and reset) and
+   the stimulus profile. It is **not** given the RTL, the module's checker or
+   its testbench, so the model it writes is independent of them and cannot
+   copy their mistakes. The permission settings deny every read of
+   `rtl-systemverilog/`, `rtl-verilog/`, `sva/`, `tb/`, `sim/`, the
+   repository's other folders, the other scratch runs and this run's own
+   harness build (which holds code generated from the RTL). The run script
+   writes the settings file for each run; it is kept in the run record.
+2. **One module at a time.** Only that module's contract is in the workspace.
+
+## What the agent may write
+
+3. **One file: `out/models/<unit>_model.py`.** Every other path is refused by
+   the permission settings, and the gate refuses a run that wrote anything
+   else.
+4. **The model is plain computation.** It defines `ShadowModel` with the API
+   in `ref/API.md`, imports only `math`, `itertools`, `collections`,
+   `dataclasses`, `enum`, `typing`, `functools` or `operator`, and does no
+   file or network I/O, starts no process, evaluates no text as code, uses no
+   dunder name or attribute but `__init__`, and names no path into the
+   repository. The gate parses the file and refuses any of these; it then
+   imports the model in a separate, isolated interpreter and steps it before
+   the harness runs it.
+5. **Nothing in the repository changes during the run.** Everything happens
+   in a scratch folder. The script hashes the RTL, checkers and testbenches
+   before the first request and after every one; any difference ends the
+   run. **The RTL is never edited**, not even to fix a bug the model finds:
+   it stays the specification until the designer decides.
+
+## What the model must be
+
+6. **From the contract alone.** Each behaviour the model computes comes from
+   a clause of the contract - a sentence of the description, or a port or
+   parameter description that promises behaviour - and the answer lists
+   every clause it modelled with its exact text. Where the contract leaves an
+   output undefined (a value during reset that it never states, a cycle it
+   leaves open), the model returns `None` for that output on that clock,
+   and the clause is listed as `left_undefined`; it does not guess.
+7. **Cycle-accurate at the ports.** The model is stepped once per rising
+   clock edge with the inputs the unit sampled at that edge, and returns
+   every output as the unit shows it just after that edge (`ref/API.md`,
+   "Timing"). Every output it does not return as `None` is compared on every
+   clock.
+
+## What decides
+
+8. **The simulator is the judge.** The harness runs the model beside the real
+   RTL for the configured seeds and clocks, compares every output on every
+   clock, and reports every difference - a divergence - grouped into classes.
+9. **Every divergence is explained.** After a run, each divergence class is
+   one of:
+   - `model_error` - the model is wrong: the agent fixes the model, and the
+     class must be gone on the next run;
+   - `design_bug` - the RTL breaks a clause of the contract: the agent cites
+     the clause (its id and exact text) and says how the RTL's values break
+     it;
+   - `contract_ambiguity` - the contract can be read both ways: the agent
+     quotes the unclear text exactly and says which reading the RTL took.
+   A class that is still diverging and is not classified `design_bug` or
+   `contract_ambiguity` fails the gate. A `design_bug` or
+   `contract_ambiguity` is a candidate change request for the designer,
+   listed in the run's summary; nothing is changed because of it.
+10. **The answer must match the run.** Clause texts are quoted exactly from
+    the contract; a cited clause exists in the answer; a quoted ambiguity is
+    in the contract. The gate checks each of these.
+11. **Everything is logged.** The prompt, the raw answer, the model, every
+    harness run's divergences and every gate result are kept in
+    `evidence/ai_runs/` - rejected runs the same as accepted ones.
+
+---
+
+# Task: write an independent model of one module from its contract
+
+A hardware module states its contract in its file header and on its ports
+and parameters. Your job is to write a **shadow model** of the module: a
+small Python class that predicts, clock by clock, every output the module
+shows, computed from the contract alone. A harness runs your model beside
+the real design with constrained-random stimulus and compares every output
+on every clock. Where they differ, one of the two is wrong, and finding out
+which is the point.
+
+The rules above are binding. Read them first.
+
+## What you are given
+
+- Your working folder holds:
+  - `ref/contract/pmic_top.json` and `pmic_top.md` - the module's contract: its
+    description, parameters and ports, never its body.
+    `ref/contract/pmic_types_pkg.md` holds the package's constants.
+  - `ref/API.md` - the model API and the harness's timing. Follow it exactly.
+  - `ref/interface.json` - the unit as the harness builds it: the parameter
+    values your model's constructor will be given, the width of every input
+    and output, the clock (never passed to the model) and the reset.
+  - `ref/profile.json` - the stimulus profile: how the harness drives each
+    input (empty when the unit has none).
+  - after a harness run: `ref/divergences.md` - every class of divergence
+    with examples, and `ref/previous_answer.json` - your last answer.
+  - `out/` - the only place you may write.
+- You cannot see the RTL, the checker or the testbench, and you cannot run
+  anything. The script that called you runs the model and tells you what
+  happened.
+
+## What to do
+
+1. List the contract's clauses: each sentence of the description, and each
+   port or parameter description, that promises behaviour. Give each an id
+   (`C1`, `C2`, ...) and quote its text exactly as it is in the contract.
+   A description that only names a signal ("synchronised raw PWM") is not a
+   clause.
+2. For each clause, decide:
+   - `modelled` - the model computes it; say how in `how`;
+   - `left_undefined` - the contract leaves the behaviour open, so the model
+     returns `None` for the outputs and clocks concerned; say which;
+   - `not_modelled` - it is not visible at the ports on a clock edge (an
+     elaboration fact, a timing or analog claim), with the reason.
+3. Write `out/models/pmic_top_model.py`: the class `ShadowModel` of
+   `ref/API.md`, with a file header in the house style (`# Filename:`,
+   `# File Description:` saying it was written from the contract alone,
+   `# Global variables:`) and a `Purpose:` docstring on the class and every
+   method. Comment each piece of state with the clause it serves.
+4. Leave `divergences` empty on the first request. When you are shown a
+   harness run, give one entry for **every** divergence class in
+   `ref/divergences.md`:
+   - `model_error` - your model is wrong. Fix the model in `out/` with Edit;
+     the class must be gone on the next run.
+   - `design_bug` - the RTL breaks a clause: `clause` is its id,
+     `contract_text` its exact text, and `explanation` says which values,
+     on which clocks, break it.
+   - `contract_ambiguity` - the contract can be read both ways:
+     `contract_text` quotes the unclear words exactly, `clause` the clause
+     they belong to, and `explanation` gives both readings and the one the
+     RTL took.
+   Never change the model only to agree with the RTL: a model that copies
+   whatever the RTL did tests nothing. Change it when the contract, read
+   again, says the model was wrong.
+5. Every answer replaces the one before: list every clause again, and every
+   divergence class of the last run.
+6. Answer in the structured form. Do not summarise outside it.
+
+## The unit
+
+`pmic_top`.
+
+## The model API
+
+# The shadow-model API
+
+A shadow model is one Python file holding one class, `ShadowModel`. The
+differential harness (`shadow_harness.py`) imports it, builds one instance
+per seed, and steps it once per clock beside the real module.
+
+```python
+class ShadowModel():
+
+    def __init__(self, params):
+        # params: {parameter name: int} - every parameter of the contract,
+        # with the value the module was built with (see interface.json);
+        # None for one the harness could not read
+
+    def reset(self):
+        # called once, before the first step of every seed: the state at
+        # power-up, before any clock
+
+    def step(self, inputs):
+        # inputs: {input port name: int} - every input but the clock, the
+        #         reset included, as the module sampled them at this rising
+        #         edge
+        # returns {output port name: int or None} - every output, exactly
+        #         the module's outputs, each as the module shows it just
+        #         after this edge; None where the contract leaves it undefined
+```
+
+## Timing
+
+The harness drives every input on the falling edge of the clock, so each
+value is stable across the following rising edge. On each rising edge `k`:
+
+1. the module samples the inputs `I_k` and updates its registers;
+2. the harness reads every output just after the edge, while `I_k` is still
+   applied, giving `O_k`;
+3. the harness calls `step(I_k)` and compares its answer with `O_k`.
+
+So a registered output that changes at edge `k` is returned by step `k`, and
+an output that follows an input combinationally is computed from `I_k`. The
+model is never told the time; it counts clocks itself, one per `step()`.
+
+## Reset
+
+The reset is an ordinary input in `inputs` (`interface.json` names it and
+whether it is active low or high). The harness holds it asserted for a few
+clocks at the start of every seed, and may assert it again for a few clocks
+in mid-run (the profile's `rate`). The model sees it on every step and must
+handle it as the contract says. An output whose value in reset the contract
+never states is returned as `None` during reset.
+
+## Inputs driven as SPI frames
+
+A profile may drive three 1-bit inputs together with the `spi_frames` kind
+(see `README.md`): CS, SCK and MOSI then carry whole Mode 0 frames - a
+command byte, then data and a CRC-8 that is right unless the profile
+corrupts it, or a turnaround and read data - separated by gaps with CS high,
+with a small, profile-set share of frames carrying a deliberate protocol
+error (CS rising mid-byte, a stalled SCK phase, an extra or a missing bit).
+The model still gets them one clock at a time in `inputs`, exactly as the
+module samples them; it is told nothing about frames and must find them
+itself, as the module does.
+
+## Inputs driven by a state machine
+
+A profile may drive a module's supervisor-state lines with the `states`
+kind (see `README.md`): the lines then follow one state machine with the
+supervisor's legal moves, never two high together, and some moves wait for
+an input or an output of the module, as the supervisor would. Other inputs
+may change only in some states, or be held low outside them. As with SPI
+frames, the model is told nothing of this machine; it gets the inputs one
+clock at a time and must take them as the contract describes them.
+
+## Values
+
+Every value is an unsigned integer: a 1-bit port is 0 or 1, a vector its
+bits as an unsigned number. An output the module drives as unknown (`x`)
+never equals a number, so it diverges unless the model returns `None`.
+
+## What the model may use
+
+Plain computation only: the imports `math`, `itertools`, `collections`,
+`dataclasses`, `enum`, `typing`, `functools`, `operator`; no file or network
+I/O, no process, no `eval`/`exec`, no dunder names or attributes but
+`__init__`, no path into the repository (`model_check.py` lists every rule).
+The model may keep any state it likes in its instance.
+
+## What a divergence is
+
+On every clock, every output the model does not return as `None` is
+compared. A difference is a divergence. Divergences are grouped into
+classes: for a 1-bit output one class per pair of values
+(`PGOOD/model0_rtl1`), for a vector one class per output (`count/value`). An
+episode is a run of consecutive diverging clocks in one class; the report
+(`divergences.md`) gives each class's clocks and episodes and the onset of
+its first episodes, each with the clocks before it.
+
+
+## The unit as built
+
+```json
+{
+ "unit": "pmic_top",
+ "clock": "clk",
+ "reset": {
+  "cycles": [
+   2,
+   5
+  ],
+  "rate": 2e-07,
+  "length": [
+   1,
+   4
+  ],
+  "port": "rst_n_pin",
+  "active": 0
+ },
+ "inputs": {
+  "rst_n_pin": 1,
+  "SCK": 1,
+  "CS_n": 1,
+  "MOSI": 1,
+  "Osc_in": 1,
+  "CP_trig": 1,
+  "OTP_trig": 1,
+  "UVLO_trig": 1,
+  "latch_stat": 1,
+  "PGOOD_comp": 1,
+  "en_from_switch": 1
+ },
+ "outputs": {
+  "MISO": 1,
+  "PWM_out": 1,
+  "En": 1,
+  "PGOOD": 1,
+  "latch_out": 1,
+  "switch_supply": 1,
+  "Green_LED": 1,
+  "pgood_LED": 1,
+  "Red_LED1": 1,
+  "Red_LED2": 1,
+  "Red_LED3": 1
+ },
+ "parameters": {
+  "TELEMETRY_EN": 1
+ },
+ "parameters_unread": []
+}
+```
+
+## The stimulus profile
+
+```json
+{
+ "about": "pmic_top at its pins, on the 50 MHz clock with the package defaults (no parameter override: every timing constant is a package localparam). Osc_in is a 450 kHz modulator, each period 105 to 117 clocks with a high share of 10 to 90 percent, so the 83-clock on-time ceiling cuts the longest pulses in S_RUN and the soft-start ceiling cuts most of them. en_from_switch starts on seven times in eight and is on in stretches of about 8 M clocks with offs of about 1.1 M, so it qualifies (20 ms) in most seeds and is now and then released (20 ms low); OTP_trig and UVLO_trig are low with high bursts of about 70 k clocks, one every 1.5 M clocks or so each, so about half the bursts outlast the 1 ms debounce; latch_stat is sticky - once high it stays high until a reset drains the latch - and rises in about one seed in six; CP_trig is low with bursts of about 3000 clocks (27 switching cycles), one every 480 k clocks or so, so the rolling window trips and the strike sequence runs; PGOOD_comp is high with drops of about 30 k clocks about every 3 M clocks, so the 9 ms power-good qualification is reached when S_RUN lasts. Every 1-bit level also carries rare one-clock glitches for the debounce and power-good paths, the switch's (one in 5 M clocks) and PGOOD_comp's (one in 3 M) rarest so that the 20 ms and 9 ms qualifications are usually reached. SPI frames come every few thousand clocks with a half period of 12 to 24 clocks, well above the 8-clock line filter; every write carries a bad CRC and no frame has an extra or missing bit, so no write is valid: the host never writes, the control path runs on the package defaults, and the invalid writes, reads, CS-mid-byte and stalled frames must leave it untouched. A reset of 1 to 4 clocks comes about once every 5 M clocks. Seeds are long because the switch alone takes 20 ms (1 M clocks) to qualify after every reset.",
+ "seeds": 3,
+ "cycles": 3500000,
+ "reset": {
+  "port": "rst_n_pin",
+  "active": 0,
+  "cycles": [
+   2,
+   5
+  ],
+  "rate": 2e-07,
+  "length": [
+   1,
+   4
+  ]
+ },
+ "inputs": {
+  "Osc_in": {
+   "kind": "pwm",
+   "period": [
+    105,
+    117
+   ],
+   "high": [
+    0.1,
+    0.9
+   ]
+  },
+  "en_from_switch": {
+   "kind": "hold",
+   "change": 1e-06,
+   "values": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    0
+   ],
+   "glitch": 2e-07
+  },
+  "OTP_trig": {
+   "kind": "hold",
+   "change": 1.497e-05,
+   "values": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ],
+   "glitch": 1e-05
+  },
+  "UVLO_trig": {
+   "kind": "hold",
+   "change": 1.497e-05,
+   "values": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ],
+   "glitch": 1e-05
+  },
+  "latch_stat": {
+   "kind": "hold",
+   "change": 1e-07,
+   "values": [
+    0,
+    1
+   ],
+   "sticky": true,
+   "glitch": 1e-05
+  },
+  "CP_trig": {
+   "kind": "hold",
+   "change": 0.0003354,
+   "values": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ],
+   "glitch": 5e-05
+  },
+  "PGOOD_comp": {
+   "kind": "hold",
+   "change": 3.37e-05,
+   "values": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    0
+   ],
+   "glitch": 3e-07
+  },
+  "SCK": {
+   "kind": "spi_frames",
+   "ports": {
+    "sck": "SCK",
+    "cs_n": "CS_n",
+    "mosi": "MOSI"
+   },
+   "read": 0.5,
+   "length": [
+    1,
+    4
+   ],
+   "bad_crc": 1.0,
+   "address": [
+    0,
+    127
+   ],
+   "data": [
+    0,
+    255
+   ],
+   "half_period": [
+    12,
+    24
+   ],
+   "gap": [
+    200,
+    20000
+   ],
+   "lead": [
+    10,
+    20
+   ],
+   "errors": {
+    "rate": 0.1,
+    "stall": [
+     100,
+     400
+    ],
+    "weights": {
+     "cs_mid_byte": 1,
+     "stall": 1,
+     "extra_bit": 0,
+     "missing_bit": 0
+    }
+   }
+  }
+ }
+}
+```
+
+## The contract
+
+# pmic_top (module)
+
+Source: `rtl-systemverilog/pmic_top.sv`
+
+## Description
+
+Top level of the CPLD supervisor. Instantiates the reset
+synchroniser and one input synchroniser per asynchronous
+pin, then wires the supervisor FSM to the soft-start
+ramp, per-cycle PWM mask, rolling fault window, hiccup
+cool-down, strike counter and power-good generator.
+
+All clock domain crossing lives here: every signal from
+the analog side is comparator output with no relation to
+clk, and no submodule sees a raw pin. Each asynchronous
+input is synchronised once and the result distributed.
+
+OTP, UVLO, latch_stat and the enable switch pass
+through input_debounce between the synchroniser and
+the supervisor. CP_trig does not: fault_arbiter's
+rolling window already provides the duration filter.
+PGOOD_comp does not either: pgood_gen's deassert is
+immediate by design so the rail hands back before the
+output collapses.
+
+TELEMETRY_EN selects the host-facing blocks in or out:
+SPI slave, register file, fault log, timestamp and PWM
+statistics, with the SPI line synchronisers and filters
+that exist only for them. With it 0 the control path runs
+on the package defaults - the same values reg_file resets
+to - so a disabled build behaves exactly as an enabled one
+the host never writes. The Silicluster submission is the
+enabled build; the disabled build only costs the telemetry.
+
+---- Behaviour at the pins ----
+Times are for the 50 MHz clock, the 450 kHz modulator and
+the package defaults; a host may move the ones marked (w).
+
+Reset. rst_n_pin low clears every output at once. It is
+also the protection latch's drain button, so the SCR and
+latch_out always clear together. After release the fault
+flags read as faulted and the switch as off until each
+has qualified, so with the switch already on the converter
+starts about 20 ms after reset.
+
+Start. With the switch on, the host enable set and OTP,
+UVLO and the latch clear, En rises and soft start widens
+the on-time ceiling from 12 to 83 clocks (w), one clock
+every 16 switching cycles (w), about 2.5 ms in all.
+
+Gate. PWM_out is Osc_in three clocks later, cut to the
+ceiling plus one clock. It is never longer than the
+modulator's pulse. It keeps following Osc_in while the
+converter is off: En is what stops the power stage.
+
+Stop. En falls once OTP_trig, UVLO_trig or latch_stat has
+been high for 1 ms, once the switch has been low for
+20 ms, or when a valid SPI frame disables the converter.
+It restarts through soft start when the cause has gone.
+
+Overcurrent. CP_trig is sampled once per switching cycle.
+12 faulted cycles of the last 16 in S_RUN (w), or 28 of
+32 in soft start (w), drop En for a cool-down of 10 ms
+after the first strike and 20 ms after the second (w),
+then soft start runs again. The third strike (w) raises
+latch_out instead, and only reset clears it. One second of
+fault-free S_RUN (w) clears the strikes; switching off or
+a host disable does not.
+
+Power good. PGOOD and switch_supply rise after 9 ms of
+good PGOOD_comp in S_RUN. They fall two clocks after
+PGOOD_comp does, or as soon as S_RUN is left.
+
+Indicators. Green_LED is lit in soft start and S_RUN with
+no fault live. Red_LED1 is solid on a latched trip and
+blinks, 125 ms on and 125 ms off, while strikes are
+outstanding; it can be lit together with Green_LED.
+
+## Parameters
+
+| Name | Kind | Type | Default | Description |
+|---|---|---|---|---|
+| `TELEMETRY_EN` | parameter | `bit` | `1'b1` | TELEMETRY_EN: 1 builds the SPI host interface, register file, fault log, timestamp and PWM statistics; 0 leaves them out and ties the control values to their package defaults. A generate condition, so sv2v and synthesis see only one configuration. |
+
+## Ports
+
+| Name | Direction | Type | Description |
+|---|---|---|---|
+| `clk` | input | `wire logic` | Clk_Ext, 50 MHz external oscillator |
+| `rst_n_pin` | input | `wire logic` | asynchronous external reset, active low; also drains the SCR latch |
+| `SCK` | input | `wire logic` | SPI clock from the master, idles low |
+| `CS_n` | input | `wire logic` | SPI chip select, active low |
+| `MOSI` | input | `wire logic` | SPI data in, master to supervisor |
+| `MISO` | output | `logic` | SPI data out, supervisor to master; low outside read data |
+| `Osc_in` | input | `wire logic` | Master_PWM from the analog modulator, 450 kHz |
+| `CP_trig` | input | `wire logic` | valley-current comparator, high = overcurrent |
+| `OTP_trig` | input | `wire logic` | over-temperature comparator, high = too hot |
+| `UVLO_trig` | input | `wire logic` | input undervoltage lockout comparator, high = input too low |
+| `latch_stat` | input | `wire logic` | SCR protection latch, read back, high = tripped |
+| `PGOOD_comp` | input | `wire logic` | output rail comparator, high = rail good |
+| `en_from_switch` | input | `wire logic` | Enable switch operated by the user, high = on |
+| `PWM_out` | output | `logic` | masked PWM to the LM5106 IN pin |
+| `En` | output | `logic` | LM5106 enable driven by the supervisor FSM |
+| `PGOOD` | output | `logic` | supply changeover and telemetry |
+| `latch_out` | output | `logic` | CPLD-driven trip into the shared latch |
+| `switch_supply` | output | `logic` | NPN drive for the housekeeping rail changeover |
+| `Green_LED` | output | `logic` | running, no fault present |
+| `pgood_LED` | output | `logic` | output rail in regulation |
+| `Red_LED1` | output | `logic` | latched trip (solid) or strikes outstanding (blink) |
+| `Red_LED2` | output | `logic` | over-temperature |
+| `Red_LED3` | output | `logic` | input undervoltage |
+
+
+
+## The harness run of your model
+
+Your model is still in `out/` and your last answer in `ref/previous_answer.json`. These divergence classes are not yet explained:
+
+- 7. `En/model0_rtl1` (92 clocks, 2 episodes): not in the answer
+- 7. `En/model1_rtl0` (156 clocks, 3 episodes): not in the answer
+- 7. `Green_LED/model0_rtl1` (92 clocks, 2 episodes): not in the answer
+- 7. `Green_LED/model1_rtl0` (17 clocks, 2 episodes): not in the answer
+- 7. `PGOOD/model1_rtl0` (1 clocks, 1 episodes): not in the answer
+- 7. `PWM_out/model0_rtl1` (94612 clocks, 94612 episodes): not in the answer
+- 7. `PWM_out/model1_rtl0` (90400 clocks, 90290 episodes): not in the answer
+- 7. `Red_LED1/model0_rtl1` (2 clocks, 2 episodes): not in the answer
+- 7. `Red_LED2/model0_rtl1` (2 clocks, 2 episodes): not in the answer
+- 7. `Red_LED3/model0_rtl1` (2 clocks, 2 episodes): not in the answer
+- 7. `switch_supply/model1_rtl0` (1 clocks, 1 episodes): not in the answer
+
+For each class, fix the model (`model_error`) or classify it (`design_bug`, `contract_ambiguity`), as the task says. Your answer replaces the last one: list every clause again and every class below.
+
+# Differential run of `pmic_top`
+
+Seeds 1, 2, 3 of 1, 2, 3, 3500000 clocks each after the opening reset. 92866303 output values compared, 22633818 left undefined by the model (None). Parameters as built: TELEMETRY_EN=1. Harness time 3088.6 s.
+
+| Class | Output | Clocks diverging | Episodes | Seeds | First (seed, clock) |
+|---|---|---:|---:|---|---|
+| `En/model0_rtl1` | En | 92 | 2 | 1, 2 | 1, 2151404 |
+| `En/model1_rtl0` | En | 156 | 3 | 1, 2 | 1, 1651402 |
+| `Green_LED/model0_rtl1` | Green_LED | 92 | 2 | 1, 2 | 1, 2151405 |
+| `Green_LED/model1_rtl0` | Green_LED | 17 | 2 | 2 | 2, 1000007 |
+| `PGOOD/model1_rtl0` | PGOOD | 1 | 1 | 2 | 2, 1728603 |
+| `PWM_out/model0_rtl1` | PWM_out | 94612 | 94612 | 1, 2, 3 | 1, 115 |
+| `PWM_out/model1_rtl0` | PWM_out | 90400 | 90290 | 1, 2, 3 | 1, 128 |
+| `Red_LED1/model0_rtl1` | Red_LED1 | 2 | 2 | 1, 2 | 1, 10008 |
+| `Red_LED2/model0_rtl1` | Red_LED2 | 2 | 2 | 1, 2 | 1, 10008 |
+| `Red_LED3/model0_rtl1` | Red_LED3 | 2 | 2 | 1, 2 | 1, 10008 |
+| `switch_supply/model1_rtl0` | switch_supply | 1 | 1 | 2 | 2, 1728603 |
+
+## `En/model0_rtl1`
+
+The onset of each of the first 2 episodes, with the clocks before it.
+
+Seed 1, clock 2151404: model En=0, RTL En=1; inputs SCK=0 CS_n=1 MOSI=0 Osc_in=1 CP_trig=0 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1
+
+| Clock | Inputs | RTL outputs | Model outputs |
+|---:|---|---|---|
+| 2151396 | SCK=0 CS_n=1 MOSI=0 Osc_in=1 CP_trig=0 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=None En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=None Red_LED1=None Red_LED2=0 Red_LED3=0 |
+| 2151397 | SCK=0 CS_n=1 MOSI=0 Osc_in=1 CP_trig=0 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=None En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=None Red_LED1=None Red_LED2=0 Red_LED3=0 |
+| 2151398 | SCK=0 CS_n=1 MOSI=0 Osc_in=1 CP_trig=0 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=None En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=None Red_LED1=None Red_LED2=0 Red_LED3=0 |
+| 2151399 | SCK=0 CS_n=1 MOSI=0 Osc_in=1 CP_trig=0 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=None En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=None Red_LED1=None Red_LED2=0 Red_LED3=0 |
+| 2151400 | SCK=0 CS_n=1 MOSI=0 Osc_in=1 CP_trig=0 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=None En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=None Red_LED1=None Red_LED2=0 Red_LED3=0 |
+| 2151401 | SCK=0 CS_n=1 MOSI=0 Osc_in=1 CP_trig=0 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=None En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=None Red_LED1=None Red_LED2=0 Red_LED3=0 |
+| 2151402 | SCK=0 CS_n=1 MOSI=0 Osc_in=1 CP_trig=0 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=None En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=None Red_LED1=None Red_LED2=0 Red_LED3=0 |
+| 2151403 | SCK=0 CS_n=1 MOSI=0 Osc_in=1 CP_trig=0 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=None En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=None Red_LED1=None Red_LED2=0 Red_LED3=0 |
+
+Seed 2, clock 2778471: model En=0, RTL En=1; inputs SCK=0 CS_n=0 MOSI=0 Osc_in=0 CP_trig=1 OTP_trig=0 UVLO_trig=1 latch_stat=0 PGOOD_comp=1 en_from_switch=0 rst_n_pin=1
+
+| Clock | Inputs | RTL outputs | Model outputs |
+|---:|---|---|---|
+| 2778463 | SCK=0 CS_n=0 MOSI=0 Osc_in=1 CP_trig=1 OTP_trig=0 UVLO_trig=1 latch_stat=0 PGOOD_comp=1 en_from_switch=0 rst_n_pin=1 | MISO=0 PWM_out=1 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=1 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=None En=None PGOOD=0 latch_out=0 switch_supply=0 Green_LED=None pgood_LED=None Red_LED1=None Red_LED2=0 Red_LED3=None |
+| 2778464 | SCK=0 CS_n=0 MOSI=0 Osc_in=1 CP_trig=1 OTP_trig=0 UVLO_trig=1 latch_stat=0 PGOOD_comp=1 en_from_switch=0 rst_n_pin=1 | MISO=0 PWM_out=1 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=1 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=None En=None PGOOD=0 latch_out=0 switch_supply=0 Green_LED=None pgood_LED=None Red_LED1=None Red_LED2=0 Red_LED3=None |
+| 2778465 | SCK=0 CS_n=0 MOSI=0 Osc_in=1 CP_trig=1 OTP_trig=0 UVLO_trig=1 latch_stat=0 PGOOD_comp=1 en_from_switch=0 rst_n_pin=1 | MISO=0 PWM_out=1 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=1 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=None En=None PGOOD=0 latch_out=0 switch_supply=0 Green_LED=None pgood_LED=None Red_LED1=None Red_LED2=0 Red_LED3=None |
+| 2778466 | SCK=0 CS_n=0 MOSI=0 Osc_in=1 CP_trig=1 OTP_trig=0 UVLO_trig=1 latch_stat=0 PGOOD_comp=1 en_from_switch=0 rst_n_pin=1 | MISO=0 PWM_out=1 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=1 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=None En=None PGOOD=0 latch_out=0 switch_supply=0 Green_LED=None pgood_LED=None Red_LED1=None Red_LED2=0 Red_LED3=None |
+| 2778467 | SCK=0 CS_n=0 MOSI=0 Osc_in=1 CP_trig=1 OTP_trig=0 UVLO_trig=1 latch_stat=0 PGOOD_comp=1 en_from_switch=0 rst_n_pin=1 | MISO=0 PWM_out=1 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=1 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=None En=None PGOOD=0 latch_out=0 switch_supply=0 Green_LED=None pgood_LED=None Red_LED1=None Red_LED2=0 Red_LED3=None |
+| 2778468 | SCK=0 CS_n=0 MOSI=0 Osc_in=1 CP_trig=1 OTP_trig=0 UVLO_trig=1 latch_stat=0 PGOOD_comp=1 en_from_switch=0 rst_n_pin=1 | MISO=0 PWM_out=1 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=1 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=None En=None PGOOD=0 latch_out=0 switch_supply=0 Green_LED=None pgood_LED=None Red_LED1=None Red_LED2=0 Red_LED3=None |
+| 2778469 | SCK=0 CS_n=0 MOSI=0 Osc_in=0 CP_trig=1 OTP_trig=0 UVLO_trig=1 latch_stat=0 PGOOD_comp=1 en_from_switch=0 rst_n_pin=1 | MISO=0 PWM_out=1 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=1 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=None En=None PGOOD=0 latch_out=0 switch_supply=0 Green_LED=None pgood_LED=None Red_LED1=None Red_LED2=0 Red_LED3=None |
+| 2778470 | SCK=0 CS_n=0 MOSI=0 Osc_in=0 CP_trig=1 OTP_trig=0 UVLO_trig=1 latch_stat=0 PGOOD_comp=1 en_from_switch=0 rst_n_pin=1 | MISO=0 PWM_out=1 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=1 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=None En=None PGOOD=0 latch_out=0 switch_supply=0 Green_LED=None pgood_LED=None Red_LED1=None Red_LED2=0 Red_LED3=None |
+
+
+## `En/model1_rtl0`
+
+The onset of each of the first 3 episodes, with the clocks before it.
+
+Seed 1, clock 1651402: model En=1, RTL En=0; inputs SCK=0 CS_n=1 MOSI=0 Osc_in=1 CP_trig=1 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1
+
+| Clock | Inputs | RTL outputs | Model outputs |
+|---:|---|---|---|
+| 1651394 | SCK=0 CS_n=1 MOSI=0 Osc_in=0 CP_trig=1 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=1 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=0 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=None pgood_LED=None Red_LED1=0 Red_LED2=0 Red_LED3=0 |
+| 1651395 | SCK=0 CS_n=1 MOSI=0 Osc_in=0 CP_trig=1 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=1 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=0 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=None pgood_LED=None Red_LED1=0 Red_LED2=0 Red_LED3=0 |
+| 1651396 | SCK=0 CS_n=1 MOSI=0 Osc_in=0 CP_trig=1 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=1 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=0 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=None pgood_LED=None Red_LED1=0 Red_LED2=0 Red_LED3=0 |
+| 1651397 | SCK=0 CS_n=1 MOSI=0 Osc_in=0 CP_trig=1 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=1 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=0 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=None pgood_LED=None Red_LED1=0 Red_LED2=0 Red_LED3=0 |
+| 1651398 | SCK=0 CS_n=1 MOSI=0 Osc_in=0 CP_trig=1 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=1 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=0 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=None pgood_LED=None Red_LED1=0 Red_LED2=0 Red_LED3=0 |
+| 1651399 | SCK=0 CS_n=1 MOSI=0 Osc_in=1 CP_trig=1 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=1 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=0 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=None pgood_LED=None Red_LED1=0 Red_LED2=0 Red_LED3=0 |
+| 1651400 | SCK=0 CS_n=1 MOSI=0 Osc_in=1 CP_trig=1 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=1 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=0 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=None pgood_LED=None Red_LED1=0 Red_LED2=0 Red_LED3=0 |
+| 1651401 | SCK=0 CS_n=1 MOSI=0 Osc_in=1 CP_trig=1 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=1 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=1 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=0 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=None pgood_LED=None Red_LED1=0 Red_LED2=0 Red_LED3=0 |
+
+Seed 2, clock 1000007: model En=1, RTL En=0; inputs SCK=0 CS_n=1 MOSI=0 Osc_in=1 CP_trig=0 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1
+
+| Clock | Inputs | RTL outputs | Model outputs |
+|---:|---|---|---|
+| 999999 | SCK=0 CS_n=1 MOSI=0 Osc_in=1 CP_trig=0 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=None En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=None Red_LED1=0 Red_LED2=0 Red_LED3=0 |
+| 1000000 | SCK=0 CS_n=1 MOSI=0 Osc_in=1 CP_trig=0 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=None En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=None Red_LED1=0 Red_LED2=0 Red_LED3=0 |
+| 1000001 | SCK=0 CS_n=1 MOSI=0 Osc_in=1 CP_trig=0 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=None En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=None Red_LED1=0 Red_LED2=0 Red_LED3=0 |
+| 1000002 | SCK=0 CS_n=1 MOSI=0 Osc_in=1 CP_trig=0 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=None En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=None Red_LED1=0 Red_LED2=0 Red_LED3=0 |
+| 1000003 | SCK=0 CS_n=1 MOSI=0 Osc_in=1 CP_trig=0 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=None En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=None Red_LED1=0 Red_LED2=0 Red_LED3=0 |
+| 1000004 | SCK=0 CS_n=1 MOSI=0 Osc_in=1 CP_trig=0 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=None En=None PGOOD=0 latch_out=0 switch_supply=0 Green_LED=None pgood_LED=None Red_LED1=0 Red_LED2=0 Red_LED3=0 |
+| 1000005 | SCK=0 CS_n=1 MOSI=0 Osc_in=1 CP_trig=0 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=None En=None PGOOD=0 latch_out=0 switch_supply=0 Green_LED=None pgood_LED=None Red_LED1=0 Red_LED2=0 Red_LED3=0 |
+| 1000006 | SCK=0 CS_n=1 MOSI=0 Osc_in=1 CP_trig=0 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=None En=None PGOOD=0 latch_out=0 switch_supply=0 Green_LED=None pgood_LED=None Red_LED1=0 Red_LED2=0 Red_LED3=0 |
+
+Seed 2, clock 2119711: model En=1, RTL En=0; inputs SCK=0 CS_n=1 MOSI=1 Osc_in=1 CP_trig=1 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1
+
+| Clock | Inputs | RTL outputs | Model outputs |
+|---:|---|---|---|
+| 2119703 | SCK=0 CS_n=1 MOSI=1 Osc_in=0 CP_trig=1 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=1 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=0 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=None pgood_LED=None Red_LED1=0 Red_LED2=0 Red_LED3=0 |
+| 2119704 | SCK=0 CS_n=1 MOSI=1 Osc_in=0 CP_trig=1 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=1 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=0 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=None pgood_LED=None Red_LED1=0 Red_LED2=0 Red_LED3=0 |
+| 2119705 | SCK=0 CS_n=1 MOSI=1 Osc_in=0 CP_trig=1 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=1 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=0 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=None pgood_LED=None Red_LED1=0 Red_LED2=0 Red_LED3=0 |
+| 2119706 | SCK=0 CS_n=1 MOSI=1 Osc_in=0 CP_trig=1 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=1 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=0 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=None pgood_LED=None Red_LED1=0 Red_LED2=0 Red_LED3=0 |
+| 2119707 | SCK=0 CS_n=1 MOSI=1 Osc_in=0 CP_trig=1 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=1 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=0 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=None pgood_LED=None Red_LED1=0 Red_LED2=0 Red_LED3=0 |
+| 2119708 | SCK=0 CS_n=1 MOSI=1 Osc_in=1 CP_trig=1 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=1 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=0 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=None pgood_LED=None Red_LED1=0 Red_LED2=0 Red_LED3=0 |
+| 2119709 | SCK=0 CS_n=1 MOSI=1 Osc_in=1 CP_trig=1 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=1 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=0 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=None pgood_LED=None Red_LED1=0 Red_LED2=0 Red_LED3=0 |
+| 2119710 | SCK=0 CS_n=1 MOSI=1 Osc_in=1 CP_trig=1 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=1 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=1 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=0 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=None pgood_LED=None Red_LED1=0 Red_LED2=0 Red_LED3=0 |
+
+
+## `Green_LED/model0_rtl1`
+
+The onset of each of the first 2 episodes, with the clocks before it.
+
+Seed 1, clock 2151405: model Green_LED=0, RTL Green_LED=1; inputs SCK=0 CS_n=1 MOSI=0 Osc_in=1 CP_trig=0 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1
+
+| Clock | Inputs | RTL outputs | Model outputs |
+|---:|---|---|---|
+| 2151397 | SCK=0 CS_n=1 MOSI=0 Osc_in=1 CP_trig=0 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=None En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=None Red_LED1=None Red_LED2=0 Red_LED3=0 |
+| 2151398 | SCK=0 CS_n=1 MOSI=0 Osc_in=1 CP_trig=0 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=None En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=None Red_LED1=None Red_LED2=0 Red_LED3=0 |
+| 2151399 | SCK=0 CS_n=1 MOSI=0 Osc_in=1 CP_trig=0 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=None En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=None Red_LED1=None Red_LED2=0 Red_LED3=0 |
+| 2151400 | SCK=0 CS_n=1 MOSI=0 Osc_in=1 CP_trig=0 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=None En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=None Red_LED1=None Red_LED2=0 Red_LED3=0 |
+| 2151401 | SCK=0 CS_n=1 MOSI=0 Osc_in=1 CP_trig=0 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=None En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=None Red_LED1=None Red_LED2=0 Red_LED3=0 |
+| 2151402 | SCK=0 CS_n=1 MOSI=0 Osc_in=1 CP_trig=0 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=None En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=None Red_LED1=None Red_LED2=0 Red_LED3=0 |
+| 2151403 | SCK=0 CS_n=1 MOSI=0 Osc_in=1 CP_trig=0 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=None En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=None Red_LED1=None Red_LED2=0 Red_LED3=0 |
+| 2151404 | SCK=0 CS_n=1 MOSI=0 Osc_in=1 CP_trig=0 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=None En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=None Red_LED1=None Red_LED2=0 Red_LED3=0 |
+
+Seed 2, clock 2778471: model Green_LED=0, RTL Green_LED=1; inputs SCK=0 CS_n=0 MOSI=0 Osc_in=0 CP_trig=1 OTP_trig=0 UVLO_trig=1 latch_stat=0 PGOOD_comp=1 en_from_switch=0 rst_n_pin=1
+
+| Clock | Inputs | RTL outputs | Model outputs |
+|---:|---|---|---|
+| 2778463 | SCK=0 CS_n=0 MOSI=0 Osc_in=1 CP_trig=1 OTP_trig=0 UVLO_trig=1 latch_stat=0 PGOOD_comp=1 en_from_switch=0 rst_n_pin=1 | MISO=0 PWM_out=1 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=1 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=None En=None PGOOD=0 latch_out=0 switch_supply=0 Green_LED=None pgood_LED=None Red_LED1=None Red_LED2=0 Red_LED3=None |
+| 2778464 | SCK=0 CS_n=0 MOSI=0 Osc_in=1 CP_trig=1 OTP_trig=0 UVLO_trig=1 latch_stat=0 PGOOD_comp=1 en_from_switch=0 rst_n_pin=1 | MISO=0 PWM_out=1 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=1 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=None En=None PGOOD=0 latch_out=0 switch_supply=0 Green_LED=None pgood_LED=None Red_LED1=None Red_LED2=0 Red_LED3=None |
+| 2778465 | SCK=0 CS_n=0 MOSI=0 Osc_in=1 CP_trig=1 OTP_trig=0 UVLO_trig=1 latch_stat=0 PGOOD_comp=1 en_from_switch=0 rst_n_pin=1 | MISO=0 PWM_out=1 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=1 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=None En=None PGOOD=0 latch_out=0 switch_supply=0 Green_LED=None pgood_LED=None Red_LED1=None Red_LED2=0 Red_LED3=None |
+| 2778466 | SCK=0 CS_n=0 MOSI=0 Osc_in=1 CP_trig=1 OTP_trig=0 UVLO_trig=1 latch_stat=0 PGOOD_comp=1 en_from_switch=0 rst_n_pin=1 | MISO=0 PWM_out=1 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=1 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=None En=None PGOOD=0 latch_out=0 switch_supply=0 Green_LED=None pgood_LED=None Red_LED1=None Red_LED2=0 Red_LED3=None |
+| 2778467 | SCK=0 CS_n=0 MOSI=0 Osc_in=1 CP_trig=1 OTP_trig=0 UVLO_trig=1 latch_stat=0 PGOOD_comp=1 en_from_switch=0 rst_n_pin=1 | MISO=0 PWM_out=1 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=1 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=None En=None PGOOD=0 latch_out=0 switch_supply=0 Green_LED=None pgood_LED=None Red_LED1=None Red_LED2=0 Red_LED3=None |
+| 2778468 | SCK=0 CS_n=0 MOSI=0 Osc_in=1 CP_trig=1 OTP_trig=0 UVLO_trig=1 latch_stat=0 PGOOD_comp=1 en_from_switch=0 rst_n_pin=1 | MISO=0 PWM_out=1 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=1 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=None En=None PGOOD=0 latch_out=0 switch_supply=0 Green_LED=None pgood_LED=None Red_LED1=None Red_LED2=0 Red_LED3=None |
+| 2778469 | SCK=0 CS_n=0 MOSI=0 Osc_in=0 CP_trig=1 OTP_trig=0 UVLO_trig=1 latch_stat=0 PGOOD_comp=1 en_from_switch=0 rst_n_pin=1 | MISO=0 PWM_out=1 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=1 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=None En=None PGOOD=0 latch_out=0 switch_supply=0 Green_LED=None pgood_LED=None Red_LED1=None Red_LED2=0 Red_LED3=None |
+| 2778470 | SCK=0 CS_n=0 MOSI=0 Osc_in=0 CP_trig=1 OTP_trig=0 UVLO_trig=1 latch_stat=0 PGOOD_comp=1 en_from_switch=0 rst_n_pin=1 | MISO=0 PWM_out=1 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=1 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=None En=None PGOOD=0 latch_out=0 switch_supply=0 Green_LED=None pgood_LED=None Red_LED1=None Red_LED2=0 Red_LED3=None |
+
+
+## `Green_LED/model1_rtl0`
+
+The onset of each of the first 2 episodes, with the clocks before it.
+
+Seed 2, clock 1000007: model Green_LED=1, RTL Green_LED=0; inputs SCK=0 CS_n=1 MOSI=0 Osc_in=1 CP_trig=0 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1
+
+| Clock | Inputs | RTL outputs | Model outputs |
+|---:|---|---|---|
+| 999999 | SCK=0 CS_n=1 MOSI=0 Osc_in=1 CP_trig=0 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=None En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=None Red_LED1=0 Red_LED2=0 Red_LED3=0 |
+| 1000000 | SCK=0 CS_n=1 MOSI=0 Osc_in=1 CP_trig=0 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=None En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=None Red_LED1=0 Red_LED2=0 Red_LED3=0 |
+| 1000001 | SCK=0 CS_n=1 MOSI=0 Osc_in=1 CP_trig=0 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=None En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=None Red_LED1=0 Red_LED2=0 Red_LED3=0 |
+| 1000002 | SCK=0 CS_n=1 MOSI=0 Osc_in=1 CP_trig=0 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=None En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=None Red_LED1=0 Red_LED2=0 Red_LED3=0 |
+| 1000003 | SCK=0 CS_n=1 MOSI=0 Osc_in=1 CP_trig=0 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=None En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=None Red_LED1=0 Red_LED2=0 Red_LED3=0 |
+| 1000004 | SCK=0 CS_n=1 MOSI=0 Osc_in=1 CP_trig=0 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=None En=None PGOOD=0 latch_out=0 switch_supply=0 Green_LED=None pgood_LED=None Red_LED1=0 Red_LED2=0 Red_LED3=0 |
+| 1000005 | SCK=0 CS_n=1 MOSI=0 Osc_in=1 CP_trig=0 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=None En=None PGOOD=0 latch_out=0 switch_supply=0 Green_LED=None pgood_LED=None Red_LED1=0 Red_LED2=0 Red_LED3=0 |
+| 1000006 | SCK=0 CS_n=1 MOSI=0 Osc_in=1 CP_trig=0 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=None En=None PGOOD=0 latch_out=0 switch_supply=0 Green_LED=None pgood_LED=None Red_LED1=0 Red_LED2=0 Red_LED3=0 |
+
+Seed 2, clock 2119799: model Green_LED=1, RTL Green_LED=0; inputs SCK=0 CS_n=1 MOSI=1 Osc_in=1 CP_trig=0 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1
+
+| Clock | Inputs | RTL outputs | Model outputs |
+|---:|---|---|---|
+| 2119791 | SCK=0 CS_n=1 MOSI=1 Osc_in=1 CP_trig=1 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=1 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=None pgood_LED=None Red_LED1=0 Red_LED2=0 Red_LED3=0 |
+| 2119792 | SCK=0 CS_n=1 MOSI=1 Osc_in=1 CP_trig=1 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=1 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=None pgood_LED=None Red_LED1=0 Red_LED2=0 Red_LED3=0 |
+| 2119793 | SCK=0 CS_n=1 MOSI=1 Osc_in=1 CP_trig=0 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=1 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=None pgood_LED=None Red_LED1=0 Red_LED2=0 Red_LED3=0 |
+| 2119794 | SCK=0 CS_n=1 MOSI=1 Osc_in=1 CP_trig=0 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=1 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=None pgood_LED=None Red_LED1=0 Red_LED2=0 Red_LED3=0 |
+| 2119795 | SCK=0 CS_n=1 MOSI=1 Osc_in=1 CP_trig=0 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=0 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=None pgood_LED=None Red_LED1=0 Red_LED2=0 Red_LED3=0 |
+| 2119796 | SCK=0 CS_n=1 MOSI=1 Osc_in=1 CP_trig=0 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_from_switch=1 rst_n_pin=1 | MISO=0 PWM_out=0 En=0 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=0 pgood_LED=0 Red_LED1=0 Red_LED2=0 Red_LED3=0 | MISO=0 PWM_out=0 En=1 PGOOD=0 latch_out=0 switch_supply=0 Green_LED=None pgood_LED=None Red_LED1=0 Red_LED2=0 Red_LED3=0 |
+| 2119797 | SCK=0 CS_n=1 MOSI=1 Osc_in=1 CP_trig=0 OTP_trig=0 UVLO_trig=0 latch_stat=0 PGOOD_comp=1 en_
+
+... cut here; the whole report is in `ref/divergences.md`
+
