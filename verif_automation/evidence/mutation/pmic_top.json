@@ -3080,6 +3080,26 @@
    "mutants": [
     "pmic_top.369.AIM.225"
    ]
+  },
+  {
+   "n": 171,
+   "kind": "mutation",
+   "date": "2026-12-31",
+   "time": "13:37",
+   "commit": "dc6adce",
+   "uncommitted": false,
+   "scope": "ids pmic_top.473.AIM.327",
+   "mutants": 1,
+   "counts": {
+    "killed": 1
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "TESTCASE=l_aborted_read_of_ftime_2_keeps_the_fault_record",
+   "baseline": {
+    "tb_top_cocotb": 48.39423608779907
+   },
+   "first_fail": true
   }
  ],
  "mutants": {
@@ -13683,6 +13703,18 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 171,
+     "status": "killed",
+     "detail": "test l_aborted_read_of_ftime_2_keeps_the_fault_record",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "l_aborted_read_of_ftime_2_keeps_the_fault_record"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -13701,9 +13733,9 @@
      "reason": "multi-byte read snapshot untested: no burst read checks that every byte, at addresses outside the TIME bank too, comes from the snapshot taken at the first data byte, with the source changing during the read"
     }
    ],
-   "id": "pmic_top.378.AIM.327",
+   "id": "pmic_top.473.AIM.327",
    "operator": "AIM",
-   "line": 378,
+   "line": 473,
    "description": "reg_file is told a read data byte has been transferred at the first-byte strobe as well as after each byte is clocked out, so the transfer is counted one byte early",
    "before": ".rd_byte_done(spi_rd_byte_done),",
    "after": ".rd_byte_done(spi_rd_byte_done | spi_rd_first),",

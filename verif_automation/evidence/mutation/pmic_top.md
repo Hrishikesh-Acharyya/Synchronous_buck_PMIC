@@ -7,12 +7,12 @@
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | mechanical | 153 | 128 | 12 | 0 | 0 | 13 | 0 | 0 | 91.5% |
-| AI-written | 380 | 354 | 1 | 2 | 0 | 23 | 0 | 0 | 93.9% |
-| all | 533 | 482 | 13 | 2 | 0 | 36 | 0 | 0 | 93.2% |
+| AI-written | 380 | 355 | 1 | 2 | 0 | 22 | 0 | 0 | 94.2% |
+| all | 533 | 483 | 13 | 2 | 0 | 35 | 0 | 0 | 93.4% |
 
-Survivors: 36 - 31 decided equivalent, 3 accepted, 2 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 99.6%.
+Survivors: 35 - 31 decided equivalent, 3 accepted, 1 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 99.8%.
 
-## Survivors (36)
+## Survivors (35)
 
 ### `pmic_top.97.CST.1` - u_cp_sync parameter RESET_VALUE: 1'b1 -> 1'b0
 
@@ -180,13 +180,6 @@ Survivors: 36 - 31 decided equivalent, 3 accepted, 2 a gap still to close, **0 n
 - AI judgement (step 31): **plausible**, high confidence - Delaying rd_first by a clock moves reg_file's read snapshot after the first byte is loaded, which can change the returned timestamp or counter bytes.
 - designer's decision (step 44): **gap** - multi-byte read snapshot untested: no burst read checks that every byte, at addresses outside the TIME bank too, comes from the snapshot taken at the first data byte, with the source changing during the read
 - designer's decision (step 170): **accepted** - the read snapshot is taken 20 ns later; if the ms tick lands on that clock TIME reads T+1, still consistent across bytes; reg_file: "Consistency matters here and freshness does not."
-
-### `pmic_top.378.AIM.327` - reg_file is told a read data byte has been transferred at the first-byte strobe as well as after each byte is clocked out, so the transfer is counted one byte early
-
-- before: `.rd_byte_done(spi_rd_byte_done),`
-- after: `.rd_byte_done(spi_rd_byte_done | spi_rd_first),`
-- AI judgement (step 31): **plausible**, high confidence - Pulsing rd_byte_done at rd_first as well advances reg_file's byte counter one byte early, so the data returned changes.
-- designer's decision (step 44): **gap** - multi-byte read snapshot untested: no burst read checks that every byte, at addresses outside the TIME bank too, comes from the snapshot taken at the first data byte, with the source changing during the read
 
 ### `pmic_top.388.AIM.342` - The switch-press pulse that restores the host enable only reaches reg_file while the supervisor is in S_OFF
 
@@ -456,6 +449,7 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 168 | 2026-12-31 12:25 | 609d4db | designer's decision: equivalent | pmic_top.526.AIM.302 - PGOOD includes run_active and is 0 whenever latch_out is 1. |
 | 169 | 2026-12-31 12:25 | 609d4db | designer's decision: accepted | pmic_top.165.CST.1 - observable only if MOSI never holds a level ~10 clocks before a sampled SCK rise after reset; a host meeting setup time at 1 MHz re-qualifies the filter; reads carry no CRC so the host judges read data (pmic_top description). |
 | 170 | 2026-12-31 12:25 | 609d4db | designer's decision: accepted | pmic_top.369.AIM.225 - the read snapshot is taken 20 ns later; if the ms tick lands on that clock TIME reads T+1, still consistent across bytes; reg_file: "Consistency matters here and freshness does not." |
+| 171 | 2026-12-31 13:37 | dc6adce | mutation run - ids pmic_top.473.AIM.327 - each suite ended at its first failing test | 1 mutants: 1 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -789,7 +783,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 324 | 25 | sequencing | The hiccup exit also waits for debounced UVLO to clear as well as the cool-down timer | survived |  |
 | 325 | 25 | missing_case | strike_counter's clean-run streak is broken by either overcurrent window trip, not only the RUN window trip | survived |  |
 | 326 | 26 | other | pwm_mask's modulator input is cut while the CPLD's strike latch is set, as if a latched-off board should also stop the gate PWM in logic | killed | gate_pwm_through_overcurrent_to_latch |
-| 327 | 26 | sequencing | reg_file is told a read data byte has been transferred at the first-byte strobe as well as after each byte is clocked out, so the transfer is counted one byte early | survived |  |
+| 327 | 26 | sequencing | reg_file is told a read data byte has been transferred at the first-byte strobe as well as after each byte is clocked out, so the transfer is counted one byte early | killed | l_aborted_read_of_ftime_2_keeps_the_fault_record |
 | 328 | 26 | wrong_event | strike_counter's hiccup event also includes the hiccup_done pulse from the timer, so a strike is taken on entering the cool-down and again when it finishes | survived |  |
 | 329 | 26 | missing_case | The host CONTROL disable is ignored while the supervisor is in S_OFF, so it no longer blocks start-up | killed | 2 testbench checks |
 | 330 | 26 | missing_case | The physical enable switch being turned off is ignored during soft start and honoured in the other states | killed | 2 testbench checks |
@@ -1232,7 +1226,6 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `pmic_top.377.AIM.214` | reg_file's timestamp snapshot is only taken for reads that begin inside the TIME bank (0x18-0x1A), though rd_first must freeze it at the start of any read | 30:survived 69:survived 74:killed | timestamp_burst_snapshot |
 | `pmic_top.377.ICS.1` | u_reg_file: .rd_first and .rd_byte_done swapped | 30:killed | 8 testbench checks |
 | `pmic_top.378.AIM.125` | reg_file's 'data byte transferred' strobe also counts write data bytes, so a write that releases a byte at 0x20 counts as the host having read the fault record | 30:killed | 2 testbench checks |
-| `pmic_top.378.AIM.327` | reg_file is told a read data byte has been transferred at the first-byte strobe as well as after each byte is clocked out, so the transfer is counted one byte early | 30:survived 69:survived |  |
 | `pmic_top.378.ICS.1` | u_reg_file: .rd_byte_done and .integrity_OK swapped | 30:killed | 47 testbench checks |
 | `pmic_top.379.AIM.121` | reg_file commits staged writes at the end of any write transaction (integrity_ok or txn_abort), mixing up 'transaction ended' with 'transaction validated' | 30:killed | 4 testbench checks |
 | `pmic_top.379.AIM.179` | reg_file's commit and discard strobes are qualified by chip select still asserted, though spi_slave raises both only after CS has risen at the end of the transaction | 30:killed | 51 testbench checks |
@@ -1383,6 +1376,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `pmic_top.473.AIM.294` | pgood_gen is qualified on S_SS as well as S_RUN, as if the rail should be handed over as soon as it is in window during soft start | 30:survived 69:survived 125:killed | a_pgood_only_running, pgood_low_through_slow_soft_start |
 | `pmic_top.473.AIM.303` | pgood_gen's 'regulating' qualifier also holds through the hiccup cool-down, as if the rail were still good while cooling | 30:killed | 2 testbench checks |
 | `pmic_top.473.AIM.32` | pgood_gen is qualified on soft_start's SS_done ('ramp finished') instead of the supervisor's run_active | 30:killed | 2 testbench checks |
+| `pmic_top.473.AIM.327` | reg_file is told a read data byte has been transferred at the first-byte strobe as well as after each byte is clocked out, so the transfer is counted one byte early | 30:survived 69:survived 171:killed | l_aborted_read_of_ftime_2_keeps_the_fault_record |
 | `pmic_top.483.AIM.134` | The fault-log timebase prescaler is set with ms_to_sw_cycles(1) instead of the clk-based package value. The timestamp counts clk ticks, so a 'millisecond' tick comes every 450 clocks (9 us) instead of every 50000. | 30:killed | 1 testbench checks |
 | `pmic_top.483.AIM.210` | The timestamp prescaler is handed PRESCALE_VAL minus one, an off-by-one 'fix' made at the call site although timestamp already compares its prescaler with PRESCALE_VAL-1 | 30:survived 69:survived 95:killed | timestamp_tick_length_exact |
 | `pmic_top.485.AIM.153` | The fault-log timestamp is held in reset whenever the gate driver is disabled, reading 'time since start of convertor' as time since the converter was enabled, though the timestamp must free-run in every state and be cleared only by rst_n | 30:killed | 5 testbench checks |
