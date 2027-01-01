@@ -10,6 +10,7 @@
 #
 # Global variables: PYTHON, SV_LINT, CONTRACT, MUTATION, EVIDENCE, RULES, FILES,
 #                   MODULE, OPERATORS, SAMPLE, SEED, JOBS, IDS, SIM_ARGS, TWO_PASS, SLICE, FIRST_FAIL,
+#                   BASELINE_TIMEOUT,
 #                   TRIAGE, AUDIT, CHUNK, MODEL, EFFORT, RESUME, DRY, COUNT,
 #                   RECORD, AS, WHY, SEEDS, CYCLES, SHADOW, MINE_OPTS, MUTANTS - see below
 #                   STRICT, FAST, TRACE_RECORD - for the traceability targets,
@@ -52,6 +53,11 @@ SLICE     ?=
 #                 first failing test: the mutant is killed, and named by that
 #                 test and the assertions that fired before it
 FIRST_FAIL ?=
+# BASELINE_TIMEOUT: optional - seconds each unmutated baseline run of make
+#                 mutate may take before the run stops (the runner's default,
+#                 3600, when empty). pmic_top's whole tb_top_cocotb suite
+#                 runs 5100-8700 s: set e.g. BASELINE_TIMEOUT=14400 for it
+BASELINE_TIMEOUT ?=
 # TRIAGE / AUDIT: optional - the AI triage's output (make triage writes
 #                 build/mutation/triage.json), and how many of the mutants it
 #                 judged equivalent are simulated anyway: all (default), a
@@ -129,7 +135,8 @@ MUTATION_ARGS = $(if $(MODULE),--modules $(MODULE)) $(if $(OPERATORS),--operator
                 $(if $(IDS),--ids $(IDS)) $(if $(TARGET),--target $(TARGET)) $(if $(SIM_ARGS),--sim-args "$(SIM_ARGS)") \
                 $(if $(TRIAGE),--triage $(TRIAGE) --audit $(AUDIT)) $(if $(RESUME),--resume $(RESUME)) $(NO_RECORD) \
                 $(if $(filter 1,$(TWO_PASS)),--two-pass) $(if $(SLICE),--slice $(SLICE)) \
-                $(if $(filter 1,$(FIRST_FAIL)),--first-fail)
+                $(if $(filter 1,$(FIRST_FAIL)),--first-fail) \
+                $(if $(BASELINE_TIMEOUT),--baseline-timeout $(BASELINE_TIMEOUT))
 
 # TRIAGE_ARGS: the triage settings as script options
 TRIAGE_ARGS = $(if $(MODULE),--modules $(MODULE)) $(if $(CHUNK),--chunk $(CHUNK)) $(AGENT_ARGS) \
@@ -417,7 +424,7 @@ setup_check:  ## check that the tools these commands need are installed
 #         your machine, a module at a time if you like. The report lands in
 #         build/mutation/<run>/, and each mutant's outcome is added to its
 #         module's record in evidence/mutation/.
-mutate:  ## run mutation testing (MODULE=, OPERATORS=, SAMPLE=, SEED=, JOBS=, IDS=, TARGET=tb_top_cocotb, SIM_ARGS=, RESUME=, TWO_PASS=1, SLICE=, FIRST_FAIL=1) - hours for all
+mutate:  ## run mutation testing (MODULE=, OPERATORS=, SAMPLE=, SEED=, JOBS=, IDS=, TARGET=tb_top_cocotb, SIM_ARGS=, RESUME=, TWO_PASS=1, SLICE=, FIRST_FAIL=1, BASELINE_TIMEOUT=s) - hours for all
 	@$(PYTHON) $(MUTATION) $(MUTATION_ARGS)
 
 check_scripts:  ## syntax-check every script in this folder

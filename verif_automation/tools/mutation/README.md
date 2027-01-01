@@ -307,6 +307,21 @@ slice); pass 2 is 1.4 job-hours a mutant, so between about 55 job-hours (the
 sample first (`SAMPLE=40 TWO_PASS=1 FIRST_FAIL=1`) to see how many reach
 pass 2 before the whole module.
 
+**The baseline's time limit.** Before any mutant, the runner runs each
+target (and, with `TWO_PASS=1`, each slice) once on the unmutated RTL, and a
+baseline that does not finish in time stops the whole run as a failed
+baseline. That limit is 3600 s by default, and pmic_top's whole
+`tb_top_cocotb` suite takes 5100-8700 s unmutated (longer on a loaded
+machine), so a pmic_top run that needs the whole suite - one pass, or pass 2
+of a two-pass run - cannot start under it. `BASELINE_TIMEOUT=<seconds>`
+(`--baseline-timeout`) sets the limit; empty keeps 3600 s. The mutants' own
+limits are unchanged: `--timeout-factor` (10) times the baseline of the same
+target and slice, at least 120 s.
+
+```
+make mutate MODULE=pmic_top TARGET=tb_top_cocotb TWO_PASS=1 FIRST_FAIL=1 BASELINE_TIMEOUT=14400
+```
+
 **Running it by hand.** `slices.py NAME` prints the `sim/` make variables
 that run a slice (`TESTCASE=` for cocotb, and the shorter walk), so a slice
 can be run on its own:
@@ -331,6 +346,8 @@ make mutate MODULE=spi_slave TWO_PASS=1 JOBS=2  # a fast slice first, the whole 
 make mutate MODULE=spi_slave TWO_PASS=1 FIRST_FAIL=1 JOBS=2
                                                 # the same, each suite stopped at its first failing test
 make mutate MODULE=pmic_top TARGET=tb_top_cocotb TWO_PASS=1
+                                                # (note: its whole-suite baseline runs past the default
+                                                # 3600 s limit - add BASELINE_TIMEOUT=14400, see above)
 make mutate RESUME=build/mutation/<run>         # continues a two-pass run too, in whichever pass
 ```
 

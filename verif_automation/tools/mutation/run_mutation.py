@@ -105,6 +105,12 @@
 #                                 decided it ("pass": screen, slice or full)
 #                     --slice     the slices to use, by name (default: each
 #                                 target's default slice in slices.py)
+#                     --baseline-timeout  seconds each unmutated baseline
+#                                 run may take (default 3600); a baseline
+#                                 that runs longer stops the run as a failed
+#                                 baseline. pmic_top's whole tb_top_cocotb
+#                                 suite takes 5100-8700 s, so a run that
+#                                 needs it sets this higher, e.g. 14400
 #                     --first-fail end each run of a cocotb suite at the
 #                                 first test that fails: the mutant is
 #                                 killed, recorded with that test and the
@@ -666,6 +672,9 @@ def main():
     ap.add_argument("--audit", default="all")
     ap.add_argument("--jobs", type=int, default=os.cpu_count() or 2)
     ap.add_argument("--timeout-factor", type=float, default=10.0)
+    ap.add_argument("--baseline-timeout", type=float, default=3600.0,
+                    help="seconds each unmutated baseline run may take before the run stops (default 3600); "
+                         "pmic_top's whole tb_top_cocotb suite runs past an hour")
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--keep", action="store_true", help="keep each mutant's scratch folder")
@@ -798,7 +807,7 @@ def main():
             print(f"baseline  {label} ...", flush=True)
             status, secs, detail, covers = run_target(target, top, REPO / "rtl-systemverilog",
                                                       scratch / "baseline" / (target + (f"_{sl}" if sl else "")),
-                                                      3600, SL.make_vars(sl) if sl else ())
+                                                      args.baseline_timeout, SL.make_vars(sl) if sl else ())
             if status != "survived":
                 why = killed_text(detail) if status == "killed" else detail
                 sys.exit(f"baseline: {label} fails on the unmutated RTL ({status}: {why}) - fix that first")
