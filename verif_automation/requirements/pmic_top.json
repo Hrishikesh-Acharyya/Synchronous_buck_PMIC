@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "module": "pmic_top",
- "generated": "Seeded by tools/traceability/seed.py at commit 9799efe from evidence/ai_runs/2026-12-17_expand_checkers_8 (21 clauses); 1 mine_traces runs (7 kept properties). A generated first draft for the designer's review: the requirement boundaries, kind, verify_by and every link are unconfirmed until reviewed - set confirmed: true on a link once checked, retire (never delete) a requirement that is not one, and give each new requirement the number in next_id. Brought in line with the contract at 7e970fc (the pmic_top description of commit 1b79479) from evidence/ai_runs/2026-12-31_shadow_model (49 clauses): new quotes took new ids from next_id, a quote the new text extends was retired, and the shadow run's aliases and imported links were added; every added link is unconfirmed.",
+ "generated": "Seeded by tools/traceability/seed.py at commit 9799efe from evidence/ai_runs/2026-12-17_expand_checkers_8 (21 clauses); 1 mine_traces runs (7 kept properties). A generated first draft for the designer's review: the requirement boundaries, kind, verify_by and every link are unconfirmed until reviewed - set confirmed: true on a link once checked, retire (never delete) a requirement that is not one, and give each new requirement the number in next_id. Brought in line with the contract at 7e970fc (the pmic_top description of commit 1b79479) from evidence/ai_runs/2026-12-31_shadow_model (49 clauses): new quotes took new ids from next_id, a quote the new text extends was retired, and the shadow run's aliases and imported links were added; every added link is unconfirmed. Links of expand run A413 (evidence/ai_runs/2027-01-01_expand_checkers, contract at 060efda, the same text as 7e970fc) imported: its clause aliases and its existing/added labels, matched to the table's quotes by fingerprint; every added link is unconfirmed.",
  "contract_commit": "7e970fc",
  "next_id": {
   "R": 50,
@@ -19,7 +19,8 @@
    "origin": "expand",
    "aliases": [
     "expand:2026-12-17_expand_checkers_8:C1",
-    "shadow:2026-12-31_shadow_model:C2"
+    "shadow:2026-12-31_shadow_model:C2",
+    "expand:2027-01-01_expand_checkers:C1"
    ],
    "parent": [],
    "status": "active",
@@ -64,6 +65,46 @@
      "from": "evidence/ai_runs/2026-12-17_expand_checkers_8",
      "confirmed": false,
      "note": "C1 already_checked (existing)"
+    },
+    {
+     "to": "pmic_top_sva:a_reset_safe",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2027-01-01_expand_checkers",
+     "confirmed": false,
+     "note": "C1 already_checked (existing)"
+    },
+    {
+     "to": "pmic_top_sva:a_en_only_switching_states",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2027-01-01_expand_checkers",
+     "confirmed": false,
+     "note": "C1 already_checked (existing)"
+    },
+    {
+     "to": "pmic_top_sva:a_en_gated_by_faults",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2027-01-01_expand_checkers",
+     "confirmed": false,
+     "note": "C1 already_checked (existing)"
+    },
+    {
+     "to": "pmic_top_sva:a_pwm_only_when_modulator",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2027-01-01_expand_checkers",
+     "confirmed": false,
+     "note": "C1 already_checked (existing)"
+    },
+    {
+     "to": "pmic_top_sva:a_pgood_only_running",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2027-01-01_expand_checkers",
+     "confirmed": false,
+     "note": "C1 already_checked (existing)"
     }
    ]
   },
@@ -78,7 +119,8 @@
    "origin": "expand",
    "aliases": [
     "expand:2026-12-17_expand_checkers_8:C2",
-    "shadow:2026-12-31_shadow_model:C3"
+    "shadow:2026-12-31_shadow_model:C3",
+    "expand:2027-01-01_expand_checkers:C2"
    ],
    "parent": [],
    "status": "active",
@@ -96,7 +138,8 @@
    "origin": "expand",
    "aliases": [
     "expand:2026-12-17_expand_checkers_8:C3",
-    "shadow:2026-12-31_shadow_model:C4"
+    "shadow:2026-12-31_shadow_model:C4",
+    "expand:2027-01-01_expand_checkers:C3"
    ],
    "parent": [],
    "status": "active",
@@ -114,7 +157,8 @@
    "origin": "expand",
    "aliases": [
     "expand:2026-12-17_expand_checkers_8:C4",
-    "shadow:2026-12-31_shadow_model:C5"
+    "shadow:2026-12-31_shadow_model:C5",
+    "expand:2027-01-01_expand_checkers:C4"
    ],
    "parent": [],
    "status": "active",
@@ -149,7 +193,8 @@
    "origin": "expand",
    "aliases": [
     "expand:2026-12-17_expand_checkers_8:C5",
-    "shadow:2026-12-31_shadow_model:C6"
+    "shadow:2026-12-31_shadow_model:C6",
+    "expand:2027-01-01_expand_checkers:C5"
    ],
    "parent": [],
    "status": "active",
@@ -176,7 +221,8 @@
    "origin": "expand",
    "aliases": [
     "expand:2026-12-17_expand_checkers_8:C6",
-    "shadow:2026-12-31_shadow_model:C7"
+    "shadow:2026-12-31_shadow_model:C7",
+    "expand:2027-01-01_expand_checkers:C6"
    ],
    "parent": [],
    "status": "active",
@@ -211,7 +257,8 @@
    "origin": "expand",
    "aliases": [
     "expand:2026-12-17_expand_checkers_8:C7",
-    "shadow:2026-12-31_shadow_model:C8"
+    "shadow:2026-12-31_shadow_model:C8",
+    "expand:2027-01-01_expand_checkers:C7"
    ],
    "parent": [],
    "status": "active",
@@ -238,7 +285,8 @@
    "origin": "expand",
    "aliases": [
     "expand:2026-12-17_expand_checkers_8:C8",
-    "shadow:2026-12-31_shadow_model:C9"
+    "shadow:2026-12-31_shadow_model:C9",
+    "expand:2027-01-01_expand_checkers:C8"
    ],
    "parent": [],
    "status": "active",
@@ -273,7 +321,8 @@
    "origin": "expand",
    "aliases": [
     "expand:2026-12-17_expand_checkers_8:C9",
-    "shadow:2026-12-31_shadow_model:C10"
+    "shadow:2026-12-31_shadow_model:C10",
+    "expand:2027-01-01_expand_checkers:C9"
    ],
    "parent": [],
    "status": "active",
@@ -292,7 +341,8 @@
    "aliases": [
     "expand:2026-12-17_expand_checkers_8:C10",
     "shadow:2026-12-31_shadow_model:C48",
-    "shadow:2026-12-31_shadow_model:C49"
+    "shadow:2026-12-31_shadow_model:C49",
+    "expand:2027-01-01_expand_checkers:C39"
    ],
    "parent": [],
    "status": "active",
@@ -313,6 +363,14 @@
      "from": "evidence/ai_runs/2026-12-31_shadow_model",
      "confirmed": false,
      "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    },
+    {
+     "to": "pmic_top_sva:a_miso_silent_without_telemetry",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2027-01-01_expand_checkers",
+     "confirmed": false,
+     "note": "C39 static (existing)"
     }
    ]
   },
@@ -354,7 +412,8 @@
    "origin": "expand",
    "aliases": [
     "expand:2026-12-17_expand_checkers_8:C12",
-    "shadow:2026-12-31_shadow_model:C38"
+    "shadow:2026-12-31_shadow_model:C38",
+    "expand:2027-01-01_expand_checkers:C29"
    ],
    "parent": [],
    "status": "active",
@@ -383,6 +442,22 @@
      "from": "evidence/ai_runs/2026-12-31_shadow_model",
      "confirmed": false,
      "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    },
+    {
+     "to": "pmic_top_sva:a_pwm_only_when_modulator",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2027-01-01_expand_checkers",
+     "confirmed": false,
+     "note": "C29 already_checked (existing)"
+    },
+    {
+     "to": "pmic_top_sva:a_pwm_on_time_capped",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2027-01-01_expand_checkers",
+     "confirmed": false,
+     "note": "C29 already_checked (existing)"
     }
    ]
   },
@@ -397,7 +472,8 @@
    "origin": "expand",
    "aliases": [
     "expand:2026-12-17_expand_checkers_8:C13",
-    "shadow:2026-12-31_shadow_model:C39"
+    "shadow:2026-12-31_shadow_model:C39",
+    "expand:2027-01-01_expand_checkers:C30"
    ],
    "parent": [],
    "status": "active",
@@ -426,6 +502,22 @@
      "from": "evidence/ai_runs/2026-12-31_shadow_model",
      "confirmed": false,
      "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    },
+    {
+     "to": "pmic_top_sva:a_en_only_switching_states",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2027-01-01_expand_checkers",
+     "confirmed": false,
+     "note": "C30 already_checked (existing)"
+    },
+    {
+     "to": "pmic_top_sva:a_en_gated_by_faults",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2027-01-01_expand_checkers",
+     "confirmed": false,
+     "note": "C30 already_checked (existing)"
     }
    ]
   },
@@ -440,7 +532,8 @@
    "origin": "expand",
    "aliases": [
     "expand:2026-12-17_expand_checkers_8:C14",
-    "shadow:2026-12-31_shadow_model:C40"
+    "shadow:2026-12-31_shadow_model:C40",
+    "expand:2027-01-01_expand_checkers:C31"
    ],
    "parent": [],
    "status": "active",
@@ -469,6 +562,22 @@
      "from": "evidence/ai_runs/2026-12-31_shadow_model",
      "confirmed": false,
      "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    },
+    {
+     "to": "pmic_top_sva:a_pgood_only_running",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2027-01-01_expand_checkers",
+     "confirmed": false,
+     "note": "C31 already_checked (existing)"
+    },
+    {
+     "to": "pmic_top_sva:a_switch_supply_is_pgood",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2027-01-01_expand_checkers",
+     "confirmed": false,
+     "note": "C31 already_checked (existing)"
     }
    ]
   },
@@ -483,7 +592,8 @@
    "origin": "expand",
    "aliases": [
     "expand:2026-12-17_expand_checkers_8:C15",
-    "shadow:2026-12-31_shadow_model:C41"
+    "shadow:2026-12-31_shadow_model:C41",
+    "expand:2027-01-01_expand_checkers:C32"
    ],
    "parent": [],
    "status": "active",
@@ -512,6 +622,22 @@
      "from": "evidence/ai_runs/2026-12-31_shadow_model",
      "confirmed": false,
      "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    },
+    {
+     "to": "pmic_top_sva:a_reset_safe",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2027-01-01_expand_checkers",
+     "confirmed": false,
+     "note": "C32 cross_module (existing)"
+    },
+    {
+     "to": "pmic_top_sva:a_en_gated_by_faults",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2027-01-01_expand_checkers",
+     "confirmed": false,
+     "note": "C32 cross_module (existing)"
     }
    ]
   },
@@ -526,7 +652,8 @@
    "origin": "expand",
    "aliases": [
     "expand:2026-12-17_expand_checkers_8:C16",
-    "shadow:2026-12-31_shadow_model:C42"
+    "shadow:2026-12-31_shadow_model:C42",
+    "expand:2027-01-01_expand_checkers:C33"
    ],
    "parent": [],
    "status": "active",
@@ -547,6 +674,14 @@
      "from": "evidence/ai_runs/2026-12-31_shadow_model",
      "confirmed": false,
      "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    },
+    {
+     "to": "pmic_top_sva:a_switch_supply_is_pgood",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2027-01-01_expand_checkers",
+     "confirmed": false,
+     "note": "C33 already_checked (existing)"
     }
    ]
   },
@@ -561,7 +696,8 @@
    "origin": "expand",
    "aliases": [
     "expand:2026-12-17_expand_checkers_8:C17",
-    "shadow:2026-12-31_shadow_model:C43"
+    "shadow:2026-12-31_shadow_model:C43",
+    "expand:2027-01-01_expand_checkers:C34"
    ],
    "parent": [],
    "status": "active",
@@ -588,7 +724,8 @@
    "origin": "expand",
    "aliases": [
     "expand:2026-12-17_expand_checkers_8:C18",
-    "shadow:2026-12-31_shadow_model:C44"
+    "shadow:2026-12-31_shadow_model:C44",
+    "expand:2027-01-01_expand_checkers:C35"
    ],
    "parent": [],
    "status": "active",
@@ -615,7 +752,8 @@
    "origin": "expand",
    "aliases": [
     "expand:2026-12-17_expand_checkers_8:C19",
-    "shadow:2026-12-31_shadow_model:C45"
+    "shadow:2026-12-31_shadow_model:C45",
+    "expand:2027-01-01_expand_checkers:C36"
    ],
    "parent": [],
    "status": "active",
@@ -642,7 +780,8 @@
    "origin": "expand",
    "aliases": [
     "expand:2026-12-17_expand_checkers_8:C20",
-    "shadow:2026-12-31_shadow_model:C46"
+    "shadow:2026-12-31_shadow_model:C46",
+    "expand:2027-01-01_expand_checkers:C37"
    ],
    "parent": [],
    "status": "active",
@@ -669,7 +808,8 @@
    "origin": "expand",
    "aliases": [
     "expand:2026-12-17_expand_checkers_8:C21",
-    "shadow:2026-12-31_shadow_model:C47"
+    "shadow:2026-12-31_shadow_model:C47",
+    "expand:2027-01-01_expand_checkers:C38"
    ],
    "parent": [],
    "status": "active",
@@ -738,7 +878,8 @@
    "verify_by_basis": "shadow status modelled",
    "origin": "shadow",
    "aliases": [
-    "shadow:2026-12-31_shadow_model:C12"
+    "shadow:2026-12-31_shadow_model:C12",
+    "expand:2027-01-01_expand_checkers:C10"
    ],
    "parent": [],
    "status": "active",
@@ -751,6 +892,22 @@
      "from": "evidence/ai_runs/2026-12-31_shadow_model",
      "confirmed": false,
      "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    },
+    {
+     "to": "pmic_top_sva:a_reset_clears_supply_and_miso",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2027-01-01_expand_checkers",
+     "confirmed": false,
+     "note": "C10 added (added)"
+    },
+    {
+     "to": "pmic_top_sva:c_reset_clears_supply_and_miso",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2027-01-01_expand_checkers",
+     "confirmed": false,
+     "note": "C10 added (added)"
     }
    ]
   },
@@ -764,7 +921,8 @@
    "verify_by_basis": "shadow status modelled",
    "origin": "shadow",
    "aliases": [
-    "shadow:2026-12-31_shadow_model:C13"
+    "shadow:2026-12-31_shadow_model:C13",
+    "expand:2027-01-01_expand_checkers:C11"
    ],
    "parent": [],
    "status": "active",
@@ -777,6 +935,14 @@
      "from": "evidence/ai_runs/2026-12-31_shadow_model",
      "confirmed": false,
      "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    },
+    {
+     "to": "pmic_top_sva:a_reset_safe",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2027-01-01_expand_checkers",
+     "confirmed": false,
+     "note": "C11 already_checked (existing)"
     }
    ]
   },
@@ -790,7 +956,8 @@
    "verify_by_basis": "shadow status modelled",
    "origin": "shadow",
    "aliases": [
-    "shadow:2026-12-31_shadow_model:C14"
+    "shadow:2026-12-31_shadow_model:C14",
+    "expand:2027-01-01_expand_checkers:C12"
    ],
    "parent": [],
    "status": "active",
@@ -803,6 +970,22 @@
      "from": "evidence/ai_runs/2026-12-31_shadow_model",
      "confirmed": false,
      "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    },
+    {
+     "to": "pmic_top_sva:a_flags_faulted_after_reset",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2027-01-01_expand_checkers",
+     "confirmed": false,
+     "note": "C12 added (added)"
+    },
+    {
+     "to": "pmic_top_sva:c_flags_faulted_after_reset",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2027-01-01_expand_checkers",
+     "confirmed": false,
+     "note": "C12 added (added)"
     }
    ]
   },
@@ -816,7 +999,8 @@
    "verify_by_basis": "shadow status modelled",
    "origin": "shadow",
    "aliases": [
-    "shadow:2026-12-31_shadow_model:C15"
+    "shadow:2026-12-31_shadow_model:C15",
+    "expand:2027-01-01_expand_checkers:C13"
    ],
    "parent": [],
    "status": "active",
@@ -829,6 +1013,22 @@
      "from": "evidence/ai_runs/2026-12-31_shadow_model",
      "confirmed": false,
      "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    },
+    {
+     "to": "pmic_top_sva:a_start_when_allowed",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2027-01-01_expand_checkers",
+     "confirmed": false,
+     "note": "C13 added (added)"
+    },
+    {
+     "to": "pmic_top_sva:c_start_when_allowed",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2027-01-01_expand_checkers",
+     "confirmed": false,
+     "note": "C13 added (added)"
     }
    ]
   },
@@ -842,7 +1042,8 @@
    "verify_by_basis": "shadow status modelled",
    "origin": "shadow",
    "aliases": [
-    "shadow:2026-12-31_shadow_model:C16"
+    "shadow:2026-12-31_shadow_model:C16",
+    "expand:2027-01-01_expand_checkers:C14"
    ],
    "parent": [],
    "status": "active",
@@ -855,6 +1056,22 @@
      "from": "evidence/ai_runs/2026-12-31_shadow_model",
      "confirmed": false,
      "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    },
+    {
+     "to": "pmic_top_sva:a_pwm_follows_modulator",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2027-01-01_expand_checkers",
+     "confirmed": false,
+     "note": "C14 added (added)"
+    },
+    {
+     "to": "pmic_top_sva:c_pwm_follows_modulator",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2027-01-01_expand_checkers",
+     "confirmed": false,
+     "note": "C14 added (added)"
     }
    ]
   },
@@ -868,7 +1085,8 @@
    "verify_by_basis": "shadow status modelled",
    "origin": "shadow",
    "aliases": [
-    "shadow:2026-12-31_shadow_model:C17"
+    "shadow:2026-12-31_shadow_model:C17",
+    "expand:2027-01-01_expand_checkers:C15"
    ],
    "parent": [],
    "status": "active",
@@ -881,6 +1099,14 @@
      "from": "evidence/ai_runs/2026-12-31_shadow_model",
      "confirmed": false,
      "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    },
+    {
+     "to": "pmic_top_sva:a_pwm_only_when_modulator",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2027-01-01_expand_checkers",
+     "confirmed": false,
+     "note": "C15 already_checked (existing)"
     }
    ]
   },
@@ -894,7 +1120,8 @@
    "verify_by_basis": "shadow status modelled",
    "origin": "shadow",
    "aliases": [
-    "shadow:2026-12-31_shadow_model:C18"
+    "shadow:2026-12-31_shadow_model:C18",
+    "expand:2027-01-01_expand_checkers:C16"
    ],
    "parent": [],
    "status": "active",
@@ -907,6 +1134,22 @@
      "from": "evidence/ai_runs/2026-12-31_shadow_model",
      "confirmed": false,
      "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    },
+    {
+     "to": "pmic_top_sva:a_pwm_follows_while_off",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2027-01-01_expand_checkers",
+     "confirmed": false,
+     "note": "C16 added (added)"
+    },
+    {
+     "to": "pmic_top_sva:c_pwm_follows_while_off",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2027-01-01_expand_checkers",
+     "confirmed": false,
+     "note": "C16 added (added)"
     }
    ]
   },
@@ -920,7 +1163,8 @@
    "verify_by_basis": "shadow status modelled",
    "origin": "shadow",
    "aliases": [
-    "shadow:2026-12-31_shadow_model:C19"
+    "shadow:2026-12-31_shadow_model:C19",
+    "expand:2027-01-01_expand_checkers:C17"
    ],
    "parent": [],
    "status": "active",
@@ -933,6 +1177,22 @@
      "from": "evidence/ai_runs/2026-12-31_shadow_model",
      "confirmed": false,
      "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    },
+    {
+     "to": "pmic_top_sva:a_en_gated_by_faults",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2027-01-01_expand_checkers",
+     "confirmed": false,
+     "note": "C17 already_checked (existing)"
+    },
+    {
+     "to": "pmic_top_sva:a_shutdown_forces_off",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2027-01-01_expand_checkers",
+     "confirmed": false,
+     "note": "C17 already_checked (existing)"
     }
    ]
   },
@@ -946,7 +1206,8 @@
    "verify_by_basis": "shadow status modelled",
    "origin": "shadow",
    "aliases": [
-    "shadow:2026-12-31_shadow_model:C20"
+    "shadow:2026-12-31_shadow_model:C20",
+    "expand:2027-01-01_expand_checkers:C18"
    ],
    "parent": [],
    "status": "active",
@@ -959,6 +1220,22 @@
      "from": "evidence/ai_runs/2026-12-31_shadow_model",
      "confirmed": false,
      "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    },
+    {
+     "to": "pmic_top_sva:a_run_entered_from_ss",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2027-01-01_expand_checkers",
+     "confirmed": false,
+     "note": "C18 added (added)"
+    },
+    {
+     "to": "pmic_top_sva:c_run_entered_from_ss",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2027-01-01_expand_checkers",
+     "confirmed": false,
+     "note": "C18 added (added)"
     }
    ]
   },
@@ -972,7 +1249,8 @@
    "verify_by_basis": "shadow status modelled",
    "origin": "shadow",
    "aliases": [
-    "shadow:2026-12-31_shadow_model:C21"
+    "shadow:2026-12-31_shadow_model:C21",
+    "expand:2027-01-01_expand_checkers:C19"
    ],
    "parent": [],
    "status": "active",
@@ -998,7 +1276,8 @@
    "verify_by_basis": "shadow status modelled",
    "origin": "shadow",
    "aliases": [
-    "shadow:2026-12-31_shadow_model:C22"
+    "shadow:2026-12-31_shadow_model:C22",
+    "expand:2027-01-01_expand_checkers:C20"
    ],
    "parent": [],
    "status": "active",
@@ -1024,7 +1303,8 @@
    "verify_by_basis": "shadow status modelled",
    "origin": "shadow",
    "aliases": [
-    "shadow:2026-12-31_shadow_model:C23"
+    "shadow:2026-12-31_shadow_model:C23",
+    "expand:2027-01-01_expand_checkers:C21"
    ],
    "parent": [],
    "status": "active",
@@ -1037,6 +1317,22 @@
      "from": "evidence/ai_runs/2026-12-31_shadow_model",
      "confirmed": false,
      "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    },
+    {
+     "to": "pmic_top_sva:a_latch_out_held_until_reset",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2027-01-01_expand_checkers",
+     "confirmed": false,
+     "note": "C21 added (added)"
+    },
+    {
+     "to": "pmic_top_sva:c_latch_out_held_until_reset",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2027-01-01_expand_checkers",
+     "confirmed": false,
+     "note": "C21 added (added)"
     }
    ]
   },
@@ -1050,7 +1346,8 @@
    "verify_by_basis": "shadow status modelled",
    "origin": "shadow",
    "aliases": [
-    "shadow:2026-12-31_shadow_model:C24"
+    "shadow:2026-12-31_shadow_model:C24",
+    "expand:2027-01-01_expand_checkers:C22"
    ],
    "parent": [],
    "status": "active",
@@ -1076,7 +1373,8 @@
    "verify_by_basis": "shadow status modelled",
    "origin": "shadow",
    "aliases": [
-    "shadow:2026-12-31_shadow_model:C25"
+    "shadow:2026-12-31_shadow_model:C25",
+    "expand:2027-01-01_expand_checkers:C23"
    ],
    "parent": [],
    "status": "active",
@@ -1089,6 +1387,22 @@
      "from": "evidence/ai_runs/2026-12-31_shadow_model",
      "confirmed": false,
      "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    },
+    {
+     "to": "pmic_top_sva:a_pgood_after_run_qualify",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2027-01-01_expand_checkers",
+     "confirmed": false,
+     "note": "C23 added (added)"
+    },
+    {
+     "to": "pmic_top_sva:c_pgood_after_run_qualify",
+     "kind": "cover",
+     "how": "imported",
+     "from": "evidence/ai_runs/2027-01-01_expand_checkers",
+     "confirmed": false,
+     "note": "C23 added (added)"
     }
    ]
   },
@@ -1102,7 +1416,8 @@
    "verify_by_basis": "shadow status modelled",
    "origin": "shadow",
    "aliases": [
-    "shadow:2026-12-31_shadow_model:C26"
+    "shadow:2026-12-31_shadow_model:C26",
+    "expand:2027-01-01_expand_checkers:C24"
    ],
    "parent": [],
    "status": "active",
@@ -1115,6 +1430,22 @@
      "from": "evidence/ai_runs/2026-12-31_shadow_model",
      "confirmed": false,
      "note": "modelled; contract at 4d50154; 3 seeds x 3500000 clocks, 92560276 values compared; 0 divergences"
+    },
+    {
+     "to": "pmic_top_sva:a_pgood_only_running",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2027-01-01_expand_checkers",
+     "confirmed": false,
+     "note": "C24 already_checked (existing)"
+    },
+    {
+     "to": "pmic_top_sva:a_switch_supply_is_pgood",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2027-01-01_expand_checkers",
+     "confirmed": false,
+     "note": "C24 already_checked (existing)"
     }
    ]
   },
@@ -1128,7 +1459,8 @@
    "verify_by_basis": "shadow status modelled",
    "origin": "shadow",
    "aliases": [
-    "shadow:2026-12-31_shadow_model:C27"
+    "shadow:2026-12-31_shadow_model:C27",
+    "expand:2027-01-01_expand_checkers:C25"
    ],
    "parent": [],
    "status": "active",
@@ -1154,7 +1486,8 @@
    "verify_by_basis": "shadow status left_undefined",
    "origin": "shadow",
    "aliases": [
-    "shadow:2026-12-31_shadow_model:C28"
+    "shadow:2026-12-31_shadow_model:C28",
+    "expand:2027-01-01_expand_checkers:C26"
    ],
    "parent": [],
    "status": "active",
@@ -1181,7 +1514,8 @@
    "origin": "shadow",
    "aliases": [
     "shadow:2026-12-31_shadow_model:C29",
-    "expand:2026-12-17_expand_checkers_8:C11"
+    "expand:2026-12-17_expand_checkers_8:C11",
+    "expand:2027-01-01_expand_checkers:C27"
    ],
    "parent": [],
    "status": "active",
@@ -1202,6 +1536,14 @@
      "from": "evidence/ai_runs/2026-12-17_expand_checkers_8",
      "confirmed": false,
      "note": "C11 already_checked (existing)"
+    },
+    {
+     "to": "pmic_top_sva:a_reset_safe",
+     "kind": "assertion",
+     "how": "imported",
+     "from": "evidence/ai_runs/2027-01-01_expand_checkers",
+     "confirmed": false,
+     "note": "C27 already_checked (existing)"
     }
    ]
   },
@@ -1232,7 +1574,8 @@
    "verify_by_basis": "shadow status modelled",
    "origin": "shadow",
    "aliases": [
-    "shadow:2026-12-31_shadow_model:C31"
+    "shadow:2026-12-31_shadow_model:C31",
+    "expand:2027-01-01_expand_checkers:C28"
    ],
    "parent": [],
    "status": "active",
