@@ -1,0 +1,463 @@
+{
+ "clauses": [
+  {
+   "id": "C1",
+   "text": "Instantiates the reset synchroniser and one input synchroniser per asynchronous pin, then wires the supervisor FSM to the soft-start ramp, per-cycle PWM mask, rolling fault window, hiccup cool-down, strike counter and power-good generator.",
+   "source": "description",
+   "status": "already_checked",
+   "existing": [
+    "a_reset_safe",
+    "a_en_only_switching_states",
+    "a_en_gated_by_faults",
+    "a_pwm_only_when_modulator",
+    "a_pgood_only_running"
+   ],
+   "added_asserts": [],
+   "added_covers": [],
+   "approach": "The instantiation is fixed at elaboration; the wiring shows at the pins and on the nets the supervisor is fed, which groups 1 to 4 check: a block wired to the wrong net breaks one of them."
+  },
+  {
+   "id": "C2",
+   "text": "All clock domain crossing lives here: every signal from the analog side is comparator output with no relation to clk, and no submodule sees a raw pin.",
+   "source": "description",
+   "status": "static",
+   "existing": [],
+   "added_asserts": [],
+   "added_covers": [],
+   "approach": "Where the synchronisers sit and what each submodule is connected to is a fact of the netlist, not a value on a clock edge."
+  },
+  {
+   "id": "C3",
+   "text": "Each asynchronous input is synchronised once and the result distributed.",
+   "source": "description",
+   "status": "static",
+   "existing": [],
+   "added_asserts": [],
+   "added_covers": [],
+   "approach": "As C2: the number of synchronisers per pin and their fan-out are fixed at elaboration."
+  },
+  {
+   "id": "C4",
+   "text": "OTP, UVLO, latch_stat and the enable switch pass through input_debounce between the synchroniser and the supervisor.",
+   "source": "description",
+   "status": "needs_dut_port",
+   "existing": [],
+   "added_asserts": [],
+   "added_covers": [],
+   "approach": "The checker sees only the debounced nets; that they are debounced copies of the synchronised pins needs the synchronised, undebounced nets (OTP_sync and the like) as ports. The reset value they start from is C12."
+  },
+  {
+   "id": "C5",
+   "text": "CP_trig does not: fault_arbiter's rolling window already provides the duration filter.",
+   "source": "description",
+   "status": "needs_dut_port",
+   "existing": [],
+   "added_asserts": [],
+   "added_covers": [],
+   "approach": "That the valley-current comparator reaches fault_arbiter undebounced needs CP_sync or the pin, neither a port of this checker."
+  },
+  {
+   "id": "C6",
+   "text": "PGOOD_comp does not either: pgood_gen's deassert is immediate by design so the rail hands back before the output collapses.",
+   "source": "description",
+   "status": "needs_dut_port",
+   "existing": [],
+   "added_asserts": [],
+   "added_covers": [],
+   "approach": "PGOOD_comp and its synchronised copy are not ports; the immediate deassert is pgood_gen's own clause in its checker. The hand-back follows PGOOD on the same edge (a_switch_supply_is_pgood)."
+  },
+  {
+   "id": "C7",
+   "text": "TELEMETRY_EN selects the host-facing blocks in or out: SPI slave, register file, fault log, timestamp and PWM statistics, with the SPI line synchronisers and filters that exist only for them.",
+   "source": "description",
+   "status": "static",
+   "existing": [],
+   "added_asserts": [],
+   "added_covers": [],
+   "approach": "Which blocks a generate condition builds is fixed at elaboration."
+  },
+  {
+   "id": "C8",
+   "text": "With it 0 the control path runs on the package defaults - the same values reg_file resets to - so a disabled build behaves exactly as an enabled one the host never writes.",
+   "source": "description",
+   "status": "untestable",
+   "existing": [],
+   "added_asserts": [],
+   "added_covers": [],
+   "approach": "An equivalence between two builds; a bound checker sees one build, and the cocotb suite that binds this checker builds TELEMETRY_EN=1."
+  },
+  {
+   "id": "C9",
+   "text": "The Silicluster submission is the enabled build; the disabled build only costs the telemetry.",
+   "source": "description",
+   "status": "static",
+   "existing": [],
+   "added_asserts": [],
+   "added_covers": [],
+   "approach": "A configuration fact about which build is submitted."
+  },
+  {
+   "id": "C10",
+   "text": "Reset. rst_n_pin low clears every output at once.",
+   "source": "description",
+   "status": "added",
+   "existing": [],
+   "added_asserts": [
+    "a_reset_clears_supply_and_miso"
+   ],
+   "added_covers": [
+    "c_reset_clears_supply_and_miso"
+   ],
+   "approach": "Group 1 holds En, PWM_out, latch_out and PGOOD low in reset; switch_supply is tied to PGOOD only under disable iff and MISO not at all. The new group holds both low on every edge the synchronised reset is low. The LED pins are not ports of this checker; that the pin asserts the internal reset asynchronously is reset_sync's clause."
+  },
+  {
+   "id": "C11",
+   "text": "It is also the protection latch's drain button, so the SCR and latch_out always clear together.",
+   "source": "description",
+   "status": "already_checked",
+   "existing": [
+    "a_reset_safe"
+   ],
+   "added_asserts": [],
+   "added_covers": [],
+   "approach": "latch_out is low whenever the synchronised reset is low (group 1). The SCR itself is a board part, read back only through latch_stat."
+  },
+  {
+   "id": "C12",
+   "text": "After release the fault flags read as faulted and the switch as off until each has qualified, so with the switch already on the converter starts about 20 ms after reset.",
+   "source": "description",
+   "status": "added",
+   "existing": [],
+   "added_asserts": [
+    "a_flags_faulted_after_reset"
+   ],
+   "added_covers": [
+    "c_flags_faulted_after_reset"
+   ],
+   "approach": "On the first edge out of reset (out_of_reset still low) the debounced OTP, UVLO and latch read-back are high and the debounced switch low. A debouncer reset to clear or on fails. How long each takes to qualify (the 20 ms) is input_debounce's clause in its own checker."
+  },
+  {
+   "id": "C13",
+   "text": "Start. With the switch on, the host enable set and OTP, UVLO and the latch clear, En rises and soft start widens the on-time ceiling from 12 to 83 clocks (w), one clock every 16 switching cycles (w), about 2.5 ms in all.",
+   "source": "description",
+   "status": "added",
+   "existing": [],
+   "added_asserts": [
+    "a_start_when_allowed"
+   ],
+   "added_covers": [
+    "c_start_when_allowed"
+   ],
+   "approach": "An edge in S_OFF with every enable given and every hard fault clear is followed by S_SS, where En is high (group 2 ties En to the same conditions). A top that never starts passes every existing group. The ramp's start, step and end are soft_start's clauses; at the pin the ceiling is bounded by group 6."
+  },
+  {
+   "id": "C14",
+   "text": "Gate. PWM_out is Osc_in three clocks later, cut to the ceiling plus one clock.",
+   "source": "description",
+   "status": "added",
+   "existing": [],
+   "added_asserts": [
+    "a_pwm_follows_modulator"
+   ],
+   "added_covers": [
+    "c_pwm_follows_modulator"
+   ],
+   "approach": "Groups 3 and 6 say only that the pin is never longer than the modulator or the package ceiling; a pin stuck low passes both. The cut keeps at least the first clock, so a rise of Osc_sync is on PWM_out one edge later. The Osc_in-to-Osc_sync part of the latency needs the pin."
+  },
+  {
+   "id": "C15",
+   "text": "It is never longer than the modulator's pulse.",
+   "source": "description",
+   "status": "already_checked",
+   "existing": [
+    "a_pwm_only_when_modulator"
+   ],
+   "added_asserts": [],
+   "added_covers": [],
+   "approach": "PWM_out high only when Osc_sync was high one edge before."
+  },
+  {
+   "id": "C16",
+   "text": "It keeps following Osc_in while the converter is off: En is what stops the power stage.",
+   "source": "description",
+   "status": "added",
+   "existing": [],
+   "added_asserts": [
+    "a_pwm_follows_while_off"
+   ],
+   "added_covers": [
+    "c_pwm_follows_while_off"
+   ],
+   "approach": "C14's check with En low on both edges: a top that gates PWM_out with En, or shuts the mask outside S_SS and S_RUN, fails here."
+  },
+  {
+   "id": "C17",
+   "text": "Stop. En falls once OTP_trig, UVLO_trig or latch_stat has been high for 1 ms, once the switch has been low for 20 ms, or when a valid SPI frame disables the converter.",
+   "source": "description",
+   "status": "already_checked",
+   "existing": [
+    "a_en_gated_by_faults",
+    "a_shutdown_forces_off"
+   ],
+   "added_asserts": [],
+   "added_covers": [],
+   "approach": "En is low on any edge where a debounced fault is live, the debounced switch is off or the host enable is clear, and the supervisor is in S_OFF on the next. The 1 ms and 20 ms are input_debounce's; which frame disables is reg_file's and spi_slave's."
+  },
+  {
+   "id": "C18",
+   "text": "It restarts through soft start when the cause has gone.",
+   "source": "description",
+   "status": "added",
+   "existing": [],
+   "added_asserts": [
+    "a_run_entered_from_ss"
+   ],
+   "added_covers": [
+    "c_run_entered_from_ss"
+   ],
+   "approach": "S_RUN is entered only from S_SS. That it restarts at all once the cause has gone is C13's a_start_when_allowed."
+  },
+  {
+   "id": "C19",
+   "text": "Overcurrent. CP_trig is sampled once per switching cycle.",
+   "source": "description",
+   "status": "needs_dut_port",
+   "existing": [],
+   "added_asserts": [],
+   "added_covers": [],
+   "approach": "CP_sync and fault_arbiter's sample strobe are not ports of this checker; the sampling is fault_arbiter's clause."
+  },
+  {
+   "id": "C20",
+   "text": "12 faulted cycles of the last 16 in S_RUN (w), or 28 of 32 in soft start (w), drop En for a cool-down of 10 ms after the first strike and 20 ms after the second (w), then soft start runs again.",
+   "source": "description",
+   "status": "scoreboard",
+   "existing": [],
+   "added_asserts": [],
+   "added_covers": [],
+   "approach": "Which strike level and cool-down a sequence of overcurrent cycles leads to is an M claim; the checker header hands it to the cocotb model (supervisor_model.py). The return through soft start is C18's a_run_entered_from_ss."
+  },
+  {
+   "id": "C21",
+   "text": "The third strike (w) raises latch_out instead, and only reset clears it.",
+   "source": "description",
+   "status": "added",
+   "existing": [],
+   "added_asserts": [
+    "a_latch_out_held_until_reset"
+   ],
+   "added_covers": [
+    "c_latch_out_held_until_reset"
+   ],
+   "approach": "Once latch_out is high out of reset it stays high: a pin driven from anything that can fall fails. When the third strike falls is the cocotb model's."
+  },
+  {
+   "id": "C22",
+   "text": "One second of fault-free S_RUN (w) clears the strikes; switching off or a host disable does not.",
+   "source": "description",
+   "status": "scoreboard",
+   "existing": [],
+   "added_asserts": [],
+   "added_covers": [],
+   "approach": "The strike count is not a port; what a sequence of events does to it is the cocotb model's, by the checker header."
+  },
+  {
+   "id": "C23",
+   "text": "Power good. PGOOD and switch_supply rise after 9 ms of good PGOOD_comp in S_RUN.",
+   "source": "description",
+   "status": "added",
+   "existing": [],
+   "added_asserts": [
+    "a_pgood_after_run_qualify"
+   ],
+   "added_covers": [
+    "c_pgood_after_run_qualify"
+   ],
+   "approach": "When PGOOD rises, the checker's own count of Osc_sync rises since S_RUN was entered is at least PGOOD_DELAY_CYCLES less a slack of three cycles. A shorter delay or PGOOD_comp wired straight through fails. That PGOOD_comp was good needs the pin."
+  },
+  {
+   "id": "C24",
+   "text": "They fall two clocks after PGOOD_comp does, or as soon as S_RUN is left.",
+   "source": "description",
+   "status": "already_checked",
+   "existing": [
+    "a_pgood_only_running",
+    "a_switch_supply_is_pgood"
+   ],
+   "added_asserts": [],
+   "added_covers": [],
+   "approach": "PGOOD (and switch_supply with it) is low on every edge outside S_RUN. The two clocks after PGOOD_comp needs PGOOD_comp, not a port; pgood_gen's checker holds its immediate deassert."
+  },
+  {
+   "id": "C25",
+   "text": "Indicators. Green_LED is lit in soft start and S_RUN with no fault live.",
+   "source": "description",
+   "status": "scoreboard",
+   "existing": [],
+   "added_asserts": [],
+   "added_covers": [],
+   "approach": "The LED pins are not ports of this checker; the checker header hands the LEDs to the cocotb model."
+  },
+  {
+   "id": "C26",
+   "text": "Red_LED1 is solid on a latched trip and blinks, 125 ms on and 125 ms off, while strikes are outstanding; it can be lit together with Green_LED.",
+   "source": "description",
+   "status": "scoreboard",
+   "existing": [],
+   "added_asserts": [],
+   "added_covers": [],
+   "approach": "As C25."
+  },
+  {
+   "id": "C27",
+   "text": "asynchronous external reset, active low; also drains the SCR latch",
+   "source": "port:rst_n_pin",
+   "status": "already_checked",
+   "existing": [
+    "a_reset_safe"
+   ],
+   "added_asserts": [],
+   "added_covers": [],
+   "approach": "While the synchronised reset is low every power-stage output is safe and latch_out is low; the asynchronous assertion is reset_sync's clause."
+  },
+  {
+   "id": "C28",
+   "text": "SPI data out, supervisor to master; low outside read data",
+   "source": "port:MISO",
+   "status": "cross_module",
+   "existing": [],
+   "added_asserts": [],
+   "added_covers": [],
+   "approach": "What MISO carries in a frame, and that it is low outside read data, is spi_slave's clause (its checker); CS_n and the frame state are not ports here. In reset it is C10's new check."
+  },
+  {
+   "id": "C29",
+   "text": "masked PWM to the LM5106 IN pin",
+   "source": "port:PWM_out",
+   "status": "already_checked",
+   "existing": [
+    "a_pwm_only_when_modulator",
+    "a_pwm_on_time_capped"
+   ],
+   "added_asserts": [],
+   "added_covers": [],
+   "approach": "Never longer than the modulator's pulse, never above the package ceiling plus one clock."
+  },
+  {
+   "id": "C30",
+   "text": "LM5106 enable driven by the supervisor FSM",
+   "source": "port:En",
+   "status": "already_checked",
+   "existing": [
+    "a_en_only_switching_states",
+    "a_en_gated_by_faults"
+   ],
+   "added_asserts": [],
+   "added_covers": [],
+   "approach": "High only in S_SS or S_RUN and only with every enable given and every hard fault clear."
+  },
+  {
+   "id": "C31",
+   "text": "supply changeover and telemetry",
+   "source": "port:PGOOD",
+   "status": "already_checked",
+   "existing": [
+    "a_pgood_only_running",
+    "a_switch_supply_is_pgood"
+   ],
+   "added_asserts": [],
+   "added_covers": [],
+   "approach": "High only in S_RUN and driving the changeover pin exactly; telemetry is reg_file's."
+  },
+  {
+   "id": "C32",
+   "text": "CPLD-driven trip into the shared latch",
+   "source": "port:latch_out",
+   "status": "cross_module",
+   "existing": [
+    "a_reset_safe",
+    "a_en_gated_by_faults"
+   ],
+   "added_asserts": [],
+   "added_covers": [],
+   "approach": "When the trip rises is strike_counter's clause; at the pin, it stops En (group 2), clears in reset (group 1) and is held until reset (C21)."
+  },
+  {
+   "id": "C33",
+   "text": "NPN drive for the housekeeping rail changeover",
+   "source": "port:switch_supply",
+   "status": "already_checked",
+   "existing": [
+    "a_switch_supply_is_pgood"
+   ],
+   "added_asserts": [],
+   "added_covers": [],
+   "approach": "switch_supply equals PGOOD on every edge."
+  },
+  {
+   "id": "C34",
+   "text": "running, no fault present",
+   "source": "port:Green_LED",
+   "status": "scoreboard",
+   "existing": [],
+   "added_asserts": [],
+   "added_covers": [],
+   "approach": "The LED pins are not ports of this checker; the checker header hands the LEDs to the cocotb model (supervisor_model.py)."
+  },
+  {
+   "id": "C35",
+   "text": "output rail in regulation",
+   "source": "port:pgood_LED",
+   "status": "scoreboard",
+   "existing": [],
+   "added_asserts": [],
+   "added_covers": [],
+   "approach": "The LED pins are not ports of this checker; the checker header hands the LEDs to the cocotb model (supervisor_model.py)."
+  },
+  {
+   "id": "C36",
+   "text": "latched trip (solid) or strikes outstanding (blink)",
+   "source": "port:Red_LED1",
+   "status": "scoreboard",
+   "existing": [],
+   "added_asserts": [],
+   "added_covers": [],
+   "approach": "The LED pins are not ports of this checker; the checker header hands the LEDs to the cocotb model (supervisor_model.py)."
+  },
+  {
+   "id": "C37",
+   "text": "over-temperature",
+   "source": "port:Red_LED2",
+   "status": "scoreboard",
+   "existing": [],
+   "added_asserts": [],
+   "added_covers": [],
+   "approach": "The LED pins are not ports of this checker; the checker header hands the LEDs to the cocotb model (supervisor_model.py)."
+  },
+  {
+   "id": "C38",
+   "text": "input undervoltage",
+   "source": "port:Red_LED3",
+   "status": "scoreboard",
+   "existing": [],
+   "added_asserts": [],
+   "added_covers": [],
+   "approach": "The LED pins are not ports of this checker; the checker header hands the LEDs to the cocotb model (supervisor_model.py)."
+  },
+  {
+   "id": "C39",
+   "text": "TELEMETRY_EN: 1 builds the SPI host interface, register file, fault log,\ntimestamp and PWM statistics; 0 leaves them out and ties the\ncontrol values to their package defaults. A generate\ncondition, so sv2v and synthesis see only one configuration.",
+   "source": "param:TELEMETRY_EN",
+   "status": "static",
+   "existing": [
+    "a_miso_silent_without_telemetry"
+   ],
+   "added_asserts": [],
+   "added_covers": [],
+   "approach": "A generate condition fixed at elaboration (C7, C8); its one clocked consequence here, MISO low without telemetry, is group 5, never armed in the enabled build."
+  }
+ ],
+ "edits_to_existing": [],
+ "pkg_request": "",
+ "note": "Eight clauses added, as groups 14 to 21 in a second Contract-extracted checkers section below the trace-mined groups: reset clears switch_supply and MISO (C10), the debounced flags start faulted (C12), the converter starts when allowed (C13), the gate pulse follows the modulator in every state and while off (C14, C16), S_RUN is entered only from S_SS (C18), only reset clears latch_out (C21) and PGOOD waits PGOOD_DELAY_CYCLES of S_RUN (C23). The checker already holds an earlier Contract-extracted checkers section (group 6), and the new section must sit below the trace-mined groups, so the file has the banner twice. The debounce and no-debounce clauses need nets the checker does not see; the strike, hiccup and LED clauses are the cocotb model's by the checker's own header."
+}

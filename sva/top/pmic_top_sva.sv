@@ -642,6 +642,358 @@ c_run_enable_means_clean_last_clock: cover property (@(posedge clk) disable iff 
 */
 
 
+/*
+////////////////////////////////////////////////////////////////////////////////
+
+Section: CONTRACT-EXTRACTED CHECKERS
+         Clauses C10, C12, C13, C14, C16, C18, C21, C23 of the pmic_top
+         contract, as make contract extracts it from the module header,
+         parameters and ports. Added by the expand_checkers task; everything
+         above this banner - the handwritten groups 1 to 5, the earlier
+         contract-extracted group 6 and the trace-mined groups 7 to 13 - is
+         unchanged.
+
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+// osc_sync_q: Osc_sync as sampled one edge earlier, cleared by reset - the
+//             checker's own edge detector for the switching-cycle count below
+logic osc_sync_q;
+// model_run_cycles: switching cycles (rises of Osc_sync) seen since S_RUN was
+//                   last entered, from the checker's ports alone; zero
+//                   whenever run_active is low and saturating at all-ones.
+//                   PGOOD_DELAY_W bits hold PGOOD_DELAY_CYCLES.
+logic [pmic_types_pkg::PGOOD_DELAY_W-1:0] model_run_cycles;
+
+always_ff @(posedge clk or negedge rst_n) begin
+
+  /*
+  Purpose:
+  ---
+  The reference group 21 measures PGOOD against: one count per switching
+  cycle while the supervisor stays in S_RUN, restarted at zero on every clock
+  outside it, built from Osc_sync and run_active only.
+  */
+
+  if (!rst_n) begin
+
+    osc_sync_q       <= 1'b0;
+    model_run_cycles <= '0;
+
+  end
+  else begin
+
+    osc_sync_q <= Osc_sync;
+    if (!run_active) begin
+
+      model_run_cycles <= '0;
+
+    end
+    else if (Osc_sync && !osc_sync_q && (model_run_cycles != '1)) begin
+
+      model_run_cycles <= model_run_cycles + 1'b1;
+
+    end
+
+  end
+
+end
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 14 (contract clause C10):
+         RESET CLEARS THE OTHER PINS TOO. The contract: "rst_n_pin low clears
+         every output at once." Group 1 holds En, PWM_out, latch_out and PGOOD
+         low in reset; switch_supply is tied to PGOOD only under disable iff
+         (group 4), so a changeover pin driven around the reset passes every
+         group, and nothing holds MISO in reset. Here both are low on every
+         edge the synchronised reset is low. A property about reset, so it
+         carries no disable iff. The LED pins are not ports of this checker.
+         Cover: reset seen with both pins low.
+*/
+
+property p_reset_clears_supply_and_miso;
+
+  @(posedge clk)
+    !rst_n |-> (!switch_supply && !MISO);
+
+endproperty
+
+a_reset_clears_supply_and_miso: assert property (p_reset_clears_supply_and_miso)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_reset_clears_supply_and_miso: in reset with switch_supply=%b MISO=%b",
+      switch_supply, MISO));
+
+  end
+
+c_reset_clears_supply_and_miso: cover property (@(posedge clk) !rst_n);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 15 (contract clause C12):
+         FAULTS READ AS FAULTED UNTIL QUALIFIED. The contract: "After release
+         the fault flags read as faulted and the switch as off until each has
+         qualified". On the first edge out of reset (rst_n high, out_of_reset
+         still low) the debounced OTP, UVLO and latch read-back the supervisor
+         is fed are high and the debounced switch is low. A top that resets a
+         debouncer to "clear" or "on" would let the converter start before its
+         input had qualified, and no group catches it: groups 2 and 11 only
+         gate En on the values as they are. No edge back is read.
+         Cover: the first edge after a reset release.
+*/
+
+property p_flags_faulted_after_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    !out_of_reset |-> (OTP_sync_db && UVLO_sync_db && latch_stat_sync_db && !en_from_switch_sync_db);
+
+endproperty
+
+a_flags_faulted_after_reset: assert property (p_flags_faulted_after_reset)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_flags_faulted_after_reset: first edge after reset with OTP=%b UVLO=%b latch_stat=%b switch=%b",
+      OTP_sync_db, UVLO_sync_db, latch_stat_sync_db, en_from_switch_sync_db));
+
+  end
+
+c_flags_faulted_after_reset: cover property (@(posedge clk) disable iff (!rst_n) !out_of_reset);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 16 (contract clause C13):
+         THE CONVERTER STARTS WHEN ALLOWED. The contract: "With the switch on,
+         the host enable set and OTP, UVLO and the latch clear, En rises and
+         soft start widens the on-time ceiling". Groups 2, 7, 10 and 11 say
+         only when En must be low; a top that never starts passes all of
+         them. Here an edge in S_OFF (no state decode high) with every enable
+         given and every hard fault clear is followed by S_SS on the next
+         edge. The ramp itself is soft_start's clause. One edge back and one
+         forward: out_of_reset on the antecedent edge, and on the next edge,
+         where a reset pulse between the two clears it.
+         Cover: the antecedent, S_OFF with every condition to start met.
+*/
+
+property p_start_when_allowed;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && out_of_reset && !ss_active && !run_active && !hiccup_active &&
+     en_from_switch_sync_db && spi_enable && !OTP_sync_db && !UVLO_sync_db &&
+     !latch_stat_sync_db && !latch_out)
+      |=> (!out_of_reset || ss_active);
+
+endproperty
+
+a_start_when_allowed: assert property (p_start_when_allowed)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_start_when_allowed: not in S_SS one edge after S_OFF with every start condition met (ss=%b run=%b hiccup=%b)",
+      ss_active, run_active, hiccup_active));
+
+  end
+
+c_start_when_allowed: cover property (@(posedge clk) disable iff (!rst_n)
+                        $past(rst_n) && out_of_reset && !ss_active && !run_active && !hiccup_active &&
+                        en_from_switch_sync_db && spi_enable && !OTP_sync_db && !UVLO_sync_db &&
+                        !latch_stat_sync_db && !latch_out);
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 17 (contract clause C14):
+         THE GATE PULSE FOLLOWS THE MODULATOR. The contract: "PWM_out is
+         Osc_in three clocks later, cut to the ceiling plus one clock." Groups
+         3 and 6 say only that the pin is never longer than the modulator's
+         pulse or the package ceiling; a PWM_out stuck low passes both. Since
+         the cut leaves at least the first clock of every pulse, a rise of the
+         synchronised modulator is on the pin one edge later. The latency
+         from the Osc_in pin to Osc_sync needs the pin, not a port here. Two
+         edges back, so out_of_reset on this edge and the one before.
+         Cover: the antecedent, a modulator rise.
+*/
+
+property p_pwm_follows_modulator;
+
+  @(posedge clk) disable iff (!rst_n)
+    (out_of_reset && $past(out_of_reset) && $past(Osc_sync) && !$past(Osc_sync, 2)) |-> PWM_out;
+
+endproperty
+
+a_pwm_follows_modulator: assert property (p_pwm_follows_modulator)
+  else begin
+
+    sva_pkg::note_failure("a_pwm_follows_modulator: PWM_out low one edge after the modulator rose");
+
+  end
+
+c_pwm_follows_modulator: cover property (@(posedge clk) disable iff (!rst_n)
+                           out_of_reset && $past(out_of_reset) && $past(Osc_sync) && !$past(Osc_sync, 2));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 18 (contract clause C16):
+         THE GATE PULSE FOLLOWS WHILE OFF. Group 17 for the converter off: the
+         contract: "It keeps following Osc_in while the converter is off: En
+         is what stops the power stage." A top that gates PWM_out with En, or
+         holds the mask shut outside S_SS and S_RUN, fails here and not in
+         group 17's switching runs alone. The same claim, with En low on both
+         edges. Two edges back, so out_of_reset on this edge and the one
+         before.
+         Cover: the antecedent, a modulator rise with the converter off.
+*/
+
+property p_pwm_follows_while_off;
+
+  @(posedge clk) disable iff (!rst_n)
+    (out_of_reset && $past(out_of_reset) && !En && !$past(En) &&
+     $past(Osc_sync) && !$past(Osc_sync, 2)) |-> PWM_out;
+
+endproperty
+
+a_pwm_follows_while_off: assert property (p_pwm_follows_while_off)
+  else begin
+
+    sva_pkg::note_failure("a_pwm_follows_while_off: PWM_out low one edge after the modulator rose, converter off");
+
+  end
+
+c_pwm_follows_while_off: cover property (@(posedge clk) disable iff (!rst_n)
+                           out_of_reset && $past(out_of_reset) && !En && !$past(En) &&
+                           $past(Osc_sync) && !$past(Osc_sync, 2));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 19 (contract clause C18):
+         EVERY START GOES THROUGH SOFT START. The contract: "It restarts
+         through soft start when the cause has gone." (and the hiccup
+         paragraph's "then soft start runs again"). S_RUN is entered only from
+         S_SS: an edge in S_RUN after one outside it had S_SS on that one. A
+         top whose supervisor jumps from S_OFF or S_HICCUP straight to S_RUN
+         would put the full on-time ceiling on a discharged output; groups 8,
+         9 and 13 do not see the order of states. One edge back, so gated by
+         $past(rst_n) and out_of_reset.
+         Cover: the antecedent, S_RUN entered.
+*/
+
+property p_run_entered_from_ss;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && out_of_reset && run_active && !$past(run_active)) |-> $past(ss_active);
+
+endproperty
+
+a_run_entered_from_ss: assert property (p_run_entered_from_ss)
+  else begin
+
+    sva_pkg::note_failure("a_run_entered_from_ss: S_RUN entered from a state other than S_SS");
+
+  end
+
+c_run_entered_from_ss: cover property (@(posedge clk) disable iff (!rst_n)
+                         $past(rst_n) && out_of_reset && run_active && !$past(run_active));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 20 (contract clause C21):
+         ONLY RESET CLEARS THE TRIP. The contract: "The third strike (w)
+         raises latch_out instead, and only reset clears it." Once latch_out
+         is high on an edge out of reset it is still high on the next. The
+         strike counter's checker holds its own latch_assert set-only; a top
+         that drives the pin from anything that can fall - the hiccup state,
+         a strike count that later clears - passes it and fails here. When
+         the third strike falls is the cocotb model's. One edge back, so gated
+         by $past(rst_n) and out_of_reset.
+         Cover: the antecedent, the trip held.
+*/
+
+property p_latch_out_held_until_reset;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && out_of_reset && $past(latch_out)) |-> latch_out;
+
+endproperty
+
+a_latch_out_held_until_reset: assert property (p_latch_out_held_until_reset)
+  else begin
+
+    sva_pkg::note_failure("a_latch_out_held_until_reset: latch_out fell with no reset");
+
+  end
+
+c_latch_out_held_until_reset: cover property (@(posedge clk) disable iff (!rst_n)
+                                $past(rst_n) && out_of_reset && $past(latch_out));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
+/*
+Purpose: PAC(Property, Assertion, Cover) Group 21 (contract clause C23):
+         POWER GOOD WAITS 9 MS OF S_RUN. The contract: "PGOOD and
+         switch_supply rise after 9 ms of good PGOOD_comp in S_RUN." The
+         package states the interval as PGOOD_DELAY_CYCLES switching cycles,
+         "less up to one partial first cycle". The rail must be good the
+         whole time, so S_RUN must have lasted at least that long: when PGOOD
+         rises, the checker's own count of modulator cycles since S_RUN was
+         entered (model_run_cycles) is within a small slack of
+         PGOOD_DELAY_CYCLES - three cycles, for the partial first cycle and
+         the synchroniser and strobe delays between Osc_sync and the
+         qualifying counter. Group 12 holds only that PGOOD does not rise on
+         S_RUN's first clock; a top that wires a shorter delay, or PGOOD_comp
+         straight to PGOOD, fails here. That PGOOD_comp was good needs the
+         pin, not a port here. switch_supply follows PGOOD (group 4). One
+         edge back, so gated by $past(rst_n) and out_of_reset.
+         Cover: the antecedent, PGOOD rising.
+*/
+
+property p_pgood_after_run_qualify;
+
+  @(posedge clk) disable iff (!rst_n)
+    ($past(rst_n) && out_of_reset && PGOOD && !$past(PGOOD))
+      |-> (model_run_cycles >= pmic_types_pkg::PGOOD_DELAY_W'(pmic_types_pkg::PGOOD_DELAY_CYCLES - 3));
+
+endproperty
+
+a_pgood_after_run_qualify: assert property (p_pgood_after_run_qualify)
+  else begin
+
+    sva_pkg::note_failure($sformatf(
+      "a_pgood_after_run_qualify: PGOOD rose after %0d switching cycles of S_RUN, below %0d - 3",
+      model_run_cycles, pmic_types_pkg::PGOOD_DELAY_CYCLES));
+
+  end
+
+c_pgood_after_run_qualify: cover property (@(posedge clk) disable iff (!rst_n)
+                             $past(rst_n) && out_of_reset && PGOOD && !$past(PGOOD));
+
+/*
+////////////////////////////////////////////////////////////////////////////////
+*/
+
 endmodule
 
 `default_nettype wire
