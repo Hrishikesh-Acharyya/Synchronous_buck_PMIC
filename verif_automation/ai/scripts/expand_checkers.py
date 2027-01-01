@@ -44,7 +44,13 @@
 #                        existing group (handwritten and gap closure) and
 #                        above endmodule, with every new assertion, cover and
 #                        property below it; every changed existing line is
-#                        counted for the designer's approval
+#                        counted for the designer's approval. "Present
+#                        once" counts the banners the run adds: a checker
+#                        that already has a Contract-extracted checkers
+#                        section from an earlier run keeps that banner as an
+#                        existing line, and the run adds exactly one new
+#                        banner, below every existing line - so a module can
+#                        take a second contract run
 #                     4. the answer matches the file: every added label is new
 #                        in it, every new label is claimed by a clause, every
 #                        new assertion has a paired cover, every label cited as
@@ -367,20 +373,30 @@ def section_problems(module, allowed, old, new, ops, added_at):
              handwritten groups and any gap-closure groups) and above
              endmodule. Every new assertion, cover and property sits below
              it. Returns one problem per failed check.
+             Only the banner this run adds is judged: a checker that
+             already has a Contract-extracted checkers section from an
+             earlier run (a module's second contract run) keeps it as an
+             existing line, and the run adds exactly one new banner below
+             every existing line, that earlier section included.
     """
     where = f"3. out/{allowed}"
     form = SECTION_BANNER.format(module=module)
     hits = [n for n, l in enumerate(new) if BANNER.search(l)]
+    # the banners this run added; an earlier run's banner is an existing
+    # line, kept (a kept line is an `equal` line of the diff, not in added_at)
+    hits = [n for n in hits if n in added_at]
+    earlier = sum(bool(BANNER.search(l)) for l in old)
     if not hits:
-        return [f"{where}: no Contract-extracted checkers section banner. Open the added section, below the last "
-                f"existing group and above endmodule, with this block comment:\n{form}"]
+        return [f"{where}: no Contract-extracted checkers section banner" + (" added" if earlier else "") + ". "
+                + (f"The checker already has {earlier} from an earlier run; that one stays as it is, and this "
+                   "run opens its own section with a new banner. " if earlier else "")
+                + f"Open the added section, below the last existing group and above endmodule, with this block "
+                f"comment:\n{form}"]
     if len(hits) > 1:
-        return [f"{where}: the Contract-extracted checkers banner appears {len(hits)} times (lines "
+        return [f"{where}: the Contract-extracted checkers banner is added {len(hits)} times (lines "
                 f"{', '.join(str(n + 1) for n in hits)}); write it once, above every group you add"]
     b = hits[0]
     problems = []
-    if b not in added_at:
-        problems.append(f"{where} line {b + 1}: the section banner must be one you add, not an existing line")
     above = [n for n in range(b - 1, -1, -1) if new[n].strip()]
     below = [n for n in range(b + 1, len(new)) if new[n].strip()]
     rule_below = next((n for n in below if RULE_LINE.match(new[n]) or "*/" in new[n]), None)

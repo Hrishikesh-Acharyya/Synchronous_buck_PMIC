@@ -120,7 +120,12 @@ and again with the new one, and the gate reads both runs' `result.tsv`,
 2. no escape constructs, every earlier assertion, cover and property is
    still there, and the Contract-extracted checkers banner is present once,
    in the house form, below every existing group and above `endmodule`, with
-   every new label below it;
+   every new label below it. (Note: "present once" counts only the banners
+   the run adds. A checker that already has a Contract-extracted checkers
+   section from an earlier run keeps that banner as an existing line; the
+   run must add exactly one new banner, below every existing line - the
+   earlier section included - so a module can take a second contract run.
+   A run that adds no banner, or two, is refused);
 3. the answer matches the file: every label it names as added is new, every
    new label belongs to a clause, every new assertion has a paired cover
    (`c_<name>` for `a_<name>`), and every label cited as already checking a

@@ -54,7 +54,12 @@ The rules above are binding. Read them first.
    `// Gap closure: ...` line): below the last existing group, whichever
    kind it is, and directly above `endmodule`. Open the section with this
    banner, once, and put every new helper, property, assertion and cover
-   below it; the gate looks for the banner, its form and its place:
+   below it; the gate looks for the banner, its form and its place. If the
+   checker already has a `Section: CONTRACT-EXTRACTED CHECKERS` banner from
+   an earlier run, leave it where it is: it is an existing line, and your
+   section still opens with a new banner of its own, below every existing
+   line (the earlier section included). The gate judges only the banner you
+   add, and you add exactly one:
 
    ```
    /*

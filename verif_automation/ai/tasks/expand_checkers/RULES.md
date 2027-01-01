@@ -42,7 +42,10 @@ the script can check is rejected and its output is not used.
    clause ids and the module, sits between two `////////` rule lines (the
    form is in TASK.md). The gate checks that the banner is there once, in
    that form, below every line the checker had, and that every new label is
-   below it.
+   below it. ("There once" means added once: if the checker already has a
+   Contract-extracted checkers section from an earlier run, leave that
+   banner as it is and open your own section with one new banner below
+   every line the checker had, the earlier section included.)
    The agent never deletes, comments out, weakens or renames code that was
    already written: every assertion, cover and property label must still be
    there, and the script compares them by name. It adds no new `bind`: the
