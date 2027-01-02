@@ -5756,3 +5756,133 @@ async def l_aborted_read_of_ftime_2_keeps_the_fault_record(dut):
 
     await check(dut, model)
     await check_sva(dut, failures_before)
+
+
+# ---------------------------------------------------------------------------
+# Gap closure, pmic_top, 2027-01-02
+#   m_ramp_ends_in_run_with_the_rail_comparator_low   356.AIM.71
+#   m_switch_off_in_soft_start_aborts_the_ramp        358.AIM.330
+#   m_strike_latch_keeps_the_fault_record             529.AIM.249
+# ---------------------------------------------------------------------------
+from host_if_constants import ADDR_TIME_0 as _M_ADDR_TIME_0
+
+# _M_FAULT_OC: the overcurrent bit of the fault record's cause byte
+_M_FAULT_OC = 0x01
+# _M_RECORD_BYTES: the whole record, 0x1D-0x20: the cause byte, then the
+#                  episode time in ms, three bytes, low byte first
+_M_RECORD_BYTES = 4
+# _M_RESUME_MS: time given to a restarted modulator - many times the fast
+#               ramp - in which a ramp still pending would reach S_RUN
+_M_RESUME_MS = 2
+
+
+@cocotb.test(skip=not TELEMETRY)
+async def m_ramp_ends_in_run_with_the_rail_comparator_low(dut):
+
+    """
+    Purpose: The supervisor moves from S_SS to S_RUN when the soft-start ramp
+             is done, whatever the output-rail comparator says: PGOOD_comp
+             only qualifies PGOOD (and switch_supply) once in S_RUN. With the
+             comparator held low through the switch-on and the ramp, STATUS
+             must read S_RUN once the ramp has run, En high and PGOOD low;
+             when the comparator then goes high, PGOOD follows after its
+             qualification delay. A supervisor that also waits on the
+             comparator to leave soft start is still in S_SS.
+    """
+    model = SupervisorModel()
+    failures_before = await start(dut, model)
+    await configure_fast_timers(dut, model)
+
+    await set_knob(dut, model, "PGOOD_comp", 0)
+    await set_knob(dut, model, "en_from_switch", 1)
+    await wait_ms(dut, model, SETTLE_START_MS)
+    status = await read_register(dut, ADDR_STATUS)
+    assert status & 0x3 == S_RUN, \
+        (f"STATUS state {status & 0x3} after the ramp with the rail comparator low, wanted S_RUN ({S_RUN}): "
+         "the end of soft start must not wait on PGOOD_comp")
+    assert int(dut.En.value) == 1 and int(dut.PGOOD.value) == 0, \
+        f"En {int(dut.En.value)}, PGOOD {int(dut.PGOOD.value)} in S_RUN with the rail comparator low, wanted 1, 0"
+    await check(dut, model)
+
+    await set_knob(dut, model, "PGOOD_comp", 1)
+    await wait_ms(dut, model, SETTLE_PGOOD_MS)
+    await check(dut, model, pgood_settled=True)
+    await check_sva(dut, failures_before)
+
+
+@cocotb.test(skip=not TELEMETRY)
+async def m_switch_off_in_soft_start_aborts_the_ramp(dut):
+
+    """
+    Purpose: Turning the physical enable switch off stops the converter in
+             every state, soft start included. The modulator is stopped, so
+             the converter is held in S_SS with En high; the switch is then
+             turned off, and once its debounce has run En must be low and
+             STATUS must read S_OFF, with the modulator still stopped. When
+             the modulator runs again the converter stays in S_OFF: the ramp
+             was abandoned, not paused. A supervisor that ignores the switch
+             in S_SS keeps En high until the ramp can finish.
+    """
+    model = SupervisorModel()
+    failures_before = await start(dut, model)
+    await configure_fast_timers(dut, model)
+
+    dut.osc_on_clks.value = 0
+    await set_knob(dut, model, "en_from_switch", 1)
+    await wait_ms(dut, model, SETTLE_START_MS)
+    status = await read_register(dut, ADDR_STATUS)
+    assert status & 0x3 == S_SS and int(dut.En.value) == 1, \
+        f"STATUS state {status & 0x3}, En {int(dut.En.value)} with the modulator stopped, wanted S_SS, 1"
+
+    await set_knob(dut, model, "en_from_switch", 0)
+    await wait_ms(dut, model, SETTLE_START_MS)
+    status = await read_register(dut, ADDR_STATUS)
+    assert int(dut.En.value) == 0 and status & 0x3 == S_OFF, \
+        (f"En {int(dut.En.value)}, STATUS state {status & 0x3} after the switch was turned off in soft start, "
+         f"wanted 0, S_OFF ({S_OFF})")
+    assert int(dut.PWM_out.value) == 0 and int(dut.PGOOD.value) == 0
+
+    dut.osc_on_clks.value = OSC_ON_NOMINAL
+    await wait_ms(dut, model, _M_RESUME_MS)
+    status = await read_register(dut, ADDR_STATUS)
+    assert int(dut.En.value) == 0 and status & 0x3 == S_OFF, \
+        (f"En {int(dut.En.value)}, STATUS state {status & 0x3} once the modulator ran again with the switch off, "
+         f"wanted 0, S_OFF ({S_OFF}): the abandoned ramp resumed")
+    await check(dut, model)
+    await check_sva(dut, failures_before)
+
+
+@cocotb.test(skip=not TELEMETRY)
+async def m_strike_latch_keeps_the_fault_record(dut):
+
+    """
+    Purpose: The fault record is what the host reads to learn why the
+             converter stopped, so the strike latch must not clear it. An
+             overcurrent that never clears runs the strikes out from S_RUN
+             and the latch trips; the record 0x1D-0x20 must then hold the
+             overcurrent bit and an episode time between the timestamps
+             read just before the overcurrent and after the latch. A fault
+             log held in reset while latch_out is high reads zero.
+    """
+    model = SupervisorModel()
+    failures_before = await start(dut, model)
+    await bring_up(dut, model, pgood=False)
+
+    time_before = await read_register(dut, _M_ADDR_TIME_0, 3)
+    await set_knob(dut, model, "overcurrent", 1)
+    model.persistent_overcurrent()
+    await wait_ms(dut, model, SETTLE_LATCH_MS)
+    await check(dut, model)
+    assert int(dut.latch_out.value) == 1, "the strike latch did not trip under a persistent overcurrent"
+    time_after = await read_register(dut, _M_ADDR_TIME_0, 3)
+
+    record = await read_register(dut, ADDR_FAULT_CAUSE, _M_RECORD_BYTES)
+    assert record & _M_FAULT_OC, \
+        f"fault record {record:#010x} without the overcurrent bit after the strike latch: the record was lost"
+    episode_ms = record >> 8
+    assert time_before <= episode_ms <= time_after, \
+        f"record episode time {episode_ms} ms outside the overcurrent's window {time_before}-{time_after} ms"
+
+    await set_knob(dut, model, "overcurrent", 0)
+    await press_reset_button(dut, model)
+    await check_sva(dut, failures_before)
