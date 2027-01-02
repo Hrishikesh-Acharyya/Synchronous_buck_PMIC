@@ -3142,6 +3142,26 @@
    },
    "two_pass": "two-pass: pass 1 ran every mutant on the fast slice top_fast (25 of the 81 tests of tb_top_cocotb, TOPCOCO_EVENTS=4; bd889875eb72); the 21 it did not kill (survived, timeout, lost cover, killed with no failing check named, or killed only by the short walk after its last event) were run on the whole suite in pass 2, and only that outcome is kept. Decided by the lint screen: 0, on the slice: 19, on the whole suite: 21",
    "first_fail": true
+  },
+  {
+   "n": 174,
+   "kind": "mutation",
+   "date": "2027-01-02",
+   "time": "15:04",
+   "commit": "c44cf84",
+   "uncommitted": false,
+   "scope": "ids pmic_top.356.AIM.71,pmic_top.358.AIM.330,pmic_top.529.AIM.249",
+   "mutants": 3,
+   "counts": {
+    "killed": 3
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "TESTCASE=m_ramp_ends_in_run_with_the_rail_comparator_low,m_switch_off_in_soft_start_aborts_the_ramp,m_strike_latch_keeps_the_fault_record",
+   "baseline": {
+    "tb_top_cocotb": 233.35462927818298
+   },
+   "first_fail": true
   }
  ],
  "mutants": {
@@ -5525,6 +5545,18 @@
      "run": 173,
      "status": "survived",
      "pass": "full"
+    },
+    {
+     "run": 174,
+     "status": "killed",
+     "detail": "test m_ramp_ends_in_run_with_the_rail_comparator_low",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "m_ramp_ends_in_run_with_the_rail_comparator_low"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -11714,6 +11746,18 @@
      "run": 173,
      "status": "survived",
      "pass": "full"
+    },
+    {
+     "run": 174,
+     "status": "killed",
+     "detail": "test m_strike_latch_keeps_the_fault_record",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "m_strike_latch_keeps_the_fault_record"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
@@ -14165,6 +14209,23 @@
      "run": 173,
      "status": "survived",
      "pass": "full"
+    },
+    {
+     "run": 174,
+     "status": "killed",
+     "detail": "assertion a_en_gated_by_faults +3, test m_switch_off_in_soft_start_aborts_the_ramp",
+     "killed_by": {
+      "assertions": [
+       "a_en_gated_by_faults",
+       "a_en_needs_switch_last_clock",
+       "a_switch_off_means_off",
+       "a_shutdown_forces_off"
+      ],
+      "tests": [
+       "m_switch_off_in_soft_start_aborts_the_ramp"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],

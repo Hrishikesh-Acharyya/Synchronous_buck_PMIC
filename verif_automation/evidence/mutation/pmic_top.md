@@ -7,12 +7,12 @@
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | mechanical | 153 | 125 | 12 | 0 | 0 | 16 | 0 | 0 | 89.5% |
-| AI-written | 380 | 352 | 2 | 2 | 0 | 24 | 0 | 0 | 93.7% |
-| all | 533 | 477 | 14 | 2 | 0 | 40 | 0 | 0 | 92.5% |
+| AI-written | 380 | 355 | 2 | 2 | 0 | 21 | 0 | 0 | 94.5% |
+| all | 533 | 480 | 14 | 2 | 0 | 37 | 0 | 0 | 93.1% |
 
-Survivors: 40 - 31 decided equivalent, 3 accepted, 3 a gap still to close, **3 not yet decided**. Score with the equivalent and accepted ones taken out: 98.8%.
+Survivors: 37 - 31 decided equivalent, 3 accepted, 3 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 99.4%.
 
-## Survivors (40)
+## Survivors (37)
 
 ### `pmic_top.97.CST.1` - u_cp_sync parameter RESET_VALUE: 1'b1 -> 1'b0
 
@@ -144,18 +144,6 @@ Survivors: 40 - 31 decided equivalent, 3 accepted, 3 a gap still to close, **3 n
 - designer's decision (step 55): **gap** - ramp and gate path untested for: ramp steps against the modulator edges to the clock, MAX_ON written as 0 or changed in S_RUN, cycles_per_step above the default, PWM_out latency to the clock, and PWM_out with CP, the latch, a window trip or a host disable while En is still high
 - designer's decision (step 163): **equivalent** - max_on_limit is never 0 (reset 83, clamp 12..83).
 
-### `pmic_top.356.AIM.71` - Supervisor leaves soft start only when the ramp is done and the output comparator also reports the rail in window, as if 'soft start finished' meant 'output is up'
-
-- before: `.SS_done(SS_done),`
-- after: `.SS_done(SS_done & PGOOD_comp_sync),`
-- designer's decision: none yet
-
-### `pmic_top.358.AIM.330` - The physical enable switch being turned off is ignored during soft start and honoured in the other states
-
-- before: `.en_SW(en_from_switch_sync_db),`
-- after: `.en_SW(en_from_switch_sync_db | ss_active),`
-- designer's decision: none yet
-
 ### `pmic_top.364.AIM.345` - Supervisor ignores the CPLD's own strike latch while in soft start, so the hard-fault rule is applied in every state except S_SS.
 
 - before: `.latch_assert(latch_out),`
@@ -257,12 +245,6 @@ Survivors: 40 - 31 decided equivalent, 3 accepted, 3 a gap still to close, **3 n
 - AI judgement (step 31): **plausible**, medium confidence - switch_supply is an output port. Masking it with ~latch_out changes it whenever latch_out is high while PGOOD is high, and I have not shown that PGOOD is always low whenever latch_out is set (for example an OVP or CPLD trip while the rail is still good).
 - designer's decision (step 56): **gap** - PGOOD qualification and drop are not checked to the cycle at pmic_top, and no test has CP, UVLO, a window trip, strikes outstanding or a latch while the rail is good in S_RUN, or checks PGOOD stays low in S_SS; switch_supply is not checked on a latch with the rail good
 - designer's decision (step 168): **equivalent** - PGOOD includes run_active and is 0 whenever latch_out is 1.
-
-### `pmic_top.529.AIM.249` - The fault record is cleared and held while the CPLD's strike latch is set, as if latching ended the fault episode.
-
-- before: `.rst_n(rst_n),`
-- after: `.rst_n(rst_n & ~latch_out),`
-- designer's decision: none yet
 
 ### `pmic_top.556.VNG.1` - trip_run inverted (was 'TRIP_W'(TRIP_RUN_DEFAULT)')
 
@@ -484,6 +466,7 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 171 | 2026-12-31 13:37 | dc6adce | mutation run - ids pmic_top.473.AIM.327 - each suite ended at its first failing test | 1 mutants: 1 killed; score 100.0% |
 | 172 | 2026-12-31 13:53 | 3e85303 | mutation run - ids pmic_top.445.AIM.107 - each suite ended at its first failing test | 1 mutants: 1 lint; score 100.0% |
 | 173 | 2027-01-02 14:35 | fc3585b | mutation run - sample 40 - two-pass, a fast slice first - each suite ended at its first failing test | 40 mutants: 28 killed, 12 survived; score 70.0% |
+| 174 | 2027-01-02 15:04 | c44cf84 | mutation run - ids pmic_top.356.AIM.71,pmic_top.358.AIM.330,pmic_top.529.AIM.249 - each suite ended at its first failing test | 3 mutants: 3 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -561,7 +544,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 68 | 4 | missing_case | fault_LED's latch_assert input is fed the debounced SCR read-back instead of strike_counter's latch_out, so the CPLD's own strike latch is not shown until the SCR read-back follows | killed | led_red1_solid_from_cpld_latch_out |
 | 69 | 4 | protocol | The CS_n glitch filter is instanced with the fault-flag debounce defaults (1 ms high, 200 us low) instead of the short symmetric SPI_FILTER_CLKS | killed | 112 testbench checks |
 | 70 | 4 | missing_case | Supervisor's S_RUN overcurrent exit is wired to the soft-start window trip window_trip_SS, so a RUN window trip never sends the FSM from S_RUN to S_HICCUP | killed | 33 testbench checks |
-| 71 | 4 | other | Supervisor leaves soft start only when the ramp is done and the output comparator also reports the rail in window, as if 'soft start finished' meant 'output is up' | survived | 1 testbench checks |
+| 71 | 4 | other | Supervisor leaves soft start only when the ramp is done and the output comparator also reports the rail in window, as if 'soft start finished' meant 'output is up' | killed | m_ramp_ends_in_run_with_the_rail_comparator_low |
 | 72 | 4 | wrong_event | fault_cause's capture gate takes the qualified PGOOD as 'running' instead of run_active, so a fault in S_RUN before PGOOD has qualified, or during a rail dip, is not logged | killed | 5 testbench checks |
 | 73 | 4 | field | reg_file's live TIME registers are fed fault_cause's episode-start snapshot fault_time instead of the free-running timestamp_ms | killed | 13 testbench checks |
 | 74 | 4 | missing_case | fault_cause infers OVP from the synchronised but undebounced SCR read-back instead of the debounced copy the supervisor and LEDs act on | killed | fault_log_ignores_undebounced_flags |
@@ -739,7 +722,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 246 | 19 | reset_init | strike_counter is also reset while the host CONTROL enable is clear, as if a host disable earned a fresh set of strikes. | killed | a_contract_strike_settles, window_thresholds_exact, strikes_survive_stops +2 |
 | 247 | 19 | reset_init | pwm_stats is held in reset whenever the gate driver is disabled, so the duty and period measurements are cleared outside switching. | killed | a_telemetry_counters_off_and_soft_start |
 | 248 | 19 | reset_init | The fault-log timestamp is also held in reset while the CPLD's strike latch is set, as if a latched-off board had no further need of time. | killed | timestamp_free_runs_through_events |
-| 249 | 19 | reset_init | The fault record is cleared and held while the CPLD's strike latch is set, as if latching ended the fault episode. | survived | 1 testbench checks |
+| 249 | 19 | reset_init | The fault record is cleared and held while the CPLD's strike latch is set, as if latching ended the fault episode. | killed | m_strike_latch_keeps_the_fault_record |
 | 250 | 19 | wrong_event | strike_counter is given the inverted modulator PWM, so its clean-run cycles are counted at the high-side turn-on edge instead of at the end of each pulse. | killed | b_strike_clean_run_clear_exact_across_stops |
 | 251 | 20 | missing_case | The supervisor acts on the RUN overcurrent window trip only while PGOOD is qualified. | killed | 21 testbench checks |
 | 252 | 20 | missing_case | The supervisor ignores debounced over-temperature while in S_OFF, so the start-up check against OTP is lost. | killed | 2 testbench checks |
@@ -820,7 +803,7 @@ A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 | 327 | 26 | sequencing | reg_file is told a read data byte has been transferred at the first-byte strobe as well as after each byte is clocked out, so the transfer is counted one byte early | killed | l_aborted_read_of_ftime_2_keeps_the_fault_record |
 | 328 | 26 | wrong_event | strike_counter's hiccup event also includes the hiccup_done pulse from the timer, so a strike is taken on entering the cool-down and again when it finishes | survived |  |
 | 329 | 26 | missing_case | The host CONTROL disable is ignored while the supervisor is in S_OFF, so it no longer blocks start-up | killed | 2 testbench checks |
-| 330 | 26 | missing_case | The physical enable switch being turned off is ignored during soft start and honoured in the other states | survived | 2 testbench checks |
+| 330 | 26 | missing_case | The physical enable switch being turned off is ignored during soft start and honoured in the other states | killed | a_en_gated_by_faults, a_en_needs_switch_last_clock, m_switch_off_in_soft_start_aborts_the_ramp +2 |
 | 331 | 26 | missing_case | The RUN overcurrent window trip is honoured only when no strikes are outstanding, forgetting retries after a hiccup | killed | 8 testbench checks |
 | 332 | 26 | boundary | A host-written hiccup base of zero falls back to the 5 ms default at hiccup_timer | survived |  |
 | 333 | 26 | boundary | A host-written RUN trip threshold of zero is raised to one at fault_arbiter | survived |  |
@@ -1214,8 +1197,8 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `pmic_top.355.AIM.99` | spi_slave is handed the inverted filtered chip select, as if CS were active high, so the idle bus looks selected and a real transaction looks deselected | 30:killed | 112 testbench checks |
 | `pmic_top.355.ICS.1` | u_spi_slave: .cs_n and .sdio_in swapped | 30:killed | 111 testbench checks |
 | `pmic_top.356.AIM.259` | spi_slave is given inverted MOSI, as if the data line were active low. | 30:killed | 111 testbench checks |
-| `pmic_top.356.AIM.71` | Supervisor leaves soft start only when the ramp is done and the output comparator also reports the rail in window, as if 'soft start finished' meant 'output is up' | 30:killed 173:survived | 1 testbench checks |
-| `pmic_top.358.AIM.330` | The physical enable switch being turned off is ignored during soft start and honoured in the other states | 30:killed 173:survived | 2 testbench checks |
+| `pmic_top.356.AIM.71` | Supervisor leaves soft start only when the ramp is done and the output comparator also reports the rail in window, as if 'soft start finished' meant 'output is up' | 30:killed 173:survived 174:killed | m_ramp_ends_in_run_with_the_rail_comparator_low |
+| `pmic_top.358.AIM.330` | The physical enable switch being turned off is ignored during soft start and honoured in the other states | 30:killed 173:survived 174:killed | a_en_gated_by_faults, a_en_needs_switch_last_clock, m_switch_off_in_soft_start_aborts_the_ramp +2 |
 | `pmic_top.358.AIM.57` | Supervisor's enable input takes the synchronised but undebounced switch, bypassing the 20 ms symmetric switch debouncer | 30:killed 173:killed | a_en_needs_switch_last_clock, a_switch_off_means_off, power_up_to_run_and_pgood +2 |
 | `pmic_top.358.ICS.1` | u_spi_slave: .sdio_oe and .wr_en swapped | 30:killed | 106 testbench checks |
 | `pmic_top.360.ICS.1` | u_spi_slave: .wr_en and .rd_first swapped | 30:killed | 49 testbench checks |
@@ -1451,7 +1434,7 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `pmic_top.526.STK.1` | switch_supply stuck at all-zeros (was 'PGOOD') | 30:killed | 2 testbench checks |
 | `pmic_top.526.STK.2` | switch_supply stuck at all-ones (was 'PGOOD') | 30:killed | 2 testbench checks |
 | `pmic_top.526.VNG.1` | switch_supply inverted (was 'PGOOD') | 30:killed | 3 testbench checks |
-| `pmic_top.529.AIM.249` | The fault record is cleared and held while the CPLD's strike latch is set, as if latching ended the fault episode. | 30:killed 173:survived | 1 testbench checks |
+| `pmic_top.529.AIM.249` | The fault record is cleared and held while the CPLD's strike latch is set, as if latching ended the fault episode. | 30:killed 173:survived 174:killed | m_strike_latch_keeps_the_fault_record |
 | `pmic_top.537.AIM.380` | fault_cause's run flag is dropped on the very clock the run overcurrent window trips, so the capture gate closes one clock too early | 152:killed 173:killed | fault_time_is_episode_start |
 | `pmic_top.538.AIM.124` | fault_cause's record is cleared when any read transaction starts (rd_first) as well as after 0x20 is read, taking 'clear on read' to mean 'clear when a read begins' | 30:killed 173:killed | fault_time_is_episode_start |
 | `pmic_top.556.VNG.1` | trip_run inverted (was 'TRIP_W'(TRIP_RUN_DEFAULT)') | 30:survived 58:killed 173:survived | 25 testbench checks |
