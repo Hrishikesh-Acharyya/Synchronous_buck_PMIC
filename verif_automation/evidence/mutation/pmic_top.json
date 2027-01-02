@@ -3120,6 +3120,28 @@
     "tb_top": 76.74153709411621
    },
    "first_fail": true
+  },
+  {
+   "n": 173,
+   "kind": "mutation",
+   "date": "2027-01-02",
+   "time": "14:35",
+   "commit": "fc3585b",
+   "uncommitted": false,
+   "scope": "sample 40",
+   "mutants": 40,
+   "counts": {
+    "killed": 28,
+    "survived": 12
+   },
+   "score": "70.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_top_cocotb": 8489.490624427795
+   },
+   "two_pass": "two-pass: pass 1 ran every mutant on the fast slice top_fast (25 of the 81 tests of tb_top_cocotb, TOPCOCO_EVENTS=4; bd889875eb72); the 21 it did not kill (survived, timeout, lost cover, killed with no failing check named, or killed only by the short walk after its last event) were run on the whole suite in pass 2, and only that outcome is kept. Decided by the lint screen: 0, on the slice: 19, on the whole suite: 21",
+   "first_fail": true
   }
  ],
  "mutants": {
@@ -3159,13 +3181,28 @@
       "tests": [],
       "checks": 10
      }
+    },
+    {
+     "run": 173,
+     "status": "killed",
+     "pass": "slice",
+     "detail": "assertion a_start_when_allowed, test fault_log_ignores_undebounced_flags",
+     "killed_by": {
+      "assertions": [
+       "a_start_when_allowed"
+      ],
+      "tests": [
+       "fault_log_ignores_undebounced_flags"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pmic_top.269.AIM.2",
+   "id": "pmic_top.361.AIM.2",
    "operator": "AIM",
-   "line": 269,
+   "line": 361,
    "description": "Supervisor's OTP input takes the synchronised but undebounced OTP flag, bypassing input_debounce",
    "before": ".OTP(OTP_sync_db),",
    "after": ".OTP(OTP_sync),",
@@ -3408,13 +3445,26 @@
       "tests": [],
       "checks": 7
      }
+    },
+    {
+     "run": 173,
+     "status": "killed",
+     "pass": "full",
+     "detail": "test short_glitches_filtered",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "short_glitches_filtered"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pmic_top.133.AIM.9",
+   "id": "pmic_top.190.AIM.9",
    "operator": "AIM",
-   "line": 133,
+   "line": 190,
    "description": "The enable switch debouncer gets the fault-flag asymmetric release time (assert/5, 4 ms) instead of the symmetric 20 ms",
    "before": ".RELEASE_CLKS(ms_to_clks(20)),",
    "after": ".RELEASE_CLKS(ms_to_clks(20) / 5),",
@@ -4061,13 +4111,26 @@
       "tests": [],
       "checks": 7
      }
+    },
+    {
+     "run": 173,
+     "status": "killed",
+     "pass": "full",
+     "detail": "test strikes_clear_after_clean_run",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "strikes_clear_after_clean_run"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pmic_top.314.AIM.29",
+   "id": "pmic_top.409.AIM.29",
    "operator": "AIM",
-   "line": 314,
+   "line": 409,
    "description": "strike_counter's clean-run streak is gated on the qualified PGOOD instead of run_active, so 'clean running' is taken to mean 'rail in regulation'",
    "before": ".run_active(run_active),",
    "after": ".run_active(PGOOD),",
@@ -4964,13 +5027,31 @@
       "tests": [],
       "checks": 33
      }
+    },
+    {
+     "run": 173,
+     "status": "killed",
+     "pass": "slice",
+     "detail": "assertion a_en_needs_switch_last_clock +3, test power_up_to_run_and_pgood",
+     "killed_by": {
+      "assertions": [
+       "a_en_needs_switch_last_clock",
+       "a_switch_off_means_off",
+       "a_shutdown_forces_off",
+       "a_en_gated_by_faults"
+      ],
+      "tests": [
+       "power_up_to_run_and_pgood"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pmic_top.266.AIM.57",
+   "id": "pmic_top.358.AIM.57",
    "operator": "AIM",
-   "line": 266,
+   "line": 358,
    "description": "Supervisor's enable input takes the synchronised but undebounced switch, bypassing the 20 ms symmetric switch debouncer",
    "before": ".en_SW(en_from_switch_sync_db),",
    "after": ".en_SW(en_from_switch_sync),",
@@ -5439,13 +5520,18 @@
       "tests": [],
       "checks": 1
      }
+    },
+    {
+     "run": 173,
+     "status": "survived",
+     "pass": "full"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pmic_top.264.AIM.71",
+   "id": "pmic_top.356.AIM.71",
    "operator": "AIM",
-   "line": 264,
+   "line": 356,
    "description": "Supervisor leaves soft start only when the ramp is done and the output comparator also reports the rail in window, as if 'soft start finished' meant 'output is up'",
    "before": ".SS_done(SS_done),",
    "after": ".SS_done(SS_done & PGOOD_comp_sync),",
@@ -5675,6 +5761,19 @@
       ],
       "checks": 0
      }
+    },
+    {
+     "run": 173,
+     "status": "killed",
+     "pass": "slice",
+     "detail": "test power_up_to_run_and_pgood",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "power_up_to_run_and_pgood"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -5693,9 +5792,9 @@
      "reason": "STATUS and FAULT_FLAGS bits are not compared with their sources over SPI: no read during a debounce window, in S_HICCUP, after a host disable, with the switch on but En low, with CP high while stopped, or with OTP and UVLO together"
     }
    ],
-   "id": "pmic_top.387.AIM.78",
+   "id": "pmic_top.483.AIM.78",
    "operator": "AIM",
-   "line": 387,
+   "line": 483,
    "description": "reg_file's enable-switch status bit is fed the switch-press edge pulse en_switch_rise instead of the debounced switch level",
    "before": ".en_switch(en_from_switch_sync_db),",
    "after": ".en_switch(en_switch_rise),",
@@ -5907,13 +6006,26 @@
       "tests": [],
       "checks": 10
      }
+    },
+    {
+     "run": 173,
+     "status": "killed",
+     "pass": "full",
+     "detail": "test hiccup_backoff_doubles",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "hiccup_backoff_doubles"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pmic_top.313.AIM.86",
+   "id": "pmic_top.408.AIM.86",
    "operator": "AIM",
-   "line": 313,
+   "line": 408,
    "description": "strike_counter counts a strike when the hiccup cool-down finishes (hiccup_done) instead of when S_HICCUP is entered",
    "before": ".hiccup_active(hiccup_active),",
    "after": ".hiccup_active(hiccup_done),",
@@ -6249,6 +6361,19 @@
       ],
       "checks": 0
      }
+    },
+    {
+     "run": 173,
+     "status": "killed",
+     "pass": "slice",
+     "detail": "test gate_ramp_steps_after_each_pulse",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "gate_ramp_steps_after_each_pulse"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -6267,9 +6392,9 @@
      "reason": "ramp and gate path untested for: ramp steps against the modulator edges to the clock, MAX_ON written as 0 or changed in S_RUN, cycles_per_step above the default, PWM_out latency to the clock, and PWM_out with CP, the latch, a window trip or a host disable while En is still high"
     }
    ],
-   "id": "pmic_top.321.AIM.95",
+   "id": "pmic_top.416.AIM.95",
    "operator": "AIM",
-   "line": 321,
+   "line": 416,
    "description": "soft_start counts ramp cycles and widens the ceiling at the PWM turn-on edge instead of after each pulse has ended, so each step lands as a pulse starts",
    "before": ".pwm_sync(Osc_sync),",
    "after": ".pwm_sync(~Osc_sync),",
@@ -6412,13 +6537,29 @@
       "tests": [],
       "checks": 2
      }
+    },
+    {
+     "run": 173,
+     "status": "killed",
+     "pass": "slice",
+     "detail": "assertion a_pwm_follows_modulator +1, test reset_is_safe",
+     "killed_by": {
+      "assertions": [
+       "a_pwm_follows_modulator",
+       "a_pwm_follows_while_off"
+      ],
+      "tests": [
+       "reset_is_safe"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pmic_top.332.AIM.100",
+   "id": "pmic_top.427.AIM.100",
    "operator": "AIM",
-   "line": 332,
+   "line": 427,
    "description": "pwm_mask's PWM input is gated by the gate-driver enable En, adding the second logic shutdown path that the header explicitly rules out",
    "before": ".pwm_sync(Osc_sync),",
    "after": ".pwm_sync(Osc_sync & En),",
@@ -7171,13 +7312,26 @@
       "tests": [],
       "checks": 9
      }
+    },
+    {
+     "run": 173,
+     "status": "killed",
+     "pass": "slice",
+     "detail": "test fault_time_is_episode_start",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "fault_time_is_episode_start"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pmic_top.437.AIM.124",
+   "id": "pmic_top.538.AIM.124",
    "operator": "AIM",
-   "line": 437,
+   "line": 538,
    "description": "fault_cause's record is cleared when any read transaction starts (rd_first) as well as after 0x20 is read, taking 'clear on read' to mean 'clear when a read begins'",
    "before": ".fault_reg_read_done(fault_reg_read_done),",
    "after": ".fault_reg_read_done(fault_reg_read_done | spi_rd_first),",
@@ -7221,13 +7375,26 @@
       "tests": [],
       "checks": 8
      }
+    },
+    {
+     "run": 173,
+     "status": "killed",
+     "pass": "slice",
+     "detail": "test gate_ramp_steps_after_each_pulse",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "gate_ramp_steps_after_each_pulse"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pmic_top.319.AIM.126",
+   "id": "pmic_top.414.AIM.126",
    "operator": "AIM",
-   "line": 319,
+   "line": 414,
    "description": "soft_start's ramp floor is set from the wanted gate on-time MIN_GATE_ON_NS alone, without the LM5106 turn-on shrinkage, so the floor is 6 clocks instead of 12",
    "before": "soft_start u_soft_start ( .clk(clk),",
    "after": "soft_start #(.MIN_ON_COUNTS(ns_to_clks(MIN_GATE_ON_NS))) u_soft_start ( .clk(clk),",
@@ -7376,6 +7543,19 @@
       ],
       "checks": 0
      }
+    },
+    {
+     "run": 173,
+     "status": "killed",
+     "pass": "slice",
+     "detail": "test host_disable_and_enable",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "host_disable_and_enable"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -7394,9 +7574,9 @@
      "reason": "the switch press restoring a host-disabled enable is never exercised: no test presses or releases the switch while CONTROL.enable is clear and checks spi_enable and En, collides a press with a host disable, or presses during a fault, a latch, S_SS or S_HICCUP"
     }
    ],
-   "id": "pmic_top.136.AIM.131",
+   "id": "pmic_top.193.AIM.131",
    "operator": "AIM",
-   "line": 136,
+   "line": 193,
    "description": "The 20 ms enable debouncer is fed the combined enable (switch AND host CONTROL enable) instead of the physical switch alone, as if 'the enable' to be debounced were the supervisor's g_en",
    "before": ".flag_in(en_from_switch_sync),",
    "after": ".flag_in(en_from_switch_sync & spi_enable),",
@@ -8009,13 +8189,26 @@
       "tests": [],
       "checks": 111
      }
+    },
+    {
+     "run": 173,
+     "status": "killed",
+     "pass": "slice",
+     "detail": "test reset_is_safe",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "reset_is_safe"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pmic_top.138.AIM.149",
+   "id": "pmic_top.195.AIM.149",
    "operator": "AIM",
-   "line": 138,
+   "line": 195,
    "description": "The over-temperature comparator is read as active low (the open-drain thermal-warning convention), so its synchronised level is inverted before debouncing",
    "before": "input_debounce u_OTP_sync_db (.clk(clk), .rst_n(rst_n), .flag_in(OTP_sync), .flag_out(OTP_sync_db));",
    "after": "input_debounce u_OTP_sync_db (.clk(clk), .rst_n(rst_n), .flag_in(~OTP_sync), .flag_out(OTP_sync_db));",
@@ -8677,13 +8870,26 @@
       "tests": [],
       "checks": 3
      }
+    },
+    {
+     "run": 173,
+     "status": "killed",
+     "pass": "slice",
+     "detail": "test gate_ramp_steps_after_each_pulse",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "gate_ramp_steps_after_each_pulse"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pmic_top.96.AIM.169",
+   "id": "pmic_top.148.AIM.169",
    "operator": "AIM",
-   "line": 96,
+   "line": 148,
    "description": "Master_PWM goes through the short symmetric SPI glitch filter after its synchroniser, as if switch-node pickup on the modulator line needed the same 160 ns filter as SCK, so every block's cycle reference is delayed and short pulses are swallowed",
    "before": "input_sync u_osc_sync (.clk(clk), .rst_n(rst_n), .async_in(Osc_in), .sync_out(Osc_sync));",
    "after": "logic Osc_sync_raw; / input_sync u_osc_sync (.clk(clk), .rst_n(rst_n), .async_in(Osc_in), .sync_out(Osc_sync_raw)); / input_debounce #(.ASSERT_CLKS(SPI_FILTER_CLKS), .RELEASE_CLKS(SPI_FILTER_CLKS), .RESET_VALUE(1'b0)) / u_osc_filt (.clk(clk), .rst_n(rst_n), .flag_in(Osc_sync_raw), .flag_out(Osc_sync));",
@@ -10060,6 +10266,19 @@
       ],
       "checks": 0
      }
+    },
+    {
+     "run": 173,
+     "status": "killed",
+     "pass": "full",
+     "detail": "test timestamp_tick_length_exact",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "timestamp_tick_length_exact"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -10078,9 +10297,9 @@
      "reason": "the millisecond timestamp is checked only across one carry: its rate, and that it free-runs through a latch, a hiccup, a switch press and a fault-log read, are untested"
     }
    ],
-   "id": "pmic_top.483.AIM.210",
+   "id": "pmic_top.584.AIM.210",
    "operator": "AIM",
-   "line": 483,
+   "line": 584,
    "description": "The timestamp prescaler is handed PRESCALE_VAL minus one, an off-by-one 'fix' made at the call site although timestamp already compares its prescaler with PRESCALE_VAL-1",
    "before": "timestamp u_timestamp       (",
    "after": "timestamp #(.PRESCALE_VAL(PRESCALE_VAL - 1)) u_timestamp (",
@@ -11261,13 +11480,29 @@
       "tests": [],
       "checks": 1
      }
+    },
+    {
+     "run": 173,
+     "status": "killed",
+     "pass": "full",
+     "detail": "assertion a_en_gated_by_faults +1, test c_fault_flags_cp_is_live_comparator",
+     "killed_by": {
+      "assertions": [
+       "a_en_gated_by_faults",
+       "a_shutdown_forces_off"
+      ],
+      "tests": [
+       "c_fault_flags_cp_is_live_comparator"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pmic_top.269.AIM.244",
+   "id": "pmic_top.361.AIM.244",
    "operator": "AIM",
-   "line": 269,
+   "line": 361,
    "description": "The supervisor ignores debounced over-temperature while in S_SS, so the rule is applied in every state except soft start.",
    "before": ".OTP(OTP_sync_db),",
    "after": ".OTP(OTP_sync_db & ~ss_active),",
@@ -11373,6 +11608,19 @@
       ],
       "checks": 0
      }
+    },
+    {
+     "run": 173,
+     "status": "killed",
+     "pass": "slice",
+     "detail": "test a_telemetry_counters_off_and_soft_start",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "a_telemetry_counters_off_and_soft_start"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -11391,9 +11639,9 @@
      "reason": "telemetry counters read only while running with nominal values: no read of DUTY_COUNT, PREV_PERIOD, FCOUNT_SS or FTIME in S_OFF, S_SS or S_HICCUP, after a latch or a host disable, and duty and period are not compared with the modulator's own pulse widths"
     }
    ],
-   "id": "pmic_top.420.AIM.247",
+   "id": "pmic_top.516.AIM.247",
    "operator": "AIM",
-   "line": 420,
+   "line": 516,
    "description": "pwm_stats is held in reset whenever the gate driver is disabled, so the duty and period measurements are cleared outside switching.",
    "before": ".rst_n(rst_n),",
    "after": ".rst_n(rst_n & En),",
@@ -11461,13 +11709,18 @@
       "tests": [],
       "checks": 1
      }
+    },
+    {
+     "run": 173,
+     "status": "survived",
+     "pass": "full"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pmic_top.428.AIM.249",
+   "id": "pmic_top.529.AIM.249",
    "operator": "AIM",
-   "line": 428,
+   "line": 529,
    "description": "The fault record is cleared and held while the CPLD's strike latch is set, as if latching ended the fault episode.",
    "before": ".rst_n(rst_n),",
    "after": ".rst_n(rst_n & ~latch_out),",
@@ -11799,6 +12052,22 @@
       ],
       "checks": 0
      }
+    },
+    {
+     "run": 173,
+     "status": "killed",
+     "pass": "slice",
+     "detail": "assertion a_short_pulses_pass_across_reset +1, test power_up_to_run_and_pgood",
+     "killed_by": {
+      "assertions": [
+       "a_short_pulses_pass_across_reset",
+       "a_short_pulses_pass"
+      ],
+      "tests": [
+       "power_up_to_run_and_pgood"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -11817,9 +12086,9 @@
      "reason": "ramp and gate path untested for: ramp steps against the modulator edges to the clock, MAX_ON written as 0 or changed in S_RUN, cycles_per_step above the default, PWM_out latency to the clock, and PWM_out with CP, the latch, a window trip or a host disable while En is still high"
     }
    ],
-   "id": "pmic_top.321.AIM.260",
+   "id": "pmic_top.416.AIM.260",
    "operator": "AIM",
-   "line": 321,
+   "line": 416,
    "description": "soft_start counts its ramp cycles on the raw asynchronous Osc_in pin instead of the synchronised modulator PWM",
    "before": ".pwm_sync(Osc_sync),",
    "after": ".pwm_sync(Osc_in),",
@@ -12245,13 +12514,26 @@
       "tests": [],
       "checks": 48
      }
+    },
+    {
+     "run": 173,
+     "status": "killed",
+     "pass": "slice",
+     "detail": "test power_up_to_run_and_pgood",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "power_up_to_run_and_pgood"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pmic_top.375.AIM.272",
+   "id": "pmic_top.470.AIM.272",
    "operator": "AIM",
-   "line": 375,
+   "line": 470,
    "description": "Host write data reaches reg_file with its nibbles swapped",
    "before": ".wdata(spi_wdata),",
    "after": ".wdata({spi_wdata[3:0], spi_wdata[7:4]}),",
@@ -12518,13 +12800,26 @@
       "tests": [],
       "checks": 4
      }
+    },
+    {
+     "run": 173,
+     "status": "killed",
+     "pass": "full",
+     "detail": "test reset_mid_run",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "reset_mid_run"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pmic_top.138.AIM.281",
+   "id": "pmic_top.195.AIM.281",
    "operator": "AIM",
-   "line": 138,
+   "line": 195,
    "description": "The OTP debouncer is made symmetric at 1 ms, so its release takes 1 ms instead of the fault-flag 200 us",
    "before": "input_debounce u_OTP_sync_db (.clk(clk), .rst_n(rst_n), .flag_in(OTP_sync), .flag_out(OTP_sync_db));",
    "after": "input_debounce #(.ASSERT_CLKS(ms_to_clks(1)), .RELEASE_CLKS(ms_to_clks(1))) u_OTP_sync_db (.clk(clk), .rst_n(rst_n), .flag_in(OTP_sync), .flag_out(OTP_sync_db));",
@@ -12853,13 +13148,26 @@
       "tests": [],
       "checks": 2
      }
+    },
+    {
+     "run": 173,
+     "status": "killed",
+     "pass": "slice",
+     "detail": "test reset_is_safe",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "reset_is_safe"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pmic_top.494.AIM.292",
+   "id": "pmic_top.597.AIM.292",
    "operator": "AIM",
-   "line": 494,
+   "line": 597,
    "description": "fault_LED shows input undervoltage only when no over-temperature is present, so over-temperature outranks UVLO on the indicators",
    "before": ".uvlo_state(UVLO_sync_db),",
    "after": ".uvlo_state(UVLO_sync_db & ~OTP_sync_db),",
@@ -13777,6 +14085,11 @@
     {
      "run": 69,
      "status": "survived"
+    },
+    {
+     "run": 173,
+     "status": "survived",
+     "pass": "full"
     }
    ],
    "judgements": [
@@ -13801,9 +14114,9 @@
      "reason": "hiccup_done ORed into hiccup_active rises on the same clocks; a new hiccup can't start within 6 clocks of leaving one."
     }
    ],
-   "id": "pmic_top.313.AIM.328",
+   "id": "pmic_top.408.AIM.328",
    "operator": "AIM",
-   "line": 313,
+   "line": 408,
    "description": "strike_counter's hiccup event also includes the hiccup_done pulse from the timer, so a strike is taken on entering the cool-down and again when it finishes",
    "before": ".hiccup_active(hiccup_active),",
    "after": ".hiccup_active(hiccup_active | hiccup_done),",
@@ -13847,13 +14160,18 @@
       "tests": [],
       "checks": 2
      }
+    },
+    {
+     "run": 173,
+     "status": "survived",
+     "pass": "full"
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pmic_top.266.AIM.330",
+   "id": "pmic_top.358.AIM.330",
    "operator": "AIM",
-   "line": 266,
+   "line": 358,
    "description": "The physical enable switch being turned off is ignored during soft start and honoured in the other states",
    "before": ".en_SW(en_from_switch_sync_db),",
    "after": ".en_SW(en_from_switch_sync_db | ss_active),",
@@ -14340,6 +14658,11 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 173,
+     "status": "survived",
+     "pass": "full"
     }
    ],
    "judgements": [
@@ -14358,9 +14681,9 @@
      "reason": "latch_out is set one clock after hiccup entry and cleared only by rst_n; from then the supervisor goes to S_OFF and never starts, so S_SS, the arbiter's windows (already cleared outside S_SS/S_RUN) and hiccup_done are never used again while it is set"
     }
    ],
-   "id": "pmic_top.272.AIM.345",
+   "id": "pmic_top.364.AIM.345",
    "operator": "AIM",
-   "line": 272,
+   "line": 364,
    "description": "Supervisor ignores the CPLD's own strike latch while in soft start, so the hard-fault rule is applied in every state except S_SS.",
    "before": ".latch_assert(latch_out),",
    "after": ".latch_assert(latch_out & ~ss_active),",
@@ -14609,6 +14932,19 @@
       ],
       "checks": 0
      }
+    },
+    {
+     "run": 173,
+     "status": "killed",
+     "pass": "full",
+     "detail": "test hiccup_cool_down_max_base_top_level",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "hiccup_cool_down_max_base_top_level"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -14627,9 +14963,9 @@
      "reason": "hiccup cool-down length is checked only within a range: needs a clock-exact cool-down at each strike level, a host-written base above 5 ms (up to 20 ms) at the top strike level, and an overcurrent in the retry soft start"
     }
    ],
-   "id": "pmic_top.302.AIM.352",
+   "id": "pmic_top.397.AIM.352",
    "operator": "AIM",
-   "line": 302,
+   "line": 397,
    "description": "The host-written hiccup base is capped at the 5 ms default, so it can be shortened but never lengthened",
    "before": ".base_clks(hiccup_base),",
    "after": ".base_clks((hiccup_base > HICCUP_BASE_W'(HICCUP_BASE_DEFAULT_CLKS)) ? HICCUP_BASE_W'(HICCUP_BASE_DEFAULT_CLKS) : hiccup_base),",
@@ -15564,13 +15900,26 @@
       "tests": [],
       "checks": 9
      }
+    },
+    {
+     "run": 173,
+     "status": "killed",
+     "pass": "slice",
+     "detail": "test random_walk",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "random_walk"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pmic_top.99.ICS.1",
+   "id": "pmic_top.151.ICS.1",
    "operator": "ICS",
-   "line": 99,
+   "line": 151,
    "description": ".async_in of u_uvlo_sync and u_latch_stat_sync swapped",
    "before": "input_sync #(.RESET_VALUE(1'b1)) u_uvlo_sync (.clk(clk), .rst_n(rst_n), .async_in(UVLO_trig), .sync_out(UVLO_sync));",
    "after": "input_sync #(.RESET_VALUE(1'b1)) u_uvlo_sync (.clk(clk), .rst_n(rst_n), .async_in(latch_stat), .sync_out(UVLO_sync));"
@@ -16174,6 +16523,11 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 173,
+     "status": "survived",
+     "pass": "full"
     }
    ],
    "judgements": [
@@ -16192,9 +16546,9 @@
      "reason": "the switch-press delay flop's reset value never matters: en_from_switch_sync_db resets to 0 and needs 20 ms to rise, so ~d & db is 0 through and after reset whatever d holds, and d reloads on the first clock"
     }
    ],
-   "id": "pmic_top.234.CSK.1",
+   "id": "pmic_top.323.CSK.1",
    "operator": "CSK",
-   "line": 234,
+   "line": 323,
    "description": "if (!rst_n) -> if (1'b0): never taken",
    "before": "if(!rst_n)begin",
    "after": "if(1'b0)begin"
@@ -17562,13 +17916,26 @@
       "tests": [],
       "checks": 111
      }
+    },
+    {
+     "run": 173,
+     "status": "killed",
+     "pass": "slice",
+     "detail": "test reset_is_safe",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "reset_is_safe"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pmic_top.354.ICS.1",
+   "id": "pmic_top.449.ICS.1",
    "operator": "ICS",
-   "line": 354,
+   "line": 449,
    "description": "u_spi_slave: .sck and .cs_n swapped",
    "before": ".sck(sck_filt),",
    "after": ".sck(cs_n_filt),"
@@ -17600,6 +17967,11 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 173,
+     "status": "survived",
+     "pass": "full"
     }
    ],
    "judgements": [
@@ -17618,9 +17990,9 @@
      "reason": "both ports of the swap feed only a symmetric AND or OR (supervisor g_en, MISO, pgood_gen, fault_cause convertor_running and OC bit, fault_LED Green_LED and Red_LED1), so swapping them changes nothing"
     }
    ],
-   "id": "pmic_top.357.ICS.1",
+   "id": "pmic_top.452.ICS.1",
    "operator": "ICS",
-   "line": 357,
+   "line": 452,
    "description": "u_spi_slave: .sdio_out and .sdio_oe swapped",
    "before": ".sdio_out(sdio_out),",
    "after": ".sdio_out(sdio_oe),"
@@ -18201,6 +18573,19 @@
       ],
       "checks": 0
      }
+    },
+    {
+     "run": 173,
+     "status": "killed",
+     "pass": "full",
+     "detail": "test a_telemetry_counters_disabled_latched_capped",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "a_telemetry_counters_disabled_latched_capped"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [
@@ -18219,9 +18604,9 @@
      "reason": "telemetry counters read only while running with nominal values: no read of DUTY_COUNT, PREV_PERIOD, FCOUNT_SS or FTIME in S_OFF, S_SS or S_HICCUP, after a latch or a host disable, and duty and period are not compared with the modulator's own pulse widths"
     }
    ],
-   "id": "pmic_top.420.AIM.306",
+   "id": "pmic_top.516.AIM.306",
    "operator": "AIM",
-   "line": 420,
+   "line": 516,
    "description": "pwm_stats is cleared while the host CONTROL enable is clear, as if a host-disabled converter had no measurements worth keeping",
    "before": ".rst_n(rst_n),",
    "after": ".rst_n(rst_n & spi_enable),"
@@ -18637,6 +19022,11 @@
       "tests": [],
       "checks": 25
      }
+    },
+    {
+     "run": 173,
+     "status": "survived",
+     "pass": "full"
     }
    ],
    "judgements": [
@@ -18655,9 +19045,9 @@
      "reason": "lines in the g_no_telemetry branch are elaborated only in the SPI-less build (TELEMETRY_EN=0); the mutation run uses tb_top, the TELEMETRY_EN=1 build, so tb_top_notel must be added to pmic_top's mutation target to test them"
     }
    ],
-   "id": "pmic_top.455.VNG.1",
+   "id": "pmic_top.556.VNG.1",
    "operator": "VNG",
-   "line": 455,
+   "line": 556,
    "description": "trip_run inverted (was 'TRIP_W'(TRIP_RUN_DEFAULT)')",
    "before": "assign trip_run         = TRIP_W'(TRIP_RUN_DEFAULT);",
    "after": "assign trip_run         = ~(TRIP_W'(TRIP_RUN_DEFAULT));"
@@ -18831,6 +19221,11 @@
     {
      "run": 58,
      "status": "survived"
+    },
+    {
+     "run": 173,
+     "status": "survived",
+     "pass": "full"
     }
    ],
    "judgements": [
@@ -18855,9 +19250,9 @@
      "reason": "line not built with TELEMETRY_EN=1; with TELEMETRY_EN=0 STRIKE_W=2 so '1 = 3 = MAX_STRIKES_DEFAULT. Replaces the old \"gap\" decision."
     }
    ],
-   "id": "pmic_top.457.STK.2",
+   "id": "pmic_top.558.STK.2",
    "operator": "STK",
-   "line": 457,
+   "line": 558,
    "description": "max_strikes stuck at all-ones (was 'STRIKE_W'(MAX_STRIKES_DEFAULT)')",
    "before": "assign max_strikes      = STRIKE_W'(MAX_STRIKES_DEFAULT);",
    "after": "assign max_strikes      = '1;"
@@ -19157,6 +19552,11 @@
       "tests": [],
       "checks": 28
      }
+    },
+    {
+     "run": 173,
+     "status": "survived",
+     "pass": "full"
     }
    ],
    "judgements": [
@@ -19175,9 +19575,9 @@
      "reason": "lines in the g_no_telemetry branch are elaborated only in the SPI-less build (TELEMETRY_EN=0); the mutation run uses tb_top, the TELEMETRY_EN=1 build, so tb_top_notel must be added to pmic_top's mutation target to test them"
     }
    ],
-   "id": "pmic_top.460.STK.1",
+   "id": "pmic_top.561.STK.1",
    "operator": "STK",
-   "line": 460,
+   "line": 561,
    "description": "cycles_per_step stuck at all-zeros (was 'CYC_STEP_W'(CYCLES_PER_STEP_DEFAULT)')",
    "before": "assign cycles_per_step  = CYC_STEP_W'(CYCLES_PER_STEP_DEFAULT);",
    "after": "assign cycles_per_step  = '0;"
@@ -19317,6 +19717,11 @@
       "tests": [],
       "checks": 6
      }
+    },
+    {
+     "run": 173,
+     "status": "survived",
+     "pass": "full"
     }
    ],
    "judgements": [
@@ -19335,9 +19740,9 @@
      "reason": "lines in the g_no_telemetry branch are elaborated only in the SPI-less build (TELEMETRY_EN=0); the mutation run uses tb_top, the TELEMETRY_EN=1 build, so tb_top_notel must be added to pmic_top's mutation target to test them"
     }
    ],
-   "id": "pmic_top.461.STK.2",
+   "id": "pmic_top.562.STK.2",
    "operator": "STK",
-   "line": 461,
+   "line": 562,
    "description": "clean_run_target stuck at all-ones (was 'CLEAN_RUN_W'(CLEAN_RUN_CYCLES)')",
    "before": "assign clean_run_target = CLEAN_RUN_W'(CLEAN_RUN_CYCLES);",
    "after": "assign clean_run_target = '1;"
@@ -19393,13 +19798,26 @@
       "tests": [],
       "checks": 5
      }
+    },
+    {
+     "run": 173,
+     "status": "killed",
+     "pass": "slice",
+     "detail": "test power_up_to_run_and_pgood",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "power_up_to_run_and_pgood"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pmic_top.471.ICS.1",
+   "id": "pmic_top.574.ICS.1",
    "operator": "ICS",
-   "line": 471,
+   "line": 574,
    "description": "u_pgood_gen: .pwm_sync and .pgood_comp swapped",
    "before": ".pwm_sync(Osc_sync),",
    "after": ".pwm_sync(PGOOD_comp_sync),"
@@ -19549,6 +19967,11 @@
     {
      "run": 30,
      "status": "survived"
+    },
+    {
+     "run": 173,
+     "status": "survived",
+     "pass": "full"
     }
    ],
    "judgements": [
@@ -19567,9 +19990,9 @@
      "reason": "both ports of the swap feed only a symmetric AND or OR (supervisor g_en, MISO, pgood_gen, fault_cause convertor_running and OC bit, fault_LED Green_LED and Red_LED1), so swapping them changes nothing"
     }
    ],
-   "id": "pmic_top.495.ICS.1",
+   "id": "pmic_top.598.ICS.1",
    "operator": "ICS",
-   "line": 495,
+   "line": 598,
    "description": "u_fault_LED: .latch_state and .latch_assert swapped",
    "before": ".latch_state(latch_stat_sync_db),",
    "after": ".latch_state(latch_out),"
@@ -19856,13 +20279,26 @@
       ],
       "checks": 0
      }
+    },
+    {
+     "run": 173,
+     "status": "killed",
+     "pass": "full",
+     "detail": "test strikes_clear_after_clean_run",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "strikes_clear_after_clean_run"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pmic_top.311.AIM.370",
+   "id": "pmic_top.406.AIM.370",
    "operator": "AIM",
-   "line": 311,
+   "line": 406,
    "description": "The clean run that clears the strikes is doubled for every strike held, as the hiccup cool-down is, instead of being one fixed length",
    "before": ".clean_run_target(clean_run_target),",
    "after": ".clean_run_target(clean_run_target << strike_level),",
@@ -19939,13 +20375,26 @@
       ],
       "checks": 0
      }
+    },
+    {
+     "run": 173,
+     "status": "killed",
+     "pass": "slice",
+     "detail": "test max_on_lowered_while_running",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "max_on_lowered_while_running"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pmic_top.333.AIM.373",
+   "id": "pmic_top.428.AIM.373",
    "operator": "AIM",
-   "line": 333,
+   "line": 428,
    "description": "pwm_mask takes the soft-start ceiling only in S_SS and the host's MAX_ON limit in every other state, including S_OFF and S_HICCUP",
    "before": ".max_on_counts(max_on_counts),",
    "after": ".max_on_counts(ss_active ? max_on_counts : max_on_limit),",
@@ -20156,13 +20605,26 @@
       ],
       "checks": 0
      }
+    },
+    {
+     "run": 173,
+     "status": "killed",
+     "pass": "slice",
+     "detail": "test fault_time_is_episode_start",
+     "killed_by": {
+      "assertions": [],
+      "tests": [
+       "fault_time_is_episode_start"
+      ],
+      "checks": 0
+     }
     }
    ],
    "judgements": [],
    "decisions": [],
-   "id": "pmic_top.436.AIM.380",
+   "id": "pmic_top.537.AIM.380",
    "operator": "AIM",
-   "line": 436,
+   "line": 537,
    "description": "fault_cause's run flag is dropped on the very clock the run overcurrent window trips, so the capture gate closes one clock too early",
    "before": ".run_active(run_active),",
    "after": ".run_active(run_active & ~window_trip),",
