@@ -6,13 +6,13 @@
 
 | | Mutants | Killed | Lint | Covers | Timeout | Survived | Stillborn | Not run | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| mechanical | 153 | 125 | 12 | 0 | 0 | 16 | 0 | 0 | 89.5% |
+| mechanical | 153 | 128 | 12 | 0 | 0 | 13 | 0 | 0 | 91.5% |
 | AI-written | 380 | 355 | 2 | 2 | 0 | 21 | 0 | 0 | 94.5% |
-| all | 533 | 480 | 14 | 2 | 0 | 37 | 0 | 0 | 93.1% |
+| all | 533 | 483 | 14 | 2 | 0 | 34 | 0 | 0 | 93.6% |
 
-Survivors: 37 - 31 decided equivalent, 3 accepted, 3 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 99.4%.
+Survivors: 34 - 31 decided equivalent, 3 accepted, 0 a gap still to close, **0 not yet decided**. Score with the equivalent and accepted ones taken out: 100.0%.
 
-## Survivors (37)
+## Survivors (34)
 
 ### `pmic_top.97.CST.1` - u_cp_sync parameter RESET_VALUE: 1'b1 -> 1'b0
 
@@ -246,13 +246,6 @@ Survivors: 37 - 31 decided equivalent, 3 accepted, 3 a gap still to close, **0 n
 - designer's decision (step 56): **gap** - PGOOD qualification and drop are not checked to the cycle at pmic_top, and no test has CP, UVLO, a window trip, strikes outstanding or a latch while the rail is good in S_RUN, or checks PGOOD stays low in S_SS; switch_supply is not checked on a latch with the rail good
 - designer's decision (step 168): **equivalent** - PGOOD includes run_active and is 0 whenever latch_out is 1.
 
-### `pmic_top.556.VNG.1` - trip_run inverted (was 'TRIP_W'(TRIP_RUN_DEFAULT)')
-
-- before: `assign trip_run         = TRIP_W'(TRIP_RUN_DEFAULT);`
-- after: `assign trip_run         = ~(TRIP_W'(TRIP_RUN_DEFAULT));`
-- AI judgement (step 31): **equivalent**, high confidence - Line 455 sits in the g_no_telemetry else-branch (444-463), which is not elaborated because TELEMETRY_EN defaults to 1'b1. In that build trip_run is driven by reg_file (404).
-- designer's decision (step 38): **gap** - lines in the g_no_telemetry branch are elaborated only in the SPI-less build (TELEMETRY_EN=0); the mutation run uses tb_top, the TELEMETRY_EN=1 build, so tb_top_notel must be added to pmic_top's mutation target to test them
-
 ### `pmic_top.558.STK.2` - max_strikes stuck at all-ones (was 'STRIKE_W'(MAX_STRIKES_DEFAULT)')
 
 - before: `assign max_strikes      = STRIKE_W'(MAX_STRIKES_DEFAULT);`
@@ -260,20 +253,6 @@ Survivors: 37 - 31 decided equivalent, 3 accepted, 3 a gap still to close, **0 n
 - AI judgement (step 31): **equivalent**, high confidence - Line 457 is in the g_no_telemetry branch, which is not elaborated with TELEMETRY_EN=1, so the edit has no effect.
 - designer's decision (step 38): **gap** - lines in the g_no_telemetry branch are elaborated only in the SPI-less build (TELEMETRY_EN=0); the mutation run uses tb_top, the TELEMETRY_EN=1 build, so tb_top_notel must be added to pmic_top's mutation target to test them
 - designer's decision (step 165): **equivalent** - line not built with TELEMETRY_EN=1; with TELEMETRY_EN=0 STRIKE_W=2 so '1 = 3 = MAX_STRIKES_DEFAULT. Replaces the old "gap" decision.
-
-### `pmic_top.561.STK.1` - cycles_per_step stuck at all-zeros (was 'CYC_STEP_W'(CYCLES_PER_STEP_DEFAULT)')
-
-- before: `assign cycles_per_step  = CYC_STEP_W'(CYCLES_PER_STEP_DEFAULT);`
-- after: `assign cycles_per_step  = '0;`
-- AI judgement (step 31): **equivalent**, high confidence - Line 460 is in the g_no_telemetry branch, which is not elaborated with TELEMETRY_EN=1, so the edit has no effect.
-- designer's decision (step 38): **gap** - lines in the g_no_telemetry branch are elaborated only in the SPI-less build (TELEMETRY_EN=0); the mutation run uses tb_top, the TELEMETRY_EN=1 build, so tb_top_notel must be added to pmic_top's mutation target to test them
-
-### `pmic_top.562.STK.2` - clean_run_target stuck at all-ones (was 'CLEAN_RUN_W'(CLEAN_RUN_CYCLES)')
-
-- before: `assign clean_run_target = CLEAN_RUN_W'(CLEAN_RUN_CYCLES);`
-- after: `assign clean_run_target = '1;`
-- AI judgement (step 31): **equivalent**, high confidence - Line 461 is in the g_no_telemetry branch, which is not elaborated with TELEMETRY_EN=1, so the edit has no effect.
-- designer's decision (step 38): **gap** - lines in the g_no_telemetry branch are elaborated only in the SPI-less build (TELEMETRY_EN=0); the mutation run uses tb_top, the TELEMETRY_EN=1 build, so tb_top_notel must be added to pmic_top's mutation target to test them
 
 ### `pmic_top.598.ICS.1` - u_fault_LED: .latch_state and .latch_assert swapped
 
@@ -467,6 +446,7 @@ Counted as caught, but no check failed: the behaviour is observed, not checked.
 | 172 | 2026-12-31 13:53 | 3e85303 | mutation run - ids pmic_top.445.AIM.107 - each suite ended at its first failing test | 1 mutants: 1 lint; score 100.0% |
 | 173 | 2027-01-02 14:35 | fc3585b | mutation run - sample 40 - two-pass, a fast slice first - each suite ended at its first failing test | 40 mutants: 28 killed, 12 survived; score 70.0% |
 | 174 | 2027-01-02 15:04 | c44cf84 | mutation run - ids pmic_top.356.AIM.71,pmic_top.358.AIM.330,pmic_top.529.AIM.249 - each suite ended at its first failing test | 3 mutants: 3 killed; score 100.0% |
+| 175 | 2027-01-02 15:10 | 99a2bc0 | mutation run - ids pmic_top.556.VNG.1,pmic_top.561.STK.1,pmic_top.562.STK.2 - each suite ended at its first failing test | 3 mutants: 3 killed; score 100.0% |
 
 A `+` after a commit: the RTL, checkers or testbenches had uncommitted changes.
 
@@ -1437,10 +1417,10 @@ The outcome of every run the mutant was in, oldest first, as `step:outcome`.
 | `pmic_top.529.AIM.249` | The fault record is cleared and held while the CPLD's strike latch is set, as if latching ended the fault episode. | 30:killed 173:survived 174:killed | m_strike_latch_keeps_the_fault_record |
 | `pmic_top.537.AIM.380` | fault_cause's run flag is dropped on the very clock the run overcurrent window trips, so the capture gate closes one clock too early | 152:killed 173:killed | fault_time_is_episode_start |
 | `pmic_top.538.AIM.124` | fault_cause's record is cleared when any read transaction starts (rd_first) as well as after 0x20 is read, taking 'clear on read' to mean 'clear when a read begins' | 30:killed 173:killed | fault_time_is_episode_start |
-| `pmic_top.556.VNG.1` | trip_run inverted (was 'TRIP_W'(TRIP_RUN_DEFAULT)') | 30:survived 58:killed 173:survived | 25 testbench checks |
+| `pmic_top.556.VNG.1` | trip_run inverted (was 'TRIP_W'(TRIP_RUN_DEFAULT)') | 30:survived 58:killed 173:survived 175:killed | 25 testbench checks |
 | `pmic_top.558.STK.2` | max_strikes stuck at all-ones (was 'STRIKE_W'(MAX_STRIKES_DEFAULT)') | 30:survived 58:survived 173:survived |  |
-| `pmic_top.561.STK.1` | cycles_per_step stuck at all-zeros (was 'CYC_STEP_W'(CYCLES_PER_STEP_DEFAULT)') | 30:survived 58:killed 173:survived | 28 testbench checks |
-| `pmic_top.562.STK.2` | clean_run_target stuck at all-ones (was 'CLEAN_RUN_W'(CLEAN_RUN_CYCLES)') | 30:survived 58:killed 173:survived | 6 testbench checks |
+| `pmic_top.561.STK.1` | cycles_per_step stuck at all-zeros (was 'CYC_STEP_W'(CYCLES_PER_STEP_DEFAULT)') | 30:survived 58:killed 173:survived 175:killed | 28 testbench checks |
+| `pmic_top.562.STK.2` | clean_run_target stuck at all-ones (was 'CLEAN_RUN_W'(CLEAN_RUN_CYCLES)') | 30:survived 58:killed 173:survived 175:killed | 6 testbench checks |
 | `pmic_top.574.ICS.1` | u_pgood_gen: .pwm_sync and .pgood_comp swapped | 30:killed 173:killed | power_up_to_run_and_pgood |
 | `pmic_top.584.AIM.210` | The timestamp prescaler is handed PRESCALE_VAL minus one, an off-by-one 'fix' made at the call site although timestamp already compares its prescaler with PRESCALE_VAL-1 | 30:survived 69:survived 95:killed 173:killed | timestamp_tick_length_exact |
 | `pmic_top.597.AIM.292` | fault_LED shows input undervoltage only when no over-temperature is present, so over-temperature outranks UVLO on the indicators | 30:killed 173:killed | reset_is_safe |

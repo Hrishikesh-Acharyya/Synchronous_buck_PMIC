@@ -3162,6 +3162,26 @@
     "tb_top_cocotb": 233.35462927818298
    },
    "first_fail": true
+  },
+  {
+   "n": 175,
+   "kind": "mutation",
+   "date": "2027-01-02",
+   "time": "15:10",
+   "commit": "99a2bc0",
+   "uncommitted": false,
+   "scope": "ids pmic_top.556.VNG.1,pmic_top.561.STK.1,pmic_top.562.STK.2",
+   "mutants": 3,
+   "counts": {
+    "killed": 3
+   },
+   "score": "100.0%",
+   "seed": 1,
+   "sim_args": "",
+   "baseline": {
+    "tb_top_notel": 98.27283382415771
+   },
+   "first_fail": true
   }
  ],
  "mutants": {
@@ -19088,6 +19108,16 @@
      "run": 173,
      "status": "survived",
      "pass": "full"
+    },
+    {
+     "run": 175,
+     "status": "killed",
+     "detail": "25 testbench checks",
+     "killed_by": {
+      "assertions": [],
+      "tests": [],
+      "checks": 25
+     }
     }
    ],
    "judgements": [
@@ -19618,6 +19648,16 @@
      "run": 173,
      "status": "survived",
      "pass": "full"
+    },
+    {
+     "run": 175,
+     "status": "killed",
+     "detail": "28 testbench checks",
+     "killed_by": {
+      "assertions": [],
+      "tests": [],
+      "checks": 28
+     }
     }
    ],
    "judgements": [
@@ -19783,6 +19823,16 @@
      "run": 173,
      "status": "survived",
      "pass": "full"
+    },
+    {
+     "run": 175,
+     "status": "killed",
+     "detail": "6 testbench checks",
+     "killed_by": {
+      "assertions": [],
+      "tests": [],
+      "checks": 6
+     }
     }
    ],
    "judgements": [
